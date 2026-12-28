@@ -19,7 +19,7 @@ import {
   pickedOf,
   pressed,
   twice,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../core/platform/present';
 import { type Cell, type CellKind, readNotebook } from '../format/model';
 import {
@@ -34,7 +34,7 @@ import {
   splitCell,
 } from '../format/edit';
 import { givenIds, upgraded } from '../format/upgrade';
-import { runningOf, useSession } from './run-cells';
+import { runningOf, useSession } from './running/run-cells';
 
 /* what was cut or copied: the cells' JSON as they are written, kept in this page */
 let copied: readonly string[] = [];

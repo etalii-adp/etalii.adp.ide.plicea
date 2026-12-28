@@ -8,7 +8,7 @@ import type { AgentParameters } from '../../../../../../core/platform/service/ag
 import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { partsBelow, restoreCall } from '../../../../../libraries/library-dotnet/0.0.1/public';
-import type { PackageDetails, PackagesFound, RestoredProject, SearchFound } from '../../model/nuget';
+import type { PackageDetails, PackagesFound, RestoredProject, SearchFound } from '../../format/nuget';
 import { tool as declared } from '../../tool';
 import { KNOWN, knownWith } from './kept';
 import { briefsOf, detailsOf, searched, type Ask } from './source';

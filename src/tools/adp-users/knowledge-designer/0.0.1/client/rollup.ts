@@ -14,7 +14,7 @@ import {
   type TableProperty,
   type TableRow,
 } from '../document';
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { Linked } from './linked';
 import { calculated, calculationsOfValues, linkedId, rowNamed, saidOf, titleOf, valueOf, type Named } from './query';
 import { itemNamed } from './linked';

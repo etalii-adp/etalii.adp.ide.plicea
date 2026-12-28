@@ -1,5 +1,5 @@
 /* What a page reads of the tools of one of its sources (page-tools.ts: PAGE_TOOLS, ADMIN_TOOLS, BASE_TOOLS), as the
-   portal asks it (src/core/client/common/ide/portal.ts): the views of each kind and the ways it shows in, the groups of
+   portal asks it (src/core/client/portal/ide/window/portal.ts): the views of each kind and the ways it shows in, the groups of
    its properties, what a link says of itself, the languages of the files, and what brings the tools of kinds. A source
    says its tools from their packages, so nothing here names a tool. */
 import type { KeptView } from '../../client/contract/contract';

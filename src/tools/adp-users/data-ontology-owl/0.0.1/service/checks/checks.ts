@@ -4,9 +4,17 @@
    Problems list what it finds; nothing of it keeps the file from opening. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { lineOf, RDF_TYPE, type Triple } from '../../format/turtle';
-import { valueFor } from '../../model/edit';
-import { ONTOLOGY, OWL, SORT_NAMES, SUB_CLASS, EQUIVALENT_CLASS, ontologyOfText, type Ontology } from '../../model/owl';
-import { shortName, usedAs } from '../../model/ontology-parts';
+import { valueFor } from '../../format/edit';
+import {
+  ONTOLOGY,
+  OWL,
+  SORT_NAMES,
+  SUB_CLASS,
+  EQUIVALENT_CLASS,
+  ontologyOfText,
+  type Ontology,
+} from '../../format/owl';
+import { shortName, usedAs } from '../../format/ontology-parts';
 import { present } from '../../../../../../core/platform/present';
 
 /* the line of the statement a triple is written in */

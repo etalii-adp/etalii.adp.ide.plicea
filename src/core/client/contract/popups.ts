@@ -1,5 +1,5 @@
 /* The shapes of the menus, dialogs and messages of the page: the lines of a menu, and what a part of the page or a tool
-   may show with them (src/core/client/common/popups.ts shows them, popups.tsx draws them). */
+   may show with them (src/core/client/portal/dialogs/popups.ts shows them, popups.tsx draws them). */
 import type { ComponentChild, VNode } from 'preact';
 
 /* One line of a menu: its label, and optionally a shortcut, an icon, a check mark, a submenu and what choosing it

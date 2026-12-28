@@ -1,5 +1,5 @@
 /* How a unit and a line of an organization structure look. */
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { OrgDocument, UnitKind, UnitSort } from '../document';
 import { SORTS, TYPES, colourOf, subtitleOf, typeOf } from './operations';
 

@@ -1,5 +1,5 @@
 /* Every keyboard shortcut works where the focus is, the same way everywhere (Peter, 2026-12-19: "Standardize instead
-   of patch"). The keys of a command are written once, in KEYS of src/core/client/common/keys.ts, which the Keymap of
+   of patch"). The keys of a command are written once, in KEYS of src/core/client/portal/keys.ts, which the Keymap of
    the Settings dialog changes; a menu line carries them as its `shortcut`, and the one dispatcher of keys.ts
    (listenKeys) runs the line of the menu of what has the focus. A part of the page with keys of its own is a scope
    (`ref={keyScope(...)}`), never a keydown listener of the window of its own. These tests hold the sources to that, and
@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { COMMAND_NAMES, DEFAULT_KEYS } from '../../src/core/client/common/keys/default-keys';
-import { pressed, pressesOf, runKeyed, shownKeys } from '../../src/core/client/common/keys';
+import { COMMAND_NAMES, DEFAULT_KEYS } from '../../src/core/client/portal/keys/default-keys';
+import { pressed, pressesOf, runKeyed, shownKeys } from '../../src/core/client/portal/keys';
 import { standIn } from '../support/stand-in';
 
 const files = (folder: string): string[] =>
@@ -38,12 +38,12 @@ test('no menu line writes its keys itself: each one takes them from KEYS', () =>
    dispatcher itself, a popup or a dialog that has the keys while it is open, a gesture that Escape gives up, a key
    held down, and the pages that are no IDE (the splash and the wizard). */
 const LISTENERS: Record<string, string> = {
-  'src/core/client/common/keys.ts': 'the dispatcher',
-  'src/core/client/common/popups.ts': 'a popup that is open',
-  'src/core/client/common/ide/browser.ts': "keeps the browser from its own use of the IDE's keys",
+  'src/core/client/portal/keys.ts': 'the dispatcher',
+  'src/core/client/portal/dialogs/popups.ts': 'a popup that is open',
+  'src/core/client/portal/ide/app/browser.ts': "keeps the browser from its own use of the IDE's keys",
   'src/tools/adp-users/knowledge-causal-loop-visualization/0.0.1/client/flow-page/template.ts':
     'a page of its own, no IDE',
-  'src/core/client/common/tool/shared/select/held-select.ts': 'Shift and Space held, Escape of a drag',
+  'src/core/client/portal/tool/kit/controls/select/held-select.ts': 'Shift and Space held, Escape of a drag',
   'src/tools/adp-users/document-image/0.0.1/client/stage-class.ts': 'Space held, which moves the canvas',
   'src/core/client/splash/splash.ts': 'the splash, no IDE',
   'src/core/client/wizard/start.ts': 'the wizard, no IDE',
@@ -53,9 +53,9 @@ const LISTENERS: Record<string, string> = {
   'src/tools/adp-users/knowledge-designer/0.0.1/client/opened/use-editor-popup.ts': 'a popup of a cell',
   'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/surface/use-hierarchy-surface.ts':
     'a panel that is open',
-  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/options-editor.ts': 'a popup',
-  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/note-list.ts': 'a popup',
-  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/confirm-dialog.ts': 'a dialog',
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/fields/options-editor.ts': 'a popup',
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/lists/note-list.ts': 'a popup',
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/dialogs/confirm-dialog.ts': 'a dialog',
 };
 test('no part of the page listens to the keys of the window but the dispatcher and what has them for a while', () => {
   const found = sources

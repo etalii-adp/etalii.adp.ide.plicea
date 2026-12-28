@@ -34,10 +34,10 @@ import { readSettings, writeSettings } from '../../../disk/write-settings';
 import { commitOwn, init } from '../../../git/program/repository';
 import { changing } from '../../../git/program/run';
 import type { AccountLine, Entry, KeptSettings, Settings } from '../../../platform/adp-file';
-import { type Step, writeWhole } from '../write';
+import { type Step, writeWhole } from '../files/write';
 import { newDiskName } from '../../../disk/names';
-import { textOrder } from '../../../platform/order';
-import { versionOf } from '../text';
+import { textOrder } from '../../../platform/texts/order';
+import { versionOf } from '../files/text';
 import { type RepositoryDocument, readRepository, writeRepository } from '../../../disk/repository';
 import { ignored } from '../../../log';
 

@@ -3,7 +3,7 @@
 import type { Drawing } from './form';
 import { stepKey } from './names';
 import { zoomOf } from './pointing';
-import { middleOf, onPlane } from '../../../../../../core/client/common/tool/kit';
+import { middleOf, onPlane } from '../../../../../../core/client/portal/tool/kit';
 
 /** Tells the others where the pointer of this page is. */
 export function pointed({ plane, shared, shown }: Drawing, event: PointerEvent): void {

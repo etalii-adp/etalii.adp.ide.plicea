@@ -1,9 +1,9 @@
 /* What a new BIM model is: an IFC4 file in metres with a project, a site, a building and its ground floor; and, where a
    person adds one, a small house on it whose walls, openings and roof follow a few parameters, to show what the tool is
    for. */
-import { edited } from './model/edits';
-import { globalId } from './model/placing';
-import { stepHead } from './model/step-write';
+import { edited } from './format/edits/edits';
+import { globalId } from './format/shapes/placing';
+import { stepHead } from './format/step-write';
 
 /** A model with nothing built in it yet. */
 export function emptyModel(name: string, at?: string): string {

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { kmBetween } from '../../../../libraries/library-geo/0.0.1/public';
-import { bearingOf, destination, featuresOf } from '../client/geo';
+import { bearingOf, destination, featuresOf } from '../client/map/geo';
 import { readNvg } from '../format/read-nvg';
 import { present } from '../../../../../core/platform/present';
 

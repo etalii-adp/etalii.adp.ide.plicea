@@ -3,7 +3,7 @@
    says of each state. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Item, PageReach, ServingTool } from '../../../../../core/client/common/tool/kit';
+import type { Item, PageReach, ServingTool } from '../../../../../core/client/portal/tool/kit';
 import { reachOf } from '../client/reach';
 import { language } from '../client/state';
 import { servedBy, statusOf, TOLD_MS } from '../client/status-of';

@@ -18,7 +18,7 @@ import {
   useRenaming,
   useLive,
   placeNow,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { followShown } from './follow';
 import type { CausalLoopDocument } from '../document';
 import type { Together } from './canvas-of';

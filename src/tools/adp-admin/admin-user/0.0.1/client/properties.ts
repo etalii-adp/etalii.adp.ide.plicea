@@ -1,5 +1,5 @@
 import { factsOf, when } from './facts';
-import { choice, typed, type Item, type PropGroup, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { choice, typed, type Item, type PropGroup, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 
 const ACTIVE = 'Active';
 const LOCKED = 'Locked out';

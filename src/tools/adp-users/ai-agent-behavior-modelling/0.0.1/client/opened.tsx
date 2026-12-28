@@ -23,7 +23,7 @@ import {
   SelectionFrame,
   Surface,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { keywordOfNode } from '../format/body';
 import { NODE } from '../format/layout';

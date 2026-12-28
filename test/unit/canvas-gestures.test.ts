@@ -1,4 +1,4 @@
-/* What the mouse does on every canvas is one map (src/core/client/common/tool/shared/gestures.ts), set on the Canvas page
+/* What the mouse does on every canvas is one map (src/core/client/portal/tool/kit/controls/gestures.ts), set on the Canvas page
    of the Settings dialog at any level (Peter, 2026-12-14): a left drag on the empty canvas frames by default, the right
    button moves the canvas and a right click that did not move opens the menu, Shift or Ctrl adds to the selection, and
    the wheel zooms. Every canvas reads it at the moment of a gesture; no canvas turns the wheel or tells the button that
@@ -16,7 +16,7 @@ import {
   moveButton,
   movesFromAnywhere,
   wheelTurn,
-} from '../../src/core/client/common/tool/shared/gestures';
+} from '../../src/core/client/portal/tool/kit/controls/gestures';
 import {
   CANVAS_ADDS,
   CANVAS_LEFT_DRAG,
@@ -106,7 +106,7 @@ const files = (folder: string, kind = /\.(ts|tsx)$/): string[] =>
 test('no canvas turns the wheel or tells the button that moves it by itself', () => {
   const found: string[] = [];
   for (const file of files('src')) {
-    if (/tool[\\/]shared[\\/](zoom|gestures)\.ts$/.test(file)) {
+    if (/tool[\\/]kit[\\/]controls[\\/](zoom|gestures)\.ts$/.test(file)) {
       continue;
     }
     const lines = readFileSync(file, 'utf8').split(/\r?\n/);
@@ -125,7 +125,7 @@ test('no canvas turns the wheel or tells the button that moves it by itself', ()
 /* A click beside everything selects nothing, on every canvas (Peter, 2026-12-15): one piece, besideEverything
    (select.ts), that Surface, the canvas of a level and a map hand their presses on the ground to. */
 test('a click on the ground of a canvas selects nothing; a press that moves, adds or is on an element does not', async () => {
-  const { besideEverything } = await import('../../src/core/client/common/tool/shared/select');
+  const { besideEverything } = await import('../../src/core/client/portal/tool/kit/controls/select');
   const heard = new Map<string, (event: unknown) => void>();
   const real = { add: globalThis.addEventListener, remove: globalThis.removeEventListener };
   Object.assign(globalThis, {
@@ -189,7 +189,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   }
   assert.deepEqual(found, []);
   /* every tool drawn on a Surface says what selects nothing there: unpick is no optional property */
-  const surface = readFileSync('src/core/client/common/tool/shared/shared.tsx', 'utf8');
+  const surface = readFileSync('src/core/client/portal/tool/kit/surface.tsx', 'utf8');
   assert.match(surface, /\n  unpick: \(\) => void;/);
   /* Scribbles finds what is under the pointer itself, and a click where nothing is selects nothing */
   const scribbles = readFileSync(
@@ -207,7 +207,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
 test('a map clips what goes past its edge, and nothing is scrolled to what is on it', () => {
   const map = readFileSync('src/tools/adp-users/analysis-map/0.0.1/client/view.css', 'utf8');
   assert.match(map, /\.gm-map \{[^}]*overflow: clip;/);
-  const parts = readFileSync('src/core/client/common/tool/parts.ts', 'utf8');
+  const parts = readFileSync('src/core/client/portal/tool/parts.ts', 'utf8');
   const reveal = parts.slice(
     parts.indexOf('export const reveal'),
     parts.indexOf('\n};\n', parts.indexOf('export const reveal')),

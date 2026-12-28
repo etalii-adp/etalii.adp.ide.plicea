@@ -14,11 +14,11 @@ import {
   moved,
 } from '../../../../../libraries/library-report/0.0.1/public';
 import { bandAt, formIn, holds, named, open, sectionMade, setItem, subOf } from './edit';
-import { readJrxml } from '../read-jrxml';
-import { elementNamed, itemsOf, textOfCell } from '../read-items';
-import { componentOf, kindOf, numberIn } from '../dialect-items';
+import { readJrxml } from '../reading/read-jrxml';
+import { elementNamed, itemsOf, textOfCell } from '../reading/read-items';
+import { componentOf, kindOf, numberIn } from '../reading/dialect-items';
 import { declared, patterned, setLook, timed } from './write-look';
-import { columnsOf, textIn } from '../read';
+import { columnsOf, textIn } from '../reading/read';
 import { anew, dayed, groupFor, periodOf, redone, titled } from './write-chart';
 import { cellMarkup, cellsFor, chartMarkup, columnMarkup, groupCell, tableMarkup } from '../markup';
 import { floats, imageMarkup, placed, shapeMarkup, textMarkup } from '../markup-items';

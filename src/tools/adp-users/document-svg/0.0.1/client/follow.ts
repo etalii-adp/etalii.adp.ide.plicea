@@ -1,6 +1,6 @@
 /* Where the elements of a drawing went when somebody else changed it: an element is called by its id, and by its place
    where it has none, and one without an id is known again by what the file holds of it and what holds it. */
-import { type Followed, type Named, followParts } from '../../../../../core/client/common/tool/kit';
+import { type Followed, type Named, followParts } from '../../../../../core/client/portal/tool/kit';
 import type { SvgBox } from '../document';
 import type { SvgNode } from '../format/read';
 import { readOf } from './shared';

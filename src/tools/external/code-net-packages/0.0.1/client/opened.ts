@@ -29,7 +29,7 @@ import {
   type Tool,
   type ToolHost,
   type ToolProblem,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   addCentralPackage,
   centralOf,
@@ -60,7 +60,7 @@ import {
   type PackageBrief,
   type PackageDetails,
   type SearchFound,
-} from '../model/nuget';
+} from '../format/nuget';
 import { centralised, installed, ownVersions, removed, uninstalled, versioned, type Texts } from './operations';
 import {
   askAgain,

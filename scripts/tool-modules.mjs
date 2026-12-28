@@ -2,7 +2,7 @@
    ADP import of what is not their own, for each side. tools.mjs makes them while a bundle is made, as the modules
    plicea:lent/client and plicea:lent/service (src/core/loader/sources.d.ts), and tool-package.mjs writes each import of such a module in a package as a
    module Plicea lends. A module is named by its path from the root of the repository without its ending
-   (src/core/client/common/tool/kit), and a package of npm by its name (preact). */
+   (src/core/client/portal/tool/kit), and a package of npm by its name (preact). */
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { readTextNow } from './files.mjs';

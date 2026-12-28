@@ -9,8 +9,8 @@ import type {
   HostCollaborate,
   PageFollowing,
   Presence,
-} from '../../../../../core/client/common/tool/kit';
-import type { Item } from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
+import type { Item } from '../../../../../core/client/portal/tool/kit';
 import { isShared } from './session';
 import { ScopeHosting } from './scope-hosting';
 import type { Hostings } from './hostings';

@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { linkTools } from '../../src/core/service/workspace/agent/links';
 import type { Workspace } from '../../src/core/service/workspace/stores/shared';
-import type { Call } from '../../src/core/service/common/core';
+import type { Call } from '../../src/core/service/calls/core';
 import { standIn } from '../support/stand-in';
 
 const DOCUMENTS = [

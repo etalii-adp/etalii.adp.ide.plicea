@@ -2,7 +2,7 @@
    in its colour, a bond as its lines, a wedge or a hash as it is drawn, a ring as its polygon with the double bonds of
    benzene inside it, and a group, a molecule or a charge as a short word. */
 import type { VNode } from 'preact';
-import type { ToolboxGroup } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
 import { colourOf } from '../format/elements';
 import { entryGroups, ringPoints, type Look } from './toolbox';
 

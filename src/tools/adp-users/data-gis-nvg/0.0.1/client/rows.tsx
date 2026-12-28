@@ -2,11 +2,11 @@
    its type, key, label and symbol, what the symbol stands for once library-mil-sym named it, and its standard. The text is read whenever it changed; while it is not
    well-formed XML, the last document that could be read stays shown, marked as out of date, with where the text breaks. */
 import type { VNode } from 'preact';
-import { LevelHead, Search, Side, type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { LevelHead, Search, Side, type Item, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { ELEMENT } from './shared';
-import { symbolNameOf } from './layers';
+import { symbolNameOf } from './map/layers';
 import { standardOf, useElements } from './rows';
 
 export const Elements = (props: {

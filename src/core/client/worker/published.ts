@@ -38,7 +38,7 @@ export interface CloneRecord {
 }
 /** Who the visitor's commits are by until they say otherwise (FR-012). */
 /** The keys of the settings that name the author of the visitor's commits (FR-012): those of the Settings dialog's page
-    "Git" (src/core/client/common/ide/layered.ts), which the worker, being no page, does not import; a unit test holds them equal. */
+    "Git" (src/core/client/portal/ide/dialogs/layered.ts), which the worker, being no page, does not import; a unit test holds them equal. */
 export const AUTHOR_NAME = 'git.authorName';
 export const AUTHOR_EMAIL = 'git.authorEmail';
 export const VISITOR = { name: 'Visitor of the online version', email: 'visitor@showcase.plicea.net' };

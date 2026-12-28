@@ -5,11 +5,11 @@
    column is their order in the list of nodes. The agent changes a diagram with these as a person does, so nothing here
    reads a page. The words a refusal and a finding say are those of the standalone host's Sankey diagram. */
 import type { FlowColour, SankeyDocument, SankeyFlow, SankeyNode } from '../document';
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
-import { columnAt, drawnOf, laidOut, valueOf } from './layout';
+import { columnAt, drawnOf, laidOut, valueOf } from './arranging/layout';
 import { leading, nonEmpty, nth, present } from '../../../../../core/platform/present';
-import { arrangedOrder } from './arranged-order';
+import { arrangedOrder } from './arranging/arranged-order';
 
 export type Doc = SankeyDocument;
 export type Read = DeepReadonly<SankeyDocument>;

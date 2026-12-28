@@ -21,10 +21,10 @@ import {
   settled,
   spelled,
   written,
-} from './settled';
-import type { MusicEvent, Pitch, Score, Staff, StaffGroup } from '../model/types';
-import { named, nothing, setDuration, setPitches, voicesOfGroup } from './pitches-and-durations';
-import { type Rational, mul, rational, same, sub } from '../model/rational';
+} from './reading/settled';
+import type { MusicEvent, Pitch, Score, Staff, StaffGroup } from './types';
+import { named, nothing, setDuration, setPitches, voicesOfGroup } from './reading/pitches-and-durations';
+import { type Rational, mul, rational, same, sub } from './rational';
 import { present } from '../../../../../core/platform/present';
 import { drumAt } from './drums';
 import { marksOf, nameOf } from './pitch';

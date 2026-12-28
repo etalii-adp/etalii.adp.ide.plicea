@@ -1,7 +1,7 @@
 /* What the Problems tool window looks like: a button per severity that shows or hides its problems, and the
    problems. */
 import type { VNode } from 'preact';
-import { type Item, type Severity, type ShownProblem, pressKeys } from '../../../../../core/client/common/tool/kit';
+import { type Item, type Severity, type ShownProblem, pressKeys } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { severities, look } from './window-shared';
 

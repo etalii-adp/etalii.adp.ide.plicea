@@ -1,7 +1,7 @@
 /* What the designer of form-based settings looks like: sections, and in each a line per setting with the control its
    type gets. */
 import type { VNode } from 'preact';
-import { slug, type DeepReadonly, type Item } from '../../../../../core/client/common/tool/kit';
+import { Dropdown, slug, type DeepReadonly, type Item } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { FormDocument, FormField } from './document';
 
@@ -24,10 +24,10 @@ const Control = ({
 }): VNode => {
   if (field[1] === 'sel') {
     return (
-      <select class="in" id={id} value={field[2]} disabled={locked}>
+      <Dropdown id={id} value={field[2]} disabled={locked}>
         <option>{field[2]}</option>
         <option>Other</option>
-      </select>
+      </Dropdown>
     );
   }
   if (field[1] === 'area') {

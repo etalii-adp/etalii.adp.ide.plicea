@@ -7,10 +7,10 @@ import { fileAt } from '../content';
 import { Refused } from '../../../../storage/backend';
 import type { DiskProject } from '../../project';
 import type { Workspace } from '../shared';
-import type { Call } from '../../../common/core';
+import type { Call } from '../../../calls/core';
 import { carryOut, inTurn } from '../history';
 import { join } from '../../../../disk/errors';
-import type { Step } from '../../write';
+import type { Step } from '../../files/write';
 import { followed, saving } from './saving';
 import { statIfThere } from '../../../../files';
 

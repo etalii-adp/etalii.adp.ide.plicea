@@ -4,10 +4,10 @@
    an object property it has, and an object property goes from its domain to its range. Every place follows from the
    ontology alone: nothing of the drawing is kept in its file, so the Turtle stays as any other tool writes it. Nothing
    here draws. */
-import type { Point } from '../../../../../core/client/common/tool/kit';
+import type { Point } from '../../../../../core/client/portal/tool/kit';
 import { iri, RDF_TYPE, tripleKey } from '../format/turtle';
-import { assertionsOf, entitiesOf, namedOf, objectsOf, parentsOf, shownName, typesOf } from '../model/ontology-parts';
-import { DOMAIN, RANGE, SUB_CLASS, type Ontology } from '../model/owl';
+import { assertionsOf, entitiesOf, namedOf, objectsOf, parentsOf, shownName, typesOf } from '../format/ontology-parts';
+import { DOMAIN, RANGE, SUB_CLASS, type Ontology } from '../format/owl';
 import { elementOf } from './shared';
 import { present } from '../../../../../core/platform/present';
 

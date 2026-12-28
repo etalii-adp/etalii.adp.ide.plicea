@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { base64Of, bytesOf } from '../../../../../core/platform/base64';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
+import { base64Of, bytesOf } from '../../../../../core/platform/texts/base64';
 import { leading, nth, present } from '../../../../../core/platform/present';
 import type { Finding } from '../../../../../core/platform/service/statement';
 import {

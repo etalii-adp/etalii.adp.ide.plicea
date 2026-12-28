@@ -6,7 +6,7 @@ import { readText, readdir, realpath, statIfThere } from '../../../files';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { Refused } from '../../../storage/backend';
-import { repositoryOf } from '../where';
+import { repositoryOf } from '../files/where';
 import { SETTINGS_FILE } from '../../../storage/rules/names-and-paths';
 import { readSettings } from '../../../disk/write-settings';
 import { SOLUTION } from '../nodes';

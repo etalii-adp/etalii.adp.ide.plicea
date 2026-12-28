@@ -26,7 +26,7 @@ import {
 } from './opened';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { type Mode, type Scene, type Sheet, joinedBox, movable, placeIn, readOf, sceneOf } from './scene';
-import { type Box, type Item, topOf } from '../model/report';
+import { type Box, type Item, topOf } from '../format/report';
 import {
   type Edits,
   KEYS,
@@ -48,15 +48,15 @@ import {
   useFollowed,
   useHeldSelect,
   wayOfKey,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { chartNow, followItems, inList, movedKey, tableNow } from './follow';
-import { type Files, type Ordering, titled } from '../model/format';
+import { type Files, type Ordering, titled } from '../format/format';
 import { changesOf } from './changes';
 import { chooseFile, pictureOf, useFiles } from './files';
 import { REPORT, type ReportBox, SECTION, saidOf, withColumn } from './properties';
 import { present } from '../../../../../core/platform/present';
 import { IMAGE, WAYS, chartIn, drawsNew } from './toolbox';
-import { type NewKind, asKind, composed, dataOf, mainSectionOf, putAt } from '../model/compose';
+import { type NewKind, asKind, composed, dataOf, mainSectionOf, putAt } from '../format/compose';
 import { kindSaid } from '../chart/kinds';
 import { columnOf, lineUps } from './sheet-of';
 

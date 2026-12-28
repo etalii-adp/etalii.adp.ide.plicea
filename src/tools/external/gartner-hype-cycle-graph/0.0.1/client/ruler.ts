@@ -1,4 +1,4 @@
-import { useZoom } from '../../../../../core/client/common/tool/kit';
+import { useZoom } from '../../../../../core/client/portal/tool/kit';
 
 /* how wide a year on the ruler has to be for each year to be said, in pixels as it is seen */
 const YEAR = 44;

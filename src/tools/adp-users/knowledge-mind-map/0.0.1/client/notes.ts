@@ -8,7 +8,7 @@ import {
   type MenuEntry,
   type Shown,
   type StickyNotesOf,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 
 /* how an element of the map that is a note is named: n: and the note's id */
 export const NOTE_MARK = 'n:';

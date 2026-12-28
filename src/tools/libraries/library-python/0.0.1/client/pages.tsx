@@ -2,6 +2,7 @@
    the project, the packages it depends on, each with the versions that fit, where it comes from and what it is needed
    for, and the programs it installs. A field is set when it is left or its choice changes. The file is read and changed
    through manifest.ts (useManifest). */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import {
   AddButton,
@@ -14,20 +15,12 @@ import {
   type PythonDependency,
   type PythonField,
   type PythonFields,
-  type PythonSource,
   type PythonUse,
 } from '../pyproject/python-fields';
-import {
-  moveDependency,
-  removeDependency,
-  removeScript,
-  setDependency,
-  setField,
-  setScript,
-  type DependencyChange,
-} from '../pyproject';
+import { moveDependency, removeDependency, removeScript, setDependency, setField, setScript } from '../pyproject';
 import { useOf, useSaid } from '../pyproject/reading';
 import { useTypedDependency, useTypedScript, type ManifestView } from './manifest';
+import { sourceWords, changeTo, SOURCES, NEW } from './sources';
 
 const LABELS: Readonly<Record<PythonField, readonly [label: string, placeholder: string]>> = {
   name: ['Name', 'As atlas-readings'],
@@ -66,17 +59,6 @@ export const FieldsPage = ({ m, fields }: { m: ManifestView; fields: PythonField
   </>
 );
 
-const SOURCES: ReadonlyArray<readonly [Exclude<PythonSource, 'address'>, string, string]> = [
-  ['index', 'PyPI', 'Its versions, as >=0.28'],
-  ['workspace', 'The workspace', ''],
-  ['path', 'A folder', 'Its folder, as ../atlas-readings'],
-  ['git', 'A git repository', 'Its address, as https://github.com/encode/httpx'],
-];
-const sourceWords = (source: PythonSource): string => SOURCES.find(([name]) => name === source)?.[1] ?? 'An address';
-/* what is said of a dependency by its source: the versions of one of an index, else where it comes from */
-const changeTo = (source: PythonSource, value: string): DependencyChange =>
-  source === 'index' ? { versions: value } : { source, from: value };
-
 const Row = ({ m, one, uses }: { m: ManifestView; one: PythonDependency; uses: readonly PythonUse[] }): VNode => {
   const value = one.source === 'index' ? one.versions : one.from;
   return (
@@ -107,8 +89,7 @@ const Row = ({ m, one, uses }: { m: ManifestView; one: PythonDependency; uses: r
         )}
       </td>
       <td>
-        <select
-          class="in"
+        <Dropdown
           aria-label={`What ${one.name} is needed for`}
           value={one.use}
           disabled={m.locked}
@@ -124,7 +105,7 @@ const Row = ({ m, one, uses }: { m: ManifestView; one: PythonDependency; uses: r
               {useSaid(use)}
             </option>
           ))}
-        </select>
+        </Dropdown>
       </td>
       <td>
         <RemoveButton
@@ -138,9 +119,6 @@ const Row = ({ m, one, uses }: { m: ManifestView; one: PythonDependency; uses: r
     </tr>
   );
 };
-
-/* the choices of a use that has no dependency yet, whose name is typed */
-const NEW = { group: 'group', extra: 'extra' } as const;
 
 /** The packages a project depends on, or those of the people who work on a workspace. */
 export const DependenciesPage = ({ m }: { m: ManifestView }): VNode => {
@@ -198,8 +176,7 @@ export const DependenciesPage = ({ m }: { m: ManifestView }): VNode => {
               typed.setName(event.currentTarget.value);
             }}
           />
-          <select
-            class="in"
+          <Dropdown
             aria-label="Where it comes from"
             value={typed.source}
             disabled={m.locked}
@@ -212,7 +189,7 @@ export const DependenciesPage = ({ m }: { m: ManifestView }): VNode => {
                 {label}
               </option>
             ))}
-          </select>
+          </Dropdown>
           {typed.source === 'workspace' ? (
             <span></span>
           ) : (
@@ -227,8 +204,7 @@ export const DependenciesPage = ({ m }: { m: ManifestView }): VNode => {
               }}
             />
           )}
-          <select
-            class="in"
+          <Dropdown
             aria-label="What it is needed for"
             value={typed.use}
             disabled={m.locked}
@@ -243,7 +219,7 @@ export const DependenciesPage = ({ m }: { m: ManifestView }): VNode => {
             ))}
             <option value={NEW.group}>A new group</option>
             {project ? <option value={NEW.extra}>A new extra</option> : null}
-          </select>
+          </Dropdown>
           {named ? (
             <input
               class="in cd-below"

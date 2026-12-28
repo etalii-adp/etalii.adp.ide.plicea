@@ -11,7 +11,7 @@ import {
   removes,
   toolBy,
   typed,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyKind } from '../../document';
 import {
   type Doc,
@@ -36,7 +36,7 @@ import { useEffect } from 'preact/hooks';
 import { addRowNamed, relateByIds } from '../operations';
 import { type Outcome, activeView, addView, deleteView, freshId, switchView } from '../operations/views-and-filters';
 import { addItem, deleteRows, setRelationLimit, setRelationShows, setRelationTarget } from '../operations/rows';
-import { linkableFrom } from '../cells';
+import { linkableFrom } from '../sheet/cells';
 import { rowsIn, titleOf, valueOf } from '../query';
 import { rolledUp } from '../rollup';
 import { valueControl } from './value-control';

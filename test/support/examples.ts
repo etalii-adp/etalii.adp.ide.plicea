@@ -4,7 +4,7 @@ import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
-import { catalogue } from '../../src/core/service/common/catalogue';
+import { catalogue } from '../../src/core/service/catalogue';
 import { pictureType } from '../../src/core/storage';
 import { readProject, type Part } from '../../src/core/disk/project';
 import { ownFiles } from '../../scripts/own-files.mjs';

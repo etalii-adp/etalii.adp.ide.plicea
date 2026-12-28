@@ -1,4 +1,5 @@
 /* What the description of a class of an ontology looks like. */
+import { Dropdown } from '../../../../../../core/client/portal/tool/kit';
 import {
   ANNOTATION_FIELDS,
   type Describing,
@@ -13,10 +14,10 @@ import type { ComponentChildren, VNode } from 'preact';
 import { present } from '../../../../../../core/platform/present';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { RDF_TYPE, type Term, tripleKey } from '../../format/turtle';
-import { instancesOf, ownOf, shortName, shownName } from '../../model/ontology-parts';
-import { addAnnotation, removeTriple, setLinked } from '../../model/edit';
-import { said } from '../../model/manchester';
-import { DISJOINT_WITH, EQUIVALENT_CLASS, SUB_CLASS } from '../../model/owl';
+import { instancesOf, ownOf, shortName, shownName } from '../../format/ontology-parts';
+import { addAnnotation, removeTriple, setLinked } from '../../format/edit';
+import { said } from '../../format/manchester';
+import { DISJOINT_WITH, EQUIVALENT_CLASS, SUB_CLASS } from '../../format/owl';
 import { disjointGroupsOf } from './view-with';
 
 /* The row that adds to a section, under its title once its + is pressed: its fields, and Add, which hands their values
@@ -43,11 +44,10 @@ const Adder = (props: {
     >
       {fields.map((field, index) =>
         'options' in field ? (
-          <select
+          <Dropdown
             key={index}
-            class="in"
             aria-label={field.label}
-            ref={index === 0 ? element => void (first.current = element) : null}
+            at={index === 0 ? element => void (first.current = element) : null}
             value={shown[index]}
             onChange={event => {
               setAt(index, (event.target as HTMLSelectElement).value);
@@ -58,7 +58,7 @@ const Adder = (props: {
                 {label}
               </option>
             ))}
-          </select>
+          </Dropdown>
         ) : field.when && !field.when(shown) ? (
           ''
         ) : (

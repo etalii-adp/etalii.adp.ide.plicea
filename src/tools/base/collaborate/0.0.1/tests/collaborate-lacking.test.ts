@@ -7,7 +7,7 @@ import { form as noteForm } from '../../../../../../test/support/tools/test-note
 import { GuestCollaboration, HostCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { TOOL } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
-import type { Item, SharedPage } from '../../../../../core/client/common/tool/kit';
+import type { Item, SharedPage } from '../../../../../core/client/portal/tool/kit';
 import { standIn } from '../../../../../../test/support/stand-in';
 import { answered } from '../client/asks';
 

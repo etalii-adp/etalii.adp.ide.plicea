@@ -3,9 +3,9 @@
    that the hierarchy holds. Which programs a project has is worked out from its pyproject.toml and the names of its
    Python files (../targets.ts). A program is chosen by a value that holds the path of its pyproject.toml from the item's
    folder (empty for the item's own) and its name. */
-import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { debugItem } from '../../../../ide/ide-debug/0.0.1/client/public';
-import { PYTHON_DEBUGS } from '../debugs';
+import { PYTHON_DEBUGS } from '../debugging/debugs';
 import type { GivenProgram } from '../programs';
 import { projectNameOf, projectPathOf, readPyproject, workspaceHolds } from '../pyproject';
 import type { Pyproject } from '../pyproject/reading';

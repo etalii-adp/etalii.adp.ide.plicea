@@ -2,7 +2,7 @@
    of the website it shows, written into its file as one command that Undo takes back, and Open in Browser. An address
    typed without https:// is taken as one of https. What is wrong with an address the service finds in the file, and
    the Problems list it (service/checks/checks.ts). */
-import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { urlOf, urlFault, withUrl } from '../document';
 import { openInBrowser } from './links';
 

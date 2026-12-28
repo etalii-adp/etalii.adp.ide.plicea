@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { userTools } from '../../../../../core/loader/set';
 import { form } from '../disk/disk';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
-import { language } from '../model/language';
+import { language } from '../format/language';
 import { agent, checks } from '../service/service';
 import { kind } from '../tool';
 import { standIn } from '../../../../../../test/support/stand-in';

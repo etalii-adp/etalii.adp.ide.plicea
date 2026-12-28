@@ -14,12 +14,8 @@ import { test } from 'node:test';
 import { parse } from 'yaml';
 import { needsIn, versionOf } from '../../scripts/tool-needs.mjs';
 import '../support/page-tools';
-import {
-  kinds as kindsOf,
-  options as optionsOf,
-  words as wordsOf,
-} from '../../src/core/service/common/catalogue/kinds';
-import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
+import { kinds as kindsOf, options as optionsOf, words as wordsOf } from '../../src/core/service/catalogue/kinds';
+import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/catalogue/wizard';
 import { readSettings, writeSettings } from '../../src/core/disk/write-settings';
 import type { Settings } from '../../src/core/platform/adp-file';
 import { TOOLS as FROM_FOLDERS } from 'plicea:tools';
@@ -165,8 +161,7 @@ const OWN = [
   /* what the tool says of itself to the pages (src/core/client/contract/statement.ts) */
   'client.ts',
   'view.ts',
-  'view.tsx',
-  /* what view.ts and view.tsx both read, where view.ts draws view.tsx */
+  /* what the module and the template of a view both read, where the module draws the template */
   'view-shared.ts',
   'view.css',
   'opened.ts',
@@ -503,7 +498,6 @@ test('a tool the pages show has a folder of the pages with its view, and no fold
     assert.ok(kind, `${folder} is of no kind of the catalogue`);
     const files = readdirSync(client(folder));
     assert.deepEqual(strays(folder, 'client', OWN), [], `${folder} holds a file no folder of a tool has`);
-    assert.ok(!files.includes('view.tsx') || files.includes('view.ts'), `${folder}: a template of no view`);
     assert.ok(!files.includes('opened.tsx') || files.includes('opened.ts'), `${folder}: a template of nothing opened`);
   }
   /* what opens in a tool has the view of that tool, and nothing else has one */

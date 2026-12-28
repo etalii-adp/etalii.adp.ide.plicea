@@ -24,7 +24,7 @@ The code of a tool is in `<tool>/<version>/` beside its `.adpt` file. A file is 
 | `document.ts` | The shape of the document of an item, an empty one, and whether a value is one |
 | `disk/disk.ts` | How the document is read from its file and written back (`form`) |
 | `disk/starter.ts` | What a new item starts with: `newExampleFile` for a person, `newEmptyFile` for the agent, `newFolder` for a kind that is a folder with files |
-| `model/*.ts` | What the page and the service share: `edits.ts` changes a document, `findings.ts` says what is wrong with one |
+| `format/*.ts` | What the page and the service share: `edits.ts` changes a document, `findings.ts` says what is wrong with one |
 | `client/client.ts` | What the tool says of itself to the page (`ToolClient`) |
 | `client/view.ts` | What the page knows before it opens an item: `view` and `shows` |
 | `client/opened.ts`, `client/opened.tsx` | The page of an item: what it works out in the `.ts`, what it looks like in the `.tsx` |
@@ -51,7 +51,7 @@ The code is written as if the tool stood in `src/tools/<set>/<tool>/<version>/` 
 
 What may be imported:
 
-- The core: anything `tool_builder_find_api` finds. On the page that is above all the tool kit, `core/client/common/tool/kit`; in the service the agent kit, `core/platform/service/agent-kit`; on both sides `core/platform/`.
+- The core: anything `tool_builder_find_api` finds. On the page that is above all the tool kit, `core/client/portal/tool/kit`; in the service the agent kit, `core/platform/service/agent-kit`; on both sides `core/platform/`.
 - Another tool: only its `public.ts`, `client/public.ts`, `service/public.ts` and `disk/public.ts`, and only of a tool that is named among the needs.
 - The npm packages Plicea lends: `preact`, `preact/hooks`, `yaml`, `parse5`, `saxes`, `@babel/parser`, `@etalii/lark` and the Markdown readers of mdast. No other package of npm can be used; `tool_builder_check` says so.
 - The texts of a folder of your tool: `import { texts } from 'folder-texts:./templates'` in `disk/wizard.ts` holds every file of `disk/templates/` by its path from there. Keep each as `<name>.txt`; the name in `texts` is without that ending.
@@ -92,14 +92,14 @@ import { emptyDocument, type ToolDocument } from '../document';
 export const form = yamlForm<ToolDocument>({ identified: false, empty: emptyDocument });
 ```
 
-Another format than YAML has a reader and a writer of its own in `model/`, with the same three functions: read the text, write the document, and leave what the tool does not know as it was. The libraries read XML (`library-xml`), TOML (`library-toml`) and grammars (`@etalii/lark`). A tool that works on the text itself, as an editor does, has `applies.text` set, and its document is `{ text }`.
+Another format than YAML has a reader and a writer of its own in `format/`, with the same three functions: read the text, write the document, and leave what the tool does not know as it was. The libraries read XML (`library-xml`), TOML (`library-toml`) and grammars (`@etalii/lark`). A tool that works on the text itself, as an editor does, has `applies.text` set, and its document is `{ text }`.
 
 ## Changes of a document
 
-Every change is a plain function on the document in `model/edits.ts`, and the page and the agent call the same one, so that both do the same. It changes the document it is given; the page hands it a copy and makes one step of Undo of it.
+Every change is a plain function on the document in `format/edits.ts`, and the page and the agent call the same one, so that both do the same. It changes the document it is given; the page hands it a copy and makes one step of Undo of it.
 
 ```ts
-// model/edits.ts
+// format/edits.ts
 /* What changes a document: the page and the agent make every change with these. */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { Entry, ToolDocument } from '../document';
@@ -136,7 +136,7 @@ export function moveEntry(doc: ToolDocument, id: string, to: number): void {
 
 A mistake a person has to put right is always shown in the Problems, never in a notice. There are three places to say one:
 
-- `model/findings.ts` has `readsDocument`, which says what keeps the tool from reading a file at all, and `findingsOf`, which says what is wrong with a document it can read. `client/reads.ts` hands the first to the page, and `service/checks/checks.ts` runs the second whenever the file changes, whoever changed it.
+- `format/findings.ts` has `readsDocument`, which says what keeps the tool from reading a file at all, and `findingsOf`, which says what is wrong with a document it can read. `client/reads.ts` hands the first to the page, and `service/checks/checks.ts` runs the second whenever the file changes, whoever changed it.
 - `host.problems.report(item, [{ severity: 'error', message, select }])` on the page says what is wrong while the item is open; an empty list takes it away.
 - `host.problems.failed(item, message)` on the page says that something the person did failed.
 
@@ -149,7 +149,7 @@ A finding is a whole sentence that names the part it is about and says what is w
 ```ts
 // client/view.ts
 /* What the page knows of the tool before an item of it opens. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened.tsx'));
 export const shows = ['text', 'designer'] as const;
@@ -170,7 +170,7 @@ The host has a face for each part of the IDE: `host.shell` (menus with `menu`, q
 
 ## Looks and styles
 
-The styles of the tool are in `client/view.css`, and every class begins with the id of the tool, so that no other tool's page changes. Never write a colour: use the properties of `src/core/client/common/css/tokens.css`, which follow the theme, such as `--bg`, `--editor`, `--fg`, `--muted`, `--line`, `--accent`, `--hover`, `--sel`, `--red` and `--green`. What Plicea draws already is used as it is: a button is `class="btn"`, a row of tabs is `TabStrip` with `Tab`, a panel at the side is `Side`, a border that is dragged is `Sash`, what is being worked on is `InfinitySpark`, and an empty page is `Nothing`. An icon is `ico('name')` of ide-symbols.
+The styles of the tool are in `client/view.css`, and every class begins with the id of the tool, so that no other tool's page changes. Never write a colour: use the properties of `src/core/client/portal/css/tokens.css`, which follow the theme, such as `--bg`, `--editor`, `--fg`, `--muted`, `--line`, `--accent`, `--hover`, `--sel`, `--red` and `--green`. What Plicea draws already is used as it is: a button is `class="btn"`, a row of tabs is `TabStrip` with `Tab`, a panel at the side is `Side`, a border that is dragged is `Sash`, what is being worked on is `InfinitySpark`, and an empty page is `Nothing`. An icon is `ico('name')` of ide-symbols.
 
 A label is short and says what it does, with capitals as in a title: Add Entry. An entry of a menu never ends in dots.
 
@@ -192,8 +192,8 @@ import type { AgentForm, AgentFunction } from '../../../../../../core/platform/s
 import { agentFunction, copyOf, namedIn, numberArg, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { form } from '../../disk/disk';
 import type { Entry, ToolDocument } from '../../document';
-import { addEntry, moveEntry, removeEntry, setEntry } from '../../model/edits';
-import { findingsOf } from '../../model/findings';
+import { addEntry, moveEntry, removeEntry, setEntry } from '../../format/edits';
+import { findingsOf } from '../../format/findings';
 
 const ENTRY = { type: 'string', description: 'The entry, by its name or its id.' } as const;
 const NAME = { type: 'string', description: 'What the entry is called.' } as const;
@@ -286,7 +286,7 @@ A guest of a collaboration who does not have the tool gets it from the host once
 import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
 import { form } from '../../disk/disk';
 import type { ToolDocument } from '../../document';
-import type { Counted } from '../../model/count';
+import type { Counted } from '../../format/count';
 
 const count: ToolCall<{ least?: number }, Counted> = {
   title: 'Count the words',
@@ -339,7 +339,7 @@ What the host of a call offers (`ToolServiceHost` in `src/core/platform/service/
 An answer of the service should take a moment. What takes longer, as reading a large file or comparing many, goes in `worker/worker.ts`, which runs beside the service. What it is asked and what it answers is plain data, and it reaches no file and no network: the call reads those and hands them over. It imports files of its own tool alone, and of Plicea and other tools only types, so the call reads the document and hands over what is in it.
 
 ```ts
-// model/count.ts
+// format/count.ts
 /* How many words a text holds. */
 export interface Counted {
   readonly words: number;
@@ -353,7 +353,7 @@ export const countWords = (text: string, least = 1): Counted => ({
 // worker/worker.ts
 /* The work of the tool that takes long, beside its service. */
 import type { ToolWork } from '../../../../../core/platform/service/tool-work';
-import { countWords } from '../model/count';
+import { countWords } from '../format/count';
 
 export const work: ToolWork = {
   run: asked => {
@@ -375,7 +375,7 @@ Service code of a tool never imports the `service/public.ts` of a tool that is n
 This reads TOML with the TOML library, which `tool_builder_set_need` with `library-toml` allows:
 
 ```ts
-// model/toml.ts
+// format/toml.ts
 /* The names of the tables of a TOML text, read with Plicea's TOML library. */
 import { readToml } from '../../../../libraries/library-toml/0.0.1/public';
 
@@ -428,8 +428,8 @@ Good test data has what goes wrong in practice: an empty document, a long one, a
 /* How the words of a document are counted. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countWords } from '../model/count';
-import { tablesOf } from '../model/toml';
+import { countWords } from '../format/count';
+import { tablesOf } from '../format/toml';
 
 test('the words of a text are counted, in any script', () => {
   assert.equal(countWords('Één twee, drie').words, 3);

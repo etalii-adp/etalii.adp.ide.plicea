@@ -1,7 +1,7 @@
 /* What the agent can do with the hierarchy of a project. */
 import type { Workspace } from '../../stores/shared';
 import type { Opened } from '../../stores/opened';
-import type { Call } from '../../../common/core';
+import type { Call } from '../../../calls/core';
 import type { Node } from '../../nodes';
 import type { AgentTool, AgentToolAnswer } from '../function';
 import { Refused } from '../../../../storage/backend';
@@ -11,7 +11,7 @@ import { toolOf } from '../../../../platform/kind';
 import { isFlow } from '../../../../platform/adp-file';
 import { DEEPEST, DEPTH, ITEM, LEVEL, MOST_LINES, ON_CANVAS, maybeWords, whole, words } from './hierarchy-arguments';
 import { Solution } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import { options } from '../../../common/catalogue/kinds';
+import { options } from '../../../catalogue/kinds';
 import { Levels } from '../../../../storage/gen/adp/storage/v1/levels_pb';
 import { stated } from '../../../../platform/fields';
 

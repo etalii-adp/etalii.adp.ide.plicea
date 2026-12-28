@@ -14,8 +14,8 @@ import { levelIn, listFolderIn } from '../../src/core/service/workspace/stores/l
 import { TOOL_FOLDERS } from '../../src/core/storage/rules';
 import { packageTool } from '../../scripts/tool-package.mjs';
 import { provideTools } from '../../src/core/loader/set';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
-import { ProjectTools } from '../../src/core/service/workspace/tool-loading';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
+import { ProjectTools } from '../../src/core/service/workspace/tools/tool-loading';
 
 const said = (tool: string, needs: readonly ToolNeed[] = []) => ({
   tool,

@@ -1,5 +1,5 @@
 /* Adds an item to a level of the hierarchy, or takes in what is on the disk already. */
-import * as text from '../text';
+import * as text from '../files/text';
 import { LINK, type Node, SOLUTION, leadsToOwn, readOnly, readThrough } from '../nodes';
 import type { DiskProject } from '../project';
 import { type Worked, invalid, sheetOf, written } from './sheets';
@@ -12,14 +12,14 @@ import { asFolder, keptAs, startedAs } from '../create';
 import { newDiskName, wholeName } from '../../../disk/names';
 import { join, settingsPath } from '../../../disk/errors';
 import { newShortGuid } from '../../../storage/ids';
-import { newFolderOf, starterOf } from '../../common/starters';
-import type { Step } from '../write';
+import { newFolderOf, starterOf } from '../../making/starters';
+import type { Step } from '../files/write';
 import type { Settings } from '../../../platform/adp-file';
 import { SHARED_HEADER } from '../../../disk/pairs-of';
-import { inherits } from '../../common/catalogue/kinds';
+import { inherits } from '../../catalogue/kinds';
 import { writeSettings } from '../../../disk/write-settings';
 import { stampDocument } from '../../../loader/documents';
-import { bytesOf } from '../../../platform/base64';
+import { bytesOf } from '../../../platform/texts/base64';
 import { statIfThere } from '../../../files';
 
 /* an element a person changes here, refused for one that is read through a link to a branch or a tag (FR-040) */

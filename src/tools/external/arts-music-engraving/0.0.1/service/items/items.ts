@@ -8,9 +8,9 @@ import {
   type ItemsForm,
   type LinkableItem,
 } from '../../../../../../core/platform/service/items';
-import { scoreOfTexts } from '../../format/settled';
-import { readLily } from '../../format/syntax';
-import type { Score, Staff, StaffGroup } from '../../model/types';
+import { scoreOfTexts } from '../../format/reading/settled';
+import { readLily } from '../../format/reading/syntax';
+import type { Score, Staff, StaffGroup } from '../../format/types';
 import { present, nonEmpty } from '../../../../../../core/platform/present';
 
 const stavesOf = (group: StaffGroup): Staff[] =>

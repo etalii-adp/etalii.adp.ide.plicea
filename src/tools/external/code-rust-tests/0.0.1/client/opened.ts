@@ -9,7 +9,7 @@
    worked out here (useTests); opened.tsx draws it. */
 import { h, type VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { draw, type Item, type Tool, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { draw, type Item, type Tool, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { FoundTest } from '../../../../libraries/library-rust/0.0.1/public';
 import {
   cratesAt,

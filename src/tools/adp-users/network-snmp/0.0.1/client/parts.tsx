@@ -1,9 +1,10 @@
 /* The small parts the page of SNMP Devices is made of: a button with an icon, a line that is typed in, and a value of a
    device that can be given another. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { settingType } from '../model/mib';
-import { namesOf } from '../model/values';
+import { settingType } from '../format/mib';
+import { namesOf } from '../format/values';
 import type { SnmpPage } from './page';
 import { useTyped, wantOf } from './parts';
 
@@ -83,8 +84,7 @@ export const Choose = <T extends string>({
   label: string;
   locked: boolean;
 }): VNode => (
-  <select
-    class="in"
+  <Dropdown
     aria-label={label}
     value={value}
     disabled={locked}
@@ -97,7 +97,7 @@ export const Choose = <T extends string>({
         {one.label}
       </option>
     ))}
-  </select>
+  </Dropdown>
 );
 
 /** A value of a device that can be set: what it is or, where the document wants another, what it should be, with what

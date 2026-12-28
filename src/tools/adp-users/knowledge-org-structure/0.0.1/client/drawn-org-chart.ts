@@ -8,7 +8,7 @@ import type {
   Point,
   Presence,
   Shown,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { OrgDocument } from '../document';
 import { LINE_TYPES, LINE_TYPE_NAMES, childrenOf, linesOf, parentOf, topsOf } from './operations';
 import { type Finding, addLine, whyNotLine } from './folds-lines-and-findings';

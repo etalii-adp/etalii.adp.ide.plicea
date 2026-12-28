@@ -20,8 +20,8 @@ import {
 } from './repository';
 import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
-import { textOrder } from '../../platform/order';
-import { asText } from '../../platform/as-text';
+import { textOrder } from '../../platform/texts/order';
+import { asText } from '../../platform/texts/as-text';
 import { nth } from '../../platform/present';
 
 /* what a link to another repository is in a tree, as the number of its mode: no file of this one */

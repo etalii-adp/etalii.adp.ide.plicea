@@ -1,6 +1,6 @@
 /* The files of the code of a tool: listed, read, written, changed and removed, each change one step of Undo. */
 import type { ToolCall } from '../../../../../../core/platform/service/tool-call';
-import type { Texts } from '../../model/work';
+import type { Texts } from '../../format/work';
 import { filesIn, pathIn, workOf, write } from './code';
 
 const PATH = {
@@ -120,7 +120,7 @@ export const write_files: ToolCall<{ files: ReadonlyArray<{ path: string; text: 
     meta: {
       title: 'Write files of the tool',
       effect: { does: 'changes' },
-      examples: [{ files: [{ path: 'model/count.ts', text: 'export const count = 1;\n' }] }],
+      examples: [{ files: [{ path: 'format/count.ts', text: 'export const count = 1;\n' }] }],
     },
     said: ({ folder, files }) =>
       `Written in ${folder}: ${files.join(', ')}. Check the code now with tool_builder_check.`,

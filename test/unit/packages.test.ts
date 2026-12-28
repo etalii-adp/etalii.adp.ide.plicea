@@ -55,7 +55,7 @@ test('a package of a tool says what each side takes, and the service of this Pli
     const into = await packageTool(join('src', 'tools', 'adp-users', 'knowledge-mind-map'), '0.2.0', out);
     const said = JSON.parse(await readFile(join(into, 'tool.json'), 'utf8')) as ToolPackage;
     assert.equal(packageRefused(said), '');
-    assert.ok(Object.keys(said.imports?.client ?? {}).includes('src/core/client/common/tool/kit'));
+    assert.ok(Object.keys(said.imports?.client ?? {}).includes('src/core/client/portal/tool/kit'));
     assert.ok(Object.keys(said.imports?.service ?? {}).length > 0);
     assert.deepEqual(importsMissing(said.imports?.service, SERVICE_MODULES), []);
     /* a Plicea that lends less refuses it before its code runs */

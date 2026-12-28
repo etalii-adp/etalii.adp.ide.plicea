@@ -11,8 +11,10 @@ import { requested } from '../../../../network';
 const MOST_SHOWN = 20 * 1024 * 1024;
 /* whether the API and the model take a file in what a function answered: Gemini's do from the third generation on, and the
    chat completions other servers copy take words alone */
-const takesFiles = (api: Dialect, model: string): boolean =>
-  api === 'anthropic' || api === 'responses' || (api === 'gemini' && Number(/gemini-(\d+)/.exec(model)?.[1] ?? 0) >= 3);
+const takesFiles = (dialect: Dialect, model: string): boolean =>
+  dialect === 'anthropic' ||
+  dialect === 'responses' ||
+  (dialect === 'gemini' && Number(/gemini-(\d+)/.exec(model)?.[1] ?? 0) >= 3);
 /* an answer as the model can be sent it: with its file, or with words that say why not */
 export function sendable(answer: AgentToolAnswer, api: Dialect, model: string, shown: number): AgentToolAnswer {
   const { file, ...words } = answer;

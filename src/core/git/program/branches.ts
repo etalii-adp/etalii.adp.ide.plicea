@@ -6,7 +6,7 @@
    difference of two commits beside the changes, and what a branch has that another has not is the log of one without
    the other. */
 import { ChangeState, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import { rollback } from './commit';
+import { rollback } from './changes/commit';
 import { changing } from './run';
 import type { Changed, RootRead } from './status';
 import { commitsOf, filesBetween, type CommitRead, type FileRead } from './update';

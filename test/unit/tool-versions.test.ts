@@ -29,8 +29,8 @@ import {
   TOOL_REPOSITORIES,
 } from '../../src/core/storage/rules';
 import { userTools } from '../../src/core/loader/set';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
-import { ProjectTools } from '../../src/core/service/workspace/tool-loading';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
+import { ProjectTools } from '../../src/core/service/workspace/tools/tool-loading';
 
 const there = (version: string, location = 'x'): ToolVersionThere => ({
   tool: 'knowledge-mind-map',

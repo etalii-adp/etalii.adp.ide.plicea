@@ -3,7 +3,7 @@ import { Git } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
 import { isProtected, outgoing, addRemote, pushCredentials } from '../../../../ide/ide-git/0.0.1/service/public';
 import { addressed, named } from './remotes';
 import { commitOf, fileOf } from './context';
-import type { GitContext } from './steps';
+import type { GitContext } from './steps/steps';
 import { inTurn } from './host';
 
 /* Has the server answer the calls of git about pushing: what a push would send, and the push itself. */

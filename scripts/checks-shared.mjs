@@ -19,12 +19,12 @@ const BACKEND_TOOL =
 export const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the check that a value is there instead of `!` (ADP-SAFETY-006), a value of no known type as a text, a record without
    one of its keys, and the shapes of what an .adp file holds: every part of the code may use them */
-export const PLAIN_HELPERS = ['present', 'as-text', 'drop', 'fields', 'adp-file', 'repeated'].map(
+export const PLAIN_HELPERS = ['present', 'texts/as-text', 'drop', 'fields', 'adp-file', 'texts/repeated'].map(
   name => 'src/core/platform/' + name,
 );
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT =
-  /^src\/core\/(platform\/(kind|formerly|starting|order|client\/[\w-]+)|loader\/client\/[\w-]+)(\.ts)?$/;
+  /^src\/core\/(platform\/(kind|formerly|starting|texts\/order|client\/[\w-]+)|loader\/client\/[\w-]+)(\.ts)?$/;
 /* What every tool goes by, which is no tool: the platform, what a tool declares itself with and is handed
    (src/core/platform/), and the loader, which finds the tools, loads them and gives them to the page and the service
    (src/core/loader/). They were src/tools' own files until they moved into the core, and the rules hold them as they
@@ -93,19 +93,19 @@ const programs = [program, SERVICE.slice(0, -1), ...PROGRAM_GIT, ...STORE_TOOLS,
 export const isProgram = file => programs.some(folder => file === folder || file.startsWith(folder + '/'));
 
 /* The contract between the page and its tools (src/core/client/contract/contract.ts), held in both directions. A tool's folder
-   is handed the host where the page calls it (what it asks of the page), and imports src/core/client/common/tool/kit (what it is
+   is handed the host where the page calls it (what it asks of the page), and imports src/core/client/portal/tool/kit (what it is
    built from, holding nothing of the window) and src/core/client/contract/ (the types of both), the contracts of the
    catalogue (src/core/platform/, src/core/loader/), the folders of tools, and packages: nothing else of the page. The
    page reaches a tool only through the tool sets as it makes them of the packages (src/core/loader/client/page-tools.ts),
    or, in the tests, of the tools' folders while they are bundled (plicea:page-tools). What kit and host import, to the end, holds nothing of the window (toolSideIn). */
-export const TOOL_SIDE = 'src/core/client/common/tool/';
+export const TOOL_SIDE = 'src/core/client/portal/tool/';
 /* the tools' files of the page: all of src/tools/ that is not behind the storage */
 export const isTool = file => isToolFolder(file) && !isBackendTool(file);
 /* the files of the tools, of the page and of the service */
 export const isToolFolder = file => file.startsWith(tools) || isContract(file);
 /* The relay to GitHub's git service (spec 105) is deployed on its own: it imports nothing of the pages or the
    program. The worker that holds a clone in the browser runs the program's service, not the IDE's window: it imports
-   the program, which no page does, and nothing of src/core/client/common/ide/ or of a tool's folder. */
+   the program, which no page does, and nothing of src/core/client/portal/ide/ or of a tool's folder. */
 export const RELAY = 'src/collaboration-relay/';
 export const CLONE_WORKER = 'src/core/client/worker/';
 /* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by

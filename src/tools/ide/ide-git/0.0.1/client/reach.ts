@@ -9,7 +9,7 @@ import type {
   PartState,
   ProjectStorage,
   Storage,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 
 let reach: PageReach | undefined;
 export const reachOf = (given: PageReach): void => void (reach = given);

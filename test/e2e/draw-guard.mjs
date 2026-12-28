@@ -1,4 +1,4 @@
-/* What draw (src/core/client/common/dom.ts) puts in an element stays one copy when a part of it fails while it draws
+/* What draw (src/core/client/portal/dom.ts) puts in an element stays one copy when a part of it fails while it draws
    itself again: node test/e2e/draw-guard.mjs
 
    On 2026-12-19 a map view showed three maps side by side, each frozen where it was when it was last drawn: an error
@@ -13,7 +13,7 @@ import { chromium } from 'playwright';
 const entry = `
 import { h } from 'preact';
 import { useState } from 'preact/hooks';
-import { draw, tellDrawFailures } from ${JSON.stringify(resolve('src/core/client/common/dom.ts'))};
+import { draw, tellDrawFailures } from ${JSON.stringify(resolve('src/core/client/portal/dom.ts'))};
 let fails = 0;
 let poke = () => undefined;
 const told = [];

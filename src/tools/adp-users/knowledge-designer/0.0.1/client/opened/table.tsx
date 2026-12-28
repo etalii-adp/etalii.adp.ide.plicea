@@ -6,17 +6,17 @@ import { type NestedRow, type TableGroup, drawnOf, keyOfRow, linkedId } from '..
 import { setGroup, unsetGroup } from '../operations/groups-and-columns';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { EDITORS, type Row, SUMS_TALL, type SheetLine, title } from './drawn-table';
-import { Cell } from '../cells.tsx';
+import { Cell } from '../sheet/cells.tsx';
 import { ItemLabel } from '../../../../../ide/ide-links/0.0.1/client/public';
-import { RowLead, Selected, Sums } from '../rows.tsx';
+import { RowLead, Selected, Sums } from '../sheet/rows.tsx';
 import { addRow } from '../operations/property-types';
 import { moveAmong } from './use-editor-popup';
 import { Conditions, EditorPopup, GroupLabel, Groups, Sorts } from './editors.tsx';
 import { Columns, Items, Tabs } from './condition.tsx';
 import { FindBox } from '../../../../../libraries/library-filter-bar/0.0.1/client/public';
-import { Options } from '../columns/options.tsx';
-import { Headers } from '../columns/headers.tsx';
-import { PresenceRow, keyScope } from '../../../../../../core/client/common/tool/kit';
+import { Options } from '../sheet/columns/options.tsx';
+import { Headers } from '../sheet/columns/headers.tsx';
+import { PresenceRow, keyScope } from '../../../../../../core/client/portal/tool/kit';
 
 export const Table = (shown: TableShown): VNode => {
   const presented = useTable(shown);

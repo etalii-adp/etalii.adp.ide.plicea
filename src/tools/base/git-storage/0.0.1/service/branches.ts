@@ -18,10 +18,10 @@ import {
   take,
 } from '../../../../ide/ide-git/0.0.1/service/public';
 import { MIDDLE, stoppedAt, pathsOf, commitOf, fileOf } from './context';
-import type { GitContext } from './steps';
+import type { GitContext } from './steps/steps';
 import { accountOf, inTurn, type Account, type Call, type Opened } from './host';
-import { textOrder } from '../../../../../core/platform/order';
-import { asText } from '../../../../../core/platform/as-text';
+import { textOrder } from '../../../../../core/platform/texts/order';
+import { asText } from '../../../../../core/platform/texts/as-text';
 
 /* Has the server answer the calls of git about branches: check out, make, rename, delete and compare them. */
 export function serveBranches(context: GitContext): void {

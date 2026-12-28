@@ -22,7 +22,7 @@ const sheets = folder =>
   );
 /* the style sheets as the pages have them, each font a sheet names read from beside it into the sheet itself, so the
    text is measured in the pages' own Inter on every computer rather than in whatever font the system has */
-const css = [...sheets('src/core/client/common'), ...sheets('src/tools')].map(file =>
+const css = [...sheets('src/core/client/portal'), ...sheets('src/tools')].map(file =>
   readFileSync(file, 'utf8').replace(
     /url\(([^)'"]+\.woff2)\)/g,
     (_, font) => `url(data:font/woff2;base64,${readFileSync(join(dirname(file), font)).toString('base64')})`,

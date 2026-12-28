@@ -1,15 +1,15 @@
 /* The 3D view of a model: what is drawn is built again whenever the model is another, in the viewport of the scene
    library, which tells what was clicked and where a handle left an element. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { pickedOf, toggled, type Shown } from '../../../../../core/client/common/tool/kit';
+import { pickedOf, toggled, type Shown } from '../../../../../core/client/portal/tool/kit';
 import {
   threeKit,
   Viewport,
   type HandleMode,
   type Looked,
 } from '../../../../libraries/library-scene/0.0.1/client/public';
-import { elementIn } from '../model/elements';
-import type { Model } from '../model/model';
+import { elementIn } from '../format/elements';
+import type { Model } from '../format/model';
 import { stageOf } from './stage';
 import { change, why, type Box } from './working';
 

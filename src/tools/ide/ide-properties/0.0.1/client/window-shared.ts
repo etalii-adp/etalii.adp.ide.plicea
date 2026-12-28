@@ -4,8 +4,8 @@
 /* what a field says where the things it is of do not have the same */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
-import type { Choice } from '../../../../../core/client/common/tool/kit';
-import type { PropField, PropSlider, PropStepper } from '../../../../../core/client/common/tool/kit';
+import type { Choice } from '../../../../../core/client/portal/tool/kit';
+import type { PropField, PropSlider, PropStepper } from '../../../../../core/client/portal/tool/kit';
 import { useState, useRef, useEffect } from 'preact/hooks';
 
 export const DIFFERS = 'Differs';

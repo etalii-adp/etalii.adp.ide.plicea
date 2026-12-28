@@ -2,7 +2,7 @@
    what it takes and what answers for it, in words a model reads well. */
 import { cardsOf, composed, holds, rowOf, type Card, type Composition, type Pick } from './composition';
 import { examined, problemSaid } from './composition/examined';
-import { shown } from './layout';
+import { shown } from './arranging/layout';
 import type { Analysis } from './analysis';
 import type { DependenciesLanguage } from './language';
 

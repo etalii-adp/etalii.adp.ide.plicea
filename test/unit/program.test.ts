@@ -361,7 +361,7 @@ test('it serves its pages to its own address, and refuses another host, another 
 
 test("one listener serves both portals, or each has its own, and neither answers what is the other's", async () => {
   const files = (path: string): Page | undefined =>
-    ['index.html', 'login/index.html', 'admin/index.html', 'offline/index.html', 'common/boot.js'].includes(path)
+    ['index.html', 'login/index.html', 'admin/index.html', 'offline/index.html', 'portal/boot.js'].includes(path)
       ? { type: 'text/html; charset=utf-8', body: Buffer.from(`<p>${path}</p>`) }
       : undefined;
   const served: string[] = [];
@@ -385,7 +385,7 @@ test("one listener serves both portals, or each has its own, and neither answers
       assert.equal(answer.status, 503, path);
       assert.equal(answer.body, '<p>offline/index.html</p>', path);
     }
-    assert.equal((await ask(one.port, '/common/boot.js', own)).status, 200);
+    assert.equal((await ask(one.port, '/portal/boot.js', own)).status, 200);
     assert.equal((await ask(one.port, '/admin/', own)).body, '<p>admin/index.html</p>');
     open = true;
     assert.equal((await ask(one.port, '/login/', own)).body, '<p>login/index.html</p>');
@@ -411,7 +411,7 @@ test("one listener serves both portals, or each has its own, and neither answers
     assert.equal(await connect(user.port, '/admin/storage', page(user.port)), 404);
     assert.equal((await ask(admin.port, '/admin/', ofAdmin)).status, 200);
     /* what its pages load is there, and no page of the user portal */
-    assert.equal((await ask(admin.port, '/common/boot.js', ofAdmin)).status, 200);
+    assert.equal((await ask(admin.port, '/portal/boot.js', ofAdmin)).status, 200);
     for (const path of ['/', '/login/', '/offline/']) {
       assert.equal((await ask(admin.port, path, ofAdmin)).status, 404, path);
     }

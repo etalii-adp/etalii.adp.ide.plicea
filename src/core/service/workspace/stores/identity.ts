@@ -4,7 +4,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import {
   Identity,
   IdentityChangesSchema,

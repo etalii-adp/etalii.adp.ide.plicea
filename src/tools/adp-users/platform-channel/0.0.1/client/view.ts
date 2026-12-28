@@ -1,5 +1,5 @@
 /* A message channel shows in the designer of form-based settings. */
-import type { Tool } from '../../../../../core/client/common/tool/kit';
+import type { Tool } from '../../../../../core/client/portal/tool/kit';
 import { form } from '../../../../base/library-designers/0.0.1/client/public';
 
 export const view: Tool = form();

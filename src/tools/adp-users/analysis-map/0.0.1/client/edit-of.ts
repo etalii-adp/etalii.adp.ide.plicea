@@ -1,5 +1,5 @@
 /* What is chosen on the map view, its menu and its edits. */
-import type { Item, MenuEntry, PropGroup, Shown, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, MenuEntry, PropGroup, Shown, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { MapAt, MapEdit, MapTogether } from '../../../../libraries/library-geo/0.0.1/client/public';
 import type { ReadLayer } from './layers';
 import { LAYER_COLOURS, type MapDocument } from '../document';

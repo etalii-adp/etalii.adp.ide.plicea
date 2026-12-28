@@ -24,7 +24,7 @@ import { attachAdmin } from '../../src/core/service/workspace/admin/attach-admin
 import { makeAdmin } from '../../src/core/service/workspace/admin/make-admin';
 import type { AdminPortal } from '../../src/core/service/workspace/admin/service';
 import { SetUp } from '../../src/core/service/workspace/admin/setup';
-import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { Wire } from '../../src/core/service/backends/wire/client';
 import { noFaults, pair } from '../../src/core/service/backends/loopback/pair';
 import { Refused } from '../../src/core/storage/backend';
 import { Admin } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';

@@ -10,7 +10,7 @@ import {
   menuAfterPress,
   moveButton,
   wheelTurn,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   BARS,
   COLOURED,
@@ -35,8 +35,8 @@ import {
   dayOf,
   minuteOf,
   speedFor,
-} from '../model/history';
-import { File, Person, type Thing } from '../model/scene';
+} from '../format/history';
+import { File, Person, type Thing } from '../format/scene';
 import { MODES, type Mode } from './stage';
 import { clicked } from './clicked';
 

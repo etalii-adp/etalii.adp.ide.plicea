@@ -18,7 +18,7 @@ import {
   thingAt,
   useHeldSelect,
   useRenaming,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { type Finding, type Step, WORKFLOW, elementOf, jobElement, stepElement } from '../format/workflow';
 import { type Edited, addJob, addTrigger, newJobId, setWorkflow } from '../format/edit';
 import { JOBS, STEPS, WAYS, iconOfEvent } from './ways';

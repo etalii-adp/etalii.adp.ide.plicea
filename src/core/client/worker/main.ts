@@ -26,8 +26,8 @@ import { examplesInFolder, useExamples } from '../../service/workspace/examples'
 import { online } from './online-class';
 import type { Start } from './online';
 import { useFs, written } from './shims/current';
-import { offerToolCalls } from '../../service/workspace/tool-calls';
-import { offerToolWorkers } from '../../service/workspace/tool-workers';
+import { offerToolCalls } from '../../service/workspace/tools/tool-calls';
+import { offerToolWorkers } from '../../service/workspace/tools/tool-workers';
 import { lender } from '../../service/backends/worker/lent';
 import { nth, present } from '../../platform/present';
 import { webIo } from './web-io';

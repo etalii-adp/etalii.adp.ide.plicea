@@ -11,9 +11,9 @@ import {
   subjectOf,
 } from './describe';
 import { agentFunction as fn, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { edited, iriFor, removeEntity, renameEntity, setAnnotation } from '../../model/entities';
-import { SORT_NAMES } from '../../model/owl';
-import { addAnnotation } from '../../model/edit';
+import { edited, iriFor, removeEntity, renameEntity, setAnnotation } from '../../format/entities';
+import { SORT_NAMES } from '../../format/owl';
+import { addAnnotation } from '../../format/edit';
 
 export const entities: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

@@ -3,11 +3,11 @@
    device shows, one reading after the other. Where no device can be asked, as in the online version, the values the
    document keeps are shown. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { Device, Held, SnmpDocument } from '../document';
-import type { Change, Compared } from '../model/changes';
-import { isUnder } from '../model/oid';
-import { liveOids, PORT_TABLES, portsOf, type Sample } from '../model/ports';
+import type { Change, Compared } from '../format/changes';
+import { isUnder } from '../format/oid';
+import { liveOids, PORT_TABLES, portsOf, type Sample } from '../format/ports';
 import type { Reading, State } from '../service/calls/reading';
 
 export const TYPE = 'adp/network-snmp';

@@ -1663,7 +1663,6 @@
 
 /* The fields in the looks of the rest: the theme's border, surface and text, and its colour where they have the focus. */
 .table-options-line input,
-.table-options-line select,
 .table-options-add input {
   box-sizing: border-box;
   height: 26px;
@@ -1677,7 +1676,6 @@
 }
 
 .table-options-line input:focus-visible,
-.table-options-line select:focus-visible,
 .table-options-add input:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -1px;

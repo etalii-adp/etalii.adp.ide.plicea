@@ -2,6 +2,6 @@
    one is a call of its service (service/calls/calls.ts). */
 import { clientAgent } from '../../../../../libraries/library-network-client/0.0.1/public';
 import { form } from '../../disk/disk';
-import { protocol } from '../../model/protocol';
+import { protocol } from '../../format/protocol';
 
 export const agent = clientAgent(protocol, form.text);

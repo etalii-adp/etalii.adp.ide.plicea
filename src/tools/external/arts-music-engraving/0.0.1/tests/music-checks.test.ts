@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checks } from '../service/checks/checks';
 import { newExampleFile } from '../disk/starter';
-import { readLily, unquote } from '../format/syntax';
+import { readLily, unquote } from '../format/reading/syntax';
 import { present } from '../../../../../core/platform/present';
 
 const run = async (text: string, files: Record<string, string> = {}) =>

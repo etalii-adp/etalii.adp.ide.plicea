@@ -4,7 +4,7 @@
    right, so that a team of many people does not make the chart wide. A unit whose units are hidden shows how many. The
    lines beside the hierarchy (a dotted line, a membership, working together) are soft curves between the sides of their
    units that face each other. Nothing here draws. */
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { OrgDocument } from '../document';
 import { treeOf, under, unitOf } from './operations';
 import { nth, present } from '../../../../../core/platform/present';

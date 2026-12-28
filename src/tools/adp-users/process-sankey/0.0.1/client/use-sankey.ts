@@ -20,7 +20,7 @@ import {
   useHeldSelect,
   useRenaming,
   placeNow,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { followElements } from './follow';
 import {
   type Finding,
@@ -31,7 +31,7 @@ import {
   relabel,
   scaleThickness,
   whyNotThicker,
-} from './thickness-and-findings';
+} from './arranging/thickness-and-findings';
 import type { FlowColour, SankeyDocument } from '../document';
 import {
   COLOURS,
@@ -50,8 +50,8 @@ import {
   whyNotLess,
 } from './operations';
 import { setColour } from './diagram-group';
-import { laidOut } from './layout';
-import { GEOMETRY } from './geometry';
+import { laidOut } from './arranging/layout';
+import { GEOMETRY } from './arranging/geometry';
 import { nth, present } from '../../../../../core/platform/present';
 
 /* What the Sankey diagram shows and does: its nodes and flows, its layout, and the changes of each gesture. */

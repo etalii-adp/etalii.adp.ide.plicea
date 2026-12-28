@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { createSocket, type Socket } from 'node:dgram';
 import { after, before, test } from 'node:test';
-import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/model/findings';
-import { textIn } from '../../../../libraries/library-network-client/0.0.1/model/rules';
+import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/format/findings';
+import { textIn } from '../../../../libraries/library-network-client/0.0.1/format/rules';
 import type { Answer } from '../../../../libraries/library-network-client/0.0.1/public';
 import { clientHost, made, one } from '../../../../libraries/library-network-client/0.0.1/tests/client-host';
 import { newExampleFile } from '../disk/starter';
-import { protocol } from '../model/protocol';
+import { protocol } from '../format/protocol';
 import { calls } from '../service/calls/calls';
 
 let server: Socket;

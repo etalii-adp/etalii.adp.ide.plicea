@@ -25,7 +25,7 @@ import {
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
-import { primitiveOf, primitives, spelled } from '../../client/primitives';
+import { primitiveOf, primitives, spelled } from '../../client/primitives/primitives';
 import { present, nonZero } from '../../../../../../core/platform/present';
 import { addLine, setLook } from '../../client/operations/looks-and-lines';
 import { addLabel, addMemo, move, remove, setText } from '../../client/operations/move-and-erase';

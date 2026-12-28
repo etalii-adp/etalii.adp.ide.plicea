@@ -3,12 +3,12 @@
    names its books for the choice of books, and the Properties say what a marked note is and where it is written. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Item, Sheets, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, Sheets, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { engraving } from '../../../../libraries/library-vexflow/0.0.1/client/public';
 import { signSheet } from '../client/sign-sheet';
 import { bookName, engravedOf, includersOf, isPart, scoreOf, signOf } from '../client/shared';
 import { fromText } from '../client/engrave/signs';
-import { eventsOf } from '../model/place-score';
+import { eventsOf } from '../format/place-score';
 import { present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 

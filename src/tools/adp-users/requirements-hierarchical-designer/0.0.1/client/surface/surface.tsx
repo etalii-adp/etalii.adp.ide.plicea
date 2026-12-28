@@ -1,19 +1,19 @@
 import type { HierarchySurfaceProps } from './surface';
 import type { VNode } from 'preact';
 import { useHierarchySurface } from './surface/use-hierarchy-surface';
-import { queryText, sortOf, withSort } from './filter-query';
-import { After, Side, StatusNote, keyScope } from '../../../../../../core/client/common/tool/kit';
-import { HierarchySurfaceTrail } from './trail.tsx';
-import { ConflictBar } from './conflict-bar.tsx';
-import { EntryTextField } from './entry-text-field.tsx';
-import { FilterBar } from './filter-bar.tsx';
-import { SortMenu } from './sort-menu.tsx';
-import { FindingList } from './finding-list.tsx';
+import { queryText, sortOf, withSort } from './lists/filter-query';
+import { After, Side, StatusNote, keyScope } from '../../../../../../core/client/portal/tool/kit';
+import { HierarchySurfaceTrail } from './lists/trail.tsx';
+import { ConflictBar } from './dialogs/conflict-bar.tsx';
+import { EntryTextField } from './fields/entry-text-field.tsx';
+import { FilterBar } from './lists/filter-bar.tsx';
+import { SortMenu } from './lists/sort-menu.tsx';
+import { FindingList } from './lists/finding-list.tsx';
 import { SLOT_ID, withSlot } from './surface/use-node-view';
 import { DropSlot, NodeView } from './surface/node-view.tsx';
 import { present } from '../../../../../../core/platform/present';
-import { AddControl } from './add-control.tsx';
-import { ConfirmDelete } from './confirm-delete.tsx';
+import { AddControl } from './boxes/add-control.tsx';
+import { ConfirmDelete } from './dialogs/confirm-delete.tsx';
 
 /**
  * A designer document of the hierarchy kind as one page that scrolls from top to bottom, with no tree beside it

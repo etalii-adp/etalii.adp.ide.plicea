@@ -2,7 +2,7 @@
 import type { OpenPdf } from '../../../../libraries/library-pdf-reader/0.0.1/client/public';
 import type { RefObject } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { nth } from '../../../../../core/platform/present';
 
 /* ---- a page ------------------------------------------------------------------------------------------------------ */

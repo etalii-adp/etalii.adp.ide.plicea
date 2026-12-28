@@ -5,7 +5,7 @@
    102), their pointers and what they marked show on it, with the row of who takes part at the bottom, and a click on
    one of them follows where that one looks.
 
-   It is selected in and drawn on as every canvas is (common/tool/shared/select.ts, relate.tsx): with Select a click
+   It is selected in and drawn on as every canvas is (portal/tool/kit/controls/select.ts, relate.tsx): with Select a click
    selects a variable, a loop or an arrow alone, Shift or Ctrl adds it or takes it out, a drag from the empty surface
    selects what its frame touches, and a drag of what is selected moves all of it. With Relation a drag from one
    variable to another draws the arrow of a cause between them, which raises what it leads to until it is said
@@ -27,7 +27,7 @@ import {
   onPlane,
   type Shown,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, CANVAS } from './opened';
 import type { Together } from './canvas-of';

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { Call } from '../../src/core/service/common/core';
+import type { Call } from '../../src/core/service/calls/core';
 import { agentTools } from '../../src/core/service/workspace/agent/tools/agent-tools';
 import type { AgentToolAnswer, AgentTools } from '../../src/core/service/workspace/agent/tools';
 import { replacedIn } from '../../src/core/service/workspace/agent/texts';

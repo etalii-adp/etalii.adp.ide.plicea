@@ -1,5 +1,5 @@
 /* Plays the history of a repository on a canvas: the clock, the camera and the people. */
-import { Scene } from '../model/scene-class';
+import { Scene } from '../format/scene-class';
 import { Colours, Types } from './draw';
 import {
   type ColouredBy,
@@ -12,7 +12,7 @@ import {
   beginningOf,
   indexAt,
   speedFor,
-} from '../model/history';
+} from '../format/history';
 import {
   AROUND,
   AT_ONCE,
@@ -26,8 +26,8 @@ import {
   type Says,
   stillness,
 } from './stage';
-import type { Box, Person, Thing } from '../model/scene';
-import { type PlaneView, zoomedAround } from '../../../../../core/client/common/tool/kit';
+import type { Box, Person, Thing } from '../format/scene';
+import { type PlaneView, zoomedAround } from '../../../../../core/client/portal/tool/kit';
 import { paint } from './paint';
 
 /* Plays the history: moves the scene from commit to commit as time passes, and skips the quiet times. */

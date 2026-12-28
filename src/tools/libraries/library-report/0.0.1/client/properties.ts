@@ -9,10 +9,10 @@ import {
   type PropSwatches,
   type Sheets,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { PALETTE } from '../chart/data';
-import { type ReportFormat, columnFor } from '../model/format';
-import type { ChartSaid, ColumnSaid, TableSaid } from '../model/report';
+import { type ReportFormat, columnFor } from '../format/format';
+import type { ChartSaid, ColumnSaid, TableSaid } from '../format/report';
 import { colourOf } from '../layout/dress';
 
 export interface ReportBox {

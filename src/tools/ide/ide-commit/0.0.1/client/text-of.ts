@@ -11,7 +11,7 @@ import {
   openDoc,
   storedAsFiles,
 } from '../../../ide-git/0.0.1/client/public';
-import type { FileOf, Item } from '../../../../../core/client/common/tool/kit';
+import type { FileOf, Item } from '../../../../../core/client/portal/tool/kit';
 
 /* "Show Diff": what is checked out beside the file of a row as it is on disk, in a tab of the document area. A file
    in conflict has no such difference: what becomes of it is asked. */

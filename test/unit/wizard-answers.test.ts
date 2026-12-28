@@ -11,7 +11,7 @@ import {
   sizes as sizesOf,
   fields as fieldsOf,
   tools as toolsOf,
-} from '../../src/core/service/common/catalogue/wizard';
+} from '../../src/core/service/catalogue/wizard';
 import {
   askedForFields,
   cardOf,

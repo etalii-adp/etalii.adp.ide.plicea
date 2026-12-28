@@ -26,7 +26,7 @@ import {
 } from '../layers';
 import { ownValues } from '../identity';
 import { join } from 'node:path';
-import type { Call } from '../../../common/core';
+import type { Call } from '../../../calls/core';
 import { HOST_LOCKED, SECRETS_LOCKED } from '../../../../storage/stores/layers';
 import { toolDiscoveries, toolPlaces, toolTags, toolsNotHere } from '../../../../loader/set';
 import { Layer, Layers, LayersSnapshotSchema } from '../../../../storage/gen/adp/storage/v1/layers_pb';

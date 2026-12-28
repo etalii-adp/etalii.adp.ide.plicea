@@ -3,7 +3,7 @@
    dependency, "" nothing). An element and a dependency get an id when they are made, by which a dependency names its
    elements and the changes of several people are told apart while the graph is shared (spec 102). The agent changes a
    graph with these as a person does, so nothing here reads a page. */
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument, CascadingElement, CascadingRoute } from '../document';
 import { KNOCKOUT, LEAST, MOST, STRAIGHT } from '../disk/values';
 import { newShortGuid } from '../../../../../core/platform/ids';

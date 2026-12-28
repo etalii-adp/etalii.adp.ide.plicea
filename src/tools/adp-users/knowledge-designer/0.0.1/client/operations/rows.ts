@@ -6,7 +6,7 @@ import { SLOTS } from './groups-and-columns';
 import { drop } from '../../../../../../core/platform/drop';
 import { holdsMany } from '../query';
 import { addProperty, option, propertyIn, same } from './properties';
-import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import { nth } from '../../../../../../core/platform/present';
 
 /* Rows are deleted together, as one step; a relation of the table to itself no longer names them, and neither does

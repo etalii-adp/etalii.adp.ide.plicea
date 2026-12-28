@@ -1,7 +1,7 @@
 /* What commit.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { KeyScope, Item, ChangedFile, Vcs } from '../../../../../core/client/common/tool/kit';
+import type { KeyScope, Item, ChangedFile, Vcs } from '../../../../../core/client/portal/tool/kit';
 import { crumbsOf } from '../../../ide-git/0.0.1/client/public';
 import { useState } from 'preact/hooks';
 

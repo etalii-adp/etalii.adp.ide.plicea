@@ -1,8 +1,8 @@
 /* What the clients of a WebSocket, TCP and UDP share: a request sent over a connection of its own, which listens for
    what it waits for and closes, and the log of what was said. */
 import type { SocketAsked, SocketOpened, ToolCallIo } from '../../../../../core/platform/service/tool-service';
-import type { Body, Exchanged, Said } from '../model/answer';
-import { asText, bytesOf, toBase64 } from '../model/bytes';
+import type { Body, Exchanged, Said } from '../format/answer';
+import { asText, bytesOf, toBase64 } from '../format/bytes';
 import type { Message } from '../document';
 
 /** What was sent or received, as a page and the checks read it. */

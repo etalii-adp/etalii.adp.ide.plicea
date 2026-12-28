@@ -25,11 +25,40 @@ export {
   addWorkspace,
   removeWorkspace,
 } from './package-json';
-export * from './tests-source';
-export * from './results';
-export * from './calls';
-export * from './following';
-export * from './debugs';
+export { isTestFile, JOIN, namePatternOf, type SourceTest, testsInSource } from './tests-source';
+export {
+  type BuildDiagnostic,
+  diagnosticsOf,
+  type Outcome,
+  resultsOfJunit,
+  runOf,
+  type TestResult,
+  type TestRun,
+} from './results';
+export {
+  type Built,
+  type Discovered,
+  EXITED,
+  type FoundTest,
+  nodeCalls,
+  type NodeCallsOf,
+  nodeLauncher,
+  type RunExited,
+  type StartedRun,
+  type Tested,
+  type TestPackage,
+} from './calls';
+export {
+  ENDED,
+  followed,
+  type Following,
+  OUTPUTS,
+  scriptOutput,
+  STARTED,
+  type WorkEnded,
+  type WorkStarted,
+} from './following';
+export { NODE_DEBUGS } from './debugs';
 export { NodeInspector } from './node-inspector';
 export { chatterOf, fileUrlOf, pathOfUrl, valueOf } from './inspector';
 export { packageFunctions, packageMeta, packageSaid, changed } from './agent';

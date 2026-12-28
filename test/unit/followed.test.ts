@@ -1,11 +1,11 @@
-/* Where the elements of a document went when somebody else changed it (src/core/client/common/tool/shared/places.ts) and
-   what the document area makes of it (ide/tools/shared/followed.ts): what is marked, and what is being named, stays the
+/* Where the elements of a document went when somebody else changed it (src/core/client/portal/tool/kit/places.ts) and
+   what the document area makes of it (ide/tools/tool-parts/followed.ts): what is marked, and what is being named, stays the
    element it was, by its id or by what it says, and a change is made of the document whose elements it was meant for.
    Without it the name somebody typed landed on the element another added in the meantime. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { followIds, followWords, movedMark, placeNow } from '../../src/core/client/common/tool/shared/places';
-import { followMarks, meantFor, placed, type Marks } from '../../src/core/client/common/ide/tools/shared/followed';
+import { followIds, followWords, movedMark, placeNow } from '../../src/core/client/portal/tool/kit/places';
+import { followMarks, meantFor, placed, type Marks } from '../../src/core/client/portal/ide/tools/tool-parts/followed';
 
 /* a document of elements that are named by their place in it */
 interface Listed {

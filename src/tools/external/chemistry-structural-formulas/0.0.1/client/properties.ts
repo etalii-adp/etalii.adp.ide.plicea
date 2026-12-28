@@ -10,7 +10,7 @@ import {
   type Sheets,
   idsOf,
   pickedOf,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { SYMBOLS } from '../format/elements';
 import type { CmlBox } from '../document';
 import type { Structure } from '../format/model';

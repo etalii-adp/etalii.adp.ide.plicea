@@ -1,13 +1,13 @@
 /* What one requirement on the surface does. */
 import type { SurfaceModel, SurfaceNode } from '../../../format/model';
-import type { ColumnWidths } from '../column-widths';
-import { type HierarchyIndex, descendantsOf, levelsBelow } from '../layout';
+import type { ColumnWidths } from '../columns/column-widths';
+import { type HierarchyIndex, descendantsOf, levelsBelow } from '../columns/layout';
 import type { HierarchySurfaceAdd, HierarchySurfaceDefinition } from '../definition';
-import type { EntryEditing } from '../entry-editing';
+import type { EntryEditing } from '../fields/entry-editing';
 import { type DragEntry, type DropHint, slotIndex } from '../drag-entry';
 import type { HierarchySurfaceProps } from '../surface';
-import type { Narrowing } from '../filter-query';
-import { type NoteMark, noteMarkOf } from '../note-mark';
+import type { Narrowing } from '../lists/filter-query';
+import { type NoteMark, noteMarkOf } from '../boxes/note-mark';
 import { useMemo } from 'preact/hooks';
 
 export interface NodeViewProps {

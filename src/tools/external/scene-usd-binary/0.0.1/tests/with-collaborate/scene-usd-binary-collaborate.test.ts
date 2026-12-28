@@ -1,7 +1,7 @@
 /* A binary USD Scene shared with others (spec 102): the file as one object, and nothing that is no USD file is taken. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { base64Of } from '../../../../../../core/platform/base64';
+import { base64Of } from '../../../../../../core/platform/texts/base64';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { newExampleFile } from '../../disk/starter';
 import { form } from '../../service/collaborate/collaborate';

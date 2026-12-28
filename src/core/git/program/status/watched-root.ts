@@ -16,13 +16,13 @@ import {
 } from '../status';
 import type { Changed, GitRoot, RootRead } from '../../../platform/git-state';
 import { git } from '../answers';
-import { withMoves } from '../moves';
+import { withMoves } from '../changes/moves';
 import { ChangeState, RefKind } from '../../../storage/gen/adp/storage/v1/git_pb';
 import { GitRefused, changesOf, gitTrace, gitWrites } from '../run';
 import { type GitTiming, type GitWatcher, gitHost } from '../../port';
 import { ignored, log } from '../../../log';
 import { join } from 'node:path';
-import { textOrder } from '../../../platform/order';
+import { textOrder } from '../../../platform/texts/order';
 import { nonEmpty } from '../../../platform/present';
 import { watch as watchFolder } from '../../../files';
 

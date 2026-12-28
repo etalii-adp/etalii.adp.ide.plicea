@@ -19,7 +19,7 @@ import {
 } from './answers';
 import type { Dialect } from '../model';
 import { nth, present } from '../../../../platform/present';
-import { asText } from '../../../../platform/as-text';
+import { asText } from '../../../../platform/texts/as-text';
 import type { AgentToolAnswer } from '../tools';
 
 /* What one request to a model answers, gathered from its events or from its whole answer: its words, the functions

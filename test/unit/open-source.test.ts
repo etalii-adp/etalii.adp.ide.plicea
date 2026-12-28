@@ -1,5 +1,5 @@
 /* The open-source software Plicea is made of (open-source.mjs), and what the About dialog says of where it runs
-   (src/core/client/common/ide/runtime.ts). */
+   (src/core/client/portal/ide/runtime.ts). */
 import assert from 'node:assert/strict';
 import { relative, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -13,7 +13,7 @@ import {
   textFileOf,
   websiteOf,
 } from '../../scripts/open-source.mjs';
-import { dayOf, runtimeOf } from '../../src/core/client/common/ide/runtime';
+import { dayOf, runtimeOf } from '../../src/core/client/portal/ide/runtime';
 
 test('a bundled file belongs to the innermost package it is in, and a file of Plicea to none', () => {
   assert.equal(packageFolderOf('node_modules/preact/dist/preact.module.js'), 'node_modules/preact');

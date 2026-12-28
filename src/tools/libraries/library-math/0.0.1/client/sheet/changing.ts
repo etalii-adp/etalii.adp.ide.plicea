@@ -1,7 +1,7 @@
 /* Changing the sheet that is drawn, each change one step of Undo. */
 import type { Drawing, Operation, SheetChange, SheetForm, Typing } from './form';
 import { saidOf } from './names';
-import { editingOf } from '../../keys';
+import { editingOf } from '../../notation/keys';
 
 /** Changes the sheet of a file by an operation, as one step of Undo; what refuses it is said in the Problems. */
 export const changeBy = (

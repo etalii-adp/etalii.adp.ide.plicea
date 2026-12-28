@@ -36,7 +36,7 @@ const FORM_GOES_BY = new Set([
   /* the one way every id is made (a ShortGuid), with which a starter names what it holds */
   'src/core/platform/ids',
   /* the one order names are kept in where they are written */
-  'src/core/platform/order',
+  'src/core/platform/texts/order',
   ...PLAIN_HELPERS,
   /* how a failure that is of no use to anybody is written down (ADP-RUNTIME-006) */
   'src/core/log',

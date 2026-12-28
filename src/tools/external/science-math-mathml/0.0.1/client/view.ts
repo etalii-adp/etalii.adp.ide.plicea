@@ -1,7 +1,7 @@
 /* What the page knows of a sheet of mathematics before it opens: the ways it shows in and the small picture of its
    cards. Its text is the code editor's (MathML is XML); its canvas of cards is the designer's (opened.ts), which is
    loaded, with the library of mathematics, the first time a sheet is drawn. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened'));
 

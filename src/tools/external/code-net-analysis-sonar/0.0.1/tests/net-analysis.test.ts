@@ -7,9 +7,9 @@ import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/s
 import { blocksIn, branchOf, squarified } from '../client/layout';
 import { heatOf, lineOf, roundUp } from '../client/graph';
 import { coverageBands, fileRows, metricOf, testRows } from '../client/opened';
-import { filtered, findingsSaid, ordered, rulesOf, toDo } from '../model/query';
-import { blocksOf, effortOf, fileOf, findingOf } from '../model/reading';
-import type { AnalysisReport } from '../model/report';
+import { filtered, findingsSaid, ordered, rulesOf, toDo } from '../format/query';
+import { blocksOf, effortOf, fileOf, findingOf } from '../format/reading';
+import type { AnalysisReport } from '../format/report';
 import { calls } from '../service/calls/calls';
 import { scannerRefusal } from '../service/calls/local';
 import { serverNamed } from '../settings';

@@ -2,10 +2,10 @@
    their types, the glow of those that changed in the colour of who changed them, the strokes to what someone does, the
    people, and the names there is room for. Files are painted colour after colour and what lies outside the canvas is
    left out, so that tens of thousands of them are painted many times a second. */
-import type { Change, ColouredBy } from '../model/history';
-import { type File, type Thing, hashOf } from '../model/scene';
-import type { Scene } from '../model/scene-class';
-import type { PlaneView } from '../../../../../core/client/common/tool/kit';
+import type { Change, ColouredBy } from '../format/history';
+import { type File, type Thing, hashOf } from '../format/scene';
+import type { Scene } from '../format/scene-class';
+import type { PlaneView } from '../../../../../core/client/portal/tool/kit';
 import { nth } from '../../../../../core/platform/present';
 
 /* the colours of the types of files, by the names the IDE has them under, for the types there are most files of */

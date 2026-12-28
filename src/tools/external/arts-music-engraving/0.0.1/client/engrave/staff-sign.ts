@@ -1,7 +1,7 @@
 /* The signs of a staff that are more than one note: ties, slurs, hairpins and the words above and below. */
 import type { BarPlan, Plan, StaffPlan } from './columns';
 import { BAR_START, type State, allotments, changesWidth } from './breaking';
-import type { MusicEvent } from '../../model/types';
+import type { MusicEvent } from '../../format/types';
 import type {
   Bravura,
   ChangeSign,

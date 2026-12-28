@@ -22,12 +22,12 @@ import {
   relationWays,
   sought,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { StructureLanguage } from '../language';
 import type { VNode } from 'preact';
 import type { Figure } from '../definition';
 import { type FoundDeclaration, typesOf } from './types';
-import { FIGURES, figureName, figureOf, figureOfForm } from '../figures';
+import { FIGURES, figureName, figureOf, figureOfForm } from '../figures/figures';
 import { addFigure, addNote, addType, drawnAs, moveElement, placeForNew, relabel, showAs } from '../operations';
 import { anchorsOf } from './layout';
 import { shortName } from '../source';

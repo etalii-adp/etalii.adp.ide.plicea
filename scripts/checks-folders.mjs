@@ -1,0 +1,54 @@
+/* How the files of src/ are put in folders: a folder is named for what its files are for (ADP-STRUCTURE-008), the folders
+   of a tool have the same names in every tool (ADP-STRUCTURE-002), and a folder that holds many files groups them
+   (ADP-STRUCTURE-006). */
+import { posix } from 'node:path';
+
+/* names that say nothing of what a folder is for, so that everything ends up in it */
+const CATCH_ALL = new Set(['common', 'helper', 'helpers', 'lib', 'misc', 'shared', '_shared', 'util', 'utils']);
+/* a name of another convention for a folder every tool has, and the name it has here (docs/tools.md) */
+const SIDES = new Map([
+  ['api', 'service'],
+  ['model', 'format'],
+  ['test', 'tests'],
+  ['ui', 'client'],
+]);
+const SIDE = /^src\/tools\/.+?\/\d+\.\d+\.\d+\/([^/]+)\/|^src\/tools\/(?:external\/github|[^/]+)\/[^/]+\/([^/]+)\//;
+/* the templates of a tool are files of a person's project, with the folders the makers of its frameworks ask for */
+const NOT_OURS = /\/(?:templates|gen|tests)\//;
+/** The most files of code a folder holds before they are grouped. */
+export const MOST_FILES = 15;
+
+/** What is wrong with the folders of these files, by their paths. */
+export function foldersIn(paths) {
+  const found = new Set();
+  const held = new Map();
+  for (const file of paths) {
+    if (!/^src\/.*\.tsx?$/.test(file) || NOT_OURS.test(file)) {
+      continue;
+    }
+    const folder = posix.dirname(file);
+    held.set(folder, (held.get(folder) ?? 0) + 1);
+    const parts = folder.split('/');
+    const vague = parts.findIndex(part => CATCH_ALL.has(part));
+    if (vague !== -1) {
+      found.add(
+        `${parts.slice(0, vague + 1).join('/')}/: a folder is named for what its files are for; ${parts[vague]} is the name of any file (ADP-STRUCTURE-008)`,
+      );
+    }
+    const said = SIDE.exec(file);
+    const side = said?.[1] ?? said?.[2];
+    if (SIDES.has(side)) {
+      found.add(
+        `${file.slice(0, file.indexOf(`/${side}/`))}/${side}/: a tool has this in its ${SIDES.get(side)}/ folder, as every tool (ADP-STRUCTURE-002, docs/tools.md)`,
+      );
+    }
+  }
+  for (const [folder, count] of held) {
+    if (count > MOST_FILES) {
+      found.add(
+        `${folder}/: it holds ${count} files of code, more than ${MOST_FILES}; group what belongs together in folders of its own (ADP-STRUCTURE-006)`,
+      );
+    }
+  }
+  return [...found];
+}

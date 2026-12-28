@@ -8,20 +8,20 @@ import {
   type ToolHost,
   type ToolboxGroup,
   toolBy,
-} from '../../../../../../core/client/common/tool/kit';
-import { type EntitySort, OWL, type Ontology, SORTS, SORT_NAMES, ontologyOfText } from '../../model/owl';
+} from '../../../../../../core/client/portal/tool/kit';
+import { type EntitySort, OWL, type Ontology, SORTS, SORT_NAMES, ontologyOfText } from '../../format/owl';
 import { COLOUR_OF, HEADER, type OwlBox, type OwlTab, elementOf, entityOf } from '../shared';
 import { changed, remade } from '../operations';
-import { type Editing, addEntity, edited, removeEntity } from '../../model/entities';
+import { type Editing, addEntity, edited, removeEntity } from '../../format/entities';
 import { tripleOfEdge } from '../layout';
-import { removeTriple } from '../../model/edit';
-import { keyOfEntity } from '../../model/ontology-parts';
+import { removeTriple } from '../../format/edit';
+import { keyOfEntity } from '../../format/ontology-parts';
 import { type VNode, h } from 'preact';
 import { newExampleFile } from '../../disk/starter';
 import { WAYS } from '../graph';
 import { owlSheet } from '../properties';
 import { RDF_TYPE, termKey } from '../../format/turtle';
-import { listOf } from '../../model/manchester';
+import { listOf } from '../../format/manchester';
 
 /* what the Toolbox offers: one entry for each sort of entity */
 const OFFERS: readonly ToolboxGroup[] = [

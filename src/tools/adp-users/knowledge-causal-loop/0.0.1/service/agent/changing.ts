@@ -18,9 +18,9 @@ import {
 } from './describe';
 import { cycleName, typeOfCycle } from '../../client/loops';
 import { leading, nth, present } from '../../../../../../core/platform/present';
-import { pressureOf, setImpact, setInspection, setPressure } from '../../client/scenario-edits';
+import { pressureOf, setImpact, setInspection, setPressure } from '../../client/scenarios/scenario-edits';
 import type { Inspection } from '../../document';
-import { IMPACTS, INSPECT_LABELS, impactText, selectedScenario } from '../../client/scenarios';
+import { IMPACTS, INSPECT_LABELS, impactText, selectedScenario } from '../../client/scenarios/scenarios';
 
 const VARIABLE = { type: 'string', description: 'The name of a variable, or its id where two have one name.' } as const;
 

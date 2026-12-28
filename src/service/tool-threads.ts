@@ -1,5 +1,5 @@
 /* The threads the tools' workers run in where the program runs (etalii.adp spec 124, contracts/tool-worker.md;
-   src/core/service/workspace/tool-workers.ts): each from the text of the tool's worker.js, since the program started as
+   src/core/service/workspace/tools/tool-workers.ts): each from the text of the tool's worker.js, since the program started as
    one executable has no file to start a thread from. A thread has a limit on its memory, and one that passes it ends
    alone: the program goes on. */
 import { Worker } from 'node:worker_threads';

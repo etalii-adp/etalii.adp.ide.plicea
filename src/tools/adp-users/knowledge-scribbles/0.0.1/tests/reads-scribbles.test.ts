@@ -1,7 +1,7 @@
 /* What keeps Scribbles from reading a drawing: every type of object a file holds, and the primitives it has. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addPrimitive, primitiveOf, primitives, removePrimitive, spelled } from '../client/primitives';
+import { addPrimitive, primitiveOf, primitives, removePrimitive, spelled } from '../client/primitives/primitives';
 import { reads } from '../client/reads';
 import { newExampleFile } from '../disk/starter';
 import { present } from '../../../../../core/platform/present';

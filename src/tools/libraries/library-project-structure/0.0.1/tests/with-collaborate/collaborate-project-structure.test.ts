@@ -6,7 +6,7 @@ import { ordersOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { findingsOf, moveElement, removeAll } from '../../operations';
 import type { StructureDocument } from '../../document';
-import { needsIds, STRUCTURE_LINES, structureDocOf, structureOfLine, structureSharedOf } from '../../objects';
+import { needsIds, STRUCTURE_LINES, structureDocOf, structureOfLine, structureSharedOf } from '../../figures/objects';
 import { leading, nth } from '../../../../../../core/platform/present';
 
 const canvas = (): StructureDocument => ({

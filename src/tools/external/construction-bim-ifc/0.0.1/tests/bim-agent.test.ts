@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import type { AgentFunction } from '../../../../../core/platform/service/agent';
 import { emptyModel, exampleModel } from '../document';
-import { elementsOf } from '../model/elements';
-import { modelOf } from '../model/file';
+import { elementsOf } from '../format/elements';
+import { modelOf } from '../format/file';
 import { agent } from '../service/agent/agent';
 import { checks as checked } from '../service/checks/checks';
 

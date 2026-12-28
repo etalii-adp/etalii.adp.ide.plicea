@@ -1,10 +1,10 @@
 /* What is done from a commit of the log: its menu, with cherry-pick, revert, a checkout, a comparison and a new branch,
    and "Git Reset". */
 import { h } from 'preact';
-import { $ } from '../../../../../core/client/common/tool/kit';
+import { $ } from '../../../../../core/client/portal/tool/kit';
 import { copy, dialog, menu } from './reach';
-import type { Commit, ResetWay } from '../../../../../core/client/common/tool/kit';
-import { askNewBranch, checkout, compare } from './branches';
+import type { Commit, ResetWay } from '../../../../../core/client/portal/tool/kit';
+import { askNewBranch, checkout, compare } from './branches/branches';
 import { offerOnCommit } from './git/render-git';
 import { ResetModes } from './git.tsx';
 import { act, project } from './reach';

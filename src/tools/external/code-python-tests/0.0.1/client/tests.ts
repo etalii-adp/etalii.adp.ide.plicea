@@ -11,7 +11,7 @@
 
    Where the owners' services cannot read folders (the online version), the tests are found in the Python files the
    hierarchy holds beside each pyproject.toml, as items of the kind Python file, so that they are listed there as well. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import {
   isTestFile,
   partsOfName,

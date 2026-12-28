@@ -1,8 +1,9 @@
 /* What the New Project wizard looks like: its frame, the list of its steps, and what each step asks. What a click or a
    key does is handed to it by wizard.ts. */
+import { type Point, pointing } from './wizard-shared';
 import type { SolutionSizeInfo, WizardFieldInfo } from '../../storage';
 import type { VNode } from 'preact';
-import { ico } from '../common/symbols';
+import { ico } from '../portal/symbols';
 
 /* the kinds of solution, from the smallest to the largest; choose gets the one that was clicked and whether it was
    clicked a second time; press gets the one a key was pressed on, and says whether the key was meant for it */
@@ -135,27 +136,6 @@ export const ToolCard = ({ card }: { card: Carded | null }): VNode => (
     )}
   </div>
 );
-/* what a tool on the page tells when it is pointed at or gets the focus, and when that ends */
-export type Point = (tool: string | null, at?: HTMLElement) => void;
-export const pointing = (tool: string, point: Point): object => ({
-  'aria-describedby': 'wz-card',
-  onPointerEnter: (event: { currentTarget: HTMLElement }) => {
-    point(tool, event.currentTarget);
-  },
-  onPointerLeave: () => {
-    point(null);
-  },
-  /* the focus that the keyboard gave: a step that opens with its first tool focused shows no card unasked */
-  onFocus: (event: { currentTarget: HTMLElement }) => {
-    if (event.currentTarget.matches(':focus-visible')) {
-      point(tool, event.currentTarget);
-    }
-  },
-  onBlur: () => {
-    point(null);
-  },
-});
-
 /* Where a person says in their own words what they want to do (etalii.adp spec 127): what is typed is only shown here,
    and is kept nowhere. */
 export const Described = ({

@@ -8,7 +8,7 @@ import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { offerToolCalls, toolOffer } from '../../../../../core/service/workspace/tool-io';
+import { offerToolCalls, toolOffer } from '../../../../../core/service/workspace/tools/tool-io';
 import { callsOf } from '../service/calls-of';
 import { files } from '../service/public';
 import { loopbackOf, networkOf, processesOf } from '../service/processes-of';

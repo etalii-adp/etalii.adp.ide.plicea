@@ -1,6 +1,6 @@
 /* What the language tools take of the color schemes on the pages: what a language's texts look like in the text editor,
    and the setting its schemes are managed by, both made of what the tool says of its elements. */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import type { ToolLook } from '../../../../../core/platform/client/language';
 import { COLORS, lookFor, type LanguageColors } from '../language';
 import { colorsOf } from './colors.tsx';

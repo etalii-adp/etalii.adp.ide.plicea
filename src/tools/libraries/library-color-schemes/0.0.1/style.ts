@@ -81,7 +81,7 @@ export function styleOf(name: string, keys: Iterable<string>, fallbacks: Fallbac
         return `${on}.${text} .${elementClass(key)}{${written(css)}}`;
       }),
     ].join('\n');
-  /* the themes as the page has them (src/core/client/common/css/tokens.css): dark, unless it says light, or says nothing
+  /* the themes as the page has them (src/core/client/portal/css/tokens.css): dark, unless it says light, or says nothing
      on a computer that is light */
   return [
     rules('dark', ''),

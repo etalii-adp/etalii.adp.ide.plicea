@@ -1,6 +1,6 @@
 /* The settings of Python, in the settings panel of the Python library (Settings > Tools, Python), which every Python tool
    runs with (../settings.ts). */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { variableRefused } from '../../../../../core/platform/programs';
 import { SETTING } from '../settings';
 

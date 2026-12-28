@@ -4,7 +4,7 @@
    only the tests of its own that failed. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import {
   runOf,
   type Discovered,

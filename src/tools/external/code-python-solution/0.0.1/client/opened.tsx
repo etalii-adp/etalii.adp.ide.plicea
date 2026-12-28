@@ -2,6 +2,7 @@
    Dependencies), and the page that is chosen as tables and forms. Everything this draws is worked out in
    opened.ts (usePythonSolution); the bar, the dependencies and the output are library-python's, which the Python Project
    shows too. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import {
   AddButton,
@@ -84,8 +85,8 @@ const Members = ({ s }: { s: PythonSolutionView }): VNode => {
             typed.choose('');
           }}
         >
-          <select
-            class="in cd-wide"
+          <Dropdown
+            class="cd-wide"
             aria-label="Project to add"
             value={typed.chosen}
             disabled={s.m.locked || !s.addable.length}
@@ -101,7 +102,7 @@ const Members = ({ s }: { s: PythonSolutionView }): VNode => {
                 {one.item.name} ({one.folder})
               </option>
             ))}
-          </select>
+          </Dropdown>
           <AddButton what="project" disabled={s.m.locked || !typed.chosen} />
         </form>
         <form

@@ -20,7 +20,7 @@ import {
   useRenaming,
   useLive,
   placeNow,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { followElements } from './follow';
 import type { DependencyDocument } from '../document';
 import { ARROWS, type Together, WAYS } from './opened';

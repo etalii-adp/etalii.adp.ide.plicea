@@ -8,7 +8,7 @@ import {
   questions as questionsOf,
   recipes as recipesOf,
   tools as toolsOf,
-} from '../../src/core/service/common/catalogue/wizard';
+} from '../../src/core/service/catalogue/wizard';
 import { userTools } from '../../src/core/loader/set';
 import { GROUP } from '../../src/core/loader/system';
 

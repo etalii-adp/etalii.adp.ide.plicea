@@ -22,7 +22,7 @@ import {
   type ToolboxEntry,
   type ToolboxGroup,
   type Ways,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { Ghost, Toolbox } from './window.tsx';
 import { nonEmpty, present } from '../../../../../core/platform/present';
 

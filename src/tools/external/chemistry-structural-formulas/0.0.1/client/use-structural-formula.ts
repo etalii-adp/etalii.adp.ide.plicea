@@ -28,13 +28,13 @@ import {
   useFollowed,
   useHeldSelect,
   wayOfKey,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { CmlBox } from '../document';
-import { changesOf } from './changes';
+import { changesOf } from './structure/changes';
 import { followElements, targetNow } from './follow';
 import { readOf } from './shared';
 import { perhaps, present, nonEmpty } from '../../../../../core/platform/present';
-import { type Drawing, drawingOf, fromPlane, snapped } from './geometry';
+import { type Drawing, drawingOf, fromPlane, snapped } from './structure/geometry';
 import { ERASE, WAYS, type WayOf, elementOfKey, wayOf } from './toolbox';
 import type { Structure } from '../format/model';
 import type { Point } from '../format/layout';

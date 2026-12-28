@@ -1,10 +1,10 @@
 /* The rows of a formula cut at a sign, which reading a notation begins with. */
-import { type OMS, OPENMATH, type Om, type Pair, ome, oms } from './meaning';
-import type { Notations } from './notation';
+import { type OMS, OPENMATH, type Om, type Pair, ome, oms } from './openmath/meaning';
+import type { Notations } from './notation/notation';
 import type { Box, Item, Row, Token } from './items-of';
 import { drawn } from './drawn';
 import { present } from '../../../../core/platform/present';
-import { readOpenMath } from './om-xml';
+import { readOpenMath } from './openmath/om-xml';
 
 /** The row an object is drawn as. */
 export function rowOfOm(om: Om, notations: Notations): Item[] {

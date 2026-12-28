@@ -8,7 +8,7 @@ import { atomProblem } from './chemistry';
 import { atomKey, bondKey, moleculeKey } from './edit';
 import { structureOf } from './model';
 import { placeOf, type CmlDocument } from './read';
-import { textOrder } from '../../../../../core/platform/order';
+import { textOrder } from '../../../../../core/platform/texts/order';
 import { present } from '../../../../../core/platform/present';
 
 export interface CmlFinding {

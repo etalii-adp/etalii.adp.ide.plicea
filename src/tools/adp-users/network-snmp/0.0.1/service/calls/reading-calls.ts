@@ -1,6 +1,6 @@
 /* The calls that read a device, walk its objects and compare two readings. */
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import { type Value, fits, isSame } from '../../model/values';
+import { type Value, fits, isSame } from '../../format/values';
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { type Device, type Held, type SnmpDocument, addressOf, emptyDocument } from '../../document';
 import type { Session } from '../protocol/session';
@@ -8,9 +8,9 @@ import type { Reading, State } from './reading';
 import { deviceIn, documentOf, spoken } from './devices';
 import { type Names, comparedSaid, namesIn, readingSaid } from './words';
 import type { ToolCall, ToolCallAgent } from '../../../../../../core/platform/service/tool-call';
-import { calledAs, mibOf, numbered } from '../../model/mib';
+import { calledAs, mibOf, numbered } from '../../format/mib';
 import { SECRETS, type Secret, changesOf, secretKey, secretsOf, setSecret } from './kept';
-import { type Change, type Compared, leftOf } from '../../model/changes';
+import { type Change, type Compared, leftOf } from '../../format/changes';
 
 const MOST_VALUES = 5000;
 const USUAL_VALUES = 1000;

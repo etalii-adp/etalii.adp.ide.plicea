@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ansiCodesOf, withoutAnsi } from '../format/ansi';
-import { piecesOf } from '../client/ansi';
+import { piecesOf } from '../client/outputs/ansi';
 
 const ESCAPE = '\u001b';
 const BELL = '\u0007';

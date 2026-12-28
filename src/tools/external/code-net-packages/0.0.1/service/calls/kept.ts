@@ -2,7 +2,7 @@
    calls (calls/calls.ts) and read by the agent's list_updates: the newest release, the newest prerelease after it, and
    the versions with a known vulnerability, of each package, by its id. It is a memory of what was looked up, never of a
    project. */
-import { compareVersions, isPrerelease, type PackageBrief } from '../../model/nuget';
+import { compareVersions, isPrerelease, type PackageBrief } from '../../format/nuget';
 
 /** The name it is kept under. */
 export const KNOWN = 'known.json';

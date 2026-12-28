@@ -50,7 +50,7 @@ export interface ToolKind {
   /* true where the document its tool reads is the text of its file as it is, with nothing around it */
   text?: boolean;
   /* true where the file of an item is no text, as a picture is none: the document its tool reads and writes is the bytes
-     of the file, as one text in base64 (src/core/platform/base64.ts), and nobody reads or types it as text. Undo puts
+     of the file, as one text in base64 (src/core/platform/texts/base64.ts), and nobody reads or types it as text. Undo puts
      the bytes back that were there */
   binary?: true;
   /* true where, until its tool reads and writes real files, a real workspace shows an item of the kind with its tool
@@ -396,7 +396,7 @@ export interface ToolShared {
   readonly offered?: number;
   /* the tools it depends on, each by its folder, with the versions of it that fit and whether it runs without it
      (ToolNeed): it is taken away with a tool it cannot run without, and it is loaded only where each of those runs at
-     a version that fits (src/core/service/workspace/tool-loading.ts) */
+     a version that fits (src/core/service/workspace/tools/tool-loading.ts) */
   readonly needs?: readonly ToolNeed[];
   /* where it can run, one place at least (ToolPlace); a system tool runs on each */
   readonly runsOn: readonly ToolPlace[];

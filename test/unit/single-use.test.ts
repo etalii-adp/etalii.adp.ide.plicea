@@ -5,11 +5,11 @@ import { test } from 'node:test';
 import { singleUsesIn, usedByOneTool } from '../../scripts/checks-single.mjs';
 
 const single = (texts: Record<string, string>): Array<[string, string]> => [...usedByOneTool(texts)];
-const PARTS = 'src/core/client/common/tool/parts.ts';
-const KIT = 'src/core/client/common/tool/kit.ts';
+const PARTS = 'src/core/client/portal/tool/parts.ts';
+const KIT = 'src/core/client/portal/tool/kit.ts';
 const ONE = 'src/tools/adp-users/one/client/view.ts';
 const TWO = 'src/tools/external/github/two/client/view.ts';
-const TO_CORE = '../../../../core/client/common/tool';
+const TO_CORE = '../../../../core/client/portal/tool';
 
 test('what one tool alone uses is found, and what two use, the shared code uses or nobody uses is not', () => {
   const texts = {
@@ -21,7 +21,7 @@ test('what one tool alone uses is found, and what two use, the shared code uses 
     ].join('\n'),
     [ONE]: `import { mine, both, own } from '${TO_CORE}/parts';\n`,
     [TWO]: `import { both } from '../${TO_CORE}/parts';\n`,
-    'src/core/client/common/ide/page.ts': "import { own } from '../tool/parts';\n",
+    'src/core/client/portal/ide/page.ts': "import { own } from '../tool/parts';\n",
   };
   assert.deepEqual(single(texts), [[`${PARTS}#mine`, 'adp-users/one']]);
 });
@@ -65,7 +65,7 @@ test('a use within the module counts for whoever uses what it is in', () => {
 
 test('a module that is taken whole or loaded later counts as a use of all it has', () => {
   const texts = { [PARTS]: 'export const mine = 1;\n', [ONE]: `import { mine } from '${TO_CORE}/parts';\n` };
-  const page = 'src/core/client/common/ide/page.ts';
+  const page = 'src/core/client/portal/ide/page.ts';
   assert.deepEqual(single({ ...texts, [page]: "import * as parts from '../tool/parts';\n" }), []);
   assert.deepEqual(single({ ...texts, [page]: "const later = () => import('../tool/parts');\n" }), []);
 });

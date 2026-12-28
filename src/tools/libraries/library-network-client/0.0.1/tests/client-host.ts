@@ -4,7 +4,7 @@ import type { ToolCall, ToolCalls } from '../../../../../core/platform/service/t
 import type { ToolDeclaring, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { callsOf } from '../../../../ide/ide-io/0.0.1/service/calls-of';
 import type { NetDocument } from '../document';
-import type { Answer } from '../model/answer';
+import type { Answer } from '../format/answer';
 
 /** The host a call is handed in a test. */
 export function clientHost(document: () => NetDocument): ToolServiceHost & { readonly pushed: string[] } {

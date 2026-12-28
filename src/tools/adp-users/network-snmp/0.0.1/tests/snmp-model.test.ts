@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { emptyDocument, type Held, type SnmpDocument } from '../document';
-import { leftOf, type Change } from '../model/changes';
+import { leftOf, type Change } from '../format/changes';
 import {
   addDevice,
   addWatch,
@@ -15,12 +15,12 @@ import {
   setDevice,
   setSetting,
   setWatch,
-} from '../model/edits';
-import { findingsOf, readsSnmp } from '../model/findings';
-import { calledAs, mibOf, numbered } from '../model/mib';
-import { liveOids, PORT, portsOf, trafficOf, type Sample } from '../model/ports';
-import { docOf, lines, needsIds, sharedOf } from '../model/sharing';
-import { fits, isSame, rateOf, ROW_STATUS, said, valueFrom } from '../model/values';
+} from '../format/edits';
+import { findingsOf, readsSnmp } from '../format/findings';
+import { calledAs, mibOf, numbered } from '../format/mib';
+import { liveOids, PORT, portsOf, trafficOf, type Sample } from '../format/ports';
+import { docOf, lines, needsIds, sharedOf } from '../format/sharing';
+import { fits, isSame, rateOf, ROW_STATUS, said, valueFrom } from '../format/values';
 import { nth } from '../../../../../core/platform/present';
 
 /* the orders Collaborate gives, where nothing was shared before */

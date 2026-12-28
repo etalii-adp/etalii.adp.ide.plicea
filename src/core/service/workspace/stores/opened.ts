@@ -3,10 +3,10 @@
    the levels it holds open (research R5, R11). */
 import type { Opened } from './faces';
 import type { DiskProject } from '../project';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import { ignored } from '../../../log';
 import type { ItemInit } from '../nodes';
-import type { Connection } from '../../common/open-levels';
+import type { Connection } from '../../calls/open-levels';
 
 export type { Opened };
 

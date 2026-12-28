@@ -9,7 +9,7 @@ import {
   type Wire,
   linkTo,
 } from '../../../../ide/ide-collaboration/0.0.1/client/public';
-import type { Item } from '../../../../../core/client/common/tool/kit';
+import type { Item } from '../../../../../core/client/portal/tool/kit';
 import {
   MOST_PLAIN_TEXT,
   PLAIN_FILE,

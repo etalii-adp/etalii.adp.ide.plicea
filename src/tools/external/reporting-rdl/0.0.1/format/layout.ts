@@ -19,13 +19,13 @@ import {
 import { type XmlElement, elementsOf } from '../../../../libraries/library-xml/0.0.1/public';
 import type { Known, Where } from './functions';
 import { comesTo } from './evaluate';
-import { KINDS, runsOf, textIn } from './read-items';
+import { KINDS, runsOf, textIn } from './reading/read-items';
 import { pointsOf } from './units';
 import { filtered, gathered, isHidden, shownAs, sorted } from './rows';
 import { type Member, sortsIn } from './members';
 import { type CellAt, MOST_ROWS, type Strip } from './strips';
 import { plotted } from './plot';
-import { gridOf, headerSizes } from './read';
+import { gridOf, headerSizes } from './reading/read';
 
 /* Lays the items of a report out, with the rows and the parameters it is given. */
 export class Layout {

@@ -4,7 +4,7 @@ import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { crc32 as nodeCrc32 } from 'node:zlib';
-import { crc32, zipOf } from '../../src/core/client/common/ide/zip';
+import { crc32, zipOf } from '../../src/core/client/portal/ide/dialogs/zip';
 
 /* the entries of an archive as its central directory names them, with the bytes each local header leads to */
 function entriesOf(zip: Uint8Array): Array<{ path: string; crc: number; bytes: Uint8Array }> {

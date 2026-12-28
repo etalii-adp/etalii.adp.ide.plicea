@@ -1,10 +1,10 @@
 /* The fields of a network client that are typed in, and the view the page opens. */
 import { type Dispatch, type StateUpdater, useEffect, useRef, useState } from 'preact/hooks';
 import { type MessageForm, type NetDocument, type NetRequest, emptyDocument } from '../document';
-import { type Protocol, valueOf } from '../model/protocol';
+import { type Protocol, valueOf } from '../format/protocol';
 import { CHECKS, type ClientShown } from './page';
 import { type VNode, h } from 'preact';
-import { type Tool, toolBy } from '../../../../../core/client/common/tool/kit';
+import { type Tool, toolBy } from '../../../../../core/client/portal/tool/kit';
 
 /** What a person types in a field, which is theirs until they leave it: a page that is drawn again meanwhile, as when an
     answer arrives, leaves it as it is. */

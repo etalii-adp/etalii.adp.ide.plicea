@@ -11,7 +11,7 @@ import {
   choice,
   idsOf,
   pickedOf,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import {
   AREA_ERASER,
   ERASER_SIZES,
@@ -40,7 +40,7 @@ import { type AsLines, PASTE_STEP, backward, copied, duplicate, forward, paste, 
 import { objectLines, objectsOf } from '../../disk/disk';
 import type { ScribblesDocument } from '../../document';
 import { SHAPED, called, namedIn, written } from './words-of-scribbles';
-import { primitiveOf, primitivesBy, spelled } from '../primitives';
+import { primitiveOf, primitivesBy, spelled } from '../primitives/primitives';
 import { Sketch } from '../objects.tsx';
 import { remove } from '../operations/move-and-erase';
 import { leading } from '../../../../../../core/platform/present';

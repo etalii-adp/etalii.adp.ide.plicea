@@ -4,7 +4,7 @@
    names above it and its document. What is typed searches them all; the arrows move through the lines, Enter or a
    press chooses one, and Escape or Tab closes the list. A tool draws it in a popup of its own. */
 import type { VNode } from 'preact';
-import type { LinkableDocument, LinkableItem } from '../../../../../core/client/common/tool/kit';
+import type { LinkableDocument, LinkableItem } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { type Picked, useProjectPicker } from './pick';
 

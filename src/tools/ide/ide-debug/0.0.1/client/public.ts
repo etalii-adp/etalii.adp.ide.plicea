@@ -11,10 +11,10 @@ import type {
   DebugFrame,
   Item,
   ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { DEBUG, type DebugAsk, type DebugStarted, type DebugTold } from '../told';
 import { showProblems } from './reach';
-import { asText } from '../../../../../core/platform/as-text';
+import { asText } from '../../../../../core/platform/texts/as-text';
 import { ignored } from '../../../../../core/log';
 
 /* what the protocol answers, as far as the IDE needs it */

@@ -18,7 +18,7 @@ import {
   type Shown,
   type Tool,
   type ToolboxGroup,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   keepMoment,
   momentOf,
@@ -33,12 +33,12 @@ import {
   type Row,
   type Section,
   type Working,
-} from './adapter';
+} from './adapters/adapter';
 import type { Files } from './gltf-stage';
 import { threeKit } from './three';
 import { dispose, type HandleMode } from './viewport';
 import { Viewport } from './viewport/viewport-class';
-import { asText } from '../../../../../core/platform/as-text';
+import { asText } from '../../../../../core/platform/texts/as-text';
 
 /* the ways to work, as the Toolbox offers them: what the handles of the viewport do to what is selected */
 export const WAYS: readonly ToolboxGroup[] = [

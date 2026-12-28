@@ -12,7 +12,7 @@ import {
   type NewItem,
   ORDERINGS,
   type ReportFormat,
-} from '../model/format';
+} from '../format/format';
 import type {
   AgentDone,
   AgentFiles,
@@ -56,7 +56,7 @@ import {
   type TableSaid,
   itemNamed,
   topOf,
-} from '../model/report';
+} from '../format/report';
 import {
   agentFunction as fn,
   numberArg,
@@ -75,11 +75,11 @@ import {
   newChart,
   newTable,
   putAt,
-} from '../model/compose';
+} from '../format/compose';
 import { type ChartKind, SLOTS, type Slot, kindSaid } from '../chart/kinds';
 import { rowsSaid } from '../chart/draw';
 import { colourOf } from '../layout/dress';
-import { type Sheet, csvOf, sheetOf } from '../model/data';
+import { type Sheet, csvOf, sheetOf } from '../format/data';
 import { present, nonEmpty } from '../../../../../core/platform/present';
 import { meta } from './meta';
 import { ignored } from '../../../../../core/log';

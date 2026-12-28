@@ -2,7 +2,7 @@
    be. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { MibObject, Setting } from '../document';
-import { fits, isSame, type Value } from '../model/values';
+import { fits, isSame, type Value } from '../format/values';
 import type { SnmpPage } from './page';
 
 /** What a person types in a field, which is theirs until they leave it: a page that is drawn again meanwhile, as when a

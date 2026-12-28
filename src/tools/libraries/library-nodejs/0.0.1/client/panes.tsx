@@ -2,6 +2,7 @@
    the bar of actions at the top (the script to run, Install, Build, Run and Stop, as WebStorm's npm tool window and
    Visual Studio Code's NPM Scripts offer them).
    What they write shows in the Console tool window (ide-console). What it shows is worked out in runner.ts. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
@@ -33,8 +34,8 @@ export const RunBar = ({
         {ico('hammer')}
         Build
       </button>
-      <select
-        class="in cd-config"
+      <Dropdown
+        class="cd-config"
         title="Script to run"
         aria-label="Script to run"
         value={script}
@@ -49,7 +50,7 @@ export const RunBar = ({
             {one.label}
           </option>
         ))}
-      </select>
+      </Dropdown>
       <button type="button" class="btn node-run" disabled={busy || !script} title="Run" onClick={run}>
         {ico('play', 'c-green')}
         Run

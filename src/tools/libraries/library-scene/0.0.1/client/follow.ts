@@ -1,11 +1,11 @@
 /* Where the parts of a scene went when somebody else changed its file: a prim is called by its path, which is another
    once it or what holds it is renamed; a part of a glTF model is called by its place in the list it is in, which is
    another once one before it is gone, so it is known again by what the file holds of it. */
-import { type FilePart, type Followed, followParts } from '../../../../../core/client/common/tool/kit';
+import { type FilePart, type Followed, followParts } from '../../../../../core/client/portal/tool/kit';
 import { type Collection, type GltfJson, COLLECTIONS, keyOf } from '../gltf/read';
 import { eachPrim, parentPath, readUsd } from '../usd/read-usd';
-import type { Box } from './adapter';
-import { read } from './gltf-adapter';
+import type { Box } from './adapters/adapter';
+import { read } from './adapters/gltf-adapter';
 
 /** Where the prims of a USD scene went. */
 export const followPrims: Followed<Box> = followParts<Box>(({ text }) =>

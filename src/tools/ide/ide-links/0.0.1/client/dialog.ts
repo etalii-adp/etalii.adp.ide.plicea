@@ -29,7 +29,7 @@ import {
   REVEAL,
   draw,
   intoView,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import {
   PRESSED,

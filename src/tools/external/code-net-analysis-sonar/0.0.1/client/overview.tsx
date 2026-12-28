@@ -1,4 +1,5 @@
 /* The overview of an analysis: its numbers and the map of its files. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import { type AnalysisView, METRICS, type Metric, metricSaid } from './opened';
 import {
   type AnalysisReport,
@@ -7,11 +8,12 @@ import {
   SEVERITY_SAID,
   minutesSaid,
   percentSaid,
-} from '../model/report';
+} from '../format/report';
 import type { ComponentChildren, VNode } from 'preact';
 import { SEVERITY_MARK, fileColour, fileSaid, mostOf, outcomeOf, severityParts, stepsTo } from './parts';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { Bars, HeatMap, HeatScale, Pie, Trend } from './graph.tsx';
+import { RATED } from './overview';
 
 export interface V {
   v: AnalysisView;
@@ -92,8 +94,7 @@ export const FileMap = ({
           </nav>
         ) : null}
         {fixed ? null : (
-          <select
-            class="in"
+          <Dropdown
             aria-label="Coloured by"
             value={metric}
             onChange={event => {
@@ -105,7 +106,7 @@ export const FileMap = ({
                 {METRICS[one]}
               </option>
             ))}
-          </select>
+          </Dropdown>
         )}
         <span class="sa-dim sa-grow">A block is a file, as large as its lines of code</span>
         <HeatScale from={metricSaid(0, metric)} to={metricSaid(most, metric)} />
@@ -125,8 +126,6 @@ export const FileMap = ({
     </>
   );
 };
-
-const RATED = ['reliability', 'security', 'maintainability'] as const;
 const Stat = ({
   label,
   value,

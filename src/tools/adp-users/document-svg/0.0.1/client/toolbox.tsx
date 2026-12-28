@@ -1,7 +1,8 @@
 /* What each entry of an SVG drawing's Toolbox looks like (toolbox.ts says what it does): the shape it draws, small. */
 import type { VNode } from 'preact';
-import type { ToolboxGroup } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
 import { ENTRIES } from './toolbox';
+import { large } from './toolbox.ts';
 
 const DRAWINGS: Readonly<Record<string, VNode>> = {
   rect: <rect x="2" y="4" width="14" height="10" />,
@@ -29,5 +30,3 @@ export const toolboxGroups = (): readonly ToolboxGroup[] =>
       ),
     })),
   }));
-/* a ready-made shape, from its box of 1 to one of 14 */
-const large = (d: string): string => d.replace(/\d*\.?\d+/g, number => String(Math.round(Number(number) * 140) / 10));

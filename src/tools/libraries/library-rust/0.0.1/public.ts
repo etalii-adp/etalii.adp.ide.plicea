@@ -44,11 +44,40 @@ export {
   setFeature,
   removeFeature,
 } from './cargo-toml';
-export * from './targets';
-export * from './tests-source';
+export { binaryOf, type CargoTarget, docsOf, moduleOf, targetsOf } from './targets';
+export { type SourceTest, testsInSource } from './tests-source';
 export { blanked } from './source-text';
-export * from './results';
-export * from './calls';
+export {
+  blocksOf,
+  type BuildDiagnostic,
+  buildSaid,
+  type BuildSaid,
+  type BuiltTests,
+  cameToEnd,
+  fullNameOf,
+  type Outcome,
+  partsOfName,
+  refusalOf,
+  resultsIn,
+  runOf,
+  type TestResult,
+  type TestRun,
+} from './results';
+export {
+  type Built,
+  cargoCalls,
+  type Discovered,
+  EXITED,
+  type FoundTest,
+  type Profile,
+  PROFILES,
+  programOutput,
+  type RunExited,
+  type StartedRun,
+  type TestCrate,
+  type Tested,
+  testsOfCrate,
+} from './calls';
 export {
   changed,
   crateSaid,

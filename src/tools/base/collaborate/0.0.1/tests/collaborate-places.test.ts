@@ -5,7 +5,7 @@ import '../../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GuestPresence } from '../client/guest';
-import type { Item } from '../../../../../core/client/common/ide/types';
+import type { Item } from '../../../../../core/client/portal/ide/types';
 import type { Participant } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { standIn } from '../../../../../../test/support/stand-in';
 

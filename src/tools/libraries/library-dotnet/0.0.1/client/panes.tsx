@@ -2,6 +2,7 @@
    actions at the top (the configuration, Build, Run, Debug and Stop, as Rider's and Visual Studio's toolbars
    offer them). What a build or a run writes shows in the Console tool window (ide-console). What it shows is worked out
    in runner.ts. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
@@ -45,8 +46,8 @@ export const RunBar = ({
                   : ''
       }
     >
-      <select
-        class="in cd-config"
+      <Dropdown
+        class="cd-config"
         title="Build type"
         aria-label="Build type"
         value={configuration}
@@ -59,7 +60,7 @@ export const RunBar = ({
             {one}
           </option>
         ))}
-      </select>
+      </Dropdown>
       <button type="button" class="btn net-build" disabled={busy} onClick={() => void runs.build(configuration)}>
         {ico('hammer')}
         Build

@@ -18,9 +18,13 @@ const HELD = /^(?:.*\/)?(state|storage|open)$/;
 /* The window's state and the parts that show it (etalii.adp spec 109, contracts/window-state.md): a part is drawn
    again when what it read changed, so nothing names a part to have it drawn, and the state is kept by the one effect
    of state.ts. The parts are registered by the shell; a lookup that waits for the storage says so to parts.ts. */
-const PARTS = 'src/core/client/common/ide/parts.ts';
-const PARTS_OPEN = new Set([PARTS, 'src/core/client/common/ide/shell.ts', 'src/core/client/common/ide/model.ts']);
-const STATE = 'src/core/client/common/ide/state.ts';
+const PARTS = 'src/core/client/portal/ide/window/parts.ts';
+const PARTS_OPEN = new Set([
+  PARTS,
+  'src/core/client/portal/ide/window/shell.ts',
+  'src/core/client/portal/ide/model.ts',
+]);
+const STATE = 'src/core/client/portal/ide/state.ts';
 const REPAINT = /(?<![\w.'"])(repaint\w*)\s*\(|import\s*\{[^}]*\b(repaint\w*)\b[^}]*\}\s*from/g;
 const IMPORTS = /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s+'(\.[^']*)'/g;
 const reachedFrom = (file, named) => posix.join(posix.dirname(file), named).replace(/(\.tsx?)?$/, '.ts');

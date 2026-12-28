@@ -29,4 +29,4 @@ export {
   type SectionLine,
   type Settings,
 } from '../../../../../core/platform/adp-file';
-export * from '../../../../../core/disk/yaml-document';
+export { yamlForm } from '../../../../../core/disk/yaml-document';

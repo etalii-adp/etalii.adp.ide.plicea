@@ -2,7 +2,7 @@
    selected; beside the log, once an update brought something in, "Update Info". With them, what "Update Project"
    and "Git Reset" ask. */
 import type { HistoryRow, IncomingRow } from './git-shared';
-import { RowNote, type UpdateMethod, type Vcs } from '../../../../../core/client/common/tool/kit';
+import { RowNote, type UpdateMethod, type Vcs } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 

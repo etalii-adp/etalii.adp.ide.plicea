@@ -3,7 +3,7 @@ import { Refused } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
 import { Git, type FileRef } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
 import { annotate, diffOf, historyOf, type DiffRead } from '../../../../ide/ide-git/0.0.1/service/public';
 import { SHORT, commitOf, inRoot, pathOf } from './context';
-import type { GitContext } from './steps';
+import type { GitContext } from './steps/steps';
 import type { Opened } from './host';
 
 /* Has the server answer the calls of git about one file: its text at a commit, its history and its blame. */

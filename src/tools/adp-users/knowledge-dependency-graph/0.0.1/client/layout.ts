@@ -2,7 +2,7 @@
    ADP's dependency graph draws them (etalii.adp definitions/diagrams/dependency-graph.md, sections 4 and 7). A node is
    placed by its top left corner, at (x, row × 60); the plane is moved by as far as the nodes reach left and up, so
    that a node at a negative place shows too. Nothing here draws. */
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { DependencyDocument } from '../document';
 import { BOX, nodeOf, ROW } from './operations';
 import { nth } from '../../../../../core/platform/present';

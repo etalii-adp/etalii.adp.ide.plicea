@@ -1,5 +1,5 @@
 /* What a look at the files of a project found, and how much of them is looked at at once. */
-import type * as text from '../text';
+import type * as text from '../files/text';
 import type { Finding } from '../../../platform/service/statement';
 import { userTools } from '../../../loader/set';
 import type { Node } from '../nodes';

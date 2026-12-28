@@ -8,7 +8,7 @@ import { filesOf, stateOf, byPath, refuse, type Leaf, type Commit, type Answerin
 import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
-import { textOrder } from '../../platform/order';
+import { textOrder } from '../../platform/texts/order';
 import { leading } from '../../platform/present';
 
 /* How the browser's git answers the rows about changes: status, diff, add, commit and their like. */

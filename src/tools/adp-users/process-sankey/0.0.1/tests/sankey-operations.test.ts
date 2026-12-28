@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SankeyDocument } from '../document';
-import { crossingsOf } from '../client/arranged-order';
-import { GEOMETRY } from '../client/geometry';
-import { laidOut } from '../client/layout';
+import { crossingsOf } from '../client/arranging/arranged-order';
+import { GEOMETRY } from '../client/arranging/geometry';
+import { laidOut } from '../client/arranging/layout';
 import {
   addFlow,
   addNode,
@@ -28,7 +28,7 @@ import {
   relabel,
   scaleThickness,
   whyNotThicker,
-} from '../client/thickness-and-findings';
+} from '../client/arranging/thickness-and-findings';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { userTools } from '../../../../../core/loader/set';
 import { leading, nth, present } from '../../../../../core/platform/present';

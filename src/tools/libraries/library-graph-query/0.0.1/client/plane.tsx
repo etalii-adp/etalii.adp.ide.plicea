@@ -4,7 +4,7 @@
 import type { VNode } from 'preact';
 import type { GraphLayout } from '../graph';
 import type { ReadGraph } from '../find';
-import { Arrow, drag } from '../../../../../core/client/common/tool/kit';
+import { Arrow, drag } from '../../../../../core/client/portal/tool/kit';
 import { DOT, type Types, colourOf, usePlane } from './plane';
 
 /* The types of what a drawing shows, each with its colour, for beside the breadcrumbs. */

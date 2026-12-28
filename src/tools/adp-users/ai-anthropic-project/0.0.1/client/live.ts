@@ -2,7 +2,7 @@
    what was kept of it first, at once, then its threads and the chosen thread's messages as the source says them now,
    and what is new each time the service tells of a change while the viewer shows it. Whatever fails is a problem of
    the item, said once for each cause, in the Problems (FR-034); nothing is a notice. */
-import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/portal/tool/kit';
 import type { KeptProject, Message, Model, NoUsage, Project, Thread, Usage } from '../format/read';
 import { kind } from '../tool';
 import { ignored } from '../../../../../core/log';

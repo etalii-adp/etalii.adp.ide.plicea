@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { ScribblesShape } from '../document';
 import { dashesOf } from '../client/geometry/traced';
 import { shapeLook } from '../client/objects';
-import { primitives, spelled } from '../client/primitives';
+import { primitives, spelled } from '../client/primitives/primitives';
 
 const shape = (primitive: string, more: Partial<ScribblesShape> = {}): ScribblesShape => ({
   id: 'a000000001',

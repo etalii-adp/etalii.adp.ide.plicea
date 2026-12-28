@@ -1,7 +1,7 @@
 /* The collaborations a page has open. */
 import { Hosting, type Page, sharesCompanions, sharesHierarchy } from './session';
 import { ScopeHosting } from './scope-hosting';
-import type { Item } from '../../../../../core/client/common/tool/kit';
+import type { Item } from '../../../../../core/client/portal/tool/kit';
 import { sharedIdOf } from './documents';
 import {
   type Connecting,

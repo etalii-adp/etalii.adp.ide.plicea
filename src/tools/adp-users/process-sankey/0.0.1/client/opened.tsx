@@ -26,9 +26,9 @@ import {
   Surface,
   type Shown,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { GEOMETRY } from './geometry';
+import { GEOMETRY } from './arranging/geometry';
 import { bandLook, lookOf } from './look-of';
 import { useSankey } from './use-sankey';
 import { viewWith, type Together } from './opened';

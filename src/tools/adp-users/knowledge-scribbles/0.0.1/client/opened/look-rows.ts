@@ -1,5 +1,5 @@
 /* The properties of how a shape, a line or a text looks. */
-import { type PropRow, type ToolHost, choice, typed } from '../../../../../../core/client/common/tool/kit';
+import { type PropRow, type ToolHost, choice, typed } from '../../../../../../core/client/portal/tool/kit';
 import {
   ALIGNS,
   COLOUR_VALUE,

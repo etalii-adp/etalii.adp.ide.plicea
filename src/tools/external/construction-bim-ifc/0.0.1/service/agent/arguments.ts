@@ -1,14 +1,14 @@
 /* What the functions of the agent take, read and refused in words, and how a change of the model is answered. */
 import type { AgentDone, AgentParameter } from '../../../../../../core/platform/service/agent';
 import { numberArg, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
-import type { NewElement } from '../../model/edit-making';
-import { edited, type Edit } from '../../model/edits';
-import { modelOf } from '../../model/file';
-import { findingsOf } from '../../model/findings';
-import { KIND_NAMES, type KindName } from '../../model/kinds';
-import type { Look } from '../../model/shapes';
-import type { Vec2 } from '../../model/vectors';
-import { colourRead, nameOf } from '../../model/words';
+import type { NewElement } from '../../format/edits/edit-making';
+import { edited, type Edit } from '../../format/edits/edits';
+import { modelOf } from '../../format/file';
+import { findingsOf } from '../../format/findings';
+import { KIND_NAMES, type KindName } from '../../format/schema/kinds';
+import type { Look } from '../../format/shapes/shapes';
+import type { Vec2 } from '../../format/shapes/vectors';
+import { colourRead, nameOf } from '../../format/words';
 
 export type Args = Readonly<Record<string, unknown>>;
 

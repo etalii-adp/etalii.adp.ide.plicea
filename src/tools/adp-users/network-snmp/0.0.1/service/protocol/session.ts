@@ -3,7 +3,7 @@
    since anybody can send one. */
 import type { SocketAsked, SocketOpened, SocketTold } from '../../../../../../core/platform/service/tool-service';
 import type { Auth, Device, Held, Privacy } from '../../document';
-import { compareOids, isUnder } from '../../model/oid';
+import { compareOids, isUnder } from '../../format/oid';
 import { encoded, integer, joined, octets, Reader, TAG } from './ber';
 import { ASK, errorSaid, pduOf, pduRead, type Answered, type Asked } from './pdu';
 import { cryptoOfNode, type Crypto, hidden, keyOf, shown, signatureSize, signed } from './usm';

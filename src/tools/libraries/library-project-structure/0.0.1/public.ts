@@ -2,14 +2,69 @@
    (language.ts), what its reader of source is made of (source.ts), the document with what a person does to it, the figures
    and the design patterns, and what the service statements of a tool are made of: its agent functions, its checks, how
    it is shared, and what Link lists. */
-export * from './source';
-export * from './language';
-export type * from './document';
-export * from './figures';
-export * from './operations';
+export {
+  baseOf,
+  before,
+  closed,
+  closedAny,
+  folderOf,
+  FORMS,
+  isTypeForm,
+  lineAt,
+  moduleNamed,
+  parted,
+  pastSpace,
+  shortName,
+  type SourceDeclaration,
+  type TypeForm,
+} from './source';
+export { isSourcePath, type StructureLanguage } from './language';
+export type {
+  FigureElement,
+  NoteElement,
+  StructureDocument,
+  StructureElement,
+  StructureRelation,
+  TypeElement,
+} from './document';
+export { figureName, figureOf, figureOfForm, FIGURES, PLAIN } from './figures/figures';
+export {
+  type AddedDeclaration,
+  addFigure,
+  addNote,
+  addRelation,
+  addType,
+  allOf,
+  anchorIds,
+  attached,
+  calledOf,
+  changeNote,
+  drawnAs,
+  elementOf,
+  type End,
+  type Finding,
+  findingsOf,
+  LEAST,
+  memberLines,
+  missingSaid,
+  MOST,
+  moveElement,
+  NOTE_COLOURS,
+  placeForNew,
+  reconnect,
+  relabel,
+  relationOf,
+  removeAll,
+  resizeElement,
+  showAs,
+  sized,
+  turn,
+  typeSize,
+  whyNotRelation,
+} from './operations';
 export { structureAgent } from './agent';
 export { structureChecks } from './checks';
 export { structureSharing } from './collaborate';
 export { structureItems } from './items';
-export { needsIds, STRUCTURE_LINES, structureDocOf, structureOfLine, structureSharedOf } from './objects';
+export { needsIds, STRUCTURE_LINES, structureDocOf, structureOfLine, structureSharedOf } from './figures/objects';
 export { structureReads } from './reads';

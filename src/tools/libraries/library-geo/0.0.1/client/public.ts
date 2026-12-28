@@ -25,6 +25,6 @@ export {
 } from './map';
 export { useMapPlane } from './use-map-plane';
 export { MapPlane } from './map.tsx';
-export * from './ways';
-export * from './feature';
-export * from './label';
+export { DRAW_WAYS } from './ways';
+export { featureSheet } from './feature';
+export { NAME_GAP, namePlace, POINT_SIZE } from './label';

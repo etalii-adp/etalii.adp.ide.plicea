@@ -22,7 +22,7 @@ import { formulaOf } from '../format/chemistry';
 import { bondLengthOf, type Structure } from '../format/model';
 import { drawnFrom, keyedOn, usedOn } from '../client/operations';
 import { wayOf } from '../client/toolbox';
-import { drawingOf, snapped, BOND_PX } from '../client/geometry';
+import { drawingOf, snapped, BOND_PX } from '../client/structure/geometry';
 import { present } from '../../../../../core/platform/present';
 
 const of = (smiles: string): Structure => {

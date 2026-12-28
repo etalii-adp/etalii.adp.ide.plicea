@@ -13,7 +13,7 @@ import {
   setCentralVersion,
   withoutPackageVersion,
 } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { compareVersions, exactOf } from '../model/nuget';
+import { compareVersions, exactOf } from '../format/nuget';
 import { nonEmpty } from '../../../../../core/platform/present';
 
 /** The texts of the file of central versions and of the projects below it, by their places in the list. */

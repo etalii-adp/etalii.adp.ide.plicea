@@ -9,7 +9,7 @@
 
    Where the owners' services cannot read folders (the online version), the tests are found in the C# files the
    hierarchy holds beside each project file, as items of the kind C# file, so that they are listed there as well. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import {
   isTestProject,
   projectNameOf,

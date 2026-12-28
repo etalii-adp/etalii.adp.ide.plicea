@@ -11,7 +11,7 @@ import {
   removes,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { HypeGraphDocument } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { followElements } from './follow';
@@ -21,7 +21,7 @@ import { isMonth, monthName, monthOf, monthText } from './months';
 import { ENDS, PHASES, type Trend, YEARS, influences, phasesOf } from './influences';
 import { nth } from '../../../../../core/platform/present';
 
-/* the tool, drawn with the components of its template (view.tsx), which hands them in */
+/* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocument>) => VNode }): Tool =>
   toolBy(host =>
     host.shell.editor<HypeGraphDocument>({
@@ -300,9 +300,6 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
       },
     }),
   );
-
-/* the ways it shows, in the order of their buttons: the one it opens in is the last */
-export const shows = ['text', 'diagram'] as const;
 
 /* how wide a month is, and how wide in a graph of many years; how high a row and a banner in it; the room for the
    names before the first banner; the margin around the plane */

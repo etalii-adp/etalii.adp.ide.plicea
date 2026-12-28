@@ -9,7 +9,7 @@ import type {
   Point,
   Presence,
   ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { Together } from './opened';
 import type { CascadingDocument } from '../document';
 import type { Dispatch, StateUpdater } from 'preact/hooks';

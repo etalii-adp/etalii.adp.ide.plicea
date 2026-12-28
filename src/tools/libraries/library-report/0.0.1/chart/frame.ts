@@ -1,7 +1,7 @@
 /* The frame of a chart: its title, legend and axes, and the shapes and colours all charts are drawn with. */
 import type { ChartData, ChartLine, ChartPoint } from './data';
 import { linesIn, shortened, textWidth } from '../layout/text';
-import { formatted } from '../model/values';
+import { formatted } from '../format/values';
 import { isFull, isStacked, kindSaid, plainOf } from './kinds';
 import { nonZero } from '../../../../../core/platform/present';
 

@@ -14,7 +14,7 @@ import {
 } from './operations/views-and-filters';
 import type { Doc } from './opened/relations';
 import type { Of, TableShown, View } from './parts';
-import type { DeepReadonly, MenuEntry } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, MenuEntry } from '../../../../../core/client/portal/tool/kit';
 import { type Editing, comparedOf } from './opened/drawn-table';
 import { type Named, type TableGroup, type TableValue, comparisonsOf, held, listOf, titleOf } from './query';
 import type { Property } from './opened/property-rows';

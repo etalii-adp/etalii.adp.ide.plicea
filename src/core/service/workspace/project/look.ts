@@ -1,7 +1,7 @@
 /* A look at an element's own file: opened once for what the system says of it and for what it holds. One that is being
    written is looked at once it is filled (filled.ts); one that is not read for what is wrong with it is not waited
    for. */
-import * as text from '../text';
+import * as text from '../files/text';
 import { type Settles, type Whole, filled } from '../filled';
 import { LOOKED_AT, type Looked } from './looked';
 import type { Node } from '../nodes';

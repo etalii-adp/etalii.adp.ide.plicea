@@ -12,7 +12,7 @@ import type {
   PageReach,
   PageRenamed,
   ServingTool,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   MOST_TEXT,
   TOLD_MS,

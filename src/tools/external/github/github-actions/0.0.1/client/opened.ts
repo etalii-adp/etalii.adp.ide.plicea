@@ -13,7 +13,7 @@ import {
   type Shown,
   type Tool,
   toolBy,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import type { WorkflowBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
 import { OFFERS, WAYS } from './ways';

@@ -9,7 +9,7 @@ import type {
   LinkableDocument,
   LinkableItem,
   ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { Named } from './query';
 import { ignored } from '../../../../../core/log';
 

@@ -11,10 +11,10 @@ import { keysOf } from './sheet-keys';
 import { actions, showMenu, viewOf } from './menus';
 import { away, boxOf, looked, pointed, unfollow } from './sharing';
 import { markedIn, problemsIn } from './marks';
-import { extentOf } from '../sheet.tsx';
-import { editingOf, selectedRange } from '../../keys';
+import { editingOf, selectedRange } from '../../notation/keys';
 import { EMPTY_SHEET, labelsOf, moved, pathKey, stepOf } from '../../public';
-import { SELECT, selectingOf, showMiddle, useHeldSelect } from '../../../../../../core/client/common/tool/kit';
+import { SELECT, selectingOf, showMiddle, useHeldSelect } from '../../../../../../core/client/portal/tool/kit';
+import { extentOf } from '../sheet';
 
 /* lists what is wrong in the Problems while the sheet shows; picking one there selects what it is about */
 function useProblems({ host, item, pick }: SheetShown, findings: SheetReading['findings']): void {

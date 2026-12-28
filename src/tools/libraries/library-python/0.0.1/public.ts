@@ -2,7 +2,7 @@
    and changed as uv and a person change it, the programs of a project and the tests a Python file holds, what compiling
    and a run of tests said, the calls that install, compile, test, run, debug and stop with Python (whose service side
    reaches the computer through ide-io alone), Python as the settings say it, and the functions of the agent that change a pyproject.toml. */
-export * from './requirement';
+export { areVersions, isPythonName, readRequirement, type Requirement, requirementText, sameName } from './requirement';
 export {
   type PyprojectBox,
   type PyprojectFinding,
@@ -33,11 +33,35 @@ export {
   setScript,
   removeScript,
 } from './pyproject';
-export * from './targets';
-export * from './tests-source';
-export * from './results';
-export * from './calls';
-export * from './debugs';
+export { launchOfProgram, programsOf, type PythonProgram, wordsOfProgram } from './targets';
+export { isTestFile, type SourceTest, testsInSource } from './tests-source';
+export {
+  type CodeDiagnostic,
+  fullNameOf,
+  type Outcome,
+  partsOfName,
+  resultsOf,
+  runOf,
+  testOfCase,
+  type TestResult,
+  type TestRun,
+  toldIn,
+  type ToldTests,
+  typeErrorsIn,
+} from './results';
+export {
+  type Built,
+  type Discovered,
+  EXITED,
+  type FoundTest,
+  programOutput,
+  pythonCalls,
+  type RunExited,
+  type StartedRun,
+  type Tested,
+  type TestProject,
+} from './calls';
+export { PYTHON_DEBUGS } from './debugging/debugs';
 export { settledFor } from './settings';
 export { NO_PYTHON } from './environment';
 export type { GivenProgram } from './programs';

@@ -1,6 +1,6 @@
 /* What window.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
-import type { AgentMessage, Item, ConversationInfo } from '../../../../../core/client/common/tool/kit';
+import type { AgentMessage, Item, ConversationInfo } from '../../../../../core/client/portal/tool/kit';
 
 /* What the log shows: the questions a new conversation offers to start with, or what was said; pending is a question
    that is on its way, and waiting says that the agent is answering. With it go the field's hint and whether a question

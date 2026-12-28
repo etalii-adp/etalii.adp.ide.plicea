@@ -5,7 +5,7 @@
 
    An output is written by a service (told) or by the page itself (written), and only its last lines are kept, in blocks,
    so that drawing it again when it grows draws its last block alone. */
-import type { Item, PageReach } from '../../../../../core/client/common/tool/kit';
+import type { Item, PageReach } from '../../../../../core/client/portal/tool/kit';
 import { KEPT_LINES, type ConsoleLine, type ConsolePlace, type ConsoleState, type ConsoleTold } from '../public';
 import { changed, page, read } from './reach';
 

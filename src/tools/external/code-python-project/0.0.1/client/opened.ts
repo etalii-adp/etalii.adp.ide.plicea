@@ -11,7 +11,7 @@
    and a person wrote; what is wrong with it is listed in the Problems by the tool's checks. Which program runs is this
    browser's. */
 import { h, type VNode } from 'preact';
-import { toolBy, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
+import { toolBy, type Shown, type Tool } from '../../../../../core/client/portal/tool/kit';
 import {
   ownProject,
   programChoices,

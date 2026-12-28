@@ -10,7 +10,7 @@ import {
   type DeepReadonly,
   type Item,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { FlowDocument } from './document';
 import { TYPE_COLOURS, stepWidth, stepHeight, type NameLabel, useFlow } from './flow';

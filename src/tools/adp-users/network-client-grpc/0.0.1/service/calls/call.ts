@@ -2,7 +2,7 @@
    answered, and the status it ended with, which comes after them. */
 import { headerOf, MOST_HEARD } from '../../../../../libraries/library-network-client/0.0.1/public';
 import type { HttpAnswered, ToolCallIo } from '../../../../../../core/platform/service/tool-service';
-import { framed, STATUSES, unframed } from '../../model/methods';
+import { framed, STATUSES, unframed } from '../../format/methods';
 
 export interface Place {
   readonly address: string;

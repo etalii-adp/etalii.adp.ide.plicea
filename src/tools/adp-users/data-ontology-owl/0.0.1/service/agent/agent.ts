@@ -4,7 +4,7 @@
    entities added, renamed and taken away, annotations, parents, relations, restrictions, characteristics and
    assertions. An entity is named by its IRI, its prefixed name, its local name or its label. Each argument is held to
    its type before a function runs; what only the ontology can say, as whether a class is there, is said in an Error. */
-import { DECLARES, SORTS, SORT_NAMES } from '../../model/owl';
+import { DECLARES, SORTS, SORT_NAMES } from '../../format/owl';
 import type { AgentForm } from '../../../../../../core/platform/service/agent';
 import { type Doc, describe } from './describe';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';

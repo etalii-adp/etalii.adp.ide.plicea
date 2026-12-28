@@ -1,5 +1,5 @@
 /* What the page keeps of each language: its marks, its state and what the status bar says of it. */
-import type { Item, MenuEntry, PageReach, ServingTool } from '../../../../../core/client/common/tool/kit';
+import type { Item, MenuEntry, PageReach, ServingTool } from '../../../../../core/client/portal/tool/kit';
 import type { LanguageMark, LanguageStateOf } from '../served';
 import { page } from './reach';
 

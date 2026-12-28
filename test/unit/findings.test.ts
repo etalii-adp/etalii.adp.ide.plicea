@@ -9,7 +9,7 @@ import { problemsOf } from '../../src/core/service/workspace/stores/status';
 import { Severity } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
 import { findingsOf } from '../../src/core/storage/collaborate/findings';
 import type { Item, ItemChecked, Problem } from '../../src/core/storage/views';
-import { offsetOf, showTextAt, textPlaceOf } from '../../src/core/client/common/ide/text-place';
+import { offsetOf, showTextAt, textPlaceOf } from '../../src/core/client/portal/ide/documents/text-place';
 import { standIn } from '../support/stand-in';
 
 /* a project as far as its warnings go: what the checks found, in the file of one element */

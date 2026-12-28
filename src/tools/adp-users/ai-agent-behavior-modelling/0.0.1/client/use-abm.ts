@@ -34,7 +34,7 @@ import {
   thingAt,
   useHeldSelect,
   useRenaming,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type Edited, addNode, setKind, setLabel, setNotes } from '../format/edit';
 import { type Arranged, arrange, dropNode } from '../format/arrange';
 import { KINDS, counted, familyOf } from '../format/kinds';

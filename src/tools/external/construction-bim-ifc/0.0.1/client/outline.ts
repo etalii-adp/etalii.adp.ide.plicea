@@ -1,10 +1,10 @@
 /* The rows at the left of the page, in tabs: the building with its storeys and what is on each, the types, the
    materials and the parameters. */
-import { elementsOf, storeysOf, type Element } from '../model/elements';
-import { formulasOf, parametersOf } from '../model/formulas';
-import type { Model } from '../model/model';
-import { lookOfMaterial } from '../model/shapes';
-import { colourSaid, metres, nameOf, typesOf, typeWords } from '../model/words';
+import { elementsOf, storeysOf, type Element } from '../format/elements';
+import { formulasOf, parametersOf } from '../format/shapes/formulas';
+import type { Model } from '../format/model';
+import { lookOfMaterial } from '../format/shapes/shapes';
+import { colourSaid, metres, nameOf, typesOf, typeWords } from '../format/words';
 import { parameterKey } from './working';
 
 export interface Row {

@@ -9,7 +9,7 @@ import type {
   Point,
   Presence,
   ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument } from '../document';
 import type { Together } from './canvas-of';
 import type { Dispatch, StateUpdater } from 'preact/hooks';

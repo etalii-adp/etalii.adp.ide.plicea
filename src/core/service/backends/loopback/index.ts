@@ -3,7 +3,7 @@
    on the way, an answer lost on the way back, a connection that is cut. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { EnvelopeSchema } from '../../../storage/gen/adp/storage/v1/envelope_pb';
-import type { Wire } from '../common/wire/client';
+import type { Wire } from '../wire/client';
 import { served } from '../worker';
 import { faulty, noFaults, type Faults } from './pair';
 

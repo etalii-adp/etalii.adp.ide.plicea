@@ -3,7 +3,7 @@
    repeats what repeats is refused, and a long text is matched by its start. */
 import Ajv2020 from 'ajv/dist/2020.js';
 import type { ToolOffer } from '../../../../../core/platform/service/tool-service';
-import type { Judging } from '../model/rules';
+import type { Judging } from '../format/rules';
 import { nth } from '../../../../../core/platform/present';
 
 const MOST_TEXT = 5000;

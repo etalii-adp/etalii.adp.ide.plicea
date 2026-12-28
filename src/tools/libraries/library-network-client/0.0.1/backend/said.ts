@@ -1,6 +1,6 @@
 /* What the calls of a network client answered, in words, for the agent. */
-import type { Answer, AnswerBrief, Body, Talk } from '../model/answer';
-import { dumped, fromBase64, sizeSaid, timeSaid } from '../model/bytes';
+import type { Answer, AnswerBrief, Body, Talk } from '../format/answer';
+import { dumped, fromBase64, sizeSaid, timeSaid } from '../format/bytes';
 import type { NetRequest } from '../document';
 
 /* what was sent or received as text: bytes that are none as a dump of their start */

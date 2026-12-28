@@ -6,7 +6,7 @@
 
 import type * as Spessa from 'spessasynth_core';
 
-export * from '../public';
+export { programOf, programOfMidi, velocityOf } from '../public';
 
 /* a synthesizer: its channels play a program each, and it renders what they play into two channels of sound */
 export interface Synth {

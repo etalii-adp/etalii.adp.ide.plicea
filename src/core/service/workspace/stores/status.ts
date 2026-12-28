@@ -4,9 +4,9 @@
    program on a computer has none. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { ignored } from '../../../log';
-import { textOrder } from '../../../platform/order';
+import { textOrder } from '../../../platform/texts/order';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import type { DiskError, ErrorCode } from '../../../disk/errors';
 import {
   CheckProgress,
@@ -90,7 +90,7 @@ export const problemsOf = (disk: DiskProject, conflicted: readonly string[] = []
   ...disk.notices.map((message): ProblemInit => ({ severity: Severity.WARNING, message, itemId: disk.root.id })),
 ];
 
-/* what the checks of the items that are folders found (../folder-checks.ts): each of the file it is in, or of the item as a whole */
+/* what the checks of the items that are folders found (../checks/folder-checks.ts): each of the file it is in, or of the item as a whole */
 const checkedOf = ({ disk, checks }: Pick<Opened, 'disk' | 'checks'>): ProblemInit[] =>
   checks.found().map(({ itemId, path, message, severity, line, column, code }): ProblemInit => ({
     severity: severity === 'error' ? Severity.ERROR : Severity.WARNING,
@@ -100,7 +100,7 @@ const checkedOf = ({ disk, checks }: Pick<Opened, 'disk' | 'checks'>): ProblemIn
     ...(path ? { paths: [path], action: { label: OPEN_AS_TEXT, path } } : {}),
     ...(line ? { line, column: column ?? 0 } : {}),
   }));
-/* What the services of tools told is wrong in files (../told-findings.ts), each of the element its file is or is in.
+/* What the services of tools told is wrong in files (../checks/told-findings.ts), each of the element its file is or is in.
    One that a check found as well, at the same place of the same file in the same words, is listed once: the check's. */
 const SEVERITY = { error: Severity.ERROR, warning: Severity.WARNING, remark: Severity.INFO } as const;
 const placeOf = (one: ProblemInit): string =>

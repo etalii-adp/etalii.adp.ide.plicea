@@ -2,7 +2,7 @@
    page.html or its page.css is not there, is empty, is no text, is larger than what is opened or holds a conflict;
    its page.html ends inside something or has one id on two sections; or its .adp names a section its page.html
    does not hold. The first that is found is said, with the file it is in: that file is repaired as text. */
-import * as text from '../text';
+import * as text from '../files/text';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { type DiskError, conflictError, hasConflictMarkers, join } from '../../../disk/errors';
 import type { FolderReader } from '../../../platform/disk';
@@ -10,7 +10,7 @@ import type { Settings } from '../../../platform/adp-file';
 import { folderReaderOf } from '../../../loader/readers';
 import { ignored } from '../../../log';
 import { inSentence } from '../../../storage/rules/names-and-paths';
-import { folderOf } from '../../common/project';
+import { folderOf } from '../../making/project';
 import type { Node } from '../nodes';
 import { type Stats, statIfThere } from '../../../files';
 

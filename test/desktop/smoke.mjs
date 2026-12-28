@@ -50,7 +50,7 @@ try {
   } else {
     console.log(`ok the window shows the set-up of the program at ${address.origin}${address.pathname} ("${title}")`);
   }
-  /* the page knows it runs in the app, so that its menus have the app's commands (src/core/client/common/ide/app.ts) */
+  /* the page knows it runs in the app, so that its menus have the app's commands (src/core/client/portal/ide/app/app.ts) */
   const commands = await window.evaluate(() => typeof window.pliceaApp?.run);
   if (commands !== 'function') {
     fail('the page has no pliceaApp to ask the app for its commands');

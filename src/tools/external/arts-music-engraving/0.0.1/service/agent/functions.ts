@@ -15,8 +15,8 @@ import {
   stavesOf,
 } from './describe';
 import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { CLEFS, setClef, setDirection, setKey, setStaffName, setTime } from '../../format/staves-and-signs';
-import { type Edited, type Texts, fromKey, scoreOfTexts } from '../../format/settled';
+import { CLEFS, setClef, setDirection, setKey, setStaffName, setTime } from '../../format/reading/staves-and-signs';
+import { type Edited, type Texts, fromKey, scoreOfTexts } from '../../format/reading/settled';
 import { done, eventsBetween, own, scoreOf } from './write-over';
 import { addStaff, removeStaff } from '../../format/staves';
 import { makeChord, splitVoices } from '../../format/edit';

@@ -2,26 +2,8 @@
    shows $…$ and $$…$$: from its LaTeX, read as far as the math tools read linear text (linear.ts), or from
    its MathML. Nothing in it can be edited. What cannot be read is shown as it was written, in red. */
 import { h, type VNode } from 'preact';
-import { rowOfNodes, type Row } from '../items-of';
-import { formulaOfLinear } from '../formula-of-linear';
-import { readXml } from '../xml';
 import { el, Formula } from './formula.tsx';
-
-/** The row of a lone formula from its LaTeX or its MathML; undefined where it cannot be read. */
-export function loneRow(source: { readonly latex: string } | { readonly mathml: string }): Row | undefined {
-  try {
-    if ('latex' in source) {
-      return formulaOfLinear(source.latex);
-    }
-    const read = readXml(source.mathml.trim());
-    if (!read.root) {
-      return undefined;
-    }
-    return rowOfNodes(read.root.local === 'math' ? read.root.children : [read.root], read.text);
-  } catch {
-    return undefined;
-  }
-}
+import { loneRow } from './lone';
 
 export interface LoneFormulaProps {
   readonly latex?: string;

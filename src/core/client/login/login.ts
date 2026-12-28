@@ -4,16 +4,16 @@
 import '../given/symbols';
 import { ignored } from '../../log';
 import { h } from 'preact';
-import { $, $$, draw, elementOf, hit } from '../common/dom';
-import { go, pageReady } from '../common/nav';
-import { startStored } from '../common/away';
-import { startPage } from '../common/page';
-import { reason } from '../common/reason';
+import { $, $$, draw, elementOf, hit } from '../portal/dom';
+import { go, pageReady } from '../portal/nav';
+import { startStored } from '../portal/dialogs/away';
+import { startPage } from '../portal/page';
+import { reason } from '../portal/dialogs/reason';
 import { visit } from '../../storage';
-import { connect } from '../common/connect';
-import { AccountLinks, CreateAccount, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
-import { IN_BROWSER } from '../common/sign-in/forms';
-import { say } from '../common/sign-in/say';
+import { connect } from '../portal/connect';
+import { AccountLinks, CreateAccount, Providers, ResetPassword } from '../portal/sign-in/forms.tsx';
+import { IN_BROWSER } from '../portal/sign-in/forms';
+import { say } from '../portal/sign-in/say';
 import { present } from '../../platform/present';
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);

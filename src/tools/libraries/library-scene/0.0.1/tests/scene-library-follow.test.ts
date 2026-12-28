@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { followModel, followPrims } from '../client/follow';
-import { base64Of } from '../../../../../core/platform/base64';
+import { base64Of } from '../../../../../core/platform/texts/base64';
 import { addPrim, renamePrim } from '../usd/prims';
 import { removePrims } from '../usd/edit';
 import { addMaterial, addNode, placeNode, removeNodes, setLook } from '../gltf/nodes';

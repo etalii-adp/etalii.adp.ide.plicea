@@ -62,11 +62,11 @@ export const opens = named =>
   OPEN.has(named) || (/^storage\/.+\//.test(named) && OPEN.has(named.slice(0, named.lastIndexOf('/'))));
 
 /* The composition roots of the pages, the one place each that reaches behind the storage (modularity analysis F1):
-   client/common/connect.ts picks the backend a visit uses, from the names of the backends, and loads it when the
+   client/portal/connect.ts picks the backend a visit uses, from the names of the backends, and loads it when the
    page connects; client/collaborate/shared-view.ts hands the shared view of a collaboration its own backend. They
    sit with the pages, above the storage and the service, so that the storage imports nothing of the service. */
 const COMPOSES = new Map([
-  ['src/core/client/common/connect.ts', new Set(['storage/backend', 'service/backends/names'])],
+  ['src/core/client/portal/connect.ts', new Set(['storage/backend', 'service/backends/names'])],
   [
     'src/core/client/collaborate/shared-view.ts',
     new Set(['service/backends/guest', 'service/backends/guest/scope', 'service/backends/worker']),

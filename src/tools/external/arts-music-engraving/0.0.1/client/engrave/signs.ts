@@ -3,8 +3,8 @@
    place, beams by the time signature where none are written, tuplets, ties, slurs, dynamics, hairpins, articulations,
    words and syllables, as LilyPond places them by default. */
 import type { BarPlan, Column, Entry, Plan } from './columns';
-import type { Lyrics, Mark, MusicEvent, Voice } from '../../model/types';
-import { type Rational, ZERO, add, compare, rational, same, sub, value } from '../../model/rational';
+import type { Lyrics, Mark, MusicEvent, Voice } from '../../format/types';
+import { type Rational, ZERO, add, compare, rational, same, sub, value } from '../../format/rational';
 import type { NoteSign, SpanSign } from '../../../../../libraries/library-vexflow/0.0.1/client/public';
 import { BAR_START } from './breaking';
 import { present } from '../../../../../../core/platform/present';

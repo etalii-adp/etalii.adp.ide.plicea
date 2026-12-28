@@ -4,8 +4,8 @@ import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { NvgFault } from '../format/read';
 import { type NvgDocument, readNvg, allOf } from '../format/read-nvg';
 import type { NvgElement } from '../format/read';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { symbolNameOf, drawSymbols } from './layers';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
+import { symbolNameOf, drawSymbols } from './map/layers';
 import { schemeOf } from '../../../../libraries/library-mil-sym/0.0.1/public';
 import { useState, useEffect } from 'preact/hooks';
 

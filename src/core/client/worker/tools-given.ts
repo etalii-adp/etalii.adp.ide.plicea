@@ -4,8 +4,8 @@
    beside the pages (etalii.adp spec 116, part I, T044; tools-packaged.ts), with the services of the storage they
    answer, but what the tools do that run on a person's own computer alone (src/core/platform/kind.ts, ToolPlace):
    main.ts imports this first, and serves once toolsGiven is done. */
-import { packagedTools, PACKAGES, withSent } from '../../service/workspace/tools-packaged';
-import { repeated } from '../../platform/repeated';
+import { packagedTools, PACKAGES, withSent } from '../../service/workspace/tools/tools-packaged';
+import { repeated } from '../../platform/texts/repeated';
 
 const given = new URL(self.location.href).searchParams;
 /* done once the sets are given: the modules of the packages, as the site serves them beside the worker's folder, each

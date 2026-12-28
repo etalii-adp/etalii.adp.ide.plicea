@@ -22,7 +22,7 @@ import {
 } from '../../../../../core/platform/service/agent-kit';
 import { PICTURES, type Picture, assignMaterial, removeAnimation, setImageFile, setPicture } from '../gltf/edit';
 import { glbOf, glbParts, gltfOf, gltfText } from '../gltf/read';
-import { base64Of, bytesOf } from '../../../../../core/platform/base64';
+import { base64Of, bytesOf } from '../../../../../core/platform/texts/base64';
 import { gltfMeta } from './meta';
 
 function gltfFunctions(glb: boolean): ReadonlyArray<AgentFunction<Model>> {

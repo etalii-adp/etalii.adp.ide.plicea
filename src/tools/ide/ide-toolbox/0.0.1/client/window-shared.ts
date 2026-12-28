@@ -1,6 +1,6 @@
 /* What window.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
-import type { ToolboxGroup } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
 
 /* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; the ways to work on
    it and the one that is chosen; locked says why nothing can be added or chosen, and how says how adding goes. search

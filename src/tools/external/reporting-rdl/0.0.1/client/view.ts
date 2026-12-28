@@ -1,7 +1,7 @@
 /* What the page knows of a report before it opens: the ways it shows in and the small picture of its cards. Its text is
    the code editor's (RDL is XML); its data as a grid and the report itself are the designer's (opened.ts), which is
    loaded the first time a report is shown. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened'));
 

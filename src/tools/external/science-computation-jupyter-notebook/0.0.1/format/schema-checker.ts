@@ -1,5 +1,5 @@
 /* Checks a notebook against the JSON Schema of its format. */
-import { textOrder } from '../../../../../core/platform/order';
+import { textOrder } from '../../../../../core/platform/texts/order';
 import { CHECKING, DESCRIBING, DRAFT_4, type Schema, type SchemaError, escape, fits } from './schema';
 
 const equal = (a: unknown, b: unknown): boolean => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));

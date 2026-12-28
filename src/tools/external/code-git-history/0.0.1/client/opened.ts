@@ -5,11 +5,11 @@
    How a person looks at it (the way of looking, the speed, what the files are coloured by, the names and the legend) is kept in this browser alone, for
    each repository; nothing is written into the project. */
 import { MODES, type Mode } from './stage';
-import { type ColouredBy, type Commit, type Course, SPEEDS, dayOf, sizeOf } from '../model/history';
-import type { Item, PropSheet, ToolHost, keyScope } from '../../../../../core/client/common/tool/kit';
+import { type ColouredBy, type Commit, type Course, SPEEDS, dayOf, sizeOf } from '../format/history';
+import type { Item, PropSheet, ToolHost, keyScope } from '../../../../../core/client/portal/tool/kit';
 import type { Player } from './player';
 import { colourOfPerson, groupOf } from './draw';
-import { File, type Folder, Person, type Thing } from '../model/scene';
+import { File, type Folder, Person, type Thing } from '../format/scene';
 
 /** how many bars the picture of the timeline has */
 export const BARS = 240;

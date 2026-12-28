@@ -1,9 +1,9 @@
 /* What the template graph.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { ToolHost, Item, HeldSelect, KeyScope } from '../../../../../core/client/common/tool/kit';
+import type { ToolHost, Item, HeldSelect, KeyScope } from '../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { Ontology, Entity } from '../model/owl';
+import type { Ontology, Entity } from '../format/owl';
 import type { TurtleFault } from '../format/turtle';
 import type { Graph } from './layout';
 import {
@@ -21,15 +21,15 @@ import {
   KEYS,
   canvasKeys,
   addsToSelection,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type EdgeKind, graphOf, type GraphNode, edgeOf, NODE, across } from './layout';
 import { type OwlBox, ontologyOfItem, elementOf, entityOf } from './shared';
 import { useRef, useState, useLayoutEffect } from 'preact/hooks';
-import { type Editing, addEntity, setAnnotation, renameEntity } from '../model/entities';
-import { setLinked } from '../model/edit';
+import { type Editing, addEntity, setAnnotation, renameEntity } from '../format/entities';
+import { setLinked } from '../format/edit';
 import { changed } from './operations';
-import { SUB_CLASS, LABEL } from '../model/owl';
-import { shownName, entitiesOf, objectsOf } from '../model/ontology-parts';
+import { SUB_CLASS, LABEL } from '../format/owl';
+import { shownName, entitiesOf, objectsOf } from '../format/ontology-parts';
 import { RDF_TYPE, iri } from '../format/turtle';
 import { renamedTo } from './properties';
 

@@ -3,7 +3,7 @@
    reads inside a sentence, and what the New Project wizard offers and was told. Each side has its own form of an item,
    so a rule is handed how to read one. Nothing here keeps anything or knows a backend. */
 import type { AgentLevel } from './rules/names-and-paths';
-import { asText } from '../platform/as-text';
+import { asText } from '../platform/texts/as-text';
 export {
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
@@ -187,7 +187,7 @@ export function toolLocationsRefused(key: string, value: unknown): string {
   }
   return '';
 }
-/* What the mouse does on every canvas (src/core/client/common/tool/shared/gestures.ts): what a left drag on the empty
+/* What the mouse does on every canvas (src/core/client/portal/tool/kit/controls/gestures.ts): what a left drag on the empty
    canvas does, which button moves the canvas, what the wheel does, and which keys held add to what is selected. Each is one of its choices, at every
    level; the defaults hold where no level sets one. */
 export const CANVAS_LEFT_DRAG = 'canvas.leftDrag';

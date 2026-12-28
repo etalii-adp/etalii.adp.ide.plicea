@@ -14,7 +14,7 @@ import {
 } from '../../../../../libraries/library-network-client/0.0.1/public';
 import type { HttpAsked } from '../../../../../../core/platform/service/tool-service';
 import { newShortGuid } from '../../../../../../core/platform/ids';
-import { protocol } from '../../model/protocol';
+import { protocol } from '../../format/protocol';
 import { tool } from '../../tool';
 
 const textOf = (request: NetRequest, key: string): string => {
@@ -51,12 +51,12 @@ export function askedOf(request: NetRequest, online: boolean): HttpAsked {
   const headers: Array<readonly [string, string]> = sent(request.headers).map(one => [one.name.trim(), one.value]);
   const has = (name: string): boolean => headerOf(headers, name) !== undefined;
   const params = sent(request.params);
-  const auth = textOf(request, 'auth');
-  if (auth === 'basic') {
+  const scheme = textOf(request, 'auth');
+  if (scheme === 'basic') {
     headers.push(['Authorization', `Basic ${base64(`${textOf(request, 'user')}:${textOf(request, 'password')}`)}`]);
-  } else if (auth === 'bearer') {
+  } else if (scheme === 'bearer') {
     headers.push(['Authorization', `Bearer ${textOf(request, 'token')}`]);
-  } else if (auth === 'key') {
+  } else if (scheme === 'key') {
     const [name, value] = [textOf(request, 'keyname'), textOf(request, 'token')];
     if (textOf(request, 'keyin') === 'param') {
       params.push({ name, value });

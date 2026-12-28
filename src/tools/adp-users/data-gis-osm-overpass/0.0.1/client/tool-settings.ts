@@ -4,7 +4,7 @@
      address the agent's queries go to is never taken from a project's files. Each token is a secret, kept by the
      program for the person or the host instance: the page learns only whether one is set;
    - the User-Agent the endpoints are asked with, which the Overpass instances ask every program to set. */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { addressRefused, DEFAULT_ENDPOINTS_TEXT, DEFAULT_USER_AGENT, SETTING, TOKEN } from '../endpoints';
 
 export const settings: readonly ToolSetting[] = [

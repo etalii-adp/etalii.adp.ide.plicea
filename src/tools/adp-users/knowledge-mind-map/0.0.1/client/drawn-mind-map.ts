@@ -9,7 +9,7 @@ import type {
   Presence,
   StickyNotesOf,
   ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import type { MindMapDocument } from '../document';
 

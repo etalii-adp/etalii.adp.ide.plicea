@@ -2,7 +2,7 @@
    and comes back as one. The hello carries the token of the sign-in, as the program's does, so a page that is gone to
    next is still signed in. */
 import { session } from '../../../storage/local/session-kept';
-import { Wire, type WireOptions } from '../common/wire/client';
+import { Wire, type WireOptions } from '../wire/client';
 import { webSocket } from './web-socket';
 
 /* by the address of the service's WebSocket */

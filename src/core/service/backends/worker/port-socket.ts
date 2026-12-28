@@ -4,9 +4,9 @@
    the worker made for the visitor, which the page's side waits for before it counts as open, and `closed`, with why,
    where the worker could not serve it. */
 import { ignored } from '../../../log';
-import type { Socket } from '../common/wire/socket';
+import type { Socket } from '../wire/socket';
 import { present } from '../../../platform/present';
-import { asText } from '../../../platform/as-text';
+import { asText } from '../../../platform/texts/as-text';
 
 /** What the worker refuses a call with that needs the clone where it could not be brought up: the page says it as a
     storage it cannot reach, with Try Again (amendment 1, research R13). */

@@ -12,7 +12,7 @@ import {
   textArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import { base64Of, bytesOf } from '../../../../../../core/platform/base64';
+import { base64Of, bytesOf } from '../../../../../../core/platform/texts/base64';
 import {
   colourPixels,
   croppedPixels,

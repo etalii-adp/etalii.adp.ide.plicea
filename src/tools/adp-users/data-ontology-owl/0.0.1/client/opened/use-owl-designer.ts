@@ -5,14 +5,14 @@ import {
   type EntitySort,
   type Ontology,
   type OntologyHeader,
-} from '../../model/owl';
-import type { Editing } from '../../model/entities';
+} from '../../format/owl';
+import type { Editing } from '../../format/entities';
 import { type Iri, type Term, type Triple, type TurtleFault, iri } from '../../format/turtle';
 import { type Describing, type Option, elementOfTerm, optionsOf, tabOf } from '../opened';
-import { assertionsOf, characteristicsOf, shortName } from '../../model/ontology-parts';
-import { setLinked } from '../../model/edit';
+import { assertionsOf, characteristicsOf, shortName } from '../../format/ontology-parts';
+import { setLinked } from '../../format/edit';
 import { present } from '../../../../../../core/platform/present';
-import { type Item, REVEAL, type Shown, type ToolHost } from '../../../../../../core/client/common/tool/kit';
+import { type Item, REVEAL, type Shown, type ToolHost } from '../../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import { HEADER, type OwlBox, type OwlTab, entityOf, ontologyOfItem } from '../shared';
 import { type Dispatch, type StateUpdater, useEffect, useRef, useState } from 'preact/hooks';

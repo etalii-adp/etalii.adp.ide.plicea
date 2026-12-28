@@ -14,18 +14,18 @@ import {
   shownWords,
 } from '../content';
 import { Refused } from '../../../../storage/backend';
-import { folderOf } from '../../../common/project';
+import { folderOf } from '../../../making/project';
 import type { Workspace } from '../shared';
-import type { Call } from '../../../common/core';
+import type { Call } from '../../../calls/core';
 import type { Opened } from '../opened';
 import { Content } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { nodeOf } from '../node-of';
 import { SHOWN_WORDS } from '../catalogue';
 import { join } from '../../../../disk/errors';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../storage/rules/names-and-paths';
-import { ignoredOf } from '../../ignored';
+import { ignoredOf } from '../../files/ignored';
 import { PICTURE_MOST, besideAddress, pictureOf, picturePath } from '../../../../storage/pictures';
-import { OUTSIDE } from '../../paths';
+import { OUTSIDE } from '../../files/paths';
 import { readBytes, statIfThere } from '../../../../files';
 import { carryOut, inTurn } from '../history';
 import { refusedIn } from '../../../../disk/names';

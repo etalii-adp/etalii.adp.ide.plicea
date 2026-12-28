@@ -8,11 +8,11 @@
    IRI, imports, annotations, prefixes and how many entities of each sort it has. While the text is no Turtle, what
    was read last stays shown, marked as out of date, with where the text breaks. */
 import { type Describing, elementOfTerm, resized, treeWidth } from './opened';
-import { type Item, Sash, Search, type Shown, Side, Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { type Item, Sash, Search, type Shown, Side, Tab, TabStrip } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { useDescription, useOwlDesigner } from './opened/use-owl-designer';
 import { COLOUR_OF, HEADER, type OwlBox } from './shared';
-import { shownName } from '../model/ontology-parts';
+import { shownName } from '../format/ontology-parts';
 import { Annotations, ClassDescription } from './opened/class-description.tsx';
 import { IndividualDescription, OntologyDescription, PropertyDescription } from './opened/property-and-individual.tsx';
 import { iri } from '../format/turtle';

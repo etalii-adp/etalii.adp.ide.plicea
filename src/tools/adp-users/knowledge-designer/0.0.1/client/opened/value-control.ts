@@ -7,7 +7,7 @@ import {
   type ToolHost,
   choice,
   typed,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { type Doc, relatedTo, rowShown } from './relations';
 import type { TableProperty } from '../../document';
 import { type TableValue, holdsMany, listOf, optionName, textOf } from '../query';

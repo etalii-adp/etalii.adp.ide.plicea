@@ -1,6 +1,6 @@
 /* What the page of Switching plan works out: how it shows, what the Toolbox offers, and what the Properties say of a step. */
 import type { VNode } from 'preact';
-import { removes, toolBy, typed, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
+import { removes, toolBy, typed, type Shown, type Tool } from '../../../../../core/client/portal/tool/kit';
 import { emptyDocument, type ToolDocument } from '../document';
 import { addStep, removeStep, setStep } from '../model/edits';
 

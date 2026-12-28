@@ -10,7 +10,7 @@ import {
   type PropGroup,
   type PropSheet,
   type Sheets,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { NotebookBox } from '../document';
 import {
   clearOutputs,
@@ -22,7 +22,7 @@ import {
   setType,
 } from '../format/edit';
 import { CELL_TYPES, kernelOf, languageOf, type Cell, type CellKind } from '../format/model';
-import { idsOf } from '../../../../../core/client/common/tool/kit';
+import { idsOf } from '../../../../../core/client/portal/tool/kit';
 import { guarded, indexOfKey, readOf, saidOf } from './shared';
 import { present } from '../../../../../core/platform/present';
 import { ignored } from '../../../../../core/log';

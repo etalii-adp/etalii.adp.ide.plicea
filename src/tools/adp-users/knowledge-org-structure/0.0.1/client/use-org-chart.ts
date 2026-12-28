@@ -19,7 +19,7 @@ import {
   useHeldSelect,
   useRenaming,
   placeNow,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { followElements } from './follow';
 import {
   type Finding,

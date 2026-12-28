@@ -31,9 +31,34 @@ export {
   isPrimName,
 } from './usd/read';
 export { readUsd, eachPrim, parentPath, nameOfPath } from './usd/read-usd';
-export * from './usd/xform';
-export * from './usd/schema';
-export * as usdEdit from './usd/edit';
+export {
+  animated,
+  AT_REST,
+  codeAfter,
+  type Simple,
+  SIMPLE_ORDER,
+  type Timing,
+  timingOf,
+  type Transform,
+  transformOf,
+  valueAt,
+  type Vec3,
+  type XformOp,
+} from './usd/xform';
+export {
+  API_SCHEMAS,
+  type Attribute,
+  BINARY_ENDINGS,
+  groupOf,
+  IMAGEABLE,
+  KINDS,
+  labelOf,
+  PRIM_TYPES,
+  type PrimGroup,
+  type PrimSchema,
+  READ_ENDINGS,
+  UP_AXES,
+} from './usd/schema';
 export { filesNamed, layerFindings, usdFindings } from './usd/findings';
 export {
   type Json,
@@ -77,9 +102,36 @@ export {
   type Placed,
   placedOf,
 } from './gltf/placed-of';
-export * as gltfEdit from './gltf/edit';
 export { assetFindings } from './gltf/asset-findings';
 export { glbFindings, gltfFindings } from './gltf/findings';
 export { entriesOf, isCrate, isPackage, readPacked, type Packed, type PackedPrim } from './usd/packed';
-export * as story from './story/story';
-export * from './backend/public';
+export { addShot, findingsOf as storyFindings, type StoryDocument } from './story/story';
+export {
+  describeStory,
+  glbChecks,
+  glbSharing,
+  gltfAgent,
+  gltfChecks,
+  gltfFiles,
+  gltfSharing,
+  MOST_SHARED,
+  packedAgent,
+  packedChecks,
+  packedSharing,
+  sceneKnown,
+  sentGlb,
+  sharedWithout,
+  STORY_LINES,
+  storyAgent,
+  storyChecks,
+  storyDocOf,
+  storyNeedsIds,
+  storySharedOf,
+  storySharing,
+  type StoryText,
+  usdAgent,
+  usdChecks,
+  usdFiles,
+  usdSharing,
+  wholeGlb,
+} from './backend/public';

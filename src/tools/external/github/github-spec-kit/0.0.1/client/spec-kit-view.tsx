@@ -6,13 +6,14 @@ import { Bar, Card, Reading, Source, StageChip, TaskRow } from './task-row.tsx';
 import { type Document, STAGES, type Stage, TABS, type Tab } from './project';
 import type { Task, TaskFile } from './tasks';
 import {
+  Dropdown,
   type MenuEntry,
   PresenceRow,
   Steady,
   Tab as TabButton,
   TabStrip,
   keyScope,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { leading, nth, present } from '../../../../../../core/platform/present';
 import { namesIn } from '../../../../../../core/platform/fields';
@@ -136,8 +137,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
               setLook({ search: event.currentTarget.value });
             }}
           />
-          <select
-            class="in"
+          <Dropdown
             aria-label="Stage"
             value={look.stage}
             onChange={event => {
@@ -150,7 +150,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
                 {STAGES[stage]}
               </option>
             ))}
-          </select>
+          </Dropdown>
           <label class="sk-switch">
             <input
               type="checkbox"
@@ -349,8 +349,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             setLook({ find: event.currentTarget.value });
           }}
         />
-        <select
-          class="in"
+        <Dropdown
           aria-label="Status"
           value={look.status}
           onChange={event => {
@@ -360,10 +359,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
           <option value="">Open and done</option>
           <option value="open">Open</option>
           <option value="done">Done</option>
-        </select>
+        </Dropdown>
         {withPhase && tasks ? (
-          <select
-            class="in"
+          <Dropdown
             aria-label="Phase"
             value={look.phase}
             onChange={event => {
@@ -378,13 +376,12 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
                   {p.title}
                 </option>
               ))}
-          </select>
+          </Dropdown>
         ) : (
           ''
         )}
         {stories.length ? (
-          <select
-            class="in"
+          <Dropdown
             aria-label="User story"
             value={look.story}
             onChange={event => {
@@ -397,7 +394,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
                 {s}
               </option>
             ))}
-          </select>
+          </Dropdown>
         ) : (
           ''
         )}

@@ -14,10 +14,10 @@ import {
 } from '../../../../../core/platform/service/agent-kit';
 import type { TextForm } from '../../../../../core/platform/disk';
 import { emptyDocument, isNetDocument, type NetDocument, type NetRequest, type Rule } from '../document';
-import { addRequest, moveRequest, ruleOf, setField, setVariable } from '../model/edits';
-import { findingsOf } from '../model/findings';
-import { COMPARISONS, counts, parameterOf, valueOf, type Protocol } from '../model/protocol';
-import { ruleSaid } from '../model/rules';
+import { addRequest, moveRequest, ruleOf, setField, setVariable } from '../format/edits';
+import { findingsOf } from '../format/findings';
+import { COMPARISONS, counts, parameterOf, valueOf, type Protocol } from '../format/protocol';
+import { ruleSaid } from '../format/rules';
 
 type Doc = NetDocument;
 type Args = Readonly<Record<string, unknown>>;

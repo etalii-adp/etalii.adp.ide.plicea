@@ -51,7 +51,7 @@ import {
 } from '../../../../../../core/storage/gen/adp/storage/v1/git_pb';
 import { RECENT_BRANCHES, Refused, SETTINGS_FILE } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import { ignored } from '../../../../../../core/log';
-import { textOrder } from '../../../../../../core/platform/order';
+import { textOrder } from '../../../../../../core/platform/texts/order';
 
 /* What every part of the git service shares: the changelists of each account, the project a call is for, and how
    what git says is told to every window. */

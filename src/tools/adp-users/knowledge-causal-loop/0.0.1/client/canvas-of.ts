@@ -14,10 +14,10 @@ import {
   choice,
   slid,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument, CausalScenario } from '../document';
-import { type ScenarioDelta, changeInScenario, deltaText, deltasOf, revertDelta } from './scenario-deltas';
-import { setScenarioImpact, setScenarioLink, setScenarioPressure } from './scenario-edits';
+import { type ScenarioDelta, changeInScenario, deltaText, deltasOf, revertDelta } from './scenarios/scenario-deltas';
+import { setScenarioImpact, setScenarioLink, setScenarioPressure } from './scenarios/scenario-edits';
 import {
   IMPACTS,
   addScenario,

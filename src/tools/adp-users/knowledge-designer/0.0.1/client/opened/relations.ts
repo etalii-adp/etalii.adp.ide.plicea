@@ -1,5 +1,5 @@
 /* What the page knows of the other tables a relation leads to, and what removing a row or a property takes along. */
-import type { Choice, DeepReadonly, Item, ToolHost } from '../../../../../../core/client/common/tool/kit';
+import type { Choice, DeepReadonly, Item, ToolHost } from '../../../../../../core/client/portal/tool/kit';
 import { type KnowledgeTableDocument, PROJECT, type TableProperty, type TableRow } from '../../document';
 import { activeView } from '../operations/views-and-filters';
 import type { Related, TableShown } from '../parts';

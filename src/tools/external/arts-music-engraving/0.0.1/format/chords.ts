@@ -1,7 +1,7 @@
 /* The notes of a chord of \chordmode as LilyPond makes them from its name (Peter's ask, 2026-12-18, beside etalii.adp
    spec 120): a major triad on its root, changed by what follows the colon (m, dim, aug, maj, sus, the steps 2 to 13
    with + or -, ^ for steps left out) and by a bass after a slash, in semitones from middle c. */
-import type { Pitch } from '../model/types';
+import type { Pitch } from './types';
 import { semitones } from './pitch';
 import { present } from '../../../../../core/platform/present';
 

@@ -1,6 +1,6 @@
 /* What the template map.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { DeepReadonly, Doing, Presence } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Doing, Presence } from '../../../../../core/client/portal/tool/kit';
 import type { FigurePart, GeoFeature, Geometry, Position } from '../geojson';
 import { type Tile, ZOOM } from '../geo';
 import { namePlace } from './label';

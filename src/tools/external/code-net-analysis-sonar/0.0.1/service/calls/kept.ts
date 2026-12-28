@@ -1,7 +1,7 @@
 /* The last analysis of an item, kept for the person who ran it in the program's data folder, so that it is there when
    the page is opened again and for the agent. */
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
-import type { AnalysisReport } from '../../model/report';
+import type { AnalysisReport } from '../../format/report';
 
 type Keeps = Pick<ToolServiceHost, 'item' | 'project' | 'kept' | 'keep'>;
 /* the shape of a report changes with the tool: one kept in another shape is read as none */

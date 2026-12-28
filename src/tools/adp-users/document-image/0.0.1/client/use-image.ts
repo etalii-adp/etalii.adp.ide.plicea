@@ -13,7 +13,7 @@ import {
   pressed,
   useHeldSelect,
   wayOfKey,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   MARK_LABELS,
   type Size,
@@ -36,7 +36,7 @@ import {
   imageInfo,
 } from '../../../../libraries/library-image/0.0.1/client/public';
 import { fileOf } from './drawn';
-import { base64Of } from '../../../../../core/platform/base64';
+import { base64Of } from '../../../../../core/platform/texts/base64';
 import type { EarlierImage } from '../format/earlier';
 import { nth } from '../../../../../core/platform/present';
 

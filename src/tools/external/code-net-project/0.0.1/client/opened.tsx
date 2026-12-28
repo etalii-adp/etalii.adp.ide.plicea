@@ -2,6 +2,7 @@
    Build, Package, References), and the page that is chosen as a form of labelled fields, the way Visual Studio's
    project property pages lay a project out. A field is set when it is left or its choice changes. Everything this
    draws is worked out in opened.ts (useNetProject). */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import {
   AddButton,
@@ -65,8 +66,7 @@ const Choice = ({
 }): VNode => (
   <label class="fl">
     <span>{label}</span>
-    <select
-      class="in"
+    <Dropdown
       name={name}
       value={p.value(name)}
       disabled={p.locked}
@@ -79,7 +79,7 @@ const Choice = ({
           {said}
         </option>
       ))}
-    </select>
+    </Dropdown>
   </label>
 );
 /* a tick, which writes true or takes the property away */
@@ -105,8 +105,7 @@ const Application = ({ p }: { p: NetProjectView }): VNode => (
     <Text p={p} name="RootNamespace" label="Root namespace" placeholder="The assembly name" />
     <label class="fl">
       <span>Output type</span>
-      <select
-        class="in"
+      <Dropdown
         name="OutputType"
         value={p.outputType}
         disabled={p.locked}
@@ -119,7 +118,7 @@ const Application = ({ p }: { p: NetProjectView }): VNode => (
             {said}
           </option>
         ))}
-      </select>
+      </Dropdown>
     </label>
     {p.several ? (
       <label class="fl">
@@ -137,8 +136,7 @@ const Application = ({ p }: { p: NetProjectView }): VNode => (
     ) : (
       <label class="fl">
         <span>Target framework</span>
-        <select
-          class="in"
+        <Dropdown
           name="TargetFramework"
           value={p.frameworks[0] ?? ''}
           disabled={p.locked}
@@ -152,7 +150,7 @@ const Application = ({ p }: { p: NetProjectView }): VNode => (
               {one}
             </option>
           ))}
-        </select>
+        </Dropdown>
       </label>
     )}
     <Text p={p} name="StartupObject" label="Startup object" placeholder="Found by the compiler" />
@@ -316,8 +314,7 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
             choose('');
           }}
         >
-          <select
-            class="in"
+          <Dropdown
             aria-label="Project to reference"
             value={chosen}
             disabled={p.locked || !p.referable.length}
@@ -331,7 +328,7 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
                 {one.item.name} ({one.address})
               </option>
             ))}
-          </select>
+          </Dropdown>
           <AddButton what="reference" disabled={p.locked || !chosen} />
         </form>
       </Listing>

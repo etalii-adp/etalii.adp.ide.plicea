@@ -11,7 +11,7 @@ import {
   type Value,
 } from '../../../../libraries/library-report/0.0.1/public';
 import type { XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
-import { attributeAt, chartPaths } from './dialect';
+import { attributeAt, chartPaths } from './reading/dialect';
 import { saidIn, type Where } from './evaluate';
 import { membersIn } from '../../../../../core/platform/fields';
 

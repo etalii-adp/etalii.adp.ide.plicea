@@ -29,7 +29,7 @@ import { shortGuidOf } from '../../src/core/storage/ids';
 import { Status } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
 import { Refused } from '../../src/core/storage/backend';
 import { DiskProject } from '../../src/core/service/workspace/project';
-import type { Watcher } from '../../src/core/service/workspace/watch';
+import type { Watcher } from '../../src/core/service/workspace/files/watch';
 import { adp, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told } from './program';
 import { hierarchy, refused, wait } from './support';

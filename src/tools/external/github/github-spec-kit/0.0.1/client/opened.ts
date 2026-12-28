@@ -6,7 +6,7 @@ import {
   type Tool,
   type ToolHost,
   draw,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { ticked } from './tasks';
 import { type SharedSpecKit, type SpecKitDocument, sharedOfText, sharedText } from '../document';
 import { type VNode, h } from 'preact';

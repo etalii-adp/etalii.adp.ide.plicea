@@ -5,6 +5,7 @@
    opened.ts. */
 import type { VNode } from 'preact';
 import {
+  Dropdown,
   keyScope,
   PresenceRow,
   Sash,
@@ -13,9 +14,9 @@ import {
   Tab,
   TabCount,
   TabStrip,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import type { Adapter } from './adapter';
+import type { Adapter } from './adapters/adapter';
 import { useScene, viewWith, type SceneShown } from './opened';
 
 const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
@@ -36,8 +37,7 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
       <Side>
         <span class="scene-bar whole">
           {shown.cameras.length ? (
-            <select
-              class="in"
+            <Dropdown
               aria-label="Look through"
               title="What the viewport looks through"
               value={shown.through}
@@ -51,7 +51,7 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
                   {camera.label}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           ) : (
             ''
           )}
@@ -130,9 +130,8 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
               {ico(timed.playing ? 'pause' : 'play')}
             </button>
             {shown.clips.length > 1 ? (
-              <select
+              <Dropdown
                 key="clips"
-                class="in"
                 aria-label="Animation"
                 value={timed.clip}
                 onChange={event => {
@@ -144,7 +143,7 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
                     {one.label}
                   </option>
                 ))}
-              </select>
+              </Dropdown>
             ) : (
               <span key="clip" class="scene-clip">
                 {clip.label}

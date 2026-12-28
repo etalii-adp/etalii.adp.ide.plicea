@@ -1,6 +1,6 @@
 /* What the page knows of GitHub Actions before it opens: the ways it shows in and the small picture of its cards. The
    canvas itself (opened.ts) is loaded the first time a workflow is drawn. */
-import { later } from '../../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened.tsx'));
 

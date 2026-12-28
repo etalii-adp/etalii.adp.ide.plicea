@@ -2,7 +2,7 @@
    served (spec 101). The same wire as the workspace backend, to the storage the program has for that portal. The
    sign-in it carries is the administrator's, which local.ts keeps under a name of its own for such a page. */
 import { session } from '../../../storage/local/session-kept';
-import { Wire, type WireOptions } from '../common/wire/client';
+import { Wire, type WireOptions } from '../wire/client';
 import { webSocket } from '../hosted/web-socket';
 import { storageAddress } from '../workspace';
 

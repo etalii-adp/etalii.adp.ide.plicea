@@ -14,7 +14,7 @@ import {
   type Presence,
   type Tool,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { useLinkedKeys } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ORIGIN } from '../format/body';
 import { surfaceOfTexts, type SurfaceModel, type SurfaceNode } from '../format/model';

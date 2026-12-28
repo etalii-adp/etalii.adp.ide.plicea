@@ -2,9 +2,9 @@
    document and answers the element to mark afterwards ("v.2" a variable, "o.0" a loop, "" nothing). A variable and a
    loop get an id when they are made, by which the changes of several people are told apart while the diagram is shared
    (spec 102). Nothing here draws. */
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLink, CausalLoopDocument } from '../document';
-import { newLoopsId } from './scenarios';
+import { newLoopsId } from './scenarios/scenarios';
 import { nth } from '../../../../../core/platform/present';
 
 /* what a person says of what is better for a variable, its external pressure and the scenarios of the diagram, which
@@ -20,7 +20,7 @@ export {
   selectedScenario,
   effectiveOf,
   shownOf,
-} from './scenarios';
+} from './scenarios/scenarios';
 export {
   changeInScenario,
   tidyScenarios,
@@ -28,7 +28,7 @@ export {
   deltaText,
   deltasOf,
   revertDelta,
-} from './scenario-deltas';
+} from './scenarios/scenario-deltas';
 export {
   setScenarioPressure,
   setScenarioImpact,
@@ -44,7 +44,7 @@ export {
   removeScenario,
   selectScenario,
   everythingOf,
-} from './scenario-edits';
+} from './scenarios/scenario-edits';
 
 /* a new variable at a place */
 export function addVariable(doc: CausalLoopDocument, place: Point, name = 'New variable'): string {

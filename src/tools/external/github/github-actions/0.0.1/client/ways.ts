@@ -1,6 +1,6 @@
 /* What the Toolbox of a workflow offers: the events people start most workflows by, the kinds of job, and the steps
    most jobs have, each as it is added; and the ways to work on the canvas. */
-import { relationWays, type ToolboxEntry, type ToolboxGroup } from '../../../../../../core/client/common/tool/kit';
+import { relationWays, type ToolboxEntry, type ToolboxGroup } from '../../../../../../core/client/portal/tool/kit';
 import type { JobMade, StepMade } from '../format/edit';
 import { COMMON } from '../format/events';
 

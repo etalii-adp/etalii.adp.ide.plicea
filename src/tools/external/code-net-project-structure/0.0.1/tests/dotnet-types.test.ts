@@ -2,7 +2,7 @@
    the members, and what is no type though it reads like one. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { joinedTypes, typesInSource } from '../model/source';
+import { joinedTypes, typesInSource } from '../format/source';
 import { leading } from '../../../../../core/platform/present';
 
 const said = (text: string) => typesInSource(text).map(one => `${one.form} ${one.fullName}`);

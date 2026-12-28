@@ -9,7 +9,7 @@ import {
   PLACE_NAMES,
   PLACES,
   PLACES_OF,
-} from '../../src/core/client/common/ide/places';
+} from '../../src/core/client/portal/ide/window/places';
 
 test('places: every side has two places, six in all, each with the name a JetBrains IDE gives it', () => {
   assert.deepEqual(PLACES, ['left-top', 'left-bottom', 'bottom-left', 'bottom-right', 'right-top', 'right-bottom']);

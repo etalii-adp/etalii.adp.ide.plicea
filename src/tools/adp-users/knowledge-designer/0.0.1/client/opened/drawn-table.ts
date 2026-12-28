@@ -5,7 +5,7 @@ import type {
   KeyScope,
   MenuEntry,
   Presence,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import type { KnowledgeTableDocument, TableFilter, TableOperator, TableRow } from '../../document';
 import type { Doc } from './relations';
 import {
@@ -24,7 +24,7 @@ import type { Compared, Outcome } from '../operations/views-and-filters';
 import { type Of, type TableShown, type Together, type View, signOf } from '../parts';
 import type { RefObject, VNode } from 'preact';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { ColumnLook } from '../columns';
+import type { ColumnLook } from '../sheet/columns';
 
 export type Row = DeepReadonly<TableRow>;
 

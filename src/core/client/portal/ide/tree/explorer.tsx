@@ -1,0 +1,255 @@
+/* What the Explorer looks like: its search field and the rows of the tree, what it adds to the header of its tool
+   window and the dialog that links a repository. The icon picker is ide-symbols' (src/tools/ide/ide-symbols/0.0.1/client/picker.tsx). */
+import { Dropdown } from '../../tool/kit';
+import type { VNode } from 'preact';
+import { hit } from '../../dom';
+import { keyScope } from '../../keys';
+import { ico } from '../../symbols';
+import { iconColour } from '../kinds';
+import { disk, repositoryOf } from '../model';
+import type { Item } from '../types';
+import { Figure } from '../../tool/presence.tsx';
+import { RowNote } from '../../tool/kit/writing/row-note.tsx';
+import { type TreeLine, type Naming, DROPS, depthIn, type ExplorerActions, useRow } from './explorer-shared';
+
+const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; on: ExplorerActions }): VNode => {
+  const { isFile, icon, severity, git, disabled, item, depth, has, open, selected, naming, on } = useRow(props);
+
+  return (
+    <div
+      class={'row' + (selected ? ' sel' : '') + (item.ignored ? ' ign' : '') + (disabled ? ' dis' : '')}
+      title={disabled ? `Disabled until this is repaired: ${disabled.message}` : undefined}
+      data-id={item.id}
+      style={`--d:${depth}`}
+      role="treeitem"
+      tabIndex={-1}
+      onClick={event => {
+        if (!hit(event, '.rn')) {
+          on.click(item.id, !!hit(event, '.tw'));
+        }
+      }}
+      onContextMenu={event => {
+        event.preventDefault();
+        on.menu(item.id, event.clientX, event.clientY);
+      }}
+      draggable={!item.pseudo && !!item.parent ? true : undefined}
+      onDragStart={event => {
+        if (!on.drag(item.id)) {
+          event.preventDefault();
+        } else {
+          event.dataTransfer?.setData('text/plain', item.name);
+        }
+      }}
+      onDragOver={event => {
+        const place = on.over(item.id, depthIn(event));
+        event.currentTarget.classList.remove(...DROPS);
+        if (!place) {
+          return;
+        }
+        event.preventDefault();
+        event.currentTarget.classList.add(place === 'into' ? 'drop' : 'drop-' + place);
+      }}
+      onDragLeave={event => {
+        event.currentTarget.classList.remove(...DROPS);
+      }}
+      onDrop={event => {
+        event.preventDefault();
+        event.currentTarget.classList.remove(...DROPS);
+        on.drop(item.id, depthIn(event));
+      }}
+    >
+      <span class={'tw' + (open ? ' open' : '')}>{has ? ico('chev') : ''}</span>
+      {ico(icon, 'c-' + iconColour(item))}
+      {naming ? (
+        /* a key typed in the name is no key for the tree */
+        <input
+          class={'in rn' + (naming.refused === null ? '' : ' bad')}
+          id="rn"
+          value={naming.draft}
+          aria-label="Name"
+          onKeyDown={event => {
+            event.stopPropagation();
+            if (event.key === 'Enter') {
+              naming.done(true);
+            }
+            if (event.key === 'Escape') {
+              naming.done(false);
+            }
+          }}
+          onBlur={naming.left}
+          onInput={event => {
+            naming.typed(event.currentTarget.value);
+          }}
+        />
+      ) : (
+        <span class={'nm' + (git && item.vcs ? ' v' + item.vcs : '') + (isFile || item.pseudo ? ' mono' : '')}>
+          {item.pseudo ? item.name : isFile ? disk(item) : item.name}
+        </span>
+      )}
+      {item.link ? (
+        <span class="ref" title={'Linked repository ' + repositoryOf(item.link)}>
+          {ico('link')}
+          {git ? item.link.ref : ''}
+        </span>
+      ) : (
+        ''
+      )}
+      {item.mode ? (
+        <RowNote boxed title="This level has its own view setting">
+          {item.mode}
+        </RowNote>
+      ) : (
+        ''
+      )}
+      {on.shared(item) ? (
+        <span class="co-shared" data-shared={on.shared(item)} title={`Shared, ${on.shared(item)} taking part`}>
+          {ico('people')}
+        </span>
+      ) : (
+        ''
+      )}
+      {on.looking(item).length ? (
+        <span
+          class="co-here"
+          data-here={on
+            .looking(item)
+            .map(one => one.name)
+            .join(',')}
+        >
+          {on.looking(item).map(one => (
+            <span key={one.id} class={'co-here-one' + (one.away ? ' away' : '')} title={`${one.name} looks here`}>
+              <Figure figure={one.figure} colour={one.colour} size={16} />
+            </span>
+          ))}
+        </span>
+      ) : (
+        ''
+      )}
+      {severity ? <span class={'dot ' + severity} title={`Has ${severity}s`}></span> : ''}
+    </div>
+  );
+};
+
+/* the search field, and the tree as the rows that show, with the selected item and the name that is being typed; why a
+   name was refused shows under its row. Of a tree that is too large to draw whole, lines are the rows that are drawn,
+   and above and below say how high the rows before and after them are. */
+export const Explorer = ({
+  lines,
+  above,
+  below,
+  selected,
+  naming,
+  on,
+}: {
+  lines: readonly TreeLine[];
+  above: number;
+  below: number;
+  selected: Item;
+  naming: Naming | null;
+  on: ExplorerActions;
+}): VNode => (
+  <>
+    <div class="ex-q">
+      <input
+        autocomplete="off"
+        class="in"
+        id="ex-q"
+        placeholder="Search items"
+        aria-label="Search items"
+        onInput={event => {
+          on.search(event.currentTarget.value);
+        }}
+      />
+    </div>
+    <div
+      class="tree"
+      id="tree"
+      tabindex={0}
+      role="tree"
+      aria-label="Explorer"
+      ref={keyScope(on.keys)}
+      onScroll={on.scroll}
+    >
+      {above ? <div key="above" style={'height:' + above + 'px'} /> : null}
+      {lines.flatMap(line => {
+        const named = naming?.item === line.item ? naming : null;
+        return [
+          <Row key={line.item.id} line={line} selected={line.item === selected} naming={named} on={on} />,
+          named && named.refused !== null ? (
+            <div key="refused" class="rnerr" style={`--d:${line.depth}`}>
+              {named.refused}
+            </div>
+          ) : null,
+        ];
+      })}
+      {below ? <div key="below" style={'height:' + below + 'px'} /> : null}
+    </div>
+  </>
+);
+
+/* what the Explorer adds to the header of its tool window */
+export const ExplorerButtons = ({ locate, collapse }: { locate: () => void; collapse: () => void }): VNode => (
+  <>
+    <button class="ib" id="ex-loc" title="Select the open document" onClick={locate}>
+      {ico('target')}
+    </button>
+    <button class="ib" id="ex-col" title="Collapse all" onClick={collapse}>
+      {ico('collapse')}
+    </button>
+  </>
+);
+
+/* what the dialog that moves an item asks: the level it goes to, of those that take it, each by the names of the levels
+   above it */
+export const MoveItem = ({
+  levels,
+  from,
+}: {
+  levels: ReadonlyArray<readonly [id: string, trail: string]>;
+  from: string;
+}): VNode => (
+  <>
+    <label htmlFor="mv-to">To</label>
+    <Dropdown id="mv-to">
+      {levels.map(([id, trail]) => (
+        <option value={id} selected={id === from}>
+          {trail}
+        </option>
+      ))}
+    </Dropdown>
+  </>
+);
+
+/* what Rename File and New File ask: a name on disk, with its ending */
+export const FileName = ({ name }: { name: string }): VNode => (
+  <>
+    <label htmlFor="fn-n">Name on disk</label>
+    <input class="in mono" id="fn-n" value={name} placeholder="As notes.md" spellcheck={false} />
+  </>
+);
+
+/* what the dialog that links a repository asks, filled in with what the storage suggests */
+export const LinkRepository = ({
+  offer,
+}: {
+  offer: { repo: string; name: string; refs: readonly string[] };
+}): VNode => (
+  <>
+    <label htmlFor="lr-u">Repository</label>
+    <input class="in mono" id="lr-u" value={offer.repo} placeholder=". for the repository this project is in" />
+    <label htmlFor="lr-f">Root folder</label>
+    <input class="in mono" id="lr-f" placeholder="The folder of the project in it, as docs/handbook" />
+    <label htmlFor="lr-n">Show as</label>
+    <input class="in" id="lr-n" value={offer.name} />
+    <label htmlFor="lr-r">Branch or tag</label>
+    {offer.refs.length ? (
+      <Dropdown id="lr-r">
+        {offer.refs.map(ref => (
+          <option>{ref}</option>
+        ))}
+      </Dropdown>
+    ) : (
+      <input class="in mono" id="lr-r" />
+    )}
+  </>
+);

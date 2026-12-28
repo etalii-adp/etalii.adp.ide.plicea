@@ -8,7 +8,7 @@ import {
   RemoteSetup,
   type UpdateMethod,
   type Vcs,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { update } from './git/render-git';
 import { dialog, onAction, personal, project, refused, toast, visitsClone } from './reach';
 import { h } from 'preact';
@@ -18,9 +18,9 @@ import { folderOf, mine, nameOf } from './git/ref-rows';
 import { Refused } from '../../../../../core/storage/backend';
 import { PUSH_ACTION, REJECTED } from '../../../../../core/storage/changes';
 import { ForceAsk, PushForm, RejectedForm } from './git/push-form.tsx';
-import { services } from './remotes';
+import { services } from './branches/remotes';
 import { PLICEA_REPOSITORY, hostOf } from '../../../../../core/storage/remotes';
-import { DefineRemote, TokenAsk } from './remotes.tsx';
+import { DefineRemote, TokenAsk } from './branches/remotes.tsx';
 import { plural, whenOf } from '../../../../../core/storage/text';
 import { nth } from '../../../../../core/platform/present';
 

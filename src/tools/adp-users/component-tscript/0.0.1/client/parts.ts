@@ -5,7 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { showOutput } from '../../../../ide/ide-console/0.0.1/client/public';
 import { useNode, type NodeRuns } from '../../../../libraries/library-nodejs/0.0.1/client/public';
 import type { Buildable, Possible } from '../service/calls/calls';
-import type { Item, ItemChecked, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ItemChecked, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { kind } from '../tool';
 
 /** The type the service of the tool is called by, for what it tells of a build. */

@@ -15,7 +15,7 @@ import {
   clamp,
   draw,
   follow,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import {
   EVERY_ROOT,
   act,
@@ -58,7 +58,7 @@ import { type ComponentChild, Fragment, h } from 'preact';
 import { inFull, plural, whenOf } from '../../../../../../core/storage/text';
 import { Compared } from '../git.tsx';
 import { FILES_AT_ONCE } from '../../../../../../core/storage/changes';
-import { sameText } from '../../../../../../core/platform/same-text';
+import { sameText } from '../../../../../../core/platform/texts/same-text';
 import { Git, GitTabs, UpdateTab } from './git-window.tsx';
 import { commitKey, graphOf, labelsOf } from '../git-graph';
 import { leading, nonEmpty, present } from '../../../../../../core/platform/present';
@@ -188,7 +188,7 @@ function readDetails(hash: string, root: string): void {
       mine.changed();
     },
     () => {
-      if (detailsOf !== asked || state.git.selected !== hash || state.git.selectedOf !== root) {
+      if (detailsOf !== asked || !sameText(state.git.selected, hash) || state.git.selectedOf !== root) {
         return;
       }
       updateState('git', log => {

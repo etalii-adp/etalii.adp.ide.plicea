@@ -4,9 +4,9 @@
    Everything this draws is worked out in opened.ts (useNetPackages). */
 import type { ComponentChildren, VNode } from 'preact';
 import { Note } from '../../../../libraries/library-code-designer/0.0.1/client/public';
-import { InfinitySpark, Sash, Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { Dropdown, InfinitySpark, Sash, Tab, TabStrip } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { frameworkSaid, rangeSaid, severityOf } from '../model/nuget';
+import { frameworkSaid, rangeSaid, severityOf } from '../format/nuget';
 import {
   countSaid,
   LISTS,
@@ -416,8 +416,7 @@ const Details = ({ p }: { p: NetPackagesView }): VNode => {
       <div class="np-choose">
         <label>
           Version
-          <select
-            class="in"
+          <Dropdown
             value={c.version}
             disabled={!c.versions.length}
             onChange={event => {
@@ -432,7 +431,7 @@ const Details = ({ p }: { p: NetPackagesView }): VNode => {
                 {one.deprecated ? ' (deprecated)' : ''}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </label>
         <span class="np-source">nuget.org</span>
         {c.central ? (
@@ -498,8 +497,8 @@ const PackagesPage = ({ p }: { p: NetPackagesView }): VNode => (
               p.setFind(event.currentTarget.value);
             }}
           />
-          <select
-            class="in np-scope"
+          <Dropdown
+            class="np-scope"
             aria-label="Scope"
             title="The projects whose packages are listed"
             value={p.scope}
@@ -512,7 +511,7 @@ const PackagesPage = ({ p }: { p: NetPackagesView }): VNode => (
                 {one.label}
               </option>
             ))}
-          </select>
+          </Dropdown>
           <label class="np-early">
             <input type="checkbox" checked={p.prerelease} onChange={p.togglePrerelease} />
             Prerelease

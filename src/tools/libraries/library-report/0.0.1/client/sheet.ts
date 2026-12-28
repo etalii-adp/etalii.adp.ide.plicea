@@ -1,6 +1,6 @@
 /* Builds the groups of the Properties for the items that are chosen. */
-import { type ItemChange, type ReportFormat, titled } from '../model/format';
-import type { Box, ChartSaid, ColumnSaid, Item, LookName, Report, SeriesSaid, TableSaid } from '../model/report';
+import { type ItemChange, type ReportFormat, titled } from '../format/format';
+import type { Box, ChartSaid, ColumnSaid, Item, LookName, Report, SeriesSaid, TableSaid } from '../format/report';
 import {
   type Choice,
   type Named,
@@ -11,7 +11,7 @@ import {
   numbered,
   sought,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   CM,
   FONTS,
@@ -27,7 +27,7 @@ import {
   withColumn,
 } from './properties';
 import { chartNow, inList, tableNow } from './follow';
-import { asKind, dataOf, newChart, putAt } from '../model/compose';
+import { asKind, dataOf, newChart, putAt } from '../format/compose';
 import { colourOf } from '../layout/dress';
 import { CHART_KINDS, type ChartKind, SLOTS, type Slot, kindSaid } from '../chart/kinds';
 

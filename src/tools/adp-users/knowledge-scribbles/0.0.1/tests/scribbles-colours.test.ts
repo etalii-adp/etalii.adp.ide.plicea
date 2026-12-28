@@ -1,4 +1,4 @@
-/* The colours of a drawing in both themes (src/core/client/common/css/tokens.css): every colour of the palette is a token that
+/* The colours of a drawing in both themes (src/core/client/portal/css/tokens.css): every colour of the palette is a token that
    each theme has a value for, and none of them is the colour of the surface in either, so what is drawn in one theme is
    read in the other. A colour that is not of the palette is drawn as its value. */
 import assert from 'node:assert/strict';
@@ -25,7 +25,7 @@ function tokensOf(css: string, selector: string): Map<string, string> {
   }
   return tokens;
 }
-const css = readFileSync('src/core/client/common/css/tokens.css', 'utf8');
+const css = readFileSync('src/core/client/portal/css/tokens.css', 'utf8');
 const dark = tokensOf(css, ':root');
 /* the light theme says only what differs from the dark one */
 const light = new Map([...dark, ...tokensOf(css, ":root[data-theme='light']")]);

@@ -1,3 +1,32 @@
 /* What a tool's backend reads and writes the settings of an item with (etalii.adp spec 116, FR-012, part D): the same
    as the form on disk (disk/public.ts). A tool's service/ imports them here, of the IDE's settings. */
-export * from '../disk/public';
+export {
+  fail,
+  flag,
+  headerOf,
+  iconColour,
+  list,
+  number,
+  once,
+  pairsOf,
+  plainOf,
+  plainOfUser,
+  quickRootOf,
+  quoted,
+  type Read,
+  readSettings,
+  readUserSettings,
+  scalar,
+  SECTION_TYPES,
+  type SectionKind,
+  type SectionLine,
+  type Settings,
+  SHARED_HEADER,
+  text,
+  Unreadable,
+  USER_HEADER,
+  word,
+  writeSettings,
+  writeUserSettings,
+  yamlForm,
+} from '../disk/public';

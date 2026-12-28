@@ -6,9 +6,9 @@
    construct that is kept but not drawn, and a \version that LilyPond does not know. Each is said on the line it is
    written in. What is wrong in a file this one includes is said on that file's own item. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
-import { placeScore } from '../../model/place-score';
-import { readScore } from '../../format/read-score';
-import { readLily } from '../../format/syntax';
+import { placeScore } from '../../format/place-score';
+import { readScore } from '../../format/reading/read-score';
+import { readLily } from '../../format/reading/syntax';
 
 /* how many times the files asked for are fetched and the score read again, at most */
 const MOST_ROUNDS = 24;

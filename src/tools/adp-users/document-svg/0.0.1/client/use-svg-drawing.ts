@@ -23,8 +23,8 @@ import {
   topKeys,
 } from './opened';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Paper, type Placed } from './paper';
-import { type Anchor, dragged, outline, pathThrough } from './draw';
+import { Paper, type Placed } from './drawing/paper';
+import { type Anchor, dragged, outline, pathThrough } from './drawing/draw';
 import {
   type Box,
   IDENTITY,
@@ -65,7 +65,7 @@ import {
   useFollowed,
   useHeldSelect,
   wayOfKey,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { followElements, movedKey } from './follow';
 import type { SvgBox } from '../document';
 import { boxNow, measuredBy, readOf, saidOf } from './shared';
@@ -75,7 +75,7 @@ import { type Segment, writeSegments } from '../format/path';
 import { present } from '../../../../../core/platform/present';
 import { type CopiedSvg, type Edited, added, copied, setText, without } from '../format/elements';
 import { type NewShape, addedShape, fitted, pathOf, setPath, toPath } from '../format/edit';
-import { lookOf, shapeAt, textSizeOf } from './primitives';
+import { lookOf, shapeAt, textSizeOf } from './drawing/primitives';
 import { newSvgId } from '../format/write';
 import { escaped } from '../../../../libraries/library-xml/0.0.1/public';
 import { POINTS, WAYS, drawsNew } from './toolbox';
@@ -91,7 +91,7 @@ import {
 import { type Handle, frameOf, resizing, turnHandle, turning } from './operations';
 import { linesOf } from '../format/geometry';
 import { type Ordering, duplicated, grouped, ordered, pasted, ungrouped } from '../format/arrange';
-import { boxesOf, lineUps } from './sheet-of';
+import { boxesOf, lineUps } from './drawing/sheet-of';
 import { lengthOf } from '../format/style';
 
 /** What SvgDrawing shows and what its events do, worked out before it is drawn. */

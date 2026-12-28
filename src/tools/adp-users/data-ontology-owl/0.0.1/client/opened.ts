@@ -4,13 +4,13 @@
    command (model/edit.ts). The Toolbox adds a class, an object, data or annotation property, an individual or a
    datatype: under the entity of its sort that is marked, and an individual of the class that is marked. An entity's
    context menu adds one under it, links it with an item of another document (Link) and removes it. */
-import { BUILT_IN_ANNOTATIONS, BUILT_IN_DATATYPES, type EntitySort, type Ontology, SORTS } from '../model/owl';
-import { entitiesOf, ownOf, shortName, shownName } from '../model/ontology-parts';
-import type { Editing } from '../model/entities';
+import { BUILT_IN_ANNOTATIONS, BUILT_IN_DATATYPES, type EntitySort, type Ontology, SORTS } from '../format/owl';
+import { entitiesOf, ownOf, shortName, shownName } from '../format/ontology-parts';
+import type { Editing } from '../format/entities';
 import { HEADER, type OwlTab, elementOf, entityOf } from './shared';
 import { type Iri, type Term, type Triple, iri, termKey } from '../format/turtle';
-import { QUANTIFIERS, type Quantifier, addRestriction, setLinked, valueFor } from '../model/edit';
-import { type ToolHost, clamp, follow } from '../../../../../core/client/common/tool/kit';
+import { QUANTIFIERS, type Quantifier, addRestriction, setLinked, valueFor } from '../format/edit';
+import { type ToolHost, clamp, follow } from '../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../core/platform/present';
 import type { ComponentChildren, RefObject } from 'preact';
 import { type Dispatch, type StateUpdater, useEffect, useRef, useState } from 'preact/hooks';

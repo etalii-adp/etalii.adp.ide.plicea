@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import '../../../../../../test/support/no-page';
-import { kindsAre, pageParts } from '../../../../../core/client/common/ide/given-parts';
-import { says, type Portal } from '../../../../../core/client/common/ide/portal';
-import type { KindInfo } from '../../../../../core/client/common/ide/types';
+import { kindsAre, pageParts } from '../../../../../core/client/portal/ide/window/given-parts';
+import { says, type Portal } from '../../../../../core/client/portal/ide/window/portal';
+import type { KindInfo } from '../../../../../core/client/portal/ide/types';
 import { part } from '../client/part';
 import { standIn } from '../../../../../../test/support/stand-in';
 

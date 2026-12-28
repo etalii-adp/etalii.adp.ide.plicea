@@ -29,7 +29,7 @@ import {
   pickedOf,
   still,
   toggled,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { AREA, ERASE, LEAST, LINE, POINT, drawn as drawnOf, isDrawing, moved, rounded } from '../draw';
 import { nth } from '../../../../../core/platform/present';
 

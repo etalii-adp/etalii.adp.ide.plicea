@@ -2,7 +2,7 @@
    Properties, by which a real cube is copied. */
 import { nth } from '../../../../../core/platform/present';
 import type { VNode } from 'preact';
-import { choice, toolBy, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
+import { choice, toolBy, type Shown, type Tool } from '../../../../../core/client/portal/tool/kit';
 import { emptyDocument, type ToolDocument } from '../document';
 import { FACE_NAMES } from '../model/cube';
 import { cubeNow, paint, reset, turnBy } from '../model/edits';

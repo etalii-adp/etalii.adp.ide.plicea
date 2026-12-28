@@ -1,7 +1,7 @@
 /* What the service of SNMP Devices keeps for a person, in the data of their Plicea and never in the project: the
    communities and passwords of the devices, and the changes that were made on them. */
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
-import type { Change } from '../../model/changes';
+import type { Change } from '../../format/changes';
 import { ignored } from '../../../../../../core/log';
 
 /** The secrets of a device a person can set. */

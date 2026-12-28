@@ -12,7 +12,7 @@ import {
   readable,
   underlinesOf,
   type Found,
-} from '../../src/core/client/common/ide/tools/code-marks';
+} from '../../src/core/client/portal/ide/tools/code-marks';
 
 const found = (
   line: number,

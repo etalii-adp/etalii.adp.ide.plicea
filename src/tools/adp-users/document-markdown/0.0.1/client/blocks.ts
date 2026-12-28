@@ -11,7 +11,7 @@ import { frontmatter } from 'micromark-extension-frontmatter';
 import { gfm } from 'micromark-extension-gfm';
 import type { Nodes, Root, RootContent } from 'mdast';
 
-import type { Form, ShownNode } from '../../../../../core/client/common/tool/kit';
+import type { Form, ShownNode } from '../../../../../core/client/portal/tool/kit';
 import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 
 /* A node as the rich view shows it (the kit's ShownNode). attrs holds what the view writes on the element to read it

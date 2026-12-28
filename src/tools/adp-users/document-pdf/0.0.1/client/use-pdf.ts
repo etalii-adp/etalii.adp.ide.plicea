@@ -32,7 +32,7 @@ import {
   pressed,
   toggled,
   wayOfKey,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { PassageKind } from '../document';
 import { markPassage, removePassages } from './operations';
 import { nth } from '../../../../../core/platform/present';

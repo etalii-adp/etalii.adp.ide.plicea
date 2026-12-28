@@ -47,3 +47,24 @@ export function useSteps({
   const asksNothing = (i: number): boolean => skipped.includes(i);
   return { asksNothing, labels, step, reached, sized, go };
 }
+
+/* what a tool on the page tells when it is pointed at or gets the focus, and when that ends */
+export type Point = (tool: string | null, at?: HTMLElement) => void;
+export const pointing = (tool: string, point: Point): object => ({
+  'aria-describedby': 'wz-card',
+  onPointerEnter: (event: { currentTarget: HTMLElement }) => {
+    point(tool, event.currentTarget);
+  },
+  onPointerLeave: () => {
+    point(null);
+  },
+  /* the focus that the keyboard gave: a step that opens with its first tool focused shows no card unasked */
+  onFocus: (event: { currentTarget: HTMLElement }) => {
+    if (event.currentTarget.matches(':focus-visible')) {
+      point(tool, event.currentTarget);
+    }
+  },
+  onBlur: () => {
+    point(null);
+  },
+});

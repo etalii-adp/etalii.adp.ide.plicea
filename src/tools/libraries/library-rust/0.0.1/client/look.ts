@@ -1,6 +1,6 @@
 /* What a browser keeps of the designer of a Rust item beside the file, as RustRover keeps a run configuration beside
    the project rather than in it: the page that shows, the profile it is built in and the program it runs. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { PROFILES, profileIn, SETTING, type Profile } from '../settings';
 import { named } from '../tool';
 import { rustOf, useRust, type RustRuns } from './runner';

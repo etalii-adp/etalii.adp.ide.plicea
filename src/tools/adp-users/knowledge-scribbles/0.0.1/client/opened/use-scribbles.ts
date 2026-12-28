@@ -14,7 +14,7 @@ import {
   useHeldSelect,
   wheelTurn,
   zoomedAround,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import type { ScribblesDocument, ScribblesObject, ScribblesText } from '../../document';
 import type { Left, Pens, Selects, Texts, Together } from './view-with';
 import {
@@ -160,7 +160,7 @@ export function useScribbles({
      and what the element that is typed in is told. */
   const [typing, type] = useState<{ object: ScribblesObject; fresh?: TextLook | undefined; typed: Typed } | null>(null);
   /* Shift held while the pointer is over the drawing chooses Select for as long as it is held, as on every canvas
-     (common/tool/shared/select.ts); a gesture that is going on when Shift is let go ends first */
+     (portal/tool/kit/controls/select.ts); a gesture that is going on when Shift is let go ends first */
   const shift = useHeldSelect(() => ({
     way,
     locked: !!locked || !!typing,
@@ -1116,7 +1116,7 @@ export function useScribbles({
   /* the keys of the surface, while it has the focus: a way, a size, Space to move the surface, and Escape, which gives
      up the stroke that is being drawn or the gesture on what is selected, or selects nothing. With something
      selected an arrow moves it by one unit, by ten with Shift held. The keys of the Edit menu's commands, Delete
-     among them, are answered where the menu's are (common/ide/edits.ts); all of them where the focus is (keys.ts) */
+     among them, are answered where the menu's are (portal/ide/edits.ts); all of them where the focus is (keys.ts) */
   const keys: KeyScope = {
     keys: event => {
       if (event.ctrlKey || event.metaKey || event.altKey) {

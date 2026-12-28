@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import { clone } from '@bufbuild/protobuf';
-import { catalogue } from '../../src/core/service/common/catalogue';
+import { catalogue } from '../../src/core/service/catalogue';
 import { CatalogueSnapshotSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
@@ -20,7 +20,7 @@ import {
   shownFromText as shownFromTextOf,
   SHOWN_WORDS,
 } from '../../src/core/service/workspace/stores/catalogue';
-import * as text from '../../src/core/service/workspace/text';
+import * as text from '../../src/core/service/workspace/files/text';
 import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT } from './program';
 import { hierarchy, refused } from './support';

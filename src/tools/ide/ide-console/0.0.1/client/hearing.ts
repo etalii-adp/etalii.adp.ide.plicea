@@ -1,6 +1,6 @@
 /* Hearing what the services of the tools write to the console (../public.ts), whoever started it: this page, another
    window or the agent. A guest of a collaboration is told nothing of what runs on the host's computer. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { CONSOLE, type ConsoleTold } from '../public';
 import { told } from './outputs';
 import { page } from './reach';

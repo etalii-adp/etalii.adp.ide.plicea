@@ -16,7 +16,7 @@ import { type XformOp, transformOf } from '../../usd/xform';
 import { groupOf } from '../../usd/schema';
 import { leavesProject, relative } from '../../usd/findings';
 import { readUsd } from '../../usd/read-usd';
-import { asText } from '../../../../../../core/platform/as-text';
+import { asText } from '../../../../../../core/platform/texts/as-text';
 
 /* Builds the objects of a scene from its prims. */
 export class Builder {

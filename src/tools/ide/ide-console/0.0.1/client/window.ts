@@ -1,7 +1,7 @@
 /* The Console tool window: the outputs of what the tools build, test and run, in tabs, and the panes beside each other
    they stand in, with the menu of a tab and what is asked where one that runs is closed. */
 import { h } from 'preact';
-import { draw } from '../../../../../core/client/common/tool/kit';
+import { draw } from '../../../../../core/client/portal/tool/kit';
 import { hearAll } from './hearing';
 import { addressIn } from './lines';
 import * as outputs from './outputs';

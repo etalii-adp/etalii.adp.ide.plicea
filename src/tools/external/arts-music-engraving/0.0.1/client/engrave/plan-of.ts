@@ -1,5 +1,5 @@
 /* The plan of a system: which staves it has, and how wide each column of it is. */
-import type { MusicEvent, ScoreMusic } from '../../model/types';
+import type { MusicEvent, ScoreMusic } from '../../format/types';
 import type { Bravura } from '../../../../../libraries/library-vexflow/0.0.1/client/public';
 import {
   type BarPlan,
@@ -15,7 +15,7 @@ import {
   spaceFor,
   stavesOf,
 } from './columns';
-import { type Rational, ZERO, add, compare, rational, same, sub, value } from '../../model/rational';
+import { type Rational, ZERO, add, compare, rational, same, sub, value } from '../../format/rational';
 import { present } from '../../../../../../core/platform/present';
 import { clefNamed, fifthsOf, timeShown } from './notation';
 

@@ -13,14 +13,14 @@ import {
   tag,
   under,
 } from '../../../../../libraries/library-report/0.0.1/public';
-import { scopesIn } from '../read-jrxml';
-import { MAIN, heldBy, typeOfClass } from '../data';
+import { scopesIn } from '../reading/read-jrxml';
+import { MAIN, heldBy, typeOfClass } from '../reading/data';
 import { VISIBLE, formIn, named, open, setItem, setSlot } from './edit';
 import { java, pictureJava, sideOf } from '../markup-items';
-import { STYLE_PROPERTY, imagePath, kindOf, penPath, propertiesOf, slotIn, textPath } from '../dialect-items';
+import { STYLE_PROPERTY, imagePath, kindOf, penPath, propertiesOf, slotIn, textPath } from '../reading/dialect-items';
 import { hexOf } from '../markup';
-import { elementNamed, itemsOf } from '../read-items';
-import { textIn } from '../read';
+import { elementNamed, itemsOf } from '../reading/read-items';
+import { textIn } from '../reading/read';
 import { nonEmpty } from '../../../../../../core/platform/present';
 import { membersIn } from '../../../../../../core/platform/fields';
 

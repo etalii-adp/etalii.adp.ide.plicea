@@ -2,7 +2,7 @@
    FR-028), each as a text made of the text before (format/edit.ts): an element drawn on the map, one reshaped or moved
    there, and one added from the Toolbox. A change the text cannot take, as while it is not well-formed XML, is said in
    the Problems, and nothing is written. */
-import type { Item, Shown, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, Shown, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { Geometry, Position } from '../../../../libraries/library-geo/0.0.1/public';
 import {
   pointXml,
@@ -17,7 +17,7 @@ import {
 } from '../format/edit';
 import { allOf } from '../format/read-nvg';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
-import { featuresOf } from './geo';
+import { featuresOf } from './map/geo';
 
 /* the text made of the text before, or the text before where it cannot be made, with why in the Problems */
 export function remade(host: ToolHost, item: Item, doc: NvgBox, make: (text: string) => string): boolean {

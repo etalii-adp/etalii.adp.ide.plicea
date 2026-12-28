@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import * as text from '../../src/core/service/workspace/text';
+import * as text from '../../src/core/service/workspace/files/text';
 import { cloneOfExample } from './on-disk';
 import { nth } from '../../src/core/platform/present';
 

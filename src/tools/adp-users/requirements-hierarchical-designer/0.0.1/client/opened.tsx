@@ -1,6 +1,6 @@
 /* What the Hierarchical Requirement Designer draws in the document area: the hierarchy surface, with who else works
    on the document above it. Everything it works out is in opened.ts. */
-import { PresenceRow } from '../../../../../core/client/common/tool/kit';
+import { PresenceRow } from '../../../../../core/client/portal/tool/kit';
 import { LinkIcon } from '../../../../ide/ide-links/0.0.1/client/public';
 import { hierarchicalRequirementSurface } from './definition';
 import { type RequirementsPage, useDesigner, viewWith } from './opened';

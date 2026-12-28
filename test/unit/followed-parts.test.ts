@@ -1,11 +1,11 @@
-/* Where the parts of a file went that says of few of them what they are called (common/tool/shared/followed-parts.ts), as
+/* Where the parts of a file went that says of few of them what they are called (portal/tool/kit/together/followed-parts.ts), as
    a drawing or a scene of another program: a part is known again by its id, by what the file holds of it, and by where
-   it lies. And what an editor makes of it (ide/tools/shared/followed.ts, documents.ts): what a change is about is asked
+   it lies. And what an editor makes of it (ide/tools/tool-parts/followed.ts, documents.ts): what a change is about is asked
    for in the document it is made of, over every change since, and a change of what is gone is not made. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type FilePart, followParts } from '../../src/core/client/common/tool/shared/followed-parts';
-import { followSteps, namedBy, unlessGone } from '../../src/core/client/common/ide/tools/shared/followed';
+import { type FilePart, followParts } from '../../src/core/client/portal/tool/kit/together/followed-parts';
+import { followSteps, namedBy, unlessGone } from '../../src/core/client/portal/ide/tools/tool-parts/followed';
 
 /* a document whose parts are called by their places: '0', '1', and '0.0' for one that '0' holds */
 interface Part {

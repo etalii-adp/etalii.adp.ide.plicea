@@ -1,17 +1,17 @@
 /* What the surface of the requirements does: choosing, dragging, folding and its keys. */
 import { type DrawnHierarchySurface, type HeaderPanel, type HierarchySurfaceProps, isLineId } from '../surface';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { ancestorsOf, indexOf, levelsThatFit } from '../layout';
-import type { EntryEditing, EntryTextAttribute, OpenField } from '../entry-editing';
-import { narrowingOf, parseQuery, queryText, unhiding } from '../filter-query';
+import { ancestorsOf, indexOf, levelsThatFit } from '../columns/layout';
+import type { EntryEditing, EntryTextAttribute, OpenField } from '../fields/entry-editing';
+import { narrowingOf, parseQuery, queryText, unhiding } from '../lists/filter-query';
 import type { SurfaceNode } from '../../../format/model';
-import { useColumnWidths } from '../column-widths';
+import { useColumnWidths } from '../columns/column-widths';
 import { revealOf } from '../reveal';
-import { addedNode } from '../add-control';
+import { addedNode } from '../boxes/add-control';
 import type { HierarchySurfaceAdd } from '../definition';
 import { type EntryDrop, useDragEntry } from '../drag-entry';
-import { deleteCount } from '../confirm-delete';
-import { KEYS, type KeyScope, pressed } from '../../../../../../../core/client/common/tool/kit';
+import { deleteCount } from '../dialogs/confirm-delete';
+import { KEYS, type KeyScope, pressed } from '../../../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../../../core/platform/present';
 
 /* what HierarchySurface shows and does, for its template */

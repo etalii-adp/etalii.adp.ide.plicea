@@ -76,8 +76,13 @@
     "plicea/no-enum": "error",
     "plicea/no-null-alias": "error",
     "plicea/no-types-in-comments": "error",
+    "plicea/listed-exports": "error",
+    "plicea/secret-in-steady-time": "error",
     "plicea/no-shared-instance": "error",
     "plicea/no-silent-catch": "error",
+    "plicea/template-holds-markup": "error",
+    "plicea/hook-beside-template": "error",
+    "plicea/one-dropdown": "error",
     "typescript/consistent-type-assertions": [
       "error",
       {

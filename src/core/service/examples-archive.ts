@@ -6,7 +6,7 @@
    repository holds. The paths are in order, so the same file system gives the same bytes. */
 import type { Bytes, RunnerFs } from '../git/browser/file-system';
 import { sha1 } from '@noble/hashes/legacy.js';
-import { textOrder } from '../platform/order';
+import { textOrder } from '../platform/texts/order';
 
 type Listed = [path: string, length: number] | [path: string, length: number, same: number];
 const hex = (bytes: Bytes): string => [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');

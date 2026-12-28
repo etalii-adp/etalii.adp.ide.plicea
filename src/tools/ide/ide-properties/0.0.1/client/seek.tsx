@@ -1,5 +1,6 @@
 /* A field of the properties that searches, and one that is typed in. */
-import type { PropField, PropMany } from '../../../../../core/client/common/tool/kit';
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
+import type { PropField, PropMany } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { DIFFERS, SHOWN, leafOf, pathOf, popAt, useSeek } from './window-shared';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
@@ -126,8 +127,7 @@ export const Field = ({ control, label }: { control: PropField; label: string })
         }}
       />
     ) : control.options ? (
-      <select
-        class="in"
+      <Dropdown
         data-f={label}
         aria-label={label}
         value={control.differs ? '' : control.field}
@@ -145,7 +145,7 @@ export const Field = ({ control, label }: { control: PropField; label: string })
         {control.options.map(([value, name]) => (
           <option value={value}>{name}</option>
         ))}
-      </select>
+      </Dropdown>
     ) : control.long ? (
       <textarea
         class="in"
@@ -216,8 +216,7 @@ export const Many = ({ control, label }: { control: PropMany; label: string }): 
     {control.lock || !control.options.length ? (
       ''
     ) : (
-      <select
-        class="in"
+      <Dropdown
         aria-label={`Add to ${label}`}
         value=""
         onChange={event => {
@@ -230,7 +229,7 @@ export const Many = ({ control, label }: { control: PropMany; label: string }): 
         {control.options.map(([value, name]) => (
           <option value={value}>{name}</option>
         ))}
-      </select>
+      </Dropdown>
     )}
   </span>
 );

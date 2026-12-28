@@ -1,7 +1,7 @@
 /* The paper a book is engraved on (etalii.adp spec 120, FR-018, research R4): its size, its margins and the size of its
    staff, from the file's \paper and #(set-global-staff-size) where they say them, else LilyPond's own defaults. Every
    length the engraver works with is in staff spaces; this turns millimetres into them. */
-import type { Paper } from '../../model/types';
+import type { Paper } from '../../format/types';
 import { present } from '../../../../../../core/platform/present';
 
 /* the sizes LilyPond knows by name, in millimetres */

@@ -1,7 +1,7 @@
 /* What the Tool builder keeps of a tool that is being made: the <toolname>.adpt file (ADP Tool), in YAML, a property to
    a line (Peter, 2026-12-27). It is what the tool says of itself: what it is called, what kind of tool it is, what it
    is applied to, which tools it is made with and where it runs. The tool's own tool.ts is written from it
-   (model/statement.ts), so that it is said in one place. The code of the tool is beside the file, in
+   (format/statement.ts), so that it is said in one place. The code of the tool is beside the file, in
    <tool>/<version>/. */
 import type { Purpose, ToolPlace } from '../../../../core/platform/kind';
 

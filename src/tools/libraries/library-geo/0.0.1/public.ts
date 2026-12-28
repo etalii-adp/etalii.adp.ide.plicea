@@ -1,7 +1,74 @@
 /* What other tools may use of geo, on either side (etalii.adp spec 110, FR-027): GeoJSON itself, the arithmetic of a
    map, drawing on a map and the base layers. What only a page may use is in client/public.ts. */
-export * from './geojson';
-export * from './geo';
-export * from './draw';
-export * from './bases';
-export * from './source';
+export type { FeatureMark, FigurePart, GeoDocument, GeoFeature, Geometry, GeoValue, Position } from './geojson';
+export {
+  type Box,
+  boxOf,
+  fit,
+  GEOMETRY,
+  inside,
+  isWithin,
+  kmBetween,
+  kmFrom,
+  levelOf,
+  namedAt,
+  nameOf,
+  placesOf,
+  propertiesOf,
+  says,
+  STAND_IN,
+  standInsFor,
+  TILE,
+  type Tile,
+  tilesFor,
+  toPlace,
+  toPlane,
+  ZOOM,
+} from './geo';
+export {
+  addDrawn,
+  AREA,
+  betweenOf,
+  type Corner,
+  drawn,
+  type DrawWay,
+  emptyCollection,
+  erase,
+  ERASE,
+  isDrawing,
+  LEAST,
+  LINE,
+  moved,
+  movedPlace,
+  POINT,
+  reshape,
+  ringsOf,
+  round,
+  rounded,
+  withCorner,
+  withNewCorner,
+  withoutCorner,
+  withoutRepeats,
+} from './draw';
+export {
+  BASE_IDS,
+  BASE_SETTINGS,
+  type BaseLayer,
+  baseOf,
+  BASES,
+  DEFAULT_BASE,
+  MAPS,
+  OWN_BASE,
+  ownTiles,
+} from './bases';
+export {
+  type GeoEdit,
+  type GeoSource,
+  hearSources,
+  type LinkedFeature,
+  linkOf,
+  offerSource,
+  sourceKinds,
+  sourceOf,
+  sourcesChanged,
+} from './source';

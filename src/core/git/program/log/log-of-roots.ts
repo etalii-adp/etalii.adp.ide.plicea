@@ -62,15 +62,15 @@ async function commitWithFiles(
 }
 /* The files of a commit are what it changed beside its first parent, which for a merge is what the merge brought in;
    the first commit of a repository added every file it has. */
-export async function readCommit(repository: string, hash: string, root: Within): Promise<CommitDetailsRead | null> {
-  const key = JSON.stringify([repository, root, hash]);
-  const read = commitsRead.get(key) ?? (await commitWithFiles(repository, hash, root));
+export async function readCommit(repository: string, asked: string, root: Within): Promise<CommitDetailsRead | null> {
+  const key = JSON.stringify([repository, root, asked]);
+  const read = commitsRead.get(key) ?? (await commitWithFiles(repository, asked, root));
   if (!read) {
     return null;
   }
   const { commit, files } = read;
   /* a commit that is named by its whole hash is the same commit with the same files whenever it is asked for */
-  if (hash === commit.hash && !commitsRead.has(key)) {
+  if (asked === commit.hash && !commitsRead.has(key)) {
     if (commitsRead.size >= COMMITS_KEPT) {
       commitsRead.delete(present(commitsRead.keys().next().value, 'commitsRead.keys().next().value'));
     }

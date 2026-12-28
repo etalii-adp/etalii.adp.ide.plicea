@@ -12,7 +12,7 @@ import {
 import { DONE, type GroupSlot, type Outcome, freshId, gone, isGroup, moved } from './views-and-filters';
 import { drop } from '../../../../../../core/platform/drop';
 import { forgetGroups } from './groups-and-columns';
-import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import { nth } from '../../../../../../core/platform/present';
 
 /* ---- the properties ---- */

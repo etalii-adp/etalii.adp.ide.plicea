@@ -1,6 +1,6 @@
 /* How a person left the designer of a Python workspace or project: its page, the program that is chosen and what each
    program is given, which the run widget of the title bar gives it too. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 
 export interface Look {
   readonly page?: string;

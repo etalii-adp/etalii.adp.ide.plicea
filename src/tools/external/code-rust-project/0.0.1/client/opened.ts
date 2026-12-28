@@ -10,7 +10,7 @@
    RunBar). Every change is written into the TOML in place, one step of Undo, so the file stays what cargo and a person
    wrote; what is wrong with it is listed in the Problems by the tool's checks. Which program runs is this browser's. */
 import { h, type VNode } from 'preact';
-import { toolBy, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
+import { toolBy, type Shown, type Tool } from '../../../../../core/client/portal/tool/kit';
 import { removeFeature, setFeature, type CargoFeature } from '../../../../libraries/library-rust/0.0.1/public';
 import {
   ownCrate,

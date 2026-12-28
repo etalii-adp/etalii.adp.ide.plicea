@@ -6,7 +6,7 @@
 import type { Bytes, RunnerFs } from './file-system';
 import { writeIndex } from './index-file';
 import git from 'isomorphic-git';
-import { textOrder } from '../../platform/order';
+import { textOrder } from '../../platform/texts/order';
 import { present } from '../../platform/present';
 
 export interface MadeCommit {

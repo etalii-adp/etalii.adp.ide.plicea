@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ownFiles } from '../../scripts/own-files.mjs';
-import { adminCatalogue } from '../../src/core/service/common/catalogue/admin';
+import { adminCatalogue } from '../../src/core/service/catalogue/admin';
 import { readProject, writeProject, type Folder, type Part } from '../../src/core/disk/project';
 import { readSettings } from '../../src/core/disk/write-settings';
 import { ATTRIBUTES, IGNORED } from '../../src/core/service/workspace/admin/data-folder';

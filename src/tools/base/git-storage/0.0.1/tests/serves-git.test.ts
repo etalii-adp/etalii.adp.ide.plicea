@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { methodName } from '../../../../../core/storage/backend';
 import { Git } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
-import { Server } from '../../../../../core/service/common/core';
+import { Server } from '../../../../../core/service/calls/core';
 import { serveNoGit } from '../../../../../core/service/workspace/no-git';
 import { storeHost } from '../../../../../core/service/workspace/store-host';
 import { program } from '../../../../../../test/support/for-tools';

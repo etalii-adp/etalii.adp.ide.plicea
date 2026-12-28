@@ -1,7 +1,7 @@
 /* What the page knows of a Jupyter notebook before it opens: the ways it shows in and the small picture of its cards.
    Its text is the code editor's (a notebook is JSON); its column of cells is the editor's (opened.tsx), which is loaded,
    with the reader of notebooks, the first time a notebook is drawn. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened.tsx'));
 

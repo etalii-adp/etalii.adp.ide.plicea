@@ -8,7 +8,7 @@ import { parse, stringify } from 'yaml';
 import type { Workspace } from './shared';
 import { join, resolve } from 'node:path';
 import type { Opened } from './faces';
-import { textOrder } from '../../../platform/order';
+import { textOrder } from '../../../platform/texts/order';
 import { levelledValueRefused, locationsIn, notSettableWhy, settableAt } from '../../../storage/rules';
 import type { AgentLevel } from '../../../storage/rules/names-and-paths';
 import { Refused } from '../../../storage/backend';

@@ -17,7 +17,7 @@ import {
   type ToolboxGroup,
   idsOf,
   toolBy,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { NotebookBox } from '../document';
 import { type RefObject, type VNode, h } from 'preact';
 import { newEmptyFile } from '../disk/starter';
@@ -30,7 +30,7 @@ import { sheetOf } from './properties';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { applied, insertedInto, layoutOf } from '../format/write';
 import { givenIds } from '../format/upgrade';
-import type { RunState } from './running';
+import type { RunState } from './running/running';
 import { followElements } from './follow';
 
 /* the props the template is drawn with */
@@ -178,3 +178,10 @@ export function pasted(text: string, at: number, cells: readonly string[]): stri
   }
   return givenIds(now);
 }
+
+export const TYPES = { code: 'Code', markdown: 'Markdown', raw: 'Raw' } as const;
+
+export const DRAG = 'application/x-plicea-notebook-cells';
+
+/* a text coloured as nothing: its lines only */
+export const PLAIN = { endings: [], words: '', comment: /^(.*)()$/, prose: true };

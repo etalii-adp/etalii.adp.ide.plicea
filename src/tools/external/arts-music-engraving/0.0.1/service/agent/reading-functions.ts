@@ -19,8 +19,8 @@ import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/
 import { MUSIC_TEXT, VOICE, barsArg, closingBrace, done, scoreOf, voiceArg, writeOver } from './write-over';
 import { present } from '../../../../../../core/platform/present';
 import { addStaff, musicOf } from '../../format/staves';
-import { CLEFS, setLyrics } from '../../format/staves-and-signs';
-import { fromKey, scoreOfTexts } from '../../format/settled';
+import { CLEFS, setLyrics } from '../../format/reading/staves-and-signs';
+import { fromKey, scoreOfTexts } from '../../format/reading/settled';
 
 export const reading: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

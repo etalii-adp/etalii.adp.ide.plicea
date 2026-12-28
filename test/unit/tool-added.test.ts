@@ -1,5 +1,5 @@
 /* A tool Plicea does not come with, added by its package (etalii.adp spec 116, part I, FR-034, FR-038,
-   src/core/service/workspace/tool-loading.ts start): the program finds it in a folder the host instance names, adds it
+   src/core/service/workspace/tools/tool-loading.ts start): the program finds it in a folder the host instance names, adds it
    to every project at its newest release, and its kind is in the catalogue, the sets and the versions the pages load;
    without the folder it is not there. */
 import assert from 'node:assert/strict';
@@ -9,10 +9,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { packageTool } from '../../scripts/tool-package.mjs';
 import { provideTools, userTools } from '../../src/core/loader/set';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
-import { ProjectTools } from '../../src/core/service/workspace/tool-loading';
-import { catalogue } from '../../src/core/service/common/catalogue';
-import { recipes as wizardRecipes, tools as wizardTools } from '../../src/core/service/common/catalogue/wizard';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
+import { ProjectTools } from '../../src/core/service/workspace/tools/tool-loading';
+import { catalogue } from '../../src/core/service/catalogue';
+import { recipes as wizardRecipes, tools as wizardTools } from '../../src/core/service/catalogue/wizard';
 import { proposalsOf } from '../../src/core/client/wizard/wizard-guide';
 
 const TOOL = join('test', 'support', 'tools', 'test-note');

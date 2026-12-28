@@ -15,7 +15,7 @@ import type { Root } from 'mdast';
 import { type Heading, headingsOf, treeOf } from '../../../../../base/library-markdown/0.0.1/client/public';
 import { type Dispatch, type StateUpdater, useEffect, useMemo, useState } from 'preact/hooks';
 import type { Look, SpecKitPage, Together } from './opened';
-import { KEYS, type KeyScope, type Presence } from '../../../../../../core/client/common/tool/kit';
+import { KEYS, type KeyScope, type Presence } from '../../../../../../core/client/portal/tool/kit';
 import { nth, present } from '../../../../../../core/platform/present';
 
 export const percent = (done: number, all: number): number => (all ? Math.round((done / all) * 100) : 0);

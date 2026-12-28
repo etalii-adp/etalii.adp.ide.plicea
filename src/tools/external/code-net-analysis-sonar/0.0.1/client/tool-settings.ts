@@ -1,6 +1,6 @@
 /* The settings panel of the analysis (Settings > Tools, .NET Sonar analysis): the SonarQube server, its token, the
    scanner, and what an analysis takes in (../settings.ts). */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { DEFAULT_SERVER, SETTING } from '../settings';
 
 export const settings: readonly ToolSetting[] = [

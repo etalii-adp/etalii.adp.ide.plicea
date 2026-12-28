@@ -17,8 +17,8 @@ import {
   typeOf,
   whole,
 } from '../../document';
-import { type Details, others, removeNeed, setApplies, setDetails, setNeed, setReaches } from '../../model/edits';
-import { findingsOf, isRange, isToolId, isVersion } from '../../model/findings';
+import { type Details, others, removeNeed, setApplies, setDetails, setNeed, setReaches } from '../../format/edits';
+import { findingsOf, isRange, isToolId, isVersion } from '../../format/findings';
 
 const TEXTS = { type: 'array', items: { type: 'string' } } as const;
 const text = (description: string): AgentParameter => ({ type: 'string', description });

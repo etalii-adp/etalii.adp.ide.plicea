@@ -1,6 +1,6 @@
 /* What pushes a trend along the hype cycle, and the phases of the curve. */
 import type { HypeGraphDocument } from '../document';
-import type { Choice, DeepReadonly, PropGroup, Sheets } from '../../../../../core/client/common/tool/kit';
+import type { Choice, DeepReadonly, PropGroup, Sheets } from '../../../../../core/client/portal/tool/kit';
 import { isMonth, monthOf } from './months';
 import { nth } from '../../../../../core/platform/present';
 

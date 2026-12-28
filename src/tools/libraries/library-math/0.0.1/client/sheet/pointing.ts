@@ -4,7 +4,7 @@ import type { Drawing, Selecting } from './form';
 import { CARD_WAY } from './names';
 import { making, run, typeInNew } from './changing';
 import { begin, end } from './typing';
-import type { Caret } from '../../keys';
+import type { Caret } from '../../notation/keys';
 import { addCard, moved, stepOf } from '../../public';
 import {
   SELECT,
@@ -15,7 +15,7 @@ import {
   still,
   take,
   toggled,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../../core/platform/present';
 
 /** Where a point of the window is on the sheet. */

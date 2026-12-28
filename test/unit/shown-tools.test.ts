@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import '../support/page-tools';
 import { ShownTools, switchToolsOff } from '../../src/core/loader/client/shown';
 import type { ToolClient } from '../../src/core/client/contract/statement';
-import type { Item } from '../../src/core/client/common/ide/types';
+import type { Item } from '../../src/core/client/portal/ide/types';
 import { REPOSITORY } from '../../src/core/platform/kind';
 import { PAGE_TOOLS, PageTools } from '../../src/core/loader/client/page-tools';
 import { loadKindsOf } from '../../src/core/loader/client/page-views';

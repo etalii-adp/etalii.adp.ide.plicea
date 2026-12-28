@@ -2,7 +2,7 @@
    (etalii.adp spec 112, contracts/spec-kit-reading.md, sections 1 to 3). Nothing here reads a file: the designer hands
    it the paths and the texts it has. */
 import type { TaskFile } from './tasks';
-import { textOrder } from '../../../../../../core/platform/order';
+import { textOrder } from '../../../../../../core/platform/texts/order';
 import { leading, nth, present } from '../../../../../../core/platform/present';
 
 /* the tabs of a feature, in their order */

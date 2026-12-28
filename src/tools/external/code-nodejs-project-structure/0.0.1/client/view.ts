@@ -3,7 +3,7 @@
 import { StructureThumb, structureViews } from '../../../../libraries/library-project-structure/0.0.1/client/public';
 
 /* the canvas, and the same on the project it was added to */
-export const { view, ofProject } = structureViews(() => import('../model/language'));
+export const { view, ofProject } = structureViews(() => import('../format/language'));
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'structure'] as const;

@@ -11,7 +11,7 @@ import {
   still,
   take,
   useRenaming,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode } from '../document';
 import { type Placed, type Together, laidOut } from './laid-out';
 import { followNodes } from './follow';

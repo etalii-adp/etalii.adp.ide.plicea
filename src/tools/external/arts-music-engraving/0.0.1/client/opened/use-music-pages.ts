@@ -18,9 +18,9 @@ import {
   type MenuEntry,
   type Shown,
   pickedOf,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { stop } from '../play';
+import { stop } from '../sound/play';
 import { bookName, engravedOf, onAhead, onRepick, scoreOf, selectedFroms, signOf } from '../shared';
 import {
   COMMANDS,

@@ -1,5 +1,5 @@
 import { kind } from '../tool';
-import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/portal/tool/kit';
 
 /* what can be done with what a link brings, in words */
 const accessOf = (item: Item): string => {

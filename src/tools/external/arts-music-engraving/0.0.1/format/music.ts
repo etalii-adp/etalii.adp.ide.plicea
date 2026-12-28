@@ -2,8 +2,8 @@
    contracts/language.md, Resolver): sequences, music at once, contexts, events, lyrics, repeats, tuplets and grace
    notes, each with where it is written. \relative, \fixed and \transpose change its pitches in place, in the order the
    music is written, as LilyPond's do. */
-import type { Rational } from '../model/rational';
-import type { Duration, EventKind, From, Mark, Note, Pitch } from '../model/types';
+import type { Rational } from './rational';
+import type { Duration, EventKind, From, Mark, Note, Pitch } from './types';
 import { relativeTo, transposed } from './pitch';
 import { present } from '../../../../../core/platform/present';
 

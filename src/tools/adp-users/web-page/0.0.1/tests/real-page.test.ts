@@ -24,7 +24,7 @@ import {
   SILENT,
   soon,
 } from '../../../../../../test/support/for-tools';
-import type { Timing } from '../../../../../core/service/workspace/watch';
+import type { Timing } from '../../../../../core/service/workspace/files/watch';
 import { present } from '../../../../../core/platform/present';
 
 /* the pages of the Atlas Platform example: where each is in the project, and where its files are from there */

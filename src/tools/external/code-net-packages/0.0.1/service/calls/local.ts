@@ -1,7 +1,7 @@
 /* What the last restore of a project wrote of its packages, read from its obj/project.assets.json: for each target
    framework every package that was resolved and what each needs. The packages the project does not reference itself were
    brought along because another needs them; Rider lists those as implicitly installed. */
-import type { BroughtPackage } from '../../model/nuget';
+import type { BroughtPackage } from '../../format/nuget';
 
 interface Assets {
   readonly targets?: Readonly<

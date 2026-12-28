@@ -10,7 +10,7 @@ import type { DocumentIdentity } from '../../../../../core/platform/adp-file';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import { readSettings } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import { DASHES, DEFAULTS, FONTS, LINE_ENDS, PENS, ROUTES, TEXT_FORMS } from '../document';
-import { PRIMITIVE_GROUPS, primitiveOf } from '../client/primitives';
+import { PRIMITIVE_GROUPS, primitiveOf } from '../client/primitives/primitives';
 import { reads } from '../client/reads';
 import { exampleServer, opened } from '../../../../../../test/support/for-tools';
 import { nonEmpty, present } from '../../../../../core/platform/present';

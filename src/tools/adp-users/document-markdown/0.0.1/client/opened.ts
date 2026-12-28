@@ -13,7 +13,7 @@ import {
   type RichFormat,
   type Tool,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 
 /* Markdown as the rich view reads and writes it; a text without a block has one after its end, to type in */
 const MARKDOWN: RichFormat<Block> = {

@@ -1,15 +1,15 @@
 /* Saves a document of a project, if nobody else changed it in the meantime. */
-import * as text from '../../text';
+import * as text from '../../files/text';
 import type { Opened } from '../opened';
-import { CONFLICT, type Step } from '../../write';
+import { CONFLICT, type Step } from '../../files/write';
 import { type Node, READ_ONLY, readOnly as fromLink } from '../../nodes';
 import { fileAt, fixed, folderAt, lockedBy } from '../content';
 import { Refused } from '../../../../storage/backend';
 import { readBytes, stat } from '../../../../files';
-import { bytesOf, isBase64 } from '../../../../platform/base64';
+import { bytesOf, isBase64 } from '../../../../platform/texts/base64';
 import type { LinkChange, Workspace } from '../shared';
 import { rename } from '../../hierarchy/rename';
-import type { Call } from '../../../common/core';
+import type { Call } from '../../../calls/core';
 import { carryOut } from '../history';
 import type { FolderForm } from '../../../../platform/disk';
 import { perhaps, present } from '../../../../platform/present';

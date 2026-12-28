@@ -33,7 +33,7 @@ import {
   besideEverything,
   drag,
   wheelTurn,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { figureOf } from './figure-of.tsx';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { nth } from '../../../../../core/platform/present';

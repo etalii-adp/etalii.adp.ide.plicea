@@ -5,7 +5,7 @@ import {
   type PropSheet,
   type ToolHost,
   drag,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { DependenciesLanguage } from '../language';
 import {
   type DependenciesView,
@@ -23,10 +23,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { type DependenciesDocument, type Level, readAgain, readDependencies, writeDependencies } from '../kept';
 import { type Pick, cardsOf, composed, compositionsOf } from '../composition';
 import { examined, problemSaid } from '../composition/examined';
-import { laidOut } from '../layout/laid-out';
+import { laidOut } from '../arranging/layout/laid-out';
 import type { Analysis } from '../analysis';
 import { cardSheet } from './card-sheet';
-import { placedIn } from '../layout/order';
+import { placedIn } from '../arranging/layout/order';
 import { nth } from '../../../../../core/platform/present';
 
 /** The view of the dependencies of an item, for as long as it shows. */

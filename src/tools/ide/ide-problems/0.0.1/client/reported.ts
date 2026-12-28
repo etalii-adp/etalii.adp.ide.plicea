@@ -9,7 +9,7 @@ import type {
   PartOwn,
   ShownProblem,
   ToolProblem,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { page } from './reach';
 
 /* what this module keeps for itself, made once the page started the part */

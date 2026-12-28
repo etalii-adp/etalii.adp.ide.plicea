@@ -20,16 +20,26 @@ import {
   under,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { type Where, comesTo } from './evaluate';
-import { itemsOf } from './read-items';
+import { itemsOf } from './reading/read-items';
 import { type Later, MOST_ROWS, type Put, type Strip, onPage, plain, put, said, settled } from './strips';
-import { MAIN, heldBy, sheetIn } from './data';
+import { MAIN, heldBy, sheetIn } from './reading/data';
 import { Run, parametersOf, sortedRows, steps } from './runs';
-import { type TableRow, columnsOf, runOf } from './read';
-import { chartPaths } from './dialect';
+import { type TableRow, columnsOf, runOf } from './reading/read';
+import { chartPaths } from './reading/dialect';
 import { plotted } from './plot';
-import { KINDS, componentOf, imagePath, itemsIn, kindOf, numberIn, printWhen, slotIn, textPath } from './dialect-items';
+import {
+  KINDS,
+  componentOf,
+  imagePath,
+  itemsIn,
+  kindOf,
+  numberIn,
+  printWhen,
+  slotIn,
+  textPath,
+} from './reading/dialect-items';
 import { dressed, patternOf } from './style';
-import { pictureIn } from './read-jrxml';
+import { pictureIn } from './reading/read-jrxml';
 import { isExpression, javaIn } from './expression';
 
 /* Lays the items of a band out in a strip, with the values of the row it is filled for. */

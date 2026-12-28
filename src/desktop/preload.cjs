@@ -1,5 +1,5 @@
 /* What the desktop app adds to a page of the program: pliceaApp, by which the menus of the IDE and the administration
-   portal know they run in the app and ask it for what it alone does (src/core/client/common/ide/app.ts), and, while the
+   portal know they run in the app and ask it for what it alone does (src/core/client/portal/ide/app/app.ts), and, while the
    window has no title bar (main.mjs, OVERLAY), a strip along the top that moves the window where the page has no
    header of the IDE, and the colours of the header, which the window buttons over it take. It runs in a world of its
    own beside the page's scripts and reads nothing of the page but its header's colours. */

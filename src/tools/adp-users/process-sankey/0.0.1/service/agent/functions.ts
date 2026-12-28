@@ -14,7 +14,7 @@ import {
 } from './describe';
 import { agentFunction, copyOf, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
 import { addFlow, formatted, labelOf, whyNotArrange, whyNotFlow } from '../../client/operations';
-import { THICKEST, THINNEST, arrange } from '../../client/thickness-and-findings';
+import { THICKEST, THINNEST, arrange } from '../../client/arranging/thickness-and-findings';
 import { nodes } from './node-functions';
 import { leading, nth } from '../../../../../../core/platform/present';
 

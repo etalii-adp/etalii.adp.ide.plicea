@@ -1,9 +1,9 @@
 /* The start page: the point cloud, the three stages of its story, and the way in. */
 import { h } from 'preact';
-import { $, $$, draw } from '../common/dom';
-import { pageReady } from '../common/nav';
-import { startPage } from '../common/page';
-import { pictureCloud } from '../common/pictures/pictures';
+import { $, $$, draw } from '../portal/dom';
+import { pageReady } from '../portal/nav';
+import { startPage } from '../portal/page';
+import { pictureCloud } from '../portal/pictures/pictures';
 import { Ways } from './splash.tsx';
 
 startPage();

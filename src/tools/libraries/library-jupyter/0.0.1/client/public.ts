@@ -16,7 +16,27 @@ import { messageOf, type OutputMessage } from '../protocol';
 import type { WorkerAsked, WorkerSaid } from '../pyodide/worker';
 import { ignored } from '../../../../../core/log';
 
-export * from '../public';
+export {
+  applied,
+  type CellOutput,
+  type FilesOfFolder,
+  type Kernel,
+  type KernelSpec,
+  type KernelWire,
+  made,
+  messageOf,
+  type MimeBundle,
+  NOTHING_RAN,
+  type OutputMessage,
+  PAGE_PYTHON,
+  type Ran,
+  remoteKernel,
+  type Running,
+  type Status,
+  type Way,
+  type Ways,
+  type WireMessage,
+} from '../public';
 
 /* where the worker is, beside the code of the package */
 const workerUrl = (): URL => new URL('./assets/worker.js', import.meta.url);

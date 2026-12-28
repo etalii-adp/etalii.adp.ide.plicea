@@ -1,5 +1,5 @@
 /* Every error a person should act on shows in the Problems, never in a notice (Peter, 2026-12-12 and 2026-12-13): what
-   failed of what was done goes through failed() (src/core/client/common/ide/failed.ts), a tool's through
+   failed of what was done goes through failed() (src/core/client/portal/ide/failed.ts), a tool's through
    host.problems.failed. A notice (a toast) is left for a confirmation, a hint where a gesture did nothing, the refusal
    of one value typed in (Peter's ruling of 2026-12-13), and the Projects page, which shows no Problems. Each file that
    calls toast is listed here with how many calls it makes and what they say; a new call fails this test until it is
@@ -12,21 +12,27 @@ import { test } from 'node:test';
 const KEPT: Record<string, { calls: number; why: string }> = {
   'src/core/client/admin/actions.ts': { calls: 1, why: 'what an action of the portal did (confirmation)' },
   'src/core/client/admin/git.ts': { calls: 5, why: 'git is being installed, was installed, or which git runs now' },
-  'src/core/client/common/ide/app-updates.ts': { calls: 1, why: 'Plicea is the newest version (confirmation)' },
-  'src/core/client/common/ide/explorer.ts': { calls: 1, why: 'what was done, with Undo (confirmation)' },
-  'src/core/client/common/ide/notes/press-note.ts': { calls: 1, why: 'what was done, with Undo (confirmation)' },
-  'src/core/client/common/ide/save-as.ts': { calls: 5, why: 'saving, packing and what was saved (confirmations)' },
-  'src/core/client/common/ide/settings/open-settings.ts': {
+  'src/core/client/portal/ide/app/app-updates.ts': { calls: 1, why: 'Plicea is the newest version (confirmation)' },
+  'src/core/client/portal/ide/tree/explorer.ts': { calls: 1, why: 'what was done, with Undo (confirmation)' },
+  'src/core/client/portal/ide/canvases/notes/press-note.ts': {
+    calls: 1,
+    why: 'what was done, with Undo (confirmation)',
+  },
+  'src/core/client/portal/ide/dialogs/save-as.ts': {
+    calls: 5,
+    why: 'saving, packing and what was saved (confirmations)',
+  },
+  'src/core/client/portal/ide/dialogs/settings/open-settings.ts': {
     calls: 2,
     why: 'addresses typed in that are refused (one value typed in), and that the places of tools were read again (confirmation)',
   },
-  'src/core/client/common/ide/storage.ts': { calls: 1, why: 'the words a command that was done answers with' },
-  'src/core/client/common/ide/titlebar/titlebar-git.ts': {
+  'src/core/client/portal/ide/storage.ts': { calls: 1, why: 'the words a command that was done answers with' },
+  'src/core/client/portal/ide/window/titlebar/titlebar-git.ts': {
     calls: 1,
     why: 'the published version is being taken again',
   },
-  'src/core/client/common/ide/tools/merge.ts': { calls: 1, why: 'all conflicts are resolved (confirmation)' },
-  'src/core/client/common/page.ts': { calls: 1, why: 'what is not available yet (hint)' },
+  'src/core/client/portal/ide/tools/compare/merge.ts': { calls: 1, why: 'all conflicts are resolved (confirmation)' },
+  'src/core/client/portal/page.ts': { calls: 1, why: 'what is not available yet (hint)' },
   'src/core/client/projects/projects.ts': { calls: 1, why: 'a project is cloned, with Open (confirmation)' },
   'src/tools/adp-users/ai-prompt-queue/0.0.1/client/use-queue-view.ts': {
     calls: 2,
@@ -60,7 +66,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 2,
     why: 'a time typed in that is refused, an end typed in that is refused, a connection to itself',
   },
-  'src/tools/adp-users/network-snmp/0.0.1/client/dialogs.tsx': {
+  'src/tools/adp-users/network-snmp/0.0.1/client/dialogs.ts': {
     calls: 1,
     why: 'how many objects were read from a MIB file (confirmation)',
   },
@@ -122,7 +128,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     why: 'what was copied (confirmation)',
   },
   'src/tools/ide/ide-commit/0.0.1/client/commit.ts': { calls: 1, why: 'there is nothing to roll back (hint)' },
-  'src/tools/ide/ide-git/0.0.1/client/branches.ts': {
+  'src/tools/ide/ide-git/0.0.1/client/branches/branches.ts': {
     calls: 2,
     why: 'what a checkout or a deleted branch did (confirmation)',
   },
@@ -132,7 +138,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
    since the TypeScript guiding principles' ADP-FUNC-015 */
 const NOT_CALLS =
   /export function toast|popups\.toast\(\.\.\.|toast\(message: string|=> host\.shell\.toast\(message\)|^\s*host\.shell\.toast\(message\);$/;
-const MADE = ['src/core/client/common/popups.ts', 'src/core/client/common/ide/failed.ts'];
+const MADE = ['src/core/client/portal/dialogs/popups.ts', 'src/core/client/portal/ide/failed.ts'];
 
 const files = (folder: string): string[] =>
   readdirSync(folder).flatMap(name => {
@@ -164,7 +170,7 @@ test('no notice says an error: every toast of the pages is a confirmation, a hin
   assert.deepEqual(
     calls,
     listed,
-    'a toast that says an error goes through failed() (src/core/client/common/ide/failed.ts) or host.problems.failed instead; a confirmation, hint or refusal of one value typed in is listed in KEPT',
+    'a toast that says an error goes through failed() (src/core/client/portal/ide/failed.ts) or host.problems.failed instead; a confirmation, hint or refusal of one value typed in is listed in KEPT',
   );
 });
 

@@ -27,7 +27,7 @@ export const settled = page =>
   );
 
 /* Shows the rows of the Explorer from the first to the last: of a tree of more than 500 rows only those around what is in
-   view are drawn (src/core/client/common/ide/explorer.ts), so it is scrolled a view at a time, and look is called at
+   view are drawn (src/core/client/portal/ide/tree/explorer.ts), so it is scrolled a view at a time, and look is called at
    each place. A row that look opens has its rows under it, which come after. */
 async function through(page, look) {
   const scrolled = to =>

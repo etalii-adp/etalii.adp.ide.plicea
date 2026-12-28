@@ -1,10 +1,19 @@
 /* What the page asks of a language: its marks, its fixes and its state. */
 import type { LanguageMark, LanguageOffer, LanguageSaid, LanguageState, LanguageStateOf } from './served';
-import { type LanguageHost, languageState, running, self, sessionOf } from './session-of';
-import { MOST_OPEN, type Position, type Session, addressOf, clock, endsSession, everySession, uriIn } from './sessions';
-import { start, tellOpen } from './open-documents';
-import { Unanswered } from './lsp';
-import { end, unmarked } from './program-session';
+import { type LanguageHost, languageState, running, self, sessionOf } from './sessions/session-of';
+import {
+  MOST_OPEN,
+  type Position,
+  type Session,
+  addressOf,
+  clock,
+  endsSession,
+  everySession,
+  uriIn,
+} from './sessions/sessions';
+import { start, tellOpen } from './sessions/open-documents';
+import { Unanswered } from './sessions/lsp';
+import { end, unmarked } from './sessions/program-session';
 import { pathOf } from '../../ide-debug/0.0.1/public';
 
 /** A file shows on a page, or its text was typed in: the language service is told, and started where it rests. */

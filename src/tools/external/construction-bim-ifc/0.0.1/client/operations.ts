@@ -1,15 +1,15 @@
 /* What is added to a model from the page: what the Toolbox puts into it, dropped on the plan or pressed, and what a
    gesture on the plan draws. */
-import { idsOf, type Adding, type ToolHost } from '../../../../../core/client/common/tool/kit';
-import type { NewElement } from '../model/edit-making';
-import type { Edit } from '../model/edits';
-import { elementIn, elementsOf, isShown, storeysOf } from '../model/elements';
-import { parametersOf } from '../model/formulas';
-import { fitsType, KIND_NAMES, kindOf, KINDS, type KindName } from '../model/kinds';
-import type { Model } from '../model/model';
-import type { Vec2 } from '../model/vectors';
-import { typesOf } from '../model/words';
-import { boxOf, planOf, wallNear } from './floor';
+import { idsOf, type Adding, type ToolHost } from '../../../../../core/client/portal/tool/kit';
+import type { NewElement } from '../format/edits/edit-making';
+import type { Edit } from '../format/edits/edits';
+import { elementIn, elementsOf, isShown, storeysOf } from '../format/elements';
+import { parametersOf } from '../format/shapes/formulas';
+import { fitsType, KIND_NAMES, kindOf, KINDS, type KindName } from '../format/schema/kinds';
+import type { Model } from '../format/model';
+import type { Vec2 } from '../format/shapes/vectors';
+import { typesOf } from '../format/words';
+import { boxOf, planOf, wallNear } from './plan/floor';
 import { changedText, parameterKey, why, type Box } from './working';
 import { ignored } from '../../../../../core/log';
 

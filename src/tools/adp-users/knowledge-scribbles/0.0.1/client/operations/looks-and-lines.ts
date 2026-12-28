@@ -10,7 +10,7 @@ import {
   type ScribblesText,
 } from '../../document';
 import { type Added, type LineLook, type Look, allowed, objectId, orderOf, strokeOf } from './shapes';
-import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import { type Measure, cornered, heightened, isLabel } from '../geometry/erased';
 import { type Among, amongOf, anchorUnder } from '../geometry';
 import { drop } from '../../../../../../core/platform/drop';

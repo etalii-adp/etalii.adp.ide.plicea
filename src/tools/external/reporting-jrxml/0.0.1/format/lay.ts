@@ -19,11 +19,11 @@ import {
   isTrue,
   saidAt,
 } from '../../../../libraries/library-report/0.0.1/public';
-import { bandOf } from './dialect';
+import { bandOf } from './reading/dialect';
 import { comesTo } from './evaluate';
-import { itemsIn } from './dialect-items';
-import { MAIN } from './data';
-import { itemsOf } from './read-items';
+import { itemsIn } from './reading/dialect-items';
+import { MAIN } from './reading/data';
+import { itemsOf } from './reading/read-items';
 
 /* the pages of a report while they are filled: where on the page and in which of its columns the next band goes */
 class Pages {

@@ -1,5 +1,5 @@
 /* An OpenMath object as the formula that shows it. */
-import type { Om } from './meaning';
+import type { Om } from './openmath/meaning';
 import {
   BOTH_SIDES,
   type Drawn,
@@ -22,10 +22,10 @@ import {
   sameSymbol,
   symbolAttributes,
   withIdOn,
-} from './notation';
+} from './notation/notation';
 import { type Attributes, type Item, type Token, box, token } from './items-of';
-import { omXml } from './om-xml';
-import { boundName } from './om-paths';
+import { omXml } from './openmath/om-xml';
+import { boundName } from './openmath/om-paths';
 import { nth, present } from '../../../../core/platform/present';
 
 /* An object as the formula that shows it. */

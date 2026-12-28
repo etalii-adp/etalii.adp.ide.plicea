@@ -4,7 +4,7 @@
    knows a network. */
 import type { SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { mergedText } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
-import type { Item, SharedPage } from '../../../../../core/client/common/tool/kit';
+import type { Item, SharedPage } from '../../../../../core/client/portal/tool/kit';
 import { shortGuidOf } from '../../../../../core/platform/ids';
 
 /* the most of the files of a level one document shares, in characters: what a message of the protocol can carry

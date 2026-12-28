@@ -6,7 +6,7 @@
 import { perhaps } from '../../platform/present';
 import LightningFS from '@isomorphic-git/lightning-fs';
 import { gathering, idbBackend, type Gathering } from './gathered';
-import { textOrder } from '../../platform/order';
+import { textOrder } from '../../platform/texts/order';
 import { ignored } from '../../log';
 
 /** What the program and isomorphic-git ask of a file's or a folder's state. */
@@ -142,7 +142,7 @@ async function numberedOnce(lightning: object): Promise<void> {
 /** Told when the file system starts to be worked on, and when it has been left alone for a moment. */
 export type Working = (now: boolean) => void;
 /* how long nothing is asked of the files before they count as left alone: after a change, longer than a change takes to
-   be told (workspace/watch.ts settles in 100 ms); after reads alone, which tell nothing, a moment, in which what the
+   be told (workspace/files/watch.ts settles in 100 ms); after reads alone, which tell nothing, a moment, in which what the
    program does next with what it read asks for files again */
 const RESTS_AFTER = 180;
 const RESTS_AFTER_READS = 30;

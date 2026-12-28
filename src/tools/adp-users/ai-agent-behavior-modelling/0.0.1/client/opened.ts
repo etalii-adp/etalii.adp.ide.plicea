@@ -14,7 +14,7 @@ import {
   type ToolboxGroup,
   relationWays,
   slug,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { AbmNode, Behavior } from '../format/abm-shapes';
 import { type Corner, NODE, arranged } from '../format/layout';
 import { present } from '../../../../../core/platform/present';

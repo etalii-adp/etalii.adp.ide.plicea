@@ -1,12 +1,12 @@
 /* What the agent is told of a score, and how it names a staff, a bar and an event. */
 import type { AgentParameter, AgentSchema } from '../../../../../../core/platform/service/agent';
 import { DRUMS, drumAt, pitchOfDrum } from '../../format/drums';
-import type { Book, MusicEvent, Pitch, Score, ScoreMusic, Staff, StaffGroup } from '../../model/types';
+import type { Book, MusicEvent, Pitch, Score, ScoreMusic, Staff, StaffGroup } from '../../format/types';
 import { numberArg } from '../../../../../../core/platform/service/agent-kit';
 import { present, nonEmpty } from '../../../../../../core/platform/present';
-import { readLily } from '../../format/syntax';
-import { scoreOfTexts } from '../../format/settled';
-import { text as rationalText } from '../../model/rational';
+import { readLily } from '../../format/reading/syntax';
+import { scoreOfTexts } from '../../format/reading/settled';
+import { text as rationalText } from '../../format/rational';
 
 export type Doc = string;
 export type Args = Readonly<Record<string, unknown>>;

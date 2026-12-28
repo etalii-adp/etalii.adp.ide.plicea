@@ -3,7 +3,7 @@ import { type Dialect, type ModelFunction, SAID } from '../model';
 import { timingSafeEqual } from 'node:crypto';
 import { present } from '../../../../platform/present';
 import type { AgentToolAnswer } from '../tools';
-import { base64Of } from '../../../../platform/base64';
+import { base64Of } from '../../../../platform/texts/base64';
 import { ignored } from '../../../../log';
 
 /* Whether an answer is in the form of an API. The names are no secret, but Aikido asks for a comparison whose time tells

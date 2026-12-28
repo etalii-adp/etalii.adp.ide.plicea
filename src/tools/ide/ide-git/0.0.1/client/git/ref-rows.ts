@@ -4,8 +4,8 @@ import { type ComponentChild, h } from 'preact';
 import type { IncomingRow, RefRow } from '../git-shared';
 import { inFull, plural, whenOf } from '../../../../../../core/storage/text';
 import { UpdateInfo } from '../git.tsx';
-import type { Commit } from '../../../../../../core/client/common/tool/kit';
-import { inFolders } from '../refs';
+import type { Commit } from '../../../../../../core/client/portal/tool/kit';
+import { inFolders } from '../branches/refs';
 import { fieldsOf } from '../../../../../../core/platform/fields';
 
 /* The log's filters as the window's state has them now. A write takes the place of state.git with a copy that has it,

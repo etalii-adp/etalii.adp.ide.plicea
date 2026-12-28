@@ -1,6 +1,6 @@
 /* What the template label.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { ToolHost, Item } from '../../../../../core/client/common/tool/kit';
+import type { ToolHost, Item } from '../../../../../core/client/portal/tool/kit';
 import { useState, useEffect } from 'preact/hooks';
 import type { VNode } from 'preact';
 

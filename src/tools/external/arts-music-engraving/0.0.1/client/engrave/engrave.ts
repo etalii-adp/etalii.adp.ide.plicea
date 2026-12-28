@@ -5,7 +5,7 @@
    every system at their places, which library-vexflow draws. */
 import type { StaffSign, SystemSign } from '../../../../../libraries/library-vexflow/0.0.1/client/public';
 import type { Sheet } from './paper';
-import type { Headers } from '../../model/types';
+import type { Headers } from '../../format/types';
 import { positionOf } from './notation';
 
 /* LilyPond's springs between the top lines of two staves of a system (staff-staff-spacing, and its

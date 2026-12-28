@@ -14,7 +14,7 @@ import { Operation } from '../../storage/gen/adp/storage/v1/git_pb';
 import { isAbsolute, join, resolve } from 'node:path';
 import { whenOf } from '../../storage/text';
 import { drop } from '../../platform/drop';
-import { textOrder } from '../../platform/order';
+import { textOrder } from '../../platform/texts/order';
 import { inFolder, readText, readdir, statIfThere } from '../../files';
 import { namesIn } from '../../platform/fields';
 import { nth } from '../../platform/present';

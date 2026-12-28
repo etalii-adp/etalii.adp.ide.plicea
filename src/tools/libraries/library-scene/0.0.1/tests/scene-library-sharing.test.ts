@@ -3,7 +3,7 @@
    names, never one outside its folder. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { base64Of, bytesOf } from '../../../../../core/platform/base64';
+import { base64Of, bytesOf } from '../../../../../core/platform/texts/base64';
 import { gltfFiles, MOST_SHARED, sentGlb, sharedWithout, usdFiles, wholeGlb } from '../backend/sharing';
 import { glbOf, glbParts, gltfOf } from '../gltf/read';
 import { LAYER, triangle, triangleGlb } from './samples';

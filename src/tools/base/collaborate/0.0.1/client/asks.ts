@@ -3,8 +3,8 @@
    the bytes of a file the document names, as the PDF file of a PDF document; and the tool of the item, where Plicea does
    not come with it, for a guest who agreed to run it. A guest changes nothing by asking. */
 import { BYTES, type SharedForm, TOOL } from '../../../../ide/ide-collaboration/0.0.1/public';
-import type { Item, SharedPage } from '../../../../../core/client/common/tool/kit';
-import { base64Of } from '../../../../../core/platform/base64';
+import type { Item, SharedPage } from '../../../../../core/client/portal/tool/kit';
+import { base64Of } from '../../../../../core/platform/texts/base64';
 
 /** The largest file a guest is sent, in bytes. */
 export const MOST_BYTES = 8 * 1024 * 1024;

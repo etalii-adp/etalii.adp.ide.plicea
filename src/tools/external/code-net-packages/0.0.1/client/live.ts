@@ -4,8 +4,8 @@
    twice unless a person presses Refresh. A question that fails is a problem of the item for as long as it is unanswered
    (host.problems.report): it is asked again now and then while the page is open, and when it is opened again, and the
    problem goes once nuget.org answers it. */
-import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
-import type { PackageBrief, PackageDetails, PackagesFound, RestoredProject } from '../model/nuget';
+import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/portal/tool/kit';
+import type { PackageBrief, PackageDetails, PackagesFound, RestoredProject } from '../format/nuget';
 
 /* how many packages one call asks */
 const SOME = 16;

@@ -35,7 +35,7 @@ import {
   clamp,
   draw,
   follow,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   act,
   askConflicts,

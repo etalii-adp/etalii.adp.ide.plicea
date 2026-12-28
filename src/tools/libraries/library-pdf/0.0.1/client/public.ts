@@ -4,7 +4,7 @@
 
 import type { PdfSize } from '../public';
 
-export * from '../public';
+export type { PdfSize } from '../public';
 
 /* a page of a PDF: its drawing, and its size in millimetres */
 export interface PdfPage extends PdfSize {

@@ -1,6 +1,6 @@
 /* Where the elements and connections of a timeline are once somebody else changed it: each is named by its place, and
    known again by its id, so that what is typed, moved or taken away is the one it was meant for. */
-import { followIds } from '../../../../../core/client/common/tool/kit';
+import { followIds } from '../../../../../core/client/portal/tool/kit';
 import type { TimelineDocument } from '../document';
 import { connectionKey, elementKey, idOfKey } from './operations';
 

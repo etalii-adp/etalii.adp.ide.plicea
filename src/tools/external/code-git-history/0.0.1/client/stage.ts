@@ -2,7 +2,7 @@
    ahead of where it is, lets time go by and plays the commits in the scene, and looks at the scene the way that was
    chosen. It knows its canvas and nothing else of the page; what a person sees around the picture is told in `says`,
    and is what the hook of the view (opened.ts) draws. */
-import type { Commit, Course, SizedFile, Touched } from '../model/history';
+import type { Commit, Course, SizedFile, Touched } from '../format/history';
 
 /** The ways the picture is looked at. */
 export const MODES = [

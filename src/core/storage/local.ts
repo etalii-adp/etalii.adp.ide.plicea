@@ -202,7 +202,7 @@ export const personal = {
 
 /* Where the tool windows were when a window of the IDE last laid them out: which place each is docked at and which
    each place shows. It is a guess at how the next window opens, for what the page shows while it waits for its project
-   (ide/skeleton.ts); the project's own layout comes with the project. Each page keeps its own, as the pages of the two
+   (ide/window/skeleton.ts); the project's own layout comes with the project. Each page keeps its own, as the pages of the two
    portals have tool windows of their own. */
 export interface LastLayout {
   docks: Record<string, string>;

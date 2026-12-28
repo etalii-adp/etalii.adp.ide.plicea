@@ -4,8 +4,8 @@
 import { join } from 'node:path';
 import { create, fromJson, toJson, type JsonValue } from '@bufbuild/protobuf';
 import { parse, stringify } from 'yaml';
-import { BRIEF, briefKind } from '../../common/catalogue/kinds';
-import type { Call } from '../../common/core';
+import { BRIEF, briefKind } from '../../catalogue/kinds';
+import type { Call } from '../../calls/core';
 import { Workbench, WorkbenchSnapshotSchema } from '../../../storage/gen/adp/storage/v1/workbench_pb';
 import { readKept, writeKept } from '../system';
 import type { Opened } from './opened';

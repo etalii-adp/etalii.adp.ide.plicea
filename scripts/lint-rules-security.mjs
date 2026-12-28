@@ -112,9 +112,37 @@ const wholeProgramPath = {
   },
 };
 
+/* a name a secret goes by where it is compared, whatever it holds: the scanners go by the name alone */
+const SECRET_NAME = /^(?:pass|passwd|api|auth|hash|(?:.*[a-z_])?(?:password|secret|token|api_?key))$/i;
+const secretNamed = side => {
+  const read = side.type === 'ChainExpression' ? side.expression : side;
+  return read.type === 'Identifier' && SECRET_NAME.test(read.name);
+};
+/* whether there is a value, and which of its two a yes or no is, tell nothing of a secret */
+const isPlain = side =>
+  (side.type === 'Identifier' && side.name === 'undefined') ||
+  (side.type === 'Literal' && (side.value === null || typeof side.value === 'boolean'));
+
+/* How long an ordinary comparison takes tells how much of a guess was right (Aikido's ts_node_timing_attack). */
+const secretInSteadyTime = {
+  create: context => ({
+    'BinaryExpression[operator=/^[!=]==?$/]'(node) {
+      const sides = [node.left, node.right];
+      if (sides.some(secretNamed) && !sides.some(isPlain)) {
+        context.report({
+          node,
+          message:
+            'Compare a secret, a token or a hash with sameText (src/core/platform/texts/same-text.ts); what is none of these gets a name that says what it is.',
+        });
+      }
+    },
+  }),
+};
+
 export const securityRules = {
   'no-guessed-secret': noGuessedSecret,
   'no-plain-http': noPlainHttp,
   'owners-mode': ownersMode,
+  'secret-in-steady-time': secretInSteadyTime,
   'whole-program-path': wholeProgramPath,
 };

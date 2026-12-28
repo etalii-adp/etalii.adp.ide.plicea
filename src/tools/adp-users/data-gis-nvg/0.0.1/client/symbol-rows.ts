@@ -15,7 +15,7 @@ import {
   typed,
   type PropField,
   type PropRow,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   dtgOf,
   localOf,

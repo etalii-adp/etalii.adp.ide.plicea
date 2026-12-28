@@ -23,7 +23,7 @@ import {
   type MenuEntry,
   follow,
   pressed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { leading } from '../../../../../core/platform/present';
 
 /* what QueueView shows and what its events do, worked out before it is drawn */

@@ -1,18 +1,18 @@
 /* Starts the IDE page: says what this page is, and mounts the shell with it. */
 import '../given/symbols';
-import '../common/tools-given';
-import { givePageTools } from '../common/page-tools-given';
-import { loadTools } from '../common/tools-loaded';
-import { go, pageReady } from '../common/nav';
-import { startStored } from '../common/away';
-import { startPage } from '../common/page';
-import { ownTheBrowser } from '../common/ide/browser';
-import { says } from '../common/ide/portal';
+import '../portal/tools-given';
+import { givePageTools } from '../portal/page-tools-given';
+import { loadTools } from '../portal/tools-loaded';
+import { go, pageReady } from '../portal/nav';
+import { startStored } from '../portal/dialogs/away';
+import { startPage } from '../portal/page';
+import { ownTheBrowser } from '../portal/ide/app/browser';
+import { says } from '../portal/ide/window/portal';
 import { highlight } from '../../../tools/base/library-designers/0.0.1/code/highlight';
-import { startShell } from '../common/ide/shell';
+import { startShell } from '../portal/ide/window/shell';
 import { BASE_TOOLS, PAGE_TOOLS } from '../../loader/client/page-tools';
 import { languagesReady, loadKindsOf, onToolArrivedOf, propertiesOf, viewsOf } from '../../loader/client/page-views';
-import { PAGE_READS as READS } from '../common/tools-given';
+import { PAGE_READS as READS } from '../portal/tools-given';
 
 /* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */
 says({

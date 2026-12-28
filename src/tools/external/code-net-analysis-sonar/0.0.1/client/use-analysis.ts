@@ -1,5 +1,5 @@
 /* What an open analysis shows and does: its report, the rules and the lines no test runs. */
-import { type Item, type Tool, type ToolHost, draw } from '../../../../../core/client/common/tool/kit';
+import { type Item, type Tool, type ToolHost, draw } from '../../../../../core/client/portal/tool/kit';
 import {
   type AnalysisView,
   FIRST_MANY,
@@ -47,7 +47,7 @@ import {
   ordered,
   rulesOf,
   toDo,
-} from '../model/query';
+} from '../format/query';
 import { type Branch, branchOf } from './layout';
 import {
   type AnalysisFinding,
@@ -56,8 +56,8 @@ import {
   type RuleExplained,
   SEVERITIES,
   percentSaid,
-} from '../model/report';
-import { textOrder } from '../../../../../core/platform/order';
+} from '../format/report';
+import { textOrder } from '../../../../../core/platform/texts/order';
 import { named } from '../tool';
 import type { SourceLines } from '../service/calls/calls';
 import { type VNode, h } from 'preact';

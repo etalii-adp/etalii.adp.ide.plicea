@@ -2,7 +2,7 @@
    of what starts the workflow is at the left, and each job is a card in the column after the last of the jobs it waits
    for, so that what runs at the same time stands under each other and time goes to the right. A card has a head and a
    row for each of its events or steps. Nothing here draws. */
-import type { Point } from '../../../../../../core/client/common/tool/kit';
+import type { Point } from '../../../../../../core/client/portal/tool/kit';
 import type { Job, Workflow } from '../format/workflow';
 
 /* the room around the cards, the measures of a card, and the room between two */

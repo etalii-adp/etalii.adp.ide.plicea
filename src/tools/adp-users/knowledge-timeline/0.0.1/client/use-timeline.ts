@@ -21,7 +21,7 @@ import {
   useRenaming,
   useLive,
   placeNow,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { followElements } from './follow';
 import type { TimelineDocument, TimelineElement } from '../document';
 import { type Together, WAYS, connectionPath, into, outOf } from './opened';

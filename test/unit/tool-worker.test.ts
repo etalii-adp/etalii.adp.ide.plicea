@@ -16,14 +16,14 @@ import { packageRefused, type ToolPackage } from '../../src/core/loader/package-
 import { setWithLoaded, setWithout, type Statements } from '../../src/core/loader/tool-sets';
 import { provideTools, userTools, type ToolWorking } from '../../src/core/loader/set';
 import type { StartWorker, WorkAnswered, WorkAsked, WorkerHeard } from '../../src/core/platform/service/tool-work';
-import { GIVEN } from '../../src/core/service/workspace/tools-given';
+import { GIVEN } from '../../src/core/service/workspace/tools/tools-given';
 import {
   endWorkersIn,
   endWorkersOf,
   linesOpen,
   offerToolWorkers,
   workersFor,
-} from '../../src/core/service/workspace/tool-workers';
+} from '../../src/core/service/workspace/tools/tool-workers';
 import { threads } from '../../src/service/tool-threads';
 import { named, refused } from './support';
 import { page, until, withNotes } from '../support/stores';

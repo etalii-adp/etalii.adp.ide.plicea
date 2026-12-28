@@ -11,9 +11,10 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { randomBytes } from 'node:crypto';
 import { annotationsOf } from './tools/agent-tools';
 import type { AgentTools } from './tools';
-import { base64Of } from '../../../platform/base64';
+import { base64Of } from '../../../platform/texts/base64';
 import { nth, present } from '../../../platform/present';
-import { asText } from '../../../platform/as-text';
+import { asText } from '../../../platform/texts/as-text';
+import { sameText } from '../../../platform/texts/same-text';
 
 /* the versions of MCP this server speaks, the latest first */
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -54,7 +55,7 @@ export class McpServer {
   listChanged(token?: string): void {
     const message = `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' })}\n\n`;
     for (const [of, streams] of this.streams) {
-      if (!token || of === token) {
+      if (!token || sameText(of, token)) {
         for (const stream of streams) {
           stream.write(message);
         }

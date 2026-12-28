@@ -3,7 +3,7 @@
    the Problems by the tools' checks; a change that is refused goes there too, as a failure of the item. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
-import type { Shown } from '../../../../../core/client/common/tool/kit';
+import type { Shown } from '../../../../../core/client/portal/tool/kit';
 import { readCargoToml, type CargoToml } from '../read-cargo-toml';
 import type { CargoBox } from '../cargo-fields';
 

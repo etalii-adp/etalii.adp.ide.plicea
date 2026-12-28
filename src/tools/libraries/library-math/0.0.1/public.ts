@@ -1,7 +1,30 @@
 /* What other tools may use of the mathematics library, on either side (etalii.adp spec 121, FR-060 to FR-066a): the
    edit tree of a formula and its MathML, the keyboard recipe, the linear text (a subset of LaTeX), the commands and
    signs, the sheet of cards and the reader of XML they are read with, and the meaning tree of OpenMath objects (spec 122). What only a page may use is in client/public.ts. */
-export * from './xml';
+export {
+  applied,
+  attributeOf,
+  attributesOf,
+  elementsOf,
+  escaped,
+  indentOf,
+  indentStepOf,
+  lineEndOf,
+  lineSpanOf,
+  placeOf,
+  readXml,
+  type Span,
+  type Splice,
+  textOf,
+  unescaped,
+  type XmlAttribute,
+  type XmlDocument,
+  type XmlElement,
+  type XmlFault,
+  type XmlNode,
+  type XmlPlace,
+  type XmlText,
+} from './xml';
 export {
   MATHML,
   APPLY,
@@ -62,7 +85,7 @@ export {
   commandNamed,
   PALETTES,
   shapeOfCommand,
-} from './symbols';
+} from './notation/symbols';
 export {
   type Caret,
   type Editing,
@@ -76,12 +99,12 @@ export {
   inserted,
   commandDone,
   made,
-} from './keys';
-export { typed } from './keys/typed';
-export { pressed, grownSelection, shrunkSelection } from './keys/pressed';
-export { wrapped, toMatrix, swappedSides, unwrapped, APPLIED } from './keys/to-matrix';
-export { linearOf } from './linear';
-export { formulaOfLinear, emptyFraction } from './formula-of-linear';
+} from './notation/keys';
+export { typed } from './notation/keys/typed';
+export { pressed, grownSelection, shrunkSelection } from './notation/keys/pressed';
+export { wrapped, toMatrix, swappedSides, unwrapped, APPLIED } from './notation/keys/to-matrix';
+export { linearOf } from './notation/linear';
+export { formulaOfLinear, emptyFraction } from './notation/formula-of-linear';
 export {
   type Step,
   type Card,
@@ -152,8 +175,16 @@ export {
   type OmFault,
   type OmRead,
   mapped,
-} from './meaning';
-export { omOf, type OmObjectRead, type OmTextRead, readOpenMath, type Layout, omXml, omDocument } from './om-xml';
+} from './openmath/meaning';
+export {
+  omOf,
+  type OmObjectRead,
+  type OmTextRead,
+  readOpenMath,
+  type Layout,
+  omXml,
+  omDocument,
+} from './openmath/om-xml';
 export {
   childrenOf,
   type OmPath,
@@ -169,7 +200,7 @@ export {
   bare,
   idsOf,
   referenced,
-} from './om-paths';
+} from './openmath/om-paths';
 export {
   type Form,
   type Notations,
@@ -184,6 +215,6 @@ export {
   OM_TEXT,
   OM_HREF,
   OTHER,
-} from './notation';
+} from './notation/notation';
 export { rowOfOm, type Reading, type Read } from './split-on';
-export { omOfRow, settled, meaningOf, uprightName } from './meaning-of';
+export { omOfRow, settled, meaningOf, uprightName } from './openmath/meaning-of';

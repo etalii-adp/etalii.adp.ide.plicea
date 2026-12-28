@@ -7,7 +7,7 @@ import type { TextForm } from '../../../../../core/platform/disk';
 import { structureChecks } from '../checks';
 import { anchorsOf, laidOut } from '../client/layout';
 import type { StructureDocument } from '../document';
-import { figureName, figureOf, FIGURES } from '../figures';
+import { figureName, figureOf, FIGURES } from '../figures/figures';
 import { structureItems } from '../items';
 import { isSourcePath, type StructureLanguage } from '../language';
 import * as ops from '../operations';

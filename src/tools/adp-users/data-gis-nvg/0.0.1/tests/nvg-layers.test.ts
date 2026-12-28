@@ -3,7 +3,7 @@
    splices of the text. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nvgSource } from '../client/layers';
+import { nvgSource } from '../client/map/layers';
 import { present } from '../../../../../core/platform/present';
 
 const FILE = [

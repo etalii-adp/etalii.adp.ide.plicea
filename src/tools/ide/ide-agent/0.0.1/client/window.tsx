@@ -2,7 +2,7 @@
    there are, and what it adds to the header of its tool window. */
 import type { VNode } from 'preact';
 import { Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
-import { hit, InfinitySpark, type Item } from '../../../../../core/client/common/tool/kit';
+import { hit, InfinitySpark, type Item } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { page } from './reach';
 import type { Picked } from '../../../ide-links/0.0.1/client/public';

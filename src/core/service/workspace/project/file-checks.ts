@@ -2,7 +2,7 @@
    cannot be read by its tool, a web page, and what the checks of the tools find in any of them. A file is looked at
    when it is another than it was; what is wrong with it is kept with the element (Node.wrong), and what a tool finds in
    it beside the elements (findings.ts). */
-import * as text from '../text';
+import * as text from '../files/text';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { type DiskError, conflictError, hasConflictMarkers, join } from '../../../disk/errors';
 import { type DocumentRead, textFormOf } from '../../../loader/documents';

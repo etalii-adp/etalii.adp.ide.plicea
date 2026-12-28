@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { Act, Line, List } from './pairs.tsx';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { useClient } from './use-client';
-import { Sash } from '../../../../../core/client/common/tool/kit';
+import { Sash } from '../../../../../core/client/portal/tool/kit';
 import { Request } from './request.tsx';
 import { AnswerPane } from './answer-pane.tsx';
 import { viewWith } from './use-typed';

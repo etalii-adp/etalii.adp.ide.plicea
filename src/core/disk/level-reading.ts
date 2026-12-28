@@ -15,7 +15,7 @@ import { type Found, type KindOnDisk, type Level, type Listed, endingOf, kindsBy
 import { foldedName, refusedName } from './names';
 import type { DocumentIdentity, Entry, Settings } from '../platform/adp-file';
 import { toolOf as typeOf } from '../platform/kind';
-import { textOrder } from '../platform/order';
+import { textOrder } from '../platform/texts/order';
 
 /* the files a folder has beside its elements that are never an element */
 const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE, '.gitignore', '.gitattributes']);

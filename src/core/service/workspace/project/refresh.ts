@@ -8,7 +8,7 @@ import { toolOf as typeOf } from '../../../platform/kind';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { SETTINGS_FILE, keptNames } from '../../../storage/rules/names-and-paths';
 import { type Differences, type Held, LINK, type Linked, type Node, levelAt } from '../nodes';
-import { textOf } from '../where';
+import { textOf } from '../files/where';
 import type { FileChecks } from './file-checks';
 
 /** What a refresh reads and changes of its project (project.ts). */

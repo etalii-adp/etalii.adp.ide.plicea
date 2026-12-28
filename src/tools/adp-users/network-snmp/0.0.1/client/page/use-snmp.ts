@@ -14,11 +14,11 @@ import {
 } from '../page';
 import { type Device, type Held, type SnmpDocument, emptyDocument } from '../../document';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { calledAs, mibOf, numbered, typeFor } from '../../model/mib';
+import { calledAs, mibOf, numbered, typeFor } from '../../format/mib';
 import { useLive, worded } from '../live';
-import { type Values, portsOf } from '../../model/ports';
-import { type Value, isSame, said, valueFrom } from '../../model/values';
-import type { Applied, Compared } from '../../model/changes';
+import { type Values, portsOf } from '../../format/ports';
+import { type Value, isSame, said, valueFrom } from '../../format/values';
+import type { Applied, Compared } from '../../format/changes';
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import {
   addDevice,
@@ -34,8 +34,8 @@ import {
   setDevice,
   setSetting,
   setWatch,
-} from '../../model/edits';
-import { type MenuEntry, clamp, follow } from '../../../../../../core/client/common/tool/kit';
+} from '../../format/edits';
+import { type MenuEntry, clamp, follow } from '../../../../../../core/client/portal/tool/kit';
 import { stated } from '../../../../../../core/platform/fields';
 import { nth } from '../../../../../../core/platform/present';
 

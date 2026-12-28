@@ -3,7 +3,7 @@
 import { allShared, once } from '../set';
 import type { InsideForm } from '../../platform/service/inside';
 import { toolOf } from '../../platform/kind';
-import { joined } from '../../platform/joined';
+import { joined } from '../../platform/texts/joined';
 
 const INSIDE = once((): Readonly<Record<string, InsideForm<unknown>>> => joined(allShared().map(set => set.insides)));
 

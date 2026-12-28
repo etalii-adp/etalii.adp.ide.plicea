@@ -1,7 +1,7 @@
 /* What an agent reads to write a tool: the guide (docs/writing-a-tool.md), Plicea's own sources, and what of them the
    code of a tool can take, found by words. */
-import { quoted } from '../model/literal';
-import type { KnownTool } from '../model/work';
+import { quoted } from '../format/literal';
+import type { KnownTool } from '../format/work';
 import { type Plicea, faceOf, lentName, toolAt } from './plicea';
 
 const ME = 'ide-tool-builder';

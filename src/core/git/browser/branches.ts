@@ -4,7 +4,7 @@ import { refuse, type Answering } from './repository';
 import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
-import { asText } from '../../platform/as-text';
+import { asText } from '../../platform/texts/as-text';
 import { nonEmpty } from '../../platform/present';
 
 /* How the browser's git answers the rows about branches: make, switch, rename and delete them. */

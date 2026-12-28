@@ -2,9 +2,19 @@
    mark under the pointer, or with the focus, what it is and what it has; and each says in words and figures beside it,
    or in the list next to it, what it shows, so that nothing is told by a colour alone. */
 import type { VNode } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { arcsOf, heatColour, lineOf, tipBeside, useBlocks, useRoom, type Part, type Said, type TipAt } from './graph';
+import {
+  arcsOf,
+  heatColour,
+  lineOf,
+  tipBeside,
+  useHeatMap,
+  useHot,
+  useRoom,
+  type Part,
+  type Said,
+  type TipAt,
+} from './graph';
 import type { Branch, Leaf } from './layout';
 
 const Tip = ({ tip }: { tip: TipAt | null }): VNode | null =>
@@ -42,9 +52,7 @@ export const HeatMap = <L extends Leaf>({
   picked?: string | undefined;
   none: string;
 }): VNode => {
-  const { at, blocks, keyed } = useBlocks(tree);
-  const [tip, setTip] = useState<TipAt | null>(null);
-  const drawn = useMemo(() => {
+  const { at, tip, setTip, keyed, drawn } = useHeatMap(tree, [colour, picked], (blocks, at, setTip) => {
     let isFirst = true;
     return blocks.map(block => {
       const { of, x, y, width, height, kind } = block;
@@ -88,7 +96,7 @@ export const HeatMap = <L extends Leaf>({
       isFirst = false;
       return one;
     });
-  }, [blocks, colour, picked]);
+  });
   return (
     <div
       class="sa-map"
@@ -135,7 +143,7 @@ export const Pie = ({
   on?: readonly string[];
 }): VNode => {
   const arcs = arcsOf(parts);
-  const [hot, setHot] = useState('');
+  const [hot, setHot] = useHot<string>('');
   const total = parts.reduce((sum, one) => sum + one.value, 0);
   /* a gap between the parts, in the background, where there is more than one */
   const gap = arcs.length > 1 ? 1.2 : 0;
@@ -292,7 +300,7 @@ export const Trend = ({
   top?: number;
 }): VNode => {
   const { at, width, height } = useRoom<HTMLDivElement>();
-  const [hot, setHot] = useState<number | null>(null);
+  const [hot, setHot] = useHot<number | null>(null);
   const drawn = lineOf(values, { width, height }, top);
   const last = drawn.points.at(-1);
   const shown = drawn.points.find(one => one.index === hot) ?? last;

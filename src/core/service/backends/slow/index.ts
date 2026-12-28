@@ -10,7 +10,7 @@ import {
   type CallOptions,
 } from '../../../storage/backend';
 import type { Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
-import { wait } from '../common/wait';
+import { wait } from '../wire/wait';
 
 export interface Slowness {
   /* how long every answer takes */

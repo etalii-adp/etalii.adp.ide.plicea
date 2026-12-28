@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import './no-page';
-import { sharing } from '../../src/core/client/common/ide/sharing';
-import { pagePortal, says, type Portal } from '../../src/core/client/common/ide/portal';
-import type { Item, PageSharing } from '../../src/core/client/common/tool/kit';
+import { sharing } from '../../src/core/client/portal/ide/sharing';
+import { pagePortal, says, type Portal } from '../../src/core/client/portal/ide/window/portal';
+import type { Item, PageSharing } from '../../src/core/client/portal/tool/kit';
 import { standIn } from '../support/stand-in';
 
 const item = standIn<Item>({ id: 'n', name: 'Notes', kind: 'scribbles' });

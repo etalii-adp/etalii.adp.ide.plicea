@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { type BuilderDocument, emptyDocument, whole } from '../document';
-import { CAME, type Came, CHANGED, type Standing } from '../model/answers';
-import { addUsualNeeds, setApplies, setDetails, setNeed, setReaches } from '../model/edits';
-import type { FoundIcons, KnownTool } from '../model/work';
+import { CAME, type Came, CHANGED, type Standing } from '../format/answers';
+import { addUsualNeeds, setApplies, setDetails, setNeed, setReaches } from '../format/edits';
+import type { FoundIcons, KnownTool } from '../format/work';
 import { tool as itself } from '../tool';
-import type { BuilderPage, BuilderShown, Dialogs, Doing } from './page';
+import type { BuilderPage, BuilderShown, Dialogs, Doing } from './screens/page';
 
 /* what outlives the page of an item: the tools Plicea comes with, which stay as they are while it runs, and what the
    code of each came to last, so that it is still there when a person comes back from a file of it */

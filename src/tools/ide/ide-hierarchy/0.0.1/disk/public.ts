@@ -3,7 +3,7 @@
    document.ts. A
    tool's disk/ imports these here, of the IDE's hierarchy, and never from the core, which keeps them in src/core/disk/
    and src/core/storage/. Like every module of the form, it knows neither Node nor a page. */
-export * from '../../../../../core/disk/identity';
+export { IDENTITY, identityLines, identityOf } from '../../../../../core/disk/identity';
 export type { DocumentIdentity } from '../../../../../core/platform/adp-file';
 export {
   SETTINGS_FILE,

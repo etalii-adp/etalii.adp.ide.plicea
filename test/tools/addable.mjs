@@ -96,7 +96,7 @@ import { shows, view } from './view';
 
 export const tool = { view, shows } satisfies ToolClient;
 `,
-    'client/view.ts': `import type { Tool } from '../../../../../core/client/common/tool/kit';
+    'client/view.ts': `import type { Tool } from '../../../../../core/client/portal/tool/kit';
 import { code } from '../../../../base/library-designers/0.0.1/code';
 
 export const view: Tool = code();

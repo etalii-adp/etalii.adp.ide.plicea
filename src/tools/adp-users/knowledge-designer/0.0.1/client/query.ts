@@ -11,7 +11,7 @@ import type {
   TableRow,
   TableView,
 } from '../document';
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import { isShortGuid } from '../../../../../core/platform/ids';
 import { PROJECT } from '../document';
 import { nonEmpty, nth } from '../../../../../core/platform/present';

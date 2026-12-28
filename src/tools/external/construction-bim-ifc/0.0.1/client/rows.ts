@@ -8,13 +8,13 @@ import {
   type PropField,
   type PropRow,
   type Sheets,
-} from '../../../../../core/client/common/tool/kit';
-import type { Edit } from '../model/edits';
-import { storeysOf } from '../model/elements';
-import { fitsType } from '../model/kinds';
-import type { Entity, Model } from '../model/model';
-import type { Look } from '../model/shapes';
-import { colourRead, colourSaid, metres, nameOf, typesOf } from '../model/words';
+} from '../../../../../core/client/portal/tool/kit';
+import type { Edit } from '../format/edits/edits';
+import { storeysOf } from '../format/elements';
+import { fitsType } from '../format/schema/kinds';
+import type { Entity, Model } from '../format/model';
+import type { Look } from '../format/shapes/shapes';
+import { colourRead, colourSaid, metres, nameOf, typesOf } from '../format/words';
 import { change, type Box } from './working';
 
 /* a group that is left out where there is nothing to say */

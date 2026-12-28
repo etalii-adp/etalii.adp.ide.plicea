@@ -8,7 +8,7 @@ import {
   structureSharing,
 } from '../../../../libraries/library-project-structure/0.0.1/public';
 import { form } from '../disk/disk';
-import { language } from '../model/language';
+import { language } from '../format/language';
 
 export const agent = structureAgent(language, form.text);
 export const checks = structureChecks(language);

@@ -13,10 +13,10 @@ import {
   Side,
   ZOOM_STEP,
   ZoomBar,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { useImage } from './use-image';
-import { viewWith, type ImageShown } from './opened';
+import { viewWith, type ImageShown, NONE } from './opened';
 import type { NoPicture } from './sessions';
 import { CROP, LEAST, MOST } from './stage';
 
@@ -162,15 +162,6 @@ export const ImageView = (props: ImageShown): VNode => {
       {shared ? <PresenceRow presence={shared} follow={shown.follow} /> : ''}
     </div>
   );
-};
-
-/* what the page says of a file it cannot show as a picture */
-const NONE: Readonly<Record<NoPicture['is'], string>> = {
-  empty: 'This file is empty. Drop a picture here, or choose one from this computer.',
-  unknown: 'This file is no PNG, JPEG, BMP or GIF picture, whatever its name says.',
-  broken: 'This picture is damaged, and cannot be shown.',
-  earlier:
-    'This image was made with an earlier version of this tool, which kept what was drawn beside the picture. Make a picture file of it to go on working on it.',
 };
 /* what can be done about it */
 const NoneDoes = ({

@@ -2,8 +2,9 @@
    first, each with its title, its state and when it last changed; narrowed by a search of their titles and by their
    state; and drawn in parts, rows of one height, so that a project of hundreds of threads scrolls at once. A thread's
    context menu opens it in Claude where its source has an address for it, and forgets what was kept. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { FindBox } from '../../../../libraries/library-filter-bar/0.0.1/client/public';
 import type { ThreadState } from '../format/read';
 import { chooseThread, type Reading } from './live';
@@ -38,8 +39,8 @@ export const ThreadRows = (props: { host: ToolHost; item: Item; reading: Reading
             ? `${reading.threads.length} ${reading.threads.length === 1 ? 'thread' : 'threads'}`
             : `${shown.length} of ${reading.threads.length}`}
         </span>
-        <select
-          class="in cp-state-filter"
+        <Dropdown
+          class="cp-state-filter"
           aria-label="State"
           value={state}
           onChange={event => {
@@ -52,7 +53,7 @@ export const ThreadRows = (props: { host: ToolHost; item: Item; reading: Reading
               {STATES[one]}
             </option>
           ))}
-        </select>
+        </Dropdown>
         <FindBox
           id="cp-find"
           title="Search threads"

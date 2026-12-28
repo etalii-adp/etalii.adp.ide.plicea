@@ -4,8 +4,8 @@ import type { Analysis } from '../analysis';
 import { type Compositions, conditionsSaid } from '../composition/examined';
 import type { Showing } from './program-sheet';
 import type { DependenciesLanguage } from '../language';
-import type { PropGroup, PropSheet } from '../../../../../core/client/common/tool/kit';
-import { shown } from '../layout';
+import type { PropGroup, PropSheet } from '../../../../../core/client/portal/tool/kit';
+import { shown } from '../arranging/layout';
 
 /* ---- the Properties ---------------------------------------------------------------------------------------------- */
 

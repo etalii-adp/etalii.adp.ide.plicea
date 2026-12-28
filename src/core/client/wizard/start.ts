@@ -1,8 +1,8 @@
 /* Starts the wizard: its state, its steps and what it asks of the program. */
-import { startPage } from '../common/page';
-import { connect, visitsClone } from '../common/connect';
-import { addIcons } from '../common/symbols';
-import { $, $$, $maybe, draw } from '../common/dom';
+import { startPage } from '../portal/page';
+import { connect, visitsClone } from '../portal/connect';
+import { addIcons } from '../portal/symbols';
+import { $, $$, $maybe, draw } from '../portal/dom';
 import {
   type Stop,
   asksNoRecipes,
@@ -22,7 +22,7 @@ import {
   stopsOf,
   switchOption,
 } from './choices';
-import { RemoteSetup } from '../common/tool/shared/repository';
+import { RemoteSetup } from '../portal/tool/kit/repository';
 import { keptFor } from './wizard-kept';
 import { type Offer, asLastTime, isAsLastTime, leftOf, remembered, rememberedNow, restored } from './restored';
 import { cardOf, chooseField, keepProposed, keepTool, toolOptions, toolsOfFields, toolsSought } from './wizard-fields';
@@ -35,7 +35,7 @@ import { log } from '../../log';
 import { AREA, GROUP, SOLUTION } from '../../loader/system';
 import { plural } from '../../storage/text';
 import { type ComponentChild, Fragment, h } from 'preact';
-import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
+import { KeptRemotes, Repository } from '../portal/tool/kit/repository.tsx';
 import { Asked, Described, Fields, Proposals, type Proposed, Sizes, ToolCard } from './wizard.tsx';
 import { Brought, Examples, Tools } from './examples.tsx';
 import { SOFTWARE } from '../../platform/kind';
@@ -43,8 +43,8 @@ import { NoRecipes, Questions, Recipes } from './recipes.tsx';
 import { Naming } from './naming.tsx';
 import { Left, Named, Summary, Wizard } from './wizard-steps.tsx';
 import { nonEmpty, nth, present } from '../../platform/present';
-import { go, pageReady } from '../common/nav';
-import { reason } from '../common/reason';
+import { go, pageReady } from '../portal/nav';
+import { reason } from '../portal/dialogs/reason';
 import { FIRST, type Proposal, proposalsOf, proposalsOfAnswers, questionsOf } from './wizard-guide';
 
 /* Starts the wizard. What it asks is read from the storage. */

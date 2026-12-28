@@ -10,7 +10,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
-import { projectWizard } from '../../src/core/service/common/catalogue';
+import { projectWizard } from '../../src/core/service/catalogue';
 import { Catalogue, ProjectWizardSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
 import { readDocument } from '../../src/core/loader/documents';
 import { fits, isAdpDocument } from '../../src/core/storage/rules/names-and-paths';
@@ -20,7 +20,7 @@ import { Severity, Status } from '../../src/core/storage/gen/adp/storage/v1/stat
 import { newExampleFile as newFolderNote } from '../support/tools/test-folder-note/0.0.1/disk/starter';
 import { newProject } from '../../src/core/service/workspace/create';
 import { realCatalogue } from '../../src/core/service/workspace/stores/catalogue';
-import { writeNew } from '../../src/core/service/workspace/write/write-new';
+import { writeNew } from '../../src/core/service/workspace/files/write/write-new';
 import { gitIn, tempFolder } from './on-disk';
 import { account, program, SILENT, type Page } from './program';
 import { hierarchy, refused } from './support';

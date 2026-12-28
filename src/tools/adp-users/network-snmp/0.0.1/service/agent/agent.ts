@@ -23,7 +23,7 @@ import {
   textArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import { calledAs, mibOf, numbered, objectSaid } from '../../model/mib';
+import { calledAs, mibOf, numbered, objectSaid } from '../../format/mib';
 import {
   type DeviceChange,
   addDevice,
@@ -37,9 +37,9 @@ import {
   setDevice,
   setSetting,
   setWatch,
-} from '../../model/edits';
-import { findingsOf } from '../../model/findings';
-import { said } from '../../model/values';
+} from '../../format/edits';
+import { findingsOf } from '../../format/findings';
+import { said } from '../../format/values';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { form } from '../../disk/disk';
 import { nth } from '../../../../../../core/platform/present';

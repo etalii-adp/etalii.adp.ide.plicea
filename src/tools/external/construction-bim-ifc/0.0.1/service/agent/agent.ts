@@ -1,11 +1,11 @@
 /* What the BIM Model offers the agent a person set (src/core/platform/service/agent.ts): the building in words, each
    part with the id the functions take, and the functions that change it as the plan, the Toolbox, the Properties and
-   the menus of the page do, through the same edits (../../model/edits.ts). Each change answers what it made and what is
+   the menus of the page do, through the same edits (../../format/edits/edits.ts). Each change answers what it made and what is
    wrong in the model afterwards. */
 import type { AgentForm } from '../../../../../../core/platform/service/agent';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
-import { modelOf } from '../../model/file';
-import { modelSaid } from '../../model/words';
+import { modelOf } from '../../format/file';
+import { modelSaid } from '../../format/words';
 import { adding } from './adding-functions';
 import { changing } from './changing-functions';
 import { metas } from './meta';

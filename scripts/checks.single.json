@@ -15,30 +15,30 @@
       "src/core/git/program/branches.ts#inTheWay",
       "src/core/git/program/branches.ts#notMerged",
       "src/core/git/program/branches.ts#renameBranch",
-      "src/core/git/program/changelists.ts#KeptLists",
-      "src/core/git/program/changelists.ts#add",
-      "src/core/git/program/changelists.ts#checkedOut",
-      "src/core/git/program/changelists.ts#committedWith",
-      "src/core/git/program/changelists.ts#listOf",
-      "src/core/git/program/changelists.ts#move",
-      "src/core/git/program/changelists.ts#prune",
-      "src/core/git/program/changelists.ts#remove",
-      "src/core/git/program/changelists.ts#rename",
-      "src/core/git/program/changelists.ts#setActive",
-      "src/core/git/program/conflicts.ts#ConflictRead",
-      "src/core/git/program/conflicts.ts#accept",
-      "src/core/git/program/conflicts.ts#conflictOf",
-      "src/core/git/program/conflicts.ts#going",
-      "src/core/git/program/conflicts.ts#resolve",
-      "src/core/git/program/conflicts.ts#sidesIn",
+      "src/core/git/program/changes/changelists.ts#KeptLists",
+      "src/core/git/program/changes/changelists.ts#add",
+      "src/core/git/program/changes/changelists.ts#checkedOut",
+      "src/core/git/program/changes/changelists.ts#committedWith",
+      "src/core/git/program/changes/changelists.ts#listOf",
+      "src/core/git/program/changes/changelists.ts#move",
+      "src/core/git/program/changes/changelists.ts#prune",
+      "src/core/git/program/changes/changelists.ts#remove",
+      "src/core/git/program/changes/changelists.ts#rename",
+      "src/core/git/program/changes/changelists.ts#setActive",
+      "src/core/git/program/changes/conflicts.ts#ConflictRead",
+      "src/core/git/program/changes/conflicts.ts#accept",
+      "src/core/git/program/changes/conflicts.ts#conflictOf",
+      "src/core/git/program/changes/conflicts.ts#going",
+      "src/core/git/program/changes/conflicts.ts#resolve",
+      "src/core/git/program/changes/conflicts.ts#sidesIn",
       "src/core/git/program/file.ts#DiffRead",
       "src/core/git/program/file.ts#annotate",
       "src/core/git/program/file.ts#diffOf",
       "src/core/git/program/file.ts#historyOf",
-      "src/core/git/program/ignore.ts#added",
-      "src/core/git/program/ignore.ts#ignoredIn",
-      "src/core/git/program/ignore.ts#lineOf",
-      "src/core/git/program/ignore.ts#removed",
+      "src/core/git/program/changes/ignore.ts#added",
+      "src/core/git/program/changes/ignore.ts#ignoredIn",
+      "src/core/git/program/changes/ignore.ts#lineOf",
+      "src/core/git/program/changes/ignore.ts#removed",
       "src/core/git/program/log/log-of-roots.ts#CommitDetailsRead",
       "src/core/git/program/log/log-of-roots.ts#cherryPick",
       "src/core/git/program/log/log-of-roots.ts#logOfRoots",
@@ -60,15 +60,15 @@
       "src/core/git/program/remotes.ts#renameRemote",
       "src/core/git/program/remotes.ts#setRemoteAddress",
       "src/core/git/program/run.ts#pushCredentials",
-      "src/core/git/program/shelf.ts#KeptShelf",
-      "src/core/git/program/shelf.ts#Shelf",
-      "src/core/git/program/shelf.ts#Shelved",
-      "src/core/git/program/shelf.ts#ShelvedFile",
-      "src/core/git/program/shelf.ts#Unshelved",
-      "src/core/git/program/shelf.ts#shelfOf",
-      "src/core/git/program/shelf.ts#shelve",
-      "src/core/git/program/shelf.ts#shelvedOf",
-      "src/core/git/program/shelf.ts#unshelve",
+      "src/core/git/program/changes/shelf.ts#KeptShelf",
+      "src/core/git/program/changes/shelf.ts#Shelf",
+      "src/core/git/program/changes/shelf.ts#Shelved",
+      "src/core/git/program/changes/shelf.ts#ShelvedFile",
+      "src/core/git/program/changes/shelf.ts#Unshelved",
+      "src/core/git/program/changes/shelf.ts#shelfOf",
+      "src/core/git/program/changes/shelf.ts#shelve",
+      "src/core/git/program/changes/shelf.ts#shelvedOf",
+      "src/core/git/program/changes/shelf.ts#unshelve",
       "src/core/git/program/status.ts#remotesKept",
       "src/core/git/program/update.ts#Taking",
       "src/core/git/program/update.ts#fetch",
@@ -93,7 +93,6 @@
     "reason": "Names of the storage that the page side of the IDE's git says as they are kept, and the comparison of two hashes, which holds for every hash there is (Aikido, ts_node_timing_attack).",
     "exports": [
       "src/core/client/contract/contract.ts#UpdateMethod",
-      "src/core/platform/same-text.ts#sameText",
       "src/core/storage/changes.ts#PUSH_ACTION",
       "src/core/storage/remotes.ts#PLICEA_REPOSITORY",
       "src/core/client/contract/contract.ts#ProjectStorage",
@@ -104,7 +103,7 @@
     "tool": "ide/ide-links",
     "reason": "It moves the plane of the surface every canvas is drawn on, by what the surface keeps to itself (shifts, movedOf).",
     "exports": [
-      "src/core/client/common/tool/shared/shared.ts#intoView"
+      "src/core/client/portal/tool/kit/surface.ts#intoView"
     ]
   },
   "ide-symbols": {
@@ -125,23 +124,23 @@
     "tool": "external/science-computation-jupyter-notebook",
     "reason": "The keys of every command are read in one place (Peter, 2026-12-19), a command of two presses with them; the notebook is the first to have one.",
     "exports": [
-      "src/core/client/common/keys.ts#twice",
-      "src/core/client/common/keys.ts#twicePressOf"
+      "src/core/client/portal/keys.ts#twice",
+      "src/core/client/portal/keys.ts#twicePressOf"
     ]
   },
   "page-places": {
     "tool": "adp-users/requirements-hierarchical-designer",
     "reason": "A place of the page (the breadcrumbs) and a role of the kit that no tool writes itself.",
     "exports": [
-      "src/core/client/common/tool/shared/focus.ts#SPLITTER",
-      "src/core/client/common/tool/shared/shared.tsx#After"
+      "src/core/client/portal/tool/kit/controls/focus.ts#SPLITTER",
+      "src/core/client/portal/tool/kit/surface.tsx#After"
     ]
   },
   "surface": {
     "tool": "adp-users/knowledge-timeline",
     "reason": "How far the surface is zoomed and where it lies over the document area, which only the surface knows; the ruler of the timeline reads both, through the kit.",
     "exports": [
-      "src/core/client/common/tool/shared/shared.ts#placeOver"
+      "src/core/client/portal/tool/kit/surface.ts#placeOver"
     ]
   },
   "reading": {

@@ -34,3 +34,22 @@ export const withOne = (among: readonly string[], one: string): string[] | undef
   const text = one.trim();
   return text && !among.includes(text) ? [...among, text] : undefined;
 };
+
+/** The text that is typed to be added to a list of texts, and adding it, which empties its field. */
+export function useTexts(
+  among: readonly string[],
+  set: (texts: string[]) => void,
+): { typed: string; setTyped: (text: string) => void; add: (text: string) => void } {
+  const [typed, setTyped] = useState('');
+  return {
+    typed,
+    setTyped,
+    add: text => {
+      const now = withOne(among, text);
+      setTyped('');
+      if (now) {
+        set(now);
+      }
+    },
+  };
+}

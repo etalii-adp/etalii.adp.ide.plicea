@@ -2,10 +2,11 @@
 import { type Form, stretched } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
 import type { VNode } from 'preact';
 import type { Figure } from '../definition';
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { TypeElement } from '../document';
 import type { FoundDeclaration } from './types';
 import { memberLines } from '../operations';
+import { SKETCH } from './members';
 
 /* one form of a figure in a box */
 export const Formed = ({ form, width, height }: { form: Form; width: number; height: number }): VNode => {
@@ -14,9 +15,6 @@ export const Formed = ({ form, width, height }: { form: Form; width: number; hei
   const Is = is;
   return <Is class={`ns-${paint}`} {...at} />;
 };
-
-/* a figure as the Toolbox shows it */
-const SKETCH = [30, 22] as const;
 export const Sketch = ({ figure }: { figure: Figure }): VNode => {
   const scale = Math.min(SKETCH[0] / figure.width, SKETCH[1] / figure.height, 1);
   const [width, height] = [figure.width * scale, figure.height * scale];

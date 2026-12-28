@@ -1,5 +1,5 @@
 /* What the tests of the scene library read: a small USD layer, and a glTF asset of one triangle, with its buffer. */
-import { base64Of } from '../../../../../core/platform/base64';
+import { base64Of } from '../../../../../core/platform/texts/base64';
 import { glbOf, type GltfJson } from '../gltf/read';
 
 export const LAYER = [

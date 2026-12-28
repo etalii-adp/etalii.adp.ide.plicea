@@ -4,7 +4,7 @@ import { type Box, untouched } from '../document';
 import type { NoPicture } from './sessions';
 import type { RefObject } from 'preact';
 import type { Stage } from './stage-class';
-import type { Item, PlaneView, Presence, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, PlaneView, Presence, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { EarlierImage } from '../format/earlier';
 import { pictureIn } from './opened';
 import { fileOf } from './drawn';

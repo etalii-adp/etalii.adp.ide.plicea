@@ -4,7 +4,7 @@
    read is whole, and only the user reads it where the system has such a right. */
 import { dirname, join, win32, posix } from 'node:path';
 import { chmod, mkdir, readText, rm, writeTo } from '../../files';
-import { renameSoon } from './rename';
+import { renameSoon } from './files/rename';
 
 export interface Folders {
   data: string;

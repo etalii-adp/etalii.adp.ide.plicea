@@ -2,7 +2,7 @@
    and its exported functions, with what they extend and the members others reach, from text no compiler has seen. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { moduleName, typesInSource } from '../model/source';
+import { moduleName, typesInSource } from '../format/source';
 
 const read = (text: string, file = 'src/outages/outage.ts') => typesInSource(text, file);
 /* what is declared, without the module, each as its form and full name */

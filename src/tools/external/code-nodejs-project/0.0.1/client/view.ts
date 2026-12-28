@@ -2,7 +2,7 @@
    Its text is the code editor's (a package.json is JSON); its package, scripts and dependencies are the
    designer's (opened.tsx), which is loaded, with the reader of package.json files, the first time a project is
    opened. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened.tsx'));
 

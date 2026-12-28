@@ -4,7 +4,7 @@
    of this kind with the credit it asks for, shown on the map; a map that is asked for tiles past the levels a server
    draws stops zooming there. Which one a map shows is the Settings' (Maps), where a map view does not choose one of its
    own, and the tiles of a person's own are named there by the address of a tile, with {z}, {x} and {y} in it. */
-import type { ToolSetting } from '../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../core/client/portal/tool/kit';
 import { ZOOM } from './geo';
 import { nth } from '../../../../core/platform/present';
 

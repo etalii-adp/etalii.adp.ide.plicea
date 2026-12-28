@@ -1,11 +1,11 @@
 /* What the 3D view draws of a model: a group of three.js for each element, at the place of the element and marked with
    its id, so that the viewport of the scene library can pick it and move it. */
 import type { Three, ThreeKit } from '../../../../libraries/library-scene/0.0.1/client/public';
-import { elementsOf } from '../model/elements';
-import type { Model } from '../model/model';
-import { lookOfMaterial, materialsOf, shapeOf, type Look } from '../model/shapes';
-import { normalOf, type Face } from '../model/solids';
-import type { Vec3 } from '../model/vectors';
+import { elementsOf } from '../format/elements';
+import type { Model } from '../format/model';
+import { lookOfMaterial, materialsOf, shapeOf, type Look } from '../format/shapes/shapes';
+import { normalOf, type Face } from '../format/shapes/solids';
+import type { Vec3 } from '../format/shapes/vectors';
 
 /* what an element is drawn in that no material and no style gives a colour */
 const PLAIN: ReadonlyArray<readonly [type: string, look: Look]> = [

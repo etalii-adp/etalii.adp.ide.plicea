@@ -15,9 +15,9 @@ import {
   type Tool,
   type ToolHost,
   SELECT,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { baseFor, basesMenu } from '../../../data-gis-geojson/0.0.1/client/public';
-import { chooseBase } from './base';
+import { chooseBase } from './map/base';
 import {
   DRAW_WAYS,
   mapShown,
@@ -33,13 +33,13 @@ import { toolboxGroups } from './toolbox.tsx';
 import { entryXml, GRAPHIC_PIXELS, entryShape, measuredXml, sizeShown } from './toolbox';
 import { symbolSetOf, drawingHintsOf, symbolSizeOf } from './tool-settings';
 import { added, placesOf, drawnXml, rewrite, reshaped } from './operations';
-import { featuresOf } from './geo';
+import { featuresOf } from './map/geo';
 import { documentOf } from './rows';
 import { elementSheet } from './properties';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { anchorGuide, graphicFigure, scaleAt } from '../../../../libraries/library-mil-sym/0.0.1/client/public';
-import { LABELS_LOOK } from './map';
-import { sizeSymbols, labelSymbols } from './layers';
+import { LABELS_LOOK } from './map/map';
+import { sizeSymbols, labelSymbols } from './map/layers';
 import { nonEmpty } from '../../../../../core/platform/present';
 
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({

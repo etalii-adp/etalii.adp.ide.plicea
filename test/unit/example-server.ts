@@ -21,7 +21,7 @@ import { parts } from '../../src/core/service/example/gen/parts';
 import { listed } from '../../src/core/service/example/gen/projects';
 import { isAnswer } from '../../src/core/service/backends/loopback';
 import { faulty, type Faults } from '../../src/core/service/backends/loopback/pair';
-import { Wire, type WireOptions } from '../../src/core/service/backends/common/wire/client';
+import { Wire, type WireOptions } from '../../src/core/service/backends/wire/client';
 import { portSocket, type PortSocket } from '../../src/core/service/backends/worker/port-socket';
 import { filesOver } from '../../src/core/service/backends/worker';
 import { pack } from '../../src/core/service/examples-archive';

@@ -1,5 +1,5 @@
 /* The view of the history of a repository as the page opens it. */
-import { type Item, type Tool, type ToolHost, draw } from '../../../../../core/client/common/tool/kit';
+import { type Item, type Tool, type ToolHost, draw } from '../../../../../core/client/portal/tool/kit';
 import { type VNode, h } from 'preact';
 
 /* the tool, drawn with the component of its template (opened.tsx), which hands it in */

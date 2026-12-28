@@ -33,7 +33,7 @@ import {
   textArg,
   textsArg,
 } from '../../../../../core/platform/service/agent-kit';
-import { FIGURES, figureName } from '../figures';
+import { FIGURES, figureName } from '../figures/figures';
 import {
   addFigure,
   addNote,

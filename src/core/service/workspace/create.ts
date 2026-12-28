@@ -1,8 +1,8 @@
 /* What the New Project wizard writes in a real workspace (FR-017, FR-023; research R19; project-format.md): the
-   hierarchy its answers make (wizard-plan.ts), as the files of a project (src/core/service/common/given.ts), and the root
+   hierarchy its answers make (wizard-plan.ts), as the files of a project (src/core/service/making/given.ts), and the root
    has the .gitignore and .gitattributes a project needs for git. Nothing here writes a file. */
-import { partOf, type Given } from '../common/given';
-import { planOf, type Plan, type Planned } from '../common/wizard-plan';
+import { partOf, type Given } from '../making/given';
+import { planOf, type Plan, type Planned } from '../making/wizard-plan';
 import { writeProject } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '../../disk/root-files';
 import type { CatalogueSnapshot, ProjectWizard } from '../../storage/gen/adp/storage/v1/catalogue_pb';
@@ -10,7 +10,7 @@ import { newShortGuid } from '../../storage/ids';
 import { stated } from '../../platform/fields';
 import { nth, present } from '../../platform/present';
 
-export { asFolder, keptAs, startedAs } from '../common/given';
+export { asFolder, keptAs, startedAs } from '../making/given';
 
 export interface NewProject {
   plan: Plan;

@@ -3,7 +3,7 @@
    finds a GeoJSON feature. These go with data-gis-nvg where it is taken away. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nvgSource } from '../../../../data-gis-nvg/0.0.1/client/layers';
+import { nvgSource } from '../../../../data-gis-nvg/0.0.1/client/map/layers';
 import { keep, loaded } from '../../client/filter';
 
 const FILE = [

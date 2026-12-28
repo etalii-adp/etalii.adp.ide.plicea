@@ -11,7 +11,7 @@ import {
   type PackageBrief,
   type PackageDetails,
   type SearchFound,
-} from '../../model/nuget';
+} from '../../format/nuget';
 
 /** What asks an address, as ide-io's network does for the tool. */
 export type Ask = (address: string, init?: RequestInit) => Promise<Response>;

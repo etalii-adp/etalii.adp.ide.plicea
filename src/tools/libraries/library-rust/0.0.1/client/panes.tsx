@@ -1,6 +1,7 @@
 /* What the Rust tools draw of building, checking and running, in their designers: the bar of actions at the top (the
    profile, Build, Check, the program to run, Run and Stop, as RustRover's toolbar offers them).
    What they write shows in the Console tool window (ide-console). What it shows is worked out in look.ts and runner.ts. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
@@ -14,8 +15,8 @@ export const RunBar = ({ d }: { d: RustActions }): VNode => {
   const busy = runs.doing !== null;
   return (
     <ActionBar label="Build and run" doing={doingOf(runs)}>
-      <select
-        class="in cd-config"
+      <Dropdown
+        class="cd-config"
         title="Profile"
         aria-label="Profile"
         value={d.profile}
@@ -28,7 +29,7 @@ export const RunBar = ({ d }: { d: RustActions }): VNode => {
             {one === 'debug' ? 'Debug' : 'Release'}
           </option>
         ))}
-      </select>
+      </Dropdown>
       <button type="button" class="btn rust-build" disabled={busy} onClick={() => void runs.build(d.profile)}>
         {ico('hammer')}
         Build
@@ -45,8 +46,8 @@ export const RunBar = ({ d }: { d: RustActions }): VNode => {
       </button>
       {d.programs.length ? (
         <>
-          <select
-            class="in cd-config"
+          <Dropdown
+            class="cd-config"
             title="Program to run"
             aria-label="Program to run"
             value={d.program}
@@ -59,7 +60,7 @@ export const RunBar = ({ d }: { d: RustActions }): VNode => {
                 {one.label}
               </option>
             ))}
-          </select>
+          </Dropdown>
           <button type="button" class="btn rust-run" disabled={busy} title="Run" onClick={d.run}>
             {ico('play', 'c-green')}
             Run

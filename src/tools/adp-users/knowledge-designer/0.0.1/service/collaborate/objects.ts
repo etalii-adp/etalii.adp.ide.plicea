@@ -10,7 +10,7 @@ import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../document'
 
 import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import { textOrder } from '../../../../../../core/platform/order';
+import { textOrder } from '../../../../../../core/platform/texts/order';
 import { drop } from '../../../../../../core/platform/drop';
 import { knownAs } from '../../../../../../core/platform/fields';
 import { nth } from '../../../../../../core/platform/present';

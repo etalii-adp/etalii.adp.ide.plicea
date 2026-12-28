@@ -1,13 +1,13 @@
 /* The Shelf tab of the Commit tool window, and "Shelve Changes" and "Unshelve" wherever they are asked for. */
 import { h, type ComponentChild } from 'preact';
-import { $, $$ } from '../../../../../core/client/common/tool/kit';
+import { $, $$ } from '../../../../../core/client/portal/tool/kit';
 import { dialog, menu } from '../../../ide-git/0.0.1/client/public';
-import type { Changelist, Done, FileOf, Shelved } from '../../../../../core/client/common/tool/kit';
+import type { Changelist, Done, FileOf, Shelved } from '../../../../../core/client/portal/tool/kit';
 import { CHANGES } from '../../../../../core/storage/changes';
 import { agoOf } from '../../../../../core/storage/text';
 import { ShelveForm } from './commit.tsx';
 import { fileKey, type CommitList } from './commit-shared';
-import { KEYS, type MenuEntry } from '../../../../../core/client/common/tool/kit';
+import { KEYS, type MenuEntry } from '../../../../../core/client/portal/tool/kit';
 import { own } from '../../../ide-git/0.0.1/client/public';
 import { DeleteShelved, Shelf, UnshelveForm } from './shelf.tsx';
 import type { ShelfLine } from './shelf-shared';

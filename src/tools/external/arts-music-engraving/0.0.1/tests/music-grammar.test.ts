@@ -7,8 +7,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Tree } from '@etalii/lark';
-import { lexLily } from '../format/lex-lily';
-import { parseLily } from '../format/grammar';
+import { lexLily } from '../format/reading/lex-lily';
+import { parseLily } from '../format/reading/grammar';
 import { present } from '../../../../../core/platform/present';
 
 const kinds = (text: string) => lexLily(text).map(token => `${token.type}:${token.value}`);

@@ -7,7 +7,7 @@ import {
   type PropRow,
   type PropSheet,
   type Sheets,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { GeoDocument, GeoFeature, GeoValue } from '../geojson';
 import { GEOMETRY, nameOf, placesOf, propertiesOf } from '../geo';
 import { present } from '../../../../../core/platform/present';

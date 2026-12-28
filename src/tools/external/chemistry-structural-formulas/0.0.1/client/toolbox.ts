@@ -6,8 +6,8 @@
    clicked and hung on an atom; the groups chemists add most (methyl to phenyl, as ChemDraw's and MarvinSketch's
    abbreviations), each from its SMILES; whole molecules to start from, a library as Molsketch and ChemSketch keep one;
    and the charges, which a click puts on an atom. What each does is said in format/edit.ts. */
-import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/common/tool/kit';
-import { SELECT } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
+import { SELECT } from '../../../../../core/client/portal/tool/kit';
 import type { BondOrder } from '../format/read';
 
 export const ERASE = 'erase';

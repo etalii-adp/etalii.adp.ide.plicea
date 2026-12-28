@@ -11,7 +11,7 @@ import {
   still,
   wheelTurn,
   zoomedAround,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   AROUND,
   CROP,

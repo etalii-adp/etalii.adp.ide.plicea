@@ -64,7 +64,7 @@ flowchart LR
 
 ### The pages
 
-Five pages of the user portal, each a module of its own built by `scripts/build.mjs`, with what they share as chunks under `common/chunks/`. The start page loads no storage. The sixth page, `admin/`, is the administration portal: it leads to the user portal and is led to from no page of it ([The administration portal](#the-administration-portal)).
+Five pages of the user portal, each a module of its own built by `scripts/build.mjs`, with what they share as chunks under `portal/chunks/`. The start page loads no storage. The sixth page, `admin/`, is the administration portal: it leads to the user portal and is led to from no page of it ([The administration portal](#the-administration-portal)).
 
 ```mermaid
 flowchart LR
@@ -72,7 +72,7 @@ flowchart LR
   login["Login<br/>login/"]
   projects["Projects<br/>projects/"]
   wizard["New Project<br/>wizard/"]
-  ide["IDE<br/>common/ide/"]
+  ide["IDE<br/>portal/ide/"]
   about(["About page of the ADP site"])
 
   start --> login
@@ -85,13 +85,13 @@ flowchart LR
   ide -- "project menu" --> projects
   ide -- "sign out" --> login
 
-  common["common/<br/>page.html · boot.ts · nav.ts · page.ts · dom.ts · popups.ts · mark.tsx · prefs.ts · css/"]
-  common -.- login & projects & wizard & ide & start
+  portal["portal/<br/>page.html · boot.ts · nav.ts · page.ts · dom.ts · popups.ts · mark.tsx · prefs.ts · css/"]
+  portal -.- login & projects & wizard & ide & start
 ```
 
 ### The layers of a page
 
-A page reaches data only through the storage boundary: it imports `storage/index.ts`, `local.ts`, `ids.ts`, `rules.ts` and `text.ts`, and nothing behind them. The backend a visit uses is picked in `client/common/connect.ts`, the composition root of the pages, which sits with the pages so that the storage imports nothing of the service, which reads only the names of the backends (`service/backends/names.ts`) up front and loads the backend picked when the page connects; the shared view of a collaboration takes its own storage from `client/collaborate/shared-view.ts`. The pages that open no project (login, projects, wizard) are given no tool set, and those that open one are given only what the content of a project is read, written and shared with (`client/common/tools-given.ts`); `scripts/build.mjs` refuses a login, projects or wizard page that loads a tool's folder, a backend or the YAML parser before it asks for more.
+A page reaches data only through the storage boundary: it imports `storage/index.ts`, `local.ts`, `ids.ts`, `rules.ts` and `text.ts`, and nothing behind them. The backend a visit uses is picked in `client/portal/connect.ts`, the composition root of the pages, which sits with the pages so that the storage imports nothing of the service, which reads only the names of the backends (`service/backends/names.ts`) up front and loads the backend picked when the page connects; the shared view of a collaboration takes its own storage from `client/collaborate/shared-view.ts`. The pages that open no project (login, projects, wizard) are given no tool set, and those that open one are given only what the content of a project is read, written and shared with (`client/portal/tools-given.ts`); `scripts/build.mjs` refuses a login, projects or wizard page that loads a tool's folder, a backend or the YAML parser before it asks for more.
 
 The folders are in layers, and `scripts/checks.mjs` holds them (`LAYERS`): from the bottom the log and the contract's generated code, the rules and shapes a page and the storage share, git's port and its differences, the foundations of the tools (the platform, `src/core/platform/`, what a tool declares itself with, and the loader, `src/core/loader/`, which finds, loads and gives the tools, the tool kit and the page's primitives it is built from, the shapes a collaboration is described with, `src/core/disk`), the tools, the storage, git's adapters, what the tools serve the program (the Git store of git-storage), the service, and the pages. An import that goes up a layer is refused unless `scripts/checks.layers.json` lists it with its reason; that list only shrinks. What the shared code (all of `src/` outside `src/tools/`) offers and only one tool uses belongs in that tool's folder: `scripts/checks-single.mjs` refuses it, also where a tool reaches it through the tool kit or a face of the IDE's tools, unless `scripts/checks.single.json` lists it with the reason it is shared all the same; that list only shrinks too. `scripts/checks.mjs` refuses a build that crosses the boundary, that imports from the program, or that names the example data outside its own files.
 
@@ -110,7 +110,7 @@ flowchart TB
 
   subgraph boundary["Storage boundary (what a page may import)"]
     index["storage/index.ts<br/>Storage · ProjectStorage"]
-    connectR["client/common/connect.ts<br/>connect(): picks and loads the backend"]
+    connectR["client/portal/connect.ts<br/>connect(): picks and loads the backend"]
     local["local.ts<br/>kept in this browser"]
     rules["rules.ts · ids.ts · text.ts<br/>rules a page and the storage share"]
   end
@@ -142,7 +142,7 @@ flowchart TB
 
 ### The IDE page
 
-`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. What the window remembers (the selection, the tabs, what is expanded, the docks, the filters of the log) is `common/ide/state.ts`, whose every member is a signal of `@preact/signals-core`; a list, a set or a record is replaced by `update`, never changed in place, and one effect of `state.ts` hands it to the storage to keep. A part (`explorer`, `editor`, `properties`, `status`, `title`, `problems`, `commit`, `git`, `agent`, and `marks` for the selection as the document area marks it) is an effect that `shell.ts` registers through `common/ide/parts.ts`: it reads what it shows from the state and from the stores while it draws, and it is drawn again when something it read changed, once for a batch of changes (`changes`), and at no other time. A store's change, the page's own as well, counts as a change of what was read from it (`storage.onApplied`); what a module keeps for itself beside the state, as the tab the Git tool window shows, is a small signal of its own (`own()`); what a tool says changed in what it draws is a counter in the state (`host.shell.redraw`, `toolChanged`). Code that changes the state names no part and draws nothing, so no two parts import each other, and the Properties keep the field somebody types in while they are drawn again around it. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp-users/<tool>/<version>/`, or a designer that several kinds share, in `src/tools/base/library-designers/0.0.1/`, drawn with what `common/ide/tools/` holds.
+`portal/ide/window/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`portal/ide/window/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. What the window remembers (the selection, the tabs, what is expanded, the docks, the filters of the log) is `portal/ide/state.ts`, whose every member is a signal of `@preact/signals-core`; a list, a set or a record is replaced by `update`, never changed in place, and one effect of `state.ts` hands it to the storage to keep. A part (`explorer`, `editor`, `properties`, `status`, `title`, `problems`, `commit`, `git`, `agent`, and `marks` for the selection as the document area marks it) is an effect that `shell.ts` registers through `portal/ide/window/parts.ts`: it reads what it shows from the state and from the stores while it draws, and it is drawn again when something it read changed, once for a batch of changes (`changes`), and at no other time. A store's change, the page's own as well, counts as a change of what was read from it (`storage.onApplied`); what a module keeps for itself beside the state, as the tab the Git tool window shows, is a small signal of its own (`own()`); what a tool says changed in what it draws is a counter in the state (`host.shell.redraw`, `toolChanged`). Code that changes the state names no part and draws nothing, so no two parts import each other, and the Properties keep the field somebody types in while they are drawn again around it. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp-users/<tool>/<version>/`, or a designer that several kinds share, in `src/tools/base/library-designers/0.0.1/`, drawn with what `portal/ide/tools/` holds.
 
 ```mermaid
 flowchart TB
@@ -165,7 +165,7 @@ flowchart TB
   subgraph center["Document area"]
     docarea["document-area.ts · trail.ts · open.ts"]
     canvas["canvas.ts · notes.ts · markdown.ts · note-text.ts<br/>a level as cards, arrows and notes"]
-    shared["common/ide/tools/<br/>code · contents · diff · merge · across · shared<br/>(flow · form · check · code designers: src/tools/base/library-designers/0.0.1/)"]
+    shared["portal/ide/tools/<br/>code · contents · diff · merge · across · shared<br/>(flow · form · check · code designers: src/tools/base/library-designers/0.0.1/)"]
     own["src/tools/adp-users/&lt;tool&gt;/view.ts<br/>mind map, timeline, Wardley map, …"]
   end
 
@@ -269,8 +269,8 @@ flowchart TB
     workspaceB["workspace<br/>to the program that served the page"]
   end
 
-  subgraph common["backends/common/"]
-    wire["wire/<br/>client (Wire) · service (serveOn) · socket"]
+  subgraph service["src/core/service/"]
+    wire["backends/wire/<br/>client (Wire) · service (serveOn) · socket"]
     cat["catalogue/<br/>kinds from tool.ts · icon library · wizard"]
   end
 
@@ -318,7 +318,7 @@ Tenancy (the architecture review's recommendation 9): the online version runs on
 
 GitHub now and then refuses or fails the relay for a moment, since the relay reaches it from addresses it shares with others. `src/core/client/worker/patient.ts` asks for the clone again a few times, and gives up an answer that falls silent, before the page says that the repository cannot be read. Behind that notice the worker goes on asking for about four minutes, and the page opens by itself once the clone is there.
 
-The worker also loads files of Plicea itself, the packages of the tools among them, and one that is refused is asked for again a few times. Where one keeps failing, or the worker's own script does not load, the page says so (`gone` in `CloneState`) and loads again by itself up to four times (`src/core/service/backends/worker/index.ts`). A page does the same for its own scripts and style sheets, from its head (`src/core/client/common/refused.ts`), and asks for the packages of the tools again (`src/core/platform/repeated.ts`).
+The worker also loads files of Plicea itself, the packages of the tools among them, and one that is refused is asked for again a few times. Where one keeps failing, or the worker's own script does not load, the page says so (`gone` in `CloneState`) and loads again by itself up to four times (`src/core/service/backends/worker/index.ts`). A page does the same for its own scripts and style sheets, from its head (`src/core/client/portal/dialogs/refused.ts`), and asks for the packages of the tools again (`src/core/platform/texts/repeated.ts`).
 
 ### A call over the wire
 
@@ -352,14 +352,14 @@ sequenceDiagram
 
 ### The program
 
-`src/service/` starts the program, serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address, with the service of `src/core/service/workspace/`, which registers the handlers of each store on a `Server` (`src/core/service/common/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/core/disk/`).
+`src/service/` starts the program, serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address, with the service of `src/core/service/workspace/`, which registers the handlers of each store on a `Server` (`src/core/service/calls/core.ts`) and serves it with the wire service; the handlers work on real files and real git. The worker of a page runs the same service on a file system of its own with the browser's git, so both read and write the same form (`src/core/disk/`).
 
 ```mermaid
 flowchart TB
   mainP["src/service/: main.ts · adp-workspace.ts · run.mjs<br/>arguments, banner, start code"]
   http["src/service/http.ts<br/>serves the pages, upgrades to a WebSocket"]
   service["service.ts<br/>makeWorkspace · attach"]
-  serverP["Server + serveOn<br/>(from src/core/service/backends/common/)"]
+  serverP["Server + serveOn<br/>(from src/core/service/backends/wire/)"]
 
   subgraph storesP["src/core/service/workspace/stores/ (one per service)"]
     sCat["catalogue"]
@@ -425,8 +425,8 @@ flowchart TB
     setupA["setup.tsx<br/>set-up · data folder · sign-in"]
     actionsA["actions.ts · actions.tsx<br/>New User · Lock Out · Set Password ·<br/>End Sign-ins · Delete"]
     toolsA["tools/<br/>admin-portal · admin-users · admin-user ·<br/>admin-workspace · admin-repository"]
-    shellA["common/ide/<br/>portal.ts · shell.ts · the parts"]
-    signA["common/sign-in/"]
+    shellA["portal/ide/<br/>portal.ts · shell.ts · the parts"]
+    signA["portal/sign-in/"]
   end
 
   storeA["storage/stores/admin.ts<br/>AdminStore"]
@@ -552,12 +552,12 @@ flowchart LR
   setsR --> storageR["storage (catalogue, starters, forms)"]
   setsR --> ideR["IDE page (document area, code editor, Properties)"]
   view & props --> host["host, handed to the tool where the page calls it<br/>ToolHost: a face of each IDE system tool<br/>shell, hierarchy, properties, problems, toolbox, collaboration,<br/>symbols, settings, administration (administration portal alone)"]
-  view & props --> kit["src/core/client/common/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
+  view & props --> kit["src/core/client/portal/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
   host & kit --> contract["src/core/client/contract/contract.ts and types.ts<br/>the types of both directions, its own words"]
-  toolHost["src/core/client/common/ide/tool-host.ts<br/>the page's side, handed to each tool it calls"] -. hands .-> host
+  toolHost["src/core/client/portal/ide/tool-host.ts<br/>the page's side, handed to each tool it calls"] -. hands .-> host
 ```
 
-A tool's view reaches the page through the contract of `src/core/client/contract/` and the kit of `src/core/client/common/tool/` alone: the `host` it is handed as the third argument of every call (a `ToolHost`, which the page implements in `src/core/client/common/ide/tool-host.ts`; no module holds one to be imported) which is one face of each of the IDE's system tools (`host.shell`, `host.hierarchy`, `host.properties`, `host.problems`, `host.toolbox`, `host.collaboration`, `host.symbols`, `host.settings`, and `host.administration` for what the administration portal offers its own tools; `src/tools/ide/ide-*/`, named in `src/core/loader/system.ts`), each of which a tool names in its `needs`, and `kit.ts`, which holds nothing of the window, for what it is built from. A tool's backend and its form on disk reach Plicea through the public faces of the same system tools (`service/public.ts`, `disk/public.ts`) and never import the core; [system-tools.md](system-tools.md) lists every face and what it took over. The page reaches a tool only through the sets it is given and the tools it loads from their packages, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `scripts/checks.mjs` holds all of it.
+A tool's view reaches the page through the contract of `src/core/client/contract/` and the kit of `src/core/client/portal/tool/` alone: the `host` it is handed as the third argument of every call (a `ToolHost`, which the page implements in `src/core/client/portal/ide/tool-host.ts`; no module holds one to be imported) which is one face of each of the IDE's system tools (`host.shell`, `host.hierarchy`, `host.properties`, `host.problems`, `host.toolbox`, `host.collaboration`, `host.symbols`, `host.settings`, and `host.administration` for what the administration portal offers its own tools; `src/tools/ide/ide-*/`, named in `src/core/loader/system.ts`), each of which a tool names in its `needs`, and `kit.ts`, which holds nothing of the window, for what it is built from. A tool's backend and its form on disk reach Plicea through the public faces of the same system tools (`service/public.ts`, `disk/public.ts`) and never import the core; [system-tools.md](system-tools.md) lists every face and what it took over. The page reaches a tool only through the sets it is given and the tools it loads from their packages, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `scripts/checks.mjs` holds all of it.
 
 ### A tool's service
 
@@ -603,7 +603,7 @@ Collaboration is a tool, `collaborate`, of the base set (`src/tools/base/`), whi
 | Host | `src/core/storage/collaborate/host.ts` | The one place the drawing changes: checks each join (code, time, banned keys, room), refuses what a look-only guest sends, carries out a change and sends it to everyone, keeps who is away and gone, links, access and disconnects |
 | Guest | `src/core/storage/collaborate/guest.ts` | Listens to the host's key alone, holds the drawing as the host sent it with its own changes laid over until answered |
 | Guest backend | `src/core/service/backends/guest/` | The storage of the shared view: a worker that started on nothing, in memory, into which the page writes what the host shares as the files of one project, which the stores draw as any project. Every call but reading and writing what is shared and Undo is refused; a look-only guest's writes too. Where a hierarchy is shared, `scope.ts` holds its items, the canvas of each area and group in the levels, written through them as the IDE writes a canvas, and the documents as they arrive |
-| IDE side | `src/tools/base/collaborate/0.0.1/client/` | The page side of the collaborate tool: `session.ts` starts and stops a page's collaborations (`Hostings`), `hosted.ts` binds them to what the page hands the part (`SharedPage`, which the shell builds in `common/ide/shared-page.ts`), `panel.ts(x)` is the host's panel, `presence.ts` and `guest.ts` hand a tool the others (`HostCollaborate` of the tool contract), and `part.ts` is what the page asks (`PageSharing`: whether and with how many an item is shared, Undo in a shared document, the end of every sharing). The shell reads it through `common/ide/sharing.ts`, which answers that nothing is shared where the page was given no such part |
+| IDE side | `src/tools/base/collaborate/0.0.1/client/` | The page side of the collaborate tool: `session.ts` starts and stops a page's collaborations (`Hostings`), `hosted.ts` binds them to what the page hands the part (`SharedPage`, which the shell builds in `portal/ide/documents/shared-page.ts`), `panel.ts(x)` is the host's panel, `presence.ts` and `guest.ts` hand a tool the others (`HostCollaborate` of the tool contract), and `part.ts` is what the page asks (`PageSharing`: whether and with how many an item is shared, Undo in a shared document, the end of every sharing). The shell reads it through `portal/ide/sharing.ts`, which answers that nothing is shared where the page was given no such part |
 
 Where an area or a group is shared (`ScopeHosting` in `session.ts`), the host sends a guest the items (`items`: the ones above it, which open nothing, and under it every one whose tool collaborates, with the ones that lead to them), and then each document in a message of its own (`document`); a change, an Undo and a presence name the document they are of (`doc`), and each document has its own steps. Whenever the page draws again or reads something anew, what changed of the items or of a document goes to the guests; a canvas a guest changed is written as the host's own layout, its arrows and its notes.
 
@@ -712,11 +712,11 @@ flowchart LR
 
 ### What a tool's service tells is wrong as it finds it
 
-A check of a tool's file format answers when the file changed (`DocumentChecks`). A service that learns what is wrong at its own time, as a language service does while a person types, tells it instead: `ToolServiceHost.found(source, files)` hands the project what a source found in each file, in place of what that source said of the file before, and `forgets` takes it away. The project keeps it by tool and source (`src/core/service/workspace/told-findings.ts`, `ProjectTold`), settles a moment, and lists it in the Problems with the checks' findings, each with who found it (`Problem.foundBy`), leaving out one a check found at the same place too (`stores/status.ts`). `follows` tells such a service which files of the project changed, whoever changed them, and that the project closed. A tool without a kind that names the endings of the files it serves (`ToolNamed.serves`) is asked by its type for any such file of a project (`tool-calls.ts`), and its calls for the agent are functions on the project (`agent/calls.ts`). The language tools are built on both, through the system tool `ide-language` ([tools.md](tools.md)).
+A check of a tool's file format answers when the file changed (`DocumentChecks`). A service that learns what is wrong at its own time, as a language service does while a person types, tells it instead: `ToolServiceHost.found(source, files)` hands the project what a source found in each file, in place of what that source said of the file before, and `forgets` takes it away. The project keeps it by tool and source (`src/core/service/workspace/checks/told-findings.ts`, `ProjectTold`), settles a moment, and lists it in the Problems with the checks' findings, each with who found it (`Problem.foundBy`), leaving out one a check found at the same place too (`stores/status.ts`). `follows` tells such a service which files of the project changed, whoever changed them, and that the project closed. A tool without a kind that names the endings of the files it serves (`ToolNamed.serves`) is asked by its type for any such file of a project (`tool-calls.ts`), and its calls for the agent are functions on the project (`agent/calls.ts`). The language tools are built on both, through the system tool `ide-language` ([tools.md](tools.md)).
 
 ### Kinds by the tool they open in
 
-A kind opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several kinds share a designer of `src/tools/base/library-designers/0.0.1/` (flow, form, check, code) or what `common/ide/tools/` draws (the code editor, contents, differences, merges), and the others have a view of their own.
+A kind opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several kinds share a designer of `src/tools/base/library-designers/0.0.1/` (flow, form, check, code) or what `portal/ide/tools/` draws (the code editor, contents, differences, merges), and the others have a view of their own.
 
 ```mermaid
 flowchart LR
@@ -736,8 +736,8 @@ flowchart LR
   designer --> gCheck["check (tools/base/library-designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
   designer --> gOwn["entity · schema · page · kgraph · geodata · table · reqs<br/>Entity type · Schema · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical Requirement Designer"]
 
-  editor --> eCode["code (tools/base/library-designers/code, drawn by common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
-  editor --> eGq["graphquery (common/ide/tools/code + library-graph-query)<br/>Graph query"]
+  editor --> eCode["code (tools/base/library-designers/code, drawn by portal/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
+  editor --> eGq["graphquery (portal/ide/tools/code + library-graph-query)<br/>Graph query"]
   editor --> eDoc["doc<br/>Document"]
 ```
 

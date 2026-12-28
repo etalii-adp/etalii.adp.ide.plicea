@@ -3,7 +3,7 @@
    canvas. Each element shows its anchors where the pointer is on it, and all do while an arrow is drawn. What it does is
    in opened.ts. */
 import type { VNode } from 'preact';
-import { LevelHead, type Tool } from '../../../../../core/client/common/tool/kit';
+import { LevelHead, type Tool } from '../../../../../core/client/portal/tool/kit';
 import type { Drawn } from './opened';
 import { Structure } from './structure.tsx';
 import { Badge, Sketch } from './members.tsx';

@@ -1,17 +1,25 @@
 /* What the page of SNMP Devices looks like (page.ts works out everything it draws): the devices at the left and, of the
    one that is chosen, a title that says how it answered over its tabs, each drawn by a file of its own. */
 import type { VNode } from 'preact';
-import { InfinitySpark, Sash, Search, Tab, TabCount, TabStrip } from '../../../../../core/client/common/tool/kit';
+import {
+  Dropdown,
+  InfinitySpark,
+  Sash,
+  Search,
+  Tab,
+  TabCount,
+  TabStrip,
+} from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { Device } from '../document';
-import { Browse } from './browse.tsx';
-import { Configuration, Connection, History } from './configuration.tsx';
-import { allow, apply, mib, set, watch } from './dialogs.tsx';
-import { Interfaces, Overview } from './overview.tsx';
+import { Browse } from './views/browse.tsx';
+import { Configuration, Connection, History } from './views/configuration.tsx';
+import { Interfaces, Overview } from './views/overview.tsx';
 import { countOn, placeSaid, statusOf, viewWith } from './page/page-said';
-import { EVERY, TABS, type SnmpPage, type SnmpShown } from './page';
+import { EVERY, TABS, type SnmpPage, type SnmpShown, everySaid } from './page';
 import { useSnmp } from './page/use-snmp';
 import { Act, Line } from './parts.tsx';
+import { dialogs } from './dialogs';
 
 const DeviceRow = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
   const status = statusOf(p, device);
@@ -57,8 +65,6 @@ const List = ({ p }: { p: SnmpPage }): VNode => (
     </div>
   </section>
 );
-
-const everySaid = (seconds: number): string => (seconds ? `Every ${seconds} s` : 'When asked');
 const Title = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
   const status = statusOf(p, device);
   return (
@@ -81,8 +87,7 @@ const Title = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
         )}
         <span class="snmp-said">{status.said}</span>
       </p>
-      <select
-        class="in"
+      <Dropdown
         aria-label="How often the device is asked"
         title="How often the device is asked while it shows"
         value={p.every}
@@ -96,7 +101,7 @@ const Title = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
             {everySaid(one)}
           </option>
         ))}
-      </select>
+      </Dropdown>
       <Act icon="reload" says="Ask Again" off={!p.live.reaches || p.live.asking} act={p.live.refresh} />
       <Act
         icon="download"
@@ -149,7 +154,6 @@ const DevicePane = ({ p, device }: { p: SnmpPage; device: Device }): VNode => (
   </section>
 );
 
-const dialogs = { apply, allow, set, watch, mib };
 /** The page of SNMP Devices. */
 export const SnmpDevices = (shown: SnmpShown): VNode => {
   const p = useSnmp(shown, dialogs);

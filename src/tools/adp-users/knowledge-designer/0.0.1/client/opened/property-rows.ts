@@ -7,7 +7,7 @@ import {
   type ToolHost,
   choice,
   typed,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { type Doc, reachOf } from './relations';
 import {
   HIERARCHICAL_NAME,

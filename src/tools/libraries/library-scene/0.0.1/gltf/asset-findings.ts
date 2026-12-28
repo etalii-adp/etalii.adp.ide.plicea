@@ -1,7 +1,7 @@
 /* What is wrong with a glTF model: what it refers to and is not there, and what is out of bounds. */
 import { type GltfJson, type Json, isObject } from './read';
 import { MOST, NEEDS_DECODER, SHOWN, type Say, type Unplaced, isIndex, isNumber, list, numbers } from './places-of';
-import { asText } from '../../../../../core/platform/as-text';
+import { asText } from '../../../../../core/platform/texts/as-text';
 import { bytesOfComponent, componentsOf } from './placed-of';
 
 /** What is wrong in the JSON of an asset. glb says that it is of a .glb file, whose first buffer names no file. */

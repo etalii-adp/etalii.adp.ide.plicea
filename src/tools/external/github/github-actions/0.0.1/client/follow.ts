@@ -1,6 +1,6 @@
 /* Where the jobs, steps and events of a workflow are once somebody else changed its text: a job is named by its id, and a
    step by its place in its job, so a step is known again by what it says. */
-import { followWords } from '../../../../../../core/client/common/tool/kit';
+import { followWords } from '../../../../../../core/client/portal/tool/kit';
 import type { WorkflowBox } from '../document';
 import { readWorkflow } from '../format/read-workflow';
 import { jobElement, stepElement, triggerElement } from '../format/workflow';

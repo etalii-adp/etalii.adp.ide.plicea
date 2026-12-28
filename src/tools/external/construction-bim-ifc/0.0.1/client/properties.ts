@@ -9,17 +9,17 @@ import {
   type PropRow,
   type PropSheet,
   type Sheets,
-} from '../../../../../core/client/common/tool/kit';
-import { elementIn, elementsOf, storeysOf } from '../model/elements';
-import { modelOf } from '../model/file';
-import { ELEVATION, formulasOf, FUNCTION_NAMES, parametersOf, STOREY_HEIGHT } from '../model/formulas';
-import { kindOf } from '../model/kinds';
-import type { Entity } from '../model/model';
-import { materialsOf } from '../model/shapes';
-import { areaOf } from '../model/vectors';
-import { metres, nameOf, typeWords } from '../model/words';
-import { elementSheet } from './element-sheet';
-import { propertyGroups } from './property-sets';
+} from '../../../../../core/client/portal/tool/kit';
+import { elementIn, elementsOf, storeysOf } from '../format/elements';
+import { modelOf } from '../format/file';
+import { ELEVATION, formulasOf, FUNCTION_NAMES, parametersOf, STOREY_HEIGHT } from '../format/shapes/formulas';
+import { kindOf } from '../format/schema/kinds';
+import type { Entity } from '../format/model';
+import { materialsOf } from '../format/shapes/shapes';
+import { areaOf } from '../format/shapes/vectors';
+import { metres, nameOf, typeWords } from '../format/words';
+import { elementSheet } from './sheets/element-sheet';
+import { propertyGroups } from './sheets/property-sets';
 import {
   describing,
   does,
@@ -31,7 +31,7 @@ import {
   type Falsy,
   type Making,
 } from './rows';
-import { materialSheet, typeSheet } from './type-sheet';
+import { materialSheet, typeSheet } from './sheets/type-sheet';
 import { make, parameterOf, why, type Box } from './working';
 function storeySheet(making: Making, entity: Entity): PropSheet {
   const { model, locked, sheets } = making;

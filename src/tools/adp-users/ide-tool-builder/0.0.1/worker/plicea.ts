@@ -3,12 +3,14 @@
    beside the version Plicea comes with where it is a new version of that one. So it imports what it needs by the same
    paths, and is checked against the very code it will run with. */
 import { sources } from 'plicea:sources';
-import type { ToolCode } from '../model/work';
+import type { ToolCode } from '../format/work';
 
 export interface Plicea {
   readonly files: Readonly<Record<string, string>>;
   readonly lent: { readonly client: ReadonlySet<string>; readonly service: ReadonlySet<string> };
   readonly held: ReadonlySet<string>;
+  /** the names modules of Plicea had before, by which a tool may still know them, each with the one it has */
+  readonly formerly: Readonly<Record<string, string>>;
   /** the folder of the newest version of each tool Plicea comes with, by its id */
   readonly tools: ReadonlyMap<string, string>;
 }
@@ -31,7 +33,7 @@ function partsOf(path: string): { base: string; tool: string; folder: string; fi
 let made: Promise<Plicea> | undefined;
 /** Plicea's sources, unpacked when they are first asked for. */
 export function plicea(): Promise<Plicea> {
-  made ??= sources().then(({ files, lent, held }) => {
+  made ??= sources().then(({ files, lent, held, formerly }) => {
     const tools = new Map<string, string>();
     for (const path of Object.keys(files)) {
       const of = partsOf(path);
@@ -43,6 +45,7 @@ export function plicea(): Promise<Plicea> {
       files,
       lent: { client: new Set(lent.client), service: new Set(lent.service) },
       held: new Set(held),
+      formerly,
       tools,
     };
   });
@@ -79,7 +82,14 @@ export class Tree {
   }
 
   text(path: string): string | undefined {
-    return this.own.get(path) ?? this.known.files[path];
+    return this.own.get(path) ?? this.known.files[path] ?? this.formerText(path);
+  }
+  /* the text of a module at the name it had before, for the check of the types: all of what it is now */
+  private formerText(path: string): string | undefined {
+    const now = this.known.formerly[path.replace(/\.ts$/, '')];
+    return now && path.endsWith('.ts')
+      ? `export * from '${'../'.repeat(path.split('/').length - 1)}${now}';`
+      : undefined;
   }
   has(path: string): boolean {
     return this.own.has(path) || Object.hasOwn(this.known.files, path);
@@ -90,7 +100,7 @@ export class Tree {
   hasFolder(path: string): boolean {
     if (!this.folders) {
       this.folders = new Set();
-      for (const file of [...Object.keys(this.known.files), ...this.own.keys()]) {
+      for (const file of [...Object.keys(this.known.files), ...Object.keys(this.known.formerly), ...this.own.keys()]) {
         for (let at = parentOf(file); at && !this.folders.has(at); at = at.includes('/') ? parentOf(at) : '') {
           this.folders.add(at);
         }
@@ -130,7 +140,8 @@ export class Tree {
   }
   /** The file an import names, from the file that has it; nothing where there is none. */
   reached(from: string, named: string): string | undefined {
-    const path = this.pathOf(from, named);
+    const said = this.pathOf(from, named);
+    const path = this.known.formerly[said] ?? said;
     return ['', '.ts', '.tsx', '/index.ts', '/index.tsx']
       .map(ending => path + ending)
       .find(one => /\.(?:tsx?|json)$/.test(one) && this.has(one));

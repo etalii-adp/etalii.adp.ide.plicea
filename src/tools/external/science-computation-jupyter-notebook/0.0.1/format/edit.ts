@@ -18,7 +18,7 @@ import {
   replaced,
   type Splice,
 } from './write';
-import { textOrder } from '../../../../../core/platform/order';
+import { textOrder } from '../../../../../core/platform/texts/order';
 import { present } from '../../../../../core/platform/present';
 
 /** The text of a notebook that can be changed: read, and with its cells where a notebook keeps them. */

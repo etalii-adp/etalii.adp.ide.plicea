@@ -18,15 +18,26 @@ const ROWS = [
   ["export const k: ReadonlyMap<string, string> = new Map([['a', 'b']]);", undefined],
   ['const kept = new Map<string, string>();', undefined],
   ['export const l = (key: string): string | undefined => kept.get(key);', undefined],
+  ["export * from './wire';", 'plicea(listed-exports)'],
+  ["export * as wire from './wire';", 'plicea(listed-exports)'],
+  ["export { type Wire, wired } from './wire';", undefined],
+  ['export const m = (a: string, token: string): boolean => a === token;', 'plicea(secret-in-steady-time)'],
+  ["export const n = (api: string): boolean => api === 'a';", 'plicea(secret-in-steady-time)'],
+  [
+    'export const o = (a: { hash: string }, hash: string): boolean => a.hash !== hash;',
+    'plicea(secret-in-steady-time)',
+  ],
+  ['export const p = (token?: string): boolean => token === undefined;', undefined],
+  ['export const q = (a: string, name: string): boolean => a === name;', undefined],
 ] as const;
 
-test('an error is let go by name, and no module hands out what others may change', () => {
+test('an error is let go by name, no module hands out what others may change, what it offers is named, and a secret is compared in steady time', () => {
   const said = refusedBy(
     '.oxlintrc.json',
     ROWS.map(([line]) => line),
   );
   assert.deepEqual(
-    said.map(rules => rules.filter(rule => /no-silent-catch|no-shared-instance/.test(rule))),
+    said.map(rules => rules.filter(rule => /no-silent-catch|no-shared-instance|listed-exports|steady-time/.test(rule))),
     ROWS.map(([, by]) => (by ? [by] : [])),
   );
 });

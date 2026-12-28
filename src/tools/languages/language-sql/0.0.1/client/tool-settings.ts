@@ -1,6 +1,6 @@
 /* The settings of the SQL language, in its settings panel (Settings > Tools, under its row): whether SQL files get
    its help at all, and the dialect they are in. Its language service is part of Plicea, so there is no program to name. */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { DEFAULT_DIALECT, DIALECT, DIALECTS } from '../dialects';
 
 export const settings: readonly ToolSetting[] = [

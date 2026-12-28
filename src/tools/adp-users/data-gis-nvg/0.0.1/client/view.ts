@@ -1,9 +1,9 @@
 /* What the page knows of NATO Vector Graphics data before it opens: the ways it shows in, and what the Properties say
    of it beside what they say of every item. The tool itself (opened.tsx), with the reader of NVG, is loaded the first
    time a document of it is drawn. */
-import { later, type Item, type PropGroup, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { later, type Item, type PropGroup, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { baseChoice } from '../../../data-gis-geojson/0.0.1/client/public';
-import { chooseBase } from './base';
+import { chooseBase } from './map/base';
 import { nonEmpty } from '../../../../../core/platform/present';
 
 export const view = later(() => import('./opened.tsx'));

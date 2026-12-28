@@ -2,13 +2,13 @@
    connection is exchanged and logged with. */
 import type { FindingChecks } from '../../../../../core/platform/service/statement';
 import { isNetDocument } from '../document';
-import { findingsOf } from '../model/findings';
-import type { Protocol } from '../model/protocol';
+import { findingsOf } from '../format/findings';
+import type { Protocol } from '../format/protocol';
 
 export { clientCalls, type ClientService, type Exchange } from './calls';
 export { answerSaid } from './said';
 export { closeTalks } from './talks';
-export type { Suggestion } from '../model/protocol';
+export type { Suggestion } from '../format/protocol';
 export { clientAgent } from './agent';
 export { bodyOf, noteOf, talked, MOST_HEARD, type Until } from './sockets';
 export { judgingOf } from './judging';

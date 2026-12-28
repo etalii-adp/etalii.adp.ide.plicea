@@ -7,8 +7,9 @@ import { ordersOf, sharedFormOf } from '../../../../../base/collaborate/0.0.1/se
 import { changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import {
   STORY_LINES,
-  story,
+  addShot,
   storyDocOf,
+  storyFindings,
   storyNeedsIds,
   storySharedOf,
 } from '../../../../../libraries/library-scene/0.0.1/public';
@@ -58,7 +59,7 @@ test('a story is its objects and back, and one whose ids cannot be shared gets n
   const given = storyDocOf(sharedOf(odd));
   assert.equal(storyNeedsIds(given), false);
   assert.deepEqual([given.interactions[0]?.shot, given.effects[0]?.shots], [given.shots[1]?.id, [given.shots[1]?.id]]);
-  assert.deepEqual(story.findingsOf(given), []);
+  assert.deepEqual(storyFindings(given), []);
   assert.equal(STORY_LINES.objectOf(`{"id":"s.${A}","t":"s","order":0}`), undefined);
   assert.equal(STORY_LINES.objectOf(`{"id":"s.${A}","t":"s","order":0,"name":"A","seconds":"long"}`), undefined);
   assert.equal(STORY_LINES.objectOf('{"id":"s.short","t":"s","order":0,"name":"A"}'), undefined);
@@ -80,9 +81,9 @@ test('a shot whose caption changed is the only object that changes, and two shot
     ['d.story'],
   );
   const one = told();
-  story.addShot(one, { name: 'Gate' });
+  addShot(one, { name: 'Gate' });
   const other = told();
-  story.addShot(other, { name: 'Roof' }, A);
+  addShot(other, { name: 'Roof' }, A);
   const added = [sharedOf(one, before), sharedOf(other, before)].flatMap(
     shared => changeOf(before, shared, STORY_LINES).set,
   );

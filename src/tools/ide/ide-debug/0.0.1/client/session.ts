@@ -16,7 +16,7 @@ import type {
   DebugVariable,
   HostDebug,
   PageDebug,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { openOutput, showOutput, type Writing } from '../../../ide-console/0.0.1/client/public';
 import { Breakpoints, type Kept } from './breakpoints';
 import { changed, marked, page, read } from './reach';

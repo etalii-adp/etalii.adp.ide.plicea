@@ -3,10 +3,10 @@
    (FR-050). It answers who is signed in, a person's settings and list of projects, the catalogue of a real workspace,
    and what is in a project's folder, read a level at a time and changed as a command changes it: as a whole, or not
    at all. */
-import { Server } from '../common/core';
-import { icons } from '../common/catalogue';
-import { serveOn } from '../backends/common/wire/service';
-import type { Socket } from '../backends/common/wire/socket';
+import { Server } from '../calls/core';
+import { icons } from '../catalogue';
+import { serveOn } from '../backends/wire/service';
+import type { Socket } from '../backends/wire/socket';
 import { methodName } from '../../storage/backend';
 import { Catalogue } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { realCatalogue } from './stores/catalogue';
@@ -17,20 +17,20 @@ import { OpenProjects } from './stores/opened/open-projects';
 import { serveLevels } from './stores/levels';
 import { serveLayers } from './stores/layers/serve-layers';
 import { serveOthers } from './stores/others';
-import { serveToolCalls } from './tool-calls';
+import { serveToolCalls } from './tools/tool-calls';
 import { serveSolution } from './stores/solution';
 import { serveStatus } from './stores/status';
 import { Identity } from '../../storage/gen/adp/storage/v1/identity_pb';
 import { join, relative, sep } from 'node:path';
 import { Accounts, StartCode, type Clock } from './accounts';
-import { Links } from './links/links-class';
+import { Links } from './files/links/links-class';
 import { serveIdentity } from './stores/identity';
 import { serveProjects } from './stores/projects/serve-projects';
 import { notSetUp, signedOut, type Workspace } from './stores/shared';
 import type { Folders } from './system';
 import { FORMER_FOLDER, USERS_FOLDER } from './admin/data-folder';
 import type { DataFolder } from './admin/data-folder-class';
-import { isWithin } from './where';
+import { isWithin } from './files/where';
 import { Users } from './admin/users';
 
 const IDENTITY: ReadonlySet<string> = new Set(Object.values(Identity.method).map(methodName));

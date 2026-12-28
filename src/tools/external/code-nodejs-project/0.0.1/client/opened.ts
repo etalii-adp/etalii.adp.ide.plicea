@@ -9,7 +9,7 @@
    Every change is written into the JSON as npm writes it, one step of Undo, so the file stays what npm and Node.js read;
    what is wrong with it is listed in the Problems by the tool's checks. Which script runs is this browser's. */
 import { h, type VNode } from 'preact';
-import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
+import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/portal/tool/kit';
 import {
   scriptChoices,
   scriptOf,

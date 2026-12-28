@@ -3,8 +3,14 @@ import { test } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
-/* the options of the compiler that ADP-CONFIG-002 asks for (docs/lint-rules.md) */
-const STRICT = ['strict', 'exactOptionalPropertyTypes', 'noUncheckedIndexedAccess'];
+/* the options of the compiler that ADP-CONFIG-002 and ADP-CONFIG-003 ask for (docs/lint-rules.md) */
+const STRICT = [
+  'strict',
+  'exactOptionalPropertyTypes',
+  'noUncheckedIndexedAccess',
+  'verbatimModuleSyntax',
+  'erasableSyntaxOnly',
+];
 interface Config {
   readonly extends?: string;
   readonly compilerOptions?: Readonly<Record<string, unknown>>;

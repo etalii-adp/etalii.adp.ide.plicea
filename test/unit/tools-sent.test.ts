@@ -7,7 +7,7 @@ import { PageTools } from '../../src/core/loader/client/page-tools';
 import { lendModules, packageAddress } from '../../src/core/loader/loaded';
 import type { ToolPackage } from '../../src/core/loader/package-said';
 import { loadedOfSent, sentIn, sidesOf, type ToolSent } from '../../src/core/loader/sent';
-import { toolsSent } from '../../src/core/client/common/ide/tool-sent';
+import { toolsSent } from '../../src/core/client/portal/ide/tools/tool-sent';
 
 /* Node runs no address of a Blob, and the text of a module itself where its address holds it */
 const address = (text: string): string => `data:text/javascript;base64,${Buffer.from(text).toString('base64')}`;

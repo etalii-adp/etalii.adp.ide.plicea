@@ -23,7 +23,7 @@ import {
   useHeldSelect,
   useLive,
   useStickyNotes,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type Doc, type Together, WAYS, documentOf, fileOf } from './opened';
 import type { StructureLanguage } from '../language';
 import type { Banding, DrawnStructure } from './drawn-structure';

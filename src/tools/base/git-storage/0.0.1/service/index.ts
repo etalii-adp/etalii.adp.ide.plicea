@@ -4,18 +4,18 @@
    is watched. A file is named by the element it is of and its path there, as the page lists it; here it is a path of
    the project's root folder, and nothing outside that folder can be named. */
 import { gitContext } from './context/git-context';
-import { gitSteps } from './steps';
+import { gitSteps } from './steps/steps';
 import { serveRead } from './read';
 import { serveFile } from './file';
-import { serveChangelists } from './changelists';
-import { serveCommit } from './commit';
+import { serveChangelists } from './changes/changelists';
+import { serveCommit } from './changes/commit';
 import { serveShelf } from './shelf';
 import { serveUpdate } from './update';
 import { servePush } from './push';
 import { serveBranches } from './branches';
 import { serveHistory } from './history';
-import { serveConflicts } from './conflicts';
-import { serveIgnore } from './ignore';
+import { serveConflicts } from './changes/conflicts';
+import { serveIgnore } from './changes/ignore';
 import { serveRemotes } from './remotes';
 import type { Workspace } from './host';
 

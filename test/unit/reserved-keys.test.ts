@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { entryKeysFrom, kindsKnownFrom } from '../../src/core/loader/entry-keys';
 import { readSettings } from '../../src/core/disk/write-settings';
-import { sameText } from '../../src/core/platform/same-text';
+import { sameText } from '../../src/core/platform/texts/same-text';
 
 const RESERVED = ['__proto__', 'constructor', 'prototype'];
 /* a kind whose schema names such a key for its entries, as a tool of someone else may */

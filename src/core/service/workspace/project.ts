@@ -10,8 +10,8 @@
    what is read as it is checked out, in the project's own repository or in one beside it, is the person's own, and is
    changed as the project is. A path under a link is a path from the project's root all the same, and is read from the
    folder the link leads to. */
-import * as text from './text';
-import { type Entry, Roots } from './paths';
+import * as text from './files/text';
+import { type Entry, Roots } from './files/paths';
 import {
   type Differences,
   type Held,
@@ -39,15 +39,15 @@ import {
   settingsPath,
   userSettingsPath,
 } from '../../disk/errors';
-import { type GivingWay, quiet } from '../common/activity';
+import { type GivingWay, quiet } from '../calls/activity';
 import { LOOKED_AT_ONCE, MOST_FOUND, OWN, SIDE_BY_SIDE, UNSEARCHED, keptEndings } from './project/looked';
 import { FileChecks } from './project/file-checks';
 import type { Warning } from './project/findings';
 import { itemOf, levelOf } from './project/item';
 import { Refresh, type Refreshed } from './project/refresh';
 import { type Settles, type Whole, readFilled } from './filled';
-import { type Where, textOf, whereOf } from './where';
-import type { Links } from './links/links-class';
+import { type Where, textOf, whereOf } from './files/where';
+import type { Links } from './files/links/links-class';
 import { toolOf as typeOf } from '../../platform/kind';
 import { Refused } from '../../storage/backend';
 import {
@@ -58,22 +58,22 @@ import {
   keptNames,
 } from '../../storage/rules/names-and-paths';
 import { ignored } from '../../log';
-import { type Followed, NotFollowed, type Place } from './links';
+import { type Followed, NotFollowed, type Place } from './files/links';
 import type { KeptLink, Settings, UserSettings } from '../../platform/adp-file';
 import { basename, join as onDisk, sep } from 'node:path';
 import { readSettings, readUserSettings } from '../../disk/write-settings';
-import { textOrder } from '../../platform/order';
+import { textOrder } from '../../platform/texts/order';
 import type { Read } from '../../disk/pairs-of';
-import { settingsFindings } from './settings-checks';
+import { settingsFindings } from './checks/settings-checks';
 import { type DocumentRead, readDocument } from '../../loader/documents';
 import { nth, present } from '../../platform/present';
 import { takenBy } from '../../disk/project';
 import { shortGuidOf } from '../../storage/ids';
 import { type Stats, readBytes, readText, readdir, realpath, stat } from '../../files';
-import { folderOf } from '../common/project';
+import { folderOf } from '../making/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
 import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
-import '../common/catalogue/entry-keys';
+import '../catalogue/entry-keys';
 
 /* whether what a link shows is not what it leads to now: one that reads the same commit is read anew all the same where
    the repository has other branches now */

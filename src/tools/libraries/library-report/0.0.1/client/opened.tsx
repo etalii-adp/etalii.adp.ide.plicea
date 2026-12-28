@@ -6,8 +6,8 @@
 import { K, type ReportShown, designerWith } from './opened';
 import type { VNode } from 'preact';
 import { useReport } from './use-report';
-import { useMemo } from 'preact/hooks';
-import { MarkPicture } from './picture.tsx';
+import { usePictures } from './data/use-pictures';
+import { MarkPicture } from './data/picture.tsx';
 import {
   LevelHead,
   PointerMark,
@@ -17,8 +17,8 @@ import {
   Tab,
   TabStrip,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
-import { DataPage, TextField } from './data-page.tsx';
+} from '../../../../../core/client/portal/tool/kit';
+import { DataPage, TextField } from './data/data-page.tsx';
 import { toolboxGroups } from './toolbox.tsx';
 
 const DesignPage = (props: ReportShown): VNode => {
@@ -26,14 +26,9 @@ const DesignPage = (props: ReportShown): VNode => {
   const f = useReport(props);
   const full = f.stop === 2 ? f : undefined;
   /* what does not change from one drag or hover to the next is not drawn again */
-  const pictures = useMemo(
-    () =>
-      full?.marks.map((mark, i) => {
-        const address = full.pictureFor(mark.source);
-        return <MarkPicture key={i} mark={mark} {...(address === undefined ? {} : { address })} />;
-      }),
-    [full?.marks, full?.marks.map(mark => full.pictureFor(mark.source) ?? '').join('').length],
-  );
+  const pictures = usePictures(full, (mark, i, address) => (
+    <MarkPicture key={i} mark={mark} {...(address === undefined ? {} : { address })} />
+  ));
   if (!full) {
     return f.stop === 1 ? (
       <div class="tool rp-tool">

@@ -4,7 +4,7 @@
    notebook's settings. Wherever Plicea runs, the online version included. */
 import type { ToolCall } from '../../../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
-import { textOrder } from '../../../../../../core/platform/order';
+import { textOrder } from '../../../../../../core/platform/texts/order';
 
 /* the most files, and the most text all of them hold, that a kernel is handed */
 export const MOST_FILES = 2000;

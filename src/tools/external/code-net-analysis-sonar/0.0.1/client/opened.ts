@@ -10,12 +10,12 @@ import {
   type Quality,
   minutesSaid,
   percentSaid,
-} from '../model/report';
+} from '../format/report';
 import type { Branch, Leaf } from './layout';
 import { type TestResult, testNameOf } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { type FindingFilter, type FindingOrder, type RuleGroup, type ToDo, effortIn } from '../model/query';
-import { textOrder } from '../../../../../core/platform/order';
-import { type Item, type ToolHost, clamp, follow } from '../../../../../core/client/common/tool/kit';
+import { type FindingFilter, type FindingOrder, type RuleGroup, type ToDo, effortIn } from '../format/query';
+import { textOrder } from '../../../../../core/platform/texts/order';
+import { type Item, type ToolHost, clamp, follow } from '../../../../../core/client/portal/tool/kit';
 import type { AnalysisState } from './runs';
 
 export type Page = 'Overview' | 'Findings' | 'Files' | 'Tests' | 'Coverage';
@@ -262,3 +262,5 @@ export interface AnalysisView {
   state: AnalysisState;
   report: AnalysisReport | null;
 }
+
+export const START = 'docker run -d --name sonarqube -p 9000:9000 sonarqube:community';

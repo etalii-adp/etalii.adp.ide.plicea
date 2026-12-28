@@ -6,9 +6,9 @@
 import { createServer, type IncomingMessage, type Server as HttpServer } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer } from 'ws';
-import type { Socket } from '../core/service/backends/common/wire/socket';
+import type { Socket } from '../core/service/backends/wire/socket';
 import { ON_THIS_COMPUTER, type Deployment } from '../core/service/workspace/deployment';
-import { asked } from '../core/service/common/activity';
+import { asked } from '../core/service/calls/activity';
 import { present } from '../core/platform/present';
 
 /* a file of the built pages: what it is, and its bytes; status where it is answered as something other than found, as

@@ -6,7 +6,7 @@
    around between the rows where that begins earlier. Behind them is a sheet, every other row a shade darker; no
    line is drawn for a time, which the ruler says.
 
-   It is selected in and moved as every canvas is (common/tool/shared/select.ts): a click selects an element or a
+   It is selected in and moved as every canvas is (portal/tool/kit/controls/select.ts): a click selects an element or a
    connection, Shift or Ctrl adds it, a frame drawn from the empty surface selects what it touches, and a drag moves
    what is selected by whole days (by whole seconds where its times carry a time of day) and whole rows, as one step
    of Undo. A selected period has a grip on each edge, which moves that edge alone and stops at the other one. A drag
@@ -36,7 +36,7 @@ import {
   onPlane,
   type Shown,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, type Together, connectionMiddle, connectionPath, outOf, into, titleOf, useTimeGrid } from './opened';
 import { useTimeRuler } from './drawn-timeline';

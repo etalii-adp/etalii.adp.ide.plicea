@@ -1,7 +1,7 @@
 /* What the graphs of the Analysis view work out: the room they have, what is said of the mark under the pointer or with
    the focus, the shades of a heat map, the parts of a pie and the points of a line (graph.tsx draws them). */
-import type { RefObject } from 'preact';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { RefObject, VNode } from 'preact';
+import { type Dispatch, type StateUpdater, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { blocksIn, type Block, type Branch, type Leaf } from './layout';
 
 /** The room an element has, followed as it changes. */
@@ -69,7 +69,7 @@ export const heatColour = (heat: number): string =>
 
 /** The blocks of a heat map and how it is walked with the keys: one block takes the focus, the arrows go to the next
     or the one before it. */
-export function useBlocks<L extends Leaf>(
+function useBlocks<L extends Leaf>(
   tree: Branch<L>,
 ): {
   readonly at: RefObject<HTMLDivElement | null>;
@@ -165,3 +165,26 @@ export function useSeen(on: boolean): RefObject<HTMLDivElement | null> {
   }, [on]);
   return at;
 }
+
+type Told = Dispatch<StateUpdater<TipAt | null>>;
+
+/** The blocks of a heat map as they were drawn, until the blocks or what their look goes by change, and what is said of
+    the one under the pointer or with the focus. */
+export function useHeatMap<L extends Leaf>(
+  tree: Branch<L>,
+  looks: readonly unknown[],
+  draw: (blocks: ReadonlyArray<Block<L>>, at: RefObject<HTMLDivElement | null>, setTip: Told) => VNode[],
+): {
+  readonly at: RefObject<HTMLDivElement | null>;
+  readonly tip: TipAt | null;
+  readonly setTip: Told;
+  readonly keyed: (event: KeyboardEvent) => void;
+  readonly drawn: VNode[];
+} {
+  const { at, blocks, keyed } = useBlocks(tree);
+  const [tip, setTip] = useState<TipAt | null>(null);
+  return { at, tip, setTip, keyed, drawn: useMemo(() => draw(blocks, at, setTip), [blocks, ...looks]) };
+}
+
+/** The part of a graph that is under the pointer. */
+export const useHot = <T>(none: T): [T, Dispatch<StateUpdater<T>>] => useState<T>(none);

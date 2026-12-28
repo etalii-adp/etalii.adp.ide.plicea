@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { collaborateOf, Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
-import type { Item } from '../../../../../../core/client/common/ide/types';
-import { findingsOf } from '../../client/thickness-and-findings';
+import type { Item } from '../../../../../../core/client/portal/ide/types';
+import { findingsOf } from '../../client/arranging/thickness-and-findings';
 import { nodeOf, removeElements } from '../../client/operations';
 import type { SankeyDocument } from '../../document';
 import {

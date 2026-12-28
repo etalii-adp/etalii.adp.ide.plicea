@@ -1,7 +1,7 @@
 /* What the wizard looks like: its steps, what was left and the summary. */
 import type { ComponentChild, VNode } from 'preact';
 import { useSteps } from './wizard-shared';
-import { ico } from '../common/symbols';
+import { ico } from '../portal/symbols';
 import type { Stop } from './choices';
 
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet.

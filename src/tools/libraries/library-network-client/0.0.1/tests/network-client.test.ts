@@ -2,18 +2,18 @@
    is found wrong with a document. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bytesOf, dumped, fromHex } from '../model/bytes';
-import type { Exchanged } from '../model/answer';
+import { bytesOf, dumped, fromHex } from '../format/bytes';
+import type { Exchanged } from '../format/answer';
 import type { Rule } from '../document';
-import type { Protocol } from '../model/protocol';
-import { addRequest, copyRequest, moveRequest, setVariable } from '../model/edits';
-import { findingsOf } from '../model/findings';
-import { judged, valueAt } from '../model/rules';
-import { filled, withoutSecrets } from '../model/variables';
+import type { Protocol } from '../format/protocol';
+import { addRequest, copyRequest, moveRequest, setVariable } from '../format/edits';
+import { findingsOf } from '../format/findings';
+import { judged, valueAt } from '../format/rules';
+import { filled, withoutSecrets } from '../format/variables';
 import { judgingOf } from '../backend/judging';
 import { bodyOf } from '../backend/sockets';
 import { one } from './client-host';
-import { asText } from '../../../../../core/platform/as-text';
+import { asText } from '../../../../../core/platform/texts/as-text';
 import { nth } from '../../../../../core/platform/present';
 
 /* a protocol as small as one can be */

@@ -1,4 +1,4 @@
-/* How an icon of the icon set is drawn: the one part of src/core/client/common/icons.tsx a tool draws with, apart from the ADP
+/* How an icon of the icon set is drawn: the one part of src/core/client/portal/icons.tsx a tool draws with, apart from the ADP
    mark, which reads where the page is (pages.ts) and is the page's alone. */
 import type { VNode } from 'preact';
 import { ICONS } from './icons';

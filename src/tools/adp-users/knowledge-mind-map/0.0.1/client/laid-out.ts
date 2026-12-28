@@ -1,5 +1,5 @@
 /* Where the nodes and the notes of a mind map stand. */
-import type { DeepReadonly, Doing, MenuEntry, Presence } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Doing, MenuEntry, Presence } from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
 import { LINK_ICON_WIDTH } from '../../../../ide/ide-links/0.0.1/client/public';
 import { sizeOf } from './sizes';

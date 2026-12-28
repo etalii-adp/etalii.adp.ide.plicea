@@ -4,7 +4,7 @@
    nothing of the program itself. */
 import { useGitHost } from '../../git/port';
 import { readKept, writeKept } from './system';
-import { TIMING, watch } from './watch';
+import { TIMING, watch } from './files/watch';
 import { hosting } from '../example/gen/hosting';
 
 useGitHost({ read: readKept, write: writeKept, watch, timing: TIMING, hosting });

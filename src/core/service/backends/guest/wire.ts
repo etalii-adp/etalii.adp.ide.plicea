@@ -21,7 +21,7 @@ import {
 import { EventSchema, type Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
 import { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import { BYTES } from '../../../storage/collaborate/protocol';
-import { bytesOf } from '../../../platform/base64';
+import { bytesOf } from '../../../platform/texts/base64';
 import { CheckProgress, Severity, StatusSnapshotSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import type { SharedFindings } from '../../../storage/collaborate/findings';
 import type { GuestProject, GuestServer } from './project';

@@ -4,7 +4,7 @@
    A node and a dependency get an id when they are made, by which a dependency names its nodes and the changes of
    several people are told apart while the graph is shared (spec 102). The agent changes a graph with these as a person
    does, so nothing here reads a page. */
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { DependencyDocument, DependencyRelation, DependencyState, EarlierDependencyDocument } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { nth, present } from '../../../../../core/platform/present';

@@ -34,7 +34,7 @@ import {
   stopConsoled,
   type ConsoleOutput,
 } from '../../../ide/ide-console/0.0.1/public';
-import { pythonLauncher } from './debug';
+import { pythonLauncher } from './debugging/debug';
 import { having, installed, projectIn, projectsOf, pythonFor, type Held, type Python } from './environment';
 import { filesIn, programArguments, programIn, type GivenProgram } from './programs';
 import { folderOf, fromFolder, isWhole, joined, slashed, textAt } from './paths';

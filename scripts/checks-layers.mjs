@@ -17,11 +17,11 @@ const LAYERS = [
   ['contract', /^src\/core\/storage\/gen\//, 0],
   /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116), and the making of every
      id (src/core/platform/ids.ts), which the tools import and the storage hands on, and the check that a value is there
-     and a value of no known type as a text (src/core/platform/present.ts, as-text.ts, drop.ts, fields.ts), and the asking again for a file (repeated.ts), which every part may use, and the reading and writing of files by a path that
+     and a value of no known type as a text (src/core/platform/present.ts, texts/as-text.ts, drop.ts, fields.ts), and the asking again for a file (texts/repeated.ts), which every part may use, and the reading and writing of files by a path that
      does not climb (src/core/files.ts) */
   [
     'shared',
-    /^src\/core\/(symbols\.|files\.|network\.|browser-kept\.|storage\/((rules|views)[./]|(text|merge-text|ids|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|as-text|drop|fields|adp-file|git-state)\.)/,
+    /^src\/core\/(symbols\.|files\.|network\.|browser-kept\.|storage\/((rules|views)[./]|(text|merge-text|ids|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|texts\/as-text|drop|fields|adp-file|git-state)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
@@ -29,7 +29,7 @@ const LAYERS = [
   ['collaborate-kit', /^src\/core\/storage\/collaborate\/(?!channel\.)/, 3],
   /* the shapes the page and its tools hand each other, which the kit, the page and the loader are built on */
   ['tool-contract', /^src\/core\/client\/contract\//, 3],
-  ['tool-kit', /^src\/core\/client\/common\/tool\//, 3],
+  ['tool-kit', /^src\/core\/client\/portal\/tool\//, 3],
   /* the symbols of the IDE (src/tools/ide/ide-symbols/): the icon set, how an icon is drawn, the icon of a command of a
      menu, the colours of an icon and the icons per domain. A system tool, and below the page's primitives and the tool
      kit, which draw with it; its icon picker is a tool's view like any other */
@@ -37,7 +37,7 @@ const LAYERS = [
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
   [
     'page-base',
-    /^src\/core\/client\/common\/(dom|drag|popups|popups-shared|mark|pages|keys|symbols|page-base\/index)[./]/,
+    /^src\/core\/client\/portal\/(dom|drag|dialogs\/popups|dialogs\/popups-shared|mark|pages|keys|symbols|page-base\/index)[./]/,
     3,
   ],
   ['disk', /^src\/core\/disk\//, 3],

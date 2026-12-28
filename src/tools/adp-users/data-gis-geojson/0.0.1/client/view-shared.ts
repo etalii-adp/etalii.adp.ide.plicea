@@ -1,8 +1,8 @@
-/* What view.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
+/* What opened.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
-import type { Item } from '../../../../../core/client/common/tool/kit';
+import type { Item } from '../../../../../core/client/portal/tool/kit';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { Shown, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Shown, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { GeoDocument } from '../document';
 import { type BaseLayer, isDrawing, propertiesOf, says } from '../../../../libraries/library-geo/0.0.1/public';
 import type { MapTogether, MapAt } from '../../../../libraries/library-geo/0.0.1/client/public';

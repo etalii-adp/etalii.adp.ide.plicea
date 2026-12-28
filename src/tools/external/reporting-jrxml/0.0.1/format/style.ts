@@ -16,7 +16,7 @@ import {
   type LookName,
 } from '../../../../libraries/library-report/0.0.1/public';
 import type { XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
-import { kindOf, lookBy, penPath, slotIn } from './dialect-items';
+import { kindOf, lookBy, penPath, slotIn } from './reading/dialect-items';
 import { comesTo, type Where } from './evaluate';
 import { nonEmpty } from '../../../../../core/platform/present';
 

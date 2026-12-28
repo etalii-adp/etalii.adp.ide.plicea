@@ -1,7 +1,7 @@
 /* Makes the package Plicea loads of the code of a tool, as scripts/tool-package.mjs makes those Plicea comes with: a
    tool.json, the code of each side with what Plicea lends left out, its styles and its worker. */
 import type { BuilderDocument } from '../document';
-import type { Built, CodeFinding, ToolCode } from '../model/work';
+import type { Built, CodeFinding, ToolCode } from '../format/work';
 import type { TypeScript } from './compiler';
 import { bundled } from './emit';
 import { exportedBy, linked, startsOf, WORK } from './link';

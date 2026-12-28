@@ -8,7 +8,7 @@ import { givenHere, notLookedAt, notRunningOn } from '../../src/core/loader/load
 import { packageRefused } from '../../src/core/loader/package-said';
 import { placesOf } from '../../src/core/loader/tool-sets';
 import { EVERY_PLACE } from '../../src/core/platform/kind';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
 
 const NAMED = USER_STATEMENTS.named ?? {};
 

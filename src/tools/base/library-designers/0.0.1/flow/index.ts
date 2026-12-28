@@ -12,7 +12,7 @@ import {
   type Point,
   type Tool,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { FlowDocument, StepKind } from './document';
 import { Flow } from './flow.tsx';
 import { GRID, TYPE_COLOURS, type NameLabel } from './flow';
@@ -157,5 +157,5 @@ export const flow =
     );
     paint(area, item, host);
   };
-export type * from './document';
+export type { FlowDocument, StepFlag, StepKind } from './document';
 export type { NameLabel } from './flow';

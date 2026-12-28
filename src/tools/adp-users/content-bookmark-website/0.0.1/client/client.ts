@@ -1,8 +1,7 @@
 /* What the tool says of itself to the pages (src/core/client/contract/statement.ts, ToolClient): gathered by tools.mjs. */
 import type { ToolClient } from '../../../../../core/client/contract/statement';
-import type { Item, MenuEntry, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { shows } from './view';
-import { view, thumb } from './view.tsx';
+import type { Item, MenuEntry, ToolHost } from '../../../../../core/client/portal/tool/kit';
+import { view, thumb, shows } from './view';
 import { language } from './language';
 import { properties } from './properties';
 import { urlOf, urlFault } from '../document';

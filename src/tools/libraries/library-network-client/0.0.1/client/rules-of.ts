@@ -1,10 +1,10 @@
 /* TODO */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { NetRequest, Rule } from '../document';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Protocol, Suggestion } from '../model/protocol';
+import type { Protocol, Suggestion } from '../format/protocol';
 import { worded } from './page';
-import type { Answer } from '../model/answer';
+import type { Answer } from '../format/answer';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { nth } from '../../../../../core/platform/present';
 

@@ -3,7 +3,7 @@
    (steps from the middle line, as LilyPond's drums-style puts most of them) and whether its head is a cross, as cymbals
    and hi-hats are drawn. A drum is drawn at the pitch of its place in a treble clef's lines, which a staff of drums
    shows as its percussion clef. */
-import type { Pitch } from '../model/types';
+import type { Pitch } from './types';
 import { present } from '../../../../../core/platform/present';
 
 export interface Drum {

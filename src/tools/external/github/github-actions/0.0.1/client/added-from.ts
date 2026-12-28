@@ -12,7 +12,7 @@ import {
 import { type Edited, type StepMade, addJob, addTrigger, newJobId } from '../format/edit';
 import { readWorkflow } from '../format/read-workflow';
 import { addStep } from '../format/jobs-and-steps';
-import type { Adding, ToolHost } from '../../../../../../core/client/common/tool/kit';
+import type { Adding, ToolHost } from '../../../../../../core/client/portal/tool/kit';
 import type { WorkflowBox } from '../document';
 import { JOBS, STEPS } from './ways';
 import { laidOut, placeAt } from './layout';

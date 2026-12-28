@@ -3,7 +3,7 @@
    the hierarchy holds. Which programs a crate has is worked out from its Cargo.toml and the names of its Rust files
    (../targets.ts). A program is chosen by a value that holds the path of its Cargo.toml from the item's folder (empty
    for the item's own) and its name. */
-import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { Profile } from '../calls';
 import { crateNameOf, workspaceHolds } from '../cargo-toml';
 import { cratePathOf, readCargoToml, type CargoToml } from '../read-cargo-toml';

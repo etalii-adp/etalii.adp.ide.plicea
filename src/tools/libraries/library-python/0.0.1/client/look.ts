@@ -1,8 +1,8 @@
 /* What a browser keeps of the designer of a Python item beside the file, as PyCharm keeps a run configuration beside the
    project rather than in it: the page that shows, the program it runs, and the parameters each program is given. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { debugItem } from '../../../../ide/ide-debug/0.0.1/client/public';
-import { PYTHON_DEBUGS } from '../debugs';
+import { PYTHON_DEBUGS } from '../debugging/debugs';
 import type { GivenProgram } from '../programs';
 import { programOf, type ProgramChoice } from './programs';
 import { lookedAt, nameOf, wordsOf, type Look } from './looked';

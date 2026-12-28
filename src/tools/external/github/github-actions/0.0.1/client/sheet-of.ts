@@ -9,7 +9,7 @@ import {
   type Sheets,
   removes,
   typed,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import type { WorkflowBox } from '../document';
 import { counted, readWorkflow } from '../format/read-workflow';
 import { type Named, WORKFLOW, elementOf } from '../format/workflow';

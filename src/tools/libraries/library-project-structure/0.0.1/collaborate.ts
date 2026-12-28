@@ -10,7 +10,7 @@ import {
   structureDocOf,
   structureSharedOf,
   type StructureObject,
-} from './objects';
+} from './figures/objects';
 import type { TextForm } from '../../../../core/platform/disk';
 import type { StructureLanguage } from './language';
 import { emptyCanvas } from './disk/public';

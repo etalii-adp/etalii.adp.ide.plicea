@@ -1,5 +1,5 @@
 /* The words Scribbles says of its shapes, looks and ends, and what a change is called. */
-import type { DeepReadonly, Item, ToolHost } from '../../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Item, ToolHost } from '../../../../../../core/client/portal/tool/kit';
 import type {
   ScribblesAlign,
   ScribblesDash,

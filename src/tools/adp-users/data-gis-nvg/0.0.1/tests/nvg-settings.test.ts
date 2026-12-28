@@ -2,7 +2,7 @@
    size and Drawing hints. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 

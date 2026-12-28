@@ -15,12 +15,12 @@ import type {
   Shown,
   ToolboxGroup,
   selectingOf,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import type { Command, Item, Sheet, Step } from '../../public';
-import type { Caret, Editing } from '../../keys';
-import type { Marks } from '../formula.tsx';
-import type { Origin } from '../sheet.tsx';
+import type { Caret, Editing } from '../../notation/keys';
+import type { Marks } from '../formula';
+import type { Origin } from '../sheet';
 
 /** What is selected on a sheet, and what selects. */
 export type Selecting = ReturnType<typeof selectingOf>;

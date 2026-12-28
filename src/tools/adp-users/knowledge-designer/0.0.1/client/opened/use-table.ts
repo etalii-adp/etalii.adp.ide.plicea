@@ -2,12 +2,12 @@
 import type { Of, TableShown } from '../parts';
 import { type DrawnTable, type Editing, ROW_TALL, type Row, SETTINGS, sumOf } from './drawn-table';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { looksOf, placeFrozen } from '../columns';
-import { sheetKeys, start } from '../cells';
+import { looksOf, placeFrozen } from '../sheet/columns';
+import { sheetKeys, start } from '../sheet/cells';
 import { columnsIn, groupsIn, nestedIn, rowsIn } from '../query';
-import { type Collaborator, KEYS as SHORTCUTS, type KeyScope } from '../../../../../../core/client/common/tool/kit';
+import { type Collaborator, KEYS as SHORTCUTS, type KeyScope } from '../../../../../../core/client/portal/tool/kit';
 import type { Doc } from './relations';
-import { rowLines } from '../rows';
+import { rowLines } from '../sheet/rows';
 import { addRow as newRow } from '../operations/property-types';
 import { nth } from '../../../../../../core/platform/present';
 

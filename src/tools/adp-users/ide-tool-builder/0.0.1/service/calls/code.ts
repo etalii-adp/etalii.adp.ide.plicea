@@ -3,10 +3,10 @@
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { form } from '../../disk/disk';
 import { type BuilderDocument, codeFolder, shortOf, whole } from '../../document';
-import { CHANGED } from '../../model/answers';
-import { findingsOf, isBuilderDocument, isToolId, isVersion } from '../../model/findings';
-import { writtenFiles } from '../../model/statement';
-import type { Asked, CodeFinding, KnownTool, Texts, ToolCode } from '../../model/work';
+import { CHANGED } from '../../format/answers';
+import { findingsOf, isBuilderDocument, isToolId, isVersion } from '../../format/findings';
+import { writtenFiles } from '../../format/statement';
+import type { Asked, CodeFinding, KnownTool, Texts, ToolCode } from '../../format/work';
 
 const ME = 'ide-tool-builder';
 /* a copy of a large tool is checked in seconds, and the first question unpacks Plicea's sources and the compiler */

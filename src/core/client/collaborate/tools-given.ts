@@ -2,17 +2,17 @@
    whole sets, since its storage holds the shared document in the page (client/collaborate/shared-view.ts) and reads and
    writes it with the forms on disk, as the service does. The tools of every set come from their packages, served
    beside the pages (etalii.adp spec 116, part I, T044; src/core/loader/packaged.ts), the user portal's views as well
-   (common/page-tools-given.ts): main.ts imports this first, and joins once toolsGiven is done. What the packages take of
+   (portal/page-tools-given.ts): main.ts imports this first, and joins once toolsGiven is done. What the packages take of
    Plicea's own is lent when a package first takes it, so the page carries none of their code before it joins. */
-import '../../service/common/catalogue/icons-given';
+import '../../service/catalogue/icons-given';
 import { provideTools, type GivenTools } from '../../loader/set';
 import { MODULES_LATER } from 'plicea:lent/service-later';
 import { lendLater, setOfPackages } from '../../loader/loaded';
 import { setWithLoaded, type LoadedTool, type Statements } from '../../loader/tool-sets';
 import { packagedSet, PACKAGES } from '../../loader/packaged';
-import { givePageTools } from '../common/page-tools-given';
+import { givePageTools } from '../portal/page-tools-given';
 import { log } from '../../log';
-import { repeated } from '../../platform/repeated';
+import { repeated } from '../../platform/texts/repeated';
 import { present } from '../../platform/present';
 
 /* what the service side of a package asks of Plicea's own, lent when a package first takes it */

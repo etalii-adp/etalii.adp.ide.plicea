@@ -2,7 +2,7 @@
    offers library-geo a source of features (as NATO Vector Graphics data does, etalii.adp spec 117), and each layer as
    it is drawn, with the features its data has and the ones its filter keeps. How a map is drawn is in the tool library-geo's map.tsx, the earth in its
    geo.ts (library-geo/), and the language of a filter in filter.ts. */
-import type { DeepReadonly, Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { GeoDocument, GeoFeature } from '../../../../libraries/library-geo/0.0.1/public';
 import {
   addDrawn,

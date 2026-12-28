@@ -1,7 +1,7 @@
 /* What the page knows of a structural formula before it opens: the ways it shows in and the small picture of its cards.
    Its text is the code editor's (CML is XML); its skeletal formulas are the designer's (opened.tsx), which is loaded,
    with the reader of CML, the first time a structural formula is drawn. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened.tsx'));
 

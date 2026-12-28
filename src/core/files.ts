@@ -2,7 +2,7 @@
    path that climbs: one with .. between its folders, which would lead out of the folder it is meant for (Peter,
    2026-12-22; Aikido's ts_generic_path_traversal). The check stands in every function itself, as Aikido's scanner sees
    it only there. What a path may lead to is the caller's: a file of a project is held in its folders by Roots
-   (src/core/service/workspace/paths.ts), links included. */
+   (src/core/service/workspace/files/paths.ts), links included. */
 import { readFileSync, type Stats } from 'node:fs';
 import { access, lstat, open, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

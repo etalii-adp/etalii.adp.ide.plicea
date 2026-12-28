@@ -2,7 +2,7 @@
    (typed there, it is read back into the formula), its relation to the step before, its reason and its OpenMath. */
 import type { FormulaProperties } from '../../../../libraries/library-math/0.0.1/client/public';
 import { type Om, type Step, omXml, oms, withFormula, withWhy } from '../../../../libraries/library-math/0.0.1/public';
-import { type Choice, choice, typed } from '../../../../../core/client/common/tool/kit';
+import { type Choice, choice, typed } from '../../../../../core/client/portal/tool/kit';
 import { stepRow, withMeaning } from '../format/edit';
 import { readPopcorn } from '../format/popcorn';
 import { popcornOf } from '../format/popcorn-of';

@@ -1,7 +1,8 @@
 /* The step that names the project and says where it is kept. */
+import { Dropdown } from '../portal/tool/kit/controls/dropdown.tsx';
 import type { WorkspaceInfo } from '../../storage';
 import type { VNode } from 'preact';
-import { ico } from '../common/symbols';
+import { ico } from '../portal/symbols';
 
 /* the last step: the name, where the repository goes, and what the wizard was told; typed gets a field and what it
    holds now. fixed says the branch is not to choose: a copy of an example is on the branch the example is on. */
@@ -57,8 +58,7 @@ export const Naming = ({
       {workspaces.length > 1 && (
         <>
           <label htmlFor="wz-ws">Workspace</label>
-          <select
-            class="in"
+          <Dropdown
             id="wz-ws"
             onChange={event => {
               choose(event.currentTarget.value);
@@ -69,7 +69,7 @@ export const Naming = ({
                 {workspace.name}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </>
       )}
       <label htmlFor="wz-path">Location</label>

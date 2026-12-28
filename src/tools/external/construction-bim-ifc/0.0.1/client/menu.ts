@@ -1,7 +1,7 @@
 /* The menu of the page: what can be done with what is selected, what is added, and the file in its other form. */
-import { KEYS, type MenuEntry } from '../../../../../core/client/common/tool/kit';
-import { elementIn, storeysOf } from '../model/elements';
-import { modelOf, otherForm } from '../model/file';
+import { KEYS, type MenuEntry } from '../../../../../core/client/portal/tool/kit';
+import { elementIn, storeysOf } from '../format/elements';
+import { modelOf, otherForm } from '../format/file';
 import { addMaterial, addParameter, addStorey, addType } from './operations';
 import { change, make, removeKeys, why, type Working } from './working';
 

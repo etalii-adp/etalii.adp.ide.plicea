@@ -4,17 +4,17 @@
    outputs its last run left. A chosen cell is marked in the accent's colour, the cell typed in has a frame, and a cell
    with a problem a red bar. Everything this draws is worked out in opened.ts (useNotebook). */
 import type { ComponentChildren, VNode } from 'preact';
-import { keyScope, LevelHead, SURFACE } from '../../../../../core/client/common/tool/kit';
+import { keyScope, LevelHead, SURFACE } from '../../../../../core/client/portal/tool/kit';
 import { highlight } from '../../../../base/library-designers/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { headingsOf, Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
 import { kernelOf, languageOf, outputsOf, type Cell } from '../format/model';
-import { timeSaid } from './running';
-import { RunBar } from './run-bar';
-import { OutputShown, type Formula } from './outputs';
+import { timeSaid } from './running/running';
+import { RunBar } from './running/run-bar.tsx';
+import { OutputShown, type Formula } from './outputs/outputs.tsx';
 import { cellKey, languageNamed } from './shared';
 import { toolboxGroups } from './toolbox';
-import { landingIn, viewWith, type NotebookShown } from './opened';
+import { landingIn, viewWith, type NotebookShown, DRAG, TYPES, PLAIN } from './opened';
 import { useNotebook } from './use-notebook';
 
 /* A formula, drawn as the LaTeX it is written in, set apart as math, until the math tools' library draws it
@@ -24,9 +24,6 @@ const formula: Formula = (latex: string, display: boolean): ComponentChildren =>
     {latex}
   </code>
 );
-
-const TYPES = { code: 'Code', markdown: 'Markdown', raw: 'Raw' } as const;
-const DRAG = 'application/x-plicea-notebook-cells';
 
 export const Notebook = (props: NotebookShown): VNode => {
   const f = useNotebook(props);
@@ -345,9 +342,6 @@ export const Notebook = (props: NotebookShown): VNode => {
     </div>
   );
 };
-
-/* a text coloured as nothing: its lines only */
-const PLAIN = { endings: [], words: '', comment: /^(.*)()$/, prose: true };
 
 /* the tool, drawn with this template */
 export const view = viewWith({ Notebook, toolboxGroups });

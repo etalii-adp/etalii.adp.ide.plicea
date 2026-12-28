@@ -2,7 +2,7 @@
    other documents that hold its id, and none for an item that has no id or that no other document holds. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { LinkableDocument } from '../../../../../core/client/common/tool/kit';
+import type { LinkableDocument } from '../../../../../core/client/portal/tool/kit';
 import { elsewhere, LISTED, pathOf, whyNotWith } from '../client/elsewhere';
 import { nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';

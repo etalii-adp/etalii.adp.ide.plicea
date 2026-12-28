@@ -14,7 +14,7 @@ import { SETTINGS_FILE, slug } from '../../storage/rules/names-and-paths';
 import { unpack } from '../examples-archive';
 import type { RunnerFs } from '../../git/browser/file-system';
 import { leading, nth, perhaps, present } from '../../platform/present';
-import { read } from './text';
+import { read } from './files/text';
 import { knownAs } from '../../platform/fields';
 import { readBytes, readdir } from '../../files';
 

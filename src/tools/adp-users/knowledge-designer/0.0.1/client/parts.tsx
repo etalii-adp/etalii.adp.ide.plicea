@@ -2,7 +2,7 @@
    called and its sign, the colours of the options, what the table is drawn with, and what a press that becomes a
    drag, a menu under a button, a field that is typed in at once and the handle of a line do. */
 import type { VNode } from 'preact';
-import type { MenuEntry, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { MenuEntry, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { dragAmong, menuUnder, wasDragged } from './parts';
 

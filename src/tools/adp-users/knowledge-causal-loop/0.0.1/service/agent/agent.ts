@@ -5,7 +5,7 @@
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { type Doc, copyOf, describe, fn, inScenario, newId, scenarioAt, text } from './describe';
 import { changing } from './changing';
-import { addScenario, removeScenario, renameScenario, selectScenario } from '../../client/scenario-edits';
+import { addScenario, removeScenario, renameScenario, selectScenario } from '../../client/scenarios/scenario-edits';
 import { nth, present } from '../../../../../../core/platform/present';
 import { form } from '../../disk/disk';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';

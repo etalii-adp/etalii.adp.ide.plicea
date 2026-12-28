@@ -37,6 +37,7 @@ declare module 'plicea:sources' {
     readonly files: Readonly<Record<string, string>>;
     readonly lent: { readonly client: readonly string[]; readonly service: readonly string[] };
     readonly held: readonly string[];
+    readonly formerly: Readonly<Record<string, string>>;
   }>;
 }
 declare module 'plicea:lent/client' {

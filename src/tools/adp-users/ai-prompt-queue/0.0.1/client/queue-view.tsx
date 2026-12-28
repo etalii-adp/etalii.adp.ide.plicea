@@ -25,7 +25,7 @@ import {
   TabStrip,
   keyScope,
   shownKeys as keysOf,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { FindBox } from '../../../../libraries/library-filter-bar/0.0.1/client/public';
 
 export const QueueView = (page: QueuePage): VNode => {

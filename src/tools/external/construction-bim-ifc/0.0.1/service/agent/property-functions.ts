@@ -1,7 +1,7 @@
 /* Changing what elements share: types, parameters, properties and materials. */
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { KIND_NAMES } from '../../model/kinds';
+import { KIND_NAMES } from '../../format/schema/kinds';
 import { changed, ID, IDS, idsArg, kindArg, lookArg, measured, NAME, VALUE } from './arguments';
 
 /** The functions of the agent for that. */
