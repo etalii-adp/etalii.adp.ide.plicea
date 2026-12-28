@@ -37,7 +37,7 @@ test('a hidden file, one in a hidden folder and one that holds a key are not sha
   assert.ok(sharesPath('src/readme.txt'));
 });
 
-test('a Wardley map the host opens as text is a map for the guest, and what each changes is kept', async () => {
+test('a Wardley map of the host is a map for the guest too, and what each changes is kept', async () => {
   const at = await shared('smart-charging-strategy', 'decide');
   const map = await at.item('Charging value chain');
   const file = 'decide/charging-value-chain.owm';

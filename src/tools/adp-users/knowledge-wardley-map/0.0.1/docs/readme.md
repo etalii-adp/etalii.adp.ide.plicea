@@ -13,7 +13,7 @@ A diagram of a value chain, by how visible each part is to the user and how evol
 
 ## How it is kept
 
-One `.owm` file, as Online Wardley Maps writes it.
+One `.owm` file, which holds the components and what they need as JSON. The text of Online Wardley Maps, which other tools keep in a file of the same ending, is not read.
 
 ---
 

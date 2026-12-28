@@ -12,6 +12,7 @@ export const kind = {
   also: ['.radar.yaml'],
   tool: 'hype',
   word: 'Diagram',
+  files: true,
   areas: ['Knowledge management'],
   offer: {
     id: 'hypecycle',

@@ -425,7 +425,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
   }
   /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
      the mind map, the causal loop diagram, the dependency graph, the cascading dependency graph, the organization structure, the Sankey diagram, the Agent Behavior Modelling diagram, the Hierarchical Requirement Designer, the knowledge table, NATO Vector Graphics data, Scribbles, the web
-     page, the Spec Kit designer, the timeline, the music engraving designer, the chemistry structural formula designer, the MathML math notation designer, the Jupyter Notebook Editor, the GitHub Actions canvas, the network clients, the reports, and the .NET solution, project and project structure designers */
+     page, the Spec Kit designer, the timeline, the Wardley map, the technology radar, the hype cycle graph, the graphs of knowledge and their queries, the music engraving designer, the chemistry structural formula designer, the MathML math notation designer, the Jupyter Notebook Editor, the GitHub Actions canvas, the network clients, the reports, and the .NET solution, project and project structure designers */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
@@ -445,10 +445,15 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'ghactions in ghactions',
       'glb-model in glb-model',
       'gltf-model in gltf-model',
+      'graphquery in graphquery',
+      'graphview in graphview',
       'htmldoc in html',
+      'hypecycle in hype',
+      'hypegraph in hypegraph',
       'image-document in image-document',
       'jrxml-report in jrxml-report',
       'jupyter-notebook in jupyter-notebook',
+      'kgraph in kgraph',
       'knowledgetable in table',
       'mathml in mathml',
       'mindmap in mind',
@@ -490,6 +495,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'toolbuilder in toolbuilder',
       'usd-binary in usd-binary',
       'usd-scene in usd-scene',
+      'wardley in wardley',
     ],
   );
   /* seven since the Jupyter notebook has a tool of its own (etalii.adp spec 123) */

@@ -12,7 +12,7 @@ export const kind = {
   tool: 'kgraph',
   word: 'Designer',
   takes: ['graphview', 'graphquery'],
-  shownFromText: true,
+  files: true,
   holdsFiles: true,
 } as const satisfies ToolKind;
 

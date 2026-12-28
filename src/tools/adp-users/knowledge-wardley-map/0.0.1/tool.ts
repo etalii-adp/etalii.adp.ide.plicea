@@ -10,6 +10,7 @@ export const kind = {
   stored: '.owm',
   tool: 'wardley',
   word: 'Diagram',
+  files: true,
   areas: ['Knowledge management'],
   offer: {
     id: 'wardley',

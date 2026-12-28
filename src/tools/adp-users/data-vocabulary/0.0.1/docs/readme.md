@@ -8,6 +8,7 @@ An editor for a vocabulary of a domain, its concepts in SKOS, highlighted.
 
 - Write the concepts of a vocabulary and how they relate, in Turtle.
 - Keep it beside the ontology that uses it.
+- Work on it together with others through Collaborate, and let the agent read and change it.
 
 ## How it is kept
 
