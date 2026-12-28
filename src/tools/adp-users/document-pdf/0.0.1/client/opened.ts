@@ -2,28 +2,19 @@
    the pages now, the ways to work (Select, Sentence and Paragraph), what a click, a selection and a right click do, and
    the Properties of a passage. */
 import {
-  type Doing,
-  type MenuEntry,
-  type Presence,
   type Shown,
   type Tool,
   type ToolboxGroup,
   selectEntry,
   toolBy,
   typed,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { PdfDocument } from '../document';
 import type { VNode } from 'preact';
 import { KIND_LABELS, removePassages } from './operations';
 
-/* what a collaboration of the document lets the tool ask and say, as the page's host has it */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 export type PdfShown = Shown<PdfDocument> & { together?: Together };
 
 export const SENTENCE = 'sentence';
@@ -63,17 +54,7 @@ export const viewWith = ({ PdfView }: { PdfView: (props: PdfShown) => VNode }): 
       View: given =>
         PdfView({
           ...given,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }),
       empty: EMPTY,
       ways: WAYS,

@@ -1,7 +1,6 @@
 /* What an open causal loop diagram shows and does, kept while it is open. */
-import type { Shown } from '../../../../../core/client/portal/tool/kit';
+import type { Shown, Together } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument } from '../document';
-import type { Together } from './canvas-of';
 import type { DrawnCausalLoops } from './drawn-causal-loops';
 import { useCausalState } from './use-causal-loops/causal-state';
 import { makeCausalLayout } from './use-causal-loops/causal-layout';
@@ -27,11 +26,11 @@ export function useCausalLoops({
   rename: name,
 }: Shown<CausalLoopDocument> & { together?: Together }): DrawnCausalLoops {
   const causalState = useCausalState({
-    kept,
+    doc: kept,
     together,
     item,
-    naming,
-    name,
+    renaming: naming,
+    rename: name,
     change,
     way,
     locked,
@@ -55,6 +54,9 @@ export function useCausalLoops({
     pull,
     held,
     looked,
+    pointed,
+    away,
+    unfollow,
   } = causalState;
   if (!doc || !(doc.variables.length + doc.loops.length)) {
     return { stop: 0 as const, host, up, doc, everything };
@@ -94,6 +96,9 @@ export function useCausalLoops({
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     everything,
     boxes,
     arrows,

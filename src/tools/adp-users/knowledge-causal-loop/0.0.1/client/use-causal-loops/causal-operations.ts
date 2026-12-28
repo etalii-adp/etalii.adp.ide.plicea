@@ -29,7 +29,7 @@ import type { CausalState } from './causal-state';
 
 /** What the other parts of the page take from here. */
 export interface CausalOperations {
-  readonly findingOf: Map<string, Finding>;
+  readonly findingOf: ReadonlyMap<string, Finding>;
   readonly pulledArrows: number[];
   readonly actions: (element: string) => MenuEntry[];
   readonly typed: (element: string, text: string) => void;

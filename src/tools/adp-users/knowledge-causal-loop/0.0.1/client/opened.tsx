@@ -24,13 +24,12 @@ import {
   PresenceRow,
   SelectionFrame,
   Surface,
-  onPlane,
   type Shown,
   keyScope,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, CANVAS } from './opened';
-import type { Together } from './canvas-of';
 import { useCausalLoops } from './use-causal-loops';
 import { nth, present } from '../../../../../core/platform/present';
 
@@ -75,6 +74,9 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     everything,
     boxes,
     arrows,
@@ -140,12 +142,7 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.km-loop,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -182,16 +179,8 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
             class={'dg km-loops' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
           >
             <svg>
               <Arrow />

@@ -5,7 +5,6 @@ import {
   type Choice,
   type Collaborator,
   type DeepReadonly,
-  type Doing,
   type HeldSelect,
   type KeyScope,
   type MenuEntry,
@@ -19,6 +18,8 @@ import {
   removes,
   toolBy,
   typed,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { AbmBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
@@ -53,17 +54,7 @@ export const viewWith = ({ AbmDiagram }: { AbmDiagram: (props: AbmShown) => VNod
       View: given =>
         AbmDiagram({
           ...given,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }),
       empty: () => ({ text: newEmptyFile('Agent') }),
       follow: followElements,
@@ -179,15 +170,6 @@ function sheetOf(box: DeepReadonly<AbmBox>, element: string, sheets: Sheets<AbmB
 }
 
 /* ---- what the diagram works out and does while it shows: its template (opened.tsx) draws what this answers ------- */
-
-/* what a diagram asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /* the props the template is drawn with */
 export type AbmShown = Shown<AbmBox> & { together?: Together };
@@ -319,7 +301,7 @@ export interface DrawnAbm {
     band: (elements: readonly string[], adds: boolean) => void;
     key: (event: KeyboardEvent) => boolean;
   };
-  findingOf: Map<string, Finding>;
+  findingOf: ReadonlyMap<string, Finding>;
   drawnAs: (id: string) => string;
   keys: KeyScope;
   menu: (event: MouseEvent) => void;

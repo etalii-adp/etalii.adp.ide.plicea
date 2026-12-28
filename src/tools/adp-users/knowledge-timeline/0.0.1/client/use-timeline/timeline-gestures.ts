@@ -32,7 +32,7 @@ export interface TimelineGesturesParts {
     readonly label?: string;
   }>;
   readonly boxes: Placed[];
-  readonly findingOf: Map<string, Finding>;
+  readonly findingOf: ReadonlyMap<string, Finding>;
   readonly placeOf: (x: number, y: number) => { time: number; row: number };
   readonly typed: (key: string, text: string) => void;
   readonly relateFrom: (event: PointerEvent, at: number, backwards: boolean) => void;

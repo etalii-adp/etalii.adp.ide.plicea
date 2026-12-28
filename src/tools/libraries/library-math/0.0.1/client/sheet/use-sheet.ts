@@ -1,7 +1,7 @@
 /* What a sheet of mathematics does, worked out before it is drawn: what it keeps while it is on the page, what it does
    as that changes, and the events of its template. The parts are in the modules beside this one. */
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { DrawnSheet, Drawing, Moving, SheetForm, SheetReading, SheetShown, Sizes, Typing } from './form';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { DrawnSheet, Drawing, Moving, SheetForm, SheetShown, Sizes, Typing } from './form';
 import { CARD_WAY, isPlaced, itemKey } from './names';
 import { setTypingNow } from './changing';
 import { typesInto, typesNoMore } from './typing-in';
@@ -9,68 +9,19 @@ import { commit, end, update } from './typing';
 import { clicked, doubled, press } from './pointing';
 import { keysOf } from './sheet-keys';
 import { actions, showMenu, viewOf } from './menus';
-import { away, boxOf, looked, pointed, unfollow } from './sharing';
+import { away, boxOf, pointed, unfollow } from './sharing';
 import { markedIn, problemsIn } from './marks';
 import { editingOf, selectedRange } from '../../notation/keys';
 import { EMPTY_SHEET, labelsOf, moved, pathKey, stepOf } from '../../public';
-import { SELECT, selectingOf, showMiddle, useHeldSelect } from '../../../../../../core/client/portal/tool/kit';
+import {
+  SELECT,
+  selectingOf,
+  useHeldSelect,
+  useFindings,
+  useSelectionTold,
+  useSharing,
+} from '../../../../../../core/client/portal/tool/kit';
 import { extentOf } from '../sheet';
-
-/* lists what is wrong in the Problems while the sheet shows; picking one there selects what it is about */
-function useProblems({ host, item, pick }: SheetShown, findings: SheetReading['findings']): void {
-  useEffect(() => {
-    host.problems.report(
-      item,
-      findings.map(({ severity, message, line, element }) => ({
-        severity,
-        message: `${message} (line ${line})`,
-        ...(element
-          ? {
-              select: () => {
-                pick(element);
-              },
-            }
-          : {}),
-      })),
-    );
-  });
-  useEffect(
-    () => () => {
-      host.problems.report(item, []);
-    },
-    [item.id],
-  );
-}
-
-/* who shares the sheet, drawn again whenever what they are doing changed */
-function usePresence({ item, together }: SheetShown): Drawing['shared'] {
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(times => times + 1);
-      }),
-    [item.id],
-  );
-  return together?.presence() ?? null;
-}
-
-/* tells the others what this page selected, and shows what the one it follows looks at */
-function useSharing({ plane, selecting, shared, shown }: Drawing): void {
-  const { item, picked, together } = shown;
-  useEffect(() => {
-    if (shared) {
-      together?.report({ selection: [...selecting.ids] });
-    }
-  }, [!!shared, picked]);
-  const followed = shared?.following?.view;
-  useLayoutEffect(() => {
-    const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) {
-      showMiddle(surface, item.id, followed);
-    }
-  }, [followed?.x, followed?.y]);
-}
 
 /* what is selected while a formula is typed in: the item selected in it, else its step */
 function typedKey({ state, step }: Typing): string {
@@ -119,8 +70,8 @@ function useTyping(drawing: Drawing, typing: Typing | null): void {
 /** What a sheet of a form shows and what its events do, worked out before it is drawn. */
 export function useSheet(form: SheetForm, shown: SheetShown): DrawnSheet {
   const { change, choose, doc, locked, pick, picked, together, way = SELECT } = shown;
-  const shared = usePresence(shown);
   const plane = useRef<HTMLDivElement>(null);
+  const { shared, looked } = useSharing(together, shown.item, plane);
   const [typing, setTyping] = useState<Typing | null>(null);
   const typingNow = useRef<Typing | null>(null);
   typingNow.current = typing;
@@ -155,8 +106,15 @@ export function useSheet(form: SheetForm, shown: SheetShown): DrawnSheet {
     views,
     setViews,
   };
-  useProblems(shown, read?.findings ?? []);
-  useSharing(drawing);
+  useFindings(
+    shown,
+    (read?.findings ?? []).map(({ severity, message, line, element }) => ({
+      severity,
+      message: `${message} (line ${line})`,
+      element,
+    })),
+  );
+  useSelectionTold(together, shared, selecting.ids);
   useTyping(drawing, typing);
   if (!read) {
     return { stop: 0 };
@@ -195,9 +153,7 @@ export function useSheet(form: SheetForm, shown: SheetShown): DrawnSheet {
     away: () => {
       away(drawing);
     },
-    looked: () => {
-      looked(drawing);
-    },
+    looked,
     unfollow: event => {
       unfollow(drawing, event);
     },

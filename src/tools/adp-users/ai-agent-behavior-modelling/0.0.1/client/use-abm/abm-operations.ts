@@ -26,7 +26,7 @@ export interface AbmOperationsParts {
 export function makeAbmOperations(
   NotesField: NotesField,
   {
-    together,
+    offered,
     run,
     behavior,
     no,
@@ -43,10 +43,6 @@ export function makeAbmOperations(
     pick,
   }: AbmState,
 ): AbmOperationsParts {
-  const offered = (): MenuEntry[] => {
-    const entry = together?.offer();
-    return entry ? ['-', entry] : [];
-  };
   /* a submenu of the eleven kinds, each adding one as made says, disabled where it cannot be added */
   /* the kinds to add, by family; where a key is given, the Do answers it, so that a key adds the commonest node */
   const kindsMenu = (made: (kind: string) => (text: string) => Edited, shortcut?: string): MenuEntry[] =>

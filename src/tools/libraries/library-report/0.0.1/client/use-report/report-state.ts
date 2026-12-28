@@ -1,30 +1,24 @@
 /* What the page of a report keeps: how it reads and draws the file, what is selected, dragged and typed. */
 import { type Dispatch, type StateUpdater, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { type Mode, type Scene, readOf, sceneOf } from '../scene';
-import {
-  type Live,
-  type ReportShown,
-  type Together,
-  modeName,
-  modeOf,
-  movedLive,
-  showsNoScene,
-  usePictures,
-} from '../opened';
+import { type Live, type ReportShown, modeName, modeOf, movedLive, showsNoScene, usePictures } from '../opened';
 import { followItems, movedKey } from '../follow';
 import {
   type HeldSelect,
   type Item,
   type MenuEntry,
-  type Presence,
   SELECT,
   type Selecting,
   type ToolHost,
   type ToolboxGroup,
   selectingOf,
-  showMiddle,
   useFollowed,
   useHeldSelect,
+  type Together,
+  useFindings,
+  useSelectionTold,
+  useSharing,
+  type Sharing,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { ReportBox } from '../properties';
 import type { Box, Placed, Report } from '../../format/report';
@@ -34,7 +28,7 @@ import { drawnScene } from './report-shared';
 import type { RefObject } from 'preact';
 
 /** What the other parts of the page take from here. */
-export interface ReportState {
+export interface ReportState extends Omit<Sharing, 'pointed'> {
   readonly doc: { readonly text: string } | null;
   readonly host: ToolHost;
   readonly scene: Scene | undefined;
@@ -55,7 +49,6 @@ export interface ReportState {
   readonly typing: { key: string; text: string; box: Box } | null;
   readonly tell: Dispatch<StateUpdater<{ text: string; x: number; y: number } | null>>;
   readonly type: (value: { key: string; text: string; box: Box } | null) => void;
-  readonly shared: Presence | null;
   readonly together: Together | undefined;
   readonly live: Live | null;
   readonly tip: { text: string; x: number; y: number } | null;
@@ -71,16 +64,9 @@ export interface ReportState {
 /** What the page of a report keeps: how it reads and draws the file, what is selected, dragged and typed. */
 export function useReportState(shown: ReportShown): ReportState {
   const { host, item, doc, picked, pick, locked, change, way, choose, together, groups, format } = shown;
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(times => times + 1);
-      }),
-    [item.id],
-  );
-  const shared = together?.presence() ?? null;
   const plane = useRef<HTMLDivElement>(null);
+  const sharing = useSharing(together, item, plane);
+  const { shared } = sharing;
   const [mode, setMode] = useState<Mode>(() => modeOf(host, item.id));
   const following = { doc, follow: useMemo(() => followItems(format), [format]), first: null };
   const [live, drag] = useFollowed<ReportBox, Live | null>(following, movedLive);
@@ -116,46 +102,23 @@ export function useReportState(shown: ReportShown): ReportState {
     })),
     ...(failure === undefined ? [] : [{ severity: 'error' as const, message: failure, line: 1, item: undefined }]),
   ];
-  useEffect(() => {
-    host.problems.report(
-      item,
-      findings.map(({ severity, message, line, item: of }) => ({
-        severity,
-        message: `${message} (line ${line})`,
-        ...(of === undefined
-          ? {}
-          : {
-              select: () => {
-                pick(of);
-              },
-            }),
-      })),
-    );
-  });
+  useFindings(
+    { host, item, pick },
+    findings.map(one => ({ severity: one.severity, message: `${one.message} (line ${one.line})`, element: one.item })),
+  );
   useEffect(
     () => () => {
-      host.problems.report(item, []);
       showsNoScene(item.id);
     },
     [item.id],
   );
-  useEffect(() => {
-    if (shared) {
-      together?.report({ selection: [...selecting.ids] });
-    }
-  }, [!!shared, picked]);
-  const followed = shared?.following?.view;
-  useLayoutEffect(() => {
-    const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) {
-      showMiddle(surface, item.id, followed);
-    }
-  }, [followed?.x, followed?.y]);
+  useSelectionTold(together, shared, selecting.ids);
   useLayoutEffect(() => {
     drag(null);
   }, [way, item.id, mode]);
   const marks = useMemo(() => scene?.marks ?? [], [scene]);
   return {
+    ...sharing,
     doc,
     host,
     scene,
@@ -176,7 +139,6 @@ export function useReportState(shown: ReportShown): ReportState {
     typing,
     tell,
     type,
-    shared,
     together,
     live,
     tip,

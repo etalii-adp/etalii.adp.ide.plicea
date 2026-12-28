@@ -14,6 +14,7 @@ import {
   removes,
   toolBy,
   typed,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import {
   type Doc,
@@ -257,17 +258,7 @@ export const viewWith = (language: StructureLanguage, drawn: Drawn): Tool =>
         drawn.Structure({
           ...given,
           language,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }),
       empty: () => ({ elements: [], relations: [] }),
       onto: 'the canvas',

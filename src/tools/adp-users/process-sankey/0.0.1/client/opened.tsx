@@ -26,12 +26,13 @@ import {
   Surface,
   type Shown,
   keyScope,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { GEOMETRY } from './arranging/geometry';
 import { bandLook, lookOf } from './look-of';
 import { useSankey } from './use-sankey';
-import { viewWith, type Together } from './opened';
+import { viewWith } from './opened';
 import { nth, present } from '../../../../../core/platform/present';
 
 export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Together }): VNode => {

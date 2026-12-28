@@ -9,7 +9,7 @@ import {
   locate,
 } from '../../../../../libraries/library-pdf-reader/0.0.1/client/public';
 import { GAP, LEAST, MOST, POINT, type PdfShown, SAME_SCALE } from '../opened';
-import { type Presence, REVEAL, idsOf } from '../../../../../../core/client/portal/tool/kit';
+import { type Presence, REVEAL, idsOf, usePresence } from '../../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import type { PassageKind } from '../../document';
 
@@ -64,15 +64,7 @@ export function usePdfPages({ doc, host, item, together, picked, locked, pick }:
   );
   const { file, pages, done } = reading;
   /* drawn again when what the others do in a collaboration of it changes */
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(count => count + 1);
-      }),
-    [item.id],
-  );
-  const shared = together?.presence() ?? null;
+  const shared = usePresence(together, item.id);
   /* where each passage is: on its own page, and, once every page is read, wherever the file says it now */
   const placed = useMemo((): readonly Placed[] => {
     const read = pages.flatMap(page => page ?? []);

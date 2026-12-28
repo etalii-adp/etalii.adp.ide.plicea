@@ -11,10 +11,9 @@ import {
   StickyNotes,
   Surface,
   keyScope,
-  onPlane,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import type { FigureElement, StructureDocument, TypeElement } from '../document';
-import type { Together } from './opened';
 import type { StructureLanguage } from '../language';
 import type { VNode } from 'preact';
 import { useStructure } from './use-structure';
@@ -161,12 +160,7 @@ export const Structure = (
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.ns-el,.note,.co-row')) {
-            together.follow(null);
-          }
-        }}
+        onPointerDown={s.unfollow}
         onPointerUp={s.looked}
         onWheel={s.looked}
         onClick={s.looked}
@@ -202,16 +196,8 @@ export const Structure = (
             class={'dg ns' + (s.relating ? ' relating' : '') + (band ? ' linking' : '')}
             ref={s.plane}
             style={`width:${empty ? 480 : laid.width}px;height:${empty ? 240 : laid.height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together.report({ pointer: null });
-              }
-            }}
+            onPointerMove={s.pointed}
+            onPointerLeave={s.away}
           >
             {empty ? (
               <p class="ns-empty">

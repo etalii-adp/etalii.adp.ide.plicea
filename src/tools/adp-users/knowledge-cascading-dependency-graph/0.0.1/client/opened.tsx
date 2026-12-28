@@ -28,12 +28,12 @@ import {
   PresenceRow,
   SelectionFrame,
   Surface,
-  onPlane,
   type Shown,
   keyScope,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, colourOf } from './opened';
+import { viewWith, colourOf } from './opened';
 import { useCascading } from './use-cascading';
 import { namesIn } from '../../../../../core/platform/fields';
 import { nth } from '../../../../../core/platform/present';
@@ -88,6 +88,9 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     run,
     everything,
     boxes,
@@ -149,11 +152,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -188,16 +187,8 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
             class={'dg cdg' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
             onPointerDownCapture={() => {
               if (refused) {
                 refuse(null);

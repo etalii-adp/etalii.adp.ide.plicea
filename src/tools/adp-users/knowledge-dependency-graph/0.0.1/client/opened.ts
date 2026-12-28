@@ -1,10 +1,7 @@
 import {
   type Choice,
   type DeepReadonly,
-  type Doing,
-  type MenuEntry,
   type Point,
-  type Presence,
   type Sheets,
   type Shown,
   type Tool,
@@ -13,6 +10,8 @@ import {
   removes,
   toolBy,
   typed,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { DependencyDocument, DependencyState } from '../document';
 import {
@@ -81,17 +80,7 @@ export const viewWith = ({
           ...given,
           doc: given.doc && shownOf(given.doc),
           change: upgrading(given.change),
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }),
       empty: () => ({ elements: [], relations: [] }),
       follow: followElements,
@@ -308,16 +297,6 @@ export const placeAt = (doc: DeepReadonly<DependencyDocument>, at: Point): Point
   const { moved } = laidOut(doc);
   return { x: Math.round(at.x - moved.x), y: at.y - moved.y - BOX.height / 2 };
 };
-
-/* what a dependency graph asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  /* the entry "Collaborate" of its context menus, where the page offers one */
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /* the ways to work on a dependency graph: select and move, or draw the dependencies between its nodes */
 export const WAYS = relationWays(

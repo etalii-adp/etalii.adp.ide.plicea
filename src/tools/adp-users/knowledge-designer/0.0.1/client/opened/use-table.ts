@@ -5,7 +5,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { looksOf, placeFrozen } from '../sheet/columns';
 import { sheetKeys, start } from '../sheet/cells';
 import { columnsIn } from '../query';
-import { type Collaborator, KEYS as SHORTCUTS, type KeyScope } from '../../../../../../core/client/portal/tool/kit';
+import {
+  type Collaborator,
+  KEYS as SHORTCUTS,
+  type KeyScope,
+  usePresence,
+} from '../../../../../../core/client/portal/tool/kit';
 import type { Doc } from './relations';
 import { rowLines } from '../sheet/rows';
 import { addRow as newRow } from '../operations/property-types';
@@ -103,15 +108,7 @@ export function useTable(shown: TableShown): DrawnTable {
      it has picked and how far it is scrolled, and scrolls as far as the one it follows. A page that is scrolled by
      its person follows no one. */
   const { together } = shown;
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(times => times + 1);
-      }),
-    [shown.item.id],
-  );
-  const shared = together?.presence() ?? null;
+  const shared = usePresence(together, shown.item.id);
   useEffect(() => {
     if (shared) {
       together?.report({ selection: picked ? [picked] : [] });

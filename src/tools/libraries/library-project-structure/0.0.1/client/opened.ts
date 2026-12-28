@@ -8,11 +8,8 @@ import type { FigureElement, StructureDocument, StructureElement, TypeElement } 
 import {
   type Choice,
   type DeepReadonly,
-  type Doing,
   type Item,
-  type MenuEntry,
   type Point,
-  type Presence,
   type PropGroup,
   type Sheets,
   type Shown,
@@ -22,6 +19,7 @@ import {
   relationWays,
   sought,
   typed,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import type { StructureLanguage } from '../language';
 import type { VNode } from 'preact';
@@ -48,14 +46,6 @@ export const WAYS = relationWays(
   'Drag from one element to another to link them with an arrow; let go on an anchor to attach it there',
 );
 
-/* what the tool asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 /* what the template hands in, so that this module takes nothing of it */
 export interface Drawn {
   Structure: (props: Shown<Doc> & { together: Together; language: StructureLanguage }) => VNode;

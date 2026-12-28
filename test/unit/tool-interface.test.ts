@@ -286,8 +286,9 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
 /* Every tool reaches the IDE through its system tools (src/core/loader/system.ts, IDE_TOOLS): a member of ToolHost is a face
    of one of them (IDE_FACES), and a tool names in its needs each that it reaches, and none that it does not. What it
    reaches counts what the generic designers and the tools' shared client code it imports
-   reach, what it imports of ide-symbols, and the kit's Leads and ItemIcon (an item's icon, host.symbols) and later
-   (which draws the shell again); a tool that
+   reach, what it imports of ide-symbols, and the kit's Leads and ItemIcon (an item's icon, host.symbols), later
+   (which draws the shell again), what lists what is wrong with a diagram (useDiagram, useFindings; host.problems) and
+   the collaboration on an item (togetherOf); a tool that
    gives the agent functions (its service's agent) is reached by ide-agent. */
 test('a tool names in its needs the IDE tools it reaches, and no other', async () => {
   const { IDE_FACES, IDE_TOOLS } = await import('../../src/core/loader/system');
@@ -330,6 +331,12 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
         if (IDE_FACES[present(m[1], 'm[1]')]) {
           used.add(present(IDE_FACES[present(m[1], 'm[1]')], 'IDE_FACES[m[1]!]'));
         }
+      }
+      if (new RegExp(String.raw`\b(useDiagram|useFindings)\b[^;]*` + KIT).test(text)) {
+        used.add(present(IDE_FACES.problems, 'IDE_FACES.problems'));
+      }
+      if (new RegExp(String.raw`\btogetherOf\b[^;]*` + KIT).test(text)) {
+        used.add(present(IDE_FACES.collaboration, 'IDE_FACES.collaboration'));
       }
       if (new RegExp(String.raw`\b(Leads|ItemIcon)\b[^;]*` + KIT).test(text)) {
         used.add(present(IDE_FACES.symbols, 'IDE_FACES.symbols'));

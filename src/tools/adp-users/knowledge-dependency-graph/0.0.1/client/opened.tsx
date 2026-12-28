@@ -29,12 +29,12 @@ import {
   PresenceRow,
   SelectionFrame,
   Surface,
-  onPlane,
   type Shown,
   keyScope,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, stateOf, colourOf } from './opened';
+import { viewWith, stateOf, colourOf } from './opened';
 import { useDependencies } from './use-dependencies';
 import { namesIn } from '../../../../../core/platform/fields';
 import { nth } from '../../../../../core/platform/present';
@@ -91,6 +91,9 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     everything,
     boxes,
     curves,
@@ -153,12 +156,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -193,16 +191,8 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
             class={'dg km-deps' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
             onPointerDownCapture={() => {
               if (refused) {
                 refuse(null);

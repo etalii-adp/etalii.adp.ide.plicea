@@ -3,13 +3,12 @@
 import {
   type DeepReadonly,
   type MenuEntry,
-  type Presence,
-  type Doing,
   type Item,
   type Shown,
   follow,
   still,
   type ToolHost,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import type { KnowledgeTableDocument, TableProperty, TableView, TablePropertyKind } from '../document';
 import type { Linked } from './linked';
@@ -68,16 +67,6 @@ export const colourOf = (property: Property, id: string): string => {
   }
   return option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
 };
-
-/* what a knowledge table asks of a collaboration, for the table it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  /* the entry "Collaborate" of its context menu, where the page offers one */
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows
    of, with the item that holds it (the document is undefined while it is on its way), the other knowledge tables of

@@ -56,7 +56,7 @@ export interface DrawnSankey {
     band: (elements: readonly string[], adds: boolean) => void;
     key: (event: KeyboardEvent) => boolean;
   };
-  findingOf: Map<string, Finding>;
+  findingOf: ReadonlyMap<string, Finding>;
   keys: KeyScope;
   menu: (event: MouseEvent) => void;
   everything: () => MenuEntry[];

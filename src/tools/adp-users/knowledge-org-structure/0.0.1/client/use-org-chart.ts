@@ -20,7 +20,20 @@ export function useOrgChart({
   renaming: naming,
   rename: name,
 }: OrgShown): DrawnOrgChart {
-  const orgState = useOrgState({ together, item, naming, name, way, locked, choose, picked, pick, change, doc, host });
+  const orgState = useOrgState({
+    together,
+    item,
+    renaming: naming,
+    rename: name,
+    way,
+    locked,
+    choose,
+    picked,
+    pick,
+    change,
+    doc,
+    host,
+  });
   const {
     selecting,
     rename,
@@ -36,11 +49,14 @@ export function useOrgChart({
     refused,
     findingOf,
     looked,
+    pointed,
+    away,
+    unfollow,
   } = orgState;
-  const orgOperations = makeOrgOperations({ locked, change, together, picked, doc, host, item }, orgState);
+  const orgOperations = makeOrgOperations({ picked, doc, host, item }, orgState);
   const { run, everything } = orgOperations;
-  const { laid, typedIn, stopTyping, keys, menu, pressUnit, boxOf, pointed, away, unfollow } = makeOrgGestures(
-    { doc, locked, change, choose, pick, picked, host, together },
+  const { laid, typedIn, stopTyping, keys, menu, pressUnit, boxOf } = makeOrgGestures(
+    { doc, locked, change, choose, pick, picked, host },
     orgState,
     orgOperations,
   );

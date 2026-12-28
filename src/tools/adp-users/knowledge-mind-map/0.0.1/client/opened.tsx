@@ -25,10 +25,10 @@ import {
   onPlane,
   keyScope,
   type Shown,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, cutShort, centred } from './opened';
-import type { Together } from './laid-out';
 import { useMindMap } from './use-mind-map';
 
 export const MindMap = (props: Shown<MindMapDocument> & { together?: Together }): VNode => {
@@ -60,6 +60,9 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     plane,
     notes,
     looked,
+    pointed,
+    away,
+    unfollow,
     linked,
     moving,
     onto,
@@ -82,12 +85,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.km-fold,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -111,16 +109,8 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             class={'dg km-mind' + (dragging ? ' km-moving' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
           >
             <svg>
               {nodes.map(({ from, side, x, y, width: nodeWidth, colour, path, height }) =>

@@ -49,7 +49,7 @@ export interface CascadingGesturesParts {
   readonly height: number;
   readonly stateOf: (id: string) => Cascaded;
   readonly placeOf: (x: number, y: number) => Point;
-  readonly findingOf: Map<string, Finding>;
+  readonly findingOf: ReadonlyMap<string, Finding>;
   readonly actions: (element: string) => MenuEntry[];
   readonly typed: (element: string, text: string) => void;
   readonly keys: KeyScope;

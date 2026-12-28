@@ -9,8 +9,8 @@ import type {
   Point,
   Presence,
   ToolHost,
+  Together,
 } from '../../../../../core/client/portal/tool/kit';
-import type { Together } from './opened';
 import type { DependencyDocument } from '../document';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
@@ -54,13 +54,16 @@ export type DrawnDependencies =
         key: (event: KeyboardEvent) => boolean;
       };
       looked: () => void;
+      pointed: (event: PointerEvent) => void;
+      away: () => void;
+      unfollow: (event: PointerEvent) => void;
       everything: (place: Point) => MenuEntry[];
       boxes: Placed[];
       curves: Array<Curve | null>;
       width: number;
       height: number;
       placeOf: (x: number, y: number) => Point;
-      findingOf: Map<string, Finding>;
+      findingOf: ReadonlyMap<string, Finding>;
       actions: (element: string) => MenuEntry[];
       typed: (element: string, text: string) => void;
       keys: KeyScope;

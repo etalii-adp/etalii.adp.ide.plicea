@@ -38,7 +38,7 @@ export function makeWorkflowOperations({
   host,
   item,
   change,
-  together,
+  offered,
   workflow,
   no,
   rename,
@@ -70,10 +70,6 @@ export function makeWorkflowOperations({
     );
   };
   /* ---- menus ---- */
-  const offered = (): MenuEntry[] => {
-    const entry = together?.offer();
-    return entry ? ['-', entry] : [];
-  };
   const stepsMenu = (job: string, place?: number): MenuEntry[] =>
     STEPS.map(one => ({
       label: one.label,

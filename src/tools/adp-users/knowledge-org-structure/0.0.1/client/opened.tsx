@@ -28,12 +28,13 @@ import {
   Surface,
   type Shown,
   keyScope,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { BOX } from './layout';
 import { lineColour, lookOf } from './look-of';
 import { useOrgChart } from './use-org-chart';
-import { viewWith, type Together } from './opened';
+import { viewWith } from './opened';
 import { nth } from '../../../../../core/platform/present';
 
 export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): VNode => {

@@ -26,34 +26,17 @@ export interface SankeyGestures {
   readonly menu: (event: MouseEvent) => void;
   readonly pressNode: (at: number) => (event: PointerEvent) => void;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly pointed: (event: PointerEvent) => void;
-  readonly away: () => void;
-  readonly unfollow: (event: PointerEvent) => void;
 }
 
 /* what it is handed */
 interface SankeyGesturesGiven extends Pick<SankeyShown, 'locked' | 'doc' | 'pick' | 'picked' | 'host'> {
   readonly choose: SankeyShown['choose'];
-  readonly together: SankeyShown['together'];
 }
 
 /** The mouse and the keys on the surface of a Sankey diagram. */
 export function makeSankeyGestures(
-  { locked, choose, doc, pick, picked, host, together }: SankeyGesturesGiven,
-  {
-    selecting,
-    renaming,
-    drawnNow,
-    run,
-    plane,
-    drawBand,
-    refuse,
-    drag,
-    held,
-    relating,
-    everything,
-    shared,
-  }: SankeyState,
+  { locked, choose, doc, pick, picked, host }: SankeyGesturesGiven,
+  { selecting, renaming, drawnNow, run, plane, drawBand, refuse, drag, held, relating, everything }: SankeyState,
   { actions, laid }: SankeyOperations,
 ): SankeyGestures {
   /* the keys of the diagram, as every canvas has them (keys.ts), and the arrows, which walk a column and along the
@@ -239,22 +222,5 @@ export function makeSankeyGestures(
     }
     host.shell.menu(element ? actions(element) : everything(), event.clientX, event.clientY);
   };
-  /* the pointer of this page, told to the others while the diagram is shared */
-  const pointed = (event: PointerEvent): void => {
-    if (shared) {
-      together?.report({ pointer: onPlane(event.currentTarget as Element, { x: event.clientX, y: event.clientY }) });
-    }
-  };
-  const away = (): void => {
-    if (shared) {
-      together?.report({ pointer: null });
-    }
-  };
-  /* a page that moves its surface itself follows no one */
-  const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
-      together?.follow(null);
-    }
-  };
-  return { keys, menu, pressNode, boxOf, pointed, away, unfollow };
+  return { keys, menu, pressNode, boxOf };
 }

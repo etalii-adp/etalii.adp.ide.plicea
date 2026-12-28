@@ -143,7 +143,7 @@ export {
 /* the parts most tools draw */
 export { Add, Arrow, Nothing, Remove, Required, Waiting } from './kit/surface/small-parts.tsx';
 export { LevelHead, Steady, Search, Side, After, StatusNote, Surface, ZoomBar } from './kit/surface.tsx';
-export { GRID, placeOver, middle, intoView, middleOf, REVEAL, showMiddle, useZoom } from './kit/surface';
+export { GRID, placeOver, middle, intoView, REVEAL, useZoom } from './kit/surface';
 /* selecting on a canvas, and drawing arrows on one: the same on every canvas */
 export {
   idsOf,
@@ -168,6 +168,24 @@ export { followIds, followWords, placeNow, type Followed } from './kit/places';
 export { followParts, type FilePart } from './kit/together/followed-parts';
 export { useFollowed } from './kit/together/use-followed';
 export { useRenaming } from './kit/writing/renaming';
+/* what the page of every diagram keeps while it is open, and the parts of it for a canvas that is no diagram */
+export {
+  type Diagram,
+  type DiagramFinding,
+  type DiagramShown,
+  type Run,
+  useDiagram,
+  useFindings,
+  useNameField,
+} from './kit/diagram';
+export {
+  type Sharing,
+  type Together,
+  togetherOf,
+  usePresence,
+  useSelectionTold,
+  useSharing,
+} from './kit/together/together';
 export { ArrowEnds } from './kit/relate.tsx';
 export { relate, thingAt } from './kit/relate';
 export { Leads } from './leads.tsx';

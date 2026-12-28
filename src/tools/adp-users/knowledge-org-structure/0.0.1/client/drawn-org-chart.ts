@@ -8,11 +8,11 @@ import type {
   Point,
   Presence,
   Shown,
+  Together,
 } from '../../../../../core/client/portal/tool/kit';
 import type { OrgDocument } from '../document';
 import { LINE_TYPES, LINE_TYPE_NAMES, childrenOf, linesOf, parentOf, topsOf } from './operations';
 import { type Finding, addLine, whyNotLine } from './folds-lines-and-findings';
-import type { Together } from './opened';
 import type { Laid } from './layout';
 import type { RefObject } from 'preact';
 
@@ -87,7 +87,7 @@ export interface DrawnOrgChart {
     band: (elements: readonly string[], adds: boolean) => void;
     key: (event: KeyboardEvent) => boolean;
   };
-  findingOf: Map<string, Finding>;
+  findingOf: ReadonlyMap<string, Finding>;
   keys: KeyScope;
   menu: (event: MouseEvent) => void;
   everything: () => MenuEntry[];

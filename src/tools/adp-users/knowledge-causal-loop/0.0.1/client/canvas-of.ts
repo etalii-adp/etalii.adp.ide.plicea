@@ -2,10 +2,7 @@
 import {
   type Choice,
   type DeepReadonly,
-  type Doing,
-  type MenuEntry,
   type Point,
-  type Presence,
   type PropGroup,
   type PropRow,
   type PropSheet,
@@ -302,13 +299,3 @@ export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point
   const { moved } = laidOut(doc);
   return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
 };
-
-/* what a causal loop diagram asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  /* the entry "Collaborate" of its context menus, where the page offers one */
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}

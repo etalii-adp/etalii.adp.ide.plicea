@@ -1,7 +1,6 @@
 /* What the canvas of a timeline does: choosing, dragging, linking and editing its elements. */
-import type { Shown } from '../../../../../core/client/portal/tool/kit';
+import type { Shown, Together } from '../../../../../core/client/portal/tool/kit';
 import type { TimelineDocument } from '../document';
-import type { Together } from './opened';
 import type { VNode } from 'preact';
 import type { DrawnTimeline } from './drawn-timeline';
 import { useTimelineState } from './use-timeline/timeline-state';
@@ -31,11 +30,11 @@ export function useTimeline(
   Asked: (props: { label: string; value: string }) => VNode,
 ): DrawnTimeline {
   const timelineState = useTimelineState({
-    kept,
+    doc: kept,
     together,
     item,
-    naming,
-    name,
+    renaming: naming,
+    rename: name,
     way,
     locked,
     choose,
@@ -63,6 +62,9 @@ export function useTimeline(
     band,
     held,
     looked,
+    pointed,
+    away,
+    unfollow,
   } = timelineState;
   if (!doc || !laid || !doc.elements.length) {
     return { stop: 0 as const, host, up, offered, arranging, adds };
@@ -114,6 +116,9 @@ export function useTimeline(
     laid,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     no,
     run,
     offered,

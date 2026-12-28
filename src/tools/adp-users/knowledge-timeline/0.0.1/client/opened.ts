@@ -1,9 +1,6 @@
 import {
   type DeepReadonly,
-  type Doing,
-  type MenuEntry,
   type Point,
-  type Presence,
   type PropRow,
   type PropSheet,
   type Sheets,
@@ -13,6 +10,8 @@ import {
   removes,
   toolBy,
   typed,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { TimelineDocument, TimelineElement } from '../document';
 import {
@@ -100,17 +99,7 @@ export const viewWith = ({
       View: shown =>
         Timeline({
           ...shown,
-          together: {
-            offer: () => host.collaboration.offer(shown.item),
-            presence: () => host.collaboration.presence(shown.item),
-            watch: changed => host.collaboration.watch(shown.item, changed),
-            report: what => {
-              host.collaboration.report(shown.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(shown.item, id);
-            },
-          },
+          together: togetherOf(host, shown.item),
         }),
       empty: () => ({ timeline: 1, elements: [], connections: [] }),
       follow: followElements,
@@ -243,15 +232,6 @@ export const viewWith = ({
       },
     }),
   );
-
-/* what a timeline asks of a collaboration, for the document it shows (spec 102) */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /* the ways to work on a timeline: select and move, or relate its elements */
 export const WAYS = relationWays(

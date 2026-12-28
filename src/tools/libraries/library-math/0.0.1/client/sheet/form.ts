@@ -4,7 +4,6 @@
    that is a SheetForm, which each of them hands in. */
 import type {
   Collaborator,
-  Doing,
   HeldSelect,
   KeyScope,
   MenuEntry,
@@ -15,6 +14,7 @@ import type {
   Shown,
   ToolboxGroup,
   selectingOf,
+  Together,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import type { Command, Item, Sheet, Step } from '../../public';
@@ -112,15 +112,6 @@ export interface ItemPlace {
 
 /** What changing a sheet takes of the page. */
 export type SheetChange = Pick<Shown<TextBox>, 'host' | 'item' | 'change'>;
-
-/** What a sheet asks of a collaboration, for the document it shows (spec 102). */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /** The props the template of a sheet is drawn with. */
 export type SheetShown = Shown<TextBox> & { together?: Together; groups: readonly ToolboxGroup[] };

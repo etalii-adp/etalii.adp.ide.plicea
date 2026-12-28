@@ -4,7 +4,6 @@ import {
   type KeyScope,
   type MenuEntry,
   SELECT,
-  middleOf,
   pickedOf,
   wayOfKey,
 } from '../../../../../../core/client/portal/tool/kit';
@@ -36,10 +35,6 @@ export interface FormulaOperationsParts {
   readonly framed: DrawnMolecule[];
   readonly keys: KeyScope;
   readonly menu: (event: MouseEvent) => void;
-  readonly pointed: (event: PointerEvent) => void;
-  readonly away: () => void;
-  readonly looked: () => void;
-  readonly unfollow: (event: PointerEvent) => void;
   readonly boxOf: (key: string) => { x: number; y: number; width: number; height: number } | undefined;
 }
 
@@ -47,14 +42,13 @@ export interface FormulaOperationsParts {
 interface FormulaOperationsPartsGiven extends Pick<FormulaShown, 'locked' | 'groups' | 'host' | 'item' | 'pick'> {
   readonly doc: NonNullable<FormulaShown['doc']>;
   readonly choose: FormulaShown['choose'];
-  readonly together: FormulaShown['together'];
   readonly read: Read;
 }
 
 /** What a person does with a structural formula, by its menus and its keys. */
 export function makeFormulaOperations(
-  { doc, locked, groups, choose, host, item, pick, together, read }: FormulaOperationsPartsGiven,
-  { selecting, hovered, shared, plane }: FormulaState,
+  { doc, locked, groups, choose, host, item, pick, read }: FormulaOperationsPartsGiven,
+  { selecting, hovered }: FormulaState,
   { run, chosen, no, offered, drawn, surfaceOf, pointOf }: FormulaGesturesParts,
 ): FormulaOperationsParts {
   /* the keys: over an atom or a bond they work on it; else a way by its key, and Escape selects nothing */
@@ -266,35 +260,6 @@ export function makeFormulaOperations(
     const at = surfaceOf() ? fromPlane(drawn, pointOf(event)) : undefined;
     host.shell.menu(keys.length ? actions(keys) : everything(at), event.clientX, event.clientY);
   };
-  /* the pointer of this page, told to the others while the formula is shared */
-  const pointed = (event: PointerEvent): void => {
-    if (shared) {
-      together?.report({ pointer: pointOf(event) });
-    }
-  };
-  const away = (): void => {
-    if (shared) {
-      together?.report({ pointer: null });
-    }
-  };
-  const looked = (): void => {
-    if (!shared) {
-      return;
-    }
-    requestAnimationFrame(() => {
-      const surface = plane.current?.closest<HTMLElement>('.surf');
-      const view = surface && middleOf(surface);
-      if (view) {
-        together?.report({ view });
-      }
-    });
-  };
-  /* a page that moves its surface itself follows no one */
-  const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.co-row')) {
-      together?.follow(null);
-    }
-  };
   /* the box of what another selected, where it shows */
   const boxOf = (key: string): { x: number; y: number; width: number; height: number } | undefined => {
     const atom = drawn.atomAt.get(key);
@@ -314,5 +279,5 @@ export function makeFormulaOperations(
   };
   /* the molecules that are selected as a whole, framed */
   const framed = drawn.molecules.filter(one => selecting.on(one.key));
-  return { framed, keys, menu, pointed, away, looked, unfollow, boxOf };
+  return { framed, keys, menu, boxOf };
 }

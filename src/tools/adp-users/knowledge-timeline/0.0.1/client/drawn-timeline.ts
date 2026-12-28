@@ -12,9 +12,9 @@ import {
   type ToolHost,
   placeOver,
   useZoom,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { type Dispatch, type StateUpdater, useLayoutEffect, useRef } from 'preact/hooks';
-import type { Together } from './opened';
 import type { TimelineDocument, TimelineElement } from '../document';
 import type { Finding } from './arrange-and-check';
 
@@ -126,6 +126,9 @@ export type DrawnTimeline =
         key: (event: KeyboardEvent) => boolean;
       };
       looked: () => void;
+      pointed: (event: PointerEvent) => void;
+      away: () => void;
+      unfollow: (event: PointerEvent) => void;
       no: string | null;
       run: (operation: (doc: TimelineDocument) => string, typing?: boolean) => void;
       offered: () => MenuEntry[];
@@ -138,7 +141,7 @@ export type DrawnTimeline =
         readonly to: string;
         readonly label?: string;
       }>;
-      findingOf: Map<string, Finding>;
+      findingOf: ReadonlyMap<string, Finding>;
       placeOf: (x: number, y: number) => { time: number; row: number };
       typed: (key: string, text: string) => void;
       relateFrom: (event: PointerEvent, at: number, backwards: boolean) => void;

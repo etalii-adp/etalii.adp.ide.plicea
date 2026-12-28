@@ -32,7 +32,7 @@ interface SvgActionsPartsGiven {
 /** The menus of an SVG drawing: the order, the groups, the turns and the points of its shapes. */
 export function makeSvgActions(
   { document }: SvgActionsPartsGiven,
-  { host, item, text, choose, pick, marked, together, enter }: SvgState,
+  { host, item, text, choose, pick, marked, offered, enter }: SvgState,
   { run, ids, no, view, into, parent, selectedBox, nodes, only, mode }: SvgSurfaceParts,
   { pathNode, takePoint, typeIn, written, changePath }: SvgShapingParts,
 ): SvgActionsParts {
@@ -98,10 +98,6 @@ export function makeSvgActions(
   function parentKeys(): string[] {
     return parent.children.filter(one => one.drawn).map(one => one.key);
   }
-  const offered = (): MenuEntry[] => {
-    const entry = together?.offer();
-    return entry ? ['-', entry] : [];
-  };
   const flip = (across: boolean): void => {
     if (selectedBox) {
       const m = across ? scaled(-1, 1, middleOf(selectedBox)) : scaled(1, -1, middleOf(selectedBox));

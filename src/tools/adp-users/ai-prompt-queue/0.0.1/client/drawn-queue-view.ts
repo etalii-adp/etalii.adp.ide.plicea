@@ -3,10 +3,10 @@ import { type Dispatch, type StateUpdater, useLayoutEffect, useMemo, useRef, use
 import type { RefObject } from 'preact';
 import type { Root } from 'mdast';
 import { treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
-import type { QueuePage, Together } from './opened';
+import type { QueuePage } from './opened';
 import type { Entry, EntryState, Queue } from './queue';
 import type { QueueFilter, QueueTab } from './filter';
-import type { Collaborator, KeyScope, Presence } from '../../../../../core/client/portal/tool/kit';
+import type { Collaborator, KeyScope, Presence, Together } from '../../../../../core/client/portal/tool/kit';
 
 /* what Prompt shows and what its events do, worked out before it is drawn */
 export function usePrompt({

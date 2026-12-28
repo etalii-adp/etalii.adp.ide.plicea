@@ -11,9 +11,11 @@ import {
   slid,
   toolBy,
   typed,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument, Inspection } from '../document';
-import { type Link, type Together, canvasOf, inScenario, placeAt, scenarioGroup, stepped } from './canvas-of';
+import { type Link, canvasOf, inScenario, placeAt, scenarioGroup, stepped } from './canvas-of';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { shownOf } from './scenarios/scenarios';
@@ -56,17 +58,7 @@ export const viewWith = ({
           ...shown,
           doc: shown.doc && shownOf(shown.doc),
           change: inScenario(shown.change),
-          together: {
-            offer: () => host.collaboration.offer(shown.item),
-            presence: () => host.collaboration.presence(shown.item),
-            watch: changed => host.collaboration.watch(shown.item, changed),
-            report: what => {
-              host.collaboration.report(shown.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(shown.item, id);
-            },
-          },
+          together: togetherOf(host, shown.item),
         }),
       empty: () => ({ variables: [], links: [], loops: [] }),
       follow: followElements,

@@ -1,10 +1,7 @@
 import {
   type Choice,
   type DeepReadonly,
-  type Doing,
-  type MenuEntry,
   type Point,
-  type Presence,
   type PropField,
   type Sheets,
   type Shown,
@@ -15,6 +12,8 @@ import {
   slid,
   toolBy,
   typed,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument, CascadingRoute, CascadingState } from '../document';
 import { LEAST, MOST, ROUTES, STRAIGHT } from '../disk/values';
@@ -93,17 +92,7 @@ export const viewWith = ({
       View: given =>
         Cascading({
           ...given,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }),
       empty: () => ({ elements: [], dependencies: [] }),
       follow: followElements,
@@ -320,15 +309,6 @@ export const placeAt = (doc: DeepReadonly<CascadingDocument>, at: Point): Point 
   const { moved } = laidOut(doc);
   return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
 };
-
-/* what a cascading dependency graph asks of a collaboration, for the document it shows (spec 102) */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /* the ways to work on the graph: select and move, or draw the dependencies between its elements */
 export const WAYS = relationWays(

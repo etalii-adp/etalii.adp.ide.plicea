@@ -1,6 +1,6 @@
 /* An open report: what is chosen, its views, its changes and the gestures on its pages. */
 import { type DrawnReport, HANDLES, K, type ReportShown, handlePoint } from './opened';
-import { SELECT, joined, middleOf as sightOf, pickedOf } from '../../../../../core/client/portal/tool/kit';
+import { SELECT, joined, pickedOf } from '../../../../../core/client/portal/tool/kit';
 import { REPORT, SECTION } from './properties';
 import { useReportState } from './use-report/report-state';
 import { makeReportSurface } from './use-report/report-surface';
@@ -27,6 +27,9 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
     tell,
     type,
     shared,
+    away,
+    looked,
+    unfollow,
     together,
     live,
     tip,
@@ -125,27 +128,10 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
     pointed,
     away: () => {
       tell(null);
-      if (shared) {
-        together?.report({ pointer: null });
-      }
+      away();
     },
-    looked: () => {
-      if (shared) {
-        requestAnimationFrame(() => {
-          const surface = plane.current?.closest<HTMLElement>('.surf');
-          const at = surface && sightOf(surface);
-          if (at) {
-            together?.report({ view: at });
-          }
-        });
-      }
-    },
-    /* a page that moves its surface itself follows no one */
-    unfollow: event => {
-      if (shared?.following && !(event.target as Element).closest('.co-row')) {
-        together?.follow(null);
-      }
-    },
+    looked,
+    unfollow,
     follow: id => {
       together?.follow(id);
     },

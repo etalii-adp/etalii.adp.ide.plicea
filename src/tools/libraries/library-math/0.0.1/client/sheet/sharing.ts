@@ -3,7 +3,7 @@
 import type { Drawing } from './form';
 import { stepKey } from './names';
 import { zoomOf } from './pointing';
-import { middleOf, onPlane } from '../../../../../../core/client/portal/tool/kit';
+import { onPlane } from '../../../../../../core/client/portal/tool/kit';
 
 /** Tells the others where the pointer of this page is. */
 export function pointed({ plane, shared, shown }: Drawing, event: PointerEvent): void {
@@ -17,20 +17,6 @@ export function away({ shared, shown }: Drawing): void {
   if (shared) {
     shown.together?.report({ pointer: null });
   }
-}
-
-/** Tells the others what this page looks at, once its surface has moved. */
-export function looked({ plane, shared, shown }: Drawing): void {
-  if (!shared) {
-    return;
-  }
-  requestAnimationFrame(() => {
-    const surface = plane.current?.closest<HTMLElement>('.surf');
-    const view = surface && middleOf(surface);
-    if (view) {
-      shown.together?.report({ view });
-    }
-  });
 }
 
 /** Stops following another: a page that moves its surface itself follows no one. */

@@ -47,14 +47,13 @@ interface FormulaGesturesPartsGiven extends Pick<
 > {
   readonly way: FormulaShown['way'];
   readonly doc: NonNullable<FormulaShown['doc']>;
-  readonly together: FormulaShown['together'];
   readonly read: Read;
 }
 
 /** Drawing atoms and bonds on a structural formula with the mouse. */
 export function makeFormulaGestures(
-  { locked, way, change, host, item, picked, pick, doc, together, read }: FormulaGesturesPartsGiven,
-  { findings, moving, plane, selecting, move, held, drawBand, hovered }: FormulaState,
+  { locked, way, change, host, item, picked, pick, doc, read }: FormulaGesturesPartsGiven,
+  { findings, moving, plane, selecting, move, held, drawBand, hovered, offered }: FormulaState,
 ): FormulaGesturesParts {
   const problems = new Map<string, string>();
   for (const finding of findings) {
@@ -214,11 +213,6 @@ export function makeFormulaGestures(
   };
   const over = (key: string | null): void => {
     hovered.current = key === null ? null : { key, of: doc };
-  };
-  /* the entry Collaborate, where the page offers it */
-  const offered = (): MenuEntry[] => {
-    const entry = together?.offer();
-    return entry ? ['-', entry] : [];
   };
   return { run, chosen, no, offered, drawn, surfaceOf, pointOf, press, whole, clicked, over };
 }

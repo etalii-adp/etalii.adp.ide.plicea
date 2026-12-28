@@ -1,7 +1,6 @@
 /* What an open dependency graph shows and does, kept while it is open. */
-import type { Shown } from '../../../../../core/client/portal/tool/kit';
+import type { Shown, Together } from '../../../../../core/client/portal/tool/kit';
 import type { DependencyDocument } from '../document';
-import type { Together } from './opened';
 import type { DrawnDependencies } from './drawn-dependencies';
 import { useGraphState } from './use-dependencies/graph-state';
 import { makeGraphGestures } from './use-dependencies/graph-gestures';
@@ -25,11 +24,11 @@ export function useDependencies({
   rename: name,
 }: Shown<DependencyDocument> & { together?: Together }): DrawnDependencies {
   const graphState = useGraphState({
-    kept,
+    doc: kept,
     together,
     item,
-    naming,
-    name,
+    renaming: naming,
+    rename: name,
     way,
     locked,
     choose,
@@ -53,6 +52,9 @@ export function useDependencies({
     refused,
     held,
     looked,
+    pointed,
+    away,
+    unfollow,
   } = graphState;
   if (!doc?.elements.length) {
     return { stop: 0 as const, host, up, everything };
@@ -82,6 +84,9 @@ export function useDependencies({
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     everything,
     boxes,
     curves,

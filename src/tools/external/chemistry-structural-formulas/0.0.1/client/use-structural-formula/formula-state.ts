@@ -1,26 +1,27 @@
 /* What the page of a structural formula keeps: what it read, and what is selected and dragged. */
-import { type Dispatch, type StateUpdater, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { type Dispatch, type StateUpdater, useRef, useState } from 'preact/hooks';
 import {
   type DeepReadonly,
   type HeldSelect,
-  type Presence,
   SELECT,
   type Selecting,
   selectingOf,
-  showMiddle,
   useFollowed,
   useHeldSelect,
+  useFindings,
+  useSelectionTold,
+  useSharing,
+  type Sharing,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { CmlBox } from '../../document';
 import type { Band, FormulaShown, Moving } from '../opened';
 import { followElements } from '../follow';
 import { type Read, readOf } from '../shared';
-import { present } from '../../../../../../core/platform/present';
 import type { CmlFinding } from '../../format/findings';
 import type { RefObject } from 'preact';
 
 /** What the other parts of the page take from here. */
-export interface FormulaState {
+export interface FormulaState extends Sharing {
   readonly read: Read | null;
   readonly findings: CmlFinding[];
   readonly moving: Moving | null;
@@ -30,7 +31,6 @@ export interface FormulaState {
   readonly held: HeldSelect;
   readonly drawBand: Dispatch<StateUpdater<Band | null>>;
   readonly hovered: RefObject<{ key: string; of: DeepReadonly<CmlBox> } | null>;
-  readonly shared: Presence | null;
   readonly band: Band | null;
 }
 
@@ -57,17 +57,8 @@ export function useFormulaState({
   change,
   host,
 }: FormulaStateGiven): FormulaState {
-  /* drawn again whenever what the others are doing changed */
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(times => times + 1);
-      }),
-    [item.id],
-  );
-  const shared = together?.presence() ?? null;
   const plane = useRef<HTMLDivElement>(null);
+  const sharing = useSharing(together, item, plane);
   const [moving, move] = useFollowed<CmlBox, Moving | null>(
     { doc, follow: followElements, first: null },
     (was, at) => was && { ...was, keys: was.keys.flatMap(key => at(key) ?? []) },
@@ -85,40 +76,15 @@ export function useFormulaState({
   const read = doc ? readOf(doc.text) : null;
   /* what is wrong is listed in the Problems while it shows; picking one there selects what it is about */
   const findings = read?.findings ?? [];
-  useEffect(() => {
-    host.problems.report(
-      item,
-      findings.map(finding => ({
-        severity: finding.severity,
-        message: `${finding.message} (line ${finding.line})`,
-        ...(finding.element
-          ? {
-              select: () => {
-                pick(present(finding.element, 'finding.element'));
-              },
-            }
-          : {}),
-      })),
-    );
-  });
-  useEffect(
-    () => () => {
-      host.problems.report(item, []);
-    },
-    [item.id],
+  useFindings(
+    { host, item, pick },
+    findings.map(({ severity, message, line, element }) => ({
+      severity,
+      message: `${message} (line ${line})`,
+      element,
+    })),
   );
   /* what this page selected, told to the others while the formula is shared */
-  useEffect(() => {
-    if (shared) {
-      together?.report({ selection: [...selecting.ids] });
-    }
-  }, [!!shared, picked]);
-  const followed = shared?.following?.view;
-  useLayoutEffect(() => {
-    const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) {
-      showMiddle(surface, item.id, followed);
-    }
-  }, [followed?.x, followed?.y]);
-  return { read, findings, moving, plane, selecting, move, held, drawBand, hovered, shared, band };
+  useSelectionTold(together, sharing.shared, selecting.ids);
+  return { ...sharing, read, findings, moving, plane, selecting, move, held, drawBand, hovered, band };
 }

@@ -33,12 +33,12 @@ import {
   SelectionFrame,
   Steady,
   Surface,
-  onPlane,
   type Shown,
   keyScope,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, connectionMiddle, connectionPath, outOf, into, titleOf, useTimeGrid } from './opened';
+import { viewWith, connectionMiddle, connectionPath, outOf, into, titleOf, useTimeGrid } from './opened';
 import { useTimeRuler } from './drawn-timeline';
 import { useTimeline } from './use-timeline';
 import { nth } from '../../../../../core/platform/present';
@@ -134,6 +134,9 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
     laid,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     offered,
     arranging,
     adds,
@@ -195,11 +198,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -240,16 +239,8 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
             class={'dg km-time' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${laid.width}px;height:${laid.height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
           >
             <TimeGrid laid={laid} />
             <svg>
