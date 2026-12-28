@@ -16,6 +16,7 @@
      host. */
 import type { GitRow, GitRows } from '../port';
 import { ignored, log } from '../../log';
+import { environment, gitTraceSet } from '../../environment';
 import { type Row, TABLE } from './run/table';
 import { invalid } from './run/arguments';
 import { drop } from '../../platform/drop';
@@ -73,7 +74,7 @@ export type GitRunner = (within: string, name: GitRow, values: readonly unknown[
 /* Where the environment names a file with ADP_GIT_TRACE, every start of git is written there with how long it took,
    and what the watcher of a repository's state heard and did: for finding out where the time between a change and
    the page showing it goes on a computer where it is long. Nothing is written otherwise. */
-const traceTo = process.env.ADP_GIT_TRACE;
+const traceTo = gitTraceSet();
 export const gitTrace: ((said: string) => void) | undefined = traceTo
   ? said => {
       try {
@@ -158,7 +159,7 @@ export function tracked<N extends GitRow, T>(
 /* runs git itself */
 function execute(within: string, row: Row): Promise<Ran> {
   const env: NodeJS.ProcessEnv = {
-    ...process.env,
+    ...environment(),
     GIT_TERMINAL_PROMPT: '0',
     GIT_LITERAL_PATHSPECS: row.plainPaths ? '0' : '1',
   };

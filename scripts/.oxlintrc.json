@@ -29,6 +29,7 @@
     "plicea/clear-anchors": "error",
     "plicea/documented-exports": ["error", { "kinds": ["function", "class"] }],
     "plicea/linear-regex": "error",
+    "plicea/no-html-as-text": "error",
     "plicea/reduce-initial-value": "error",
     "unicorn/no-object-as-default-parameter": "error",
     "plicea/callback-takes-its-own": "error",

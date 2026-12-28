@@ -3,6 +3,7 @@
    names none). What nobody caught is written down too: a promise that was rejected and never taken leaves the program
    running, as one call that failed says nothing of the others; an error that was thrown past everything leaves it in a
    state nobody knows, so it is written down and the program ends. */
+import { logLevelSet } from '../core/environment';
 import { log, logLevelOf, logsTo, type LogRecord } from '../core/log';
 
 const line = (record: LogRecord): string => {
@@ -17,7 +18,7 @@ const line = (record: LogRecord): string => {
 /* starts the program's records, and takes what nobody caught; called once, before anything else is started */
 export function startLogging(
   write: (text: string) => void = text => void process.stderr.write(text),
-  level: string | undefined = process.env.PLICEA_LOG,
+  level: string | undefined = logLevelSet(),
 ): void {
   logsTo(
     record => {

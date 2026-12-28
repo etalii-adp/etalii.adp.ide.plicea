@@ -26,6 +26,7 @@ import { saveTyped } from '../tools/code';
 import { conflictsFollow } from '../tools/compare/merge';
 import { dropSkeleton, showSkeleton } from './skeleton';
 import { mountWindowDocuments } from '../documents/window-documents';
+import { followSpace } from '../../tool/kit/controls/select/held-select';
 
 /* A part of the page: it reads the stores it names, what every part shows (state.ts pageChanged), and what it draws
    reads besides; it is drawn again when any of that changed. */
@@ -81,6 +82,7 @@ function followParts(): boolean {
 export async function startShell(): Promise<boolean> {
   /* every part shows the shape of what it will show while the project is opened and read */
   showSkeleton();
+  followSpace();
   if (!(await openStorage())) {
     return false;
   }

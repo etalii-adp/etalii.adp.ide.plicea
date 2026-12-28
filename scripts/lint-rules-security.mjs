@@ -139,7 +139,37 @@ const secretInSteadyTime = {
   }),
 };
 
+/* what reads a text as markup, by the member it is set or called as */
+const MARKUP_SET = new Set(['innerHTML', 'outerHTML', 'srcdoc']);
+const MARKUP_CALLED = new Set(['insertAdjacentHTML', 'setHTMLUnsafe', 'parseHTMLUnsafe', 'createContextualFragment']);
+const HTML_AS_TEXT =
+  'What is written as markup runs what is in it (ADP-SECURITY-004): draw a template with draw() of portal/dom.ts, or set textContent.';
+const memberName = node =>
+  node.type !== 'MemberExpression'
+    ? undefined
+    : node.computed
+      ? node.property.type === 'Literal' && node.property.value
+      : node.property.name;
+/* A page is drawn from templates, which write every value as text. Nothing sets the markup of an element. */
+const noHtmlAsText = {
+  create: context => ({
+    AssignmentExpression(node) {
+      if (MARKUP_SET.has(memberName(node.left))) {
+        context.report({ node: node.left, message: HTML_AS_TEXT });
+      }
+    },
+    CallExpression(node) {
+      const name = memberName(node.callee);
+      const isDocument = node.callee.type === 'MemberExpression' && /^(?:document|doc)$/.test(node.callee.object.name);
+      if (MARKUP_CALLED.has(name) || (isDocument && (name === 'write' || name === 'writeln'))) {
+        context.report({ node: node.callee, message: HTML_AS_TEXT });
+      }
+    },
+  }),
+};
+
 export const securityRules = {
+  'no-html-as-text': noHtmlAsText,
   'no-guessed-secret': noGuessedSecret,
   'no-plain-http': noPlainHttp,
   'owners-mode': ownersMode,

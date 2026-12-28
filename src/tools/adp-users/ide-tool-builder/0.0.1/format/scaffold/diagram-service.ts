@@ -70,6 +70,7 @@ const thingOf = (doc: ToolDocument, named: string): Thing =>
     ),
   );
 
+/** The document in words, for the agent: its things, how they are related, and what is wrong in it. */
 export function describe(doc: ToolDocument): string {
   const names = new Map(doc.things.map(one => [one.id, one.name]));
   return [
