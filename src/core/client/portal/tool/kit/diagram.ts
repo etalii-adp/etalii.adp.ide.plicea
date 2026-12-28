@@ -104,10 +104,7 @@ export const runOf =
   };
 
 /** What a diagram is handed to show, with the collaboration on it. */
-export type DiagramShown<T> = Pick<
-  Shown<T>,
-  'host' | 'item' | 'doc' | 'picked' | 'pick' | 'locked' | 'change' | 'renaming' | 'rename'
-> & {
+export type DiagramShown<T> = Omit<Shown<T>, 'shows' | 'named' | 'open' | 'up' | 'way' | 'choose'> & {
   readonly way?: string | undefined;
   readonly choose?: ((way: string) => void) | undefined;
   readonly together?: Together | undefined;
