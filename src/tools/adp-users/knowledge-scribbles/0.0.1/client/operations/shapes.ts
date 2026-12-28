@@ -27,7 +27,7 @@ import {
 } from '../../document';
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import { boxed, tenth } from '../geometry/traced';
-import { primitiveOf } from '../primitives/primitives';
+import { primitiveOf } from '../../../../../libraries/library-shapes/0.0.1/public';
 import { nth } from '../../../../../../core/platform/present';
 
 /* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape or a memo is

@@ -15,7 +15,7 @@ import {
   type ScribblesShape,
   type ScribblesStroke,
 } from '../document';
-import { primitives, spelled } from '../client/primitives/primitives';
+import { primitives, spelled } from '../../../../libraries/library-shapes/0.0.1/public';
 import {
   amongOf,
   anchorOf,

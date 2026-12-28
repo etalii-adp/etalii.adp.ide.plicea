@@ -55,7 +55,7 @@ import { boundsOf, shapeAt, under } from './geometry';
 import { type Left, type Pens, type Selects, type Texts, type Together, viewWith } from './opened/view-with';
 import { useLayers } from './opened/use-layers';
 import { useScribbles } from './opened/use-scribbles';
-import { colourOf } from './objects';
+import { colourOf } from './objects/letters';
 import { Anchors, Ends, Framed } from './opened/framed.tsx';
 import { CLICK, LIMITS, reachOf } from './opened';
 import { MEMO, SELECT } from './ways';

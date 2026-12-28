@@ -7,10 +7,10 @@
    FR-007). The tools that use it depend on it as on any tool. */
 import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
-/* the tools it depends on (src/core/platform/kind.ts, ToolNeed): Scribbles, whose described shapes it draws, and the
+/* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the shapes library, whose described shapes it draws, and the
    system tools it reaches */
 export const needs = [
-  { tool: 'knowledge-scribbles', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-shapes', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },

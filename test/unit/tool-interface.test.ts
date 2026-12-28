@@ -545,3 +545,59 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
   }
   assert.deepEqual(wrong, [], 'what a tool needs is not what it uses');
 });
+
+/* A library is what tools share, so it is taken away last: it needs no tool a person adds to a project, and a person who
+   takes such a tool away loses that tool alone. Nor do the tools that cannot run without each other go round: one that
+   needs another is loaded after it. */
+test('a library needs no tool of a user, and what tools cannot run without does not go round', async () => {
+  const USERS = ['src/tools/adp-users', 'src/tools/external', 'src/tools/external/github'];
+  const SHARED = ['src/tools/libraries', 'src/tools/languages', 'src/tools/base', 'src/tools/ide'];
+  const required = new Map<string, string[]>();
+  const users = new Set<string>();
+  const libraries = new Set<string>();
+  for (const set of [...USERS, ...SHARED]) {
+    for (const entry of await readdir(set, { withFileTypes: true })) {
+      const folder = join(set, entry.name);
+      const version = entry.isDirectory() ? versionOf(folder) : undefined;
+      if (!version) {
+        continue;
+      }
+      const needs = needsIn(statementOf(join(folder, version)));
+      required.set(
+        entry.name,
+        needs.filter(need => !need.optional).map(need => need.tool),
+      );
+      if (USERS.includes(set)) {
+        users.add(entry.name);
+      }
+      if (set === 'src/tools/libraries') {
+        libraries.add(entry.name);
+      }
+    }
+  }
+  const wrong = [...libraries].flatMap(library =>
+    present(required.get(library), library)
+      .filter(need => users.has(need))
+      .map(need => `${library} needs ${need}: what they share is a library of its own`),
+  );
+  /* what is on the way from a tool, to find one that leads back to itself */
+  const done = new Set<string>();
+  const follow = (tool: string, way: readonly string[]): void => {
+    if (way.includes(tool)) {
+      wrong.push(`${[...way.slice(way.indexOf(tool)), tool].join(' needs ')}`);
+      return;
+    }
+    if (done.has(tool)) {
+      return;
+    }
+    for (const need of required.get(tool) ?? []) {
+      follow(need, [...way, tool]);
+    }
+    done.add(tool);
+  };
+  for (const tool of required.keys()) {
+    follow(tool, []);
+  }
+  assert.ok(libraries.size > 20 && users.size > 60);
+  assert.deepEqual(wrong, []);
+});

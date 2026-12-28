@@ -9,7 +9,7 @@
    has from where it is made, so that a dependency names its two elements by them and the changes of several people
    are told apart while the graph is shared (spec 102).
 
-   A dependency is drawn along one of the routes connection lines take in Scribbles, whose public face draws them:
+   A dependency is drawn along one of the routes of the shapes library, which draws them:
    straight where it says none, or a curve, angled at right angles, or rounded at right angles with round corners. */
 import type { ROUTES } from './disk/values';
 

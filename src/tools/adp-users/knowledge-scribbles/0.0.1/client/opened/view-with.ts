@@ -53,9 +53,9 @@ import {
 } from './words-of-scribbles';
 import { type Added, type Drawn, type LineLook, type TextLook, addStroke, newObjectId } from '../operations/shapes';
 import { addLine, setLook, sharedLook } from '../operations/looks-and-lines';
-import { primitiveOf } from '../primitives/primitives';
+import { primitiveOf } from '../../../../../libraries/library-shapes/0.0.1/public';
 import { lookRows } from './look-rows';
-import { measure } from '../objects';
+import { measure } from '../objects/letters';
 import { leading, nth } from '../../../../../../core/platform/present';
 
 /* What adds an entry of the Toolbox to the drawing that shows, as it is drawn now: a shape of the primitive, with its

@@ -2,7 +2,7 @@
    called, the group the Toolbox shows it in, the size a shape of it is dropped at, the forms it is drawn with in a box
    of 100 by 100, the anchor points a connection line attaches to, and the part of its box a text is written in. The
    descriptions themselves are one file a group (primitives-<group>.ts), and primitives.ts joins them. */
-import { leading, nth } from '../../../../../../core/platform/present';
+import { leading, nth } from '../../../../../core/platform/present';
 
 /* the groups, in the order the Toolbox shows them, and what each is called there */
 export const PRIMITIVE_GROUPS = ['basic', 'arrows', 'flowchart', 'callouts', 'people', 'symbols'] as const;

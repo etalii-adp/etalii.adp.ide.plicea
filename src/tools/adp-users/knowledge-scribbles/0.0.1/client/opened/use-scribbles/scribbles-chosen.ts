@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { NOTHING, type Rubbing, type Tied, erasedBy } from '../../opened';
 import { said } from '../../geometry/traced';
 import { rubbed, sizedBy } from '../../geometry/erased';
-import { measure } from '../../objects';
+import { measure } from '../../objects/letters';
 import { type Among, amongOf } from '../../geometry';
 import { type Frame, frameOf } from '../../geometry/touched';
 import { nth } from '../../../../../../../core/platform/present';

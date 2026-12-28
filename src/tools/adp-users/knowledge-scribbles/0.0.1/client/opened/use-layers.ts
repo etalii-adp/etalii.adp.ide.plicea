@@ -6,7 +6,8 @@ import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit
 import type { ScribblesObject } from '../../document';
 import { type Among, amongOf, overlaid } from '../geometry';
 import { sizedBy } from '../geometry/erased';
-import { type Typed, measure } from '../objects';
+import type { Typed } from '../objects';
+import { measure } from '../objects/letters';
 
 /* the component that draws objects, which the template hands over */
 type Objects = FunctionComponent<{

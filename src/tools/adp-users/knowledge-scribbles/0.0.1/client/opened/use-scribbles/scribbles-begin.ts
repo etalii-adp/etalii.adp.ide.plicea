@@ -15,7 +15,7 @@ import {
 } from '../../opened';
 import { addLabel, addMemo, setText } from '../../operations/move-and-erase';
 import { tenth } from '../../geometry/traced';
-import { measure } from '../../objects';
+import { measure } from '../../objects/letters';
 import { nth } from '../../../../../../../core/platform/present';
 import { sizedBy } from '../../geometry/erased';
 import { type Handle, drawnAnew, inFrame } from '../../geometry/touched';

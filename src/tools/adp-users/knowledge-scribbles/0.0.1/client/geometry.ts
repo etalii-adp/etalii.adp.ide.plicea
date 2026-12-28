@@ -9,8 +9,17 @@ import {
   type ScribblesStroke,
 } from '../document';
 import { type Box, PEN_LOOKS, off, tenth, turned } from './geometry/traced';
-import { type Route, type RouteEnd, type Vector, distanceTo, markOf, routed } from './routes';
-import { type Side, outlined, primitiveOf } from './primitives/primitives';
+import {
+  type Route,
+  type RouteEnd,
+  type Side,
+  type Vector,
+  distanceTo,
+  markOf,
+  outlined,
+  primitiveOf,
+  routed,
+} from '../../../../libraries/library-shapes/0.0.1/public';
 import { nth } from '../../../../../core/platform/present';
 
 /* how far the line of an object reaches beyond its box */

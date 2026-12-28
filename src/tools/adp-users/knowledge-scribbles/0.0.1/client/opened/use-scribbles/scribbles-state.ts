@@ -15,7 +15,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { type Acting, LIMITS, NOTHING, type Pointers, type Rubbing, type Tied } from '../../opened';
 import type { ScribblesDocument, ScribblesObject } from '../../../document';
 import { sizedBy } from '../../geometry/erased';
-import { type Typed, measure } from '../../objects';
+import type { Typed } from '../../objects';
+import { measure } from '../../objects/letters';
 import { type Drawn, type LineLook, type Look, type TextLook, type Whole, addStroke } from '../../operations/shapes';
 import type { Eraser, Way } from '../../ways';
 import { boundsOf, fitted } from '../../geometry';

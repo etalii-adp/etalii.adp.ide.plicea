@@ -2,7 +2,7 @@
    has not. The tool draws every type of object the file holds, and a document is never drawn in part. */
 import type { Fault } from '../../../../../core/platform/client/reading';
 import type { ScribblesDocument, ScribblesObject } from '../document';
-import { primitiveOf } from './primitives/primitives';
+import { primitiveOf } from '../../../../libraries/library-shapes/0.0.1/public';
 
 /* what keeps one object from being drawn */
 function kept(object: ScribblesObject): Fault | undefined {

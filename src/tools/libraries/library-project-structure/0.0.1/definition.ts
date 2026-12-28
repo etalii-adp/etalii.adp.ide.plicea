@@ -1,6 +1,6 @@
-/* What a figure of the canvas is (figures.ts, and patterns.ts for the design patterns): a shape as Scribbles describes one,
+/* What a figure of the canvas is (figures.ts, and patterns.ts for the design patterns): a shape as the shapes library describes one,
    with what the canvas has to know of it beside. */
-import type { Anchor, Primitive } from '../../../adp-users/knowledge-scribbles/0.0.1/public';
+import type { Anchor, Primitive } from '../../../libraries/library-shapes/0.0.1/public';
 
 /* an anchor, and what an arrow at it means, where the figure says more of it than its side */
 export interface FigureAnchor extends Anchor {

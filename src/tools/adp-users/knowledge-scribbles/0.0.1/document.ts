@@ -4,6 +4,8 @@
    is made of, which is the tool's and not in the file. A connection line is where its two ends are, each attached to
    an anchor point of a shape or loose. A text is a label, which grows with what it says, or a memo, which wraps it in
    its box. A key that is not there has its default. */
+import { LINE_ENDS, type LineEnd, type RouteName, ROUTES } from '../../../libraries/library-shapes/0.0.1/public';
+
 export const OBJECT_TYPES = ['stroke', 'shape', 'line', 'text'] as const;
 export type ScribblesKind = (typeof OBJECT_TYPES)[number];
 export const PENS = ['pen', 'pencil', 'brush', 'marker', 'highlighter'] as const;
@@ -28,10 +30,10 @@ export const PALETTE = [
 /* a colour that is none of the palette: its value, drawn as chosen in both themes */
 export const COLOUR_VALUE = /^#[0-9a-f]{6}$/;
 export const NO_FILL = 'none';
-export const ROUTES = ['straight', 'curve', 'angled', 'rounded'] as const;
-export type ScribblesRoute = (typeof ROUTES)[number];
-export const LINE_ENDS = ['none', 'arrow', 'open-arrow', 'triangle', 'dot', 'diamond', 'bar'] as const;
-export type ScribblesLineEnd = (typeof LINE_ENDS)[number];
+/* the routes a connection line can take, and what can be drawn at its ends */
+export { LINE_ENDS, ROUTES };
+export type ScribblesRoute = RouteName;
+export type ScribblesLineEnd = LineEnd;
 export const TEXT_FORMS = ['label', 'memo'] as const;
 export type ScribblesTextForm = (typeof TEXT_FORMS)[number];
 export const FONTS = ['sans', 'serif', 'mono', 'hand', 'rounded'] as const;

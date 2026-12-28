@@ -3,7 +3,7 @@
    shows too. An arrow is the curve every canvas of Plicea draws (portal/ide/canvases/canvas.ts): between the sides that face
    each other, or, where an end is at an anchor, out of or into that anchor the way it leaves. Nothing here draws. */
 import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
-import { BOX_ANCHORS, type Side } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
+import { BOX_ANCHORS, type Side } from '../../../../libraries/library-shapes/0.0.1/public';
 import type { StructureDocument, StructureElement } from '../document';
 import type { FigureAnchor } from '../definition';
 import { drawnAs, elementOf } from '../operations';

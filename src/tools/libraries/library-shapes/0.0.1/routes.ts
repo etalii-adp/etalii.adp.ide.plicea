@@ -2,8 +2,13 @@
    two ends and the direction each leaves in, for the four routes; what is drawn at its begin and at its end; the
    middle of a route; and how far a place is from one. Nothing here knows a shape or a document: whoever draws a line
    says where its ends are. */
-import type { ScribblesLineEnd, ScribblesRoute } from '../document';
-import { nth } from '../../../../../core/platform/present';
+import { nth } from '../../../../core/platform/present';
+
+/* the routes a line can take, and what can be drawn at an end of it */
+export const ROUTES = ['straight', 'curve', 'angled', 'rounded'] as const;
+export type RouteName = (typeof ROUTES)[number];
+export const LINE_ENDS = ['none', 'arrow', 'open-arrow', 'triangle', 'dot', 'diamond', 'bar'] as const;
+export type LineEnd = (typeof LINE_ENDS)[number];
 
 /* a direction, as how far it goes right and down */
 export type Vector = readonly [number, number];
@@ -339,7 +344,7 @@ function curved(from: RouteEnd, to: RouteEnd, routing: Routing): Route {
 
 /* The route of a line between two ends: straight; a curve; angled, at right angles; or rounded, at right angles with
    round corners. It does not go around what lies between the ends. */
-export function routed(route: ScribblesRoute, from: RouteEnd, to: RouteEnd, routing: Routing = {}): Route {
+export function routed(route: RouteName, from: RouteEnd, to: RouteEnd, routing: Routing = {}): Route {
   if (route === 'curve') {
     return curved(from, to, routing);
   }
@@ -364,8 +369,8 @@ export interface Mark {
   filled: boolean;
   back: number;
 }
-/* The mark at an end of a line of a scribble, of a type and size, or nothing for none. */
-export function markOf(type: ScribblesLineEnd, size: number): Mark | undefined {
+/* The mark at an end of a line, of a type and size, or nothing for none. */
+export function markOf(type: LineEnd, size: number): Mark | undefined {
   const [long, wide] = [6 + 3 * size, 3 + 1.5 * size];
   switch (type) {
     case 'none':

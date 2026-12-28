@@ -1,5 +1,5 @@
 /* The members of a type in a structure, and the sketch of a pattern. */
-import { type Form, stretched } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
+import { type Form, stretched } from '../../../../libraries/library-shapes/0.0.1/public';
 import type { VNode } from 'preact';
 import type { Figure } from '../definition';
 import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';

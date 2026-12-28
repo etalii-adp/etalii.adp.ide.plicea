@@ -28,7 +28,7 @@
     "docs/"
   ],
   "peerDependencies": {
-    "@etalii/adp-plicea-tool-knowledge-scribbles": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-library-shapes": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-hierarchy": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",

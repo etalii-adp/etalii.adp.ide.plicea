@@ -1,5 +1,5 @@
 /* The primitives a shape of a drawing is made of, as descriptions (spec 100, research R10;
-   src/tools/adp-users/knowledge-scribbles/0.0.1/client/primitives/primitives.ts and one file a group beside it): what the tool offers, and
+   src/tools/adp-users/library-shapes/0.0.1/primitives/primitives.ts and one file a group beside it): what the tool offers, and
    the rules every description keeps, so that one more is one more description and nothing else. */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ import {
   SIDES,
   spelled,
   stretched,
-} from '../client/primitives/primitives';
+} from '../../../../libraries/library-shapes/0.0.1/public';
 import { userTools } from '../../../../../core/loader/set';
 import { leading, nth, present } from '../../../../../core/platform/present';
 
@@ -469,10 +469,15 @@ test('a primitive that no file of the tool names, described here and handed to t
   const drawing = (name: string): ScribblesDocument => ({
     objects: [{ id: 'a000000001', type: 'shape', order: 1, x: 0, y: 0, width: 80, height: 120, primitive: name }],
   });
-  /* no file of the tool names it */
-  const FOLDER = 'src/tools/adp-users/knowledge-scribbles/0.0.1/client';
-  for (const file of readdirSync(FOLDER, { recursive: true, encoding: 'utf8' }).filter(name => name.includes('.'))) {
-    assert.ok(!/kite/i.test(readFileSync(`${FOLDER}/${file}`, 'utf8')), `${file} names the kite`);
+  /* no file of the tool or of the library of shapes names it */
+  const FOLDERS = [
+    'src/tools/adp-users/knowledge-scribbles/0.0.1/client',
+    'src/tools/libraries/library-shapes/0.0.1/primitives',
+  ];
+  for (const folder of FOLDERS) {
+    for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(name => name.includes('.'))) {
+      assert.ok(!/kite/i.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} names the kite`);
+    }
   }
   /* and before it is handed to the tool there is none: not offered, not dropped, not read */
   const [were, basics] = [primitives().length, nth(primitivesBy(), 0).primitives.length];

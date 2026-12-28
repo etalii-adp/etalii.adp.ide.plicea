@@ -40,7 +40,7 @@ import { type AsLines, PASTE_STEP, backward, copied, duplicate, forward, paste, 
 import { objectLines, objectsOf } from '../../disk/disk';
 import type { ScribblesDocument } from '../../document';
 import { SHAPED, called, namedIn, written } from './words-of-scribbles';
-import { primitiveOf, primitivesBy, spelled } from '../primitives/primitives';
+import { primitiveOf, primitivesBy, spelled } from '../../../../../libraries/library-shapes/0.0.1/public';
 import { Sketch } from '../objects.tsx';
 import { remove } from '../operations/move-and-erase';
 import { leading } from '../../../../../../core/platform/present';

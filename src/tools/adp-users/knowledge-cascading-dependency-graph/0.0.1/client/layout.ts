@@ -3,12 +3,12 @@
    so that a box at a negative place shows too. A dependency runs from the edge of its input's box to the edge of the
    box that depends on it, where its arrowhead is; where two elements depend on each other, both lines bend a little,
    each to its own side, so that they do not lie on each other. A dependency whose route is a curve, angled or rounded
-   is routed as Scribbles routes a connection line (its public face): it leaves the middle of the side of its input's
+   is routed by the shapes library, as a line of Scribbles is: it leaves the middle of the side of its input's
    box that faces the other box and comes to the middle of the facing side of the other, each end moved a little along
    its side where the two depend on each other. Nothing here draws. */
 import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument, CascadingRoute } from '../document';
-import { routed, type RouteEnd, type Vector } from '../../../knowledge-scribbles/0.0.1/client/public';
+import { routed, type RouteEnd, type Vector } from '../../../../libraries/library-shapes/0.0.1/public';
 import { BOX, elementAt } from './operations';
 import { nth } from '../../../../../core/platform/present';
 
@@ -87,7 +87,7 @@ function sideOf(box: Placed, towards: Point, shift: number, gap: number): RouteE
     leaves,
   };
 }
-/* The line of a dependency along a route: straight as above, or as Scribbles routes it. */
+/* The line of a dependency along a route: straight as above, or as the shapes library routes it. */
 export function routedLine(from: Placed, to: Placed, bend: number, route: CascadingRoute = 'straight'): Line {
   if (route === 'straight') {
     return dependencyLine(from, to, bend);

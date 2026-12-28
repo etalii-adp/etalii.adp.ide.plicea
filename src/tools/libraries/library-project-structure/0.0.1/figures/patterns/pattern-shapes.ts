@@ -1,5 +1,5 @@
 /* The shapes the sketch of a design pattern is drawn with. */
-import type { Form, Side } from '../../../../../adp-users/knowledge-scribbles/0.0.1/public';
+import type { Form, Side } from '../../../../../libraries/library-shapes/0.0.1/public';
 import type { Figure, FigureAnchor } from '../../definition';
 
 const SIZE = { width: 150, height: 110 } as const;

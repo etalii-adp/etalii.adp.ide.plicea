@@ -36,7 +36,7 @@ export const needs = [
   { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'knowledge-scribbles', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-shapes', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

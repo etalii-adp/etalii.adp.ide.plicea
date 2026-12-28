@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { objectLines, objectsOf, readScribbles, writeScribbles } from '../disk/disk';
 import type { ScribblesDocument, ScribblesObject, ScribblesShape, ScribblesStroke, ScribblesText } from '../document';
-import { primitives, spelled } from '../client/primitives/primitives';
+import { primitives, spelled } from '../../../../libraries/library-shapes/0.0.1/public';
 import { amongOf, endAt, routeOf } from '../client/geometry';
 import type { Measure } from '../client/geometry/erased';
 import {
