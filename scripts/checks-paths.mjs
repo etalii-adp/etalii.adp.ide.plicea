@@ -9,22 +9,48 @@ import { runProgram } from './programs.mjs';
 const READ = /\.(?:md|tsx?|mjs|css|proto|ya?ml)$/;
 /* what is not ours to change, what is made, and what is about files that are nowhere on purpose */
 const LEFT = /^examples\/|\/(?:gen|fixtures|templates|schemes|reference)\/|PROVENANCE|LICENSE|^test\/unit\/checks/;
-const COMMENT = /\/\*[^]*?\*\/|(?<![:\w])\/\/[^\n]*|^\s*# [^\n]*/gm;
+const COMMENT = /\/\*|(?<![:\w])\/\/|^[\t ]*# /gm;
 /* a path from the root of the repository, in one of the folders whose names are nobody else's */
 const NAMED =
   /(?<![\w./@>-])(?:src\/(?:core|service|desktop|container|relay|tools)|docs|scripts|test\/(?:unit|e2e|support|merge|tools)|\.github)\/[\w.@/<>*{}$…-]*/g;
 const MADE = /^src\/core\/(?:service\/example|storage)\/gen(?:\/|$)|^docs\/open-source(?:\/|$)/;
 const ELSEWHERE = /etalii\.adp(?:\.\w+)*'s $/;
 
+/* the comments of a text, each with where it begins: one between its signs ends at the last of them, any other with its
+   line */
+function commentsOf(text) {
+  const found = [];
+  let past = 0;
+  for (const { 0: opens, index } of text.matchAll(COMMENT)) {
+    if (index < past) {
+      continue;
+    }
+    const end = opens === '/*' ? text.indexOf('*/', index + 2) : text.indexOf('\n', index);
+    past = end < 0 ? text.length : end;
+    found.push({ said: text.slice(index, past), index });
+  }
+  return found;
+}
+/* a path without the full stops and slashes a sentence ends it with */
+function withoutEnd(path) {
+  let end = path.length;
+  while (end && './'.includes(path[end - 1])) {
+    end--;
+  }
+  return path.slice(0, end);
+}
+
 /** The paths of a text that lead nowhere, given what is there: every file, and every folder a file is in. */
 export function goneIn(file, text, there) {
-  const said = file.endsWith('.md') ? [{ 0: text, index: 0 }] : [...text.matchAll(COMMENT)];
+  const said = file.endsWith('.md') ? [{ said: text, index: 0 }] : commentsOf(text);
   return said.flatMap(part =>
-    [...part[0].matchAll(NAMED)].flatMap(found => {
-      const path = found[0].replace(/[./]+$/, '');
-      const before = part[0]
+    [...part.said.matchAll(NAMED)].flatMap(found => {
+      const path = withoutEnd(found[0]);
+      const before = part.said
         .slice(Math.max(0, found.index - 40), found.index)
-        .replace(/\s*\n\s*/g, ' ')
+        .split('\n')
+        .map((line, at) => (at ? line.trimStart() : line))
+        .join(' ')
         .replace(/`$/, '');
       const known =
         /[<>*{}$…]/.test(found[0]) ||
@@ -33,7 +59,7 @@ export function goneIn(file, text, there) {
         (path.startsWith('docs/') && (file.startsWith('src/tools/') || path === 'docs/readme.md')) ||
         ELSEWHERE.test(before) ||
         ['', '.ts', '.tsx', '.mjs'].some(ending => there.has(path + ending));
-      const line = text.slice(0, (part.index ?? 0) + found.index).split('\n').length;
+      const line = text.slice(0, part.index + found.index).split('\n').length;
       return known ? [] : [`${file}:${line}: names ${path}, which is not there; say where it is now (docs/tools.md)`];
     }),
   );

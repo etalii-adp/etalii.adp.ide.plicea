@@ -4,8 +4,9 @@ import type { KindName, Point } from '../../platform/shapes';
 export type { KindName, Point };
 
 /* a tool of the document area, as a kind of item that opens in one names it (the tool.ts of the tool's folder);
-   the tools are the catalogue's, and no list of them is kept here */
-export type ToolName = string;
+   the tools are the catalogue's, and no list of them is kept here. It is the id of the tool; or what several kinds
+   share, the text editor or a designer of library-designers. */
+export type ToolName = KindName | 'code' | 'form' | 'check' | 'flow';
 export type ToolWord = 'Diagram' | 'Designer' | 'Editor';
 
 export interface KindInfo {

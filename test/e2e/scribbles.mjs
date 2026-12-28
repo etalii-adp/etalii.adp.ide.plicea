@@ -147,7 +147,7 @@ await test('added: a Scribbles document that is added from the Toolbox is one ne
     await row(page, 'Explore').dblclick();
     await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
     await toolbox(page);
-    const offered = page.locator('#toolbox [data-entry="kind:scribbles"]');
+    const offered = page.locator('#toolbox [data-entry="kind:knowledge-scribbles"]');
     await offered.waitFor({ timeout: SHOWS });
     equal((await offered.innerText()).trim(), 'Scribbles', 'what the Toolbox calls the kind');
     await offered.dblclick();
@@ -374,7 +374,7 @@ await test('ways: the Toolbox offers Select and the five pens, of which the one 
     await row(page, 'Explore').dblclick();
     await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
     await toolbox(page);
-    await page.locator('#toolbox [data-entry="kind:scribbles"]').waitFor();
+    await page.locator('#toolbox [data-entry="kind:knowledge-scribbles"]').waitFor();
     equal(
       await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.dataset.way).join()),
       'select,relation',
@@ -397,7 +397,7 @@ await test('first stroke: a new person adds Scribbles from the Toolbox, opens it
     await toolbox(page);
     let actions = 0;
     /* one: the Toolbox adds it */
-    await page.locator('#toolbox [data-entry="kind:scribbles"]').dblclick();
+    await page.locator('#toolbox [data-entry="kind:knowledge-scribbles"]').dblclick();
     actions++;
     await row(page, 'New scribbles').waitFor({ timeout: SHOWS });
     /* two: it is opened */

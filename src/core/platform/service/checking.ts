@@ -183,11 +183,12 @@ export async function missingBeside(link: string, { beside, besideBytes }: Besid
   if (!beside || !besideBytes || /^(?:[a-z][a-z0-9+.-]*:|\/|$)/i.test(path) || !/\.\w+$/.test(path)) {
     return undefined;
   }
-  let named = path;
+  let named: string;
   try {
     named = decodeURIComponent(path);
   } catch {
     /* a % that is none of an address: the file is looked for as it is written */
+    named = path;
   }
   return (await besideBytes(named)) === undefined && (await beside(named)) === undefined ? named : undefined;
 }

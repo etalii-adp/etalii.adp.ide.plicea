@@ -12,7 +12,7 @@ import type {
   PageReach,
   ProjectStorage,
 } from '../../../../../core/client/portal/tool/kit';
-import { nth, present } from '../../../../../core/platform/present';
+import { present } from '../../../../../core/platform/present';
 import { reachOf } from '../../../ide-git/0.0.1/client/reach';
 import {
   allNew,
@@ -223,5 +223,5 @@ test('a file that moved says from where, and a long message is cut to a line of 
   assert.equal(firstLine('Add a plan\n\nWith a reason'), 'Add a plan');
   const cut = firstLine('x'.repeat(80));
   assert.equal(cut.length, 60);
-  assert.equal(nth([...cut], 59), '…');
+  assert.ok(cut.endsWith('…'));
 });

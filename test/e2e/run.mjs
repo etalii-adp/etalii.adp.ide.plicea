@@ -193,7 +193,7 @@ const withoutStartOver = trace =>
 
 /* The tools that run on a computer alone (runsOn in their tool.ts): the online version adds none of them, so its Toolbox
    has no entry for them and its New menu says why it adds none, where a hosted service offers both as any other tool */
-const LOCAL_TOOLS = { claudeproject: 'Claude project viewer', overpass: 'OSM Overpass' };
+const LOCAL_TOOLS = { 'ai-anthropic-project': 'Claude project viewer', 'data-gis-osm-overpass': 'OSM Overpass' };
 const button = (first, last) => new RegExp(`<button${first}(?:(?!</button>).)*${last}</button>`, 'gs');
 const LOCAL_ENTRIES = button(`[^>]* data-entry="kind:(?:${Object.keys(LOCAL_TOOLS).join('|')})"[^>]*>`, '');
 const LOCAL_ITEMS = button(' class="mi', `<span>(?:${Object.values(LOCAL_TOOLS).join('|')})</span>(?:(?!</button>).)*`);
@@ -4878,7 +4878,8 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   );
   await toolbox(page);
   assert(
-    (await offeredFor(page)) === 'Atlas Platform Canvas' && (await offered(page)) === 'note kind:group kind:speckit',
+    (await offeredFor(page)) === 'Atlas Platform Canvas' &&
+      (await offered(page)) === 'note kind:structure-group kind:github-spec-kit',
     `the Toolbox of the root canvas offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   /* the head of the Toolbox reads as the head of the Properties does: a name in bold, and how it shows in grey */
@@ -4902,7 +4903,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   const area = await page.locator('#doc').boundingBox();
   const free = [area.x + 140, area.y + area.height - 60];
   /* an entry that is dragged follows the pointer, and the document area shows that it takes it */
-  await dragEntry(page, 'kind:group', free[0], free[1], true);
+  await dragEntry(page, 'kind:structure-group', free[0], free[1], true);
   const ghost = await page.locator('.tx-ghost').boundingBox();
   assert(
     ghost && Math.abs(ghost.x - free[0]) < 30 && Math.abs(ghost.y - free[1]) < 30,
@@ -4910,7 +4911,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   );
   assert(
     (await page.locator('#doc.tx-over').count()) === 1 &&
-      (await entry(page, 'kind:group').evaluate(e => e.classList.contains('drag'))),
+      (await entry(page, 'kind:structure-group').evaluate(e => e.classList.contains('drag'))),
     'the document area does not show that it takes what is dragged over it',
   );
   /* Escape gives it up */
@@ -4922,7 +4923,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await page.mouse.up();
   /* and so does letting go beside the document area */
   const tree = await page.locator('#tree').boundingBox();
-  await dragEntry(page, 'kind:group', tree.x + 60, tree.y + 200);
+  await dragEntry(page, 'kind:structure-group', tree.x + 60, tree.y + 200);
   await page.waitForTimeout(150);
   assert(
     Object.keys(await cardsAt(page)).length === Object.keys(was).length &&
@@ -4931,7 +4932,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   );
   /* let go over the canvas, the item is made there, and it is the selected item: its card is marked, and the Explorer
      and the status bar have it */
-  await dragEntry(page, 'kind:group', free[0], free[1]);
+  await dragEntry(page, 'kind:structure-group', free[0], free[1]);
   await page.locator('#doc .card.on .ch b:text-is("New group")').waitFor();
   const made = await page.locator('#doc .card.on').boundingBox();
   assert(
@@ -4948,7 +4949,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
     'adding from the Toolbox started a rename, or took the Toolbox away',
   );
   /* a double click adds one where the layout has it, selects it, and the canvas shows every card */
-  await entry(page, 'kind:group').dblclick();
+  await entry(page, 'kind:structure-group').dblclick();
   /* the card that was dropped is still the selected one until the new item is made and picked: it is the last card */
   await page.waitForFunction(
     count => {
@@ -5255,10 +5256,11 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
   await row(page, 'Pipelines').click();
   await page.locator('#dm [data-dm="table"]').click();
   assert(
-    (await offeredFor(page)) === 'Pipelines Contents' && (await offered(page)) === 'kind:pipeline kind:group',
+    (await offeredFor(page)) === 'Pipelines Contents' &&
+      (await offered(page)) === 'kind:data-pipeline kind:structure-group',
     `the Toolbox of a contents list offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
-  await entry(page, 'kind:pipeline').dblclick();
+  await entry(page, 'kind:data-pipeline').dblclick();
   await page.locator('#doc tr.on').waitFor();
   assert(
     (await page.locator('#doc tr.on td').first().innerText()) === 'New data pipeline' &&
@@ -9769,7 +9771,7 @@ const addScribbles = async (page, name) => {
   await row(page, 'Explore').dblclick();
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
-  await entry(page, 'kind:scribbles').dblclick();
+  await entry(page, 'kind:knowledge-scribbles').dblclick();
   await row(page, 'New scribbles').waitFor();
   await rename(page, 'New scribbles', name);
   await row(page, name).waitFor();
@@ -9830,7 +9832,7 @@ await test('scribbles: ways: the Toolbox offers Select and the five pens as ways
   await row(page, 'Explore').dblclick();
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
-  await entry(page, 'kind:scribbles').waitFor();
+  await entry(page, 'kind:knowledge-scribbles').waitFor();
   assert(
     (await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.dataset.way).join())) ===
       'select,relation' && (await page.locator('#toolbox [data-way="select"].on').count()) === 1,
@@ -9853,12 +9855,12 @@ await test('toolbox: what the Toolbox offers for another document starts at its 
       const [box, list] = [one.getBoundingClientRect(), document.querySelector('#toolbox').getBoundingClientRect()];
       return box.top >= list.top && box.bottom <= list.bottom;
     });
-  await entry(page, 'kind:scribbles').scrollIntoViewIfNeeded();
+  await entry(page, 'kind:knowledge-scribbles').scrollIntoViewIfNeeded();
   assert(
     (await scrolled()) > 0,
     'the Toolbox of a level shows Scribbles without being scrolled: the test shows nothing',
   );
-  await entry(page, 'kind:scribbles').dblclick();
+  await entry(page, 'kind:knowledge-scribbles').dblclick();
   await row(page, 'New scribbles').waitFor();
   await openTool(page, 'New scribbles');
   await page.locator('#toolbox [data-way="select"]').waitFor();
@@ -9877,7 +9879,7 @@ await test('toolbox: what the Toolbox offers for another document starts at its 
   assert((await scrolled()) === down, `adding a shape moved the list from ${down} to ${await scrolled()}`);
   /* and the level it came from starts at its top again */
   await page.locator('#tabs .tab', { hasText: 'Explore' }).click();
-  await entry(page, 'kind:scribbles').waitFor();
+  await entry(page, 'kind:knowledge-scribbles').waitFor();
   assert((await scrolled()) === 0, `the Toolbox of the level is scrolled down by ${await scrolled()}`);
 });
 
@@ -9888,7 +9890,7 @@ await test('scribbles: first stroke: a new person adds Scribbles from the Toolbo
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
   let actions = 0;
-  await entry(page, 'kind:scribbles').dblclick();
+  await entry(page, 'kind:knowledge-scribbles').dblclick();
   actions++;
   await row(page, 'New scribbles').waitFor();
   await row(page, 'New scribbles').dblclick();

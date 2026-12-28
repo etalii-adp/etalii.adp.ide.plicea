@@ -1,18 +1,21 @@
-/* The knowledge graph: the language it is asked in, what answers a query, where the nodes of a drawing stand, and the
-   graph of the example with its views and its queries. */
+/* The query of a graph: the language it is asked in, what answers a query, how an answer is said to the agent, and where
+   the nodes of a drawing stand. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   place,
   ask,
+  askedOf,
   find,
+  foundSaid,
+  type KnowledgeGraphDocument,
   loaded,
+  nodesSaid,
   parse,
   partOf,
   QueryError,
   type ReadGraph,
-} from '../../../../libraries/library-graph-query/0.0.1/public';
-import { documentsOf, exampleProject } from '../../../../../../test/support/for-tools';
+} from '../public';
 import { present } from '../../../../../core/platform/present';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */
@@ -227,50 +230,26 @@ test('the nodes of a drawing each have a place of their own, the same every time
   assert.deepEqual(place([], [], 'web'), { at: new Map(), width: 0, height: 0 });
 });
 
-test('the graph of the example is whole, and each of its views and queries finds something in it', async () => {
+test('what a query found is said to the agent in lines, and a text that is no query is refused', async () => {
   await loaded();
-  /* the graph, its views and its queries as the files of the example hold them */
-  type Graph = ReadGraph & {
-    types: Array<{ name: string; properties: string[] }>;
-    relations: Array<{ name: string; from: string; to: string }>;
+  const whole: KnowledgeGraphDocument = {
+    types: [],
+    relations: [],
+    nodes: [...graph.nodes],
+    edges: graph.edges.map(([from, relation, to]) => [from, relation, to]),
   };
-  const { project, close } = await exampleProject();
-  const graphs = (await documentsOf<Graph>(project, 'data-knowledge-graph')).byName;
-  const views = (await documentsOf<{ query: string }>(project, 'data-graph-view')).byName;
-  const queries = (await documentsOf<{ text: string }>(project, 'data-graph-query')).byName;
-  await close();
-  const [name] = Object.keys(graphs);
-  assert.ok(name, 'the example has no knowledge graph');
-  const example = present(graphs[name], 'graphs[name]');
-  const types = new Map(example.types.map(type => [type.name, type]));
-  const nodes = new Map(example.nodes.map(node => [node.id, node]));
-  assert.equal(nodes.size, example.nodes.length, 'two nodes have the same id');
-  for (const node of example.nodes) {
-    assert.ok(types.has(node.type), `${node.name} is of a type the graph does not have: ${node.type}`);
-    for (const property of Object.keys(node.values ?? {})) {
-      assert.ok(
-        present(types.get(node.type), 'types.get(node.type)').properties.includes(property),
-        `${node.name} says ${property}, which its type does not have`,
-      );
-    }
-  }
-  for (const [from, relation, to] of example.edges) {
-    const type = example.relations.find(one => one.name === relation);
-    assert.ok(type, `${from} ${relation} ${to}: the graph has no such relation`);
-    assert.equal(nodes.get(from)?.type, type.from, `${from} ${relation} ${to} leads from another type`);
-    assert.equal(nodes.get(to)?.type, type.to, `${from} ${relation} ${to} leads to another type`);
-  }
-  /* the graph has views and queries, and each finds something */
-  assert.ok(
-    Object.keys(views).length >= 4 && Object.keys(queries).length >= 4,
-    'the graph has fewer views than it had',
-  );
-  for (const [view, { query }] of Object.entries(views)) {
-    const found = ask(example, query);
-    assert.ok('nodes' in found && found.nodes.length > 2, `${view} shows nothing: ${JSON.stringify(found)}`);
-  }
-  for (const [query, { text }] of Object.entries(queries)) {
-    const found = ask(example, text);
-    assert.ok('rows' in found && found.rows.length > 0, `${query} finds nothing: ${JSON.stringify(found)}`);
-  }
+  const people = askedOf(whole, 'MATCH (p:Person)-[:memberOf]->(t) RETURN t.name AS team, count(p) AS people');
+  assert.equal(foundSaid(people), 'Found 2 rows, of 5 nodes:\nteam | people\nTools | 2\nUsers | 1');
+  const one = askedOf(whole, "MATCH (p {name: 'Ada'}) RETURN p.age");
+  assert.equal(foundSaid(one), 'Found 1 row, of 1 nodes:\np.age\n41');
+  assert.equal(nodesSaid(whole, one), 'Nodes (1):\n- Person "Ada" (id a)');
+  assert.throws(() => askedOf(whole, 'MATCH (a'), /^Error: That is no query: The query ends before it is complete\.$/);
+  /* a long answer says how much more there is */
+  const many = {
+    ...whole,
+    nodes: Array.from({ length: 203 }, (_, at) => ({ id: `n${at}`, type: 'Room', name: `${at}` })),
+  };
+  const all = askedOf(many, 'MATCH (r:Room) RETURN r.name');
+  assert.match(foundSaid(all), /\n199\n… and 3 more rows\.$/);
+  assert.match(nodesSaid(many, all), /\(id n199\)\n… and 3 more\.$/);
 });

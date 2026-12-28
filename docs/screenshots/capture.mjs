@@ -1142,7 +1142,7 @@ const TOOL_IMAGES = [
       await page.locator('.dlg').first().waitFor();
       await page.locator('.st-page[data-page="Tools"]').click();
       await page.locator('[data-level="user"]').first().click();
-      const row = page.locator('.st-tool[data-key="tools.overpass"]');
+      const row = page.locator('.st-tool[data-key="tools.data-gis-osm-overpass"]');
       await row.locator('.st-fold').click();
       await row.locator('.st-entries').waitFor();
       await row.scrollIntoViewIfNeeded();
