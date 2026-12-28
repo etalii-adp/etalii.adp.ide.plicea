@@ -23,6 +23,8 @@ export interface AgentTool {
 }
 export interface AgentToolAnswer {
   readonly said: string;
+  /* the functions it shows the model, by their names (model/show-functions.ts): sent to Anthropic Messages alone */
+  readonly shows?: readonly string[];
   /* a file it shows, as it is */
   readonly file?: AgentFile | undefined;
   readonly failed?: boolean;

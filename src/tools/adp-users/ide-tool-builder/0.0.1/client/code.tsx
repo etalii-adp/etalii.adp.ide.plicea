@@ -1,90 +1,13 @@
-/* The code of the tool beside its form: whether it is there, what can be done with it, what it lacks, its files, and
-   what it came to when it was last checked, tested, tried out or built. */
+/* The code of the tool beside its form: what it came to when it was last checked, tested, tried out or built, what it
+   lacks, and its files. */
 import type { VNode } from 'preact';
-import { InfinitySpark } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import type { Came, Standing } from '../model/answers';
+import type { Came } from '../model/answers';
 import type { CodeFinding, TestRan } from '../model/work';
-import { type BuilderPage, BUSY, type Doing } from './page';
-import { type Folder, foldersOf, headOf } from './code';
+import { type BuilderPage, BUSY } from './page';
+import { Do } from './head.tsx';
+import { type Folder, foldersOf, headOf, isFine } from './code';
 
-const Do = ({
-  p,
-  what,
-  icon,
-  label,
-  main,
-  off,
-  act,
-}: {
-  p: BuilderPage;
-  what: Doing;
-  icon: string;
-  label: string;
-  main?: boolean;
-  off?: boolean;
-  act?: () => void;
-}): VNode => (
-  <button
-    type="button"
-    class={'btn' + (main ? ' pri' : '')}
-    disabled={!p.canDo || !!p.doing || off}
-    onClick={
-      act ??
-      (() => {
-        p.run(what);
-      })
-    }
-  >
-    {p.doing === what ? <InfinitySpark /> : ico(icon)}
-    {label}
-  </button>
-);
-const Runs = ({ p, standing }: { p: BuilderPage; standing: Standing }): VNode => {
-  const { loaded, runs, trusted } = standing;
-  if (!runs) {
-    return (
-      <p class="tool-builder-note">
-        The online version checks and builds a tool. Its tests run, and it is loaded, in Plicea on your own computer.
-      </p>
-    );
-  }
-  if (!trusted) {
-    return (
-      <div class="tool-builder-trust" role="note">
-        <p>
-          The code of this project may not run on this computer yet, so its tests cannot run and it cannot be loaded.
-        </p>
-        <Do p={p} what="trust" icon="lock" label="Trust Project" main act={p.trust} />
-      </div>
-    );
-  }
-  return (
-    <p class="tool-builder-note">
-      <span class={'tool-builder-lamp' + (loaded?.runs ? ' on' : '')} />
-      {loaded
-        ? loaded.runs
-          ? `Version ${loaded.version} runs in this Plicea.`
-          : `It is loaded and does not run: ${loaded.refused ?? 'it is not known why.'}`
-        : 'It is not loaded in this Plicea.'}
-    </p>
-  );
-};
-const Actions = ({ p, standing }: { p: BuilderPage; standing: Standing }): VNode => {
-  const { runs, trusted, loaded } = standing;
-  const off = !runs || !trusted;
-  return (
-    <div class="tool-builder-actions" role="toolbar" aria-label="What to do with the code">
-      <Do p={p} what="check" icon="check" label="Check" />
-      <Do p={p} what="run_tests" icon="beaker" label="Run Tests" off={off} />
-      <Do p={p} what="try_out" icon="sparkle" label="Try Out" off={off} />
-      {runs ? null : <Do p={p} what="build" icon="hammer" label="Build" />}
-      <Do p={p} what="load" icon="download" label={loaded ? 'Load Again' : 'Load'} main off={off} />
-      {loaded ? <Do p={p} what="unload" icon="x" label="Unload" /> : null}
-      <Do p={p} what="new_version" icon="branch" label="New Version" act={p.version} />
-    </div>
-  );
-};
 const Start = ({ p }: { p: BuilderPage }): VNode => (
   <div class="tool-builder-start">
     <p>
@@ -140,14 +63,27 @@ const Test = ({ p, one }: { p: BuilderPage; one: TestRan }): VNode => (
 );
 const Found = ({ p, came }: { p: BuilderPage; came: Came }): VNode => {
   switch (came.did) {
-    case 'run_tests':
-      return (
+    case 'run_tests': {
+      const listed = (tests: readonly TestRan[]): VNode => (
         <ul>
-          {came.is.tests.map(one => (
+          {tests.map(one => (
             <Test key={one.file + one.name} p={p} one={one} />
           ))}
         </ul>
       );
+      const passed = came.is.tests.filter(one => one.failed === undefined);
+      return (
+        <>
+          {listed(came.is.tests.filter(one => one.failed !== undefined))}
+          {passed.length ? (
+            <details class="tool-builder-passed">
+              <summary>{`Show the ${passed.length} that passed`}</summary>
+              {listed(passed)}
+            </details>
+          ) : null}
+        </>
+      );
+    }
     case 'try_out':
       return (
         <ul>
@@ -179,7 +115,10 @@ const Last = ({ p }: { p: BuilderPage }): VNode | null => {
   }
   return (
     <section class="tool-builder-last" aria-label="What it came to" aria-live="polite" aria-busy={!!doing}>
-      <h3>{doing ? BUSY[doing] : came ? headOf(came) : ''}</h3>
+      <h3>
+        {came && !doing ? ico(isFine(came) ? 'check' : 'error', isFine(came) ? 'c-green' : 'c-red') : null}
+        {doing ? BUSY[doing] : came ? headOf(came) : ''}
+      </h3>
       {came && !doing ? <Found p={p} came={came} /> : null}
     </section>
   );
@@ -215,8 +154,6 @@ export const Code = ({ p }: { p: BuilderPage }): VNode => {
     <aside class="tool-builder-code" aria-label="Code">
       {standing?.files.length ? (
         <>
-          <Actions p={p} standing={standing} />
-          <Runs p={p} standing={standing} />
           <Last p={p} />
           {standing.missing.length ? (
             <section aria-label="What it lacks">
@@ -239,12 +176,12 @@ export const Code = ({ p }: { p: BuilderPage }): VNode => {
           ) : null}
           <Files p={p} folders={foldersOf(standing)} />
         </>
-      ) : (
+      ) : standing || !p.canDo ? (
         <>
           <Start p={p} />
           <Last p={p} />
         </>
-      )}
+      ) : null}
     </aside>
   );
 };

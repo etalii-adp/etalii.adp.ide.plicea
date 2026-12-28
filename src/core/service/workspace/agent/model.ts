@@ -42,7 +42,7 @@ export function defersTools(settings: ModelSettings, offered: readonly ModelFunc
 const TOOL_SEARCH = { type: 'tool_search_tool_bm25_20251119', name: 'tool_search_tool_bm25' } as const;
 /** What the model is told beside the system prompt where functions are deferred: that they are there to be found. */
 export const DEFERRED_SAID =
-  'The functions of the tools other than the one of the document in focus are not shown to you until you look for them: search for them with tool_search_tool_bm25 by what you want to do and the kind of document, such as "add a node to a mind map", before you say you cannot do something.';
+  'The functions of the tools other than the one of the document in focus are not shown to you until you look for them: search for them with tool_search_tool_bm25 by what you want to do and the kind of document, such as "add a node to a mind map", before you say you cannot do something. Where you know the tool, show_functions shows you all of its functions at once. A function that a guide or an answer names is there: when you were not shown it, call show_functions with the tool its name begins with.';
 
 /* a model of Claude older than 4.6 (Claude 3, Claude Opus or Sonnet 4 to 4.5, Claude Haiku 4.5), which takes only the
    first versions of the web tools; a name Plicea does not know is taken as a newer one */
@@ -130,6 +130,20 @@ function geminiAddress(settings: ModelSettings, stream: boolean): string {
   return named + (named.includes('?') ? '&' : '?') + 'alt=sse';
 }
 
+/* Anthropic keeps what comes before such a mark for a few minutes, and reads it again in the next request at a fraction
+   of the time and the price: the functions with the system prompt, which every request of an answer sends alike, and
+   what was called and answered so far, which each sends again with a little more */
+const CACHED = { cache_control: { type: 'ephemeral' } } as const;
+/* what was exchanged, with the last answer of a function marked so */
+function cachedLast(exchanged: readonly unknown[]): readonly unknown[] {
+  const last = exchanged.at(-1) as { role?: string; content?: unknown } | undefined;
+  if (last?.role !== 'user' || !Array.isArray(last.content) || !last.content.length) {
+    return exchanged;
+  }
+  const blocks = last.content as readonly object[];
+  return [...exchanged.slice(0, -1), { ...last, content: [...blocks.slice(0, -1), { ...blocks.at(-1), ...CACHED }] }];
+}
+
 /** What a request to a model is: its address, its headers and its body. The functions offered, and what was said and
     answered of them in this answer so far (exchanged, in the API's own form), go with it where there are any. */
 export function requestOf(
@@ -158,7 +172,7 @@ export function requestOf(
           model: settings.model,
           max_tokens: MAX_TOKENS,
           ...(stream ? { stream: true } : {}),
-          system: defer ? `${system}\n\n${DEFERRED_SAID}` : system,
+          system: [{ type: 'text', text: defer ? `${system}\n\n${DEFERRED_SAID}` : system, ...CACHED }],
           ...(offered.length || server.length
             ? {
                 tools: [
@@ -174,7 +188,7 @@ export function requestOf(
               }
             : {}),
           ...(container ? { container } : {}),
-          messages: [...turns.map(turn => ({ role: turn.role, content: turn.text })), ...exchanged],
+          messages: [...turns.map(turn => ({ role: turn.role, content: turn.text })), ...cachedLast(exchanged)],
         },
       };
     }
@@ -266,6 +280,8 @@ export interface ModelFunction {
   readonly name: string;
   readonly description: string;
   readonly parameters: AgentParameters;
+  /* the name of the tool whose function it is, as its functions' names begin with it; none for Plicea's own */
+  readonly family?: string;
   /* a function the model may be left to find with tool search, rather than be shown, where the request defers */
   readonly deferrable?: boolean;
 }

@@ -204,7 +204,7 @@ class Linker {
     if (!tool || this.known.held.has(name)) {
       return this.known.lent[this.side].has(name)
         ? ''
-        : `Plicea does not lend ${path} to the ${this.side === 'client' ? 'pages' : 'service'} of a tool. Find what it lends with find_api.`;
+        : `Plicea does not lend ${path} to the ${this.side === 'client' ? 'pages' : 'service'} of a tool. Find what it lends with tool_builder_find_api.`;
     }
     const face = faceOf(path);
     if (!(FACES[this.side] as readonly string[]).includes(face)) {

@@ -9,6 +9,8 @@ import { type Applies, type BuilderDocument, newDocument, RANGE, type ToolIs } f
 import { form } from '../disk/disk';
 import type { BuiltSaid, Findings } from '../model/answers';
 import type { Tested, Tried } from '../model/work';
+import { agent } from '../service/agent/agent';
+import { calls } from '../service/calls/calls';
 import { type Project, projectOf } from './project-of-files';
 
 const made = (name: string, is: ToolIs, applies: Applies): BuilderDocument => ({
@@ -204,4 +206,34 @@ test('every file the guide shows is code that works', async () => {
   await whole(project);
   assert.ok((await project.make<BuiltSaid>('build', { keep: true })).files);
   assert.ok(project.files.has('Tools/dist/my-tool@0.0.1/tool.json'));
+});
+
+/* Peter, 2026-12-28: an agent read write_files in the guide and did not find it, as it is offered as
+   tool_builder_write_files, and Plicea's own functions have names such as list_files too. */
+test('every function the guide and the descriptions name is offered by that name', () => {
+  const short = [
+    ...agent.functions.map(one => one.name),
+    ...Object.entries(calls).flatMap(([name, one]) => (one.agent ? [name] : [])),
+  ];
+  const offered = new Set(short.map(name => `${agent.name}_${name}`));
+  const folder = 'src/tools/adp-users/ide-tool-builder/0.0.1';
+  const told: Record<string, string> = {
+    'the guide': readFileSync(join(folder, 'docs/writing-a-tool.md'), 'utf8'),
+    'what the agent is told of the tool': agent.about,
+    ...Object.fromEntries(agent.functions.map(one => [one.name, JSON.stringify([one.description, one.parameters])])),
+    ...Object.fromEntries(
+      Object.entries(calls).map(([name, one]) => [name, JSON.stringify([one.agent?.description, one.arguments])]),
+    ),
+  };
+  for (const [where, text] of Object.entries(told)) {
+    for (const [name] of text.matchAll(/\btool_builder_[a-z_]+/g)) {
+      assert.ok(offered.has(name), `${where} names ${name}, which is not offered`);
+    }
+    for (const name of short) {
+      assert.doesNotMatch(text, new RegExp(`\`${name}\``), `${where} names ${name} without its tool`);
+      if (name.includes('_')) {
+        assert.doesNotMatch(text, new RegExp(`(?<![\\w])${name}\\b`), `${where} names ${name} without its tool`);
+      }
+    }
+  }
 });

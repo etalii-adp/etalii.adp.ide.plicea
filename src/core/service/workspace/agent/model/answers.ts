@@ -108,9 +108,12 @@ export interface ModelTools {
   readonly tools: readonly ModelFunction[];
   run: (name: string, args: Readonly<Record<string, unknown>>) => Promise<AgentToolAnswer>;
 }
-/* how many times a model may call functions in one answer before it is stopped, and how many times a model that
-   stopped without a word, or was cut off, is asked to go on */
-export const MOST_ROUNDS = 16;
+/* how many times a model may call functions in one answer before it is stopped: ample, as work such as writing a tool
+   takes many small steps and the person can stop it at any time, so that it only ends one that never does. A model that
+   makes the same calls and is answered the same that many times in a row is stopped long before */
+export const MOST_ROUNDS = 250;
+export const MOST_SAME = 10;
+/* how many times a model that stopped without a word, or was cut off, is asked to go on */
 export const MOST_NUDGES = 2;
 
 /* the arguments of a call, from their JSON; none where they are no JSON object */
@@ -169,17 +172,19 @@ export const blockOf = (type: string, from: Partial<Block> = {}): Block => ({
 
 /* An answer with a file it shows, as each API takes one in what a function answered: a document in the tool's result of
    Anthropic's, a file among the output of OpenAI's Responses API, and a part of the function's response of Gemini's. */
-export const anthropicContent = ({ said, file }: AgentToolAnswer): unknown =>
-  file
-    ? [
-        { type: 'text', text: said },
-        {
-          type: 'document',
-          source: { type: 'base64', media_type: file.mediaType, data: base64Of(file.bytes) },
-          title: file.name,
-        },
-      ]
-    : said;
+export const anthropicContent = ({ said, file, shows }: AgentToolAnswer): unknown =>
+  shows
+    ? shows.map(name => ({ type: 'tool_reference', tool_name: name }))
+    : file
+      ? [
+          { type: 'text', text: said },
+          {
+            type: 'document',
+            source: { type: 'base64', media_type: file.mediaType, data: base64Of(file.bytes) },
+            title: file.name,
+          },
+        ]
+      : said;
 export const responsesOutput = ({ said, file }: AgentToolAnswer): unknown =>
   file
     ? [

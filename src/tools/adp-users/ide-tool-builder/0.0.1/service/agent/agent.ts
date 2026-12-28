@@ -31,7 +31,7 @@ const DETAILS: Readonly<Record<keyof Details, AgentParameter>> = {
     'Its id: words in lower case with dashes between them, as recipe-book. Its code is in a folder of this name.',
   ),
   version: text(
-    'Its version, as 0.0.1. Code is in a folder of each version: new_version makes one of the code there is.',
+    'Its version, as 0.0.1. Code is in a folder of each version: tool_builder_new_version makes one of the code there is.',
   ),
   is: {
     type: 'string',
@@ -49,7 +49,7 @@ const DETAILS: Readonly<Record<keyof Details, AgentParameter>> = {
   },
   keywords: texts('Words a person may look for who does not know its name.'),
   tag: text('A word that says how far it is, as preview; none where it is empty.'),
-  icon: text('Its icon, by a name find_icons gives.'),
+  icon: text('Its icon, by a name tool_builder_find_icons gives.'),
   colour: { type: 'string', enum: COLOURS, description: 'The colour of its icon.' },
   runsOn: {
     type: 'array',
@@ -171,7 +171,9 @@ const functions: ReadonlyArray<AgentFunction<BuilderDocument>> = [
     'set_need',
     'Names a tool or a library this one is made with, and the versions of it that fit, or changes what is said of one. A tool imports the public files of no tool it does not name.',
     {
-      tool: text('The id of the tool, as list_tools gives it, or of another tool that is built in the project.'),
+      tool: text(
+        'The id of the tool, as tool_builder_list_tools gives it, or of another tool that is built in the project.',
+      ),
       range: text(`The versions that fit, as npm writes a range; ${RANGE} where it is left out.`),
       optional: flag('true where the tool runs without it.'),
     },
@@ -216,7 +218,7 @@ const functions: ReadonlyArray<AgentFunction<BuilderDocument>> = [
 export const agent: AgentForm<BuilderDocument> = {
   name: 'tool_builder',
   about:
-    'An .adpt file with which a tool of Plicea is made: what the tool is, what it is applied to, and, with the functions on its code, writing, checking, testing, building and loading it.',
+    'An .adpt file with which a tool of Plicea is made: what the tool is, what it is applied to, and, with the functions on its code, writing, checking, testing, building and loading it. Its code is written with tool_builder_write_files, which makes new files too, and never with write_text or add_file; tool_builder_guide says how, and tool_builder_state how far it is.',
   read: source => form.text.read(source) as BuilderDocument,
   write: (doc, was) => form.text.write(doc, was),
   describe,

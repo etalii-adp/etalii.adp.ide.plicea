@@ -48,12 +48,14 @@ export const start_code: ToolCall<{ fill?: boolean }, Changed> = {
     return {
       folder: work.folder,
       files: start.map(([path]) => path),
-      notes: ['It is a whole tool that works: check it, and then change it into what the tool is for.'],
+      notes: [
+        'It is a whole tool that works: check it with tool_builder_check, and then change it into what the tool is for.',
+      ],
     };
   },
   agent: {
     description:
-      'Writes the code the tool starts with, by what the .adpt file says it is and what it is applied to: a whole tool that checks, with its document, page, Toolbox and Properties, undo, sharing, checks, functions of the agent, tests, an example and documentation. Set the details in the .adpt file first. Then change it file by file into what the tool is for.',
+      'Writes the code the tool starts with, by what the .adpt file says it is and what it is applied to: a whole tool that checks, with its document, page, Toolbox and Properties, undo, sharing, checks, functions of the agent, tests, an example and documentation. Set the details in the .adpt file first. Then change it into what the tool is for with tool_builder_write_files, which makes new files too, and tool_builder_change_file.',
     meta: { title: 'Start the code of the tool', effect: { does: 'adds', repeatable: true }, examples: [{}] },
     said: changedSaid,
   },
@@ -94,7 +96,9 @@ async function sourceOf(host: ToolServiceHost, work: Work, tool: string): Promis
   }
   const beside = await builtBeside(host, work, tool);
   if (!beside) {
-    throw new Error(`Neither Plicea nor this project has a tool ${tool}. list_tools says which Plicea comes with.`);
+    throw new Error(
+      `Neither Plicea nor this project has a tool ${tool}. tool_builder_list_tools says which Plicea comes with.`,
+    );
   }
   /* what it says of itself is in an .adpt file of its own; this one keeps what it says */
   const doc = { ...work.doc, tool, version: beside.version, short: tool.replace(/[^a-z0-9]/g, '') };
@@ -107,7 +111,7 @@ export const copy_tool: ToolCall<{ tool: string; as: 'derived' | 'version'; vers
   arguments: {
     type: 'object',
     properties: {
-      tool: { type: 'string', description: 'The id of the tool that is copied, as list_tools gives it.' },
+      tool: { type: 'string', description: 'The id of the tool that is copied, as tool_builder_list_tools gives it.' },
       as: {
         type: 'string',
         enum: ['derived', 'version'],
