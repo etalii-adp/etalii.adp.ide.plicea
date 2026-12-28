@@ -17,6 +17,8 @@ export interface Talk {
   working: boolean;
   hint: string;
   unsendable: boolean;
+  /* names the conversation and how many questions were asked: the log shows its end each time it is another */
+  at: string;
 }
 
 /* the conversations that were found, with the one that is open, or why there is none to show */

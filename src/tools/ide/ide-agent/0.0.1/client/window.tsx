@@ -4,6 +4,8 @@ import type { VNode } from 'preact';
 import { Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
 import { hit, InfinitySpark, type Item } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
+import { useAskField } from './ask-field';
+import { useChatLog } from './chat-log';
 import { page } from './reach';
 import type { Picked } from '../../../ide-links/0.0.1/client/public';
 import type { Talk, Listing, About, AgentActions } from './window-shared';
@@ -44,7 +46,7 @@ const Log = ({ talk, on }: { talk: Talk; on: AgentActions }): VNode =>
     <div class="ag-hello">
       {ico('bot')}
       <b>{`Ask the agent about ${talk.hello.project}`}</b>
-      <p>It reads the hierarchy, what validation found and what git says, and answers from that.</p>
+      <p>It reads every part of the project, and helps you see how they fit together.</p>
       {talk.hello.starters.map(starter => (
         <button
           type="button"
@@ -127,6 +129,55 @@ const Log = ({ talk, on }: { talk: Talk; on: AgentActions }): VNode =>
     </>
   );
 
+/* the log, and over its end the arrow that leads there while the person reads further back */
+const Chat = ({ talk, hidden, on }: { talk: Talk; hidden: boolean; on: AgentActions }): VNode => {
+  const log = useChatLog(talk.at, !!talk.hello);
+  return (
+    <div class="ag-chat" hidden={hidden}>
+      <div class="ag-log" role="log" aria-live="polite" tabindex={-1} ref={log.ref} onScroll={log.onScroll}>
+        <Log talk={talk} on={on} />
+      </div>
+      {log.away ? (
+        <button
+          type="button"
+          class="ib ag-end"
+          title="Scroll to the End"
+          aria-label="Scroll to the end of the conversation"
+          onClick={log.toEnd}
+        >
+          {ico('down')}
+        </button>
+      ) : (
+        ''
+      )}
+    </div>
+  );
+};
+
+/* the field a question is typed in, as high as its lines */
+const Question = ({ hint, on }: { hint: string; on: AgentActions }): VNode => (
+  /* Enter sends, and Shift with Enter starts a new line */
+  <textarea
+    ref={useAskField()}
+    class="in"
+    rows={2}
+    placeholder={hint}
+    aria-label="Ask the agent"
+    onInput={event => {
+      on.typed(event.currentTarget.value);
+      if ((event as InputEvent).data === '@') {
+        on.mention(event.currentTarget);
+      }
+    }}
+    onKeyDown={event => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        on.say(event.currentTarget.value);
+      }
+    }}
+  />
+);
+
 const Conversations = ({ listing: { found, open, none }, on }: { listing: Listing; on: AgentActions }): VNode =>
   found.length ? (
     <>
@@ -195,9 +246,7 @@ export const Agent = ({
     <div class="ag-head">
       <b id="ag-title">{title}</b>
     </div>
-    <div class="ag-log" role="log" aria-live="polite" tabindex={-1} hidden={lists}>
-      <Log talk={talk} on={on} />
-    </div>
+    <Chat talk={talk} hidden={lists} on={on} />
     <div class="ag-list" hidden={!lists}>
       <input
         autocomplete="off"
@@ -280,25 +329,7 @@ export const Agent = ({
         ))}
       </div>
       <div class="ag-box">
-        {/* Enter sends, and Shift with Enter starts a new line */}
-        <textarea
-          class="in"
-          rows={2}
-          placeholder={talk.hint}
-          aria-label="Ask the agent"
-          onInput={event => {
-            on.typed(event.currentTarget.value);
-            if ((event as InputEvent).data === '@') {
-              on.mention(event.currentTarget);
-            }
-          }}
-          onKeyDown={event => {
-            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
-              event.preventDefault();
-              on.say(event.currentTarget.value);
-            }
-          }}
-        />
+        <Question hint={talk.hint} on={on} />
         {/* while the agent works, the send button is the button that stops it */}
         {talk.working ? (
           <button

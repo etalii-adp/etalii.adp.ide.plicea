@@ -195,7 +195,7 @@ export { Dropdown } from './kit/controls/dropdown.tsx';
 export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from '../page-base';
 export { KEYS, keyScope, pressed, shownKeys, twice, type KeyScope } from '../page-base';
 export { Sash } from './kit/controls/sash.tsx';
-export { useFollowEnd } from './kit/together/follow-end';
+export { atEnd, useFollowEnd } from './kit/together/follow-end';
 /* every row of tabs, the open documents' look (portal/css/tabs.css): no tool draws a tab of its own */
 export { Tab, TabCount, TabStrip } from './kit/controls/tabs.tsx';
 /* what a row of a tree says after its item's name, on the name's baseline (portal/css/base.css) */
