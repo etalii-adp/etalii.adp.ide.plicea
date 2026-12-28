@@ -6,6 +6,7 @@ import { said } from '../../../../core/platform/service/checking';
 import type { StructureLanguage } from './language';
 import { findingsOf, missingSaid } from './operations';
 import type { StructureDocument } from './document';
+import { ignored } from '../../../../core/log';
 
 export const structureChecks =
   (language: StructureLanguage): DocumentChecks =>
@@ -21,7 +22,7 @@ export const structureChecks =
         let types = declared.get(one.file);
         if (!types) {
           /* a file that is not there declares nothing */
-          const text = (await beside(one.file).catch(() => undefined)) ?? '';
+          const text = (await beside(one.file).catch(ignored('library-project-structure/checks'))) ?? '';
           types = new Set(language.typesIn(text, one.file).map(type => type.fullName));
           declared.set(one.file, types);
         }

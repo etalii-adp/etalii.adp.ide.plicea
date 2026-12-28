@@ -1,5 +1,6 @@
 /* Lint rules of our own, which Oxlint runs beside its own ones (`jsPlugins` of .oxlintrc.json). Each finds what
    SonarQube reports and no rule of Oxlint does (docs/lint-rules.md). */
+import { architectureRules } from './lint-rules-architecture.mjs';
 import { isIP } from 'node:net';
 import { RegExpParser, visitRegExpAST } from '@eslint-community/regexpp';
 import { analyse } from 'scslre';
@@ -341,6 +342,7 @@ const documentedExports = {
 export default {
   meta: { name: 'plicea' },
   rules: {
+    ...architectureRules,
     ...guideRules,
     ...securityRules,
     ...slipRules,

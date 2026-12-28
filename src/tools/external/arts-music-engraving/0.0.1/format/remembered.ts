@@ -4,7 +4,7 @@ import type { Duration, From, Gap, Note, Problem } from '../model/types';
 import type { Rational } from '../model/rational';
 
 /* the files LilyPond brings, which a score includes by name and the reader knows without reading them */
-export const SYSTEM_FILES = new Set(
+export const SYSTEM_FILES: ReadonlySet<string> = new Set(
   (
     'arabic articulate bagpipe base-tkit catalan deutsch english espanol event-listener festival gregorian hel-arabic ' +
     'italiano makam nederlands norsk persian portugues predefined-guitar-fretboards predefined-guitar-ninth-fretboards ' +
@@ -15,7 +15,7 @@ export const SYSTEM_FILES = new Set(
     .split(' ')
     .map(name => `${name}.ly`),
 );
-export const LANGUAGE_FILES = new Set([
+export const LANGUAGE_FILES: ReadonlySet<string> = new Set([
   'catalan',
   'deutsch',
   'english',
@@ -55,6 +55,10 @@ export interface Remembered {
   readonly graceAfter: Rational;
 }
 /* by the first node of the value, which is the same node for as long as its file's text is the same */
-export const REMEMBERED = new WeakMap<object, Remembered>();
+const REMEMBERED = new WeakMap<object, Remembered>();
+/* what is remembered of a document from its first tree */
+export const rememberedOf = (key: object): Remembered | undefined => REMEMBERED.get(key);
+/* keeps what is remembered of a document */
+export const remembers = (key: object, value: Remembered): void => void REMEMBERED.set(key, value);
 export const sameDuration = (a: Duration, b: Duration): boolean =>
   a.log === b.log && a.dots === b.dots && a.factor.n === b.factor.n && a.factor.d === b.factor.d;

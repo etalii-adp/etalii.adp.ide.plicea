@@ -69,7 +69,11 @@ export type Listed = Pick<Commit, 'hash' | 'message' | 'author' | 'committer' | 
   Partial<Pick<Commit, 'touched'>>;
 /* the folders of branches that are closed, each by its heading and its name, and how wide the branches and the
    details of a commit are: of this window, for as long as it is open */
-export const closed = new Set<string>();
+const closed = new Set<string>();
+/* a folder of branches is closed */
+export const closesFolder = (key: string): void => void closed.add(key);
+/* a folder of branches is open; whether it was closed */
+export const opensFolder = (key: string): boolean => closed.delete(key);
 export const sizes = { branches: 230, details: 270 };
 
 /* How far a local branch is from the one it follows, as the title bar draws it: the commits to take in and to push.

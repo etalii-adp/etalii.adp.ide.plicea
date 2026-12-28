@@ -15,6 +15,7 @@ import {
 } from './draw';
 import type { NoteSign, SignBox, SpanSign, SystemSign } from '../public';
 import { perhaps, present } from '../../../../../core/platform/present';
+import { ignored } from '../../../../../core/log';
 
 /* draws a system into an element of the page (a div or an svg element), which VexFlow draws a new svg element into */
 export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): DrawnSystem {
@@ -156,8 +157,10 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
         }
         try {
           note.setContext(context).draw();
-        } catch {
-          /* a sign VexFlow cannot draw is left out, and the rest of the system drawn */
+        } catch (error) {
+          /* a sign VexFlow cannot draw is left out, and the rest of the system drawn */ ignored(
+            'library-vexflow/draw-system',
+          )(error);
         }
         context.closeGroup();
         const box = perhaps(note.getBoundingBox());
@@ -252,8 +255,10 @@ function drawSpans(
   for (const span of spans) {
     try {
       drawSpan(vf, context, span, notes);
-    } catch {
-      /* a span VexFlow cannot draw, as a tie between notes it cannot join, is left out rather than the system */
+    } catch (error) {
+      /* a span VexFlow cannot draw, as a tie between notes it cannot join, is left out rather than the system */ ignored(
+        'library-vexflow/draw-system',
+      )(error);
     }
   }
 }

@@ -7,6 +7,7 @@
 import { PACKAGES } from '../../../loader/packaged';
 import { newShortGuid } from '../../../platform/ids';
 import type { StartWorker, WorkAnswered } from '../../../platform/service/tool-work';
+import { ignored } from '../../../log';
 
 /** What a page is asked: to start a worker, holding the lock, and to end it. */
 export type LendAsked =
@@ -126,7 +127,7 @@ export function lender(base: string): Lender {
           ?.request(lock, { signal: watching.signal }, () => {
             lent.get(id)?.lost();
           })
-          .catch(() => undefined);
+          .catch(ignored('backends/lent'));
         port.onmessage = (event: MessageEvent) => {
           heard.answered(event.data as WorkAnswered);
         };

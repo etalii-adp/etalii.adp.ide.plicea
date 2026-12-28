@@ -61,7 +61,13 @@ export const middle = (surface: HTMLElement | null): void => {
 export const ZOOM = { least: PLANE.least, most: PLANE.most, step: ZOOM_STEP };
 
 /* how far the diagram of an item was zoomed, for as long as the page is there */
-export const zoomed = new Map<string, number>();
+const zoomed = new Map<string, number>();
+/* how large a surface is drawn */
+export const zoomAt = (key: string): number | undefined => zoomed.get(key);
+/* keeps how large a surface is drawn */
+export const zoomsAt = (key: string, value: number): void => void zoomed.set(key, value);
+/* whether how large a surface is drawn was chosen */
+export const isZoomed = (key: string): boolean => zoomed.has(key);
 
 /* how far the surface is zoomed that something is drawn on, for what is not zoomed with the diagram, as a ruler */
 export const Zoomed = createContext(1);
@@ -72,7 +78,11 @@ export const useZoom = (): number => useContext(Zoomed);
 /* how far the plane of a diagram was dragged from where it opens, for as long as the page is there: a plane is not
    scrolled but moved, as the canvas of a level is, so that it goes as far as the pointer takes it, also where the
    whole diagram is in sight */
-export const shifts = new Map<string, { x: number; y: number }>();
+const shifts = new Map<string, { x: number; y: number }>();
+/* keeps how far a surface is moved */
+export const shiftsTo = (key: string, value: { x: number; y: number }): void => void shifts.set(key, value);
+/* a surface is where it starts */
+export const shiftsBack = (key: string): boolean => shifts.delete(key);
 
 export const movedOf = (of: string): { x: number; y: number } => shifts.get(of) ?? { x: 0, y: 0 };
 

@@ -12,7 +12,7 @@ import { versionOf } from '../../scripts/tool-needs.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { expand, row, viewAs } from '../../test/e2e/page.mjs';
+import { chooseNew, expand, row, viewAs } from '../../test/e2e/page.mjs';
 import { serve } from '../../test/e2e/serve.mjs';
 import { writeSmall } from './small.mjs';
 
@@ -97,12 +97,7 @@ const made =
 const written = (kind, name, text) => async page => {
   await expand(page, 'Atlas Platform');
   await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').hover();
-  await page
-    .locator('.menu .menu .mi')
-    .filter({ hasText: new RegExp(`^\\s*${kind}\\s*$`) })
-    .first()
-    .click();
+  await chooseNew(page, kind);
   await page.locator('input:focus').waitFor();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type(name);

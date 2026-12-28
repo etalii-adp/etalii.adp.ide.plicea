@@ -6,7 +6,7 @@
    loopback. node test/e2e/hierarchy-collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, pageDrawn, row } from './page.mjs';
+import { chooseNew, errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -300,11 +300,7 @@ await test('hierarchy: a variable the guest adds shows at the host, and its Undo
 
 await test('hierarchy: an item the host adds under the area shows at the guest, and one it deletes goes', async () => {
   await row(host, 'Documentation').click({ button: 'right' });
-  await menuItem(host, 'New').click();
-  await menuItem(host, 'New')
-    .locator('.menu > .mi', { has: host.locator(':scope > span:text-is("Mind map")') })
-    .first()
-    .click();
+  await chooseNew(host, 'Mind map');
   await host.locator('#rn').waitFor();
   await host.waitForFunction(() => document.activeElement?.id === 'rn');
   await host.keyboard.type('Shared ideas');

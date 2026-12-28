@@ -3,20 +3,20 @@
    every file as one step; where the language service is not installed, switched off or waits for the project to be
    trusted, every function says so and does nothing; and no function installs a program, trusts a project or changes
    what a language service may send (FR-042, FR-043). */
-import '../support/with-test-tools';
+import '../../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import type { ToolServiceHost } from '../../src/core/platform/service/tool-service';
-import { callTools } from '../../src/core/service/workspace/agent/calls';
-import type { Node } from '../../src/core/service/workspace/nodes';
-import { languageCalls, languageDisposed } from '../../src/tools/ide/ide-language/0.0.1/public';
-import { heard, hostOf, until, type Heard } from '../../src/tools/ide/ide-language/0.0.1/tests/support';
-import { said } from '../support/tools/test-language/0.0.1/service/service';
-import { standIn } from '../support/stand-in';
-import { present } from '../../src/core/platform/present';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import { callTools } from '../../../../../core/service/workspace/agent/calls';
+import type { Node } from '../../../../../core/service/workspace/nodes';
+import { languageCalls, languageDisposed } from '../public';
+import { heard, hostOf, until, type Heard } from './support';
+import { said } from '../../../../../../test/support/tools/test-language/0.0.1/service/service';
+import { standIn } from '../../../../../../test/support/stand-in';
+import { present } from '../../../../../core/platform/present';
 
 const TEXTS = { 'a.tl': 'def alpha\nuse alpha twice alpha\nwrong\n', 'lib/b.tl': 'use alpha here\n' } as const;
 let root = '';

@@ -127,7 +127,11 @@ export const viewWith = ({
     });
   });
 /* what has a person choose a picture for a drawing that shows, by its item: the place on its page, or its middle */
-export const asksPicture = new Map<string, (at?: Point) => void>();
+const asksPicture = new Map<string, (at?: Point) => void>();
+/* says what asks for a picture in the drawing of an item */
+export const asksPictureOf = (key: string, value: (at?: Point) => void): void => void asksPicture.set(key, value);
+/* the drawing of an item is gone */
+export const asksNoPicture = (key: string): boolean => asksPicture.delete(key);
 /* the elements that lie on the drawing itself */
 export const topKeys = (document: SvgDocument): string[] =>
   document.root?.children.filter(one => one.drawn).map(one => one.key) ?? [];

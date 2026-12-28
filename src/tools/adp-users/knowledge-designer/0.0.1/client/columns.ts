@@ -21,6 +21,7 @@ import { useState, useEffect } from 'preact/hooks';
 import type { Linked } from './linked';
 import { rollupSources, rollupShows, rollupCalculations } from './rollup';
 import { nth, present } from '../../../../../core/platform/present';
+import { ignored } from '../../../../../core/log';
 
 export type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -227,10 +228,7 @@ export function useRelationAsked({ shown, of }: { shown: TableShown; of?: Proper
   const [documents, read] = useState<Linked>(shown.linked);
   const [target, setTarget] = useState(of?.target ?? '');
   useEffect(() => {
-    shown.host.links
-      .documents()
-      .then(read)
-      .catch(() => undefined);
+    shown.host.links.documents().then(read).catch(ignored('knowledge-designer/columns'));
   }, []);
   const tables = new Set(shown.tables.map(one => one.id));
   const offered = documents.filter(one => one.itemId !== shown.item.id && !tables.has(one.itemId));

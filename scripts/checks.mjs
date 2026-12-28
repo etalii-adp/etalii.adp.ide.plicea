@@ -14,6 +14,8 @@ import { singleUsesIn } from './checks-single.mjs';
 import { RELAY, SERVICE, bare, src, tools } from './checks-shared.mjs';
 import { admin, hostsIn, importsIn } from './checks-imports.mjs';
 import { formIn } from './checks-form.mjs';
+import { outsideIn } from './checks-outside.mjs';
+import { testsIn } from './checks-tests.mjs';
 import { answersIn, gitReadsIn, isomorphicGitIn, keptIn, openedIn, programGitIn } from './checks-storage.mjs';
 import { exampleNames, exampleNamesIn, kindNamesIn, toolNames } from './checks-names.mjs';
 import { drawnIn, partWritesIn, partsIn, repaintsIn, templatesIn } from './checks-drawing.mjs';
@@ -113,6 +115,7 @@ const FILE_RULES = [
   partsIn,
   partWritesIn,
   exampleNamesIn,
+  outsideIn,
 ];
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */
 export function findingsIn(file, source, names) {
@@ -141,6 +144,9 @@ export async function checkBoundary() {
     const file = /^[^\s:]+/.exec(finding)?.[0];
     return real.has(file) ? real.get(file) + finding.slice(file.length) : finding;
   };
+  const tests = Object.fromEntries(
+    await Promise.all((await files('test/unit')).map(async file => [file, await readText(file)])),
+  );
   const crossing = await allowedBy('boundary');
   const plain = Object.fromEntries(Object.entries(texts).map(([file, text]) => [file, bare(text)]));
   return [
@@ -158,6 +164,7 @@ export async function checkBoundary() {
     ...crossingsIn(texts, crossing),
     ...coreReachesIn(texts, crossing),
     ...singleUsesIn(plain, await allowedBy('single')),
+    ...testsIn(tests),
     ...longIn(texts, await allowedBy('long')),
   ].map(really);
 }

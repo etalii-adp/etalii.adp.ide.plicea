@@ -5,6 +5,7 @@
    and what it wrote are handed in. */
 import { DapReader, dapFrame } from '../../ide-debug/0.0.1/public';
 import { nonEmpty } from '../../../../core/platform/present';
+import { ignored } from '../../../../core/log';
 
 /** How long a request may wait for its answer where it says nothing itself. */
 export const ASK_MS = 5000;
@@ -69,8 +70,8 @@ export class LspClient {
       } else if (message.method !== undefined) {
         try {
           this.heard.told(message.method, message.params);
-        } catch {
-          /* what a notification leads to is its reader's own to go wrong */
+        } catch (error) {
+          /* what a notification leads to is its reader's own to go wrong */ ignored('ide-language/lsp')(error);
         }
       } else if (typeof message.id === 'number') {
         const one = this.waiting.get(message.id);

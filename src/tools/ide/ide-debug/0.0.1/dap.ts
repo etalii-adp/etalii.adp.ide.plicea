@@ -3,6 +3,7 @@
    and the JSON. A request is answered by a response with its sequence number; events come when the debugger has
    something to say. Nothing here starts a process: what writes to the debugger and what it wrote are handed in. */
 import { nonEmpty } from '../../../../core/platform/present';
+import { ignored } from '../../../../core/log';
 
 /** A message of the protocol, as far as the tools read it. */
 export interface DapMessage {
@@ -71,8 +72,8 @@ export class DapReader {
       this.held = this.held.subarray(start + length);
       try {
         read.push(JSON.parse(json) as DapMessage);
-      } catch {
-        /* a message that is no JSON is left out */
+      } catch (error) {
+        /* a message that is no JSON is left out */ ignored('ide-debug/dap')(error);
       }
     }
   }

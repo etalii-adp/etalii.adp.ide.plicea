@@ -1,7 +1,19 @@
 /* What the surface of a canvas does: its size, its scrolling and its zoom. */
 import { type ComponentChildren, type RefObject, render } from 'preact';
 import { type Dispatch, type StateUpdater, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { OVER, ZOOM, laidOut, middle, movedOf, place, shifts, zoomed } from '../shared';
+import {
+  OVER,
+  ZOOM,
+  isZoomed,
+  laidOut,
+  middle,
+  movedOf,
+  place,
+  shiftsBack,
+  shiftsTo,
+  zoomAt,
+  zoomsAt,
+} from '../shared';
 
 /* what Surface is drawn with (useSurface) */
 export interface DrawnSurface {
@@ -53,7 +65,7 @@ export function useSurface({
   const [clear, keep] = useState<{ right: number; bottom: number } | null>(null);
   /* what the next drawing has to put right: the point of the room that stays where it is, or the diagram opened anew */
   const next = useRef<{ x: number; y: number; onX: number; onY: number } | 'opens' | null>(null);
-  const zoom = zoomed.get(of) ?? 1;
+  const zoom = zoomAt(of) ?? 1;
   const to = (level: number, x?: number, y?: number): void => {
     const surface = room.current;
     const plane = surface?.querySelector('.dg');
@@ -65,7 +77,7 @@ export function useSurface({
     const [at, down] = [x ?? box.left + surface.clientWidth / 2, y ?? box.top + surface.clientHeight / 2];
     /* the point of the page that stays where it is, and where on the diagram, as it is drawn, that point is */
     next.current = { x: at, y: down, onX: (at - on.left) / zoom, onY: (down - on.top) / zoom };
-    zoomed.set(of, now);
+    zoomsAt(of, now);
     redraw(count => count + 1);
   };
   const fit = (): void => {
@@ -83,7 +95,7 @@ export function useSurface({
       surface.clientHeight - Number.parseFloat(around.paddingTop) - Number.parseFloat(around.paddingBottom) - ruler;
     const level = Math.min(1, wide / (box.width / shown), high / (box.height / shown));
     next.current = 'opens';
-    zoomed.set(of, Math.min(ZOOM.most, Math.max(ZOOM.least, Math.floor(level * 100) / 100)));
+    zoomsAt(of, Math.min(ZOOM.most, Math.max(ZOOM.least, Math.floor(level * 100) / 100)));
     redraw(count => count + 1);
   };
   useLayoutEffect(() => {
@@ -91,7 +103,7 @@ export function useSurface({
     if (!surface) {
       return;
     }
-    if (whole && !zoomed.has(of) && surface.clientWidth && surface.querySelector('.dg')) {
+    if (whole && !isZoomed(of) && surface.clientWidth && surface.querySelector('.dg')) {
       fit();
       return;
     }
@@ -99,14 +111,14 @@ export function useSurface({
     next.current = null;
     if (held === 'opens') {
       delete surface.dataset.middle;
-      shifts.delete(of);
+      shiftsBack(of);
       place(surface, of, zoom);
       opens(surface);
     } else if (held) {
       const on = surface.querySelector('.dg')?.getBoundingClientRect();
       if (on) {
         const was = movedOf(of);
-        shifts.set(of, {
+        shiftsTo(of, {
           x: was.x - (on.left + held.onX * zoom - held.x),
           y: was.y - (on.top + held.onY * zoom - held.y),
         });

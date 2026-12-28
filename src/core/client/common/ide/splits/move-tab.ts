@@ -5,8 +5,11 @@ import {
   type Elements,
   dragSplitter,
   dropAt,
-  elements,
   elementsIn,
+  elementsOfGroup,
+  everyGroup,
+  groupGone,
+  groupHas,
   held,
 } from './drag-splitter';
 import { present } from '../../../../platform/present';
@@ -41,20 +44,20 @@ let named: Array<readonly [number, string]> = [];
 
 /* the elements of a group, a copy of the shell's first one */
 function elementsOf(id: string): Elements {
-  const found = elements.get(id);
+  const found = elementsOfGroup(id);
   if (found) {
     return found;
   }
   const root = present(template, 'template').cloneNode(true) as HTMLElement;
   const now = elementsIn(root);
   hearPresses(id, root);
-  elements.set(id, now);
+  groupHas(id, now);
   return now;
 }
 
 /* puts the page's ids on the elements of a group, and takes them from every other one */
 function idsOn(id: string): void {
-  for (const [group, own] of elements) {
+  for (const [group, own] of everyGroup()) {
     own.root.classList.toggle('active', group === id);
     if (group !== id) {
       for (const [at] of named) {
@@ -62,7 +65,7 @@ function idsOn(id: string): void {
       }
     }
   }
-  const own = elements.get(id);
+  const own = elementsOfGroup(id);
   if (own) {
     for (const [at, name] of named) {
       if (own.all[at]) {
@@ -86,7 +89,7 @@ export function withIds(id: string, run: () => void): void {
   }
 }
 /* the element that holds the tabs of a group */
-export const holderOf = (id: string): HTMLElement | undefined => elements.get(id)?.holder;
+export const holderOf = (id: string): HTMLElement | undefined => elementsOfGroup(id)?.holder;
 /* the groups as they show, from the left and the top, with what each holds now */
 export const groups = (): Group[] => groupsOf(held());
 
@@ -138,7 +141,7 @@ export function apply(layout: Layout, active: string): void {
   if (!target) {
     return;
   }
-  for (const id of [...elements.keys()]) {
+  for (const [id] of [...everyGroup()]) {
     if (!groupOf(layout, id)) {
       dispose(id);
     }
@@ -163,7 +166,7 @@ export function apply(layout: Layout, active: string): void {
 /* A group that goes: what it drew is taken away as it would be from the active group, so a tool's parts beside the
    breadcrumbs go with it, and its elements leave the page. */
 function dispose(id: string): void {
-  const own = elements.get(id);
+  const own = elementsOfGroup(id);
   if (!own) {
     return;
   }
@@ -176,7 +179,7 @@ function dispose(id: string): void {
     draw(own.holder, null);
   });
   own.root.remove();
-  elements.delete(id);
+  groupGone(id);
 }
 
 /* makes a group the active one, where it is not already */
@@ -214,7 +217,7 @@ export function mountSplits(): void {
   for (const one of template.querySelectorAll('[id]')) {
     one.removeAttribute('id');
   }
-  elements.set(first.group, elementsIn(root));
+  groupHas(first.group, elementsIn(root));
   hearPresses(first.group, root);
   arrange(state.editors);
   idsOn(activeGroupId());
@@ -266,7 +269,7 @@ function showDrop(drop: Drop | null): void {
     marker = null;
     return;
   }
-  const own = elements.get(drop.group);
+  const own = elementsOfGroup(drop.group);
   if (!own) {
     return;
   }
@@ -296,7 +299,7 @@ function mountTabDrags(): void {
     if (!tab || target?.closest('.x')) {
       return;
     }
-    const group = [...elements].find(([, own]) => own.root.contains(tab))?.[0];
+    const group = [...everyGroup()].find(([, own]) => own.root.contains(tab))?.[0];
     const item = byId(tab.dataset.id ?? '');
     if (!group || !item) {
       return;

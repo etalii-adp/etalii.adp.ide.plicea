@@ -164,13 +164,21 @@ export class Ends extends Error {
 export const STEPS = 60_000;
 export const DEEP = 60;
 /* what a method answers is the object it is called on, or is told apart by the same values */
-export const SAME = new Set(
+export const SAME: ReadonlySet<string> = new Set(
   'toLowerCase toUpperCase trim lower upper strip casefold to_lowercase to_uppercase to_string to_owned as_str as_deref as_ref as_mut ok clone into unwrap expect unwrap_or unwrap_or_default unwrap_or_else get_secret_value __enter__'.split(
     ' ',
   ),
 );
 /* what it is handed is called once, right then or a little later */
-export const ONCE = new Set(['then', 'catch', 'finally', 'unwrap_or_else', 'map_err', 'run', 'block_on']);
+export const ONCE: ReadonlySet<string> = new Set([
+  'then',
+  'catch',
+  'finally',
+  'unwrap_or_else',
+  'map_err',
+  'run',
+  'block_on',
+]);
 
 export const wordsOf = (name: string): string => {
   const words = name

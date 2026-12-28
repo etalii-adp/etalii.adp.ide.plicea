@@ -26,6 +26,21 @@ interface ToolRow {
 /* the group of the tools that do not say what they are for, or say something Plicea does not know */
 export const OTHER = { id: 'other', name: 'Other tools', about: 'Tools that do not say what they are for.' };
 
+/* the groups of the tools, in the order they are listed: a group for each thing a person wants to do, then the tools that
+   do not say, and the libraries last, as nobody looks for one by what they want to do */
+const LAST = 'parts';
+const purposes = Object.entries(PURPOSES).map(([id, { name, about, ...more }]) => ({
+  id,
+  name,
+  about,
+  icon: 'icon' in more ? more.icon : 'toolbox',
+}));
+export const TOOL_GROUPS: ReadonlyArray<{ id: string; name: string; about: string; icon: string }> = [
+  ...purposes.filter(one => one.id !== LAST),
+  { ...OTHER, icon: 'toolbox' },
+  ...purposes.filter(one => one.id === LAST),
+];
+
 export const groupOf = (row: ToolRow): string => {
   const purpose = row.foundBy?.purpose ?? '';
   return Object.hasOwn(PURPOSES, purpose) ? purpose : OTHER.id;

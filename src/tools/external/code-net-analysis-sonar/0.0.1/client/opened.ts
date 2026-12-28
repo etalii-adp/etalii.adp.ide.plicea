@@ -69,7 +69,11 @@ export const NOTHING: Look = {
   byTime: false,
   many: FIRST_MANY,
 };
-export const looks = new Map<string, Look>();
+const looks = new Map<string, Look>();
+/* how the analysis of an item is looked at */
+export const lookOf = (key: string): Look | undefined => looks.get(key);
+/* keeps how the analysis of an item is looked at */
+export const looksAt = (key: string, value: Look): void => void looks.set(key, value);
 
 /** The number a file or a folder of them has in a metric; what is not covered is a part of 100. */
 export function metricOf(files: readonly FileRow[], metric: Metric): number {

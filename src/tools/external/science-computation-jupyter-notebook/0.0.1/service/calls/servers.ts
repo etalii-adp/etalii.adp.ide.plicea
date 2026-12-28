@@ -5,6 +5,7 @@
    project holds it. */
 import type { ToolCallIo, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { tool } from '../../tool';
+import { ignored } from '../../../../../../core/log';
 
 /* a Jupyter server, as the kernels are asked of it */
 export interface JupyterServer {
@@ -74,10 +75,7 @@ export const NOT_INSTALLED =
 
 /** Whether this computer has Jupyter, as the program finds it; asks nothing of it and starts nothing. */
 export async function jupyterHere(host: ToolServiceHost): Promise<boolean> {
-  return !!(await host
-    .io(tool)
-    .locate('jupyter')
-    .catch(() => undefined));
+  return !!(await host.io(tool).locate('jupyter').catch(ignored('science-computation-jupyter-notebook/servers')));
 }
 
 /** Jupyter on this computer for the project's folder: started the first time a kernel of it is asked for (FR-045). */

@@ -20,11 +20,47 @@ interface Shown {
   timer?: ReturnType<typeof setTimeout> | undefined;
   seen: number;
 }
-export const shown = new Map<string, Shown>();
-export const marks = new Map<string, readonly LanguageMark[]>();
+const shown = new Map<string, Shown>();
+/* what is shown of a document by its address */
+export const shownAt = (key: string): Shown | undefined => shown.get(key);
+/* keeps what is shown of a document */
+export const showsAt = (key: string, value: Shown): void => void shown.set(key, value);
+/* every document that is shown */
+export const everyShown = (): Iterable<Shown> => shown.values();
+/* no document is shown any more */
+export const showsNone = (): void => {
+  shown.clear();
+};
+const marks = new Map<string, readonly LanguageMark[]>();
+/* the marks of a document by its address */
+export const marksAt = (key: string): readonly LanguageMark[] | undefined => marks.get(key);
+/* keeps the marks of a document */
+export const marksAre = (key: string, value: readonly LanguageMark[]): void => void marks.set(key, value);
+/* a document has no marks any more */
+export const marksGone = (key: string): boolean => marks.delete(key);
+/* no document has marks any more */
+export const marksNone = (): void => {
+  marks.clear();
+};
 /* how each language's service is, by the type of its tool, as far as it was asked or told */
-export const states = new Map<string, LanguageStateOf>();
-export const followed = new Set<string>();
+const states = new Map<string, LanguageStateOf>();
+/* what a language tool said of itself last */
+export const knownStateOf = (key: string): LanguageStateOf | undefined => states.get(key);
+/* keeps what a language tool said of itself */
+export const stateIs = (key: string, value: LanguageStateOf): void => void states.set(key, value);
+/* nothing is known of any language tool */
+export const statesNone = (): void => {
+  states.clear();
+};
+const followed = new Set<string>();
+/* whether a language tool is heard already */
+export const isFollowed = (key: string): boolean => followed.has(key);
+/* a language tool is heard from now on */
+export const follows = (key: string): void => void followed.add(key);
+/* no language tool is heard any more */
+export const followsNone = (): void => {
+  followed.clear();
+};
 
 /** The tool that serves a file, by the file's address: the one with the longest ending the address ends in. */
 export function servedBy(serving: readonly ServingTool[], address: string): ServingTool | undefined {
@@ -46,7 +82,13 @@ export const serverOf = (address: string): ServingTool | undefined => {
 
 /* the item of the file of each language that showed last, by the type of its tool: what is asked of a language as a
    whole (how it is, to start again, whether its project is trusted) is asked for that item */
-export const lastOf = new Map<string, Item>();
+const lastOf = new Map<string, Item>();
+/* keeps the document a language tool was asked of last */
+export const lastIs = (key: string, value: Item): void => void lastOf.set(key, value);
+/* no language tool was asked of a document */
+export const lastNone = (): void => {
+  lastOf.clear();
+};
 /* The item a language's service is asked for. A language service is of the folder its files are checked out in: the
    project's, or the one a link to a repository leads to, and the service learns which from the item of the call
    (ToolServiceHost.where). So a call about a file is made for the file's own item, never for the project's root, or

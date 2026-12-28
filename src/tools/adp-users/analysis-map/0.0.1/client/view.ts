@@ -3,7 +3,19 @@
    shows and hides them, and the Properties change, order and remove the one that is marked. A feature that is clicked
    shows in the Properties as its data has it; the data itself is where it is changed. */
 import { followElements } from './follow';
-import { COLOURS, type MapShown, editOf, left, menuOf, setBase, togetherOf, zooms } from './edit-of';
+import {
+  COLOURS,
+  type MapShown,
+  editOf,
+  isLeft,
+  leavesAt,
+  leftAt,
+  menuOf,
+  setBase,
+  togetherOf,
+  zoomStepIs,
+  zoomStepOf,
+} from './edit-of';
 import { type VNode, h } from 'preact';
 import {
   type Item,
@@ -52,7 +64,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
               () => {
                 host.shell.redraw();
               },
-              zooms.get(item.id),
+              zoomStepOf(item.id),
             )
           : [];
         if (!layers) {
@@ -68,10 +80,10 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
           menu: menuOf(host, item, layers),
           zoomed: (zoom: number) => {
             const step = Math.round(zoom);
-            if (zooms.get(item.id) === step) {
+            if (zoomStepOf(item.id) === step) {
               return;
             }
-            zooms.set(item.id, step);
+            zoomStepIs(item.id, step);
             host.shell.redraw();
           },
           base: baseFor(host, doc?.base),
@@ -93,8 +105,10 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
               y,
             );
           },
-          where: left.has(item.id) ? (left.get(item.id) ?? null) : opens,
-          remember: where => void left.set(item.id, where),
+          where: isLeft(item.id) ? (leftAt(item.id) ?? null) : opens,
+          remember: where => {
+            leavesAt(item.id, where);
+          },
         }) as VNode;
       },
       empty: () => ({ layers: [] }),

@@ -86,8 +86,9 @@ const symbolsFace = reached => reached.startsWith(SYMBOLS) && PUBLIC_FACE.test(r
    the page a tool draws with (etalii.adp spec 116, FR-020, part G) */
 const KIT = 'src/core/client/common/tool/kit.ts';
 const PAGE_PRIMITIVE = /^src\/core\/client\/common\/(dom|drag|keys|popups)(\/[\w-]+)?(\.tsx?)?$/;
-/* what a tool may import of the page: the kit, and the contract */
-const TOOL_SIDE_OPEN = /^src\/core\/client\/(common\/tool\/kit|contract\/[\w-]+)(\.ts)?$/;
+/* what a tool may import of the page: the kit, and the contract; and the records, which know no page: a failure that is
+   let go is written down there (ADP-RUNTIME-006) */
+const TOOL_SIDE_OPEN = /^src\/core\/(client\/(common\/tool\/kit|contract\/[\w-]+)|log)(\.ts)?$/;
 /* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
    so no module of a tool, of a designer or of the tools' kit holds one to be imported, and the page's own, tool-host.ts,
    is imported by the page alone */

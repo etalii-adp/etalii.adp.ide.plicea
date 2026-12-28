@@ -4,6 +4,7 @@
    that says why. Nothing here reads a file or the network itself: the language tool hands over how. */
 import type { DataForm, DataOf } from './asked';
 import { nonEmpty, nth } from '../../../../core/platform/present';
+import { ignored } from '../../../../core/log';
 
 /** What a language tool hands over to find the schema a text names. */
 export interface SchemaReach {
@@ -150,8 +151,10 @@ export function knownSchemas(known: readonly object[], id: string): object[] | u
     for (const ref of refsOf(schema)) {
       try {
         take(new URL(ref, at).href);
-      } catch {
-        /* a reference that is no address is the language service's to say */
+      } catch (error) {
+        /* a reference that is no address is the language service's to say */ ignored('library-language-data/named')(
+          error,
+        );
       }
     }
   };
@@ -223,7 +226,7 @@ async function fetchedSchemas(
     if (all.has(bare(at)) || all.size >= MOST_SCHEMAS) {
       return true;
     }
-    const schema = read(await textAt(at).catch(() => undefined));
+    const schema = read(await textAt(at).catch(ignored('library-language-data/named')));
     if (!schema) {
       return false;
     }
@@ -234,8 +237,8 @@ async function fetchedSchemas(
         if (target.protocol === 'https:' && !DRAFT.test(target.href)) {
           await take(target.href);
         }
-      } catch {
-        /* as above */
+      } catch (error) {
+        /* as above */ ignored('library-language-data/named')(error);
       }
     }
     return true;

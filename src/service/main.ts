@@ -8,7 +8,6 @@ import { type Folders, foldersOf } from '../core/service/workspace/system';
 import type { GivenTools } from '../core/loader/set';
 import type { Statements } from '../core/loader/tool-sets';
 import { resolve } from 'node:path';
-import { stat } from 'node:fs/promises';
 import { startedOn } from '../core/service/workspace/stores/projects';
 import { LOOPBACK, PUBLISHED_SHARED_VIEW, deploymentOf, reachable } from '../core/service/workspace/deployment';
 import { files } from '../tools/ide/ide-io/0.0.1/service/public';
@@ -30,6 +29,7 @@ import { makeAdmin } from '../core/service/workspace/admin/make-admin';
 import { attachAdmin } from '../core/service/workspace/admin/attach-admin';
 import { refOf } from '../core/service/workspace/where';
 import { spawn } from 'node:child_process';
+import { statIfThere } from '../core/files';
 
 /* what it writes while the administration portal is not set up: where that is done, and that the user portal waits
    (spec 101, contracts/admin-service.md, section 1) */
@@ -139,7 +139,7 @@ export async function start(
     return null;
   }
   const folder = resolve(parsed.folder || '.');
-  if (!(await stat(folder).catch(() => null))?.isDirectory()) {
+  if (!(await statIfThere(folder))?.isDirectory()) {
     says(`${folder} is not a folder on this computer.\n`);
     return null;
   }

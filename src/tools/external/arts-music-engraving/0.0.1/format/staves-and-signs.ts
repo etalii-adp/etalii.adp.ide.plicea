@@ -97,7 +97,7 @@ export function setLyrics(texts: Texts, from: string, verse: number, words: stri
 /* The staff, the bar and the spans of a note (etalii.adp spec 120, FR-030, T034): the names and the clef of its staff,
    the key and the time from its bar on, and whether a slur, a hairpin or a text is above or below. Each is written
    where it is written already, and else where the staff or the bar starts in the voice of the note. */
-export const SIGNATURES = new Set(['clef', 'key', 'time']);
+export const SIGNATURES: ReadonlySet<string> = new Set(['clef', 'key', 'time']);
 
 /* the staff, the voice and the event a sign names, and the place of the event among the music the edits match */
 function placeOfEvent(

@@ -22,7 +22,7 @@ export interface SchemaError {
 }
 
 /* the keywords that say what a value must be, and those that only describe it */
-export const CHECKING = new Set([
+export const CHECKING: ReadonlySet<string> = new Set([
   '$ref',
   'type',
   'enum',
@@ -40,12 +40,19 @@ export const CHECKING = new Set([
   'oneOf',
   'not',
 ]);
-export const DESCRIBING = new Set(['$schema', 'id', 'description', 'definitions', 'title', 'default']);
+export const DESCRIBING: ReadonlySet<string> = new Set([
+  '$schema',
+  'id',
+  'description',
+  'definitions',
+  'title',
+  'default',
+]);
 /* every keyword draft 4 checks with: one of these that this checker does not read stops it, so that it never passes
    over what nbformat's would check. A word that is none of them is passed over, as every checker of draft 4 does; the
    schemas of nbformat have such slips (item for items under metadata.authors, source_hidden and outputs_hidden beside
    properties rather than in them), which check nothing in nbformat either. */
-export const DRAFT_4 = new Set([
+export const DRAFT_4: ReadonlySet<string> = new Set([
   '$ref',
   'multipleOf',
   'maximum',

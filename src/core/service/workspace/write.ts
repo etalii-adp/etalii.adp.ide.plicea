@@ -6,9 +6,8 @@
 
    A file is written beside itself and renamed over what was there, so nobody reads half a file. */
 import { newShortGuid } from '../../storage/ids';
-import { chmod, cp, lstat, rm, stat } from 'node:fs/promises';
 import { versionOf } from './text';
-import { readBytes, writeTo } from '../../files';
+import { chmod, cp, lstatIfThere, readBytes, rm, statIfThere, writeTo } from '../../files';
 import { basename, dirname, join } from 'node:path';
 import { besideOf } from './beside';
 import { renameSoon } from './rename';
@@ -64,7 +63,7 @@ export const RUN = newShortGuid();
 /* thrown by a test in the place of the program stopping: nothing is taken back, and the journal stays */
 export class Stopped extends Error {}
 
-export const exists = async (path: string): Promise<boolean> => !!(await lstat(path).catch(() => null));
+export const exists = async (path: string): Promise<boolean> => !!(await lstatIfThere(path));
 export const versionAt = async (path: string): Promise<string | null> => {
   try {
     return versionOf(await readBytes(path));
@@ -76,7 +75,7 @@ export const versionAt = async (path: string): Promise<string | null> => {
 const HASHED = 32 * 1024 * 1024;
 /* what a file is told from another version of itself by, and nothing for a folder or what is not there */
 export async function markOf(path: string): Promise<string | undefined> {
-  const entry = await lstat(path).catch(() => null);
+  const entry = await lstatIfThere(path);
   if (!entry?.isFile()) {
     return undefined;
   }
@@ -84,7 +83,7 @@ export async function markOf(path: string): Promise<string | undefined> {
 }
 /* true where two names are one entry of a folder, as a name that differs only in its capitals is on some disks */
 export async function sameEntry(a: string, b: string): Promise<boolean> {
-  const [one, other] = await Promise.all([lstat(a).catch(() => null), lstat(b).catch(() => null)]);
+  const [one, other] = await Promise.all([lstatIfThere(a), lstatIfThere(b)]);
   return !!one && !!other && one.ino === other.ino && one.dev === other.dev && one.ino !== 0;
 }
 export const parentOf = (path: string): string => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
@@ -94,7 +93,7 @@ let writes = 0;
 /* writes a file beside itself, with the rights the file had, and renames it over what was there */
 export async function writeWhole(file: string, bytes: Uint8Array): Promise<void> {
   const beside = join(dirname(file), besideOf(basename(file), ++writes));
-  const mode = (await stat(file).catch(() => null))?.mode;
+  const mode = (await statIfThere(file))?.mode;
   try {
     await writeTo(beside, bytes, { flag: 'wx' });
     if (mode !== undefined) {

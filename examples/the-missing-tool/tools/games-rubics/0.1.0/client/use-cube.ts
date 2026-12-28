@@ -9,7 +9,7 @@ import { type Course, courseOf, goTo, scrambleWith, settle, turnBy } from '../mo
 import { stepAt } from '../model/solution';
 import { scrambleOf } from '../model/turns';
 import { Player } from './player';
-import { type Looked, Stage } from './stage';
+import { type Looked, type Sight, Stage } from './stage';
 
 const SPEED = 'games-rubics-speed';
 const LIGHTS = 'games-rubics-lights';
@@ -27,7 +27,7 @@ export interface Cubed {
   readonly at: number;
   readonly speed: number;
   readonly lights: boolean;
-  readonly open: boolean;
+  readonly sight: Sight;
   readonly note: string;
   readonly locked: boolean;
   scramble: () => void;
@@ -36,7 +36,8 @@ export interface Cubed {
   stop: () => void;
   hasten: (speed: number) => void;
   light: () => void;
-  unfold: () => void;
+  /** Shows it another way, or as a cube again where it is shown that way already. */
+  show: (sight: Sight) => void;
   home: () => void;
 }
 const said = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -49,7 +50,7 @@ export function useCube(shown: Shown<ToolDocument>): Cubed {
   const [player] = useState(() => new Player());
   const [, setWent] = useState('');
   const [note, setNote] = useState('Taking the cube out of its box');
-  const [open, setOpen] = useState(false);
+  const [sight, setSight] = useState<Sight>('cube');
   const [speed, setSpeed] = useState(() => Number(host.shell.looked(SPEED)) || 1);
   const [lights, setLights] = useState(() => host.shell.looked(LIGHTS) !== false);
   const now = useRef(shown);
@@ -158,7 +159,7 @@ export function useCube(shown: Shown<ToolDocument>): Cubed {
     at,
     speed,
     lights,
-    open,
+    sight,
     note,
     locked,
     scramble: () =>
@@ -185,9 +186,10 @@ export function useCube(shown: Shown<ToolDocument>): Cubed {
       setLights(!lights);
       host.shell.look(LIGHTS, !lights);
     },
-    unfold: () => {
-      setOpen(!open);
-      stage.current?.unfold(!open);
+    show: asked => {
+      const to = asked === sight ? 'cube' : asked;
+      setSight(to);
+      stage.current?.show(to);
     },
     home: () => {
       stage.current?.home();

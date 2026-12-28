@@ -13,8 +13,8 @@ export const LIMITS = { least: 0.2, most: 2000 };
 export const NEAR = 10;
 /* a press that moves less than this is a click */
 export const STILL = 4;
-export const OUTLINES = new Set(['slab', 'space', 'roof']);
-export const LINES = new Set(['wall', 'beam']);
+export const OUTLINES: ReadonlySet<string> = new Set(['slab', 'space', 'roof']);
+export const LINES: ReadonlySet<string> = new Set(['wall', 'beam']);
 
 /** Points as the path of an outline, closed or not. */
 export const pathOf = (points: readonly Vec2[], closed = true): string =>

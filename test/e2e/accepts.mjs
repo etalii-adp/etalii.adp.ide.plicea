@@ -5,7 +5,7 @@
    disabled on a level read through a link. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, pageDrawn, row } from './page.mjs';
+import { chooseNew, errorsTo, pageDrawn, row, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -92,6 +92,47 @@ await test('checking a kind offers it in New at once, and Undo takes it back', a
   await page.locator('body > .menu > .mi', { hasText: /^Undo/ }).first().click();
   await page.waitForFunction(() => !document.querySelector('body > .menu'));
   assert(!(await offersSoon(page, 'Ingestion', 'Mind map', false)), 'A mind map is still offered after Undo');
+});
+
+await test('New nests the tools by what they are for, and adds the one that is chosen', async page => {
+  await row(page, 'Documentation').click({ button: 'right' });
+  const entry = menuItem(page, 'New');
+  await entry.hover();
+  const lines = await entry.locator(':scope > .menu > .mi > .lead + span').allTextContents();
+  assert(lines[0] === 'Search' && lines.includes('Group'), `New starts with ${lines.join(', ')}`);
+  assert(lines.includes('Write and read') && !lines.includes('Markdown document'), `New holds ${lines.join(', ')}`);
+  await page.keyboard.press('Escape');
+  await row(page, 'Documentation').click({ button: 'right' });
+  await chooseNew(page, 'Markdown document');
+  await typed(page, 'From a group');
+  await page.keyboard.press('Enter');
+  await row(page, 'From a group').waitFor();
+});
+
+await test('Search of New finds a tool by its name and by what it is for, and Enter adds it', async page => {
+  await row(page, 'Documentation').click({ button: 'right' });
+  await chooseNew(page, 'Search');
+  const popup = page.locator('.apick');
+  const lines = popup.locator('.ap-kind');
+  const all = await lines.count();
+  await page.waitForFunction(() => document.activeElement?.id === 'ap-q');
+  /* Enter adds nothing while nothing is typed */
+  await page.keyboard.press('Enter');
+  assert(await popup.isVisible(), 'Enter in an empty field closed the popup');
+  await page.locator('#ap-q').fill('no such tool');
+  await popup.locator('.ap-note').waitFor();
+  assert((await lines.count()) === 0, 'something is found by no such tool');
+  /* the group a tool is in is one of the words it is found by */
+  await page.locator('#ap-q').fill('write and read');
+  await lines.filter({ hasText: /^Markdown document$/ }).waitFor();
+  assert((await lines.count()) < all, 'every tool is for writing');
+  await page.locator('#ap-q').fill('markdown doc');
+  await page.waitForFunction(() => document.querySelectorAll('.apick .ap-kind').length === 1);
+  await page.keyboard.press('Enter');
+  await typed(page, 'From the search');
+  await page.keyboard.press('Enter');
+  await row(page, 'From the search').waitFor();
+  assert(!(await popup.count()), 'the popup stays open');
 });
 
 await test('unchecking a kind a level holds items of says that they stay', async page => {

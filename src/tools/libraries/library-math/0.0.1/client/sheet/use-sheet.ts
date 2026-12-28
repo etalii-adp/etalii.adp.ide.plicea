@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DrawnSheet, Drawing, Moving, SheetForm, SheetReading, SheetShown, Sizes, Typing } from './form';
 import { CARD_WAY, isPlaced, itemKey } from './names';
 import { setTypingNow } from './changing';
-import { typingIn } from './typing-in';
+import { typesInto, typesNoMore } from './typing-in';
 import { commit, end, update } from './typing';
 import { clicked, doubled, press } from './pointing';
 import { keysOf } from './sheet-keys';
@@ -85,7 +85,7 @@ function useTyping(drawing: Drawing, typing: Typing | null): void {
   const { doc, item, picked, pick } = shown;
   useEffect(() => () => void commit(drawing), [item.id]);
   useEffect(() => {
-    typingIn.set(item.id, entry => {
+    typesInto(item.id, entry => {
       const now = typingNow.current;
       const state = now ? form.withEntry(now.state, entry) : undefined;
       if (state) {
@@ -93,7 +93,7 @@ function useTyping(drawing: Drawing, typing: Typing | null): void {
       }
       return !!state;
     });
-    return () => void typingIn.delete(item.id);
+    return () => void typesNoMore(item.id);
   }, [item.id]);
   useEffect(() => {
     const key = typing ? typedKey(typing) : picked;

@@ -5,6 +5,7 @@ import type { CheckFound } from './looked';
 import { textFormOf } from '../../../loader/documents';
 import { userTools } from '../../../loader/set';
 import { textOrder } from '../../../platform/order';
+import { ignored } from '../../../log';
 
 /* the settings of a kind's tool, by key */
 type ToolSettings = Readonly<Record<string, unknown>>;
@@ -46,8 +47,8 @@ function settingsOf(values: Readonly<Record<string, string>>): Map<string, ToolS
     }
     try {
       settings.set(kind, { ...settings.get(kind), [name]: JSON.parse(value) as unknown });
-    } catch {
-      /* a value that is not JSON is set by no level */
+    } catch (error) {
+      /* a value that is not JSON is set by no level */ ignored('workspace/findings')(error);
     }
   }
   return settings;

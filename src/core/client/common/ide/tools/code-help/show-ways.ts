@@ -17,7 +17,11 @@ export interface Editing {
   item: Item;
   address: string;
 }
-export const editing = new WeakMap<HTMLElement, Editing>();
+const editing = new WeakMap<HTMLElement, Editing>();
+/* the editing under way in a text field */
+export const editingIn = (element: HTMLElement): Editing | undefined => editing.get(element);
+/* keeps the editing under way in a text field */
+export const editsIn = (element: HTMLElement, value: Editing): void => void editing.set(element, value);
 
 interface Place {
   readonly line: number;

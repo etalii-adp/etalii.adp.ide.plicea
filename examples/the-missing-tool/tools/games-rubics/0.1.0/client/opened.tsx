@@ -11,6 +11,11 @@ import { viewWith } from './opened';
 import { StepsPanel } from './steps.tsx';
 import { type Cubed, useCube } from './use-cube';
 
+const HELP = {
+  cube: 'Drag a layer to turn it. Drag beside the cube to look around it.',
+  net: 'Turns show here too. Fold the cube to turn a layer by hand.',
+  graph: 'Every circle is a layer. Drag a sticker along one of its circles to turn that layer.',
+} as const;
 const Now = ({ cube }: { cube: Cubed }): VNode | null => {
   const step = cube.course.solution.steps[cube.at];
   return step && cube.made < cube.course.solution.turns.length ? (
@@ -33,8 +38,27 @@ export const View = (shown: Shown<ToolDocument>): VNode => {
         <div class="games-rubics-room" ref={cube.room}>
           <Now cube={cube} />
           <div class="games-rubics-looks">
-            <button type="button" class={'ib' + (cube.open ? ' on' : '')} aria-pressed={cube.open} title="Unfold the cube, to see all six faces" onClick={cube.unfold}>
+            <button
+              type="button"
+              class={'ib' + (cube.sight === 'net' ? ' on' : '')}
+              aria-pressed={cube.sight === 'net'}
+              title="Unfold the cube, to see all six faces"
+              onClick={() => {
+                cube.show('net');
+              }}
+            >
               {ico('unfold')}
+            </button>
+            <button
+              type="button"
+              class={'ib' + (cube.sight === 'graph' ? ' on' : '')}
+              aria-pressed={cube.sight === 'graph'}
+              title="Show the cube as a graph, with a circle for every layer"
+              onClick={() => {
+                cube.show('graph');
+              }}
+            >
+              {ico('graph')}
             </button>
             <button type="button" class={'ib' + (cube.lights ? ' on' : '')} aria-pressed={cube.lights} title="Light up the pieces a step is about" onClick={cube.light}>
               {ico('eye')}
@@ -44,7 +68,7 @@ export const View = (shown: Shown<ToolDocument>): VNode => {
             </button>
           </div>
           {cube.note ? <p class="games-rubics-note">{cube.note}</p> : null}
-          <p class="games-rubics-help">Drag a layer to turn it. Drag beside the cube to look around it.</p>
+          <p class="games-rubics-help">{HELP[cube.sight]}</p>
         </div>
         <Way cube={cube} />
         <Bar cube={cube} />

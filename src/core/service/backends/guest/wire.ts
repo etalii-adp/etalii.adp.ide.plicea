@@ -33,7 +33,7 @@ export const ONLY_DRAWN = 'A shared drawing can only be drawn on.';
 /* why a guest that may only look does not change the drawing (FR-031) */
 export const ONLY_LOOKED_AT = 'You can look at this document; the host decides who changes it.';
 /* what a guest's page may ask: what it reads to draw the drawing, its own layout, the drawing's writes, and Undo */
-export const ALLOWED = new Set([
+export const ALLOWED: ReadonlySet<string> = new Set([
   'Agent.Read',
   'Catalogue.Read',
   'Catalogue.ReadIcons',
@@ -62,7 +62,7 @@ export const ALLOWED = new Set([
   'Workbench.Write',
 ]);
 /* the calls the host answers, since what they read is on its computer alone */
-export const HOST_ANSWERS = new Set(['Content.ReadBeside', 'Tools.Call']);
+export const HOST_ANSWERS: ReadonlySet<string> = new Set(['Content.ReadBeside', 'Tools.Call']);
 /* what such a call asks */
 export interface HostAsked {
   readonly itemId?: string;

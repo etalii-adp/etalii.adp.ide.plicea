@@ -25,6 +25,7 @@ import { CELL_TYPES, kernelOf, languageOf, type Cell, type CellKind } from '../f
 import { idsOf } from '../../../../../core/client/common/tool/kit';
 import { guarded, indexOfKey, readOf, saidOf } from './shared';
 import { present } from '../../../../../core/platform/present';
+import { ignored } from '../../../../../core/log';
 
 type Falsy = false | null | undefined | '' | 0;
 
@@ -196,8 +197,10 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
                 let parsed: unknown = next;
                 try {
                   parsed = next.trim() ? JSON.parse(next) : undefined;
-                } catch {
-                  /* a text that is no JSON is kept as a text */
+                } catch (error) {
+                  /* a text that is no JSON is kept as a text */ ignored(
+                    'science-computation-jupyter-notebook/properties',
+                  )(error);
                 }
                 at((text, index) => setCellMetadata(text, index, [key], parsed));
               },

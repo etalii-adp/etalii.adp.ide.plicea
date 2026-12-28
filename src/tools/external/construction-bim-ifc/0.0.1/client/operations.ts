@@ -11,6 +11,7 @@ import type { Vec2 } from '../model/vectors';
 import { typesOf } from '../model/words';
 import { boxOf, planOf, wallNear } from './floor';
 import { changedText, parameterKey, why, type Box } from './working';
+import { ignored } from '../../../../../core/log';
 
 /** What the page of an item shows that what is added there takes over: its storey, and the type chosen for a kind. */
 export interface Showing {
@@ -143,8 +144,10 @@ export function addType(edit: Edit, picked: readonly string[]): string {
       if (value !== undefined && first.sets.includes(name)) {
         try {
           edit.setTypeMeasure(id, name, Math.round(value * 1e4) / 1e4);
-        } catch {
-          /* a measure the type of this kind does not say, as the thickness of a room */
+        } catch (error) {
+          /* a measure the type of this kind does not say, as the thickness of a room */ ignored(
+            'construction-bim-ifc/operations',
+          )(error);
         }
       }
     }

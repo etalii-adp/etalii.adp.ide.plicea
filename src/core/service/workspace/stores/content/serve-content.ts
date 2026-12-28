@@ -26,8 +26,7 @@ import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../storage/rules/nam
 import { ignoredOf } from '../../ignored';
 import { PICTURE_MOST, besideAddress, pictureOf, picturePath } from '../../../../storage/pictures';
 import { OUTSIDE } from '../../paths';
-import { stat } from 'node:fs/promises';
-import { readBytes } from '../../../../files';
+import { readBytes, statIfThere } from '../../../../files';
 import { carryOut, inTurn } from '../history';
 import { refusedIn } from '../../../../disk/names';
 import { nth, present } from '../../../../platform/present';
@@ -169,7 +168,7 @@ export function serveContent(workspace: Workspace): void {
         throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
       }
       const file = await disk.absolute(path);
-      const about = await stat(file).catch(() => null);
+      const about = await statIfThere(file);
       if (!about?.isFile()) {
         throw new Refused('gone', `${path} is not there.`);
       }

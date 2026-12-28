@@ -1,14 +1,16 @@
 /* The cube in 3D. Its 26 pieces are always put where the player says they are: a layer that turns is turned as one about
    its own axis by the angle it has now, from places that are exact, so nothing adds up to a small error over many turns.
-   It can be looked at from any side, opened up into its net, and a layer follows the pointer that drags it. */
+   It can be looked at from any side, opened up into its net or laid out as a graph, and a layer follows the pointer that
+   drags it. */
 import { nth } from '../../../../../core/platform/present';
 import type { Three, ThreeKit } from '../../../../libraries/library-scene/0.0.1/client/public';
 import { type Cube, dot, PLACES } from '../model/cube';
 import { whereIs } from '../model/pieces';
 import { type Axis, letterFor, turnBy } from '../model/turns';
 import { STICKERS } from './colours';
+import { GraphView, type Room, roomIn } from './graph';
 import { NetView } from './net';
-import type { Player } from './player';
+import { eased, type Player } from './player';
 import { bodyShape, roomOf, shadowOf, stickerShape } from './shapes';
 
 export interface StageAsks {
@@ -21,6 +23,8 @@ export interface StageAsks {
   readonly went: () => void;
   readonly clicked: (sticker: number | undefined) => void;
 }
+/** What a person looks at: the cube, its six faces side by side, or the graph of its layers. */
+export type Sight = 'cube' | 'net' | 'graph';
 export interface Looked {
   readonly yaw: number;
   readonly pitch: number;
@@ -50,6 +54,9 @@ const AXES: readonly Axis[] = [
   [0, 0, 1],
 ];
 
+const toward = ({ is, to }: { readonly is: number; readonly to: number }, step: number): number =>
+  to > is ? Math.min(to, is + step) : Math.max(to, is - step);
+
 export class Stage {
   readonly canvas: HTMLCanvasElement;
   private readonly kit: ThreeKit;
@@ -61,6 +68,7 @@ export class Stage {
   private readonly whole: Three.Group;
   private readonly layer: Three.Group;
   private readonly net: NetView;
+  private readonly graph: GraphView;
   private readonly shadow: Three.Mesh;
   private readonly bodies: Array<{ at: Axis; group: Three.Group; body: Three.MeshPhysicalMaterial }> = [];
   private readonly stickers: Three.MeshPhysicalMaterial[] = [];
@@ -73,6 +81,8 @@ export class Stage {
   private marked: readonly string[] = [];
   private markedAt = 0;
   private open = { is: 0, to: 0 };
+  private laid = { is: 0, to: 0 };
+  private room: Room = roomIn(600, 600);
   private cheer = 0;
   private bits: Bit[] = [];
   private time = 0;
@@ -102,6 +112,17 @@ export class Stage {
     this.whole.add(this.layer);
     this.scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x30343c, 0.7), this.whole, this.net.group, this.shadow);
     this.makePieces();
+    this.graph = new GraphView(host, {
+      free: () => asks.free(),
+      hold: (axis, layer, angle) => {
+        this.asks.player.hold(axis, [layer], angle);
+        this.draw();
+      },
+      let: (axis, layer, angle) => {
+        this.letGo(axis, layer, angle);
+      },
+      clicked: asks.clicked,
+    });
     this.watching = new ResizeObserver(() => {
       this.draw();
     });
@@ -163,9 +184,10 @@ export class Stage {
       this.draw();
     }
   }
-  /** Opens the cube into its net, or closes it. */
-  unfold(open: boolean): void {
-    this.open.to = open ? 1 : 0;
+  /** Shows the cube as itself, opened up into its net, or as a graph; it goes from the one to the other. */
+  show(sight: Sight): void {
+    this.open.to = sight === 'net' ? 1 : 0;
+    this.laid.to = sight === 'graph' ? 1 : 0;
     this.draw();
   }
   /** The cube is solved: it goes round once, and colors fly. */
@@ -199,6 +221,7 @@ export class Stage {
     cancelAnimationFrame(this.asked);
     this.asked = -1;
     this.watching.disconnect();
+    this.graph.dispose();
     this.renderer.dispose();
     this.canvas.remove();
   }
@@ -215,19 +238,23 @@ export class Stage {
     this.asked = 0;
     const seconds = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0;
     this.time += seconds;
-    /* it folds and unfolds between two turns: the one that is being made is finished first, and the next ones wait */
+    /* it goes from one sight to another between two turns: the one that is being made is finished first, and the next ones wait */
     const { player } = this.asks;
-    player.resting = this.open.is !== this.open.to;
+    player.resting = this.changing;
     const moved = player.tick(seconds);
-    const opening = this.openBy(player.moving ? 0 : seconds);
+    if (!player.moving) {
+      this.open.is = toward(this.open, seconds / 1.6);
+      this.laid.is = toward(this.laid, seconds / 1.7);
+    }
     const flying = this.flyBy(seconds);
     this.place(player.cube);
     this.look();
     this.renderer.render(this.scene, this.camera);
+    this.lay();
     if (moved) {
       this.asks.went();
     }
-    const again = player.busy || opening || flying || this.breathes;
+    const again = player.busy || this.changing || flying || this.breathes;
     this.last = again ? now : 0;
     if (again) {
       this.draw();
@@ -237,11 +264,8 @@ export class Stage {
   private get breathes(): boolean {
     return this.marked.length > 0 && this.time - this.markedAt < BREATHES;
   }
-  private openBy(seconds: number): boolean {
-    const { open } = this;
-    const step = seconds / 1.6;
-    open.is = open.to > open.is ? Math.min(open.to, open.is + step) : Math.max(open.to, open.is - step);
-    return open.is !== open.to;
+  private get changing(): boolean {
+    return this.open.is !== this.open.to || this.laid.is !== this.laid.to;
   }
   private flyBy(seconds: number): boolean {
     if (this.cheer > 0) {
@@ -267,10 +291,10 @@ export class Stage {
   private place(cube: Cube): void {
     const { moving } = this.asks.player;
     const opened = this.open.is > 0;
-    const smooth = this.open.is * this.open.is * (3 - 2 * this.open.is);
+    const smooth = eased(this.open.is);
     this.whole.visible = !opened;
     this.net.group.visible = opened;
-    this.shadow.visible = this.open.is < 0.5;
+    this.shadow.visible = this.open.is < 0.5 && this.laid.is < 0.1;
     if (opened) {
       this.net.place(cube, smooth, moving);
       return;
@@ -305,15 +329,46 @@ export class Stage {
     }
     this.renderer.setSize(width, height, false);
     const { yaw, pitch, distance } = this.looks;
-    const open = this.open.is * this.open.is * (3 - 2 * this.open.is);
+    const open = eased(this.open.is);
     const [y, p] = [yaw * (1 - open), pitch * (1 - open)];
     this.camera.aspect = width / height;
     const narrow = Math.max(1, 1.02 / this.camera.aspect);
     const far = distance * narrow * (1 - open) + 25 * Math.max(1, 1.32 / this.camera.aspect) * open;
     this.camera.position.set(Math.sin(y) * Math.cos(p) * far, Math.sin(p) * far, Math.cos(y) * Math.cos(p) * far);
     this.camera.lookAt(0, -0.12 * (1 - open), 0);
+    this.room = roomIn(width, height);
+    const laid = eased(Math.min(1, this.laid.is * 1.6));
+    if (laid) {
+      /* beside the graph it is small: a part of a picture that is as much larger as the cube is smaller */
+      const { cube, small } = this.room;
+      const size = 1 + (small - 1) * laid;
+      const [x, y] = [width / 2 + (cube[0] - width / 2) * laid, height / 2 + (cube[1] - height / 2) * laid];
+      this.camera.setViewOffset(width * size, height * size, (width * size) / 2 - x, (height * size) / 2 - y, width, height);
+    } else {
+      this.camera.clearViewOffset();
+    }
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
+  }
+
+  /* the graph over it, whose stickers come from where they are on the cube */
+  private lay(): void {
+    const { player } = this.asks;
+    const at = new this.kit.THREE.Vector3();
+    const { clientWidth: width, clientHeight: height } = this.host;
+    this.graph.draw({
+      cube: player.cube,
+      moving: player.moving,
+      lit: new Set(this.laid.is > 0 ? this.marked.flatMap(piece => whereIs(player.cube, piece)) : []),
+      share: this.laid.is,
+      cheer: this.cheer,
+      room: this.room,
+      from: sticker => {
+        const mesh = this.net.group.visible ? this.net.meshOf(sticker) : nth(this.meshes, sticker);
+        mesh.getWorldPosition(at).project(this.camera);
+        return [((at.x + 1) * width) / 2, ((1 - at.y) * height) / 2];
+      },
+    });
   }
 
   /* ---- the pointer ---- */
@@ -399,6 +454,17 @@ export class Stage {
       this.draw();
     }
   };
+  /* a layer that was held falls into the nearest quarter, and that is a turn */
+  private letGo(axis: Axis, layer: number, angle: number): void {
+    const quarters = Math.round(angle);
+    const { letter, sign } = letterFor(axis, layer);
+    const turn = turnBy(letter, quarters * sign);
+    this.asks.player.letGo(turn, quarters);
+    if (turn) {
+      this.asks.turned(turn);
+    }
+    this.draw();
+  }
   /* which layer a drag over a sticker turns: of the two it is in that go along its side, the one that moves on the
      screen the way the pointer goes */
   private turnFor(sticker: number, dx: number, dy: number): NonNullable<Drag['turn']> {
@@ -431,15 +497,7 @@ export class Stage {
     this.canvas.removeEventListener('pointercancel', this.dropped);
     this.canvas.style.cursor = 'grab';
     if (drag?.turn) {
-      const { axis, layer, angle } = drag.turn;
-      const quarters = Math.round(angle);
-      const { letter, sign } = letterFor(axis, layer);
-      const turn = turnBy(letter, quarters * sign);
-      this.asks.player.letGo(turn, quarters);
-      if (turn) {
-        this.asks.turned(turn);
-      }
-      this.draw();
+      this.letGo(drag.turn.axis, drag.turn.layer, drag.turn.angle);
     } else if (drag && !drag.orbit) {
       this.asks.clicked(drag.sticker);
     }

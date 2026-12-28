@@ -5,6 +5,7 @@
    line and column, with what was read before it. */
 import { SaxesParser, type SaxesTagNS } from 'saxes';
 import { present } from '../../../../core/platform/present';
+import { ignored } from '../../../../core/log';
 
 /* where something is in the text, as offsets into it: from start, up to end */
 export interface Span {
@@ -231,8 +232,8 @@ export function readXml(text: string): XmlDocument {
   });
   try {
     parser.write(text).close();
-  } catch {
-    /* the fault is kept by the error handler */
+  } catch (error) {
+    /* the fault is kept by the error handler */ ignored('library-xml/xml')(error);
   }
   if (!fault && !root) {
     fault = { message: 'The text holds no element.', line: 1, column: 1 };

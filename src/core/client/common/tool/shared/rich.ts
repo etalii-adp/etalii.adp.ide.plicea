@@ -218,10 +218,20 @@ export function pictured(at: HTMLElement, picture: (address: string) => Promise<
 }
 
 /* the elements of the blocks a person is typing in, which no change of theirs draws over */
-export const typing = new WeakSet<HTMLElement>();
+const typing = new WeakSet<HTMLElement>();
+/* whether a person types in an element */
+export const isTypedIn = (element: HTMLElement): boolean => typing.has(element);
+/* a person types in an element */
+export const typesIn = (element: HTMLElement): void => void typing.add(element);
+/* nobody types in an element any more */
+export const typedOut = (element: HTMLElement): boolean => typing.delete(element);
 
 /* the text each block was drawn from: what a person typed in it is a change of that text */
-export const drawnOf = new WeakMap<HTMLElement, string>();
+const drawnOf = new WeakMap<HTMLElement, string>();
+/* the text an element was drawn from */
+export const drawnIn = (element: HTMLElement): string | undefined => drawnOf.get(element);
+/* keeps the text an element was drawn from */
+export const drawsIn = (element: HTMLElement, value: string): void => void drawnOf.set(element, value);
 
 /* ---- the document ----------------------------------------------------------------------------------------------- */
 

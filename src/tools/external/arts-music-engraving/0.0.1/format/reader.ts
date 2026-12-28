@@ -7,7 +7,6 @@ import {
   Cursor,
   DYNAMICS,
   FERMATAS,
-  FILES,
   type FilesOf,
   NO_ARGUMENTS,
   type Node,
@@ -19,6 +18,7 @@ import {
   type ScoreDraft,
   VOICE_ROLES,
   type Value,
+  fileOfTree,
   folderOf,
   fromOf,
   hidingOf,
@@ -29,6 +29,7 @@ import {
   normalPath,
   register,
   spanning,
+  treeIsOf,
 } from './read';
 import {
   type ContextWith,
@@ -47,7 +48,15 @@ import { rational } from '../model/rational';
 import { readLily, unquote } from './syntax';
 import { present } from '../../../../../core/platform/present';
 import type { Token, Tree } from '@etalii/lark';
-import { type Journal, LANGUAGE_FILES, REMEMBERED, type Remembered, SYSTEM_FILES, sameDuration } from './remembered';
+import {
+  type Journal,
+  LANGUAGE_FILES,
+  type Remembered,
+  SYSTEM_FILES,
+  rememberedOf,
+  remembers,
+  sameDuration,
+} from './remembered';
 import { knownLanguage, pitchOf, semitones } from './pitch';
 import { DRUMS, pitchOfDrum } from './drums';
 
@@ -137,11 +146,11 @@ export class Reader {
     }
     const nodes = kids(read.tree);
     /* a tree read before under the same path was registered then: the reader keeps the trees of texts it read lately */
-    if (FILES.get(read.tree) !== path) {
+    if (fileOfTree(read.tree) !== path) {
       nodes.forEach(node => {
         register(node, path);
       });
-      FILES.set(read.tree, path);
+      treeIsOf(read.tree, path);
     }
     return nodes;
   }
@@ -442,7 +451,7 @@ export class Reader {
     if (!first || this.journal) {
       return this.value(cursor);
     }
-    const known = REMEMBERED.get(first);
+    const known = rememberedOf(first);
     if (known && this.fits(known, cursor)) {
       cursor.index += known.taken.length;
       this.read.problems.push(...known.problems);
@@ -478,7 +487,7 @@ export class Reader {
       this.journal = undefined;
     }
     if (!journal.impure && this.read.language === language) {
-      REMEMBERED.set(first, {
+      remembers(first, {
         file: cursor.file,
         language,
         taken: cursor.nodes.slice(start, cursor.index),

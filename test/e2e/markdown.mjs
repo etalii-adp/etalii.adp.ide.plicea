@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { allKept, errorsTo, expand, pageDrawn, quiet, row, shownText, typed } from './page.mjs';
+import { allKept, chooseNew, errorsTo, expand, pageDrawn, quiet, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const GOLDEN = JSON.parse(readFileSync('test/golden/markdown-text.json', 'utf8'));
@@ -548,11 +548,7 @@ await test('a new document from the Explorer starts with the name it is given, o
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Markdown document")') })
-    .first()
-    .click();
+  await chooseNew(page, 'Markdown document');
   await typed(page, 'Meeting notes');
   await page.keyboard.press('Enter');
   await row(page, 'Meeting notes').click();

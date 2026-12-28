@@ -206,8 +206,16 @@ export const COMMANDS: readonly Command[] = [
 /** The words that build up as they are typed, without a \: the functions, the large operators, sqrt and lim, which
     build up at the end of any run of letters, and the Greek letters, which build up only where the whole run of
     letters is their name (so that epsilon is not taken for e and psi). */
-export const SUFFIX_WORDS = new Set<string>([...FUNCTIONS, 'sqrt', 'sum', 'prod', 'int', 'oint', 'lim']);
-export const WHOLE_WORDS = new Set<string>([...GREEK.map(([name]) => name), 'infty', 'oo']);
+export const SUFFIX_WORDS: ReadonlySet<string> = new Set<string>([
+  ...FUNCTIONS,
+  'sqrt',
+  'sum',
+  'prod',
+  'int',
+  'oint',
+  'lim',
+]);
+export const WHOLE_WORDS: ReadonlySet<string> = new Set<string>([...GREEK.map(([name]) => name), 'infty', 'oo']);
 
 /** The pairs and triples of signs that turn into one, as typed (a minus typed is −, a star typed is ⋅). */
 export const SHORTCUTS: Readonly<Record<string, string>> = {

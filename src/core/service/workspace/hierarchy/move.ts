@@ -32,11 +32,11 @@ import { newDiskName, refusedIn } from '../../../disk/names';
 import { join } from '../../../disk/errors';
 import { nth, present } from '../../../platform/present';
 import { wrappedRenamed } from './rename';
-import { stat } from 'node:fs/promises';
 import { Refused } from '../../../storage/backend';
 import type { Entry } from '../../../platform/adp-file';
 import { toolOf as typeOf } from '../../../platform/kind';
 import { placedIn } from '../../../loader/relations';
+import { statIfThere } from '../../../files';
 
 /* The files the tools added to an element that is one file keep of it beside that file (ToolNamed.keeps), each with
    what it is called beside another file: they go where the element's file goes. Those of a folder are in it. */
@@ -173,7 +173,7 @@ async function renamePlain(
   if (name === was) {
     return undefined;
   }
-  if (!(await stat(await disk.absolute(from)).catch(() => null))) {
+  if (!(await statIfThere(await disk.absolute(from)))) {
     throw new Refused('gone', `${at} is no longer there.`);
   }
   const there = folder ? join(owner.path, folder) : owner.path;
@@ -216,7 +216,7 @@ export async function addFile(
   const path = join(folder, name);
   disk.writable(path);
   untouched(disk, folder, path);
-  if (within && !(await stat(await disk.absolute(folder)).catch(() => null))?.isDirectory()) {
+  if (within && !(await statIfThere(await disk.absolute(folder)))?.isDirectory()) {
     throw new Refused('gone', `${within} is no longer there.`);
   }
   const refused = refusedIn(name, await disk.names(folder));

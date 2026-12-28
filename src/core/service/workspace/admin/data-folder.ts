@@ -9,11 +9,11 @@ import { SETTINGS_FILE, slug } from '../../../storage/rules/names-and-paths';
 import { toolOf } from '../../../platform/kind';
 import type { AccountLine, Entry, KeptSettings, Settings } from '../../../platform/adp-file';
 import type { RepositoryDocument } from '../../../disk/repository';
-import { readText } from '../../../files';
-import { stat } from 'node:fs/promises';
+import { readText, statIfThere } from '../../../files';
 import { SHARED_HEADER } from '../../../disk/pairs-of';
 import { join } from 'node:path';
 import { readSettings } from '../../../disk/write-settings';
+import { ignored } from '../../../log';
 
 const VERSION = '0.0.1';
 const typed = (name: string): string => `adp/admin-${name}@${VERSION}`;
@@ -99,8 +99,9 @@ export interface Making {
   now?: () => string;
 }
 
-export const textOf = (file: string): Promise<string | null> => readText(file).catch(() => null);
-export const isFolder = async (path: string): Promise<boolean> => !!(await stat(path).catch(() => null))?.isDirectory();
+export const textOf = (file: string): Promise<string | undefined> =>
+  readText(file).catch(ignored('workspace/data-folder'));
+export const isFolder = async (path: string): Promise<boolean> => !!(await statIfThere(path))?.isDirectory();
 export const level = (id: string, name: string, kind: string, children: Entry[] = []): Settings => ({
   header: [SHARED_HEADER],
   id,
@@ -112,7 +113,7 @@ export const level = (id: string, name: string, kind: string, children: Entry[] 
 /* what a folder's own .adp holds, or why it does not read */
 export async function settingsIn(folder: string): Promise<Settings | { error: string } | null> {
   const text = await textOf(join(folder, SETTINGS_FILE));
-  if (text === null) {
+  if (text === undefined) {
     return null;
   }
   const read = readSettings(text);

@@ -11,6 +11,7 @@ import type {
   ToolCallIo,
   ToolDeclaring,
 } from '../../platform/service/tool-service';
+import { requested, socketTo } from '../../network';
 
 const HERE = 'Plicea on your own computer calls it.';
 const nameOf = (tool: ToolDeclaring): string => tool.kind?.called ?? tool.named?.label ?? 'A tool';
@@ -47,7 +48,7 @@ async function call(asked: HttpAsked): Promise<HttpAnswered> {
   const since = (): number => Math.round((performance.now() - started) * 10) / 10;
   const stopped = AbortSignal.timeout(asked.timeoutMs);
   try {
-    const answer = await fetch(asked.address, {
+    const answer = await requested(asked.address, {
       method: asked.method,
       headers: asked.headers.map(([name, value]): [string, string] => [name, value]),
       ...(asked.body ? { body: new Uint8Array(asked.body) } : {}),
@@ -99,7 +100,7 @@ function open(asked: SocketAsked, told: SocketTold): Promise<SocketOpened> {
   }
   return new Promise((done, refuse) => {
     let isOpen = false;
-    const socket = new WebSocket(asked.address, [...(asked.protocols ?? [])]);
+    const socket = socketTo(asked.address, asked.protocols);
     socket.binaryType = 'arraybuffer';
     const timer = setTimeout(() => {
       refuse(new Error(`${asked.address} did not answer within ${asked.timeoutMs / 1000} s.`));

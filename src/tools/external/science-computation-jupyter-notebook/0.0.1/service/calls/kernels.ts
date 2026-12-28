@@ -8,6 +8,7 @@ import type { KernelSpec, Way } from '../../../../../libraries/library-jupyter/0
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { folderOf } from './calls';
 import { ADDRESS, addressServer, jupyterHere, type JupyterServer, localServer } from './servers';
+import { ignored } from '../../../../../../core/log';
 
 /* the topics a kernel's messages are pushed under, with the kernel's id: one message, and the end of the kernel */
 export const KERNEL_SAID = 'kernel';
@@ -133,7 +134,9 @@ export function heldKernel(id: string): Held {
 export async function asked(id: string, what: 'interrupt' | 'restart' | 'shutdown'): Promise<void> {
   const one = heldKernel(id);
   if (what === 'shutdown') {
-    await one.server.rest('DELETE', `/api/kernels/${encodeURIComponent(id)}`).catch(() => undefined);
+    await one.server
+      .rest('DELETE', `/api/kernels/${encodeURIComponent(id)}`)
+      .catch(ignored('science-computation-jupyter-notebook/kernels'));
     one.close();
     return;
   }
@@ -143,7 +146,9 @@ export async function asked(id: string, what: 'interrupt' | 'restart' | 'shutdow
 /** Ends every kernel the service holds, as when the tool is unloaded. */
 export function endAll(): void {
   for (const one of [...held.values()]) {
-    void one.server.rest('DELETE', `/api/kernels/${encodeURIComponent(one.id)}`).catch(() => undefined);
+    void one.server
+      .rest('DELETE', `/api/kernels/${encodeURIComponent(one.id)}`)
+      .catch(ignored('science-computation-jupyter-notebook/kernels'));
     one.close();
   }
 }

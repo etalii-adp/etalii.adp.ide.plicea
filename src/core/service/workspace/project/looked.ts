@@ -29,7 +29,7 @@ export const keptOf = (node: Pick<Node, 'path' | 'found'>, ending: string): stri
 
 export const VIEW = { files: ViewMode.FILES, logical: ViewMode.LOGICAL } as const;
 /* the files a folder has for itself, which are never listed beside its elements */
-export const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
+export const OWN: ReadonlySet<string> = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
 
 /* what a look at an element's own file gave: what the system says of it, and what it holds where that is asked */
 export interface Looked {
@@ -42,5 +42,5 @@ export interface Looked {
 export const LOOKED_AT = 1024 * 1024;
 
 /* the folders filesEnding does not look in, and the most files it answers */
-export const UNSEARCHED = new Set(['.git', 'node_modules']);
+export const UNSEARCHED: ReadonlySet<string> = new Set(['.git', 'node_modules']);
 export const MOST_FOUND = 1000;

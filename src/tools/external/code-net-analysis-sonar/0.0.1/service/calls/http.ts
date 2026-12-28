@@ -1,6 +1,7 @@
 /* Asking the Web API of a SonarQube server, for the person whose token it is: every answer that is none is refused in
    words that say what to do. The token goes into the header of a request and nowhere else. */
 import type { ToolCallIo } from '../../../../../../core/platform/service/tool-service';
+import { ignored } from '../../../../../../core/log';
 
 /** A SonarQube server as a call asks it. */
 export interface Server {
@@ -35,7 +36,7 @@ export function serverAt(io: ToolCallIo, address: string, token: string): Server
       if (answer.status === 401) {
         throw new Error(TOKEN_REFUSED);
       }
-      const said = (await answer.json().catch(() => undefined)) as
+      const said = (await answer.json().catch(ignored('code-net-analysis-sonar/http'))) as
         { errors?: ReadonlyArray<{ msg?: string }> } | undefined;
       if (!answer.ok || said === undefined) {
         const why = said?.errors?.map(one => one.msg).join(' ') ?? '';

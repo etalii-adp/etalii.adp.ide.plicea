@@ -8,7 +8,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
-import { row } from './page.mjs';
+import { chooseNew, row } from './page.mjs';
 import { assert, committed, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const LONG = 60_000;
@@ -36,8 +36,7 @@ await test('a component is built, stopped and built again over its canvas', asyn
     const page = await newPage(await another(), errors);
     await inIde(page, program, join(repository, 'atlas-platform'));
     await row(page, 'Components').click({ button: 'right' });
-    await page.locator('.menu').getByText('New', { exact: true }).hover();
-    await page.locator('.menu').getByText('TypeScript component', { exact: true }).click();
+    await chooseNew(page, 'TypeScript component');
     const name = page.locator('#tree input').last();
     await name.fill('Status badge');
     await name.press('Enter');

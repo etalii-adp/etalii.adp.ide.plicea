@@ -1,7 +1,7 @@
 /* What the page asks of a language: its marks, its fixes and its state. */
 import type { LanguageMark, LanguageOffer, LanguageSaid, LanguageState, LanguageStateOf } from './served';
 import { type LanguageHost, languageState, running, self, sessionOf } from './session-of';
-import { MOST_OPEN, type Position, type Session, addressOf, clock, sessions, uriIn } from './sessions';
+import { MOST_OPEN, type Position, type Session, addressOf, clock, endsSession, everySession, uriIn } from './sessions';
 import { start, tellOpen } from './open-documents';
 import { Unanswered } from './lsp';
 import { end, unmarked } from './program-session';
@@ -234,9 +234,9 @@ export async function languageRestart(said: LanguageSaid, host: LanguageHost): P
 
 /** Ends every session of a language, as when its tool is switched off or goes: what they found leaves the Problems. */
 export function languageDisposed(said: LanguageSaid): void {
-  for (const [key, session] of [...sessions]) {
+  for (const [key, session] of [...everySession()]) {
     if (session.said.name === said.name) {
-      sessions.delete(key);
+      endsSession(key);
       session.unfollow?.();
       end(session, 'off');
     }
@@ -248,7 +248,7 @@ export const languageSessions = (): ReadonlyArray<{
   readonly key: string;
   readonly state: LanguageState;
   readonly pid?: number;
-}> => [...sessions.values()].map(({ key, state, pid }) => ({ key, state, ...(pid === undefined ? {} : { pid }) }));
+}> => [...everySession()].map(([, { key, state, pid }]) => ({ key, state, ...(pid === undefined ? {} : { pid }) }));
 
 /** The text of a file of the project as the session knows it: what a page shows of it, else what is on disk;
     undefined where it cannot be read. */

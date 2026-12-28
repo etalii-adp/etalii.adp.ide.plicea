@@ -113,6 +113,28 @@ export const viewAs = async (page, name, view) => {
   /* choosing a view opens the row once the storage answered, so a click on its twisty before that would close it */
   await row(page, name).locator('.tw.open').waitFor();
 };
+/* The line of a kind in New of the context menu that is open: New holds what the hierarchy is made of itself, and a
+   submenu for each group of tools, whose lines are on the page before they show. */
+export const newLine = (page, kind) =>
+  page
+    .locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("New")') })
+    .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${kind}")`) })
+    .first();
+/* opens New, and the group a kind is in where it is in one, and gives the line of the kind */
+export const showNew = async (page, kind) => {
+  const entry = page.locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("New")') }).first();
+  await entry.click();
+  const group = entry.locator(':scope > .menu > .mi', {
+    has: page.locator(`:scope > .menu > .mi > span:text-is("${kind}")`),
+  });
+  const line = newLine(page, kind);
+  if ((await group.count()) && !(await line.isVisible())) {
+    await group.first().click();
+  }
+  return line;
+};
+/* chooses a kind in New of the context menu that is open */
+export const chooseNew = async (page, kind) => (await showNew(page, kind)).click();
 /* shows the document that is open as its text, where it has a view of its own beside it, as a Markdown document has */
 export const asText = async page => {
   const button = page.locator('#dm button[data-dm="text"]');

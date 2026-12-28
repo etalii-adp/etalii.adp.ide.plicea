@@ -15,6 +15,7 @@ import { briefsOf, detailsOf, searched, type Ask } from './source';
 import { broughtIn } from './local';
 import { broughtSaid, detailsSaid, lookedUpSaid, searchedSaid } from './said';
 import { builtSaid } from '../../../../../ide/ide-debug/0.0.1/public';
+import { ignored } from '../../../../../../core/log';
 
 const args = (properties: AgentParameters['properties'], required: readonly string[] = []): AgentParameters => ({
   type: 'object',
@@ -130,7 +131,7 @@ const brought: ToolCall<{ projects: string[] }, readonly RestoredProject[]> = {
     return Promise.all(
       projects.map(async (path): Promise<RestoredProject> => {
         const assets = [folder, ...partsBelow(path).slice(0, -1), 'obj', 'project.assets.json'].join('/');
-        const bytes = await io.files.read(assets).catch(() => undefined);
+        const bytes = await io.files.read(assets).catch(ignored('code-net-packages/calls'));
         return bytes
           ? { path, restored: true, brought: broughtIn(new TextDecoder().decode(bytes)) }
           : { path, restored: false, brought: [] };

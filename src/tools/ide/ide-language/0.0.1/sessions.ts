@@ -116,7 +116,15 @@ export interface Session {
   trusted: () => Promise<boolean>;
 }
 
-export const sessions = new Map<string, Session>();
+const sessions = new Map<string, Session>();
+/* the session of a language by its key */
+export const sessionAt = (key: string): Session | undefined => sessions.get(key);
+/* keeps the session of a language */
+export const keepsSession = (key: string, value: Session): void => void sessions.set(key, value);
+/* every session there is, by its key */
+export const everySession = (): Iterable<[string, Session]> => sessions.entries();
+/* the session of a language is over */
+export const endsSession = (key: string): boolean => sessions.delete(key);
 export const keyOf = (project: string, language: string, at: string): string => `${project}\n${language}\n${at}`;
 
 /* ---- addresses, paths and the protocol's names of files ------------------------------------------------------------ */

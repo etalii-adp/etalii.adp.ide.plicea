@@ -4,13 +4,13 @@ import { disk, filesOf, lockedWhy, onDisk, ownerOf, storedAsFiles } from '../mod
 import { act, openedProject, pageStorage } from '../storage';
 import { state, update } from '../state';
 import { openDoc } from '../open';
-import { askName, diskName, rename } from '../explorer';
+import { askName, diskName } from '../explorer';
 import { asText, fileOf, tabOf } from '../model/shown-items';
 import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../storage/rules/names-and-paths';
 import type { MenuEntry } from '../../popups';
 import { openIn } from '../app';
 import { failed } from '../failed';
-import { KINDS, acceptsOf, inSentence, notHereWhy } from '../kinds';
+import { KINDS, acceptsOf, inSentence } from '../kinds';
 import { annotate, gitFile } from '../tools/code';
 import { diffLocal, diffWithLocal } from '../tools/diff';
 import { KEYS } from '../../keys/default-keys';
@@ -26,16 +26,6 @@ import { offersSaveAs, saveAs, unsavable } from '../save-as';
 const readBy = (level: Item): string | null =>
   level.link && !level.link.editable ? 'Read-only, from a linked repository' : lockedWhy(level);
 
-/* adds an item of a kind under a parent, opens it and starts naming it */
-async function add(parent: Item, kind: KindName): Promise<void> {
-  const made = await act(openedProject().solution.add(parent, kind));
-  if (!made) {
-    return;
-  }
-  update('expanded', set => void set.add(parent.id));
-  openDoc(made.item);
-  rename(made.item);
-}
 /* New > File of the File System view: an empty file in the folder of an item, or in a folder of files, opened once it
    is there */
 export function newFile(owner: Item, folder = ''): void {
@@ -80,28 +70,7 @@ export function changedFiles(item: Item, changes = openedProject().git.changes):
 }
 
 /* whether a kind is kept as a file of one whole name (package.json), as src/core/disk/names.ts wholeName says */
-const isWholeName = (stored: string): boolean => /^[^.@]/.test(stored) && !stored.includes('/');
-/* why a level takes no more of a kind kept as a file of one whole name: an item of a kind kept as that file is in it
-   already, and a level holds one file of a name */
-function wholeTaken(level: Item, kind: KindName): string | null {
-  const stored = present(KINDS[kind], 'KINDS[kind]').stored;
-  if (typeof stored !== 'string' || !isWholeName(stored)) {
-    return null;
-  }
-  return (level.children ?? []).some(child => !child.pseudo && KINDS[child.kind]?.stored === stored)
-    ? `${level.name} holds a ${stored} already: add it in a folder of its own`
-    : null;
-}
-
-/* the kinds of item a level takes, as the entries of a menu, each of which adds one to it */
-export const newEntries = (level: Item): MenuEntry[] =>
-  acceptsOf(level).map(kind => ({
-    label: present(KINDS[kind], 'KINDS[kind]').label,
-    icon: present(KINDS[kind], 'KINDS[kind]').icon,
-    disabled: notHereWhy(kind) ?? wholeTaken(level, kind),
-    action: () => void add(level, kind),
-  }));
-
+export const isWholeName = (stored: string): boolean => /^[^.@]/.test(stored) && !stored.includes('/');
 /* What git shows of an item or a file: its difference where it is one file, beside what is checked out and beside a
    branch or a tag, its history, and the commits of its lines where it opens as text. An item that holds items, or is kept as a
    folder of files, has the history of its folder. */

@@ -4,6 +4,7 @@
    error. Each is said on the line it is written on. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { isGlob, projectPathOf, readPyproject } from '../../../../../libraries/library-python/0.0.1/public';
+import { ignored } from '../../../../../../core/log';
 
 export const checks: FindingChecks = async file => {
   const read = readPyproject(file.text);
@@ -20,7 +21,9 @@ export const checks: FindingChecks = async file => {
      stands for the folders there are, which may be none yet */
   if (file.beside) {
     for (const member of (read.workspace?.members ?? []).filter(one => !isGlob(one.path))) {
-      const there = await file.beside(`${projectPathOf(member.path)}/pyproject.toml`).catch(() => undefined);
+      const there = await file
+        .beside(`${projectPathOf(member.path)}/pyproject.toml`)
+        .catch(ignored('code-python-solution/checks'));
       if (there === undefined) {
         found.push({
           severity: 'error',

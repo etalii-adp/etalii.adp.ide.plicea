@@ -10,7 +10,7 @@
    change writes the lines of what changed alone, as the Text view shows. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { allKept, errorsTo, expand, pageDrawn, row, shownText, typed } from './page.mjs';
+import { allKept, chooseNew, errorsTo, expand, pageDrawn, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -449,11 +449,7 @@ await test('a new user finds the example queue, adds an entry, copies it with Co
   assert(took < 60000, `the walk took ${took} ms`);
   /* a queue of their own starts empty, and says how to add the first prompt */
   await row(page, 'Prompts').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Prompt queue")') })
-    .first()
-    .click();
+  await chooseNew(page, 'Prompt queue');
   await typed(page, 'Mine');
   await page.keyboard.press('Enter');
   await row(page, 'Mine').click();

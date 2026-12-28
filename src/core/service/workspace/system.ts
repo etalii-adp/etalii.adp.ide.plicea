@@ -2,9 +2,8 @@
    (research R16). Data holds the accounts, the sign-ins that are kept and each account's list of projects; settings
    holds each account's settings that belong to no project. A file is written beside itself and renamed, so one that is
    read is whole, and only the user reads it where the system has such a right. */
-import { chmod, mkdir, rm } from 'node:fs/promises';
 import { dirname, join, win32, posix } from 'node:path';
-import { readText, writeTo } from '../../files';
+import { chmod, mkdir, readText, rm, writeTo } from '../../files';
 import { renameSoon } from './rename';
 
 export interface Folders {

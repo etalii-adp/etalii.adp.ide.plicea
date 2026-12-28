@@ -13,13 +13,13 @@ import {
   folderFor,
   gitOfFile,
   keptName,
-  newEntries,
   newFile,
   noteEntries,
   openInOf,
   saveAsEntry,
   toolEntries,
 } from './adopt-entries';
+import { besideRow, newEntries } from './new-entries';
 import {
   AS_CHECKED_OUT,
   isBox,
@@ -41,7 +41,7 @@ import { act, openedProject, refused } from '../storage';
 import { viewsOf } from '../views';
 import { toolHost } from '../tool-host';
 import { gitPart, linksPart } from '../given-parts';
-import { $, $maybe } from '../../dom';
+import { $ } from '../../dom';
 import { acceptsPick } from '../accepts';
 import { show } from '../docks';
 
@@ -237,8 +237,7 @@ export function shellMenu(item: Item): MenuEntry[] {
       label: 'Change Icon',
       disabled: why,
       action: () => {
-        const rect = $maybe(`.row[data-id="${item.id}"]`)?.getBoundingClientRect();
-        iconPick(item, rect ? rect.left + 40 : 200, rect ? rect.bottom : 200);
+        iconPick(item, ...besideRow(item));
       },
     },
     /* what a person may add to a level, where it is the project's own to change (etalii.adp spec 110) */
@@ -246,8 +245,7 @@ export function shellMenu(item: Item): MenuEntry[] {
       label: 'Accepted Tools',
       disabled: why ?? (linkOf(item) ? `Read-only, from ${item.name}` : unwritable(item)),
       action: () => {
-        const rect = $maybe(`.row[data-id="${item.id}"]`)?.getBoundingClientRect();
-        acceptsPick(item, rect ? rect.left + 40 : 200, rect ? rect.bottom : 200);
+        acceptsPick(item, ...besideRow(item));
       },
     },
     {

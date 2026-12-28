@@ -1,5 +1,6 @@
 /* What a page keeps for as long as it is open: what was copied, and the wizard. */
-import { KEPT_UNDER, area } from '../local';
+import { area } from '../../browser-kept';
+import { KEPT_UNDER } from '../local';
 import { log } from '../../log';
 
 /* A page of the administration portal keeps the administrator's sign-in, under a name of its own: the two portals can

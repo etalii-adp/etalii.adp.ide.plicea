@@ -8,7 +8,7 @@
    or written before gives the object it gave then, the same one, by which whoever draws knows that it did not change.
    A file in another layout of YAML is read whole. Nothing here reads a disk. */
 import type { ScribblesDocument, ScribblesEnd, ScribblesObject, ScribblesWords } from '../document';
-import { LINES, OBJECTS, type ScribblesRead, keep } from './shape-keys';
+import { type ScribblesRead, keep, keepsLine, keptLineOf, keptObjectOf } from './shape-keys';
 import {
   Unreadable,
   fail,
@@ -34,7 +34,7 @@ import { nth } from '../../../../../core/platform/present';
 const STREAM = /, (points|widths): \[([^\][{}]*)\]/g;
 /* an object's line as the writer writes it, read without the YAML reader where it holds numbers alone */
 function lineOf(line: string, at: number): ScribblesObject {
-  const kept = OBJECTS.get(line);
+  const kept = keptObjectOf(line);
   if (kept) {
     return kept;
   }
@@ -262,10 +262,10 @@ function written(object: ScribblesObject): string {
 }
 /* the line of an object; the one it was written as before, where it is the object it was */
 function lineFor(object: ScribblesObject): string {
-  let line = LINES.get(object);
+  let line = keptLineOf(object);
   if (line === undefined) {
     line = '  - ' + written(object);
-    LINES.set(object, line);
+    keepsLine(object, line);
     /* what is read back from this line is this object, where nothing may change it any more */
     if (Object.isFrozen(object)) {
       keep(line, object);

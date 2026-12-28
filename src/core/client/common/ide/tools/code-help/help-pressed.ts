@@ -6,8 +6,9 @@ import {
   REST_MS,
   applyFix,
   cursor,
-  editing,
+  editingIn,
   editingOf,
+  editsIn,
   fieldOf,
   firstFix,
   go,
@@ -425,7 +426,7 @@ function clicked(event: MouseEvent): void {
     what is typed once, for whatever text it shows. */
 export function helpIn(area: HTMLElement, item: Item): void {
   const address = pathIn(item);
-  const one = editing.get(area);
+  const one = editingIn(area);
   if (one) {
     if (one.item.id !== item.id) {
       closeHelp();
@@ -434,7 +435,7 @@ export function helpIn(area: HTMLElement, item: Item): void {
     return;
   }
   const made: Editing = { area, item, address };
-  editing.set(area, made);
+  editsIn(area, made);
   area.addEventListener('mousemove', moved);
   area.addEventListener('mouseleave', event => {
     /* the pointer may go to what is said of the place it rested at */

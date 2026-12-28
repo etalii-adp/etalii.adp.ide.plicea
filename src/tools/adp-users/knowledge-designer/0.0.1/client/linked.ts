@@ -11,6 +11,7 @@ import type {
   ToolHost,
 } from '../../../../../core/client/common/tool/kit';
 import type { Named } from './query';
+import { ignored } from '../../../../../core/log';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 export type Linked = readonly LinkableDocument[];
@@ -51,7 +52,7 @@ export function useLinked(host: ToolHost, doc: Doc): Linked {
           setLinked(documents);
         }
       })
-      .catch(() => undefined);
+      .catch(ignored('knowledge-designer/linked'));
     return () => {
       gone = true;
     };

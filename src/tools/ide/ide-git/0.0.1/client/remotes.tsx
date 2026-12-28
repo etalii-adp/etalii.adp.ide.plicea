@@ -239,7 +239,7 @@ export const ManageRemotes = (props: {
 
 /* What the push dialog asks of a repository that has no remote (FR-015): the remote's name and where it goes, with
    the quick set-up of the wizard. The push defines it, and the branch then follows it. */
-export const DefineRemote = (props: { setup: RemoteSetup; name: string }): VNode => {
+export const DefineRemote = (props: { setup: RemoteSetup; name: string; refused?: string }): VNode => {
   const { redraw, setup, name } = useDefineRemote(props);
 
   return (
@@ -256,6 +256,9 @@ export const DefineRemote = (props: { setup: RemoteSetup; name: string }): VNode
           redraw(n => n + 1);
         }}
       />
+      <p class="dlg-no" role="alert" hidden={!props.refused}>
+        {props.refused}
+      </p>
     </div>
   );
 };

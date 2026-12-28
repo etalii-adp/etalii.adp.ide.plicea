@@ -12,7 +12,8 @@ import {
   type MapPoint,
   type MapTogether,
   NEAR,
-  maps,
+  mapIsAt,
+  mapIsGone,
   swallowClick,
 } from './map';
 import type { ComponentChildren } from 'preact';
@@ -199,8 +200,8 @@ export function useMapPlane({
       return;
     }
     const at = (x: number, y: number): MapPoint | undefined => under.current(x, y);
-    maps.set(element, at);
-    return () => void maps.delete(element);
+    mapIsAt(element, at);
+    return () => void mapIsGone(element);
   }, []);
   /* where a place is in the room of the map */
   const point = (place: Readonly<Position>): { x: number; y: number } => {

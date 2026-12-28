@@ -5,6 +5,7 @@
    its own is run as that. */
 import type { ToolCallIo } from '../../../../core/platform/service/tool-service';
 import { managerOf, type Manager, type Node } from './settings';
+import { ignored } from '../../../../core/log';
 
 /* the lock files, by the package manager that writes them */
 const LOCKS: Readonly<Record<string, Manager>> = {
@@ -91,8 +92,8 @@ export async function installOf(
   let at: { script?: string; program?: string } = {};
   try {
     at = JSON.parse(ran.out) as typeof at;
-  } catch {
-    /* node said nothing: it is not found below */
+  } catch (error) {
+    /* node said nothing: it is not found below */ ignored('library-nodejs/manager')(error);
   }
   const words = name === 'npm' ? ['install', '--no-audit', '--no-fund'] : ['install'];
   if (at.script) {

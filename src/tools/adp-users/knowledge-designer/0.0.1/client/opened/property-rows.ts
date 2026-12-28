@@ -158,9 +158,7 @@ export function attempted(
   const after = structuredClone(doc) as KnowledgeTableDocument;
   const outcome = by(after);
   if (outcome.refused) {
-    host.shell.toast(outcome.refused);
-  }
-  if (outcome.refused) {
+    host.problems.failed(host.shell.document(), outcome.refused);
     return { refused: true };
   }
   return { after: JSON.stringify(after) === JSON.stringify(doc) ? undefined : after, refused: false };

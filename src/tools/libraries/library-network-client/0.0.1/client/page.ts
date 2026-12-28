@@ -19,6 +19,7 @@ import type { MessageForm, NetDocument, NetRequest, Rule } from '../document';
 import type { Field, Protocol, Suggestion } from '../model/protocol';
 import type { Answer, AnswerBrief, Said, Talk } from '../model/answer';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { ignored } from '../../../../../core/log';
 
 export type ClientShown = Shown<NetDocument> & { readonly protocol: Protocol };
 /** What is chosen at the left where it is no request: the variables. */
@@ -171,8 +172,8 @@ export function useAnswers(
       if (answer) {
         setAnswers(was => ({ ...was, [request]: answer }));
       }
-    } catch {
-      /* as above */
+    } catch (error) {
+      /* as above */ ignored('library-network-client/page')(error);
     }
   };
   useEffect(() => {
@@ -242,7 +243,7 @@ export function useTalk(
       lines.current.set(request, all);
       setTalks(was => ({ ...was, [request]: { ...talk, lines: all } }));
     });
-    const done = next.catch(() => undefined);
+    const done = next.catch(ignored('library-network-client/page'));
     reading.current.set(request, done);
     return done;
   };

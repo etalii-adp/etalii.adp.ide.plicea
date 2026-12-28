@@ -225,6 +225,27 @@
   padding: 2px 4px;
   cursor: pointer;
 }
+/* a kind that is chosen rather than ticked, as in the Search of the New menu */
+button.ap-kind {
+  width: 100%;
+  min-height: 26px;
+  border-radius: 4px;
+  text-align: left;
+  white-space: nowrap;
+}
+button.ap-kind:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--sel);
+}
+button.ap-kind:disabled {
+  color: var(--dim);
+  cursor: default;
+}
+.ap-kind .why {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
 .ap-note {
   margin: 6px 4px 2px;
   font-size: 11.5px;

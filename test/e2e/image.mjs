@@ -6,7 +6,7 @@
    sees the picture and draws on it. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { allKept, errorsTo, expand, KEYS, pageDrawn, quiet, row } from './page.mjs';
+import { allKept, chooseNew, errorsTo, expand, KEYS, pageDrawn, quiet, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -99,8 +99,7 @@ const until = async (page, holds, what) => {
 const RED = [229, 50, 45];
 const newImage = async page => {
   await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').hover();
-  await page.locator('.menu .menu .mi', { hasText: /^\s*Image\s*$/ }).click();
+  await chooseNew(page, 'Image');
   await page.locator('#tabs .on', { hasText: 'New Image' }).waitFor();
   await page.keyboard.press('Enter');
   await ready(page);

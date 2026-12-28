@@ -5,6 +5,7 @@ import { Dialog, Menu, Notice, Toast } from './popups.tsx';
 
 export type { MenuEntry, MenuItem } from '../contract/popups';
 import type { DialogExtras, MenuEntry, MenuItem } from '../contract/popups';
+import { ignored } from '../../log';
 
 let openPopup: HTMLElement | null = null;
 /* the button the open popup was opened from (popupAt) */
@@ -59,6 +60,12 @@ function fit(line: Element | null): void {
     return;
   }
   inner.dataset.fitted = '1';
+  /* a menu two or more deep that would run off a side of the window opens at the other side of its line */
+  if (rect.right > innerWidth - 6) {
+    [inner.style.left, inner.style.right] = ['auto', 'calc(100% - 2px)'];
+  } else if (rect.left < 6) {
+    [inner.style.left, inner.style.right] = ['calc(100% - 2px)', 'auto'];
+  }
   const room = innerHeight - 12;
   if (rect.height > room) {
     inner.style.maxHeight = room + 'px';
@@ -231,8 +238,10 @@ export function copy(text: string): void {
   const written = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(text);
-    } catch {
-      /* a page without a clipboard, or one that may not write to it, says the text all the same */
+    } catch (error) {
+      /* a page without a clipboard, or one that may not write to it, says the text all the same */ ignored(
+        'client/popups',
+      )(error);
     }
     toast('Copied ' + text);
   };

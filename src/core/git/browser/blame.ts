@@ -9,6 +9,7 @@ import { refuse, short, type Answering, type Commit } from './repository';
 import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
 import { leading, nth, present } from '../../platform/present';
+import { ignored } from '../../log';
 
 /* the lines of a commit's text that are still to be given a commit: where each is in the text that was asked for */
 interface Pending {
@@ -22,18 +23,18 @@ export function blame(r: Repository): Answering {
   const { at, shallowOf, commitOf, commitNamed } = r;
 
   /* the text of a file at a commit, or nothing where the commit has no such file */
-  const textAt = async (dir: string, oid: string, file: string): Promise<string | null> =>
+  const textAt = async (dir: string, oid: string, file: string): Promise<string | undefined> =>
     git
       .readBlob({ ...at(dir), oid, filepath: file })
       .then(({ blob }) => new TextDecoder().decode(blob))
-      .catch(() => null);
+      .catch(ignored('git/blame'));
 
   return {
     blame: async (dir, [rev, file]) => {
       const start = await commitNamed(dir, String(rev));
       const path = String(file).replace(/^\.\//, '');
       const text = await textAt(dir, start, path);
-      if (text === null) {
+      if (text === undefined) {
         return refuse(`fatal: no such path '${path}' in ${String(rev)}`);
       }
       const lines = linesOf(text);
@@ -77,7 +78,7 @@ export function blame(r: Repository): Answering {
             break;
           }
           const before = await textAt(dir, parent, path);
-          if (before === null) {
+          if (before === undefined) {
             continue;
           }
           const old = linesOf(before);

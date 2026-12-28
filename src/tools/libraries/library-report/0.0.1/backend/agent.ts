@@ -82,6 +82,7 @@ import { colourOf } from '../layout/dress';
 import { type Sheet, csvOf, sheetOf } from '../model/data';
 import { present, nonEmpty } from '../../../../../core/platform/present';
 import { meta } from './meta';
+import { ignored } from '../../../../../core/log';
 
 /** The agent's form of a report of a format, whose functions are called name_…; about says what is its own. */
 export function reportAgent(format: ReportFormat, name: string, about: string): AgentForm<Doc> {
@@ -294,8 +295,8 @@ export function reportAgent(format: ReportFormat, name: string, about: string): 
     for (const path of format.files(format.read(doc))) {
       try {
         found.set(path, new TextDecoder().decode(await files.bytes(path)));
-      } catch {
-        /* it is not there, which the data says when it is read */
+      } catch (error) {
+        /* it is not there, which the data says when it is read */ ignored('library-report/agent')(error);
       }
     }
     return found;

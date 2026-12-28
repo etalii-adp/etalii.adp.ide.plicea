@@ -185,10 +185,10 @@ sign('smm', 'page-ref');
 sign('b', 'score');
 
 /* the commands after which the next group is lyrics, and those after which it is music again */
-export const LYRIC_COMMANDS = new Set(['lyricmode', 'addlyrics', 'lyrics', 'lyricsto']);
-export const MUSIC_COMMANDS = new Set(['notemode', 'chordmode', 'drummode', 'chords', 'drums']);
+export const LYRIC_COMMANDS: ReadonlySet<string> = new Set(['lyricmode', 'addlyrics', 'lyrics', 'lyricsto']);
+export const MUSIC_COMMANDS: ReadonlySet<string> = new Set(['notemode', 'chordmode', 'drummode', 'chords', 'drums']);
 /* figured bass, where `<6 4+> <_>` are figures, not notes with articulations */
-export const FIGURE_COMMANDS = new Set(['figuremode', 'figures']);
+export const FIGURE_COMMANDS: ReadonlySet<string> = new Set(['figuremode', 'figures']);
 
 export const LETTER = /[A-Za-z\u0080-\uffff]/;
 export const COMMAND_AT = /\\[A-Za-z\u0080-\uffff]+(?:[-_][A-Za-z\u0080-\uffff]+)*/y;

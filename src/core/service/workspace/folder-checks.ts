@@ -11,7 +11,12 @@ export const MOST_FILES = 20_000;
 /* where a package manager puts packages: read where a check asks, never listed */
 export const PACKAGES = 'node_modules';
 /* the files a package manager writes last in such a folder, by which an installation nobody here started is seen */
-export const INSTALLED = new Set(['.package-lock.json', '.modules.yaml', '.yarn-state.yml', '.yarn-integrity']);
+export const INSTALLED: ReadonlySet<string> = new Set([
+  '.package-lock.json',
+  '.modules.yaml',
+  '.yarn-state.yml',
+  '.yarn-integrity',
+]);
 
 /** How far the check of an item is, and what the last one that ended came to. */
 export interface CheckState {

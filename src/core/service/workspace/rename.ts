@@ -2,7 +2,8 @@
    scanner, the search index and git do with a file that was written just before, cannot be renamed, renamed over or
    moved away, and the system refuses with a code that also means "not allowed". It is tried again for a short while,
    as editors and npm do; what is still refused after that is refused. */
-import { rename } from 'node:fs/promises';
+
+import { rename } from '../../files';
 
 const BUSY = new Set(['EPERM', 'EACCES', 'EBUSY']);
 /* how it is done: a test hands in a system that refuses a few times, and says that it is to be tried again */

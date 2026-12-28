@@ -76,7 +76,9 @@ export interface Written {
   readonly xsi: string;
   readonly root: XmlElement | undefined;
 }
-export const writtenAs = new WeakMap<Model, Written>();
+const writtenAs = new WeakMap<Model, Written>();
+/* how the XML a model was read from is written */
+export const writtenFormOf = (model: Model): Written | undefined => writtenAs.get(model);
 const linesOf = new WeakMap<Model, Map<string, number>>();
 const local = (name: string): string => name.slice(name.indexOf(':') + 1);
 

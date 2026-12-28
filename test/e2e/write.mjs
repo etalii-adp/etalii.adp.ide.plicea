@@ -6,7 +6,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { fileOf, LEVEL, makeLarge, nameOf } from '../git/large.mjs';
-import { asText, expand, fromEdit, row, shownText, viewAs } from './page.mjs';
+import { asText, chooseNew, expand, fromEdit, row, showNew, shownText, viewAs } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -512,11 +512,7 @@ await test('a text that is typed in while the program is stopped is kept, and is
 /* what a person does in the Explorer */
 const newIn = async (page, level, kind, name) => {
   await row(page, level).click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${kind}")`) })
-    .first()
-    .click();
+  await chooseNew(page, kind);
   await named(page, name);
   await page.keyboard.press('Enter');
 };
@@ -851,14 +847,10 @@ await test('in a folder of a thousand files an add, a rename, a move and a delet
     const enter = () => page.keyboard.press('Enter');
 
     await row(page, LEVEL).click({ button: 'right' });
-    await menuItem(page, 'New').click();
+    const line = await showNew(page, 'Markdown document');
     await within(
       'An add',
-      () =>
-        menuItem(page, 'New')
-          .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Markdown document")') })
-          .first()
-          .click(),
+      () => line.click(),
       () => page.locator('#rn').waitFor(),
     );
     /* what was added is the last of the level, so the rows the rest is asked of are the ones beside it, which are drawn */

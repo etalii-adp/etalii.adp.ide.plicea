@@ -13,7 +13,15 @@ export interface Elements {
   holder: HTMLElement;
   doc: HTMLElement;
 }
-export const elements = new Map<string, Elements>();
+const elements = new Map<string, Elements>();
+/* the elements of a group of tabs */
+export const elementsOfGroup = (key: string): Elements | undefined => elements.get(key);
+/* keeps the elements of a group of tabs */
+export const groupHas = (key: string, value: Elements): void => void elements.set(key, value);
+/* a group of tabs is gone */
+export const groupGone = (key: string): boolean => elements.delete(key);
+/* every group of tabs with its elements */
+export const everyGroup = (): Iterable<[string, Elements]> => elements.entries();
 export const elementsIn = (root: HTMLElement): Elements => ({
   root,
   all: [...root.querySelectorAll<HTMLElement>('*')],

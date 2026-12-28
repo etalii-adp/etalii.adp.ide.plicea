@@ -12,6 +12,7 @@ import {
   readCsproj,
   readPackagesProps,
 } from '../../../../../libraries/library-dotnet/0.0.1/public';
+import { ignored } from '../../../../../../core/log';
 
 type Beside = NonNullable<Parameters<FindingChecks>[0]['beside']>;
 
@@ -21,7 +22,7 @@ const MOST_ABOVE = 8;
    takes it; none where there is none in the project's files */
 async function centralAbove(beside: Beside): Promise<string | undefined> {
   for (let up = 0; up <= MOST_ABOVE; up++) {
-    const text = await beside('../'.repeat(up) + PACKAGES_PROPS).catch(() => undefined);
+    const text = await beside('../'.repeat(up) + PACKAGES_PROPS).catch(ignored('code-net-project/checks'));
     if (text !== undefined) {
       return text;
     }
@@ -40,7 +41,7 @@ export const checks: FindingChecks = async file => {
   /* a project it references is read beside it, where the service checks a file of the project */
   if (file.beside) {
     for (const reference of project.projects) {
-      const there = await file.beside(reference.path).catch(() => undefined);
+      const there = await file.beside(reference.path).catch(ignored('code-net-project/checks'));
       if (there === undefined) {
         found.push({
           severity: 'warning',

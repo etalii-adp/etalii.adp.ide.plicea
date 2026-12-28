@@ -6,6 +6,7 @@
 import { KEYS } from '../keys/default-keys';
 import { menu, type MenuEntry } from '../popups';
 import { perhaps, present } from '../../../platform/present';
+import { ignored } from '../../../log';
 
 /* inputs that take no text */
 const NO_TEXT = new Set(['button', 'checkbox', 'color', 'file', 'image', 'radio', 'range', 'reset', 'submit']);
@@ -38,9 +39,7 @@ export function copiesSelection(event: KeyboardEvent): boolean {
 /* the clipboard may be refused, as a browser does where the page was not allowed to read it: nothing is copied or pasted
    then, as with the browser's own menu */
 const write = (text: string): void => {
-  perhaps(navigator.clipboard)
-    ?.writeText(text)
-    .catch(() => undefined);
+  perhaps(navigator.clipboard)?.writeText(text).catch(ignored('ide/clipboard'));
 };
 
 /* Puts text in the place of what was selected in a field, so the field's own undo takes it back and the field hears
@@ -91,7 +90,7 @@ function fieldEntries(field: TextField): MenuEntry[] {
           .then(pasted => {
             replace(field, pasted, present(start, 'start'), present(end, 'end'));
           })
-          .catch(() => undefined);
+          .catch(ignored('ide/clipboard'));
       },
     },
     '-',

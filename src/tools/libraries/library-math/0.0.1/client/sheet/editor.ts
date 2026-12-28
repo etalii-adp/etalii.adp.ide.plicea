@@ -2,7 +2,7 @@
    and Delete do to a sheet. */
 import type { SheetForm, SheetShown, TextBox } from './form';
 import { saidOf, stepKey } from './names';
-import { typingIn } from './typing-in';
+import { typedInto } from './typing-in';
 import { severalOf, sheetOf } from './properties';
 import { type VNode, h } from 'preact';
 import { addCard, besideAll, removed, stepOf, withFormula } from '../../public';
@@ -59,7 +59,7 @@ export const sheetTool = (form: SheetForm, { Sheet, groups: offered, search }: S
       search,
       /* an entry that is double-clicked or dropped goes to the caret of the formula being typed, where one is */
       add: (box, { entry, at, picked, item }) => {
-        if (typingIn.get(item.id)?.(entry)) {
+        if (typedInto(item.id)?.(entry)) {
           return picked;
         }
         try {

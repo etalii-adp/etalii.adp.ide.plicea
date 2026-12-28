@@ -5,7 +5,7 @@ import { type ComponentChildren, type VNode, render } from 'preact';
 import { useLayoutEffect } from 'preact/hooks';
 import { ico } from '../../symbols';
 import { useSteady, useSurface } from './shared/use-surface';
-import { OVER, ZOOM, Zoomed, movedOf, pan, place, shifted, shifts } from './shared';
+import { OVER, ZOOM, Zoomed, movedOf, pan, place, shifted, shiftsTo } from './shared';
 import { framesOnEmpty, wheelTurn } from './gestures';
 import { isTaken } from '../../drag';
 import { besideEverything, drawBand } from './select';
@@ -239,7 +239,7 @@ export const Surface = (props: {
               return;
             }
             const was = movedOf(of);
-            shifts.set(of, { x: was.x + turn.dx, y: was.y + turn.dy });
+            shiftsTo(of, { x: was.x + turn.dx, y: was.y + turn.dy });
             place(surface, of, zoom);
             return;
           }

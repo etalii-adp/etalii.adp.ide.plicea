@@ -154,7 +154,7 @@ export function emptySlots(root: Row, path: Path = []): Path[] {
 export const isEmpty = (row: Row): boolean => !row.length;
 
 /** The relation signs a step is aligned on. */
-export const RELATIONS = new Set([
+export const RELATIONS: ReadonlySet<string> = new Set([
   '=',
   '<',
   '>',
@@ -221,7 +221,7 @@ export function tokensOf(root: Row, path: Path = []): Array<{ token: Token; path
 }
 
 /* the signs of the large operators */
-export const LARGE_SIGNS = new Set(['∑', '∏', '∐', '⋃', '⋂', '⋀', '⋁', '∫', '∬', '∭', '∮']);
+export const LARGE_SIGNS: ReadonlySet<string> = new Set(['∑', '∏', '∐', '⋃', '⋂', '⋀', '⋁', '∫', '∬', '∭', '∮']);
 /* the text of the one token in the first slot of a box, where that is all it holds */
 const signIn = (box: Box): string | undefined => {
   const [sign, ...more] = box.slots[0] ?? [];

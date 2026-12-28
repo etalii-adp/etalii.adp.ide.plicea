@@ -20,7 +20,6 @@ import { parse, stringify } from 'yaml';
 import { DEFAULT_WORKSPACE, type DataUser, type DataWorkspace } from '../../admin/data-folder';
 import type { DataFolder } from '../../admin/data-folder-class';
 import { isWithin, localPathOf, refOf, repositoryOf } from '../../where';
-import { readdir, realpath, rm, stat } from 'node:fs/promises';
 import { Refused } from '../../../../storage/backend';
 import { BADGE_COLOURS, initialsOf } from '../../../../storage/text';
 import type { MessageInitShape } from '@bufbuild/protobuf';
@@ -48,6 +47,7 @@ import { writeNew } from '../../write/write-new';
 import { trustKept } from '../../trust';
 import { ignored } from '../../../../log';
 import { readRoot } from '../../../../git/program/status/watched-root';
+import { readdir, realpath, rm, statIfThere } from '../../../../files';
 
 /* Has the workspace's server answer the calls of Projects: the projects of each account, made, cloned, renamed and
    removed. */
@@ -102,7 +102,7 @@ export function serveProjects(workspace: Workspace): void {
   /* A path as the computer really names it, where links are followed: of the nearest folder of it that is there, for a
      folder that is still to be made. */
   const realOf = async (path: string): Promise<string> => {
-    const real = await realpath(path).catch(() => null);
+    const real = await realpath(path).catch(ignored('workspace/stores/serve-projects'));
     if (real) {
       return real;
     }
@@ -407,7 +407,7 @@ export function serveProjects(workspace: Workspace): void {
     if (!isAbsolute(path)) {
       throw new Refused('not-a-folder', `${asked} is not a whole path. Enter the folder as your computer names it.`);
     }
-    const entry = await stat(path).catch(() => null);
+    const entry = await statIfThere(path);
     if (entry && !entry.isDirectory()) {
       throw new Refused('not-a-folder', `${path} is a file. ${made.into}`);
     }
@@ -421,7 +421,7 @@ export function serveProjects(workspace: Workspace): void {
     for (let count = 1; ; count++) {
       const free = count === 1 ? name : `${name}-${count}`;
       const at = join(dirname(folder), free);
-      if (!taken.has(at) && !(await stat(at).catch(() => null))) {
+      if (!taken.has(at) && !(await statIfThere(at))) {
         taken.add(at);
         return free;
       }

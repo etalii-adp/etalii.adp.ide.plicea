@@ -5,6 +5,7 @@
    Each is said on the line it is written on. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { readSlnx } from '../../../../../libraries/library-dotnet/0.0.1/public';
+import { ignored } from '../../../../../../core/log';
 
 export const checks: FindingChecks = async file => {
   const solution = readSlnx(file.text);
@@ -17,7 +18,7 @@ export const checks: FindingChecks = async file => {
   /* a project it names is read beside it, where the service checks a file of the project */
   if (file.beside) {
     for (const project of solution.projects) {
-      const there = await file.beside(project.path).catch(() => undefined);
+      const there = await file.beside(project.path).catch(ignored('code-net-solution/checks'));
       if (there === undefined) {
         found.push({
           severity: 'warning',

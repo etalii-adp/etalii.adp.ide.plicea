@@ -6,6 +6,7 @@
    asked for, and again where the sets of tools are others (a project with versions of tools of its own). */
 import Ajv2020, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import { allTools, once } from '../../loader/set';
+import { ignored } from '../../log';
 
 /* the type of a kind without its version, as adp/knowledge-timeline */
 const toolOf = (kind: string): string => kind.replace(/@.*/, '');
@@ -66,8 +67,8 @@ const compiled = once((): ((kind: string) => ValidateFunction | undefined) => {
       let check: ValidateFunction | undefined;
       try {
         check = id ? ajv.getSchema(id) : undefined;
-      } catch {
-        /* a schema that cannot be compiled here checks nothing */
+      } catch (error) {
+        /* a schema that cannot be compiled here checks nothing */ ignored('workspace/settings-checks')(error);
       }
       checks.set(tool, check);
     }

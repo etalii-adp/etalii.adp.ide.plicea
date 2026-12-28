@@ -2,9 +2,8 @@
    by one of its sides, and what the repository is in the middle of continued or aborted. Every path is from the
    repository's folder and is one git itself names as in conflict; git is asked by the rows of the table alone. */
 import { perhaps } from '../../platform/present';
-import { lstat, mkdir, rm } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { writeTo } from '../../files';
+import { lstatIfThere, mkdir, rm, writeTo } from '../../files';
 import { Refused } from '../../storage/backend';
 import { Operation } from '../../storage/gen/adp/storage/v1/git_pb';
 import { NONE, onDisk, placed, sideOf, type Side } from './file';
@@ -46,7 +45,7 @@ export async function conflictOf(repository: string, file: string, operation: Op
    nothing is written. */
 export async function resolve(repository: string, file: string, text: string): Promise<void> {
   const at = await placed(repository, file);
-  const found = await lstat(at).catch(() => null);
+  const found = await lstatIfThere(at);
   if (found && !found.isFile()) {
     throw new Refused('invalid', 'That is no file.');
   }

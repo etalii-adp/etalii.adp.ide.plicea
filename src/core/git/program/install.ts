@@ -15,11 +15,11 @@
 import { ignored } from '../../log';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { writeTo } from '../../files';
+import { mkdtemp, readText, rm, writeTo } from '../../files';
 import { Refused } from '../../storage/backend';
+import { requested } from '../../network';
 
 /* how git is installed from here on a system: Git for Windows, Apple's Command Line Tools, or not from here */
 export type Installer = 'windows' | 'macos' | '';
@@ -59,7 +59,7 @@ export async function installHint(platform: string = process.platform): Promise<
   if (platform === 'darwin') {
     return 'Or install git with Homebrew (brew install git), or from https://git-scm.com/downloads/mac.';
   }
-  const release = await readFile('/etc/os-release', 'utf8').catch(() => '');
+  const release = await readText('/etc/os-release').catch(() => '');
   return `Install git with ${linuxCommand(release)}.`;
 }
 
@@ -126,7 +126,7 @@ export function installGit(
 async function installForWindows(arch: string, says: (text: string) => void): Promise<string> {
   const failed = (why: string): Refused => new Refused('install-failed', `Git could not be installed. ${why}`);
   says('Looking for the newest Git for Windows.\n');
-  const listed = await fetch(GIT_FOR_WINDOWS, { headers: { accept: 'application/vnd.github+json' } }).catch(
+  const listed = await requested(GIT_FOR_WINDOWS, { headers: { accept: 'application/vnd.github+json' } }).catch(
     (error: unknown) => {
       throw failed(`GitHub could not be reached: ${error instanceof Error ? error.message : String(error)}`);
     },
@@ -147,7 +147,7 @@ async function installForWindows(arch: string, says: (text: string) => void): Pr
   /* Aikido warns of an address that somebody else can choose. This one is out of GitHub's own answer to a fixed address
      (GIT_FOR_WINDOWS), and what it gives is run only where its SHA-256 is the one GitHub lists.
      nosemgrep: AIK_js_ssrf */
-  const got = await fetch(asset.browser_download_url).catch((error: unknown) => {
+  const got = await requested(asset.browser_download_url).catch((error: unknown) => {
     throw failed(`${asset.name} could not be downloaded: ${error instanceof Error ? error.message : String(error)}`);
   });
   if (!got.ok) {

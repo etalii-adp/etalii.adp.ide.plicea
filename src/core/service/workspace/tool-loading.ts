@@ -11,14 +11,21 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, watch, type FSWatcher } from 'node:fs';
-import { mkdir, readdir, stat } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { inFolder, readBytes, readBytesNow, readText } from '../../files';
+import {
+  type FSWatcher,
+  existsSync,
+  inFolder,
+  mkdir,
+  readBytesNow,
+  readText,
+  readdir,
+  statIfThere,
+  watch,
+} from '../../files';
 import { git } from '../../git/port';
-import { levelledValueRefused, locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES } from '../../storage/rules';
+import { TOOL_FOLDERS, TOOL_REPOSITORIES } from '../../storage/rules';
 import { provideTools, useToolScope, type GivenTools } from '../../loader/set';
 import {
   chosenVersion,
@@ -59,6 +66,8 @@ import type { RunningVersion, ToolProblem, ToolsRun } from './stores/faces';
 import { textOrder } from '../../platform/order';
 import { VERSION } from '../version';
 import { present } from '../../platform/present';
+import { ignored } from '../../log';
+import { folderOf, hashOf, placesIn, valueOf } from './tool-places';
 
 export type { ToolProblem };
 
@@ -101,42 +110,6 @@ interface Running {
   readonly versions: readonly RunningVersion[];
   readonly problems: readonly ToolProblem[];
 }
-
-/* a value of a level, as the JSON text a level's file holds it */
-const valueOf = (level: Record<string, string>, key: string): unknown => {
-  const text = level[key];
-  if (text === undefined) {
-    return undefined;
-  }
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return undefined;
-  }
-};
-/* a folder as a line names it: from the person's home folder where it starts with ~ */
-/* the places a key names, as the first of the levels that says them says them */
-const placesIn = (levels: ReadonlyArray<Record<string, string>>, key: string): string[] => {
-  for (const level of levels) {
-    const value = valueOf(level, key);
-    if (value !== undefined && !levelledValueRefused(key, value)) {
-      return locationsIn(value);
-    }
-  }
-  return [];
-};
-/* what a package holds, as a hash of the files of its folder by their names: its tool.json, its code and its styles */
-async function hashOf(folder: string): Promise<string> {
-  const hash = createHash('sha256');
-  const entries = await readdir(folder, { withFileTypes: true }).catch(() => []);
-  for (const entry of entries.filter(one => one.isFile()).sort((one, other) => (one.name < other.name ? -1 : 1))) {
-    hash.update(entry.name + '\0');
-    hash.update(await readBytes(inFolder(folder, entry.name)).catch(() => ''));
-  }
-  return hash.digest('hex').slice(0, 16);
-}
-const folderOf = (line: string): string =>
-  resolve(line === '~' || /^~[\\/]/.test(line) ? homedir() + line.slice(1) : line);
 
 /* The tools of a project as the program runs them: loaded, watched and called in the scope of the project. */
 export class ProjectTools implements ToolsRun {
@@ -387,8 +360,8 @@ export class ProjectTools implements ToolsRun {
           this.watchers.delete(root);
         });
         this.watchers.set(root, watcher);
-      } catch {
-        /* a folder that cannot be watched is read again with Reload */
+      } catch (error) {
+        /* a folder that cannot be watched is read again with Reload */ ignored('workspace/tool-loading')(error);
       }
     }
   }
@@ -410,7 +383,7 @@ export class ProjectTools implements ToolsRun {
       return;
     }
     clearTimeout(this.due);
-    this.due = setTimeout(() => void this.reload().catch(() => undefined), WATCH_QUIET);
+    this.due = setTimeout(() => void this.reload().catch(ignored('workspace/tool-loading')), WATCH_QUIET);
     (this.due as { unref?: () => void }).unref?.();
   }
   private async addFound(): Promise<void> {
@@ -582,7 +555,7 @@ export class ProjectTools implements ToolsRun {
         await this.unloadUnused(new Set());
       }),
     );
-    this.reloading = next.catch(() => undefined);
+    this.reloading = next.catch(ignored('workspace/tool-loading'));
     return next;
   }
 
@@ -923,7 +896,7 @@ export class ProjectTools implements ToolsRun {
     const found: Found[] = [];
     const problems: string[] = [];
     const root = folderOf(line);
-    if (!(await stat(root).catch(() => null))?.isDirectory()) {
+    if (!(await statIfThere(root))?.isDirectory()) {
       return {
         at: Date.now(),
         found,

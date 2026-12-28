@@ -6,7 +6,6 @@ import {
   type Handle,
   K,
   type Live,
-  movedLive,
   NEAR,
   type ReportShown,
   capital,
@@ -15,10 +14,12 @@ import {
   isIn,
   modeName,
   modeOf,
+  movedLive,
   removed,
   resized,
   sheetRoom,
-  showing,
+  showsNoScene,
+  showsScene,
   snapped,
   swallowClick,
   usePictures,
@@ -134,7 +135,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
   useEffect(
     () => () => {
       host.problems.report(item, []);
-      showing.delete(item.id);
+      showsNoScene(item.id);
     },
     [item.id],
   );
@@ -357,7 +358,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
       }
     });
   };
-  showing.set(item.id, { scene, asksPicture });
+  showsScene(item.id, { scene, asksPicture });
   const pressDraw = (event: PointerEvent, what: string): void => {
     const holder = present(plane.current, 'plane.current');
     const from = placeOf(event);

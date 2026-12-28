@@ -4,6 +4,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { present } from '../../../../platform/present';
 import type { AgentToolAnswer } from '../tools';
 import { base64Of } from '../../../../platform/base64';
+import { ignored } from '../../../../log';
 
 /* Whether an answer is in the form of an API. The names are no secret, but Aikido asks for a comparison whose time tells
    nothing wherever a key may be near (ts_node_timing_attack; Peter, 2026-12-23). */
@@ -49,8 +50,8 @@ export function said(text: string, key: string): string {
   try {
     const kept = JSON.parse(text) as { error?: { message?: string } | string; message?: string };
     words = typeof kept.error === 'string' ? kept.error : (kept.error?.message ?? kept.message ?? text);
-  } catch {
-    /* not JSON: the words as they are */
+  } catch (error) {
+    /* not JSON: the words as they are */ ignored('workspace/agent/answers')(error);
   }
   if (key) {
     words = words.split(key).join('…');
@@ -131,7 +132,7 @@ export const argsOf = (text: string): Record<string, unknown> | undefined => {
   }
 };
 /* the reasons an API gives for an answer that ended at the length allowed */
-export const CUT = new Set(['max_tokens', 'length', 'MAX_TOKENS', 'max_output_tokens']);
+export const CUT: ReadonlySet<string> = new Set(['max_tokens', 'length', 'MAX_TOKENS', 'max_output_tokens']);
 
 /* one part of what Claude answered, kept as it came, to be given back as it was: its thinking with it (the API asks
    that it be given back unchanged with the answers of the functions) */

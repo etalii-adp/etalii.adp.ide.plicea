@@ -6,7 +6,7 @@
    elsewhere brings along is run or fetched. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, KEYS, pageDrawn, quiet, row } from './page.mjs';
+import { chooseNew, errorsTo, expand, KEYS, pageDrawn, quiet, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -237,8 +237,7 @@ await test('nothing an SVG file from elsewhere brings along is run or fetched, a
 
 await test('a new drawing starts with an example', async page => {
   await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').hover();
-  await page.locator('.menu .menu .mi', { hasText: /^\s*SVG drawing\s*$/ }).click();
+  await chooseNew(page, 'SVG drawing');
   await page.locator('#tabs .on', { hasText: 'New SVG drawing' }).waitFor();
   await page.keyboard.press('Enter');
   await drawn(page, 'text', 'Good morning').waitFor();

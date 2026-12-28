@@ -1,12 +1,12 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
 import { packagedTools } from '../core/service/workspace/tools-packaged';
 import { PACKAGE_INDEX, PACKAGES, PAGE_INDEX, takenFrom, type PackageIndex } from '../core/loader/packaged';
-import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { readBytesNow } from '../core/files';
+import { existsSync, readBytesNow } from '../core/files';
 import { log } from '../core/log';
 import '../core/service/workspace/git-host';
 import pages from 'adp-pages';
+import { closesOn } from './stopping';
 import { startLogging } from './logging';
 import { examplesInArchive, useExamples } from '../core/service/workspace/examples';
 import { start } from './main';
@@ -163,3 +163,4 @@ const started = await start(given, fileOf, text => process.stdout.write(text), {
 if (!started) {
   process.exit(1);
 }
+closesOn(process, started.close);

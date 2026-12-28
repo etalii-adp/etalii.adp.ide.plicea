@@ -5,13 +5,13 @@
    commit. Each pair is one change
    from then on, the new name with the old one beside it, and committing it commits the move. Nothing is written: git
    is asked only what the last commit has of a file, and the files are read where they are. */
-import { lstat } from 'node:fs/promises';
-import { inFolder, readBytes } from '../../files';
+import { inFolder, lstatIfThere, readBytes } from '../../files';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { linesOf, similarity, type Lines } from '../diff/similar';
 import type { Changed } from '../../platform/git-state';
 import { git } from './answers';
 import { inRepository, type Within } from './within';
+import { ignored } from '../../log';
 
 /* how large a file is looked at at most; how many files that are gone, and that are new, are paired at most, as each
    gone one is asked of git once for every commit it is gone from; and how far into a file what is no text is looked
@@ -42,14 +42,15 @@ interface Pair {
 
 /* what a commit has of a file, kept by the repository, the commit and the path: what a commit has never changes */
 const MOST_KEPT = 512;
-const committed = new Map<string, Promise<Buffer | null>>();
-function committedOf(repository: string, head: string, path: string): Promise<Buffer | null> {
+const committed = new Map<string, Promise<Buffer | undefined>>();
+function committedOf(repository: string, head: string, path: string): Promise<Buffer | undefined> {
   const key = `${repository}\0${head}\0${path}`;
   let found = committed.get(key);
   if (!found) {
     found = git()
       .fileAt(repository, head, path)
-      .catch(() => null);
+      .then(bytes => bytes ?? undefined)
+      .catch(ignored('git/moves'));
     committed.set(key, found);
     if (committed.size > MOST_KEPT) {
       committed.delete(committed.keys().next().value as string);
@@ -59,20 +60,20 @@ function committedOf(repository: string, head: string, path: string): Promise<Bu
 }
 
 /* the side of a file, where it is one that can be paired: not empty, not too large */
-function sideOf(change: Changed, bytes: Buffer | null): Side | null {
+function sideOf(change: Changed, bytes: Buffer | undefined): Side | null {
   if (!bytes?.length || bytes.length > MOST_BYTES) {
     return null;
   }
   const text = !bytes.subarray(0, LOOKED_AT).includes(0);
   return { change, bytes, ...(text ? { lines: linesOf(bytes.toString('utf8')) } : {}) };
 }
-async function onDisk(repository: string, path: string): Promise<Buffer | null> {
+async function onDisk(repository: string, path: string): Promise<Buffer | undefined> {
   const file = inFolder(repository, ...path.split('/'));
-  const about = await lstat(file).catch(() => null);
+  const about = await lstatIfThere(file);
   if (!about?.isFile() || !about.size || about.size > MOST_BYTES) {
-    return null;
+    return undefined;
   }
-  return readBytes(file).catch(() => null);
+  return readBytes(file).catch(ignored('git/moves'));
 }
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 

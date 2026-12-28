@@ -4,7 +4,6 @@
    accounts in line with the files, whoever wrote them: the administrator's command, the user's own change or a hand.
 
    Until a data folder is chosen there is nothing to hold together, and every account signs in as before. */
-import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import type { KeptSettings } from '../../../platform/adp-file';
@@ -14,6 +13,7 @@ import { readKept, writeKept, type Folders } from '../system';
 import { DEFAULT_WORKSPACE, USERS_FOLDER, type DataUser, type Problem } from './data-folder';
 import type { DataFolder } from './data-folder-class';
 import { drop } from '../../../platform/drop';
+import { rm } from '../../../files';
 
 const LOCKED = 'This account is locked out. The administrator of this portal can let it in again.';
 const TWICE = 'Two users have the email of this account. Neither signs in until the administrator changed one.';

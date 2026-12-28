@@ -1,7 +1,6 @@
 /* Follows the links of a project to other repositories. */
-import { mkdir, realpath, stat } from 'node:fs/promises';
 import { DEEPEST, type Followed, NOT_AGAIN_MS, NotFollowed, OWN, type Place, type Read, isBeside } from '../links';
-import { inFolder, readText } from '../../../files';
+import { inFolder, mkdir, readText, realpath, statIfThere } from '../../../files';
 import { isAbsolute, join, resolve, sep } from 'node:path';
 import { addTree, cloneBare, fetchAll, headCommit, refsOf, switchTreeTo } from '../../../git/program/repository';
 import { type Kept, type RefRead, cloneRefs } from '../../../git/program/status';
@@ -13,7 +12,7 @@ import type { KeptLink } from '../../../platform/adp-file';
 import { localPathOf } from '../where';
 import { nth } from '../../../platform/present';
 
-const exists = async (path: string): Promise<boolean> => !!(await stat(path).catch(() => null));
+const exists = async (path: string): Promise<boolean> => !!(await statIfThere(path));
 const holds = (folder: string, path: string): boolean => !folder || path === folder || path.startsWith(folder + '/');
 /* how a repository is called in words: the address of another, and the project's own by what it is */
 const called = (repository: string, own: boolean): string => (own ? 'This repository' : repository);
@@ -285,7 +284,7 @@ export class Links {
     }
     const where = `${called(beside ? link.repository : repository, ours)}${ref ? ` at ${ref}` : ''}`;
     const folder = join(at.tree, ...root.split('/').filter(Boolean));
-    const about = await stat(folder).catch(() => null);
+    const about = await statIfThere(folder);
     if (!about?.isDirectory()) {
       throw new NotFollowed(`${where} has no folder ${root}.`, at.refs);
     }

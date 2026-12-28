@@ -309,7 +309,10 @@ export async function runAll(host: ToolHost, level: Item): Promise<void> {
   const came = [...resultsAt(host, level).values()];
   const failed = came.filter(one => one.outcome === 'failed').length;
   const passed = came.filter(one => one.outcome === 'passed').length;
-  host.shell.toast(failed ? `${failed} tests failed, ${passed} passed.` : `All ${passed} tests passed.`);
+  /* those that failed are in the Problems, each at the test it is */
+  if (!failed) {
+    host.shell.toast(`All ${passed} tests passed.`);
+  }
 }
 
 /** Opens the file a test is written in. */

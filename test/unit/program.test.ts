@@ -23,6 +23,7 @@ import {
   GUEST_POLICY,
   fileOf,
   listen,
+  HEALTH_PATH,
   ownHost,
   ownOrigin,
   type Page,
@@ -303,6 +304,9 @@ test('it serves its pages to its own address, and refuses another host, another 
     const start = await ask(port, '/', own);
     assert.equal(start.status, 200);
     assert.equal(start.body, '<p>index.html</p>');
+    /* what watches over the program asks whether it answers, by whatever address it has for it */
+    const health = await ask(port, HEALTH_PATH, { Host: 'watcher.example' });
+    assert.deepEqual([health.status, health.body], [200, 'ok']);
     /* no other site may frame a page */
     assert.equal(start.headers['x-frame-options'], 'DENY');
     /* and a page runs scripts of the program alone, inline ones none, frames only the program's, and is framed by

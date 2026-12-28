@@ -21,6 +21,7 @@ import { openOutput, showOutput, type Writing } from '../../../ide-console/0.0.1
 import { Breakpoints, type Kept } from './breakpoints';
 import { changed, marked, page, read } from './reach';
 import { present } from '../../../../../core/platform/present';
+import { ignored } from '../../../../../core/log';
 
 /** A scope of the frame that is chosen, with its variables once they were read. */
 export interface ShownScope {
@@ -225,7 +226,7 @@ export const debugging: HostDebug = {
       return true;
     } catch (error) {
       failed(error);
-      void connection.stop().catch(() => undefined);
+      void connection.stop().catch(ignored('ide-debug/session'));
       heard({ type: 'ended' });
       return true;
     }

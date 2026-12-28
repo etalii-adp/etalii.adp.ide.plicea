@@ -2,8 +2,6 @@
    page.html or its page.css is not there, is empty, is no text, is larger than what is opened or holds a conflict;
    its page.html ends inside something or has one id on two sections; or its .adp names a section its page.html
    does not hold. The first that is found is said, with the file it is in: that file is repaired as text. */
-import { stat } from 'node:fs/promises';
-import type { Stats } from 'node:fs';
 import * as text from '../text';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { type DiskError, conflictError, hasConflictMarkers, join } from '../../../disk/errors';
@@ -14,6 +12,7 @@ import { ignored } from '../../../log';
 import { inSentence } from '../../../storage/rules/names-and-paths';
 import { folderOf } from '../../common/project';
 import type { Node } from '../nodes';
+import { type Stats, statIfThere } from '../../../files';
 
 /* what reading a page asks of the project it is in */
 interface PageProject {
@@ -48,7 +47,7 @@ function pageOf(project: PageProject, node: Node): Page | undefined {
 async function fileOf(project: PageProject, node: Node, name: string): Promise<PageFile> {
   const path = join(node.path, name);
   const file = await project.absolute(path).catch(ignored('workspace/project'));
-  const about = file === undefined ? null : await stat(file).catch(() => null);
+  const about = file === undefined ? null : await statIfThere(file);
   return { name, path, file, about: about?.isFile() ? about : null };
 }
 const unread = (node: Node, path: string, why: string, asText = true): DiskError => ({
@@ -80,7 +79,7 @@ async function textIn(
     return { wrong: unread(node, path, text.TOO_LARGE, false) };
   }
   /* a file of the page that is being written is read once it is filled (filled.ts) */
-  const bytes = await project.readFilled(file).catch(() => null);
+  const bytes = await project.readFilled(file).catch(ignored('workspace/page'));
   const read = bytes ? text.read(bytes) : { notText: 'It is no longer there.' };
   if ('notText' in read) {
     return { wrong: unread(node, path, read.notText, false) };

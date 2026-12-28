@@ -13,9 +13,10 @@ import {
   changed,
   docOf,
   interactionSheet,
+  knowsScene,
   last,
   put,
-  scenes,
+  sceneAt,
   seconds,
   shotSheet,
   textOf,
@@ -108,7 +109,7 @@ export const storyAdapter: Adapter<Read> = {
       none: 'Nothing is drawn on the scene beside what it holds.',
     },
   ],
-  findings: ({ doc }) => findingsOf(doc, scenes.get(doc.scene)),
+  findings: ({ doc }) => findingsOf(doc, sceneAt(doc.scene)),
   build: async (kit, { doc }, files, redraw) => {
     const { THREE } = kit;
     const missed: string[] = [];
@@ -129,7 +130,7 @@ export const storyAdapter: Adapter<Read> = {
       const prims = eachPrim(layer).filter(prim => prim.specifier === 'def');
       const lenses = prims.filter(prim => prim.type === 'Camera').map(prim => prim.path);
       const paths = prims.map(prim => prim.path);
-      scenes.set(doc.scene, {
+      knowsScene(doc.scene, {
         paths,
         lenses,
         prims: new Set(paths),

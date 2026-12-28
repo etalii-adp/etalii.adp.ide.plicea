@@ -5,6 +5,7 @@
 import { perhaps } from '../../../../../core/platform/present';
 import { withoutAnsi } from './ansi';
 import type { Bundle, Output } from './model';
+import { ignored } from '../../../../../core/log';
 
 /** The kinds a bundle may hold, best first, as JupyterLab's renderers rank them. */
 export const PREFERRED: readonly string[] = [
@@ -84,8 +85,8 @@ function pictureSaid(kind: string, value: unknown, metadata: Readonly<Record<str
           0;
         return `[picture ${kind}, ${at(16)} × ${at(20)}]`;
       }
-    } catch {
-      /* said without its size */
+    } catch (error) {
+      /* said without its size */ ignored('science-computation-jupyter-notebook/outputs')(error);
     }
   }
   return `[picture ${kind}]`;
