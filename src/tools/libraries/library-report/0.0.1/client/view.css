@@ -36,7 +36,7 @@
 }
 .rp-sheet {
   position: absolute;
-  background: #fff;
+  background: var(--page);
   box-shadow:
     0 0 0 1px var(--border),
     0 2px 8px rgb(0 0 0 / 18%);
@@ -63,18 +63,18 @@
   pointer-events: all;
 }
 .rp-unshown rect {
-  fill: #f0f2f5;
-  stroke: #c3c8d0;
+  fill: var(--page-soft);
+  stroke: var(--page-line);
 }
 .dg .rp-unshown text {
-  fill: #6b7280;
+  fill: var(--page-mut);
   stroke: none;
   font-size: 9px;
   text-anchor: middle;
 }
 .dg .rp-outline {
   fill: none;
-  stroke: #c3c8d0;
+  stroke: var(--page-line);
   stroke-width: 0.6;
   stroke-dasharray: 2 2;
 }
@@ -110,7 +110,7 @@
   stroke: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .dg .rp-over .rp-handle {
-  fill: #fff;
+  fill: var(--page);
   stroke: var(--accent);
   stroke-width: 1.5;
   pointer-events: all;
@@ -170,8 +170,8 @@
   padding: 2px 4px;
   border: 1px solid var(--accent);
   border-radius: 3px;
-  background: #fff;
-  color: #1c2430;
+  background: var(--page);
+  color: var(--page-fg);
   font-family: var(--ui);
   line-height: 1.25;
   resize: none;
@@ -212,7 +212,7 @@
   top: 38%;
   left: 15%;
   width: 70%;
-  color: #6b7280;
+  color: var(--page-mut);
   font: 14px var(--ui);
   text-align: center;
   pointer-events: none;

@@ -10,8 +10,8 @@ import { addRequest, copyRequest, moveRequest, setVariable } from '../format/edi
 import { findingsOf } from '../format/findings';
 import { judged, valueAt } from '../format/rules';
 import { filled, withoutSecrets } from '../format/variables';
-import { judgingOf } from '../backend/judging';
-import { bodyOf } from '../backend/sockets';
+import { judgingOf } from '../service/judging';
+import { bodyOf } from '../service/sockets';
 import { one } from './client-host';
 import { asText } from '../../../../../core/platform/texts/as-text';
 import { nth } from '../../../../../core/platform/present';

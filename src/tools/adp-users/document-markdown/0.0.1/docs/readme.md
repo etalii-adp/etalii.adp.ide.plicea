@@ -16,6 +16,10 @@ An editor for a Markdown document, edited as rich text in place, or as its Markd
 
 One `.md` file.
 
+## Problems
+
+A picture or a link that leads to a file the project does not have is a warning in Problems, with the line it is on.
+
 ---
 
 This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

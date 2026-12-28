@@ -8024,7 +8024,7 @@ await test('editing: every other tool of knowledge management is changed in the 
   await toolbox(page);
   await entry(page, 'node').dblclick();
   await mark(page, 'n.9').and(page.locator('.on')).waitFor();
-  await dragBy(page, page.locator('#doc .kx:has([data-el="n.9"]) .km-anchor.l'), -40, 160);
+  await dragBy(page, page.locator('#doc .kx:has([data-el="n.9"]) .deps-anchor.l'), -40, 160);
   /* the node it made is named in place, as a node that was just added is */
   await page.locator('#doc .km-edit').waitFor();
   await page.keyboard.press('Escape');

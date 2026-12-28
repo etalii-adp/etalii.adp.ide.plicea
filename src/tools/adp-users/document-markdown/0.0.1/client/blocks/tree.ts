@@ -1,12 +1,8 @@
 /* Reads the text of a Markdown document into a tree, in parts where it is long. */
 
-import type { RootContent, Root, Nodes } from 'mdast';
+import type { RootContent, Nodes } from 'mdast';
 import type { BlockKind } from './shapes';
-import { fromMarkdown } from 'mdast-util-from-markdown';
-import { gfm } from 'micromark-extension-gfm';
-import { frontmatter } from 'micromark-extension-frontmatter';
-import { gfmFromMarkdown } from 'mdast-util-gfm';
-import { frontmatterFromMarkdown } from 'mdast-util-frontmatter';
+import { treeOf } from '../../format/tree';
 import { nth, present } from '../../../../../../core/platform/present';
 export const TYPES: Partial<Record<RootContent['type'], BlockKind>> = {
   heading: 'heading',
@@ -27,13 +23,6 @@ export const EDITABLE: ReadonlySet<BlockKind> = new Set<BlockKind>([
   'code',
   'table',
 ]);
-
-/* the tree of a text, with its places; a front matter of YAML at its top is a part of its own, kept as it is */
-export const treeOf = (text: string): Root =>
-  fromMarkdown(text, {
-    extensions: [gfm(), frontmatter()],
-    mdastExtensions: [gfmFromMarkdown(), frontmatterFromMarkdown()],
-  });
 
 export const lineStart = (text: string, at: number): number => text.lastIndexOf('\n', at - 1) + 1;
 

@@ -39,7 +39,7 @@ export function useSankeyState(shown: DiagramShown<SankeyDocument>): SankeyState
   /* a node is not moved freely, as the diagram lays itself out, and changes its place by a drag */
   const diagram = useDiagram<SankeyDocument, Finding>(shown, {
     name: 'The Sankey diagram',
-    field: '.sk-edit',
+    field: '.sankey-edit',
     busy: dragging !== null,
     idOf: idOfElement,
     findings: findingsOf,

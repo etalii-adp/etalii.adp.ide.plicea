@@ -99,7 +99,7 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
         <>
           <Kept all="All nodes" list={doc.types} to={typeOf?.name ?? ''} keep={onlyType} />
           <div class="scroll">
-            <table class="grid kg-sheet" id="kg-nodes">
+            <table class="grid sheet-lines" id="kg-nodes">
               <thead>
                 <tr>
                   <th>Name</th>
@@ -155,7 +155,7 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
         <>
           <Kept all="All relations" list={doc.relations} to={relation} keep={onlyRelation} />
           <div class="scroll">
-            <table class="grid kg-sheet" id="kg-edges">
+            <table class="grid sheet-lines" id="kg-edges">
               <thead>
                 <tr>
                   <th>From</th>
@@ -181,7 +181,7 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
         </>
       ) : (
         <div class="scroll">
-          <table class="grid kg-sheet" id="kg-types">
+          <table class="grid sheet-lines" id="kg-types">
             <thead>
               <tr>
                 <th>Node type</th>
@@ -212,7 +212,7 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
               ))}
             </tbody>
           </table>
-          <table class="grid kg-sheet" id="kg-relations">
+          <table class="grid sheet-lines" id="kg-relations">
             <thead>
               <tr>
                 <th>Relation type</th>

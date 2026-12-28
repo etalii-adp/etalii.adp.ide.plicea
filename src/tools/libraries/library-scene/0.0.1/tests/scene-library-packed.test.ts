@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { base64Of } from '../../../../../core/platform/texts/base64';
 import { present } from '../../../../../core/platform/present';
-import { packedAgent, packedChecks, packedSharing } from '../backend/packed';
-import { MOST_SHARED } from '../backend/sharing';
+import { packedAgent, packedChecks, packedSharing } from '../service/packed';
+import { MOST_SHARED } from '../service/sharing';
 import { entriesOf, isCrate, isPackage, readPacked } from '../usd/packed';
 import { LAYER } from './samples';
 

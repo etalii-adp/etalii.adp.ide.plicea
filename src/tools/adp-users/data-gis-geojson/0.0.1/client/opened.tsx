@@ -79,7 +79,7 @@ export const GeoData = (
       </Side>
       {mode === 'table' ? (
         <div class="scroll">
-          <table class="grid kg-sheet" id="gd-features">
+          <table class="grid sheet-lines" id="gd-features">
             <thead>
               <tr>
                 <th>Name</th>

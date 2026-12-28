@@ -31,7 +31,7 @@
 }
 /* the anchors on the two sides of a node, which a dependency is drawn from: they show where the pointer is on the node,
    and on the node that is selected */
-.km-anchor {
+.deps-anchor {
   position: absolute;
   top: 50%;
   z-index: 2;
@@ -46,18 +46,18 @@
   opacity: 0;
   transition: opacity 0.1s;
 }
-.km-anchor.l {
+.deps-anchor.l {
   left: -6px;
 }
-.km-anchor.r {
+.deps-anchor.r {
   right: -6px;
 }
-.km-deps .kx:hover .km-anchor,
-.km-deps .kx:has(.kn.on) .km-anchor,
-.km-deps.relating .km-anchor {
+.km-deps .kx:hover .deps-anchor,
+.km-deps .kx:has(.kn.on) .deps-anchor,
+.km-deps.relating .deps-anchor {
   opacity: 1;
 }
-.km-anchor:hover {
+.deps-anchor:hover {
   background: currentColor;
 }
 .km-deps.relating [data-node] {

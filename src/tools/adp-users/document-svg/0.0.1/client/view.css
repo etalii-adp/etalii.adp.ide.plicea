@@ -5,7 +5,7 @@
   position: relative;
   touch-action: none;
   user-select: none;
-  background: #fff;
+  background: var(--page);
   box-shadow: 0 0 0 1px var(--border);
 }
 .svg-page.ground-dark {
@@ -58,7 +58,7 @@
 .svg-over .svg-handle,
 .svg-over .svg-turn,
 .svg-over .svg-point {
-  fill: #fff;
+  fill: var(--page);
   stroke: var(--accent);
   stroke-width: 1.5;
   pointer-events: all;
@@ -100,8 +100,8 @@
   padding: 0 4px;
   border: 1px solid var(--accent);
   border-radius: 3px;
-  background: #fff;
-  color: #111;
+  background: var(--page);
+  color: var(--page-fg);
   font-family: sans-serif;
   line-height: 1.2;
   resize: none;
@@ -110,7 +110,7 @@
 .svg-hint {
   position: absolute;
   inset: 40px;
-  color: #6b7280;
+  color: var(--page-mut);
   font: 13px var(--ui);
   pointer-events: none;
 }
