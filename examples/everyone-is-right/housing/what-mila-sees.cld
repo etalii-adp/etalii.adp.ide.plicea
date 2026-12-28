@@ -1,0 +1,9 @@
+variables:
+  - { id: 1ybg545wwe8978mm10uqx1tcm, name: "House price", x: 300, y: 190 }
+  - { id: 40ziffieiil53iup04ho2obdn, name: "Starters who can buy", x: -26, y: 335 }
+  - { id: 4lzdwcrjna3gx5u5uue8g5ydd, name: "People still looking", x: -26, y: 75 }
+links:
+  - { from: 0, to: 1, sign: "-" }
+  - { from: 1, to: 2, sign: "-" }
+  - { from: 2, to: 0, sign: "+" }
+loops: []

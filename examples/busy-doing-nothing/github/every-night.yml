@@ -1,0 +1,24 @@
+name: Every night
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: 17 2 * * *
+
+jobs:
+  tools:
+    name: Take every tool away
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: plicea
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Generate what the type check reads
+        run: npm run generate
+      - name: Every tool is taken away by removing its folders
+        run: node test/tools/removable.mjs

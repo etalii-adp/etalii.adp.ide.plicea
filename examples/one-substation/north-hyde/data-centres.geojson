@@ -1,0 +1,243 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "34z6wicc2kwkot04rfc9qkvyy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4603496,
+          51.4816653
+        ]
+      },
+      "properties": {
+        "name": "Data centre 1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "01pbx0672w6mo5a19z9siwb2z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4288873,
+          51.5013691
+        ]
+      },
+      "properties": {
+        "name": "Data centre 2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "079kfpilt8lg2ilvs6cl71aw8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.3963834,
+          51.4666236
+        ]
+      },
+      "properties": {
+        "name": "Data centre 3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5wu6dqmkqrb1gu1ijcmns0c3m",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4099656,
+          51.4595405
+        ]
+      },
+      "properties": {
+        "name": "Data centre 4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cshmcmkc2h8b2vmwujhb1uxr8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4831024,
+          51.4856166
+        ]
+      },
+      "properties": {
+        "name": "Data centre 5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "23g6ud33dhlai86rwptq1wlnr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4232704,
+          51.4713244
+        ]
+      },
+      "properties": {
+        "name": "Data centre 6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f4fzpkftlgt7guhhz9v21h50t",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4463277,
+          51.5027785
+        ]
+      },
+      "properties": {
+        "name": "Data centre 7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c89dxahc5vrf65emjq4x2d28k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.3974058,
+          51.468303
+        ]
+      },
+      "properties": {
+        "name": "Data centre 8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bsgysh8y2egewlk3ztc3a8dut",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4271464,
+          51.5067717
+        ]
+      },
+      "properties": {
+        "name": "Data centre 9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "48u1enlwez2g2yjpezt5jfn9p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4441576,
+          51.5048149
+        ]
+      },
+      "properties": {
+        "name": "Data centre 10"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2xpmtj6vomt64ldzld2lzo3ma",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4538102,
+          51.5105687
+        ]
+      },
+      "properties": {
+        "name": "Data centre 11"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9e4odx9mey9jv1ypmlz2gg43e",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4542871,
+          51.5095441
+        ]
+      },
+      "properties": {
+        "name": "Data centre 12"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dv26ici78i6l7ps3186h7qhoc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4566535,
+          51.5108817
+        ]
+      },
+      "properties": {
+        "name": "Data centre 13"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bfqzq9w1ogwxelkls5mel05qq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4045035,
+          51.4964027
+        ]
+      },
+      "properties": {
+        "name": "Data centre 14"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0tnf2s27skn3qb5x66eg3l47x",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4101919,
+          51.5016648
+        ]
+      },
+      "properties": {
+        "name": "Data centre 15"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3borufhkzijm4irzel1zxoej9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4571888,
+          51.5097605
+        ]
+      },
+      "properties": {
+        "name": "Data centre 16"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7fv7jqolytf427w9q5yd3u0n9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.394089,
+          51.5095591
+        ]
+      },
+      "properties": {
+        "name": "Data centre 17"
+      }
+    }
+  ]
+}
