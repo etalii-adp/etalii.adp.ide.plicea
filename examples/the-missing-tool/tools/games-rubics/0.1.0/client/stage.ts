@@ -7,6 +7,7 @@ import { type Cube, dot, PLACES } from '../model/cube';
 import { whereIs } from '../model/pieces';
 import { type Axis, letterFor, turnBy } from '../model/turns';
 import { STICKERS } from './colours';
+import { NetView } from './net';
 import type { Player } from './player';
 import { bodyShape, roomOf, shadowOf, stickerShape } from './shapes';
 
@@ -59,12 +60,10 @@ export class Stage {
   private readonly camera: Three.PerspectiveCamera;
   private readonly whole: Three.Group;
   private readonly layer: Three.Group;
-  private readonly net: Three.Group;
+  private readonly net: NetView;
   private readonly shadow: Three.Mesh;
   private readonly bodies: Array<{ at: Axis; group: Three.Group; body: Three.MeshPhysicalMaterial }> = [];
   private readonly stickers: Three.MeshPhysicalMaterial[] = [];
-  private readonly flat: Three.MeshPhysicalMaterial[] = [];
-  private readonly hinges: Three.Group[] = [];
   private readonly meshes: Three.Mesh[] = [];
   private readonly watching: ResizeObserver;
   private looks: Looked = HOME;
@@ -98,12 +97,11 @@ export class Stage {
     sun.position.set(4, 7, 6);
     this.whole = new THREE.Group();
     this.layer = new THREE.Group();
-    this.net = new THREE.Group();
+    this.net = new NetView(THREE, () => this.plastic(0xffffff, 0.3));
     this.shadow = shadowOf(THREE);
     this.whole.add(this.layer);
-    this.scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x30343c, 0.7), this.whole, this.net, this.shadow);
+    this.scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x30343c, 0.7), this.whole, this.net.group, this.shadow);
     this.makePieces();
-    this.makeNet();
     this.watching = new ResizeObserver(() => {
       this.draw();
     });
@@ -153,42 +151,6 @@ export class Stage {
       this.stickers.push(material);
       this.meshes.push(mesh);
     });
-  }
-  /* the net: the front stays, and each other face hangs on the edge it shares with the face it unfolds from */
-  private makeNet(): void {
-    const { THREE } = this.kit;
-    const sticker = stickerShape(THREE);
-    const face = (at: number): Three.Group => {
-      const group = new THREE.Group();
-      const back = new THREE.Mesh(new THREE.PlaneGeometry(2.98, 2.98), new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.6, side: THREE.DoubleSide }));
-      group.add(back);
-      for (let one = 0; one < 9; one++) {
-        const material = this.plastic(0xffffff, 0.3);
-        const mesh = new THREE.Mesh(sticker, material);
-        mesh.position.set((one % 3) - 1, 1 - Math.floor(one / 3), 0.005);
-        group.add(mesh);
-        this.flat[at * 9 + one] = material;
-      }
-      return group;
-    };
-    const hung = (at: number, on: Three.Object3D, x: number, y: number): Three.Group => {
-      const hinge = new THREE.Group();
-      hinge.position.set(x * 1.5, y * 1.5, 0);
-      const group = face(at);
-      group.position.set(x * 1.5, y * 1.5, 0);
-      hinge.add(group);
-      hinge.userData.about = [x, y];
-      on.add(hinge);
-      this.hinges.push(hinge);
-      return group;
-    };
-    const front = face(2);
-    this.net.add(front);
-    hung(0, front, 0, 1);
-    hung(3, front, 0, -1);
-    hung(4, front, -1, 0);
-    hung(5, hung(1, front, 1, 0), 1, 0);
-    this.net.visible = false;
   }
 
   /* ---- what it is asked ---- */
@@ -253,16 +215,19 @@ export class Stage {
     this.asked = 0;
     const seconds = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0;
     this.time += seconds;
-    const moved = this.asks.player.tick(seconds);
-    const opening = this.openBy(seconds);
+    /* it folds and unfolds between two turns: the one that is being made is finished first, and the next ones wait */
+    const { player } = this.asks;
+    player.resting = this.open.is !== this.open.to;
+    const moved = player.tick(seconds);
+    const opening = this.openBy(player.moving ? 0 : seconds);
     const flying = this.flyBy(seconds);
-    this.place(this.asks.player.cube);
+    this.place(player.cube);
     this.look();
     this.renderer.render(this.scene, this.camera);
     if (moved) {
       this.asks.went();
     }
-    const again = this.asks.player.busy || opening || flying || this.breathes;
+    const again = player.busy || opening || flying || this.breathes;
     this.last = again ? now : 0;
     if (again) {
       this.draw();
@@ -304,10 +269,10 @@ export class Stage {
     const opened = this.open.is > 0;
     const smooth = this.open.is * this.open.is * (3 - 2 * this.open.is);
     this.whole.visible = !opened;
-    this.net.visible = opened;
+    this.net.group.visible = opened;
     this.shadow.visible = this.open.is < 0.5;
     if (opened) {
-      this.placeNet(cube, smooth);
+      this.net.place(cube, smooth, moving);
       return;
     }
     this.layer.quaternion.identity();
@@ -332,17 +297,6 @@ export class Stage {
     const spin = 1 - this.cheer;
     this.whole.rotation.y = this.cheer > 0 ? spin * spin * (3 - 2 * spin) * Math.PI * 2 : 0;
     this.whole.position.y = this.cheer > 0 ? Math.sin(spin * Math.PI) * 0.5 : 0;
-  }
-  private placeNet(cube: Cube, open: number): void {
-    this.flat.forEach((material, index) => {
-      material.color.set(STICKERS[nth(cube, index)] ?? '#777');
-    });
-    for (const hinge of this.hinges) {
-      const [x, y] = hinge.userData.about as [number, number];
-      hinge.rotation.set(-y * (1 - open) * QUARTER, x * (1 - open) * QUARTER, 0);
-    }
-    /* open it lies wider than it is high, so its middle is further to the right and it is seen from further away */
-    this.net.position.set(-1.5 * open, 0, 1.5 * (1 - open));
   }
   private look(): void {
     const { clientWidth: width, clientHeight: height } = this.host;

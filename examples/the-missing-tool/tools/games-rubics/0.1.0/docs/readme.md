@@ -9,7 +9,7 @@ Shows a cube in 3D, scrambles it and solves it step by step, and explains every 
 - **Solve** it: the whole solution, one phase, one step or one turn. **Stop** at any moment: the layer that turns comes to rest in a whole position.
 - **Read** beside the cube what you see at each step, which turns are made and why they work. The steps stand under the phase they belong to: the first layer, the middle layer and the last layer.
 - **Change the speed** with the slider, also while the cube turns.
-- **Unfold** the cube to see all six faces at once.
+- **Unfold** the cube to see all six faces at once. Turned while it lies open, the stickers slide over it to their new places.
 - **Copy a real cube**: click a sticker and give it its color in the Properties.
 
 ## How it is solved

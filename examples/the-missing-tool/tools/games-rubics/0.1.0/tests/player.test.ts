@@ -57,3 +57,14 @@ test('a layer that is turned by hand falls into the nearest quarter', () => {
   run(player, 1);
   assert.deepEqual(player.cube, turned(SOLVED, ['R']));
 });
+test('while it rests, the turn that is being made is finished and the next ones wait', () => {
+  const player = new Player();
+  player.to(SOLVED, ['R', 'U'], true);
+  player.tick(0.1);
+  player.resting = true;
+  run(player, 2);
+  assert.deepEqual([player.shown, player.moving, player.busy], [['R'], undefined, true]);
+  player.resting = false;
+  run(player, 2);
+  assert.deepEqual(player.shown, ['R', 'U']);
+});
