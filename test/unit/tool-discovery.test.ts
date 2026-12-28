@@ -44,8 +44,9 @@ test('what a tool is called has a capital on its first word and on names alone, 
     for (const word of words) {
       assert.ok(!/^[A-Z.]/.test(word) || NAMES.has(word), `${tool} is called "${label}", with a capital on ${word}`);
     }
-    const sort = said.kind?.word && SORTS[words.at(-1) ?? ''];
-    assert.ok(!sort || sort === said.kind?.word, `${tool} is called "${label}" and says it is a ${said.kind?.word}`);
+    const is = said.kind?.word;
+    const sort = is && SORTS[words.at(-1) ?? ''];
+    assert.ok(!sort || sort === is, `${tool} is called "${label}" and says it is a ${is}`);
   }
 });
 

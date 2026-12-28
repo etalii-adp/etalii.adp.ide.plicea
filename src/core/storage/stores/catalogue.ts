@@ -17,6 +17,7 @@ import type {
   WizardToolInfo,
 } from '../views/wizard';
 import { drop } from '../../platform/drop';
+import { namesIn } from '../../platform/fields';
 import { present } from '../../platform/present';
 
 /* the wizard as it was read: its questions and recipes still say which answers they are for */
@@ -44,7 +45,7 @@ export interface Icons {
 }
 
 /* the names of the kinds something is kept by */
-const namesOf = (by: Readonly<Record<KindName, unknown>>): KindName[] => Object.keys(by) as KindName[];
+const namesOf = (by: Readonly<Record<KindName, unknown>>): KindName[] => namesIn(by);
 
 /* What the product offers: its version, the kinds and what each takes, the tools and their settings. */
 export class CatalogueStore {

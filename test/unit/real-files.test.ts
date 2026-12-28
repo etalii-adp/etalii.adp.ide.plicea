@@ -487,6 +487,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'requirements-hierarchical-designer',
       'scene-glb',
       'scene-gltf',
+      'scene-story',
       'scene-usd',
       'scene-usd-binary',
       'science-computation-jupyter-notebook',

@@ -28,14 +28,14 @@ export const typeNow = (type: string): string => {
 };
 
 /* the settings that are kept by what a tool is called: whether it is on, its version, and what is its own */
-const KEPT_BY = /^(tools|toolVersions|toolSettings|toolOwn|toolSecrets)\.([^.]+)(.*)$/s;
+const KEPT_BY = new Set(['tools', 'toolVersions', 'toolSettings', 'toolOwn', 'toolSecrets']);
 
 /* The settings of a file, by their keys as they are called now: one that is kept by what a tool was called before
    (toolSettings.speckit.check) is that of what it is called now, and where a file has both, the one of now holds. */
 export function settingsNow<Value>(settings: Readonly<Record<string, Value>>): Record<string, Value> {
   const now = Object.entries(settings).map(([key, value]) => {
-    const [, of = '', name = '', rest = ''] = KEPT_BY.exec(key) ?? [];
-    const called = name ? `${of}.${typeNow(`adp/${name}`).slice('adp/'.length)}${rest}` : key;
+    const [of = '', name, ...rest] = key.split('.');
+    const called = name && KEPT_BY.has(of) ? [of, typeNow(`adp/${name}`).slice('adp/'.length), ...rest].join('.') : key;
     return { called, value, former: called !== key };
   });
   return Object.fromEntries(
