@@ -254,8 +254,9 @@ jobs:
     permissions:
       contents: read
       actions: write # to cancel the runs of queue groups that are gone
-    # a part that takes every tool away takes 15 to 29 minutes, and the limit of 30 cut one off on a slow runner
-    timeout-minutes: 45
+    # a part that takes every tool away takes 28 to 45 minutes, and the limit of 45 cut one off twice (2026-12-28), as it
+    # makes and reads a project of every example for each tool, and there are seventeen of them
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

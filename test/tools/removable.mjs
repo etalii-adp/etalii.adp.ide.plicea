@@ -171,7 +171,11 @@ async function without(folder) {
     if (!failed.length) {
       await copyOwn(join(ROOT, 'examples'), join(copy, 'examples'));
       try {
-        await run(process.execPath, ['test/tools/run-without.mjs'], { cwd: copy, maxBuffer: 1 << 24 });
+        await run(process.execPath, ['test/tools/run-without.mjs'], {
+          cwd: copy,
+          maxBuffer: 1 << 24,
+          env: { ...process.env, EXAMPLES_ARCHIVE: join(shared, 'examples.archive') },
+        });
       } catch (e) {
         failed.push(
           ...`${e.stderr}`
@@ -226,6 +230,8 @@ const only = !toolsOnly || toolsOnly === '*' ? undefined : toolsOnly.split(/\s+/
 const tried = asked.length ? asked : only ? folders.filter(one => only.includes(one)) : folders;
 const queue = [...tried].filter((_, i) => i % shards === shard - 1);
 const atOnce = Number(process.env.TOOLS_AT_ONCE) || Math.max(1, Math.min(4, cpus().length));
+/* what the runs without a tool share: the archive of the examples, which the first of them makes (without.ts) */
+const shared = mkdtempSync(join(tmpdir(), 'plicea-without-shared-'));
 const results = [];
 await Promise.all(
   Array.from({ length: atOnce }, async () => {
@@ -234,6 +240,7 @@ await Promise.all(
     }
   }),
 );
+rmSync(shared, { recursive: true, force: true });
 let failures = 0;
 for (const { folder, gone, failed } of results.sort((a, b) => a.folder.localeCompare(b.folder))) {
   const others = gone.filter(one => one !== folder);
