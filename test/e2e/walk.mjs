@@ -9,6 +9,9 @@ const PAGE_MS = 15_000;
 /* how long an update of the project may take */
 const UPDATE_MS = 15_000;
 const REFUSED_MS = 500;
+/* how long the calls of a step are waited for: a commit in the storage kept in the browser, with the reading of the log
+   and the status after it, takes some seconds on a busy computer */
+const SETTLE_MS = 15_000;
 /* how long a toast is shown at most (src/client/common/popups.ts), and a moment */
 const TOAST_MS = 7500;
 
@@ -117,7 +120,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
 
   /* a step is over when the page has drawn and nothing in it has changed for a moment: an answer of the storage may
      come a little later than the click that asked for it */
-  const settled = (within = 2500) =>
+  const settled = (within = SETTLE_MS) =>
     page.evaluate(
       longest =>
         new Promise(done => {
