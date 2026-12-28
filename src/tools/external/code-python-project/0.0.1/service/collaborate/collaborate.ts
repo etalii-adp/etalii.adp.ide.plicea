@@ -3,4 +3,5 @@
    change of the TOML it is. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('pyproj', 'adp/code-python-project@0.0.1', 'Python project');
+export const form: Sharing = kit =>
+  kit.textForm('code-python-project', 'adp/code-python-project@0.0.1', 'Python project');

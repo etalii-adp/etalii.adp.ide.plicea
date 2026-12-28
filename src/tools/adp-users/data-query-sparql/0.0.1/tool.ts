@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'sparqlquery',
-  called: 'data-query-sparql',
+  name: 'data-query-sparql',
+  formerly: ['sparqlquery'],
   label: 'SPARQL query',
   icon: 'code',
   colour: 'purple',

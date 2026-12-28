@@ -1,4 +1,4 @@
-/* How a REST API Client is shared by a collaboration (spec 102): each request and each variable an object of its own. */
+/* How a REST API client is shared by a collaboration (spec 102): each request and each variable an object of its own. */
 import { sharingOf } from '../../../../../libraries/library-network-client/0.0.1/public';
 import { form as disk } from '../../disk/disk';
 import { protocol } from '../../format/protocol';

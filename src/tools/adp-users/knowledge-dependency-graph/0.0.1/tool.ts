@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'depgraph',
-  called: 'knowledge-dependency-graph',
+  name: 'knowledge-dependency-graph',
+  formerly: ['depgraph'],
   label: 'Dependency graph',
   icon: 'depgraph',
   colour: 'teal',
   stored: '.dgr',
-  tool: 'deps',
+  tool: 'knowledge-dependency-graph',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

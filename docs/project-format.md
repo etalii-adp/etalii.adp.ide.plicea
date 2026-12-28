@@ -117,7 +117,7 @@ Rules:
 - A writer adds a new entry as the last line of the list. It rewrites no other line.
 - A `kind` or an `accepts` that names a kind as it was called before (its tool's `formerly`, as `adp/data-geojson` for `adp/data-gis-geojson`) is read as that kind, with no error, and is written as the kind is called now the next time the file is written.
 - The keys of its kind are the properties of `$defs/entry` of the settings schema of its tool (the tool's `settings-schema.json`), as a NATO Vector Graphics file keeps the version of NVG it is read as: `- { id: …, file: outage-response.nvg, name: "Outage response", kind: adp/data-gis-nvg@0.0.1, nvg: 2.0.2 }`. Only a file element carries them, each a text, and only the keys its kind names: any other key is an error (section 9), as a value the schema does not allow is. A writer writes them after `colour`, in the order the schema lists them, and a change of one rewrites the line of that entry alone. Properties shows a row for each, and an empty value takes the key out.
-- The tools added to an element are tools that add a way to show it in, as .NET XUnit Tests adds Tests to a .NET solution, a .NET project, a group or an area, .NET Sonar Analysis adds Analysis to a .NET solution or a .NET project, and .NET C# Project Structure, whose canvases are elements of a kind of its own, adds Canvas to a .NET project: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `colour` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-net-solution@0.0.1, tools: [adp/code-net-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
+- The tools added to an element are tools that add a way to show it in, as .NET xUnit tests adds Tests to a .NET solution, a .NET project, a group or an area, .NET Sonar analysis adds Analysis to a .NET solution or a .NET project, and .NET C# project structure, whose canvases are elements of a kind of its own, adds Canvas to a .NET project: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `colour` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-net-solution@0.0.1, tools: [adp/code-net-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
 - A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
 - A file beside the elements that has the ending of a kind the level takes **MUST** be entered as a plain file, since it would read as an element of that kind otherwise. Another file beside the elements is entered only to give it a place among the files.
 
@@ -907,7 +907,7 @@ The state of each element is worked out from the file and never written: a criti
 
 ## 18. A requirement document: a Markdown file with its registration beside it
 
-A document of the Hierarchical Requirement Designer (`adp/requirements-hierarchical-designer@0.0.1`) is the two files the designer `etalii/hierarchical-requirement` of ADP keeps, in the form its definition gives ([`definitions/designers/hierarchical-requirement.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/hierarchical-requirement.md)), so the same files open in every host that has the designer. `src/tools/adp-users/requirements-hierarchical-designer/0.0.1/format/` reads and writes them.
+A document of the Hierarchical requirement designer (`adp/requirements-hierarchical-designer@0.0.1`) is the two files the designer `etalii/hierarchical-requirement` of ADP keeps, in the form its definition gives ([`definitions/designers/hierarchical-requirement.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/hierarchical-requirement.md)), so the same files open in every host that has the designer. `src/tools/adp-users/requirements-hierarchical-designer/0.0.1/format/` reads and writes them.
 
 | File | Holds |
 | --- | --- |
@@ -948,18 +948,18 @@ flows: []
 | Scene story | `<name>.adp`, beside the scene it names | |
 | Organization structure | `<name>.adp` | `<name>.org.json`, JSON |
 | PDF document | `<name>.adp`, beside its PDF file | `<name>.pdf.json`, JSON |
-| .NET C# Project Structure | `<name>.structure.adp` | `<name>.netstructure`, JSON |
-| Node.JS Project Structure, Rust Project Structure | `<name>.structure.adp`, whose `kind` says which of the three it is | |
+| .NET C# project structure | `<name>.structure.adp` | `<name>.netstructure`, JSON |
+| Node.js project structure, Rust project structure | `<name>.structure.adp`, whose `kind` says which of the three it is | |
 | Timeline | `<name>.tml` | The same file with JSON in it |
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
-| Gartner Technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
+| Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
 | Knowledge graph | `graph.adp` in its folder, whose own `.adp` says what it is | `graph.yaml` in its folder, with JSON in it |
 | Data source, Environment, Data store, Message channel, Platform service | `<name>.source.yaml`, `.env.yaml`, `.store.yaml`, `.channel.yaml` and `.service.yaml` | The same file with JSON in it |
-| REST API Client, WebSocket Client, gRPC Client, TCP Client, UDP Client | `<name>.adp` | |
-| SNMP Devices | `<name>.adp` | |
+| REST API client, WebSocket client, gRPC client, TCP client, UDP client | `<name>.adp` | |
+| SNMP devices | `<name>.adp` | |
 | Test suite | `suite.yaml` in its folder, whose own `.adp` says what it is | The same file with JSON in it |
 
 A file with an older ending keeps its name, and one ending in `.skv`, `.org.json`, `.pdf.json` or `.netstructure` stays JSON; any other is written as YAML with its first change.
@@ -1058,7 +1058,7 @@ A binary USD scene (`adp/scene-usd-binary`) is one `.usdz`, `.usdc` or `.usd` fi
 
 ## 24. A building information model: an IFC file as it is
 
-A BIM Model (`adp/construction-bim-ifc`) is one IFC file, an element of its level: an `.ifc` file, the text form of STEP (ISO 10303-21), or an `.ifcxml` file, the same model as XML. A new one is an `.ifc` file of IFC4; a file of IFC2x3 or IFC4x3 stays what it is. Plicea adds no file beside it and nothing to the format:
+A BIM model (`adp/construction-bim-ifc`) is one IFC file, an element of its level: an `.ifc` file, the text form of STEP (ISO 10303-21), or an `.ifcxml` file, the same model as XML. A new one is an `.ifc` file of IFC4; a file of IFC2x3 or IFC4x3 stays what it is. Plicea adds no file beside it and nothing to the format:
 
 - An element is known by the number of its entity in the file (`#120`) while it is open, and by its `GlobalId` to other programs. Both stay as they are.
 - A change is written over just the entities it concerns. The rest of the file, with its comments and what another program keeps in it, stays to the character. New entities come after the last one, one a line; in ifcXML what is added comes at the end of the document.

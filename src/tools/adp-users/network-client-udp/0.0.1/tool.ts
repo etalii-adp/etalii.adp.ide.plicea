@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netudp',
-  called: 'network-client-udp',
-  label: 'UDP Client',
+  name: 'network-client-udp',
+  formerly: ['netudp'],
+  label: 'UDP client',
   icon: 'chip',
   colour: 'green',
   stored: '.adp',
-  tool: 'netudp',
+  tool: 'network-client-udp',
   word: 'Designer',
   files: true,
   everywhere: true,

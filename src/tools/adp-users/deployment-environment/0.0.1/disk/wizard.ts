@@ -37,21 +37,21 @@ export const wizard = {
       elements: [
         group(
           'Environments',
-          ['environment'],
+          ['deployment-environment'],
           [
             begun(
               'Development',
-              'environment',
+              'deployment-environment',
               environment('http://localhost', '1', false, 'Three samples, on your own computer'),
             ),
             begun(
               'Staging',
-              'environment',
+              'deployment-environment',
               environment('https://staging.example.com', '1', false, 'Made up, and as much as in production'),
             ),
             begun(
               'Production',
-              'environment',
+              'deployment-environment',
               environment('https://www.example.com', '2', true, 'Real, with a backup every night'),
             ),
           ],

@@ -242,7 +242,7 @@ export const noting: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'transpose',
+    'transpose_bars',
     'Moves the notes and chords of bars up or down by steps of their key, and by whole octaves; on one staff, or on every staff where none is named.',
     {
       book: BOOK,
@@ -280,7 +280,7 @@ export const noting: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'remove',
+    'remove_notes',
     'Takes notes away, leaving rests of their durations so the bars still add up, or takes the marks of notes away.',
     {
       book: BOOK,

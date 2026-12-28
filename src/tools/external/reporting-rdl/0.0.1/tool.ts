@@ -6,13 +6,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'rdl-report',
-  called: 'reporting-rdl',
-  label: 'RDL Report',
+  name: 'reporting-rdl',
+  formerly: ['rdl-report'],
+  label: 'RDL report',
   icon: 'chart',
   colour: 'blue',
   stored: '.rdl',
-  tool: 'rdl-report',
+  tool: 'reporting-rdl',
   word: 'Designer',
   files: true,
   text: true,

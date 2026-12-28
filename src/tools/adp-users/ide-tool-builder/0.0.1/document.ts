@@ -77,7 +77,7 @@ export interface BuilderDocument {
   runsOn: ToolPlace[];
   needs: NeededTool[];
   reaches?: Reaches;
-  /** the short name its kind and its settings go by; made of the tool id where it is not said */
+  /** what the names of its agent functions begin with; made of the tool id where it is not said */
   short?: string;
   /** where it stands in the catalogue */
   at?: number;
@@ -108,7 +108,7 @@ export const usualNeeds = (): NeededTool[] => [
   need('collaborate', true),
 ];
 
-/** A name as the id of a tool: words in lower case with dashes between them. */
+/** A name as the id of a tool: two or more words in lower case with dashes between them. */
 export function idOf(name: string): string {
   const words = name
     .normalize('NFKD')
@@ -116,7 +116,7 @@ export function idOf(name: string): string {
     .toLowerCase()
     .match(/[a-z0-9]+/g);
   const id = (words ?? []).join('-').replace(/^[0-9-]+/, '');
-  return id || 'new-tool';
+  return !id ? 'new-tool' : id.includes('-') ? id : `${id}-tool`;
 }
 
 /** What a new one starts with, of the name it is given. */
@@ -140,7 +140,7 @@ export function newDocument(name = 'New tool'): BuilderDocument {
 }
 export const emptyDocument = (): BuilderDocument => newDocument();
 
-/** The short name its kind goes by. */
+/** What the names of its agent functions begin with. */
 export const shortOf = (doc: Pick<BuilderDocument, 'short' | 'tool'>): string =>
   (doc.short ?? '').trim() || doc.tool.replace(/[^a-z0-9]/g, '');
 

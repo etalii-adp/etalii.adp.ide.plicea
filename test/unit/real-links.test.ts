@@ -157,15 +157,15 @@ const upserted = (events: ReturnType<typeof told>): string[][] =>
 test('a link shows as the element it leads to, with what that holds under it, and nothing is written', async () => {
   const { home, git, call, projectId, item, items, problems, head } = await shop();
   assert.deepEqual(await items(), [
-    'docs | Docs | group | docs0000 | ',
-    'docs/guide.md | Guide | doc | guid0000 | ',
+    'docs | Docs | structure-group | docs0000 | ',
+    'docs/guide.md | Guide | document-markdown | guid0000 | ',
     /* the link's own id and name, the kind of what it leads to, and its items each say the link they come through */
-    'widget | Widget | area | lwid0000 | ',
-    'widget/notes.md | Notes | doc | wnot0000 | lwid0000',
-    'widget/inner | Inner | group | winn0000 | lwid0000',
-    'widget/inner/deep.md | Deep | doc | wdee0000 | lwid0000',
-    'gadget | Gadget | group | lgad0000 | ',
-    'gadget/manual.md | Manual | doc | gman0000 | lgad0000',
+    'widget | Widget | structure-area | lwid0000 | ',
+    'widget/notes.md | Notes | document-markdown | wnot0000 | lwid0000',
+    'widget/inner | Inner | structure-group | winn0000 | lwid0000',
+    'widget/inner/deep.md | Deep | document-markdown | wdee0000 | lwid0000',
+    'gadget | Gadget | structure-group | lgad0000 | ',
+    'gadget/manual.md | Manual | document-markdown | gman0000 | lgad0000',
   ]);
   assert.deepEqual(await problems(), []);
 
@@ -178,7 +178,7 @@ test('a link shows as the element it leads to, with what that holds under it, an
   /* the icon and what it takes are those of what it leads to, where the link has none of its own */
   assert.deepEqual(
     [widget.icon, widget.accepts, widget.container, widget.childCount],
-    ['puzzle', ['doc', 'group'], true, 2],
+    ['puzzle', ['document-markdown', 'structure-group'], true, 2],
   );
   assert.deepEqual(widget.files, ['readme.txt']);
   assert.deepEqual(
@@ -250,7 +250,11 @@ test("every write under a link that follows a branch is refused as read-only, an
     (await call(Content.method.read, { projectId, itemId })).version;
   /* the part has a level under it too */
   for (const [link, child, level, from] of [['lgad0000', 'gman0000', 'ginn0000', 'Gadget @ main']] as const) {
-    await no(call(Solution.method.add, { projectId, parentId: link, kind: 'doc' }), from, 'adding to the link');
+    await no(
+      call(Solution.method.add, { projectId, parentId: link, kind: 'document-markdown' }),
+      from,
+      'adding to the link',
+    );
     await no(call(Solution.method.rename, { projectId, itemId: child, name: 'Other' }), from, 'renaming');
     await no(
       call(Solution.method.renameFile, { projectId, itemId: child, name: 'other.md', path: '' }),
@@ -308,7 +312,7 @@ test("every write under a link that follows a branch is refused as read-only, an
       'a ref of an item under it',
     );
     await no(
-      call(Solution.method.add, { projectId, parentId: level, kind: 'doc' }),
+      call(Solution.method.add, { projectId, parentId: level, kind: 'document-markdown' }),
       from,
       'adding to a level under it',
     );
@@ -379,10 +383,10 @@ test("every write under a link that follows a branch is refused as read-only, an
   assert.deepEqual(
     (await items()).filter(one => one.includes('widget')),
     [
-      'docs/widget | Widget of ours | area | lwid0000 | ',
-      'docs/widget/notes.md | Notes | doc | wnot0000 | lwid0000',
-      'docs/widget/inner | Inner | group | winn0000 | lwid0000',
-      'docs/widget/inner/deep.md | Deep | doc | wdee0000 | lwid0000',
+      'docs/widget | Widget of ours | structure-area | lwid0000 | ',
+      'docs/widget/notes.md | Notes | document-markdown | wnot0000 | lwid0000',
+      'docs/widget/inner | Inner | structure-group | winn0000 | lwid0000',
+      'docs/widget/inner/deep.md | Deep | document-markdown | wdee0000 | lwid0000',
     ],
   );
   const from = page.events.length;
@@ -439,7 +443,7 @@ test('a link that cannot be followed is an error with nothing under it, and leav
     'link: widget/.adp is a link that cannot be followed. This repository has no folder parts/nowhere.',
   ]);
   /* it shows as a link, and nothing is under it */
-  assert.deepEqual(await under(), ['widget | Widget | link | lwid0000 | ']);
+  assert.deepEqual(await under(), ['widget | Widget | structure-link | lwid0000 | ']);
   const broken = await item('widget');
   assert.deepEqual(
     [broken.container, broken.childCount, broken.files, broken.link?.root],
@@ -500,7 +504,7 @@ test('a link that cannot be followed is an error with nothing under it, and leav
   ] as const) {
     await changed('widget/.adp', linked('lwid0000', 'Widget', to));
     assert.deepEqual(await problems(), [`link: widget/.adp is a link that cannot be followed. ${why}`]);
-    assert.deepEqual(await under(), ['widget | Widget | link | lwid0000 | ']);
+    assert.deepEqual(await under(), ['widget | Widget | structure-link | lwid0000 | ']);
     /* where its repository was read, the link still says what it could follow */
     if ('ref' in to) {
       assert.deepEqual((await item('widget')).link?.refs, ['main']);
@@ -539,8 +543,8 @@ test('Link makes a link that is followed, a link follows another branch or tag, 
   /* it is followed at once; an id the project has already, as of a folder that is linked twice, is not carried twice,
      and is no error */
   assert.deepEqual(await under('docs/manuals'), [
-    `docs/manuals | Manuals | group | ${made.itemId} | `,
-    `docs/manuals/manual.md | Manual | doc | ${shortGuidOf('twice\ndocs/manuals/manual.md')} | ${made.itemId}`,
+    `docs/manuals | Manuals | structure-group | ${made.itemId} | `,
+    `docs/manuals/manual.md | Manual | document-markdown | ${shortGuidOf('twice\ndocs/manuals/manual.md')} | ${made.itemId}`,
   ]);
   assert.deepEqual(await problems(), []);
   /* it is a command: Undo takes it back, and Redo makes it again */
@@ -599,7 +603,7 @@ test('Link makes a link that is followed, a link follows another branch or tag, 
       theirs.link?.root,
       theirs.link?.resolved,
     ],
-    [other.itemId, 'Widget part', 'area', address, 'main', 'parts/widget', first.slice(0, 7)],
+    [other.itemId, 'Widget part', 'structure-area', address, 'main', 'parts/widget', first.slice(0, 7)],
   );
   assert.equal((await under('widget-part')).length, 4);
   assert.equal(
@@ -655,9 +659,9 @@ test('Link makes a link that is followed, a link follows another branch or tag, 
   const updated = await call(Solution.method.updateLink, { projectId, itemId: 'lgad0000' });
   assert.equal(updated.message, `Gadget is updated to ${second.slice(0, 7)} of main`);
   assert.deepEqual(await under('gadget'), [
-    'gadget | Gadget | group | lgad0000 | ',
-    'gadget/manual.md | Manual | doc | gman0000 | lgad0000',
-    'gadget/more.md | More | doc | gmor0000 | lgad0000',
+    'gadget | Gadget | structure-group | lgad0000 | ',
+    'gadget/manual.md | Manual | document-markdown | gman0000 | lgad0000',
+    'gadget/more.md | More | document-markdown | gmor0000 | lgad0000',
   ]);
   assert.equal((await item('gadget')).link?.resolved, second.slice(0, 7));
   assert.equal((await under('docs/manuals')).length, 3);
@@ -724,10 +728,10 @@ test('what changes in a folder a link leads to as it is checked out shows under 
   );
   const now = await items();
   assert.ok(
-    now.includes(`widget/fresh.md | fresh | doc | ${shortGuidOf('widget/fresh.md')} | lwid0000`),
+    now.includes(`widget/fresh.md | fresh | document-markdown | ${shortGuidOf('widget/fresh.md')} | lwid0000`),
     now.join('\n'),
   );
-  assert.ok(now.includes('widget/inner/deeper | Deeper | group | wdpr0000 | lwid0000'), now.join('\n'));
+  assert.ok(now.includes('widget/inner/deeper | Deeper | structure-group | wdpr0000 | lwid0000'), now.join('\n'));
   assert.equal(
     (await call(Content.method.read, { projectId, itemId: 'wnot0000' })).text,
     '# Changed where it is checked out\n',

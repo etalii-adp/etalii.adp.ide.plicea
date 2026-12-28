@@ -29,7 +29,7 @@ const run = (text: string, name: string, args: Record<string, unknown>): string 
 
 test('two people changing different cards at once both keep what they changed', () => {
   const openmath = formOfSharing(form);
-  assert.equal(openmath.kind, 'openmath-sheet');
+  assert.equal(openmath.kind, 'science-math-openmath');
   const start = openmath.sharedOf(newExampleFile());
   assert.equal(openmath.docOf(start), newExampleFile(), 'the text is shared to the character');
   const hostText = run(newExampleFile(), 'replace_formula', { step: 's1', popcorn: '($y + 1) ^ 2' });

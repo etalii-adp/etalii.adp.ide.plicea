@@ -3,7 +3,6 @@ import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core
 
 export const kind = {
   name: 'admin-workspace',
-  called: 'admin-workspace',
   label: 'Workspace',
   icon: 'folder',
   colour: 'muted',

@@ -1,4 +1,4 @@
-/* What the file of a Scene Story holds: the story as the scene library knows it (library-scene, story/document.ts), and
+/* What the file of a Scene story holds: the story as the scene library knows it (library-scene, story/document.ts), and
    what a story holds that nothing was said of yet. */
 import type { StoryDocument } from '../../../libraries/library-scene/0.0.1/public';
 

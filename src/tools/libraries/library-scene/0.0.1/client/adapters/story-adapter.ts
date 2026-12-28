@@ -1,5 +1,5 @@
 /* The story of a scene as the page of the scene tools shows it (adapter.ts): its shots, interactions and effects as the
-   tabs of the outline, the scene it is about drawn as the USD Scene draws it (usd-stage.ts), with the effects on it
+   tabs of the outline, the scene it is about drawn as the USD scene draws it (usd-stage.ts), with the effects on it
    (effects.ts), and the storyline as what the bar of time plays: each shot seen through its camera, at its time codes,
    with its caption under the picture. A click on something of the scene does what its interaction says. The page
    holds the data of the YAML file; here it is passed as JSON, which every change is made of and written back to. The

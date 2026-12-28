@@ -3,7 +3,6 @@ import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core
 
 export const kind = {
   name: 'admin-repository',
-  called: 'admin-repository',
   label: 'Repository',
   icon: 'branch',
   colour: 'orange',

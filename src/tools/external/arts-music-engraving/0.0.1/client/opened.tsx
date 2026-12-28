@@ -1,4 +1,4 @@
-/* What the Music Engraving Designer looks like (etalii.adp spec 120, FR-018, FR-019, FR-024, FR-026, FR-017): the pages
+/* What the Music engraving designer looks like (etalii.adp spec 120, FR-018, FR-019, FR-024, FR-026, FR-017): the pages
    of one book of the score, engraved on its paper, one page at a time, two side by side or all of them one under the
    other. The bar above them chooses the book and the way the pages show and says which page is in sight; the bar at the
    bottom right zooms, and Fit shows a whole page, or the width of the pages where they show one under the other. A page

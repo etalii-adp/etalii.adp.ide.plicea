@@ -1,7 +1,7 @@
 /* That every function a tool offers the agent has parameters a model's API takes: JSON Schema of draft 2020-12, with
    names an API takes, and, for a function of a tool's document, no parameter "item" of its own beside the id of the
    document it is given (src/core/service/workspace/agent/schemas.ts). Anthropic refuses the whole request over one
-   function that is not, so one wrong function stopped the agent (2026-12-19: the Hierarchical Requirement Designer's
+   function that is not, so one wrong function stopped the agent (2026-12-19: the Hierarchical requirement designer's
    "item" stood twice in "required"). The check is written out, as a guest's page may not compile one; it is held here
    to the meta-schema of 2020-12 through Ajv. */
 import assert from 'node:assert/strict';

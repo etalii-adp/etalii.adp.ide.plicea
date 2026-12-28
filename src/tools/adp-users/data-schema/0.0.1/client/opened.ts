@@ -28,7 +28,7 @@ function mappingExists(host: ToolHost, mapping: string): boolean {
     return true;
   }
   const [entityName, attribute] = mapping.split('.');
-  for (const item of host.hierarchy.ofKind('entity')) {
+  for (const item of host.hierarchy.ofKind('data-entity')) {
     if (
       !item.definedIn &&
       item.name === entityName &&

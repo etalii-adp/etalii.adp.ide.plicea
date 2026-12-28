@@ -158,12 +158,12 @@ export const ICONS: Record<string, string> = {
     '<path d="M1.5 13.5c.4-2.6 2-4 4.5-4s4.1 1.4 4.5 4M10.5 9.6c2.2-.3 3.7.9 4 3.4"/>',
   lock: '<path d="M4 7h8v6.500H4zM5.500 7V5a2.500 2.500 0 015 0v2"/>',
   note: '<path d="M2.500 2.500h11v7l-4 4h-7zM13.500 9.500h-4v4M5 6h6M5 9h2.500"/>',
-  /* two beamed notes, the family Arts (the Music Engraving Designer, etalii.adp spec 120) */
+  /* two beamed notes, the family Arts (the Music engraving designer, etalii.adp spec 120) */
   music: '<path d="M6 12.500V3.500l7.500-2V11M6 6.500l7.500-2"/>' + circle(4.5, 12.5, 1.5) + circle(12, 11, 1.5),
   /* a ring of six atoms with a bond hanging from it, as a structural formula draws benzene with a group on it */
   molecule:
     '<path d="M7 4.500l3.500 2v4L7 12.500l-3.500-2v-4zM5 9.800V7.200M9 9.800V7.200M10.500 6.500l3-1.800V1.500"/>',
-  /* a capital sigma, the sum: the family Science, the MathML Math Notation Designer (etalii.adp spec 121) */
+  /* a capital sigma, the sum: the family Science, the MathML math notation designer (etalii.adp spec 121) */
   sigma: '<path d="M12 3.500V2.500H4l4.500 5.500L4 13.500h8v-1"/>',
   /* a bug, what Debug starts a program to find, and a hammer, what Build does: the run configurations of the title bar
      and the .NET tools */

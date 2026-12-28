@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'jsonfile',
-  called: 'source-json',
+  name: 'source-json',
+  formerly: ['jsonfile'],
   label: 'JSON file',
   icon: 'filecode',
   colour: 'yellow',

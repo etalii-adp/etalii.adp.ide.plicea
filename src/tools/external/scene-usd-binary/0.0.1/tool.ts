@@ -4,15 +4,15 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'usd-binary',
-  called: 'scene-usd-binary',
-  label: 'USD Scene (binary)',
+  name: 'scene-usd-binary',
+  formerly: ['usd-binary'],
+  label: 'USD scene (binary)',
   icon: 'globe',
   colour: 'teal',
   stored: '.usdz',
   /* a crate file by itself, and a .usd file, which is a crate file or text, are looked at the same way */
   also: ['.usdc', '.usd'],
-  tool: 'usd-binary',
+  tool: 'scene-usd-binary',
   word: 'Designer',
   files: true,
   binary: true,

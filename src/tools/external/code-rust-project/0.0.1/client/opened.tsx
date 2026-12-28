@@ -1,7 +1,7 @@
 /* What a Rust project's designer looks like: the bar of actions at the top, the tabs of its pages under it (Package,
    Dependencies, Features), and the page that is chosen as tables and forms, the way RustRover shows a
    Cargo.toml. A field is set when it is left or its choice changes. Everything this draws is worked out in opened.ts
-   (useRustProject); the bar, the fields, the dependencies and the output are library-rust's, which the Rust Solution
+   (useRustProject); the bar, the fields, the dependencies and the output are library-rust's, which the Rust solution
    shows too. */
 import type { VNode } from 'preact';
 import {

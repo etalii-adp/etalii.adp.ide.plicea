@@ -11,7 +11,8 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'csharplang',
+  name: 'language-csharp',
+  formerly: ['csharplang'],
   label: 'C# language',
   serves: ['.cs'],
 } as const satisfies ToolNamed;

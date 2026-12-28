@@ -3,9 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'code',
-  called: 'data-query-sql',
-  formerly: ['analysis-query'],
+  name: 'data-query-sql',
+  formerly: ['code', 'analysis-query'],
   label: 'SQL query',
   icon: 'code',
   colour: 'yellow',

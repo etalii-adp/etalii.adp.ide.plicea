@@ -23,7 +23,7 @@ Settings > Tools > .NET holds what every .NET tool builds, tests and runs with.
 | Default build type | Debug or Release, until another is chosen in a designer. Debugging always builds in Debug |
 | Environment variables | Added to the environment of every restore, build, test, run and debugging |
 
-The program and the variables are set by you or the host instance alone, never by a project or a workspace, and the variables are kept as plain text. Where netcoredbg is, for debugging, is a setting of the .NET Project tool.
+The program and the variables are set by you or the host instance alone, never by a project or a workspace, and the variables are kept as plain text. Where netcoredbg is, for debugging, is a setting of the .NET project tool.
 
 ---
 

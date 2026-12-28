@@ -2,14 +2,14 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'sankey',
-  called: 'process-sankey',
+  name: 'process-sankey',
+  formerly: ['sankey'],
   label: 'Sankey diagram',
   icon: 'sankey',
   colour: 'teal',
   stored: '.adp',
   also: ['.skv'],
-  tool: 'sankey',
+  tool: 'process-sankey',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

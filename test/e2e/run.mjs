@@ -193,11 +193,11 @@ const withoutStartOver = trace =>
 
 /* The tools that run on a computer alone (runsOn in their tool.ts): the online version adds none of them, so its Toolbox
    has no entry for them and its New menu says why it adds none, where a hosted service offers both as any other tool */
-const LOCAL_TOOLS = { claudeproject: 'Claude Project Viewer', overpass: 'OSM Overpass' };
+const LOCAL_TOOLS = { claudeproject: 'Claude project viewer', overpass: 'OSM Overpass' };
 const button = (first, last) => new RegExp(`<button${first}(?:(?!</button>).)*${last}</button>`, 'gs');
 const LOCAL_ENTRIES = button(`[^>]* data-entry="kind:(?:${Object.keys(LOCAL_TOOLS).join('|')})"[^>]*>`, '');
 const LOCAL_ITEMS = button(' class="mi', `<span>(?:${Object.values(LOCAL_TOOLS).join('|')})</span>(?:(?!</button>).)*`);
-/* .NET Sonar Analysis adds the Analysis of the examples' .NET solution, with a run configuration of its own */
+/* .NET Sonar analysis adds the Analysis of the examples' .NET solution, with a run configuration of its own */
 const LOCAL_WAYS = button('[^>]* data-dm="analysis"[^>]*>', '');
 const CONFIGURATIONS = /(<span>All Configurations<\/span><span class="mi-hint">)\d+/g;
 /* a language tool whose language service is a program runs on a computer alone too: the status bar of a hosted service
@@ -9229,10 +9229,10 @@ await test("maps: a map view chooses its base layer, which it keeps, and the Set
   /* the Settings name tiles of a person's own, which every map that chose none shows, with their credit */
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Maps"]').click();
-  await page.locator('[id="st-toolSettings.geodata.tiles"]').fill('https://tiles.example.org/{z}/{x}/{y}.png');
-  await page.locator('[id="st-toolSettings.geodata.credit"]').fill('© Example tiles');
-  await page.locator('[id="st-toolSettings.geodata.credit"]').press('Tab');
-  await page.locator('[id="st-toolSettings.geodata.base"]').selectOption('own');
+  await page.locator('[id="st-toolSettings.data-gis-geojson.tiles"]').fill('https://tiles.example.org/{z}/{x}/{y}.png');
+  await page.locator('[id="st-toolSettings.data-gis-geojson.credit"]').fill('© Example tiles');
+  await page.locator('[id="st-toolSettings.data-gis-geojson.credit"]').press('Tab');
+  await page.locator('[id="st-toolSettings.data-gis-geojson.base"]').selectOption('own');
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await expand(page, 'Map data');
@@ -10146,7 +10146,7 @@ await test('settings: a tool that is switched off for the project is not used, a
       (await page.locator('.st-seg .on').getAttribute('data-level')) === 'project',
       'the Tools page keeps its changes elsewhere than in the project',
     );
-    await page.locator('[id="st-tools.mindmap"]').setChecked(on);
+    await page.locator('[id="st-tools.knowledge-mind-map"]').setChecked(on);
     await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
     await page.locator('#settings').waitFor({ state: 'detached' });
   };
@@ -10167,8 +10167,8 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   await ready(page);
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Tools"]').click();
-  assert(await page.locator('[id="st-tools.mindmap"]').isChecked(), 'the mind map is off');
-  for (const name of ['claudeproject', 'overpass']) {
+  assert(await page.locator('[id="st-tools.knowledge-mind-map"]').isChecked(), 'the mind map is off');
+  for (const name of ['ai-anthropic-project', 'data-gis-osm-overpass']) {
     const toggle = page.locator(`[id="st-tools.${name}"]`);
     assert(!(await toggle.isChecked()), `${name} is on in the online version`);
     assert(await toggle.isDisabled(), `${name} can be switched on in the online version`);
@@ -10179,10 +10179,13 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
      in the file of its ontology and is no kind of its own here, so it has no row */
   const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
-  assert((await marks.count()) === 18, `${await marks.count()} tools are tagged showcase, and not 18`);
-  await page.locator('.st-row[data-key="tools.schema"] .st-tag').hover();
+  assert((await marks.count()) === 23, `${await marks.count()} tools are tagged showcase, and not 23`);
+  await page.locator('.st-row[data-key="tools.data-schema"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
-  assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-tag').count()), 'the mind map has a tag');
+  assert(
+    !(await page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-tag').count()),
+    'the mind map has a tag',
+  );
   /* the icons beside a tool's name, why it cannot be switched and the warning that its settings cannot be set here,
      stand after the name and one after the other, whichever level is chosen */
   let both = 0;
@@ -10204,8 +10207,8 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   assert(both, 'no tool shows two icons, so nothing was measured');
   /* the tool of a data source can be switched off, and a data source then still opens, as its text; a query is text in
      the code editor and has no row */
-  assert(!(await page.locator('[id="st-tools.code"]').count()), 'the SQL query has a row on Tools');
-  await page.locator('[id="st-tools.source"]').uncheck();
+  assert(!(await page.locator('[id="st-tools.data-query-sql"]').count()), 'the SQL query has a row on Tools');
+  await page.locator('[id="st-tools.data-source"]').uncheck();
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await expand(page, 'Ingestion');
@@ -10229,19 +10232,21 @@ await test('settings: the version of each tool is Latest unless a level says oth
     await page.keyboard.press('Control+Alt+s');
     await page.locator('.st-page[data-page="Tools"]').click();
   };
-  const version = page.locator('[id="st-toolVersions.mindmap"]');
+  const version = page.locator('[id="st-toolVersions.knowledge-mind-map"]');
   /* the version is chosen on the row of the switch of the mind map, beside it */
-  const from = page.locator('.st-row[data-key="tools.mindmap"] .st-from');
+  const from = page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-from');
   const versionFrom = () => from.getAttribute('data-from-beside');
   await open();
-  await page.locator('.st-row[data-key="tools.mindmap"] [id="st-toolVersions.mindmap"]').waitFor();
+  await page
+    .locator('.st-row[data-key="tools.knowledge-mind-map"] [id="st-toolVersions.knowledge-mind-map"]')
+    .waitFor();
   equal(await version.inputValue(), 'latest', 'the version of the mind map where no level sets it');
   equal(await versionFrom(), 'Default', 'where the version of the mind map comes from where no level sets it');
   equal(await from.innerText(), 'Default', 'what the row of the mind map says it comes from where no level sets it');
   /* a tool that is switched off has no version to choose */
-  await page.locator('[id="st-tools.mindmap"]').setChecked(false);
+  await page.locator('[id="st-tools.knowledge-mind-map"]').setChecked(false);
   assert(await version.isDisabled(), 'the version of the mind map can be chosen while the mind map is switched off');
-  await page.locator('[id="st-tools.mindmap"]').setChecked(true);
+  await page.locator('[id="st-tools.knowledge-mind-map"]').setChecked(true);
   assert(await version.isEnabled(), 'the version of the mind map cannot be chosen once it is switched on again');
   const choices = await version.locator('option').allInnerTexts();
   assert(choices.includes('Latest') && choices.includes('Latest preview'), `the versions offered are ${choices}`);
@@ -10254,9 +10259,9 @@ await test('settings: the version of each tool is Latest unless a level says oth
   equal(await from.innerText(), 'Project', 'what the row of the mind map says it comes from once the project sets it');
   /* the field that searches finds every version by its word */
   await page.locator('#st-q').fill('version');
-  await page.locator('.st-both[data-key="toolVersions.mindmap"]').waitFor();
+  await page.locator('.st-both[data-key="toolVersions.knowledge-mind-map"]').waitFor();
   await page.locator('#st-q').fill('');
-  await page.locator('.st-row[data-key="tools.mindmap"] .st-reset').click();
+  await page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-reset').click();
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await open();
@@ -10732,7 +10737,7 @@ await test('diagrams: the Wardley map, the timeline, the technology radar and th
   }
 });
 
-/* a score of the Arts in the online version, opened in the Music Engraving Designer and drawn */
+/* a score of the Arts in the online version, opened in the Music engraving designer and drawn */
 const openScore = async (page, group) => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
@@ -10913,7 +10918,7 @@ await test('music: a person new to Plicea makes a new score in the Arts and fill
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await chooseNew(page, 'Music Engraving Designer');
+  await chooseNew(page, 'Music engraving designer');
   await typed(page, 'Tune');
   await page.keyboard.press('Enter');
   await row(page, 'Tune').waitFor();
@@ -10944,7 +10949,7 @@ await test('music: a person new to Plicea makes a new score in the Arts and fill
   await more(before);
   /* on another new score, a note name typed with nothing selected fills its first bar too */
   await row(page, 'Arts').click({ button: 'right' });
-  await chooseNew(page, 'Music Engraving Designer');
+  await chooseNew(page, 'Music engraving designer');
   await typed(page, 'Song');
   await page.keyboard.press('Enter');
   await row(page, 'Song').waitFor();
@@ -10965,7 +10970,7 @@ await test('music: a person adds instruments to a new score from the context men
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await chooseNew(page, 'Music Engraving Designer');
+  await chooseNew(page, 'Music engraving designer');
   await typed(page, 'Quartet');
   await page.keyboard.press('Enter');
   await row(page, 'Quartet').waitFor();
@@ -11036,7 +11041,7 @@ await test('music: a person adds a guitar and drums to a new score from the cont
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await chooseNew(page, 'Music Engraving Designer');
+  await chooseNew(page, 'Music engraving designer');
   await typed(page, 'Band');
   await page.keyboard.press('Enter');
   await row(page, 'Band').waitFor();

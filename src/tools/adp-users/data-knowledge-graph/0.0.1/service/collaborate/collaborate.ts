@@ -34,7 +34,7 @@ function docOf(parts: readonly DocumentPart[]): KnowledgeGraphDocument {
 
 export const form: Sharing = kit =>
   kit.partsForm<KnowledgeGraphDocument>({
-    kind: 'kgraph',
+    kind: 'data-knowledge-graph',
     fileKind: 'adp/data-knowledge-graph@0.0.1',
     called: 'Knowledge graph',
     isDocument,

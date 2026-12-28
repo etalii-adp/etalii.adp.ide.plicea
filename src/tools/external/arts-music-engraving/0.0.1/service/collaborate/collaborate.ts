@@ -3,4 +3,4 @@
    text it is. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('music-engraving', 'adp/arts-music-engraving@0.0.1', 'Score');
+export const form: Sharing = kit => kit.textForm('arts-music-engraving', 'adp/arts-music-engraving@0.0.1', 'Score');

@@ -2,8 +2,8 @@
 import type { ToolKind, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'solution',
-  called: 'structure-solution',
+  name: 'structure-solution',
+  formerly: ['solution'],
   label: 'Solution',
   icon: 'cube',
   colour: 'blue',

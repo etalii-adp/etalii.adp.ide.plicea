@@ -1,4 +1,4 @@
-/* What the Agent Behavior Modelling diagram offers the agent a person set (src/core/platform/service/agent.ts): the
+/* What the Agent behavior modelling diagram offers the agent a person set (src/core/platform/service/agent.ts): the
    model in words, its behavior tree with the kind, label and notes of every node, and the functions that add, change,
    move and take away nodes, as a person does them on the canvas. Each is an edit of the diagram's own (format/edit.ts),
    applied to the text of the Markdown file as the canvas applies it, so that what an agent writes is what the diagram

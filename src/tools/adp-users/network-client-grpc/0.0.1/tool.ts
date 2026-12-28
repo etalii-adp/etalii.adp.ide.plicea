@@ -6,13 +6,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netgrpc',
-  called: 'network-client-grpc',
-  label: 'gRPC Client',
+  name: 'network-client-grpc',
+  formerly: ['netgrpc'],
+  label: 'gRPC client',
   icon: 'flow',
   colour: 'purple',
   stored: '.adp',
-  tool: 'netgrpc',
+  tool: 'network-client-grpc',
   word: 'Designer',
   files: true,
   everywhere: true,

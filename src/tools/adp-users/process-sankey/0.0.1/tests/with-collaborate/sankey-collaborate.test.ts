@@ -44,7 +44,7 @@ const sharedOf = (doc: SankeyDocument, before?: ReturnType<typeof sankeySharedOf
   sankeySharedOf(ordersOf, doc, before);
 
 test('a Sankey diagram is its objects and back, and one whose ids cannot be shared gets new ones', () => {
-  assert.equal(sharedFormOf('sankey')?.fileKind, 'adp/process-sankey@0.0.1');
+  assert.equal(sharedFormOf('process-sankey')?.fileKind, 'adp/process-sankey@0.0.1');
   const shared = sharedOf(diagram());
   assert.deepEqual(sankeyDocOf(shared), diagram());
   for (const object of shared.objects) {
@@ -100,7 +100,7 @@ test('a flow whose value changed is the only object that changes, and a flow to 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const FLOWS = standIn<Item>({ id: 'flow000000', name: 'Budget', kind: 'sankey', parent: ROOT });
+const FLOWS = standIn<Item>({ id: 'flow000000', name: 'Budget', kind: 'process-sankey', parent: ROOT });
 
 function page(start: unknown) {
   const room = new Room();

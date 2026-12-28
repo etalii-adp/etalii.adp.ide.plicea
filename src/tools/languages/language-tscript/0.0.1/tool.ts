@@ -10,7 +10,8 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'tscriptlang',
+  name: 'language-tscript',
+  formerly: ['tscriptlang'],
   label: 'TypeScript language',
   serves: ['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts'],
 } as const satisfies ToolNamed;

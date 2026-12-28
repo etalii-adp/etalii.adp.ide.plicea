@@ -15,7 +15,7 @@ import { form as disk } from '../../disk/disk';
 
 export const form: Sharing = kit =>
   kit.jsonForm<DependencyDocument, DependencyObject>({
-    kind: 'depgraph',
+    kind: 'knowledge-dependency-graph',
     fileKind: 'adp/knowledge-dependency-graph@0.0.1',
     called: 'dependency graph',
     lines: DEPENDENCY_LINES,

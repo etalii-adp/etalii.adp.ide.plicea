@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'model',
-  called: 'ai-model',
+  name: 'ai-model',
+  formerly: ['model'],
   label: 'AI model',
   icon: 'chip',
   colour: 'orange',

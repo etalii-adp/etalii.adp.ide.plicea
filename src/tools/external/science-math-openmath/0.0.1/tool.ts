@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'openmath-sheet',
-  called: 'science-math-openmath',
-  label: 'OpenMath Designer',
+  name: 'science-math-openmath',
+  formerly: ['openmath-sheet'],
+  label: 'OpenMath designer',
   icon: 'sigma',
   colour: 'indigo',
   stored: '.omt',
-  tool: 'openmath-sheet',
+  tool: 'science-math-openmath',
   word: 'Designer',
   files: true,
   text: true,

@@ -2,14 +2,14 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'orgchart',
-  called: 'knowledge-org-structure',
+  name: 'knowledge-org-structure',
+  formerly: ['orgchart'],
   label: 'Organization structure',
   icon: 'org',
   colour: 'blue',
   stored: '.adp',
   also: ['.org.json'],
-  tool: 'orgchart',
+  tool: 'knowledge-org-structure',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

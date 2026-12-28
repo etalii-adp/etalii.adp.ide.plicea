@@ -5,23 +5,23 @@
    configurations show them, or as its text. Every change is written into the XML as a splice, so the file stays what
    those programs read. The solution is built and its tests run, and one of its projects is run and debugged, from the
    run configurations of the title bar, with the dotnet CLI of the computer the program runs on (Peter, 2026-12-20). In
-   the family Code, beside the .NET Project. */
+   the family Code, beside the .NET project. */
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netsln',
-  called: 'code-net-solution',
-  label: '.NET Solution',
+  name: 'code-net-solution',
+  formerly: ['netsln'],
+  label: '.NET solution',
   icon: 'layers',
   colour: 'purple',
   /* the folder of its solution file, as a Solution Explorer shows a solution: the solution file is named after the
      folder (Atlas.Grid/Atlas.Grid.slnx), as `dotnet new sln` names it, and is the document, and the projects, folders
      and files the folder holds are under it */
   stored: ['*.slnx'],
-  takes: ['netproj', 'netpkgs'],
+  takes: ['code-net-project', 'code-net-packages'],
   holdsFiles: true,
   holdsGroups: true,
-  tool: 'netsln',
+  tool: 'code-net-solution',
   word: 'Designer',
   files: true,
   text: true,
@@ -31,7 +31,7 @@ export const kind = {
   outputs: true,
 } as const satisfies ToolKind;
 
-/* where it stands in the catalogue, among the kinds of its set: before the .NET Project it holds */
+/* where it stands in the catalogue, among the kinds of its set: before the .NET project it holds */
 export const at = 469;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */

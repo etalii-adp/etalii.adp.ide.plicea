@@ -169,7 +169,7 @@ const OWN = [
   'thumb.tsx',
   'parts.tsx',
   'parts.ts',
-  /* the hierarchy surface of ADP's designers, the page of the Hierarchical Requirement Designer as the standalone IDE
+  /* the hierarchy surface of ADP's designers, the page of the Hierarchical requirement designer as the standalone IDE
      has it, each part a template with its module, and the definition the surface draws by */
   'surface',
   'definition.ts',
@@ -272,10 +272,10 @@ const OWN = [
   'notes.tsx',
   'notes.ts',
   'sizes.ts',
-  /* the picture a view plays, frame after frame, and how it is painted (Git History) */
+  /* the picture a view plays, frame after frame, and how it is painted (Git history) */
   'stage.ts',
   'draw.ts',
-  /* the page of the devices, and what each of its tabs shows with the charts and the dialogs of them (SNMP Devices) */
+  /* the page of the devices, and what each of its tabs shows with the charts and the dialogs of them (SNMP devices) */
   'page.tsx',
   'page.ts',
   'overview.tsx',
@@ -304,7 +304,7 @@ const foldersOfAll = (): string[] =>
 const kindless = (folder: string): boolean =>
   !/^export const kind\b/m.test(readFileSync(`${at(folder)}/tool.ts`, 'utf8'));
 /* one that is called by a name of its own (ToolShared.named), as OSM Overpass: settings and agent functions of its
-   own, and nothing on a page beside its settings and the ways it adds to what it is added to (Git History) */
+   own, and nothing on a page beside its settings and the ways it adds to what it is added to (Git history) */
 const naming = (folder: string): boolean =>
   kindless(folder) && /^export const named\b/m.test(readFileSync(`${at(folder)}/tool.ts`, 'utf8'));
 /* one that adds ways to show the kinds of others (ToolClient.adds), with code for the pages */
@@ -385,12 +385,12 @@ const CAPABILITIES: Record<string, string[]> = {
     'exchange.ts',
     'call.ts',
     'reflection.ts',
-    /* how a device is reached, what it answered, and how an answer is said to the agent (SNMP Devices) */
+    /* how a device is reached, what it answered, and how an answer is said to the agent (SNMP devices) */
     'devices.ts',
     'reading.ts',
     'words.ts',
     /* the Jupyter servers a notebook runs with, their kernels, the calls of its page about them, and the agent running
-       cells with them (Jupyter Notebook Editor) */
+       cells with them (Jupyter notebook editor) */
     'servers.ts',
     'kernels.ts',
     'kernel-calls.ts',
@@ -405,7 +405,7 @@ const CAPABILITIES: Record<string, string[]> = {
     'telling.ts',
   ],
   /* a protocol a tool speaks itself over what ide-io opens for it: how its messages are written and read, how they are
-     signed and encrypted, and a conversation of them (SNMP Devices) */
+     signed and encrypted, and a conversation of them (SNMP devices) */
   protocol: ['ber.ts', 'pdu.ts', 'usm.ts', 'session.ts'],
   /* what is wrong in the file of one of its documents (src/core/platform/service/statement.ts, DocumentChecks) */
   checks: ['checks.ts', 'folder.ts'],
@@ -545,6 +545,14 @@ test('a tool a person adds to items says to the service what its pages say', asy
   }
 });
 
+test('a tool has one id: its kind is called by the name of its folder', () => {
+  for (const folder of foldersOfAll().filter(one => !naming(one))) {
+    const said = readFileSync(`${at(folder)}/tool.ts`, 'utf8');
+    const [, name] = /export const kind = \{\s*name: '([^']+)'/.exec(said) ?? [];
+    assert.ok(name === undefined || name === folder, `${folder} calls its kind ${name}`);
+  }
+});
+
 test('a tool without a kind that is called by a name of its own has settings, agent functions, or ways it adds, and no document', async () => {
   const folders = foldersOfAll().filter(naming);
   assert.ok(folders.includes('data-gis-osm-overpass'), String(folders));
@@ -556,8 +564,8 @@ test('a tool without a kind that is called by a name of its own has settings, ag
       assert.ok(!files.includes(one), `${folder} has no kind, so it has no ${one}`);
     }
     const { tool: shared } = (await import(`../../src/tools/${inTools(folder)}/tool.ts`)) as { tool: ToolShared };
-    assert.ok(shared.named && /^[a-z0-9]+$/.test(shared.named.name), `${folder} names itself in letters and digits`);
-    assert.ok(!byName.has(shared.named.name), `${folder} is called as a kind of the catalogue is`);
+    assert.equal(shared.named?.name, folder, `${folder} is called by another name than its folder's`);
+    assert.match(shared.named.says ?? 'none', /^[a-z0-9]+$/, `${folder}: its functions begin with letters and digits`);
     const { tool } = files.includes('client')
       ? ((await import(`../../src/tools/${inTools(folder)}/client/client.ts`)) as { tool: ToolClient })
       : { tool: undefined };
@@ -705,26 +713,21 @@ test('nothing outside the tools names the folder of one tool: what is of a tool 
 test('what a folder says of its tool is what is gathered: its kind, its starter and its language', async () => {
   /* a kind is what its folder says, under the name of the folder */
   assert.deepEqual(
-    SAID.map(said => said.called),
+    SAID.map(said => said.name),
     KINDS.map(folderOf),
   );
   /* kinds that open in the same tool call it the same, and a kind that opens in none calls it nothing */
   for (const said of SAID) {
-    assert.equal(!!said.word, !!said.tool, `${said.called}: a tool and what it is called`);
+    assert.equal(!!said.word, !!said.tool, `${said.name}: a tool and what it is called`);
     if (said.tool) {
-      assert.equal(said.word, WORDS[said.tool], `${said.called} calls ${said.tool} another word`);
+      assert.equal(said.word, WORDS[said.tool], `${said.name} calls ${said.tool} another word`);
     }
   }
-  /* a starter is of the kind of its folder, and so is a language */
-  const folderNamed = new Map(SAID.map(said => [said.name, said.called]));
   /* a kind that is a folder with files in it starts with those (newFolder), and has no document to start with */
   const startsFolder = FROM_FOLDERS.flatMap(({ side }) =>
-    side.tool?.newFolder ? [present(side.tool.kind, 'side.tool.kind').called] : [],
+    side.tool?.newFolder ? [present(side.tool.kind, 'side.tool.kind').name] : [],
   );
-  assert.deepEqual(
-    [...Object.keys(STARTERS).map(name => folderNamed.get(name)), ...startsFolder].sort(),
-    having('starter.ts'),
-  );
+  assert.deepEqual([...Object.keys(STARTERS), ...startsFolder].sort(), having('starter.ts'));
   /* the languages come the first time a file is highlighted */
   await languagesReady();
   assert.equal(LANGUAGES.length, having('language.ts').length);
@@ -748,7 +751,7 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
     }
     assert.ok(
       said.newExampleFile && said.newEmptyFile,
-      `${present(said.kind, 'said.kind').called}: newEmptyFile and newExampleFile`,
+      `${present(said.kind, 'said.kind').name}: newEmptyFile and newExampleFile`,
     );
   }
 });
@@ -768,7 +771,10 @@ test('a settings schema is of the kind the catalogue names, and the common parts
     }
     /* only what is kept as a folder has a .user.adp beside it */
     const folder =
-      !kind.storedInside && !kind.storedSuffix && kind.name !== 'file' && !(kind.tool && !kind.storedFiles?.length);
+      !kind.storedInside &&
+      !kind.storedSuffix &&
+      kind.name !== 'structure-file' &&
+      !(kind.tool && !kind.storedFiles?.length);
     /* $defs/entry is the keys an entry of its file carries (etalii.adp spec 117), which is no setting of a person */
     const personal = Object.keys(schema.$defs ?? {}).some(name => name !== 'entry');
     assert.equal(personal, folder, `${kind.name}: the settings of a person`);
@@ -827,7 +833,17 @@ test('every .adp and .user.adp file of the example is what the schema of its too
   const files = exampleFiles();
   assert.ok(files.length > 40, 'the example keeps fewer folders than it did');
   const tools = new Set(files.map(file => file.tool));
-  for (const needed of ['solution', 'area', 'group', 'link', 'pipeline', 'ontology', 'model', 'page', 'netproj']) {
+  for (const needed of [
+    'structure-solution',
+    'structure-area',
+    'structure-group',
+    'structure-link',
+    'data-pipeline',
+    'data-ontology',
+    'ai-model',
+    'web-page',
+    'code-net-project',
+  ]) {
     assert.ok(tools.has(toolNamed(needed)), `the example has no ${needed}`);
   }
   let notes = 0;
@@ -861,7 +877,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
       return tools;
     };
     const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
-    assert.deepEqual([...check(bare.path, 'the empty project')], [toolNamed('solution')]);
+    assert.deepEqual([...check(bare.path, 'the empty project')], [toolNamed('structure-solution')]);
 
     const made = new Set<string>();
     for (const size of storage.catalogue.sizes) {
@@ -873,7 +889,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
       }
     }
     /* the wizard makes what the example has none of */
-    for (const needed of ['webapp', 'mobileapp', 'service', 'srcproject']) {
+    for (const needed of ['application-web', 'application-mobile', 'application-service', 'application-project']) {
       assert.ok(made.has(toolNamed(needed)), `no project of the wizard has a ${needed}`);
     }
     /* and so does a copy of each example */
@@ -881,7 +897,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
     for (const one of storage.catalogue.examples) {
       const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
       const project = await storage.projects.create(answers);
-      assert.ok(check(project.path, `a copy of ${one.name}`).has(toolNamed('area')));
+      assert.ok(check(project.path, `a copy of ${one.name}`).has(toolNamed('structure-area')));
     }
   } finally {
     await server.close();
@@ -901,79 +917,101 @@ test('a file that is not what its tool allows is refused, by its own schema and 
   const wrong: Array<
     [what: string, of: string, change: (file: SettingsFile) => void, having?: (file: SettingsFile) => boolean]
   > = [
-    ['no id', 'group', file => delete file.id],
-    ['an id that is too short', 'group', file => (file.id = file.id?.slice(1))],
-    ['an id with a capital', 'group', file => (file.id = 'A' + (file.id ?? '').slice(1))],
-    ['no name', 'area', file => delete file.name],
-    ['a name with a slash', 'area', file => (file.name = 'Data/Platform')],
-    ['no kind', 'area', file => delete file.kind],
-    ['a kind without a version', 'area', file => (file.kind = 'adp/structure-area')],
+    ['no id', 'structure-group', file => delete file.id],
+    ['an id that is too short', 'structure-group', file => (file.id = file.id?.slice(1))],
+    ['an id with a capital', 'structure-group', file => (file.id = 'A' + (file.id ?? '').slice(1))],
+    ['no name', 'structure-area', file => delete file.name],
+    ['a name with a slash', 'structure-area', file => (file.name = 'Data/Platform')],
+    ['no kind', 'structure-area', file => delete file.kind],
+    ['a kind without a version', 'structure-area', file => (file.kind = 'adp/structure-area')],
     [
       'the kind of a tool that holds no elements',
-      'group',
+      'structure-group',
       file => (file.kind = 'adp/data-pipeline@0.0.1'),
       file => Array.isArray(file.children) && file.children.length > 0,
     ],
-    ['a kind nobody knows', 'area', file => (file.kind = 'adp/structure-shelf@0.0.1')],
-    ['a property nobody knows', 'group', file => (file.shape = 'round')],
-    ['a colour no icon is drawn in', 'group', file => (file.colour = 'pink')],
-    ['a view nobody knows', 'group', file => (file.view = 'tiles')],
-    ['a place as text', 'group', file => onCanvas(file).push({ place: id, x: '10', y: 20 })],
-    ['a place without y', 'group', file => onCanvas(file).push({ place: id, x: 10 })],
-    ['a place by something that is no id', 'group', file => onCanvas(file).push({ place: 'first', x: 10, y: 20 })],
-    ['a place with a size', 'group', file => onCanvas(file).push({ place: id, x: 10, y: 20, width: 5 })],
-    ['something on the canvas that is none of the three', 'group', file => onCanvas(file).push({ id })],
-    ['a canvas that is no list', 'group', file => (file.canvas = { layout: {} })],
-    ['a child without an id', 'group', file => entered(file).push({ folder: 'orders' })],
-    ['a child by its id alone', 'group', file => entered(file).push({ id })],
+    ['a kind nobody knows', 'structure-area', file => (file.kind = 'adp/structure-shelf@0.0.1')],
+    ['a property nobody knows', 'structure-group', file => (file.shape = 'round')],
+    ['a colour no icon is drawn in', 'structure-group', file => (file.colour = 'pink')],
+    ['a view nobody knows', 'structure-group', file => (file.view = 'tiles')],
+    ['a place as text', 'structure-group', file => onCanvas(file).push({ place: id, x: '10', y: 20 })],
+    ['a place without y', 'structure-group', file => onCanvas(file).push({ place: id, x: 10 })],
+    [
+      'a place by something that is no id',
+      'structure-group',
+      file => onCanvas(file).push({ place: 'first', x: 10, y: 20 }),
+    ],
+    ['a place with a size', 'structure-group', file => onCanvas(file).push({ place: id, x: 10, y: 20, width: 5 })],
+    ['something on the canvas that is none of the three', 'structure-group', file => onCanvas(file).push({ id })],
+    ['a canvas that is no list', 'structure-group', file => (file.canvas = { layout: {} })],
+    ['a child without an id', 'structure-group', file => entered(file).push({ folder: 'orders' })],
+    ['a child by its id alone', 'structure-group', file => entered(file).push({ id })],
     [
       'an entry that is a folder and a file',
-      'group',
+      'structure-group',
       file => entered(file).push({ id, folder: 'a', file: 'a.md', name: 'A', kind: DOC }),
     ],
-    ['a file entry without a name', 'group', file => entered(file).push({ id, file: 'a.md', kind: DOC })],
-    ['a file entry without a kind', 'group', file => entered(file).push({ id, file: 'a.md', name: 'A' })],
-    ['a folder entry with a name', 'group', file => entered(file).push({ id, folder: 'a', name: 'A' })],
-    ['an entry with a path', 'group', file => entered(file).push({ id, folder: 'a/b' })],
-    ['a link with a root that starts at the disk', 'link', file => (linkOf(file).root = '/components/a')],
+    ['a file entry without a name', 'structure-group', file => entered(file).push({ id, file: 'a.md', kind: DOC })],
+    ['a file entry without a kind', 'structure-group', file => entered(file).push({ id, file: 'a.md', name: 'A' })],
+    ['a folder entry with a name', 'structure-group', file => entered(file).push({ id, folder: 'a', name: 'A' })],
+    ['an entry with a path', 'structure-group', file => entered(file).push({ id, folder: 'a/b' })],
+    ['a link with a root that starts at the disk', 'structure-link', file => (linkOf(file).root = '/components/a')],
     [
       'a group of a repository with a root that starts at the disk',
-      'group',
+      'structure-group',
       file => (file.link = { repository: 'https://example.org/a.git', ref: 'main', root: '/components/a' }),
     ],
     [
       'a note in a colour nobody knows',
-      'area',
+      'structure-area',
       file => (nth(notesOf(file), 0).colour = 'pink'),
       file => notesOf(file).length > 0,
     ],
     [
       'a note that is too narrow',
-      'area',
+      'structure-area',
       file => (nth(notesOf(file), 0).box.width = 100),
       file => notesOf(file).length > 0,
     ],
-    ['a note without a moment', 'area', file => delete nth(notesOf(file), 0).at, file => notesOf(file).length > 0],
-    ['a note without an id', 'area', file => delete nth(notesOf(file), 0).note, file => notesOf(file).length > 0],
-    ['an arrow to nothing', 'group', file => onCanvas(file).push({ from: id })],
-    ['a link in an area', 'area', file => (file.link = { repository: 'https://example.org/a.git', ref: 'main' })],
+    [
+      'a note without a moment',
+      'structure-area',
+      file => delete nth(notesOf(file), 0).at,
+      file => notesOf(file).length > 0,
+    ],
+    [
+      'a note without an id',
+      'structure-area',
+      file => delete nth(notesOf(file), 0).note,
+      file => notesOf(file).length > 0,
+    ],
+    ['an arrow to nothing', 'structure-group', file => onCanvas(file).push({ from: id })],
+    [
+      'a link in an area',
+      'structure-area',
+      file => (file.link = { repository: 'https://example.org/a.git', ref: 'main' }),
+    ],
     [
       'a link into another repository without a ref',
-      'link',
+      'structure-link',
       file => (file.link = { repository: 'https://example.org/a.git' }),
     ],
-    ['a link without where it leads', 'link', file => delete file.link],
-    ['a link with elements', 'link', file => (file.children = [{ id, folder: 'a' }])],
+    ['a link without where it leads', 'structure-link', file => delete file.link],
+    ['a link with elements', 'structure-link', file => (file.children = [{ id, folder: 'a' }])],
     [
       'a group of a repository without a ref',
-      'group',
+      'structure-group',
       file => (file.link = { repository: 'https://example.org/a.git' }),
     ],
-    ['something that is no tool among what is taken', 'group', file => (file.accepts = ['Data shelf'])],
-    ['a tool with its version among what is taken', 'group', file => (file.accepts = ['adp/data-pipeline@0.0.1'])],
-    ['elements in a pipeline', 'pipeline', file => (file.children = [{ id, folder: 'a' }])],
-    ['places in a pipeline', 'pipeline', file => (file.canvas = [{ place: id, x: 0, y: 0 }])],
-    ['an arrow in a pipeline', 'pipeline', file => (file.canvas = [{ from: id, to: id }])],
+    ['something that is no tool among what is taken', 'structure-group', file => (file.accepts = ['Data shelf'])],
+    [
+      'a tool with its version among what is taken',
+      'structure-group',
+      file => (file.accepts = ['adp/data-pipeline@0.0.1']),
+    ],
+    ['elements in a pipeline', 'data-pipeline', file => (file.children = [{ id, folder: 'a' }])],
+    ['places in a pipeline', 'data-pipeline', file => (file.canvas = [{ place: id, x: 0, y: 0 }])],
+    ['an arrow in a pipeline', 'data-pipeline', file => (file.canvas = [{ from: id, to: id }])],
   ];
   for (const [what, of, change, having] of wrong) {
     const file = first(of, having);
@@ -989,7 +1027,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     [of: string, right: SettingsFile, wrongs: Array<[what: string, change: (file: SettingsFile) => void]>]
   > = [
     [
-      'source',
+      'data-source',
       { id, name: 'Orders', kind: 'adp/data-source@0.0.1', icon: 'database', file: 'orders.source.yaml' },
       [
         ['a file with another ending', file => (file.file = 'orders.yaml')],
@@ -999,7 +1037,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
       ],
     ],
     [
-      'entity',
+      'data-entity',
       { id, name: 'Customer', kind: 'adp/data-entity@0.0.1' },
       [
         ['a file', file => (file.file = 'customer.yaml')],
@@ -1007,7 +1045,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
       ],
     ],
     [
-      'link',
+      'structure-link',
       {
         id,
         name: 'Design system',
@@ -1030,7 +1068,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
       ],
     ],
     [
-      'file',
+      'structure-file',
       { kind: 'adp/structure-file@0.0.1', file: 'docs/readme.txt' },
       [
         ['no path', file => delete file.file],
@@ -1051,7 +1089,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     }
   }
   /* a .user.adp says how a folder shows and where its elements are, and nothing else */
-  const own = userSettingsOf(toolNamed('group'));
+  const own = userSettingsOf(toolNamed('structure-group'));
   assert.ok(own({ view: 'files', showAllFiles: true, canvas: [{ place: id, x: 1, y: 2 }] }), said(own));
   assert.ok(!own({ view: 'files', name: 'Mine' }), 'a .user.adp with a name is allowed');
   assert.ok(!own({ canvas: [{ from: id, to: id }] }), 'a .user.adp with an arrow is allowed');
@@ -1099,9 +1137,9 @@ test('what is written for a folder on disk is what the schema of its kind allows
       },
     ],
   };
-  const check = settingsOf(toolNamed('group'));
+  const check = settingsOf(toolNamed('structure-group'));
   assert.ok(check(plain(group)), said(check));
-  const link = settingsOf(toolNamed('link'));
+  const link = settingsOf(toolNamed('structure-link'));
   const own: Settings = {
     ...base,
     id: nth(ids, 0),
@@ -1124,9 +1162,12 @@ test('what is written for a folder on disk is what the schema of its kind allows
 });
 
 test("what is placed in what is the system's rules among the system tools, and otherwise what a level accepts", () => {
-  const [solution, area, group, file, link] = leading(['solution', 'area', 'group', 'file', 'link'].map(toolNamed), 5);
-  const holdsFiles = SAID.filter(kind => kind.holdsFiles).map(kind => `adp/${kind.called}`);
-  const holdsGroups = SAID.filter(kind => kind.holdsGroups).map(kind => `adp/${kind.called}`);
+  const [solution, area, group, file, link] = leading(
+    ['structure-solution', 'structure-area', 'structure-group', 'structure-file', 'structure-link'].map(toolNamed),
+    5,
+  );
+  const holdsFiles = SAID.filter(kind => kind.holdsFiles).map(kind => `adp/${kind.name}`);
+  const holdsGroups = SAID.filter(kind => kind.holdsGroups).map(kind => `adp/${kind.name}`);
   assert.equal(holdsFiles.length, 20);
   assert.equal(holdsGroups.length, 11);
   for (const parent of TOOLS) {
@@ -1143,10 +1184,10 @@ test("what is placed in what is the system's rules among the system tools, and o
     }
   }
   /* what is no system tool goes where the level accepts it, whatever its kind */
-  const page = toolNamed('page');
+  const page = toolNamed('web-page');
   assert.ok(placedIn(group + '@0.0.1', page, [page + '@0.0.1']));
-  assert.ok(!placedIn(group, page, [toolNamed('theme')]));
-  assert.ok(placedIn(toolNamed('webapp'), page, [page]));
+  assert.ok(!placedIn(group, page, [toolNamed('web-theme')]));
+  assert.ok(placedIn(toolNamed('application-web'), page, [page]));
   /* and where nothing is said of what a level accepts, the system's rules alone hold */
   assert.ok(placedIn('other/thing', page) && placedIn(file, 'other/thing'));
 });
@@ -1195,14 +1236,14 @@ test("the system's rules allow what the catalogue, the example and the recipes o
     }
   };
   for (const recipe of RECIPES) {
-    walk('area', recipe.elements ?? [], `the recipe ${recipe.id}`);
+    walk('structure-area', recipe.elements ?? [], `the recipe ${recipe.id}`);
   }
   for (const area of AREAS) {
     for (const taken of area.accepts ?? []) {
-      pair('area', taken, `the area ${area.name}`);
+      pair('structure-area', taken, `the area ${area.name}`);
     }
   }
-  pair('solution', 'area', 'a new project');
+  pair('structure-solution', 'structure-area', 'a new project');
   assert.ok(pairs.size > 80, 'fewer pairs were found than there are');
   for (const [key, from] of pairs) {
     const [parent, child] = leading(key.split(' > '), 2);
@@ -1253,15 +1294,15 @@ test('a tool says it is a system tool where src/core/loader/system.ts names it, 
     for (const kind of kindsOf(said)) {
       assert.equal(
         !!kind.system,
-        SYSTEM_TYPES.has(`adp/${kind.called}`),
-        `${kind.called}: system: true and src/core/loader/system.ts`,
+        SYSTEM_TYPES.has(`adp/${kind.name}`),
+        `${kind.name}: system: true and src/core/loader/system.ts`,
       );
     }
   }
   const all = kindsOf([...ADP_TOOLS, ...ADMIN_TOOLS]);
   for (const type of SYSTEM_TYPES) {
     assert.ok(
-      all.some(kind => `adp/${kind.called}` === type),
+      all.some(kind => `adp/${kind.name}` === type),
       `${type} is a system tool and has no folder`,
     );
   }

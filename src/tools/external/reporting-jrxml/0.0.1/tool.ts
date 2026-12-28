@@ -6,13 +6,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'jrxml-report',
-  called: 'reporting-jrxml',
-  label: 'JRXML Report',
+  name: 'reporting-jrxml',
+  formerly: ['jrxml-report'],
+  label: 'JRXML report',
   icon: 'chart',
   colour: 'blue',
   stored: '.jrxml',
-  tool: 'jrxml-report',
+  tool: 'reporting-jrxml',
   word: 'Designer',
   files: true,
   text: true,

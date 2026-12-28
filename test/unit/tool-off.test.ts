@@ -20,7 +20,7 @@ test('a tool a project switched off does nothing for that project, with the tool
     const on = join(home, 'on');
     await mkdir(off);
     await mkdir(on);
-    await writeFile(join(off, 'adp-settings.yaml'), 'tools.causalloop: false\ntools.mindmap: true\n');
+    await writeFile(join(off, 'adp-settings.yaml'), 'tools.knowledge-causal-loop: false\ntools.mindmap: true\n');
     const told: string[] = [];
     const tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS }, id => told.push(id));
     await tools.follow('off', off);
@@ -28,7 +28,7 @@ test('a tool a project switched off does nothing for that project, with the tool
     const TYPE = 'adp/knowledge-causal-loop';
     const whole = userTools();
     assert.ok(whole.agents?.[TYPE], 'the causal loop offers the agent something');
-    assert.ok(whole.checks?.causalloop ?? whole.calls?.[TYPE] ?? whole.collaborate.length);
+    assert.ok(whole.checks?.['knowledge-causal-loop'] ?? whole.calls?.[TYPE] ?? whole.collaborate.length);
 
     assert.deepEqual(tools.offOf('on'), []);
     assert.equal(
@@ -49,25 +49,25 @@ test('a tool a project switched off does nothing for that project, with the tool
     );
     assert.equal(own.forms[TYPE], whole.forms[TYPE]);
     assert.equal(own.insides[TYPE], whole.insides[TYPE]);
-    assert.equal(own.items?.causalloop, whole.items?.causalloop);
-    assert.equal(own.starters.causalloop, whole.starters.causalloop);
+    assert.equal(own.items?.['knowledge-causal-loop'], whole.items?.['knowledge-causal-loop']);
+    assert.equal(own.starters['knowledge-causal-loop'], whole.starters['knowledge-causal-loop']);
     /* and what it does is gone: for the agent, its pages, its checks and a collaboration */
     assert.equal(own.agents?.[TYPE], undefined);
     assert.equal(own.calls?.[TYPE], undefined);
-    assert.equal(own.checks?.causalloop, undefined);
+    assert.equal(own.checks?.['knowledge-causal-loop'], undefined);
     assert.ok(own.collaborate.length < whole.collaborate.length);
-    assert.ok(!own.offered.some(kind => kind.name === 'causalloop'));
+    assert.ok(!own.offered.some(kind => kind.name === 'knowledge-causal-loop'));
     /* a tool that was not switched off is whole */
     assert.equal(own.agents?.['adp/knowledge-mind-map'], whole.agents['adp/knowledge-mind-map']);
 
     /* switched on again, the project has the whole set again, and its pages are told */
     told.length = 0;
-    await writeFile(join(off, 'adp-settings.yaml'), 'tools.causalloop: true\n');
+    await writeFile(join(off, 'adp-settings.yaml'), 'tools.knowledge-causal-loop: true\n');
     await tools.follow('off', off);
     assert.deepEqual(told, ['off']);
     assert.deepEqual(tools.offOf('off'), []);
     /* the documents of the kinds whose tool is another now are read and checked again, once */
-    assert.deepEqual([...tools.turnedOf('off')], ['causalloop']);
+    assert.deepEqual([...tools.turnedOf('off')], ['knowledge-causal-loop']);
     assert.deepEqual([...tools.turnedOf('off')], []);
     assert.deepEqual([...tools.turnedOf('on')], []);
     assert.equal(

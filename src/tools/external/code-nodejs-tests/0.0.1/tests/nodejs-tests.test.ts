@@ -1,6 +1,7 @@
 /* What the Tests view gathers at a level: the owners of a folder are the solutions below it (or, where it holds none,
    the projects), what each owner's service finds is listed together, a run's results are given to the tests they are
    of by their full names, and Run Failed asks each owner to run only the tests of its own that failed. */
+import type { KindName } from '../../../../../core/platform/shapes';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
@@ -10,14 +11,14 @@ import { standIn } from '../../../../../../test/support/stand-in';
 
 const { discover, ownersOf, resultsAt, runTests } = tests;
 
-const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
-const area = item('area', 'area', null);
-const outages = item('outages', 'nodesln', area);
-const packages = item('packages', 'group', area);
-const library = item('library', 'nodeproj', packages);
-const loose = item('loose', 'group', null);
-const web = item('web', 'nodeproj', loose);
-const api = item('api', 'nodeproj', loose);
+const item = (id: string, kind: KindName, parent: Item | null): Item => ({ id, name: id, kind, parent });
+const area = item('area', 'structure-area', null);
+const outages = item('outages', 'code-nodejs-solution', area);
+const packages = item('packages', 'structure-group', area);
+const library = item('library', 'code-nodejs-project', packages);
+const loose = item('loose', 'structure-group', null);
+const web = item('web', 'code-nodejs-project', loose);
+const api = item('api', 'code-nodejs-project', loose);
 
 const found = (suite: string, name: string, line: number) => ({
   fullName: `${suite} > ${name}`,

@@ -27,7 +27,7 @@ export const toolIo = (tool: ToolDeclaring, configured?: readonly string[]): Too
 function noIo(tool: ToolDeclaring): ToolCallIo {
   const refuse = (): never => {
     throw new Error(
-      `This Plicea offers ${tool.kind?.called ?? tool.named?.label ?? 'its tools'} no files, commands or network.`,
+      `This Plicea offers ${tool.kind?.name ?? tool.named?.label ?? 'its tools'} no files, commands or network.`,
     );
   };
   return {

@@ -1,4 +1,4 @@
-/* What Agent Behavior Modelling is made of beside what it draws (opened.tsx): the Toolbox, which offers the eleven kinds
+/* What Agent behavior modelling is made of beside what it draws (opened.tsx): the Toolbox, which offers the eleven kinds
    of node by their family, the ways to work (Select, and Relation to move a node under another by a line drawn from the
    new parent), where a node dropped from the Toolbox goes, the Properties of a node, its context menu and keys, and the
    drag that moves a row and reorders it. Every change is an edit of the Markdown file (format/edit.ts) through the

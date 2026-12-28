@@ -24,7 +24,7 @@ export const needs = [
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under (python is the kind of a Python file), and what Settings > Tools call it */
-export const named = { name: 'pythonenv', label: 'Python' } as const satisfies ToolNamed;
+export const named = { name: 'library-python', formerly: ['pythonenv'], label: 'Python' } as const satisfies ToolNamed;
 
 /* what it runs itself: python, by each name it goes by, to say which one its settings lead to, and uv; each tool made of
    it declares them again */

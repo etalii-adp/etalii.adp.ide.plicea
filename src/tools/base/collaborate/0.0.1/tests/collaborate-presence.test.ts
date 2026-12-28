@@ -21,7 +21,7 @@ import { standIn } from '../../../../../../test/support/stand-in';
 
 const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const SKETCH = standIn<Item>({ id: 'sket000000', name: 'Sketch', kind: 'testnote', parent: ROOT });
+const SKETCH = standIn<Item>({ id: 'sket000000', name: 'Sketch', kind: 'test-note', parent: ROOT });
 const NOTE = standIn<Item>({ id: 'note000000', name: 'Note', kind: 'note', parent: ROOT });
 /* what a report waits for before it is sent, and a little more */
 const REPORTED = async (): Promise<void> => {
@@ -234,6 +234,6 @@ test('a stop ends the sharing: no presence, the tool is told, and the guests are
 test('the breadcrumb of a shared document is the path from the root, with names and kinds', () => {
   assert.deepEqual(trailOf(SKETCH), [
     { name: 'Atlas Platform', kind: 'structure-solution' },
-    { name: 'Sketch', kind: 'testnote' },
+    { name: 'Sketch', kind: 'test-note' },
   ]);
 });

@@ -4,7 +4,7 @@
    sessions, the calls the page debugs with and those the agent debugs with are ide-debug's; what is said here is
    which debugger runs, how it is started and how the program is launched under it.
 
-   Which debugger runs is the person's: the setting debugger of the .NET Project names its program or the folder it is
+   Which debugger runs is the person's: the setting debugger of the .NET project names its program or the folder it is
    in, netcoredbg on the PATH where it names none. The online version runs no programs. */
 import type { AgentSchema } from '../../../../core/platform/service/agent';
 import type { ToolCalls } from '../../../../core/platform/service/tool-call';
@@ -31,7 +31,7 @@ const TOLD = new Set(['stopped', 'continued', 'output', 'exited', 'terminated', 
 /* how long the debugger is given to say it is ready */
 const READY_MS = 60_000;
 
-const NO_DEBUGGER = `netcoredbg cannot be found: choose Download and install in Settings > Tools > .NET Project > Debugger, or get it from ${DEBUGGER_RELEASES} and name its program or its folder there, or put it on the PATH.`;
+const NO_DEBUGGER = `netcoredbg cannot be found: choose Download and install in Settings > Tools > .NET project > Debugger, or get it from ${DEBUGGER_RELEASES} and name its program or its folder there, or put it on the PATH.`;
 
 /* the folder of a path */
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')));

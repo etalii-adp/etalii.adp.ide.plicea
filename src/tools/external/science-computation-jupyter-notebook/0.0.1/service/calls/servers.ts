@@ -208,7 +208,7 @@ export async function addressServer(host: ToolServiceHost): Promise<JupyterServe
   const given = await host.setting(ADDRESS);
   const raw = typeof given === 'string' ? unslashed(given.trim()) : '';
   if (!raw) {
-    throw new Error('No Jupyter server is given: enter its address in the settings of the Jupyter Notebook Editor.');
+    throw new Error('No Jupyter server is given: enter its address in the settings of the Jupyter notebook editor.');
   }
   let url: URL;
   try {

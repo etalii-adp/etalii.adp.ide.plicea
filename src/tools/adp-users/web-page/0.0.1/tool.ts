@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'page',
-  called: 'web-page',
+  name: 'web-page',
+  formerly: ['page'],
   label: 'Web page',
   icon: 'window',
   colour: 'teal',
   stored: ['page.html', 'page.css'],
-  tool: 'page',
+  tool: 'web-page',
   word: 'Designer',
   files: true,
   holdsFiles: true,

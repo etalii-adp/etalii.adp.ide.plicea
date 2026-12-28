@@ -2,7 +2,7 @@
 
 What Plicea's math designers share: formulas as MathML and as linear text, the keyboard that builds a formula up as it is typed, and sheets of formula cards and derivations on an infinite canvas.
 
-![A sheet of the MathML Math Notation Designer, drawn by this library: a derivation of the quadratic formula with its cases branching from the last step](science-math-mathml.png)
+![A sheet of the MathML math notation designer, drawn by this library: a derivation of the quadratic formula with its cases branching from the last step](science-math-mathml.png)
 
 ## What you can do
 

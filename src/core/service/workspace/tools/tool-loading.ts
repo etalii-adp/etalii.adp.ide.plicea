@@ -109,10 +109,7 @@ export class ProjectTools extends FollowingTools implements ToolsRun {
     this.watchPlaces(places);
     const { found, problems: notFound } = await this.find(places, placesIn([workspace, host], TOOL_REPOSITORIES));
     const problems: ToolProblem[] = [...this.rebuilt, ...notFound.map(message => ({ message }))];
-    const comes = new Set([
-      ...this.kinds().map(kind => kind.called),
-      ...Object.keys(this.given.statements.named ?? {}),
-    ]);
+    const comes = new Set([...this.kinds().map(kind => kind.name), ...Object.keys(this.given.statements.named ?? {})]);
     const loadedOf = new Map<string, { found: Found; loaded: LoadedTool }>();
     for (const tool of new Set(found.map(one => one.tool).filter(tool => !comes.has(tool)))) {
       /* the newest release found: Plicea comes with no version of it, so none of the same number stands in its way, as

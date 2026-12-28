@@ -277,9 +277,9 @@ export abstract class ChosenTools {
      (ToolNamed) by that, and every other tool without a kind by its folder (Peter, 2026-12-21: every tool has a row) */
   protected chosenBy(): Array<{ tool: string; name: string }> {
     const kinds = this.kinds();
-    const called = new Set(kinds.map(kind => kind.called));
+    const called = new Set<string>(kinds.map(kind => kind.name));
     return [
-      ...kinds.map(kind => ({ tool: kind.called, name: kind.name })),
+      ...kinds.map(kind => ({ tool: kind.name, name: kind.name })),
       ...Object.entries(this.given.statements.named ?? {}).flatMap(([tool, said]) =>
         !called.has(tool) && !said.kind && !said.system ? [{ tool, name: said.named?.name ?? tool }] : [],
       ),

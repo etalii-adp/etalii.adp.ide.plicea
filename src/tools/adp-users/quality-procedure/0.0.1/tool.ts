@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'procedure',
-  called: 'quality-procedure',
+  name: 'quality-procedure',
+  formerly: ['procedure'],
   label: 'Validation procedure',
   icon: 'clipboard',
   colour: 'green',

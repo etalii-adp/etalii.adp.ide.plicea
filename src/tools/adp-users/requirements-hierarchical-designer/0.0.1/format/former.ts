@@ -1,4 +1,4 @@
-/* The form the requirements of Plicea had before the Hierarchical Requirement Designer (the tool
+/* The form the requirements of Plicea had before the Hierarchical requirement designer (the tool
    knowledge-requirements): one JSON document of goals with the requirements under them, each with an id, a title, a
    text, a state and a priority. A file still in that form is read as the requirement document it becomes: a goal is an
    item and what is under it a requirement, numbered in the order they are written, the text the description, the

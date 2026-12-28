@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'yamlfile',
-  called: 'source-yaml',
+  name: 'source-yaml',
+  formerly: ['yamlfile'],
   label: 'YAML file',
   icon: 'filecode',
   colour: 'orange',

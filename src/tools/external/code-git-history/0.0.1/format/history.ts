@@ -1,4 +1,4 @@
-/* What the service of the Git History tool tells its page: the course of the history, a part of its commits, and the
+/* What the service of the Git history tool tells its page: the course of the history, a part of its commits, and the
    files there were at a moment. Moments are seconds since 1970. */
 import { nth } from '../../../../../core/platform/present';
 

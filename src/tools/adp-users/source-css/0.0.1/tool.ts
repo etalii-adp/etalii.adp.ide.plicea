@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'cssfile',
-  called: 'source-css',
+  name: 'source-css',
+  formerly: ['cssfile'],
   label: 'CSS file',
   icon: 'filecode',
   colour: 'blue',

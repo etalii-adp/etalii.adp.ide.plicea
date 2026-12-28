@@ -1,4 +1,4 @@
-/* What the BIM Model offers the agent a person set (src/core/platform/service/agent.ts): the building in words, each
+/* What the BIM model offers the agent a person set (src/core/platform/service/agent.ts): the building in words, each
    part with the id the functions take, and the functions that change it as the plan, the Toolbox, the Properties and
    the menus of the page do, through the same edits (../../format/edits/edits.ts). Each change answers what it made and what is
    wrong in the model afterwards. */

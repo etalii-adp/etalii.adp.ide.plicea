@@ -11,13 +11,13 @@ export const adding: ReadonlyArray<AgentFunction<string>> = [
   fn(
     'read_element',
     'Read an element, a storey or a type with its property sets.',
-    { id: ID },
-    ['id'],
+    { element: ID },
+    ['element'],
     (text, args) => {
       const model = modelOf(text);
-      const entity = model.get(textArg(args, 'id'));
+      const entity = model.get(textArg(args, 'element'));
       if (!entity) {
-        throw new Error(`Nothing in the model has the id ${textArg(args, 'id')}.`);
+        throw new Error(`Nothing in the model has the id ${textArg(args, 'element')}.`);
       }
       const element = elementIn(model, entity.id);
       const dims = Object.entries(element?.dims ?? {}).map(([name, value]) => `${name} ${metres(value)}`);

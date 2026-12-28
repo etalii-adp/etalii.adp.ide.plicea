@@ -24,7 +24,7 @@ export const needs = [
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under, and what Settings > Tools call it */
-export const named = { name: 'nodejs', label: 'Node.js' } as const satisfies ToolNamed;
+export const named = { name: 'library-nodejs', formerly: ['nodejs'], label: 'Node.js' } as const satisfies ToolNamed;
 
 /* what it runs itself: node, to say which one its settings lead to; each tool made of it declares it again */
 export const io = { commands: ['node'] } as const satisfies ToolIo;

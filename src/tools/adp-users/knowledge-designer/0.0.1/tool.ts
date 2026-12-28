@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'knowledgetable',
-  called: 'knowledge-designer',
+  name: 'knowledge-designer',
+  formerly: ['knowledgetable'],
   label: 'Knowledge table',
   icon: 'sheet',
   colour: 'yellow',
   stored: '.adp',
-  tool: 'table',
+  tool: 'knowledge-designer',
   word: 'Designer',
   files: true,
   areas: ['Knowledge management'],

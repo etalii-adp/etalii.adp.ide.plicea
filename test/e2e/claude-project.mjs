@@ -1,4 +1,4 @@
-/* The Claude Project Viewer in a browser on the program: node test/e2e/claude-project.mjs [name] (etalii.adp spec 119,
+/* The Claude project viewer in a browser on the program: node test/e2e/claude-project.mjs [name] (etalii.adp spec 119,
    T026). The program reads a Claude Code folder made of the tool's fixtures as the person's own: a new viewer shows
    nothing until a project is chosen in the Properties; then it lists the project's threads, newest first, a thread's
    conversation with its tool calls folded, a search and a state narrow the list; and a project of 500 threads, one of
@@ -68,7 +68,7 @@ async function withViewer(home) {
   const prompts = join(clone.folder, 'ai', 'prompts');
   await writeFile(
     join(prompts, FILE),
-    "# A Claude project, shown by Plicea's Claude Project Viewer: project is the id of the project it shows, chosen in the Properties.\n",
+    "# A Claude project, shown by Plicea's Claude project viewer: project is the id of the project it shows, chosen in the Properties.\n",
   );
   const adp = await readFile(join(prompts, '.adp'), 'utf8');
   await writeFile(
@@ -159,7 +159,7 @@ await test('the settings that name something on the computer say why once, besid
     await page.keyboard.press('Control+Alt+s');
     await page.locator('.st-page[data-page="Tools"]').click();
     await page.locator('.st-seg [data-level="project"]').click();
-    await page.locator('button[aria-label="Open the settings of Claude Project Viewer"]').click();
+    await page.locator('button[aria-label="Open the settings of Claude project viewer"]').click();
     await page.locator('.st-panel:not([hidden]) .st-row').first().waitFor();
     const tool = page.locator('.st-tool', { has: page.locator('.st-panel:not([hidden])') });
     equal(await tool.locator('.st-panel .st-locked').count(), 0, 'the notes under the settings of the panel');
@@ -240,4 +240,4 @@ if (process.env.SCREENSHOT) {
   });
 }
 
-process.exit(done('Claude Project Viewer walks'));
+process.exit(done('Claude project viewer walks'));

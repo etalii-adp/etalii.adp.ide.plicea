@@ -1,4 +1,4 @@
-/* How SNMP Devices is shared by a collaboration (spec 102): each device, watched value and setting an object of its own. */
+/* How SNMP devices is shared by a collaboration (spec 102): each device, watched value and setting an object of its own. */
 import { form as disk } from '../../disk/disk';
 import { sharingOf } from '../../format/sharing';
 

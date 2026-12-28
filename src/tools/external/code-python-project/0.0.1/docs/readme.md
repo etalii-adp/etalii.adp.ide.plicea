@@ -1,4 +1,4 @@
-# Python Project
+# Python project
 
 A designer for Python projects: the `pyproject.toml` of one project, a library, an application or both, and the folder it is in. The project is shown in the hierarchy wherever it sits, with the files and folders of its folder under it, and opens in a designer of its fields, its dependencies and its programs.
 

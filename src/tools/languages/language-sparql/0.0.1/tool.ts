@@ -9,7 +9,8 @@ import type { ToolDiscovery, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'sparqllang',
+  name: 'language-sparql',
+  formerly: ['sparqllang'],
   label: 'SPARQL language',
   serves: ['.rq', '.sparql'],
 } as const satisfies ToolNamed;

@@ -28,7 +28,7 @@ interface Wizard {
   fields: WizardFieldInfo[];
   tools: WizardToolInfo[];
   brief: string;
-  briefKind: string;
+  briefKind: KindName | '';
   examples: ProjectExampleInfo[];
   hosting: HostingServiceInfo[];
 }
@@ -42,6 +42,9 @@ export interface Icons {
   readonly all: readonly IconGroup[];
   readonly count: number;
 }
+
+/* the names of the kinds something is kept by */
+const namesOf = (by: Readonly<Record<KindName, unknown>>): KindName[] => Object.keys(by) as KindName[];
 
 /* What the product offers: its version, the kinds and what each takes, the tools and their settings. */
 export class CatalogueStore {
@@ -65,23 +68,24 @@ export class CatalogueStore {
   async load(): Promise<void> {
     const snapshot = await this.link.call(Catalogue.method.read, {});
     this.product = snapshot.product;
-    this.defaultAccepts = snapshot.defaultAccepts;
+    this.defaultAccepts = snapshot.defaultAccepts as KindName[];
     /* read again while a project is open, as when a tool was added or taken away while the program runs: a kind
        that is no longer there is gone here too */
-    const there = new Set(snapshot.kinds.map(kind => kind.name));
-    for (const name of Object.keys(this.kinds)) {
+    const there = new Set<string>(snapshot.kinds.map(kind => kind.name));
+    for (const name of namesOf(this.kinds)) {
       if (!there.has(name)) {
         drop(this.kinds, name);
       }
     }
-    for (const name of Object.keys(this.takes)) {
+    for (const name of namesOf(this.takes)) {
       if (!there.has(name)) {
         drop(this.takes, name);
       }
     }
     for (const kind of snapshot.kinds) {
-      this.kinds[kind.name] = {
-        name: kind.name,
+      const name = kind.name as KindName;
+      this.kinds[name] = {
+        name,
         label: kind.label,
         icon: kind.icon,
         colour: kind.colour,
@@ -109,7 +113,7 @@ export class CatalogueStore {
           : {}),
       };
       if (kind.takes.length) {
-        this.takes[kind.name] = kind.takes;
+        this.takes[name] = kind.takes as KindName[];
       }
     }
     for (const [tool, word] of Object.entries(snapshot.words)) {
@@ -140,7 +144,7 @@ export class CatalogueStore {
     const wizard = await this.link.call(Catalogue.method.readProjectWizard, {});
     const element = (raw: RecipeElement): RecipeElementInfo => ({
       name: raw.name,
-      kind: raw.kind,
+      kind: raw.kind as KindName,
       icon: raw.icon,
       children: raw.children.map(element),
     });
@@ -190,7 +194,7 @@ export class CatalogueStore {
       })),
       tools: wizard.tools.map(tool => ({
         id: tool.id,
-        kind: tool.kind,
+        kind: tool.kind as KindName,
         label: tool.label,
         about: tool.about,
         keywords: tool.keywords,
@@ -203,7 +207,7 @@ export class CatalogueStore {
         recipe: tool.recipe,
       })),
       brief: wizard.brief,
-      briefKind: wizard.briefKind,
+      briefKind: wizard.briefKind as KindName | '',
       examples: wizard.examples.map(example => ({
         id: example.id,
         name: example.name,
@@ -265,7 +269,7 @@ export class CatalogueStore {
     return this.wizard?.brief ?? '';
   }
   /* the kind of the document a new project starts with */
-  get briefKind(): string {
+  get briefKind(): KindName | '' {
     return this.wizard?.briefKind ?? '';
   }
   /* the questions that are asked for a size, and the recipes that are offered for a size and the options that were
@@ -280,11 +284,11 @@ export class CatalogueStore {
 
   /* the names of the kinds a tool is for */
   kindsOf(tool: ToolName): KindName[] {
-    return Object.keys(this.kinds).filter(name => present(this.kinds[name], 'this.kinds[name]').tool === tool);
+    return namesOf(this.kinds).filter(name => present(this.kinds[name], 'this.kinds[name]').tool === tool);
   }
   /* the kinds that are what is asked */
   kindsWhere(is: (kind: KindInfo) => boolean): KindName[] {
-    return Object.keys(this.kinds).filter(name => is(present(this.kinds[name], 'this.kinds[name]')));
+    return namesOf(this.kinds).filter(name => is(present(this.kinds[name], 'this.kinds[name]')));
   }
   /* a kind the catalogue does not know still shows, as a plain file */
   kind(name: KindName): KindInfo {

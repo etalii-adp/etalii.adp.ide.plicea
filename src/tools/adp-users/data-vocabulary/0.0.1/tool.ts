@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'vocabulary',
-  called: 'data-vocabulary',
+  name: 'data-vocabulary',
+  formerly: ['vocabulary'],
   label: 'Vocabulary',
   icon: 'list',
   colour: 'purple',

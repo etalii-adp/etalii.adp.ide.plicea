@@ -3,14 +3,14 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../../core/platform/kind';
 
 export const kind = {
-  name: 'ghactions',
-  called: 'github-actions',
+  name: 'github-actions',
+  formerly: ['ghactions'],
   label: 'GitHub Actions',
   icon: 'flow',
   colour: 'blue',
   stored: '.yml',
   also: ['.yaml'],
-  tool: 'ghactions',
+  tool: 'github-actions',
   word: 'Diagram',
   files: true,
   text: true,

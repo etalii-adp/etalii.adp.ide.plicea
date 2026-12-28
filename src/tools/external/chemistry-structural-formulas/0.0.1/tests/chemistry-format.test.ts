@@ -1,4 +1,4 @@
-/* The Chemical Markup Language as the Chemistry Structural Formula Designer reads and writes it (format/): atoms and
+/* The Chemical Markup Language as the Chemistry structural formula reads and writes it (format/): atoms and
    bonds in their full and compact forms, places in two and three dimensions, what a chemist reads from a molecule
    (formula, masses, hydrogens, rings), SMILES both ways, what is wrong in a file, and a change written as splices that
    leave everything else of the file as it was. */
@@ -43,7 +43,7 @@ const FORMALDEHYDE = `<?xml version="1.0"?>
 </cml>
 `;
 
-/* a molecule made from its SMILES, as the designer and the agent make one */
+/* a molecule made from its SMILES, as the diagram and the agent make one */
 const made = (smiles: string) => {
   const structure: Parameters<typeof addSmilesMolecule>[0] = { molecules: [] };
   addSmilesMolecule(structure, smiles);

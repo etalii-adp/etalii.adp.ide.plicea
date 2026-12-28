@@ -4,6 +4,7 @@
    for the pages (client.js), with its styles, the first time it needs a part of it, lending it first what it takes of
    the page (plicea:lent/client, scripts/tools.mjs). A tool whose package is taken out of the folder, and out of the index, is not
    on the page; nothing is built anew for it. */
+import type { KindName } from '../../platform/shapes';
 import type { ToolShared } from '../../platform/kind';
 import type { ToolService } from '../../platform/service/statement';
 import { importsRefused, lendFor, lentNow } from '../loaded';
@@ -43,8 +44,7 @@ export interface PagePackageIndex {
     readonly version?: string;
     /* the set it is of, as its folder under src/tools/ */
     readonly set?: string;
-    readonly name?: string;
-    readonly called?: string;
+    readonly name?: KindName;
     readonly package: string;
     readonly page?: PageSaid;
   }>;
@@ -140,7 +140,7 @@ export function packagedPageTools(
       }
       return made.client;
     };
-    const kind = entry.name && entry.called ? { name: entry.name, called: entry.called } : undefined;
+    const kind = entry.name ? { name: entry.name } : undefined;
     const one: PageTool = {
       tool: entry.tool,
       ...(entry.version ? { version: entry.version } : {}),

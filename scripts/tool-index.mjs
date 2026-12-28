@@ -141,7 +141,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     const told = JSON.parse(await readText(join(into, 'tool.json')));
     tools.push({
       tool,
-      ...(kind ? { type: `adp/${kind.name}`, name: kind.name, called: kind.called } : {}),
+      ...(kind ? { type: `adp/${kind.name}`, name: kind.name } : {}),
       version: version,
       set: relative(join(root, 'src', 'tools'), dirname(dirname(folder)))
         .split(sep)
@@ -183,11 +183,11 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
   await writeText(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
   /* what a page reads of them before it loads any (src/core/loader/client/page-packages.ts), as a module of its own, so that
      a page takes in neither the tool.json of each nor the settings schemas */
-  const page = tools.map(({ tool, version, name, called, set, package: at, page: said }) => ({
+  const page = tools.map(({ tool, version, name, set, package: at, page: said }) => ({
     tool,
     version,
     set,
-    ...(name ? { name, called } : {}),
+    ...(name ? { name } : {}),
     package: at,
     ...(said ? { page: said } : {}),
   }));

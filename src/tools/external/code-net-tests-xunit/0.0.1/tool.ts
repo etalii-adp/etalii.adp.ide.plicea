@@ -32,7 +32,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: '.NET XUnit Tests',
+  label: '.NET xUnit tests',
   kinds: ['adp/code-net-solution', 'adp/code-net-project', 'adp/structure-group', 'adp/structure-area'],
 } as const satisfies ToolAddedTo;
 

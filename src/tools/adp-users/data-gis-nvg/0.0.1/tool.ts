@@ -4,13 +4,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'nvg',
-  called: 'data-gis-nvg',
+  name: 'data-gis-nvg',
+  formerly: ['nvg'],
   label: 'NATO Vector Graphics data',
   icon: 'flag',
   colour: 'olive',
   stored: '.nvg',
-  tool: 'nvg',
+  tool: 'data-gis-nvg',
   word: 'Designer',
   files: true,
   text: true,

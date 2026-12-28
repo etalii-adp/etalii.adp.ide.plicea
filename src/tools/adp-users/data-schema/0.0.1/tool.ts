@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'schema',
-  called: 'data-schema',
+  name: 'data-schema',
+  formerly: ['schema'],
   label: 'Schema',
   icon: 'braces',
   colour: 'yellow',
   stored: '.schema.json',
-  tool: 'schema',
+  tool: 'data-schema',
   word: 'Designer',
   options: {
     'field-types': ['string', 'int', 'decimal', 'boolean', 'date', 'datetime', 'enum', 'object', 'array'],

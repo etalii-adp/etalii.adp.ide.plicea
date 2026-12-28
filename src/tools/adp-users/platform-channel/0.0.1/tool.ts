@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'channel',
-  called: 'platform-channel',
+  name: 'platform-channel',
+  formerly: ['channel'],
   label: 'Message channel',
   icon: 'queue',
   colour: 'green',

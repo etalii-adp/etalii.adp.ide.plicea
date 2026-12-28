@@ -7,19 +7,19 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netproj',
-  called: 'code-net-project',
-  label: '.NET Project',
+  name: 'code-net-project',
+  formerly: ['netproj'],
+  label: '.NET project',
   icon: 'filecode',
   colour: 'purple',
   /* the folder of its project file, as a Solution Explorer shows a project: the project file is named after the
      folder (Atlas.Grid/Atlas.Grid.csproj) and is the document, and the C# files and folders it holds are under it */
   stored: ['*.csproj'],
   /* its C# files, and the canvases of its structure (code-net-project-structure) */
-  takes: ['csharp', 'netstructure'],
+  takes: ['source-csharp', 'code-net-project-structure'],
   holdsFiles: true,
   holdsGroups: true,
-  tool: 'netproj',
+  tool: 'code-net-project',
   word: 'Designer',
   files: true,
   text: true,

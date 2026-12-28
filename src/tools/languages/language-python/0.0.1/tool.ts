@@ -9,7 +9,8 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'pythonlang',
+  name: 'language-python',
+  formerly: ['pythonlang'],
   label: 'Python language',
   serves: ['.py', '.pyi'],
 } as const satisfies ToolNamed;

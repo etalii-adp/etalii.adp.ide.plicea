@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'toolbuilder',
-  called: 'ide-tool-builder',
+  name: 'ide-tool-builder',
+  formerly: ['toolbuilder'],
   label: 'Tool builder',
   icon: 'hammer',
   colour: 'orange',
   stored: '.adpt',
-  tool: 'toolbuilder',
+  tool: 'ide-tool-builder',
   word: 'Designer',
   files: true,
   everywhere: true,

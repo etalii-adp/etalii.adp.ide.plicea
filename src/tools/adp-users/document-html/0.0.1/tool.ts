@@ -3,13 +3,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'htmldoc',
-  called: 'document-html',
+  name: 'document-html',
+  formerly: ['htmldoc'],
   label: 'HTML document',
   icon: 'globe',
   colour: 'muted',
   stored: '.html',
-  tool: 'html',
+  tool: 'document-html',
   word: 'Editor',
   files: true,
   text: true,

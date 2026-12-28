@@ -4,13 +4,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../../core/platform/kind';
 
 export const kind = {
-  name: 'speckit',
-  called: 'github-spec-kit',
+  name: 'github-spec-kit',
+  formerly: ['speckit'],
   label: 'Spec Kit',
   icon: 'clipboard',
   colour: 'purple',
   stored: '.speckit.yaml',
-  tool: 'speckit',
+  tool: 'github-spec-kit',
   word: 'Designer',
   adopts: true,
   files: true,

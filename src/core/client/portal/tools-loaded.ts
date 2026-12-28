@@ -5,6 +5,7 @@
 import { provideTools } from '../../loader/set';
 import { addedBy, PAGE_TOOLS } from '../../loader/client/page-tools';
 import type { ToolClient } from '../contract/statement';
+import { saidNow } from '../../loader/package-said';
 import { faceOwner, importsRefused, lendFor, lentNow, unlendFacesOf, packageAddress } from '../../loader/loaded';
 import { sharedWithLoaded, type LoadedTool } from '../../loader/tool-sets';
 import { LoadedRegistry } from '../../loader/registry';
@@ -138,12 +139,13 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     try {
       const made = await present(importing.get(tool), 'importing.get(tool)')();
       /* a tool of a kind is that tool; a tool without a kind, as the xUnit tests or a library, is taken in too */
-      if (!made.tool || (made.tool.kind && made.tool.kind.called !== tool)) {
+      const shared = made.tool && saidNow(tool, made.tool);
+      if (!shared || (shared.kind && shared.kind.name !== tool)) {
         continue;
       }
       loaded.push({
         package: { tool, version, plicea: '', client, ...(style ? { style } : {}) },
-        shared: made.tool,
+        shared,
         ...(made.service ? { service: made.service } : {}),
         ...(made.reads ? { reads: made.reads } : {}),
         ...(made.client ? { client: made.client } : {}),

@@ -32,7 +32,7 @@ export interface PageTool {
   /* the version of it Plicea comes with, as its package says */
   readonly version?: string;
   /* the name and the type of its kind; a tool without a kind adds ways to the kinds of others */
-  readonly kind?: Pick<ToolKind, 'name' | 'called'>;
+  readonly kind?: Pick<ToolKind, 'name'>;
   /* whether a tool with a kind adds ways to the kinds of others too */
   readonly adds?: boolean;
   /* whether it reads a file that names no kind */
@@ -61,7 +61,7 @@ export interface Later {
   readonly inside?: InsideForm<unknown>;
 }
 
-const typeOf = (called: string): string => `adp/${called}`;
+const typeOf = (name: string): string => `adp/${name}`;
 /* the ways a tool adds, each saying which tool adds it, so that it shows on the items that tool was added to */
 export const addedBy = (tool: string, adds: NonNullable<ToolClient['adds']>): NonNullable<ToolClient['adds']> =>
   adds.map(added => ({ ...added, tool: typeOf(tool) }));
@@ -73,7 +73,7 @@ export class PageTools {
   private readonly adders: Array<() => Promise<ToolClient>> = [];
   readonly shown = new ShownTools([], this.loads, () => Promise.all(this.adders.map(load => load())));
   /* every kind, as a statement that says its kind's name and type alone */
-  readonly kindsOnly: Array<{ kind: Pick<ToolKind, 'name' | 'called'> }> = [];
+  readonly kindsOnly: Array<{ kind: Pick<ToolKind, 'name'> }> = [];
   /* the forms, what keeps each from reading a document and how documents hold items, filled as they come */
   readonly forms: Record<string, DiskForm<unknown>> = {};
   readonly reads: Record<string, Reads> = {};
@@ -196,10 +196,10 @@ export class PageTools {
         }
         continue;
       }
-      const { name, called } = one.kind;
+      const { name } = one.kind;
       this.toolOf.set(name, { tool: one.tool, ...(one.version ? { version: one.version } : {}) });
-      const type = typeOf(called);
-      this.kindsOnly.push({ kind: { name, called } });
+      const type = typeOf(name);
+      this.kindsOnly.push({ kind: { name } });
       if (one.unnamed) {
         if (this.unnamed) {
           throw new Error(`${this.unnamed} and ${type} both read unnamed files`);

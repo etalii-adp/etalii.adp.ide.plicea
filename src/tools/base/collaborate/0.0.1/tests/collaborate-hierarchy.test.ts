@@ -40,8 +40,8 @@ const canvas = (): CanvasDocument => ({
 });
 
 test("an area's canvas is its objects and back, and a moved card is the only object that changes", () => {
-  assert.equal(sharedFormOf('area')?.fileKind, 'adp/structure-area@0.0.1');
-  assert.equal(sharedFormOf('group')?.fileKind, 'adp/structure-group@0.0.1');
+  assert.equal(sharedFormOf('structure-area')?.fileKind, 'adp/structure-area@0.0.1');
+  assert.equal(sharedFormOf('structure-group')?.fileKind, 'adp/structure-group@0.0.1');
   const shared = canvasSharedOf(canvas());
   assert.deepEqual(canvasDocOf(shared), canvas());
   assert.deepEqual(
@@ -90,11 +90,11 @@ const item = (id: string, name: string, kind: string, parent: Item | null, child
   return made;
 };
 function tree(): Tree {
-  const map = item('map0000000', 'Platform map', 'testnote', null);
-  const loops = item('loop000000', 'Dynamics', 'testnote', null);
-  const text = item('text000000', 'Overview', 'testfoldernote', null);
-  const empty = item('empt000000', 'Notes', 'group', null, []);
-  const area = item('area000000', 'Documentation', 'area', null, [map, loops, text, empty]);
+  const map = item('map0000000', 'Platform map', 'test-note', null);
+  const loops = item('loop000000', 'Dynamics', 'test-note', null);
+  const text = item('text000000', 'Overview', 'test-folder-note', null);
+  const empty = item('empt000000', 'Notes', 'structure-group', null, []);
+  const area = item('area000000', 'Documentation', 'structure-area', null, [map, loops, text, empty]);
   const root = item('root000000', 'Atlas Platform', 'structure-solution', null, [area]);
   return {
     root,
@@ -228,7 +228,7 @@ test('an area is shared with what is under it: its items, its canvas and its doc
   assert.equal(at.canvases.get('area000000')?.places[0]?.x, 120);
 
   /* the host adds a test note under the area: Ana is sent it, with its document */
-  const sketch = item('skch000000', 'Sketch', 'testnote', area);
+  const sketch = item('skch000000', 'Sketch', 'test-note', area);
   (area.children as Item[]).push(sketch);
   at.docs.set(sketch.id, { objects: [] });
   host.tell();

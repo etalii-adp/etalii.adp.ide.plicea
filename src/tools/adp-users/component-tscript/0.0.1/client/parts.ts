@@ -9,7 +9,7 @@ import type { Item, ItemChecked, ToolHost } from '../../../../../core/client/por
 import { kind } from '../tool';
 
 /** The type the service of the tool is called by, for what it tells of a build. */
-export const TYPE = `adp/${kind.called}`;
+export const TYPE = `adp/${kind.name}`;
 
 export interface Said {
   readonly words: string;

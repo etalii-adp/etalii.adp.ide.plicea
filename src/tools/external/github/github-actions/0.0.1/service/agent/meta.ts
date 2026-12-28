@@ -21,7 +21,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     when: 'Use it to add a job with all its steps in one call, or a job that calls another workflow.',
     examples: [
       {
-        id: 'test',
+        job: 'test',
         name: 'Test',
         needs: ['build'],
         steps: [{ uses: 'actions/checkout@v7' }, { name: 'Run the tests', run: 'npm test' }],

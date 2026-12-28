@@ -44,7 +44,7 @@ test('a task of a Spec Kit in a clone is ticked by writing one character of its 
     /* the example's Spec Kit is a file of its top level, and its folders are beside it */
     const owner: Item = project.solution.root;
     assert.ok(
-      owner.children?.some(one => one.kind === 'speckit'),
+      owner.children?.some(one => one.kind === 'github-spec-kit'),
       'the top level holds a Spec Kit item',
     );
     assert.ok(owner.files?.includes(TASKS), `${TASKS} is a file of the level: ${owner.files?.slice(0, 8).join(', ')}`);
@@ -79,7 +79,7 @@ test('a plain .speckit.yaml file of a level of a clone is added as a Spec Kit, a
   await Promise.all([storage.catalogue.load(), storage.projects.load()]);
   const project = await storage.open((await storage.projects.add(clone.folder)).id);
   try {
-    assert.equal(storage.catalogue.kinds.speckit?.adopts, true, 'the Spec Kit kind adopts files');
+    assert.equal(storage.catalogue.kinds['github-spec-kit']?.adopts, true, 'the Spec Kit kind adopts files');
     const text = '# Another Spec Kit\nroot: ..\n';
     /* Documentation does not take a Spec Kit, so a file of its ending is a plain file there until it is added */
     await writeFile(join(clone.folder, 'documentation', 'plans.speckit.yaml'), text);
@@ -93,11 +93,17 @@ test('a plain .speckit.yaml file of a level of a clone is added as a Spec Kit, a
     assert.ok(level, 'Documentation');
     await project.solution.expand(level, {});
     assert.ok(level.children?.length, 'what Documentation holds is read');
-    assert.ok(!level.children.some(one => one.kind === 'speckit'), 'no Spec Kit in Documentation before it is added');
+    assert.ok(
+      !level.children.some(one => one.kind === 'github-spec-kit'),
+      'no Spec Kit in Documentation before it is added',
+    );
     /* a file whose name does not end in the kind's ending is refused, and changes nothing */
-    assert.equal((await refused(project.solution.add(level, 'speckit', '', 'other-plans.yaml'))).code, 'invalid');
-    const { item } = await project.solution.add(level, 'speckit', '', 'plans.speckit.yaml');
-    assert.equal(item.kind, 'speckit');
+    assert.equal(
+      (await refused(project.solution.add(level, 'github-spec-kit', '', 'other-plans.yaml'))).code,
+      'invalid',
+    );
+    const { item } = await project.solution.add(level, 'github-spec-kit', '', 'plans.speckit.yaml');
+    assert.equal(item.kind, 'github-spec-kit');
     assert.equal(item.name, 'plans');
     const at = join(clone.folder, 'documentation');
     assert.equal(await readFile(join(at, 'plans.speckit.yaml'), 'utf8'), text, 'the file stays as it was');
@@ -106,7 +112,10 @@ test('a plain .speckit.yaml file of a level of a clone is added as a Spec Kit, a
       /file: plans\.speckit\.yaml, name: "plans", kind: adp\/github-spec-kit@0\.0\.1/,
     );
     /* and once it is an element, it is not added again */
-    assert.equal((await refused(project.solution.add(level, 'speckit', '', 'plans.speckit.yaml'))).code, 'invalid');
+    assert.equal(
+      (await refused(project.solution.add(level, 'github-spec-kit', '', 'plans.speckit.yaml'))).code,
+      'invalid',
+    );
   } finally {
     workspace.opened.close();
   }

@@ -4,4 +4,4 @@
    knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('promptqueue', 'adp/ai-prompt-queue@0.0.1', 'Prompt queue');
+export const form: Sharing = kit => kit.textForm('ai-prompt-queue', 'adp/ai-prompt-queue@0.0.1', 'Prompt queue');

@@ -43,29 +43,33 @@ await test('the panel of Node.js says which node its path leads to before OK, an
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
     await settingsOpen(page);
-    for (const name of ['dotnet', 'nodejs', 'cargo', 'pythonenv']) {
+    for (const name of ['library-dotnet', 'library-nodejs', 'library-rust', 'library-python']) {
       await page.locator(`[id="st-tools.${name}"]`).waitFor();
     }
     if (process.env.SHOT) {
-      for (const name of ['dotnet', 'nodejs', 'cargo', 'pythonenv']) {
+      for (const name of ['library-dotnet', 'library-nodejs', 'library-rust', 'library-python']) {
         await panelOpen(page, name);
         await page.locator(`.st-row[data-key="toolOwn.${name}.program"] .st-found`).waitFor();
         await page.locator(`.st-row[data-key="tools.${name}"]`).evaluate(row => row.scrollIntoView());
         await page.locator('#settings').screenshot({ path: join(process.env.SHOT, `settings-${name}.png`) });
       }
     }
-    await panelOpen(page, 'nodejs');
+    await panelOpen(page, 'library-nodejs');
     /* a project never says which program runs on the computer: only the person and the host instance do */
     await page.locator('.st-levels [data-level="project"]').click();
-    equal(await page.locator('[id="st-toolOwn.nodejs.program"]').isDisabled(), true, 'the path is closed to a project');
+    equal(
+      await page.locator('[id="st-toolOwn.library-nodejs.program"]').isDisabled(),
+      true,
+      'the path is closed to a project',
+    );
     await page.locator('.st-levels [data-level="user"]').click();
-    await found(page, 'nodejs', `Node.js ${process.version}, `);
+    await found(page, 'library-nodejs', `Node.js ${process.version}, `);
 
     /* a path that leads nowhere is said to, and one that does is said what it leads to, before OK */
-    const path = page.locator('[id="st-toolOwn.nodejs.program"]');
+    const path = page.locator('[id="st-toolOwn.library-nodejs.program"]');
     await path.fill(join(program.home, 'nowhere'));
     await path.press('Tab');
-    const wrong = await found(page, 'nodejs', 'leads to no program called node');
+    const wrong = await found(page, 'library-nodejs', 'leads to no program called node');
     equal(
       await wrong.evaluate(line => line.classList.contains('st-wrong')),
       true,
@@ -73,9 +77,9 @@ await test('the panel of Node.js says which node its path leads to before OK, an
     );
     await path.fill(dirname(process.execPath));
     await path.press('Tab');
-    await found(page, 'nodejs', `Node.js ${process.version}, `);
+    await found(page, 'library-nodejs', `Node.js ${process.version}, `);
 
-    const variables = page.locator('.st-row[data-key="toolOwn.nodejs.variables"]');
+    const variables = page.locator('.st-row[data-key="toolOwn.library-nodejs.variables"]');
     await variables.locator('button', { hasText: 'Add' }).click();
     for (const [field, value] of [
       ['Name', 'PLICEA_TEST'],
@@ -88,7 +92,7 @@ await test('the panel of Node.js says which node its path leads to before OK, an
     await ok(page);
 
     await settingsOpen(page);
-    await panelOpen(page, 'nodejs');
+    await panelOpen(page, 'library-nodejs');
     equal(await path.inputValue(), dirname(process.execPath), 'the path of node that is kept');
     equal(await variables.locator('input[aria-label="Name of entry 1"]').inputValue(), 'PLICEA_TEST', 'its name');
     equal(await variables.locator('input[aria-label="Value of entry 1"]').inputValue(), 'here', 'its value');

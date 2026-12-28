@@ -1,4 +1,4 @@
-/* The settings of the Claude Project Viewer, in its settings panel (Settings > Tools, under its row), as data-model.md
+/* The settings of the Claude project viewer, in its settings panel (Settings > Tools, under its row), as data-model.md
    of etalii.adp spec 119 says them: the source its projects and threads are read from (FR-010), what that source needs
    (FR-010a to FR-010c), and the claude.ai sign-in token the plan usage is read with (FR-030). A key is a secret: the
    program keeps it for the person or for the host instance, never in a project, a workspace or a browser, and the

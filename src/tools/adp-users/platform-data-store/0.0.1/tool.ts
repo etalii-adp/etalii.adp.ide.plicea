@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'datastore',
-  called: 'platform-data-store',
+  name: 'platform-data-store',
+  formerly: ['datastore'],
   label: 'Data store',
   icon: 'database',
   colour: 'yellow',

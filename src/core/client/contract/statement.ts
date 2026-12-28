@@ -1,6 +1,7 @@
 /* What a tool's folder declares of itself to the pages, in its client/client.ts (etalii.adp spec 110, FR-022): how it
    shows, what the Properties say of it, and the language of its files. Typed, so that a mistake in its shape is a type
    error, and gathered by tools.mjs from the file alone. */
+import type { KindName } from '../../platform/shapes';
 import type { VNode } from 'preact';
 import type { KeptView } from './contract';
 import type { RunConfiguration } from './page-parts';
@@ -8,14 +9,14 @@ import type { Tool, ToolHost } from './host-shell';
 import type { MenuEntry } from './popups';
 import type { DocMode, Item, PropGroup, ToolSetting } from './types';
 import type { Language, ToolLook } from '../../platform/client/language';
-import type { ToolNamed } from '../../platform/kind';
+import type { REPOSITORY, ToolNamed } from '../../platform/kind';
 
 /* A way of showing an item of another tool's kind, which a tool adds to that kind: its button
    stands right of the ways the kind's own tool shows, and the item opens in one of those all the same. */
 export interface AddedWay {
   /* the name of the kind it shows items of, or REPOSITORY of src/core/platform/kind.ts, which stands for every item that is a Git repository, whatever its
      kind (Peter, 2026-12-23): the project itself, and a link to another repository */
-  readonly kind: string;
+  readonly kind: KindName | typeof REPOSITORY;
   /* its button */
   readonly way: Exclude<DocMode, 'editor'>;
   /* what draws an item of the kind shown so */
@@ -26,7 +27,7 @@ export interface AddedWay {
      shows only there), as All Tests of a .NET solution */
   readonly runs?: (items: readonly Item[], host: ToolHost) => readonly RunConfiguration[];
   /* where the way shows only on the items a person added its tool to (Item.tools): the tool's name as they add it, as
-     .NET XUnit Tests; without it the way shows on every item of the kind */
+     .NET xUnit tests; without it the way shows on every item of the kind */
   readonly added?: string;
   /* whether a guest of a collaboration sees it as well, where it shows only on the items its tool was added to: it asks
      its service only for what guests may look at (ToolCall.looked) */

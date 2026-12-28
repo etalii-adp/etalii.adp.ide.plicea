@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'graphqlquery',
-  called: 'data-query-graphql',
+  name: 'data-query-graphql',
+  formerly: ['graphqlquery'],
   label: 'GraphQL query',
   icon: 'code',
   colour: 'red',

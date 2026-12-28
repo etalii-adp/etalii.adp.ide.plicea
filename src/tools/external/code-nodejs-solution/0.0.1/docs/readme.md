@@ -1,4 +1,4 @@
-# Node.JS Solution
+# Node.js solution
 
 A designer for Node.js solutions: the root `package.json` of an npm workspace, which holds the packages of a TypeScript or JavaScript solution, shown in the hierarchy and opened in a designer of its workspaces, scripts and dependencies.
 

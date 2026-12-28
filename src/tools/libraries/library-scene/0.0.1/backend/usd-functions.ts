@@ -204,7 +204,7 @@ export const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
     'Sets the colour a shape is drawn in, binds a material to a prim, or shows or hides it.',
     {
       prim: PRIM,
-      color: {
+      colour: {
         type: 'array',
         items: { type: 'number', minimum: 0, maximum: 1 },
         minItems: 3,
@@ -218,7 +218,7 @@ export const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
     (doc, args) => {
       const path = textArg(args, 'prim');
       let edited: Edited = { text: doc, paths: [path] };
-      const colour = sharesArg(args, 'color', 3);
+      const colour = sharesArg(args, 'colour', 3);
       if (colour) {
         const prim = readUsd(doc).byPath.get(path);
         const shader = prim?.type === 'Shader' || prim?.type.endsWith('Light');

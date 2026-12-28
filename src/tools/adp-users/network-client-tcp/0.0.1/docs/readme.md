@@ -1,6 +1,6 @@
-# TCP Client
+# TCP client
 
-A TCP Client keeps what you send to a service over a TCP connection, sends it, and says whether what comes back is valid by the checks you give.
+A TCP client keeps what you send to a service over a TCP connection, sends it, and says whether what comes back is valid by the checks you give.
 
 ![A saved request over TCP with the line it sends, and below it the text that came back with its checks](network-client-tcp.png)
 

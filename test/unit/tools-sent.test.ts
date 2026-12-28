@@ -23,17 +23,14 @@ const sent = (tool: string, more: Partial<ToolPackage> = {}, files: Record<strin
   package: said(tool, more),
   files: {
     'client.js': 'export const client = {};',
-    'service.js': `export const tool = { kind: { name: 'madehere', called: '${tool}' } };`,
+    'service.js': `export const tool = { kind: { name: '${tool}' } };`,
     ...files,
   },
 });
 
 test('the page of a host sends the tool of a kind Plicea does not come with, and those it needs that Plicea lacks', async () => {
   const tools = new PageTools();
-  tools.say([
-    { tool: 'bundled', version: '0.0.1', kind: { name: 'bundledkind', called: 'bundled' } },
-    { tool: 'bundled-library' },
-  ]);
+  tools.say([{ tool: 'bundled', version: '0.0.1', kind: { name: 'bundled-kind' } }, { tool: 'bundled-library' }]);
   tools.runs(
     new Map([
       ['made-here', '0.1.0'],
@@ -41,8 +38,8 @@ test('the page of a host sends the tool of a kind Plicea does not come with, and
       ['bundled', '0.2.0'],
     ]),
     new Map([
-      ['madehere', 'made-here'],
-      ['bundledkind', 'bundled'],
+      ['made-here', 'made-here'],
+      ['bundled-kind', 'bundled'],
     ]),
   );
   const range = '>=0.0.1';
@@ -62,7 +59,7 @@ test('the page of a host sends the tool of a kind Plicea does not come with, and
     }
     return Promise.resolve(at);
   };
-  const all = await toolsSent('madehere', read, tools);
+  const all = await toolsSent('made-here', read, tools);
   assert.deepEqual(
     all.map(one => [one.package.tool, Object.keys(one.files)]),
     [
@@ -72,10 +69,10 @@ test('the page of a host sends the tool of a kind Plicea does not come with, and
   );
   assert.deepEqual(sentIn(JSON.stringify(all)), all);
   /* the guests are told the version of such a tool too */
-  assert.equal(tools.versionOf('madehere'), '0.1.0');
-  assert.equal(tools.versionOf('bundledkind'), '0.2.0');
+  assert.equal(tools.versionOf('made-here'), '0.1.0');
+  assert.equal(tools.versionOf('bundled-kind'), '0.2.0');
   /* a tool Plicea comes with is not sent, in whichever version it runs, nor one that is not there */
-  await assert.rejects(toolsSent('bundledkind', read, tools), /does not share that/);
+  await assert.rejects(toolsSent('bundled-kind', read, tools), /does not share that/);
   await assert.rejects(toolsSent('nothing', read, tools), /does not share that/);
 });
 
@@ -126,7 +123,7 @@ test('a tool that was sent is taken in as what it says it is, and as no other to
   const loaded = await loadedOfSent([sent('made-here')], address);
   assert.deepEqual(
     loaded.map(one => [one.shared.kind?.name, one.package.version]),
-    [['madehere', '0.1.0']],
+    [['made-here', '0.1.0']],
   );
   const other = sent(
     'made-here',

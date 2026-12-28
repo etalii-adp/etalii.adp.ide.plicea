@@ -34,7 +34,7 @@ export const properties: ReadonlyArray<AgentFunction<Doc>> = [
       holds: HOLDS,
       via: VIA,
       shows: SHOWS,
-      nameFrom: NAME_FROM,
+      name_from: NAME_FROM,
       calculate: CALCULATE,
     },
     ['name', 'type'],
@@ -117,7 +117,7 @@ export const properties: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'set_rollup',
     'Says what a rollup fetches, what it shows of each and whether it calculates them; what is not given stays.',
-    { property: PROPERTY, via: VIA, shows: SHOWS, nameFrom: NAME_FROM, calculate: CALCULATE },
+    { property: PROPERTY, via: VIA, shows: SHOWS, name_from: NAME_FROM, calculate: CALCULATE },
     ['property'],
     change((table, args) => {
       const property = propertyAt(table, textArg(args, 'property'));

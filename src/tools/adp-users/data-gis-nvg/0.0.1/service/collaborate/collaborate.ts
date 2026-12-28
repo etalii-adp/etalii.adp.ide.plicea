@@ -3,4 +3,4 @@
    text it is. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('nvg', 'adp/data-gis-nvg@0.0.1', 'NATO Vector Graphics data');
+export const form: Sharing = kit => kit.textForm('data-gis-nvg', 'adp/data-gis-nvg@0.0.1', 'NATO Vector Graphics data');

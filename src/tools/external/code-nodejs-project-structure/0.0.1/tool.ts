@@ -1,4 +1,4 @@
-/* The structure of a Node.js project on a canvas (Peter, 2026-12-23), as the .NET C# Project Structure shows that of a
+/* The structure of a Node.js project on a canvas (Peter, 2026-12-23), as the .NET C# project structure shows that of a
    .NET project: the classes, interfaces, types, enums, exported functions and modules found in the folder of
    the canvas and every folder below it are offered in the Toolbox, beside the shapes of UML and of flowcharts, the design
    patterns and notes; a person puts them on the canvas and links them. A canvas is a file of its own, and the Node.js Project
@@ -15,13 +15,13 @@ import type {
 } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'nodestructure',
-  called: 'code-nodejs-project-structure',
-  label: 'Node.JS Project Structure',
+  name: 'code-nodejs-project-structure',
+  formerly: ['nodestructure'],
+  label: 'Node.js project structure',
   icon: 'canvas',
   colour: 'purple',
   stored: '.structure.adp',
-  tool: 'nodestructure',
+  tool: 'code-nodejs-project-structure',
   word: 'Diagram',
   files: true,
   everywhere: true,
@@ -60,7 +60,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: 'Node.JS Project Structure',
+  label: 'Node.js project structure',
   kinds: ['adp/code-nodejs-project'],
 } as const satisfies ToolAddedTo;
 

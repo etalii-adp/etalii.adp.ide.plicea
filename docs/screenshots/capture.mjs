@@ -306,7 +306,7 @@ const IMAGES = [
     act: async page => {
       await page.locator('#w-run').click();
       await page.locator('.menu.runs .mi', { hasText: 'All Configurations' }).click();
-      await page.locator('.menu.runs .mhead', { hasText: '.NET Tests' }).waitFor();
+      await page.locator('.menu.runs .mhead', { hasText: '.NET tests' }).waitFor();
     },
   },
   {

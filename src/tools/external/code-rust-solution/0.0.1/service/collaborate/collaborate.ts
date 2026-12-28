@@ -3,4 +3,4 @@
    change of the TOML it is. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('rustsln', 'adp/code-rust-solution@0.0.1', 'Rust solution');
+export const form: Sharing = kit => kit.textForm('code-rust-solution', 'adp/code-rust-solution@0.0.1', 'Rust solution');

@@ -66,7 +66,7 @@ export const service = { ...inner.service, dispose() { globalThis.toolUnloadTest
     await mkdir(one);
     await mkdir(two);
     const choose = (folder: string, version: string) =>
-      writeFile(join(folder, 'adp-settings.yaml'), `toolVersions.timeline: "${version}"\n`);
+      writeFile(join(folder, 'adp-settings.yaml'), `toolVersions.knowledge-timeline: "${version}"\n`);
     await choose(one, '0.6.0');
     await choose(two, '0.6.0');
     const tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS });

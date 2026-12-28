@@ -1,6 +1,13 @@
 /* What a package says of itself: its version, what it needs, and why one is refused. */
 import semver from 'semver';
-import { EVERY_PLACE, type ToolNeed, type ToolPlace } from '../platform/kind';
+import {
+  EVERY_PLACE,
+  type ToolKind,
+  type ToolNeed,
+  type ToolPlace,
+  type ToolShared,
+  functionsOf,
+} from '../platform/kind';
 import { present } from '../platform/present';
 
 /* what a package's tool.json says of it */
@@ -304,4 +311,24 @@ export function settleNeeds(
     }
   }
   return { refused, errors, warnings };
+}
+
+/* a kind as a package made before 29 December 2026 says it: by a short name (scribbles), beside what its folder is
+   called (knowledge-scribbles) */
+type KindBefore = ToolKind & { readonly called?: ToolKind['name'] };
+/** What the code of a package says of its tool, as a tool says it now: a kind, and a tool without one, is called what
+    its folder is called, and the short name it had before is one it was called formerly. */
+export function saidNow(tool: string, said: ToolShared): ToolShared {
+  const { kind, named } = said;
+  if (kind && 'called' in kind) {
+    const { called, ...rest } = kind as KindBefore;
+    return called
+      ? { ...said, kind: { ...rest, name: called, formerly: [kind.name, ...(kind.formerly ?? [])] } }
+      : said;
+  }
+  if (named && !named.name.includes('-')) {
+    const formerly = [named.name, ...(named.formerly ?? [])];
+    return { ...said, named: { ...named, name: tool as ToolKind['name'], says: functionsOf(named), formerly } };
+  }
+  return said;
 }

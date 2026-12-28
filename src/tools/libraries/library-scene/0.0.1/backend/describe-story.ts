@@ -127,14 +127,14 @@ export function oneOf<T extends string>(args: Args, name: string, of: readonly T
   throw new Error(`${name} is one of ${of.join(', ')}.`);
 }
 function colourArg(args: Args): string | undefined {
-  const value = args.color;
+  const value = args.colour;
   if (value === undefined || value === null) {
     return undefined;
   }
   if (typeof value === 'string' && (!value.trim() || /^#[0-9a-fA-F]{6}$/.test(value.trim()))) {
     return value.trim().toLowerCase();
   }
-  throw new Error('color is a colour as #rrggbb; "" gives the effect its own colour.');
+  throw new Error('colour is a colour as #rrggbb; "" gives the effect its own colour.');
 }
 /* sets a member where a value is given, and takes it away where the value is empty */
 function given<T extends object, K extends keyof T>(one: T, key: K, value: T[K] | '' | undefined): void {

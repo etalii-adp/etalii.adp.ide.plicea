@@ -92,7 +92,7 @@ const write: ToolCall<{ files: ReadonlyArray<{ path: string; text: string }> }, 
     }
     if ((await host.setting('writeFiles')) !== true) {
       throw new Error(
-        'Cells write no files: Let cells write files is off in the settings of the Jupyter Notebook Editor.',
+        'Cells write no files: Let cells write files is off in the settings of the Jupyter notebook editor.',
       );
     }
     const folder = folderOf(host.address ?? '');

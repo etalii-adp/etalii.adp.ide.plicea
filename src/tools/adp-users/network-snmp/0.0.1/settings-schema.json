@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/network-snmp/settings-schema.json",
-  "title": "SNMP Devices",
-  "description": "What the .adp file of SNMP Devices says of the element: its id, name, kind, icon and the colour of its icon. SNMP Devices is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "title": "SNMP devices",
+  "description": "What the .adp file of SNMP devices says of the element: its id, name, kind, icon and the colour of its icon. SNMP devices is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
   "type": "object",
   "allOf": [
     {

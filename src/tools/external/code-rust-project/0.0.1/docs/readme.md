@@ -1,4 +1,4 @@
-# Rust Project
+# Rust project
 
 A designer for Rust projects: the `Cargo.toml` of one crate, a library, a program or both, and the folder it is in. The project is shown in the hierarchy wherever it sits, with the files and folders of its folder under it, and opens in a designer of its package, dependencies and features.
 

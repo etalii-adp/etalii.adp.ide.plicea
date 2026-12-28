@@ -3,8 +3,8 @@
 import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'link',
-  called: 'structure-link',
+  name: 'structure-link',
+  formerly: ['link'],
   label: 'Link',
   icon: 'link',
   colour: 'muted',

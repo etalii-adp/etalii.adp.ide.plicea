@@ -2,14 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'geodata',
-  called: 'data-gis-geojson',
-  formerly: ['data-geojson'],
+  name: 'data-gis-geojson',
+  formerly: ['geodata', 'data-geojson'],
   label: 'GeoJSON data',
   icon: 'pin',
   colour: 'teal',
   stored: '.geojson',
-  tool: 'geodata',
+  tool: 'data-gis-geojson',
   word: 'Designer',
   files: true,
 } as const satisfies ToolKind;

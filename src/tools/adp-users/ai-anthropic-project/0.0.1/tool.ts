@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'claudeproject',
-  called: 'ai-anthropic-project',
-  label: 'Claude Project Viewer',
+  name: 'ai-anthropic-project',
+  formerly: ['claudeproject'],
+  label: 'Claude project viewer',
   icon: 'chat',
   colour: 'orange',
   stored: '.claude-project.yaml',
-  tool: 'claudeproject',
+  tool: 'ai-anthropic-project',
   word: 'Designer',
   files: true,
   text: true,

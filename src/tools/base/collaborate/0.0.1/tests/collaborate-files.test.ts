@@ -20,14 +20,22 @@ import { pageOn, shared } from './collaborate-shared';
 test('every kind that guests work in is shared', () => {
   const kinds = new Set(sharedKinds());
   for (const kind of [
-    ...['promptqueue', 'speckit', 'csharp', 'typescript', 'python', 'rust', 'srcfile'],
-    ...['wardley', 'graphview', 'graphquery', 'page', 'kgraph'],
-    ...['webapp', 'mobileapp', 'service', 'srcproject', 'tscomponent'],
+    ...[
+      'ai-prompt-queue',
+      'github-spec-kit',
+      'source-csharp',
+      'source-tscript',
+      'source-python',
+      'source-rust',
+      'source-file',
+    ],
+    ...['knowledge-wardley-map', 'data-graph-view', 'data-graph-query', 'web-page', 'data-knowledge-graph'],
+    ...['application-web', 'application-mobile', 'application-service', 'application-project', 'component-tscript'],
   ]) {
     assert.ok(kinds.has(kind), kind);
     assert.ok(sharedFormOf(kind), kind);
   }
-  assert.equal(sharedFormOf('speckit')?.lookedAt, true);
+  assert.equal(sharedFormOf('github-spec-kit')?.lookedAt, true);
 });
 
 test('a hidden file, one in a hidden folder and one that holds a key are not shared', () => {
@@ -152,17 +160,17 @@ test('a map that is shared by itself is written as the text of its file', async 
 
 test('the canvas of an application, a project, a component and a link is shared, and a Spec Kit is only read', async () => {
   const levels = [
-    ['webapp', 'application-web', 'Portal site'],
-    ['service', 'application-service', 'Dispatch service'],
-    ['srcproject', 'application-project', 'Planner source'],
-    ['tscomponent', 'component-tscript', 'Outage panel'],
+    ['application-web', 'Portal site'],
+    ['application-service', 'Dispatch service'],
+    ['application-project', 'Planner source'],
+    ['component-tscript', 'Outage panel'],
   ] as const;
   const at = await shared('field-service-app', '', async real => {
-    for (const [name, type, called] of levels) {
+    for (const [name, called] of levels) {
       await mkdir(join(real.clone.folder, name));
       await writeFile(
         join(real.clone.folder, name, '.adp'),
-        `id: ${newShortGuid()}\nname: ${called}\nkind: adp/${type}@0.0.1\n`,
+        `id: ${newShortGuid()}\nname: ${called}\nkind: adp/${name}@0.0.1\n`,
       );
     }
     /* a link shows as what it leads to: here a component of another repository beside this one */
@@ -177,11 +185,7 @@ test('the canvas of an application, a project, a component and a link is shared,
       'components/design-system/.adp',
     ]);
   });
-  for (const found of [
-    ...levels.map(([one, , called]) => [one, called]),
-    ['mobileapp', 'Technician app'],
-    ['tscomponent', 'Design system'],
-  ]) {
+  for (const found of [...levels, ['application-mobile', 'Technician app'], ['component-tscript', 'Design system']]) {
     const [kind, name] = leading(found, 2);
     const level = await at.item(name);
     assert.equal(level.kind, kind);
@@ -197,7 +201,7 @@ test('the canvas of an application, a project, a component and a link is shared,
   await until('the kit is told as only read', () => !!at.project.content.held(kit)?.readOnly);
   await assert.rejects(at.project.content.write(kit, read), Refused);
   /* a page that sends a change all the same is refused by the host */
-  const form = present(sharedFormOf('speckit'), 'the form of a Spec Kit');
+  const form = present(sharedFormOf('github-spec-kit'), 'the form of a Spec Kit');
   const doc = form.pageDoc(read);
   assert.ok(!('error' in doc));
   at.ana.changed({ ...(doc.doc as object), text: 'changed' }, 'Change', kit.id);

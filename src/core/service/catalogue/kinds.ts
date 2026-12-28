@@ -17,13 +17,12 @@ const TOOLS = (): readonly ToolKind[] => userTools().kinds;
 const VERSION = '0.0.1';
 /* What a kind is called in the files of a project: a media type, adp/ and then what the kind belongs to and what it is,
    with a semantic version after an @. */
-const typeOf = (called: string): string => `adp/${called}@${VERSION}`;
+const typeOf = (name: string): string => `adp/${name}@${VERSION}`;
 
 /* A kind as the contract has it, of what a tool says of itself. stored says how an item is kept: a file suffix, the
    files of its folder, or '@' for inside its parent's file. */
 export const kindOf = ({
   name,
-  called,
   label,
   icon,
   colour,
@@ -42,7 +41,7 @@ export const kindOf = ({
   notes,
 }: ToolKind): KindInit => ({
   name,
-  type: typeOf(called),
+  type: typeOf(name),
   label,
   icon,
   colour,
@@ -62,7 +61,7 @@ export const kindOf = ({
   adopts: !!adopts,
   notes: !!notes && !!text,
   /* the keys the entry of one of its files may carry beside the common ones (etalii.adp spec 117, FR-016) */
-  entryKeys: entryKeysOf(typeOf(called)).map(({ key, schema }) => ({
+  entryKeys: entryKeysOf(typeOf(name)).map(({ key, schema }) => ({
     key,
     choices: [...choicesOf(schema)],
     title: schema.title ?? '',

@@ -32,7 +32,7 @@ const skip = python ? false : 'needs Python 3.11 with venv';
 const skipOnline = skip || (process.env.PYPI ? false : 'needs PyPI (PYPI=1)');
 
 const tool = {
-  kind: { called: 'code-python-solution' },
+  kind: { name: 'code-python-solution' },
   io: { commands: ['python3', 'python', 'py', 'uv'] },
 };
 const FILES: Readonly<Record<string, string>> = {

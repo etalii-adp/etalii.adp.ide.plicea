@@ -7,7 +7,7 @@ import type { GeoDocument } from '../../document';
 
 export const form: Sharing = kit =>
   kit.jsonForm<GeoDocument, GeoObject>({
-    kind: 'geodata',
+    kind: 'data-gis-geojson',
     fileKind: 'adp/data-gis-geojson@0.0.1',
     called: 'GeoJSON data',
     lines: GEO_LINES,

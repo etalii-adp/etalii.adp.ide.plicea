@@ -2,16 +2,16 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'kgraph',
-  called: 'data-knowledge-graph',
+  name: 'data-knowledge-graph',
+  formerly: ['kgraph'],
   label: 'Knowledge graph',
   icon: 'network',
   colour: 'purple',
   stored: ['graph.adp'],
   also: ['graph.yaml'],
-  tool: 'kgraph',
-  word: 'Designer',
-  takes: ['graphview', 'graphquery'],
+  tool: 'data-knowledge-graph',
+  word: 'Diagram',
+  takes: ['data-graph-view', 'data-graph-query'],
   files: true,
   holdsFiles: true,
 } as const satisfies ToolKind;

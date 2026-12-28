@@ -48,7 +48,7 @@ const square: GeoFeature = {
       ],
     ],
   },
-  properties: { name: 'The Square', kind: 'area' },
+  properties: { name: 'The Square', kind: 'structure-area' },
 };
 const line: GeoFeature = {
   type: 'Feature',
@@ -319,12 +319,12 @@ test('the maps of the example are whole: every layer has its data, and every fil
     edges: Array<[string, string, string]>;
   }
   const { project, close } = await exampleProject();
-  const held = await documentsOf<{ type: string; features: GeoFeature[] }>(project, 'geodata');
+  const held = await documentsOf<{ type: string; features: GeoFeature[] }>(project, 'data-gis-geojson');
   const sets = held.byName;
-  const maps = (await documentsOf<{ layers: Layer[] }>(project, 'geomap')).byName;
-  const graph = nth(Object.values((await documentsOf<Graph>(project, 'kgraph')).byName), 0);
+  const maps = (await documentsOf<{ layers: Layer[] }>(project, 'analysis-map')).byName;
+  const graph = nth(Object.values((await documentsOf<Graph>(project, 'data-knowledge-graph')).byName), 0);
   /* NATO Vector Graphics data is a layer too where that tool is there (library-geo's sources); its own tests hold it */
-  const overlays = (await documentsOf<string>(project, 'nvg').catch(() => undefined))?.byId;
+  const overlays = (await documentsOf<string>(project, 'data-gis-nvg').catch(() => undefined))?.byId;
   await close();
   assert.ok(Object.keys(sets).length >= 5 && Object.keys(maps).length >= 4, 'the example has fewer maps than it had');
   const all = Object.values(sets).flatMap(set => set.features);

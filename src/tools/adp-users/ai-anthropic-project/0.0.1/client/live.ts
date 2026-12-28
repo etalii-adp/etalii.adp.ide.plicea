@@ -7,7 +7,7 @@ import type { KeptProject, Message, Model, NoUsage, Project, Thread, Usage } fro
 import { kind } from '../tool';
 import { ignored } from '../../../../../core/log';
 
-export const TYPE = `adp/${kind.called}`;
+export const TYPE = `adp/${kind.name}`;
 /* how often a viewer that shows a project renews its watch, well inside the service's lease of 90 seconds */
 const RENEW_MS = 45_000;
 /* how often the plan usage is read again while a viewer shows a project */

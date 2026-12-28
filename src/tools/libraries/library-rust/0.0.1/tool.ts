@@ -25,7 +25,7 @@ export const needs = [
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under (rust is the kind of a Rust file), and what Settings > Tools call it */
-export const named = { name: 'cargo', label: 'Rust' } as const satisfies ToolNamed;
+export const named = { name: 'library-rust', formerly: ['cargo'], label: 'Rust' } as const satisfies ToolNamed;
 
 /* what it runs itself: cargo, to say which one its settings lead to; each tool made of it declares it again */
 export const io = { commands: ['cargo'] } as const satisfies ToolIo;

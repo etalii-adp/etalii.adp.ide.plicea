@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'agent',
-  called: 'ai-agent',
+  name: 'ai-agent',
+  formerly: ['agent'],
   label: 'Agent',
   icon: 'bot',
   colour: 'orange',

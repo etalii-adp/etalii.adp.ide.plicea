@@ -104,11 +104,11 @@ async function walk(page) {
   /* switched off, a key that is wrong is no longer found */
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Tools"]').click();
-  const fold = page.locator('.st-row[data-key="tools.adplang"] .st-fold');
+  const fold = page.locator('.st-row[data-key="tools.language-adp"] .st-fold');
   if ((await fold.getAttribute('aria-expanded')) !== 'true') {
     await fold.click();
   }
-  await page.locator('[id="st-toolSettings.adplang.on"]').uncheck();
+  await page.locator('[id="st-toolSettings.language-adp.on"]').uncheck();
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await status(page, 'ADP settings language: off').waitFor();

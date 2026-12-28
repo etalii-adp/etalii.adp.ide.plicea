@@ -1,4 +1,4 @@
-/* The small parts the page of SNMP Devices is made of: a button with an icon, a line that is typed in, and a value of a
+/* The small parts the page of SNMP devices is made of: a button with an icon, a line that is typed in, and a value of a
    device that can be given another. */
 import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';

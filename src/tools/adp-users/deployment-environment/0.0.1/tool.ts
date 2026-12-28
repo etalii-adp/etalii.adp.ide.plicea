@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'environment',
-  called: 'deployment-environment',
+  name: 'deployment-environment',
+  formerly: ['environment'],
   label: 'Environment',
   icon: 'server',
   colour: 'red',

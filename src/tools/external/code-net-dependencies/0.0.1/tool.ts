@@ -17,8 +17,9 @@ import type {
 
 /* what its functions of the agent begin with, what Settings > Tools call it, and the file it keeps of each item */
 export const named = {
-  name: 'netdependencies',
-  label: '.NET C# Dependencies',
+  name: 'code-net-dependencies',
+  formerly: ['netdependencies'],
+  label: '.NET C# dependencies',
   keeps: '.dependencies.adp',
 } as const satisfies ToolNamed;
 
@@ -48,7 +49,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: '.NET C# Dependencies',
+  label: '.NET C# dependencies',
   kinds: [
     'adp/code-net-solution',
     'adp/code-net-project',

@@ -5,7 +5,7 @@ import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 export const wizard = {
   recipes: ({ languages, template }) =>
     languages
-      .filter(language => language.console === 'pyproj')
+      .filter(language => language.console === 'code-python-project')
       .map(language => ({
         id: 'console-' + language.id,
         name: `${language.short} console application`,

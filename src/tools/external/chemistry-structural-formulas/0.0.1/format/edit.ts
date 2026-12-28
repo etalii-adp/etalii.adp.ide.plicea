@@ -4,7 +4,7 @@
    atom, a group (methyl, hydroxyl, phenyl, carboxyl and the rest) or a whole molecule from its SMILES added, an
    element, charge, isotope or count of hydrogens set, atoms moved, turned and flipped, a molecule laid out again
    (Clean Up), hydrogens drawn as atoms or folded back into their atoms, and atoms and bonds taken away. Every one of
-   them answers what it made or changed, as the elements the designer selects afterwards; what cannot be done is
+   them answers what it made or changed, as the elements the diagram selects afterwards; what cannot be done is
    refused with why, before anything changed. Nothing here reads a file or draws. */
 import { isElement, symbolOf } from './elements';
 import { implicitHydrogens, neighboursOf } from './chemistry';

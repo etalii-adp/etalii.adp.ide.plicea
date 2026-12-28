@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'testsuite',
-  called: 'quality-test-suite',
+  name: 'quality-test-suite',
+  formerly: ['testsuite'],
   label: 'Test suite',
   icon: 'check',
   colour: 'green',

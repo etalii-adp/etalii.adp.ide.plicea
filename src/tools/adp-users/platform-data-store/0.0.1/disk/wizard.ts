@@ -67,8 +67,8 @@ export const wizard = {
       needs: [id],
       about: 'A database that runs on your own computer, and the schemas of what it holds.',
       elements: [
-        begun(`${label} database`, 'datastore', settings(id, 'The tasks')),
-        group(id === 'mongodb' ? 'Collections' : 'Tables', ['schema'], [begun('Tasks', 'schema', TASKS)]),
+        begun(`${label} database`, 'platform-data-store', settings(id, 'The tasks')),
+        group(id === 'mongodb' ? 'Collections' : 'Tables', ['data-schema'], [begun('Tasks', 'data-schema', TASKS)]),
         template(texts, { from: id, name: `Run ${label}`, folder: id }),
       ],
       at: 28 + at,
@@ -81,7 +81,7 @@ export const wizard = {
       needs: ['redis'],
       about: 'A cache in front of what is slow to ask for.',
       elements: [
-        begun('Redis cache', 'datastore', settings('redis', 'Answers that are slow to make')),
+        begun('Redis cache', 'platform-data-store', settings('redis', 'Answers that are slow to make')),
         template(texts, { from: 'redis', name: 'Run Redis', folder: 'redis' }),
       ],
       at: 31,
@@ -94,7 +94,7 @@ export const wizard = {
       needs: ['blob'],
       about: 'A place for files and large objects.',
       elements: [
-        begun('Object storage', 'datastore', settings('blob', 'Files that belong to a task')),
+        begun('Object storage', 'platform-data-store', settings('blob', 'Files that belong to a task')),
         template(texts, { from: 'blob', name: 'Run object storage', folder: 'storage' }),
       ],
       at: 32,

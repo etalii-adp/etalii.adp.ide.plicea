@@ -93,7 +93,7 @@ const capabilitiesOf = text => ({
 const SAID_FIRST = { language: 'client/language', linked: 'client/properties' };
 const saysOf = members => Object.keys(SAID_FIRST).filter(name => new RegExp(`\\b${name}\\b`).test(members));
 const read = path => (existsSync(path) ? readTextNow(path) : undefined);
-/* The name and the type of a tool's kind as its tool.ts writes them, so that what a page takes of the tools while it is
+/* The name of a tool's kind as its tool.ts writes it, so that what a page takes of the tools while it is
    bundled (plicea:page-tools) names a kind without importing its tool.ts. */
 function namedIn(text, where) {
   const block = /^export const kind = \{([\s\S]*?)^\}/m.exec(text ?? '')?.[1];
@@ -101,11 +101,10 @@ function namedIn(text, where) {
     return undefined;
   }
   const name = /^ {2}name: '([^']+)'/m.exec(block)?.[1];
-  const called = /^ {2}called: '([^']+)'/m.exec(block)?.[1];
-  if (!name || !called) {
-    throw new Error(`${where}: its kind writes its name and called on lines of their own, as text`);
+  if (!name) {
+    throw new Error(`${where}: its kind writes its name on a line of its own, as text`);
   }
-  return { name, called };
+  return { name };
 }
 const has = (root, path) => existsSync(join(root, path)) || existsSync(join(root, path.replace(/\.ts$/, '.tsx')));
 

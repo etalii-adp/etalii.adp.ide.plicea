@@ -15,7 +15,12 @@ import type {
 } from '../../../../core/platform/kind';
 
 /* what its settings are kept under and what the agent's functions begin with, and what Settings > Tools call it */
-export const named = { name: 'sonar', label: '.NET Sonar analysis' } as const satisfies ToolNamed;
+export const named = {
+  name: 'code-net-analysis-sonar',
+  formerly: ['sonar'],
+  says: 'sonar',
+  label: '.NET Sonar analysis',
+} as const satisfies ToolNamed;
 
 export const needs = [
   { tool: 'code-net-solution', range: '>=0.0.1 <1.0.0' },
@@ -51,7 +56,7 @@ export const runsOn = ['local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: '.NET Sonar Analysis',
+  label: '.NET Sonar analysis',
   kinds: ['adp/code-net-solution', 'adp/code-net-project'],
 } as const satisfies ToolAddedTo;
 

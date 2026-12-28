@@ -17,8 +17,9 @@ import type {
 
 /* what its functions of the agent begin with, what Settings > Tools call it, and the file it keeps of each item */
 export const named = {
-  name: 'pythondependencies',
-  label: 'Python Dependencies',
+  name: 'code-python-dependencies',
+  formerly: ['pythondependencies'],
+  label: 'Python dependencies',
   keeps: '.dependencies.adp',
 } as const satisfies ToolNamed;
 
@@ -58,7 +59,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: 'Python Dependencies',
+  label: 'Python dependencies',
   kinds: [
     'adp/code-python-solution',
     'adp/code-python-project',

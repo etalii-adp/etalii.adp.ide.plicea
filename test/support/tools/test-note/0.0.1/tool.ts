@@ -2,13 +2,12 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../../src/core/platform/kind';
 
 export const kind = {
-  name: 'testnote',
-  called: 'test-note',
+  name: 'test-note',
   label: 'Test note',
   icon: 'doc',
   colour: 'muted',
   stored: '.adp',
-  tool: 'testnote',
+  tool: 'test-note',
   word: 'Designer',
   files: true,
 } as const satisfies ToolKind;

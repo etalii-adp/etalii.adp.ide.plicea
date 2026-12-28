@@ -48,7 +48,7 @@ async function shop() {
 test('a queue is opened by the designer as the text of its file', async () => {
   const { storage, project, item, doc, errors } = await shop();
   const next = await item('prompts/next.prompts.md');
-  assert.equal(next.kind, 'promptqueue');
+  assert.equal(next.kind, 'ai-prompt-queue');
   assert.equal(storage.catalogue.kind(next.kind).tool, 'queue');
   assert.equal(await doc(next), QUEUE);
   assert.deepEqual(
@@ -60,7 +60,7 @@ test('a queue is opened by the designer as the text of its file', async () => {
 
 test('Add makes one .prompts.md file that starts the queue, and one line of its level', async () => {
   const { git, project, item, onDisk, lines, staged } = await shop();
-  const { item: added } = await project.solution.add(await item('prompts'), 'promptqueue');
+  const { item: added } = await project.solution.add(await item('prompts'), 'ai-prompt-queue');
   assert.equal(added.name, 'New prompt queue');
   assert.equal(await onDisk('prompts/new-prompt-queue.prompts.md'), newExampleFile('New prompt queue') + '\n');
   assert.equal(lines('prompts/.adp').length, 1);
@@ -120,5 +120,5 @@ test('a queue another program changes shows anew, and a .prompts.md dropped into
   await typed('prompts/later.prompts.md', QUEUE.replace('# Next', '# Later'));
   await until('The dropped queue in its level', async () => (await level('prompts')).length === 2);
   const later = await item('prompts/later.prompts.md');
-  assert.equal(later.kind, 'promptqueue');
+  assert.equal(later.kind, 'ai-prompt-queue');
 });

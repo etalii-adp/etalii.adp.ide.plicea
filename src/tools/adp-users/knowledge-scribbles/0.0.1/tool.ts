@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'scribbles',
-  called: 'knowledge-scribbles',
+  name: 'knowledge-scribbles',
+  formerly: ['scribbles'],
   label: 'Scribbles',
   icon: 'brush',
   colour: 'orange',
   stored: '.adp',
-  tool: 'scribbles',
+  tool: 'knowledge-scribbles',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

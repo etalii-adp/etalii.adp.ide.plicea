@@ -1,4 +1,4 @@
-# MathML Math Notation Designer
+# MathML math notation designer
 
 A designer for mathematics as it is written on paper: formulas typed in two dimensions on cards placed freely on an infinite canvas, derivations aligned on their equals signs, branches and frames, all kept in one file of MathML.
 

@@ -16,8 +16,9 @@ import type {
 
 /* what its functions of the agent begin with, what Settings > Tools call it, and the file it keeps of each item */
 export const named = {
-  name: 'rustdependencies',
-  label: 'Rust Dependencies',
+  name: 'code-rust-dependencies',
+  formerly: ['rustdependencies'],
+  label: 'Rust dependencies',
   keeps: '.dependencies.adp',
 } as const satisfies ToolNamed;
 
@@ -44,7 +45,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: 'Rust Dependencies',
+  label: 'Rust dependencies',
   kinds: [
     'adp/code-rust-solution',
     'adp/code-rust-project',

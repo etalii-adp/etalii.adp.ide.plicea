@@ -2,21 +2,20 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'hypecycle',
-  called: 'gartner-technology-radar',
-  formerly: ['knowledge-technology-radar'],
-  label: 'Gartner Technology radar',
+  name: 'gartner-technology-radar',
+  formerly: ['hypecycle', 'knowledge-technology-radar'],
+  label: 'Gartner technology radar',
   icon: 'hypecycle',
   colour: 'orange',
   stored: '.radar',
   also: ['.radar.yaml'],
-  tool: 'hype',
+  tool: 'gartner-technology-radar',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],
   offer: {
     id: 'hypecycle',
-    option: 'Gartner Technology radar',
+    option: 'Gartner technology radar',
     about: 'How far along the curve of the hype each technology is',
     item: 'Technology radar',
     itemAbout: 'Where each technology is on the curve of the hype.',

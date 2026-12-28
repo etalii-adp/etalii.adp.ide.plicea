@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'kqlquery',
-  called: 'data-query-kql',
+  name: 'data-query-kql',
+  formerly: ['kqlquery'],
   label: 'KQL query',
   icon: 'code',
   colour: 'blue',

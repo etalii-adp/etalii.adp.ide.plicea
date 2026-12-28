@@ -4,4 +4,4 @@
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
 export const form: Sharing = kit =>
-  kit.textForm('claudeproject', 'adp/ai-anthropic-project@0.0.1', 'Claude Project Viewer');
+  kit.textForm('ai-anthropic-project', 'adp/ai-anthropic-project@0.0.1', 'Claude project viewer');

@@ -54,10 +54,10 @@ export const newFolder = (name: string, by: 'person' | 'agent'): NewFolder => ({
     ? {
         items: [
           {
-            kind: 'group',
+            kind: 'structure-group',
             name: 'Source',
             disk: 'src',
-            items: [{ kind: 'typescript', name: 'Exports', disk: 'index.ts', text: SOURCE }],
+            items: [{ kind: 'source-tscript', name: 'Exports', disk: 'index.ts', text: SOURCE }],
           },
         ],
       }

@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'nettcp',
-  called: 'network-client-tcp',
-  label: 'TCP Client',
+  name: 'network-client-tcp',
+  formerly: ['nettcp'],
+  label: 'TCP client',
   icon: 'server',
   colour: 'orange',
   stored: '.adp',
-  tool: 'nettcp',
+  tool: 'network-client-tcp',
   word: 'Designer',
   files: true,
   everywhere: true,

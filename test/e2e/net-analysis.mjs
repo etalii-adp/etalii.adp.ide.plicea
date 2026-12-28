@@ -155,7 +155,7 @@ await test('a build that fails says why, and the token is never shown', async ({
 
 /* bypassCSP: the program lets a page reach signalling relays at wss: addresses alone, and the tests' relay on the
    loopback is a ws: one */
-await test('a guest of a collaboration looks at the analysis and at the Git History of a project, and runs nothing', async ({
+await test('a guest of a collaboration looks at the analysis and at the Git history of a project, and runs nothing', async ({
   errors,
 }) => {
   const size = { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' };
@@ -171,7 +171,7 @@ await test('a guest of a collaboration looks at the analysis and at the Git Hist
     const code = row(page, 'Grid Loss Explorer');
     await code.click({ button: 'right' });
     await page.locator('.menu').getByText('Add Tool', { exact: true }).hover();
-    await page.locator('.menu').getByText('Git History', { exact: true }).click();
+    await page.locator('.menu').getByText('Git history', { exact: true }).click();
     const address = new URL(page.url());
     address.searchParams.set('collaborate-relay', relay.url);
     await page.goto(address.href);

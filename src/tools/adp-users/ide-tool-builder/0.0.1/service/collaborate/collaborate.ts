@@ -8,7 +8,7 @@ import { isBuilderDocument } from '../../format/findings';
 
 export const form: Sharing = kit =>
   kit.partsForm<BuilderDocument>({
-    kind: 'toolbuilder',
+    kind: 'ide-tool-builder',
     fileKind: 'adp/ide-tool-builder@0.0.1',
     called: 'Tool builder',
     isDocument: isBuilderDocument,

@@ -171,7 +171,7 @@ test('Add makes the file of a new item and enters it as the last line of its lev
   await page.wire.call(Solution.method.expand, { projectId, itemId: 'side0000' });
   const [mine, theirs] = [page.events.length, other.page.events.length];
 
-  const made = await add('side0000', 'doc');
+  const made = await add('side0000', 'document-markdown');
   assert.match(made.itemId, /^[0-9a-z]{25}$/);
   assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n\nStart writing here.\n');
   assert.equal(
@@ -187,7 +187,7 @@ test('Add makes the file of a new item and enters it as the last line of its lev
   assert.deepEqual(await history(), ['Add New Markdown document', '', ['Add New Markdown document']]);
 
   /* another of the same kind gets another name, and another name on disk */
-  const second = await add('side0000', 'doc');
+  const second = await add('side0000', 'document-markdown');
   assert.ok(await there('side/new-markdown-document-2.md'));
   assert.deepEqual(lines('side/.adp'), [
     '+' + entry(made.itemId, 'new-markdown-document.md', 'New Markdown document'),
@@ -212,7 +212,12 @@ test('Add makes the file of a new item and enters it as the last line of its lev
 
 test('an item the agent adds starts empty: its tool’s empty document, which takes its name when it is first named', async () => {
   const { projectId, page, onDisk } = await shop();
-  const made = await page.wire.call(Solution.method.add, { projectId, parentId: 'side0000', kind: 'doc', empty: true });
+  const made = await page.wire.call(Solution.method.add, {
+    projectId,
+    parentId: 'side0000',
+    kind: 'document-markdown',
+    empty: true,
+  });
   assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n');
   await page.wire.call(Solution.method.rename, { projectId, itemId: made.itemId, name: 'Findings', first: true });
   assert.equal(await onDisk('side/findings.md'), '# Findings\n');
@@ -222,14 +227,14 @@ test('a new document named for the first time starts with its name, and one that
   /* a memo with words of its own: a memo of its heading alone is what the agent starts a new one with */
   const memo = '# Memo\n\nWhat was said.\n';
   const { onDisk, add, rename, undo } = await shop({ ...FILES, 'side/memo.md': memo });
-  const made = await add('side0000', 'doc');
+  const made = await add('side0000', 'document-markdown');
   await rename(made.itemId, 'Meeting notes', true);
   assert.equal(await onDisk('side/meeting-notes.md'), '# Meeting notes\n\nStart writing here.\n');
   /* Undo gives it back the name and the heading it was made with */
   await undo();
   assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n\nStart writing here.\n');
   /* an HTML document says its name in its title and its heading */
-  const page = await add('side0000', 'htmldoc');
+  const page = await add('side0000', 'document-html');
   await rename(page.itemId, 'Status page', true);
   const html = await onDisk('side/status-page.html');
   assert.ok(html.includes('<title>Status page</title>') && html.includes('<h1>Status page</h1>'), html);
@@ -246,7 +251,7 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
 
   /* a group takes what its level takes; the level has a file and a folder nobody entered, which are entered with it,
      in the order they show in and before the new one */
-  const group = await add('docs0000', 'group');
+  const group = await add('docs0000', 'structure-group');
   assert.equal(
     await onDisk('docs/new-group/.adp'),
     `${HEADER}id: ${group.itemId}\nname: "New group"\nkind: adp/structure-group@0.0.1\naccepts: [adp/document-markdown, adp/structure-group, adp/data-pipeline]\n`,
@@ -268,7 +273,7 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
   );
 
   /* a kind that is kept as the files of a folder gets each of them */
-  const pipeline = await add('docs0000', 'pipeline');
+  const pipeline = await add('docs0000', 'data-pipeline');
   assert.equal(
     await onDisk('docs/new-data-pipeline/.adp'),
     `${HEADER}id: ${pipeline.itemId}\nname: "New data pipeline"\nkind: adp/data-pipeline@0.0.1\n`,
@@ -278,7 +283,7 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
   }
   assert.equal(lines('docs/.adp').at(-1), `+  - { id: ${pipeline.itemId}, folder: new-data-pipeline }`);
   /* a kind with a document of its own starts with what its tool starts a new one with */
-  const map = await add('docs0000', 'mindmap');
+  const map = await add('docs0000', 'knowledge-mind-map');
   assert.match(
     await onDisk('docs/new-mind-map.mm'),
     /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{25}",\n {4}"text": "New mind map",[^]*\n\}\n$/,
@@ -294,7 +299,7 @@ const STARTED = newFolderNote().notes.join('\n') + '\n';
 
 test('Add makes a document that is the files of a folder in the form: its .adp, and its files as its tool starts them', async () => {
   const { onDisk, items, add, lines } = await shop();
-  const note = await add('docs0000', 'testfoldernote');
+  const note = await add('docs0000', 'test-folder-note');
   assert.equal(
     await onDisk('docs/new-test-folder-note/.adp'),
     `${HEADER}id: ${note.itemId}\nname: "New test folder note"\nkind: adp/test-folder-note@0.0.1\n`,
@@ -354,7 +359,7 @@ test('a file nobody entered at the path of one that was entered and moved is ent
     [...settings.matchAll(/^ {2}- \{ id: (\w+),/gm)].map(found => nth(found, 1));
 
   /* the file is entered under the id made from its path, and keeps it where it is moved to */
-  await add('docs0000', 'group');
+  await add('docs0000', 'structure-group');
   await move(FRESH, 'side0000');
   assert.ok(ids(await onDisk('side/.adp')).includes(FRESH));
   /* another file comes to the path the id was made from */
@@ -364,7 +369,7 @@ test('a file nobody entered at the path of one that was entered and moved is ent
   assert.deepEqual(shown, [`side/fresh.md | fresh | ${FRESH}`]);
 
   /* the next change of its level enters it, under an id nothing else has */
-  await add('docs0000', 'doc');
+  await add('docs0000', 'document-markdown');
   const entered = [...ids(await onDisk('docs/.adp')), ...ids(await onDisk('side/.adp')), ...ids(await onDisk('.adp'))];
   assert.equal(new Set(entered).size, entered.length, `An id is entered twice: ${entered.join(', ')}`);
   const fresh = (await items()).filter(item => item.includes('/fresh.md | fresh | '));
@@ -382,7 +387,7 @@ test('a file nobody entered at the path of one that was entered and moved is ent
   await move(second, 'deep0000');
   await writeFile(join(folder, 'docs', 'fresh.md'), '# A third\n');
   await workspace.opened.changed(projectId, ['docs/fresh.md']);
-  await add('docs0000', 'doc');
+  await add('docs0000', 'document-markdown');
   const all = ['docs/.adp', 'side/.adp', 'docs/deep/.adp', '.adp'];
   const now = (await Promise.all(all.map(onDisk))).flatMap(ids);
   assert.equal(new Set(now).size, now.length, `An id is entered twice: ${now.join(', ')}`);
@@ -395,7 +400,7 @@ test('Add of a plain folder makes it a group: its .adp is written in it, it keep
     'docs/Plain Notes/memo.md': '# Memo\n',
     'docs/Plain Notes/more/deeper.md': '# Deeper\n',
   });
-  const group = await add('docs0000', 'group', 'Plain Notes');
+  const group = await add('docs0000', 'structure-group', 'Plain Notes');
   assert.equal(
     await onDisk('docs/Plain Notes/.adp'),
     `${HEADER}id: ${group.itemId}\nname: "Plain Notes"\nkind: adp/structure-group@0.0.1\naccepts: [adp/document-markdown, adp/structure-group, adp/data-pipeline]\n`,
@@ -415,10 +420,10 @@ test('Add of a plain folder makes it a group: its .adp is written in it, it keep
 
 test('Add of a plain folder is refused for a kind that is no group, for a folder that is an element already, and for one that is not there', async () => {
   const { git, add, history } = await shop({ ...FILES, 'docs/plain/memo.md': '# Memo\n' });
-  const pipeline = await refused(add('docs0000', 'pipeline', 'plain'));
+  const pipeline = await refused(add('docs0000', 'data-pipeline', 'plain'));
   assert.deepEqual([pipeline.code, pipeline.message], ['invalid', 'A folder cannot be converted to data pipeline.']);
   for (const folder of ['unlisted', 'deep', 'nothing', '../side', '..']) {
-    assert.equal((await refused(add('docs0000', 'group', folder))).code, 'invalid', folder);
+    assert.equal((await refused(add('docs0000', 'structure-group', folder))).code, 'invalid', folder);
   }
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);
@@ -427,12 +432,12 @@ test('Add of a plain folder is refused for a kind that is no group, for a folder
 test('Add is refused for a kind nobody knows, in what holds no items, and for what is no item of a level', async () => {
   const { git, add, history } = await shop();
   assert.equal((await refused(add('docs0000', 'nothing'))).code, 'unknown-kind');
-  const file = await refused(add('note0000', 'doc'));
+  const file = await refused(add('note0000', 'document-markdown'));
   assert.deepEqual([file.code, file.message], ['invalid', 'Notes does not hold items.']);
-  for (const kind of ['solution', 'link', 'file']) {
+  for (const kind of ['structure-solution', 'structure-link', 'structure-file']) {
     assert.equal((await refused(add('docs0000', kind))).code, 'invalid');
   }
-  assert.equal((await refused(add('gone0000', 'doc'))).code, 'gone');
+  assert.equal((await refused(add('gone0000', 'document-markdown'))).code, 'gone');
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);
 });
@@ -482,7 +487,7 @@ test('Rename gives an item another name in its .adp alone: its file keeps its na
 
 test('Rename of an item that was just made gives its file a name made from the new one, under the id it had, and git sees one rename', async () => {
   const { onDisk, there, staged, add, rename } = await shop();
-  const made = await add('side0000', 'doc');
+  const made = await add('side0000', 'document-markdown');
   await rename(made.itemId, 'Meeting notes', true);
   assert.equal(await there('side/new-markdown-document.md'), false);
   assert.ok((await onDisk('side/.adp')).includes(entry(made.itemId, 'meeting-notes.md', 'Meeting notes')));
@@ -987,7 +992,7 @@ test('what an error touches is not changed: the item it disables, and the level 
   }
   const gone = '"Lost" is entered in side/.adp and its file, side/lost.md, is not there.';
   for (const asked of [
-    add('side0000', 'doc'),
+    add('side0000', 'document-markdown'),
     rename('memo0000', 'Other'),
     remove('memo0000'),
     move('memo0000', 'docs0000'),
@@ -1014,11 +1019,15 @@ test('two people who each add an item to the same level merge without a conflict
   await page.wire.call(Projects.method.open, { projectId });
   await hierarchy(page.wire, projectId);
 
-  const mine = await add('side0000', 'doc');
+  const mine = await add('side0000', 'document-markdown');
   await rename(mine.itemId, 'Mine', true);
   git('add', '--all');
   git('commit', '--quiet', '-m', 'Mine');
-  const other = await page.wire.call(Solution.method.add, { projectId, parentId: 'side0000', kind: 'mindmap' });
+  const other = await page.wire.call(Solution.method.add, {
+    projectId,
+    parentId: 'side0000',
+    kind: 'knowledge-mind-map',
+  });
   await page.wire.call(Solution.method.rename, { projectId, itemId: other.itemId, name: 'Theirs', first: true });
   const there = gitIn(theirs);
   there('add', '--all');
@@ -1071,7 +1080,7 @@ test('Undo of a command on the hierarchy is refused where one of its files chang
   assert.equal(await onDisk('notes.md'), '# Notes\n');
 
   /* a new item somebody typed in is not removed by taking back that it was added */
-  await add('side0000', 'doc');
+  await add('side0000', 'document-markdown');
   await writeFile(join(folder, 'side', 'new-markdown-document.md'), '# Written since\n');
   assert.deepEqual(await tried(), [
     'changed',
@@ -1093,13 +1102,13 @@ test("the system's rules hold whatever a level says it takes, and no tool says w
     ),
   };
   const { git, add, history } = await shop(files);
-  const answer = await refused(add('side0000', 'area'));
+  const answer = await refused(add('side0000', 'structure-area'));
   assert.deepEqual([answer.code, answer.message], ['invalid', 'area cannot be placed in group.']);
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);
   /* a view of a knowledge graph is placed where a level takes it: no tool names another as what it is placed in */
-  assert.ok((await add('side0000', 'graphview')).itemId);
-  assert.ok((await add('side0000', 'doc')).itemId);
+  assert.ok((await add('side0000', 'data-graph-view')).itemId);
+  assert.ok((await add('side0000', 'document-markdown')).itemId);
 });
 
 test('what a level accepts is written to its .adp, undone in one step, and a system kind or one no tool knows stays', async () => {
@@ -1109,7 +1118,7 @@ test('what a level accepts is written to its .adp, undone in one step, and a sys
   };
   const { git, onDisk, history, setAccepts, undo, items } = await shop(files);
   const before = await onDisk('docs/.adp');
-  const done = await setAccepts('docs0000', ['doc', 'scribbles']);
+  const done = await setAccepts('docs0000', ['document-markdown', 'scribbles']);
   assert.match(done.message, /docs\/\.adp/);
   assert.match(
     await onDisk('docs/.adp'),
@@ -1125,8 +1134,8 @@ test('what a level accepts is written to its .adp, undone in one step, and a sys
 
 test('what a level accepts is refused for what holds no items, for a system kind and for a kind nobody knows', async () => {
   const { git, setAccepts } = await shop();
-  assert.equal((await refused(setAccepts('guid0000', ['doc']))).code, 'invalid');
-  const system = await refused(setAccepts('docs0000', ['doc', 'area']));
+  assert.equal((await refused(setAccepts('guid0000', ['document-markdown']))).code, 'invalid');
+  const system = await refused(setAccepts('docs0000', ['document-markdown', 'structure-area']));
   assert.deepEqual(
     [system.code, system.message],
     ['invalid', 'What area is placed in is a rule of the system, not a choice.'],

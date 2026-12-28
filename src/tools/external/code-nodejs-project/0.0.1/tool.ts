@@ -7,18 +7,18 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'nodeproj',
-  called: 'code-nodejs-project',
-  label: 'Node.JS Project',
+  name: 'code-nodejs-project',
+  formerly: ['nodeproj'],
+  label: 'Node.js project',
   icon: 'package',
   colour: 'green',
   /* the folder of its package.json, as WebStorm's and Visual Studio Code's views show a package: the package.json is the
      document, and the TypeScript files and folders it holds are under it */
   stored: ['./package.json'],
-  takes: ['typescript', 'nodestructure'],
+  takes: ['source-tscript', 'code-nodejs-project-structure'],
   holdsFiles: true,
   holdsGroups: true,
-  tool: 'nodeproj',
+  tool: 'code-nodejs-project',
   word: 'Designer',
   files: true,
   text: true,

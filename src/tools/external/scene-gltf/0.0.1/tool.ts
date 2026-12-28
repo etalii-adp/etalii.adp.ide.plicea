@@ -4,13 +4,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'gltf-model',
-  called: 'scene-gltf',
-  label: 'glTF Model',
+  name: 'scene-gltf',
+  formerly: ['gltf-model'],
+  label: 'glTF model',
   icon: 'cube',
   colour: 'green',
   stored: '.gltf',
-  tool: 'gltf-model',
+  tool: 'scene-gltf',
   word: 'Designer',
   files: true,
   text: true,

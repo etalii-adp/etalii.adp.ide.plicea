@@ -25,9 +25,9 @@ export const wizard = {
       needs: ['docs'],
       about: 'What a newcomer reads first: how the tool is put together, and how to run it.',
       elements: [
-        begun('Architecture', 'doc', textOf('console/architecture.md')),
-        begun('Getting started', 'doc', textOf('console/getting-started.md')),
-        group('Decisions', ['doc']),
+        begun('Architecture', 'document-markdown', textOf('console/architecture.md')),
+        begun('Getting started', 'document-markdown', textOf('console/getting-started.md')),
+        group('Decisions', ['document-markdown']),
       ],
       at: 60,
     },
@@ -39,12 +39,12 @@ export const wizard = {
       needs: ['docs'],
       about: 'What a newcomer reads first, and why things are as they are.',
       elements: [
-        begun('Architecture', 'doc', textOf('docs/architecture.md')),
-        begun('Getting started', 'doc', textOf('docs/getting-started.md')),
+        begun('Architecture', 'document-markdown', textOf('docs/architecture.md')),
+        begun('Getting started', 'document-markdown', textOf('docs/getting-started.md')),
         group(
           'Decisions',
-          ['doc'],
-          [begun('The rules are apart from HTTP and the database', 'doc', textOf('docs/rules-apart.md'))],
+          ['document-markdown'],
+          [begun('The rules are apart from HTTP and the database', 'document-markdown', textOf('docs/rules-apart.md'))],
         ),
       ],
       at: 60,
@@ -57,7 +57,11 @@ export const wizard = {
       needs: ['docs'],
       about: 'What to do when something fails in production.',
       elements: [
-        group('Runbooks', ['doc'], [begun('The service does not answer', 'doc', textOf('docs/service-down.md'))]),
+        group(
+          'Runbooks',
+          ['document-markdown'],
+          [begun('The service does not answer', 'document-markdown', textOf('docs/service-down.md'))],
+        ),
       ],
       at: 61,
     },

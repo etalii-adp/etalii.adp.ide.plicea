@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'component',
-  called: 'component-web',
+  name: 'component-web',
+  formerly: ['component'],
   label: 'Component',
   icon: 'puzzle',
   colour: 'purple',

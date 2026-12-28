@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'promqlquery',
-  called: 'data-query-promql',
+  name: 'data-query-promql',
+  formerly: ['promqlquery'],
   label: 'PromQL query',
   icon: 'code',
   colour: 'orange',

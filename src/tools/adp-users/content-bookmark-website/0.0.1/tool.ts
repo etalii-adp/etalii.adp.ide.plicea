@@ -4,13 +4,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'bookmark',
-  called: 'content-bookmark-website',
+  name: 'content-bookmark-website',
+  formerly: ['bookmark'],
   label: 'Website bookmark',
   icon: 'bookmark',
   colour: 'blue',
   stored: '.url',
-  tool: 'bookmark',
+  tool: 'content-bookmark-website',
   word: 'Designer',
   files: true,
   text: true,

@@ -10,7 +10,7 @@ export const wizard = {
       sizes: large,
       needs: [],
       about: 'An ontology of what the solution is about, which its data, pages and models refer to.',
-      elements: [item('Domain model', 'ontology'), group('Vocabularies', ['vocabulary'])],
+      elements: [item('Domain model', 'data-ontology'), group('Vocabularies', ['data-vocabulary'])],
       at: 34,
     },
   ],

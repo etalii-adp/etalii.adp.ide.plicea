@@ -1,5 +1,5 @@
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. The scene
-   library is what the USD Scene, the glTF Model and the GLB Model share (Peter, 2026-12-25: "view and edit a hierarchy
+   library is what the USD scene, the glTF model and the GLB model share (Peter, 2026-12-25: "view and edit a hierarchy
    of files comprised of a USD (universal Scene Description) a bunch of gltf/glb files and all supporting files"): the
    page with its outline and its 3D viewport, drawn with three.js, the reading, changing and checking of a USD text layer
    and of a glTF asset, and the agent functions, the checks and the sharing made of them. It has no kind: it cannot be

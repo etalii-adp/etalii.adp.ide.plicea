@@ -74,7 +74,7 @@ export interface Statements {
   readonly named?: Readonly<Record<string, ToolShared>>;
 }
 
-export const typeOf = (kind: ToolKind): string => `adp/${kind.called}`;
+export const typeOf = (kind: ToolKind): string => `adp/${kind.name}`;
 export const sharings = (service: ToolService | undefined): Sharing[] =>
   service?.collaborate ? [service.collaborate].flat() : [];
 const without = <V>(record: Readonly<Record<string, V>>, key: string): Record<string, V> => {
@@ -88,7 +88,7 @@ const withOwn = <V>(record: Readonly<Record<string, V>>, key: string, value: V |
 /* what of the statements a page has of the tools it came with: each tool's kind by its name and folder alone, which is
    what is needed to find the tool a loaded version takes the place of (PageTools.kindsOnly, src/core/loader/client/page-tools.ts) */
 export interface StatementsNamed {
-  readonly shared: ReadonlyArray<{ readonly kind?: Pick<ToolKind, 'name' | 'called'> }>;
+  readonly shared: ReadonlyArray<{ readonly kind?: Pick<ToolKind, 'name'> }>;
   readonly served: Statements['served'];
 }
 /* the statements of the tool a loaded version takes the place of, in a set */
@@ -96,7 +96,7 @@ function replaced<T extends StatementsNamed['shared'][number]>(
   statements: { readonly shared: readonly T[]; readonly served: Statements['served'] },
   loaded: LoadedTool,
 ) {
-  const shared = statements.shared.find(one => one.kind?.called === loaded.package.tool);
+  const shared = statements.shared.find(one => one.kind?.name === loaded.package.tool);
   const type = `adp/${loaded.package.tool}`;
   return { shared, service: statements.served.find(one => one.type === type)?.tool, type };
 }
@@ -219,7 +219,7 @@ export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySe
   let next = set;
   for (const shared of statements.shared) {
     const kind = shared.kind;
-    if (!kind || !off.has(kind.called)) {
+    if (!kind || !off.has(kind.name)) {
       continue;
     }
     const type = typeOf(kind);
@@ -282,8 +282,8 @@ export function discoveriesWith(
   const all: Record<string, ToolDiscovery> = { ...given };
   for (const { shared } of loaded) {
     const said = discoveryOf(shared);
-    if (said && shared.kind?.called) {
-      all[shared.kind.called] = said;
+    if (said && shared.kind?.name) {
+      all[shared.kind.name] = said;
     }
   }
   return all;

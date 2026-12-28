@@ -1,14 +1,14 @@
 /* A mobile app, as the catalogue has it. A recipe of the New Project wizard brings it: no kind takes one unless a
    level says so. */
-import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'mobileapp',
-  called: 'application-mobile',
+  name: 'application-mobile',
+  formerly: ['mobileapp'],
   label: 'Mobile app',
   icon: 'phone',
   colour: 'teal',
-  takes: ['group', 'page', 'component', 'tscomponent', 'theme'],
+  takes: ['structure-group', 'web-page', 'component-web', 'component-tscript', 'web-theme'],
   holdsFiles: true,
   holdsGroups: true,
   areas: ['Mobile'],
@@ -23,8 +23,18 @@ export const needs = [
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'code',
+  about: 'Gather the screens, components and themes of an application for phones and tablets.',
+  keywords: ['mobile', 'app', 'phone', 'tablet', 'frontend'],
+} as const satisfies ToolDiscovery;
+
+/* what Settings > Tools tags it with (src/core/platform/kind.ts, ToolShared) */
+export const tag = 'showcase';
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, tag, discovery } satisfies ToolShared;

@@ -4,4 +4,4 @@
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
 export const form: Sharing = kit =>
-  kit.textForm('structural-formula', 'adp/chemistry-structural-formulas@0.0.1', 'Structural formula');
+  kit.textForm('chemistry-structural-formulas', 'adp/chemistry-structural-formulas@0.0.1', 'Structural formula');

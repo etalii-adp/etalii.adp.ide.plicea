@@ -3,4 +3,4 @@
    splice of the XML it is, a property or a reference at a time. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('netproj', 'adp/code-net-project@0.0.1', '.NET project');
+export const form: Sharing = kit => kit.textForm('code-net-project', 'adp/code-net-project@0.0.1', '.NET project');

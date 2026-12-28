@@ -4,12 +4,12 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'tscomponent',
-  called: 'component-tscript',
+  name: 'component-tscript',
+  formerly: ['tscomponent'],
   label: 'TypeScript component',
   icon: 'puzzle',
   colour: 'blue',
-  takes: ['typescript', 'group'],
+  takes: ['source-tscript', 'structure-group'],
   holdsFiles: true,
   holdsGroups: true,
   /* its build is started from the run widget of the title bar (client/runs.ts) */

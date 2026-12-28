@@ -41,7 +41,7 @@ function tagOf(tool: string): Tag | undefined {
 export function foundByOf(name: string, tool: string): FoundBy {
   const said = projectIfOpen()?.layers.toolDiscoveries[tool];
   const { kinds, words } = pageStorage().catalogue;
-  const kind = Object.hasOwn(kinds, name) ? kinds[name] : undefined;
+  const kind = Object.values(kinds).find(one => one.name === name);
   const word = kind?.tool ? words[kind.tool] : undefined;
   const ending = endingOf(kind?.stored);
   return {

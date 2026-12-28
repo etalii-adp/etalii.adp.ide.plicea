@@ -3,13 +3,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'cascade',
-  called: 'knowledge-cascading-dependency-graph',
+  name: 'knowledge-cascading-dependency-graph',
+  formerly: ['cascade'],
   label: 'Cascading dependency graph',
   icon: 'cascade',
   colour: 'red',
   stored: '.adp',
-  tool: 'cascade',
+  tool: 'knowledge-cascading-dependency-graph',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

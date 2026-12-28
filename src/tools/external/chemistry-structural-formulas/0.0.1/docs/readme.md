@@ -1,6 +1,6 @@
-# Chemistry Structural Formula Designer
+# Chemistry structural formula
 
-A designer for structural formulas: molecules drawn as a chemist draws them, as skeletal formulas with their rings, wedges and charges, kept in a file of the Chemical Markup Language.
+A diagram for structural formulas: molecules drawn as a chemist draws them, as skeletal formulas with their rings, wedges and charges, kept in a file of the Chemical Markup Language.
 
 ![The molecules of a battery electrolyte drawn as skeletal formulas](chemistry-structural-formulas.png)
 

@@ -10,7 +10,8 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'yamllang',
+  name: 'language-yaml',
+  formerly: ['yamllang'],
   label: 'YAML language',
   serves: ['.yaml', '.yml'],
 } as const satisfies ToolNamed;

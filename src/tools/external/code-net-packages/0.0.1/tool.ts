@@ -5,18 +5,18 @@
    dependencies and the projects that use it, or as its text. Every change is written into the XML as a splice, so the
    file stays what Visual Studio, Rider and the dotnet CLI read. What nuget.org knows of a package is asked from the
    computer the program runs on, and the packages are restored there with its dotnet CLI. In the family Code, beside the
-   .NET Solution and the .NET Project. */
+   .NET solution and the .NET project. */
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netpkgs',
-  called: 'code-net-packages',
-  label: '.NET Package Management',
+  name: 'code-net-packages',
+  formerly: ['netpkgs'],
+  label: '.NET package management',
   icon: 'cube',
   colour: 'blue',
   /* the one name its file has */
   stored: 'Directory.Packages.props',
-  tool: 'netpkgs',
+  tool: 'code-net-packages',
   word: 'Designer',
   files: true,
   text: true,
@@ -25,7 +25,7 @@ export const kind = {
   outputs: true,
 } as const satisfies ToolKind;
 
-/* where it stands in the catalogue, among the kinds of its set: after the .NET Project, whose packages it manages */
+/* where it stands in the catalogue, among the kinds of its set: after the .NET project, whose packages it manages */
 export const at = 472;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */

@@ -4,7 +4,7 @@ import type { TestNote, TestNoteDocument } from '../../document';
 import { lineOfNote, noteOfLine, readTestNote, writeTestNote } from '../../disk/disk';
 
 export const form: SharedForm = {
-  kind: 'testnote',
+  kind: 'test-note',
   fileKind: 'adp/test-note@0.0.1',
   called: 'test note',
   lines: { lineOf: note => lineOfNote(note as TestNote), objectOf: noteOfLine },

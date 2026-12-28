@@ -97,9 +97,9 @@ if (process.platform !== 'win32') {
       equal(await notice(page).count(), 0, 'the question is not asked twice');
 
       /* the settings name the program that would run, and that it runs code of the project is no secret there */
-      await settingsOpen(page, 'rustlang');
+      await settingsOpen(page, 'language-rust');
       await page
-        .locator('.st-row[data-key="toolOwn.rustlang.program"] .st-found', {
+        .locator('.st-row[data-key="toolOwn.language-rust.program"] .st-found', {
           hasText: `rust-analyzer 0.3.3162-standalone, ${join(bin, 'rust-analyzer')}`,
         })
         .waitFor();
@@ -237,17 +237,17 @@ await test('the settings of the TypeScript, Rust and C# languages name what Plic
     await row(page, 'Applications').waitFor();
     for (const [tool, name, says] of [
       [
-        'tscriptlang',
+        'language-tscript',
         'tscript',
         /^tsc is not on the PATH\. Plicea can download TypeScript 7\.\d+\.\d+ by Microsoft \(Apache-2\.0, 1\d MB\) from registry\.npmjs\.org and install it for Plicea alone\./,
       ],
       [
-        'rustlang',
+        'language-rust',
         'rust',
         /^rust-analyzer is not on the PATH\. Plicea can download rust-analyzer [\d.]+ by the Rust project \(MIT or Apache-2\.0, 1\d MB\) from github\.com and install it for Plicea alone\./,
       ],
       [
-        'csharplang',
+        'language-csharp',
         'csharp',
         /^roslyn-language-server is not on the PATH\. Plicea can download Roslyn language server [\d.]+ by Microsoft \(MIT, 6\d MB\) from api\.nuget\.org and install it for Plicea alone\./,
       ],

@@ -1,4 +1,4 @@
-/* A GLB Model shared with others (spec 102): the .glb file as one object, and nothing that is no model is taken. */
+/* A GLB model shared with others (spec 102): the .glb file as one object, and nothing that is no model is taken. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { base64Of } from '../../../../../../core/platform/texts/base64';
@@ -9,7 +9,7 @@ import { form } from '../../service/collaborate/collaborate';
 const IDENTITY = { header: [], id: 'glbm000000', name: 'Crate', kind: 'adp/scene-glb@0.0.1' };
 
 test('a model is shared whole, and nothing that is no model is taken', () => {
-  assert.equal(sharedFormOf('glb-model'), form);
+  assert.equal(sharedFormOf('scene-glb'), form);
   const file = newExampleFile();
   const shared = form.sharedOf(file);
   assert.equal(form.docOf(shared), file);

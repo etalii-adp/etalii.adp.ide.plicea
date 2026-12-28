@@ -179,7 +179,7 @@ test('the agent reads a scene and a prim of it, and has no function that changes
 });
 
 test('a scene is shared whole where a message carries it, and not where it is larger', () => {
-  const form = packedSharing('usd-binary', 'adp/scene-usd-binary@0.0.1');
+  const form = packedSharing('scene-usd-binary', 'adp/scene-usd-binary@0.0.1');
   const file = base64Of(zip([['yard.usda', layer]]));
   assert.equal(form.docOf(form.sharedOf(file)), file);
   const large = base64Of(

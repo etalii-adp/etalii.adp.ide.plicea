@@ -1,4 +1,5 @@
 /* The areas and recipes of the New Project wizard, and the tools that each of them brings. */
+import type { KindName } from '../../../platform/shapes';
 import type { Area, Element, Field, Recipe, Tool } from '../wizard-shapes';
 import { GROUP } from '../../../loader/system';
 import { present } from '../../../platform/present';
@@ -57,15 +58,15 @@ export function recipesMade({
     { name: 'Documentation', icon: 'book', accepts: accepting('Documentation') },
   ];
   /* elements */
-  const item = (name: string, kind: string, file = ''): Element => ({ name, kind, file });
+  const item = (name: string, kind: KindName, file = ''): Element => ({ name, kind, file });
   /* a group of items of some kinds, which takes more of them */
-  const group = (name: string, kinds: string[], children: Element[] = []): Element => ({
+  const group = (name: string, kinds: KindName[], children: Element[] = []): Element => ({
     name,
     kind: GROUP,
     accepts: [...kinds, GROUP],
     children,
   });
-  const level = (name: string, kind: string, accepts: string[], children: Element[]): Element => ({
+  const level = (name: string, kind: KindName, accepts: KindName[], children: Element[]): Element => ({
     name,
     kind,
     /* it takes what it holds, whatever else it takes */
@@ -80,7 +81,7 @@ export function recipesMade({
       [language.file],
       files.map(file => source(language, file)),
     );
-  const code = (language: WizardLanguage, name: string, kind: string, children: Element[]): Element =>
+  const code = (language: WizardLanguage, name: string, kind: KindName, children: Element[]): Element =>
     level(name, kind, [language.file, GROUP], children);
   const label = (id: string): string =>
     QUESTIONS.flatMap(question => question.options ?? []).find(option => option.id === id)?.label ?? id;
@@ -94,7 +95,7 @@ export function recipesMade({
     return question ? among.filter(size => !question.sizes?.length || question.sizes.includes(size)) : among;
   };
   /* the kind of a file of a template whose ending no kind of its own has */
-  const OTHER = WIZARD.find(part => part.otherFile)?.otherFile ?? '';
+  const OTHER = WIZARD.find(part => part.otherFile)?.otherFile ?? 'structure-file';
   /* what the elements of the recipes start with, by where each is (startPlace) */
   const STARTS = new Map<string, ElementStart>();
   const MAKING: WizardMaking = {
@@ -189,18 +190,18 @@ export function recipesMade({
   const TOOLS: Tool[] = [];
   const toolRecipes: Recipe[] = [];
   for (const kind of KINDS) {
-    const discovery = Object.hasOwn(DISCOVERIES, kind.called) ? DISCOVERIES[kind.called] : undefined;
+    const discovery = Object.hasOwn(DISCOVERIES, kind.name) ? DISCOVERIES[kind.name] : undefined;
     const field = discovery ? fieldOf(discovery.purpose) : undefined;
     if (!discovery || !field || kind.stored === '@') {
       continue;
     }
-    if (TOOLS.some(tool => tool.id === kind.called)) {
+    if (TOOLS.some(tool => tool.id === kind.name)) {
       continue;
     }
     const offered = OFFERED.find(one => one.name === kind.name)?.offer;
-    const own = `tool-${kind.called}`;
+    const own = `tool-${kind.name}`;
     TOOLS.push({
-      id: kind.called,
+      id: kind.name,
       kind: kind.name,
       label: kind.label,
       about: discovery.about,
@@ -208,9 +209,9 @@ export function recipesMade({
       field,
       icon: kind.icon,
       /* where the build puts its small picture, if its docs have one (scripts/tool-index.mjs) */
-      picture: `${PACKAGES}/pictures/${kind.called}.webp`,
+      picture: `${PACKAGES}/pictures/${kind.name}.webp`,
       usual: discovery.usual === true,
-      here: !NOT_HERE.has(kind.called),
+      here: !NOT_HERE.has(kind.name),
       option: offered ? `km-${offered.id}` : own,
       recipe: offered ? `knowledge-${offered.id}` : own,
     });
@@ -253,7 +254,7 @@ export function recipesMade({
         ...(field.icon === undefined ? {} : { icon: field.icon }),
         accepts: accepting(
           name,
-          ...TOOLS.filter(tool => tool.field === field.id).map(tool => present(tool.kind, 'tool.kind')),
+          ...TOOLS.filter(tool => tool.field === field.id).map(tool => present(tool.kind, 'tool.kind') as KindName),
         ),
       });
     }

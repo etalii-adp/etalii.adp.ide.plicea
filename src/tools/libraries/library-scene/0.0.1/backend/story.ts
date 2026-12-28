@@ -1,4 +1,4 @@
-/* What the service of the Scene Story is made of: what it offers the agent a person set, the story in words and the
+/* What the service of the Scene story is made of: what it offers the agent a person set, the story in words and the
    functions that change it as a person does on the page; what is wrong with its file, with the scene it names read
    beside it, so that a shot through a camera the scene does not have is a Problem; and how it is shared by a
    collaboration (spec 102): each shot, interaction and effect an object of its own, known by its id, and the scene it
@@ -179,14 +179,14 @@ export function storySharedOf(ordersOf: SharingKit['ordersOf'], given: Doc, befo
   return { objects };
 }
 
-/** How a Scene Story is shared, under the names its tool gives, with how the tool reads and writes its file. */
+/** How a Scene story is shared, under the names its tool gives, with how the tool reads and writes its file. */
 export const storySharing =
   (kind: string, fileKind: string, text: TextForm<Doc>): Sharing =>
   kit =>
     kit.jsonForm<Doc, StoryObject>({
       kind,
       fileKind,
-      called: 'Scene Story',
+      called: 'Scene story',
       lines: STORY_LINES,
       isDocument: (value: unknown): value is Doc => isStory(value),
       empty: emptyStory,

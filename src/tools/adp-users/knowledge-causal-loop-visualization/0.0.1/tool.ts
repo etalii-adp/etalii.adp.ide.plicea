@@ -14,7 +14,9 @@ export const needs = [
 /* what Settings > Tools call it, what its function of the agent begins with, and the kind it works on */
 export const label = 'Causal loop visualization';
 export const named = {
-  name: 'causalloopvisualization',
+  name: 'knowledge-causal-loop-visualization',
+  formerly: ['causalloopvisualization'],
+  says: 'causalloopvisualization',
   label,
   answers: ['adp/knowledge-causal-loop'],
 } as const satisfies ToolNamed;

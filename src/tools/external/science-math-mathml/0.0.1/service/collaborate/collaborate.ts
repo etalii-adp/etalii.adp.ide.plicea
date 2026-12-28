@@ -4,4 +4,5 @@
    a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('mathml', 'adp/science-math-mathml@0.0.1', 'Sheet of mathematics');
+export const form: Sharing = kit =>
+  kit.textForm('science-math-mathml', 'adp/science-math-mathml@0.0.1', 'Sheet of mathematics');

@@ -141,10 +141,10 @@ test('a new version keeps the old one, and code that is there is never written o
   await assert.rejects(project.make('start_code'), /There is code in/);
   await project.make('new_version', {});
   assert.equal(project.adpt().version, '0.0.2');
-  assert.ok(project.files.has('Tools/versions/0.0.1/tool.ts'));
+  assert.ok(project.files.has('Tools/versions-tool/0.0.1/tool.ts'));
   assert.match(
-    project.files.get('Tools/versions/0.0.2/service/collaborate/collaborate.ts') ?? '',
-    /adp\/versions@0\.0\.2/,
+    project.files.get('Tools/versions-tool/0.0.2/service/collaborate/collaborate.ts') ?? '',
+    /adp\/versions-tool@0\.0\.2/,
   );
   await whole(project);
 });
@@ -153,7 +153,7 @@ test('a tool Plicea comes with is copied as one of its own, and as a new version
   const derived = projectOf({ ...newDocument('Milestones'), about: 'Milestones on a line.' });
   await derived.make('copy_tool', { tool: 'knowledge-timeline', as: 'derived' });
   const doc = derived.adpt();
-  assert.deepEqual([doc.name, doc.tool, doc.from?.tool], ['Milestones', 'milestones', 'knowledge-timeline']);
+  assert.deepEqual([doc.name, doc.tool, doc.from?.tool], ['Milestones', 'milestones-tool', 'knowledge-timeline']);
   assert.deepEqual((await derived.make<BuiltSaid>('load')).findings, []);
   assert.ok(derived.loaded);
 

@@ -2,14 +2,14 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'geomap',
-  called: 'analysis-map',
+  name: 'analysis-map',
+  formerly: ['geomap'],
   label: 'Map view',
   icon: 'map',
   colour: 'green',
   stored: '.gmap',
-  tool: 'geomap',
-  word: 'Diagram',
+  tool: 'analysis-map',
+  word: 'Designer',
   files: true,
 } as const satisfies ToolKind;
 

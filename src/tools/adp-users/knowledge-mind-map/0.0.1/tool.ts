@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'mindmap',
-  called: 'knowledge-mind-map',
+  name: 'knowledge-mind-map',
+  formerly: ['mindmap'],
   label: 'Mind map',
   icon: 'mindmap',
   colour: 'purple',
   stored: '.mm',
-  tool: 'mind',
+  tool: 'knowledge-mind-map',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

@@ -4,15 +4,15 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'music-engraving',
-  called: 'arts-music-engraving',
-  label: 'Music Engraving Designer',
+  name: 'arts-music-engraving',
+  formerly: ['music-engraving'],
+  label: 'Music engraving designer',
   icon: 'music',
   colour: 'purple',
   stored: '.ly',
   /* a file a score includes is LilyPond too, and opens in the same tool */
   also: ['.ily'],
-  tool: 'music-engraving',
+  tool: 'arts-music-engraving',
   word: 'Designer',
   files: true,
   text: true,

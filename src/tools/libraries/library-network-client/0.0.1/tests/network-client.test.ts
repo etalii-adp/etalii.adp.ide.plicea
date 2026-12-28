@@ -19,7 +19,7 @@ import { nth } from '../../../../../core/platform/present';
 /* a protocol as small as one can be */
 const protocol: Protocol = {
   type: 'adp/network-client-rest',
-  kind: 'netrest',
+  kind: 'network-client-rest',
   label: 'Client',
   agent: 'client',
   about: 'A client.',

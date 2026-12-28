@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'graphquery',
-  called: 'data-graph-query',
+  name: 'data-graph-query',
+  formerly: ['graphquery'],
   label: 'Graph query',
   icon: 'search',
   colour: 'purple',
   stored: '.gql',
-  tool: 'graphquery',
+  tool: 'data-graph-query',
   word: 'Editor',
   files: true,
 } as const satisfies ToolKind;

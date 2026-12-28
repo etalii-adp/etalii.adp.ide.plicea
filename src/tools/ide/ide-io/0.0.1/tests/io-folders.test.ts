@@ -46,7 +46,7 @@ test('what changes in a folder is told, once for changes close together, until i
 test('a command named by a path to the program a tool declares is that command; any other path is refused', async () => {
   offerIo({ processes: true, network: true });
   const folder = await mkdtemp(join(tmpdir(), 'io-command-'));
-  const run = processesOf({ kind: { called: 'tool' }, io: { commands: ['claude'] } }).run;
+  const run = processesOf({ kind: { name: 'tool' }, io: { commands: ['claude'] } }).run;
   await assert.rejects(run(join(folder, 'evil'), [], { root: folder }), /does not declare/);
   await assert.rejects(run('evil', [], { root: folder }), /does not declare/);
   /* the declared program by a path: it is run, and answers that it is not there */

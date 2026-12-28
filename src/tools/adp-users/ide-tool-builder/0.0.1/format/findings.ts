@@ -29,6 +29,8 @@ const VERSION = /^\d+\.\d+\.\d+$/;
 const PART = String.raw`(?:(?:[<>]=?|[=^~])?\s*\d+(?:\.(?:\d+|[x*])){0,2}|\*)`;
 const RANGES = new RegExp(String.raw`^${PART}(?:\s+${PART})*(?:\s*\|\|\s*${PART}(?:\s+${PART})*)*$`);
 export const isToolId = (tool: string): boolean => TOOL.test(tool);
+/** Whether a new tool can have an id: what it keeps goes by it, which a word alone does not tell from any other. */
+export const isOwnId = (tool: string): boolean => isToolId(tool) && tool.includes('-');
 export const isVersion = (version: string): boolean => VERSION.test(version);
 export const isRange = (range: string): boolean => RANGES.test(range.trim());
 
@@ -81,9 +83,11 @@ export function findingsOf(read: unknown): Finding[] {
   const given = isObject(read) ? read : {};
   const errors = [
     ...(doc.name.trim() ? [] : ['The tool has no name.']),
-    ...(isToolId(doc.tool)
+    ...(isOwnId(doc.tool)
       ? []
-      : [`"${doc.tool}" is no id of a tool: it is words in lower case with dashes between them, as recipe-book.`]),
+      : [
+          `"${doc.tool}" is no id of a new tool: it is two or more words in lower case with dashes between them, as recipe-book.`,
+        ]),
     ...(isVersion(doc.version) ? [] : [`"${doc.version}" is no version, as 0.0.1.`]),
     ...(given.is === undefined || TOOL_IS.some(one => one === given.is)
       ? []
@@ -92,7 +96,9 @@ export function findingsOf(read: unknown): Finding[] {
         ]),
     ...(/^[a-z][a-z0-9]*$/.test(shortOf(doc))
       ? []
-      : [`"${shortOf(doc)}" is no short name: it is letters in lower case and digits.`]),
+      : [
+          `"${shortOf(doc)}" is nothing the names of functions can begin with: it is letters in lower case and digits.`,
+        ]),
     ...(Object.hasOwn(PURPOSES, doc.purpose)
       ? []
       : [`"${doc.purpose}" is no purpose a tool is listed under, which are ${oneOf(Object.keys(PURPOSES))}.`]),

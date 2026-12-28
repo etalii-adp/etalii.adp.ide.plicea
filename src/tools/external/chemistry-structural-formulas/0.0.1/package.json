@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-chemistry-structural-formulas",
   "version": "0.0.1",
-  "description": "A designer for structural formulas: molecules drawn as a chemist draws them, as skeletal formulas with their rings, wedges and charges, kept in a file of the Chemical Markup Language.",
+  "description": "A diagram for structural formulas: molecules drawn as a chemist draws them, as skeletal formulas with their rings, wedges and charges, kept in a file of the Chemical Markup Language.",
   "keywords": [
     "plicea",
     "plicea-tool",

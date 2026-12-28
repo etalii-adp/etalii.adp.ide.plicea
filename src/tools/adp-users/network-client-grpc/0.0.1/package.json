@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-grpc",
   "version": "0.0.1",
-  "description": "A gRPC Client keeps calls of the methods of gRPC services, with their messages written in JSON, makes them, and says whether what is answered is valid by the checks you give.",
+  "description": "A gRPC client keeps calls of the methods of gRPC services, with their messages written in JSON, makes them, and says whether what is answered is valid by the checks you give.",
   "keywords": [
     "plicea",
     "plicea-tool",

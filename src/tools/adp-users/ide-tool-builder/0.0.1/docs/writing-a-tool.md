@@ -403,11 +403,11 @@ const settings: readonly ToolSetting[] = [
 export const tool = { view, shows, settings } satisfies ToolClient;
 ```
 
-The page reads one with `host.settings.setting(kind, key)`, where `kind` is the short name of the tool, and the service with `host.setting(key)`.
+The page reads one with `host.settings.setting(kind, key)`, where `kind` is the id of the tool, and the service with `host.setting(key)`.
 
 ## Tools that are added to items
 
-A tool can work on items of another kind, or on folders, without a kind of its own: set what it applies to to `items` and name the kinds. A person adds it with Add Tool. Its `client/client.ts` has `adds`, each with the kind by its short name (`group` for a folder), the way it shows in and its view, as the starting code has them; its page is handed the item it was added to, and asks its own service with the type of the tool as the last argument: `host.service.call(item, 'look', {}, 'adp/<tool>')`.
+A tool can work on items of another kind, or on folders, without a kind of its own: set what it applies to to `items` and name the kinds. A person adds it with Add Tool. Its `client/client.ts` has `adds`, each with the kind by the id of its tool (`structure-group` for a folder), the way it shows in and its view, as the starting code has them; its page is handed the item it was added to, and asks its own service with the type of the tool as the last argument: `host.service.call(item, 'look', {}, 'adp/<tool>')`.
 
 ## A tool for a folder
 

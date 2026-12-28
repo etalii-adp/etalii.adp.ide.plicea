@@ -1,4 +1,4 @@
-# Rust Project Structure
+# Rust project structure
 
 A diagram of how the code of a Rust crate fits together: its modules, structs, enums, traits and functions on a canvas, beside the shapes of UML and flowcharts, the design patterns and your own notes.
 

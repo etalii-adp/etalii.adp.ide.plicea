@@ -6,4 +6,8 @@
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
 export const form: Sharing = kit =>
-  kit.textForm('requirements', 'adp/requirements-hierarchical-designer@0.0.1', 'Requirement document');
+  kit.textForm(
+    'requirements-hierarchical-designer',
+    'adp/requirements-hierarchical-designer@0.0.1',
+    'Requirement document',
+  );

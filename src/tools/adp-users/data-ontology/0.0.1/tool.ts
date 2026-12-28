@@ -2,15 +2,15 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'ontology',
-  called: 'data-ontology',
+  name: 'data-ontology',
+  formerly: ['ontology'],
   label: 'Ontology model',
   icon: 'graph',
   colour: 'purple',
   stored: ['model.did', 'shapes.ttl'],
-  tool: 'onto',
+  tool: 'data-ontology',
   word: 'Diagram',
-  takes: ['entity'],
+  takes: ['data-entity'],
   shownFromText: true,
   holdsFiles: true,
   areas: ['Data'],

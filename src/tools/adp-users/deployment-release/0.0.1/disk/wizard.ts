@@ -23,11 +23,11 @@ export const wizard = {
       elements: [
         group(
           'Pipelines',
-          ['release'],
+          ['deployment-release'],
           [
             begun(
               'Build',
-              'release',
+              'deployment-release',
               pipeline(
                 ['Check out', 'Stage'],
                 ['Build every project', 'Stage'],
@@ -38,7 +38,7 @@ export const wizard = {
             ),
             begun(
               'Deploy',
-              'release',
+              'deployment-release',
               pipeline(
                 ['Put it on staging', 'Deploy'],
                 ['Ask /health', 'Test'],

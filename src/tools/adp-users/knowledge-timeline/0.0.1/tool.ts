@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'timeline',
-  called: 'knowledge-timeline',
+  name: 'knowledge-timeline',
+  formerly: ['timeline'],
   label: 'Timeline',
   icon: 'timeline',
   colour: 'blue',
   stored: '.tml',
-  tool: 'timeline',
+  tool: 'knowledge-timeline',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

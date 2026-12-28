@@ -28,7 +28,7 @@ const faceOf = module => FACES.find(([pattern]) => pattern.test(module))?.[1] ??
 /* what only ide-io does: the modules of Node that reach files, processes and the network, and the browser's ways to the
    network; fetch is the network's only where the file imports no fetch of its own (git's fetch is git-storage's) */
 const RAW_IO = /\bfrom\s+'node:(fs|fs\/promises|child_process|net|http|https|http2|dgram|tls)'/g;
-const RAW_WEB = /(?<![.\w])((?<!\ba )WebSocket(?! Client\b)|XMLHttpRequest|EventSource)\b|(?<![.\w])fetch\(/g;
+const RAW_WEB = /(?<![.\w])((?<!\ba )WebSocket(?! [Cc]lient\b)|XMLHttpRequest|EventSource)\b|(?<![.\w])fetch\(/g;
 const crosses = file => file.startsWith(tools) && !file.startsWith(SYSTEM_TOOLS) && /\.tsx?$/.test(file);
 /* what a tool uses of files, processes and the network itself: what it is, and where */
 function rawIn(plain) {

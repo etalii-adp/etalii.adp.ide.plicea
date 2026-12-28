@@ -4,15 +4,15 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'bim-model',
-  called: 'construction-bim-ifc',
-  label: 'BIM Model',
+  name: 'construction-bim-ifc',
+  formerly: ['bim-model'],
+  label: 'BIM model',
   icon: 'home',
   colour: 'amber',
   stored: '.ifc',
   /* the other form an IFC file has */
   also: ['.ifcxml', '.ifcXML'],
-  tool: 'bim-model',
+  tool: 'construction-bim-ifc',
   word: 'Designer',
   files: true,
   text: true,

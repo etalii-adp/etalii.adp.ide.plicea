@@ -241,8 +241,8 @@ export function clientAgent(protocol: Protocol, form: TextForm<Doc>): AgentForm<
     agentFunction<Doc>(
       'remove_variable',
       'Takes a variable away. A request that names it cannot be sent until it is there again.',
-      { name: { type: 'string', description: 'Its name, or its id.' } },
-      ['name'],
+      { variable: { type: 'string', description: 'Its name, or its id.' } },
+      ['variable'],
       (before, args) => {
         const doc = copyOf(before);
         const list = doc.variables ?? [];
@@ -250,7 +250,7 @@ export function clientAgent(protocol: Protocol, form: TextForm<Doc>): AgentForm<
           list.splice(
             namedIn(
               list,
-              textArg(args, 'name'),
+              textArg(args, 'variable'),
               'variable',
               one => one.id,
               one => one.name,

@@ -219,7 +219,7 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
       name: { type: 'string', description: 'What it is called.' },
       kind: { type: 'string', enum: [...EFFECTS], description: 'What is drawn.' },
       on: PRIM,
-      color: { type: 'string', description: 'Its colour as #rrggbb; its own where none is given.' },
+      colour: { type: 'string', description: 'Its colour as #rrggbb; its own where none is given.' },
       size: { type: 'number', description: 'How large it is: 1 for as it comes, above 0 and 100 at most.' },
       shots: {
         type: 'array',
@@ -248,7 +248,7 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
       name: { type: 'string', description: 'Its new name.' },
       kind: { type: 'string', enum: [...EFFECTS], description: 'What is drawn.' },
       on: PRIM,
-      color: { type: 'string', description: 'Its colour as #rrggbb; "" gives it its own.' },
+      colour: { type: 'string', description: 'Its colour as #rrggbb; "" gives it its own.' },
       size: { type: 'number', description: 'How large it is: 1 for as it comes.' },
       shots: {
         type: 'array',
@@ -287,7 +287,7 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
 ];
 
-/** What the Scene Story offers the agent, with how the tool reads and writes its file. */
+/** What the Scene story offers the agent, with how the tool reads and writes its file. */
 export const storyAgent = (text: StoryText): AgentForm<Doc> => ({
   name: 'scene_story',
   about:

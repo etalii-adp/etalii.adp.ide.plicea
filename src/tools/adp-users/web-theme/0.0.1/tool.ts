@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'theme',
-  called: 'web-theme',
+  name: 'web-theme',
+  formerly: ['theme'],
   label: 'Theme',
   icon: 'palette',
   colour: 'teal',

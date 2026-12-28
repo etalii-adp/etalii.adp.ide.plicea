@@ -7,7 +7,7 @@ import type { FoundProject, Test, TestLanguage } from '../client/language';
 import type { Came } from '../client/levels';
 import { rowsOf, tookOf } from '../client/opened';
 
-const item: Item = { id: 'solution', name: 'Solution', kind: 'code', parent: null };
+const item: Item = { id: 'solution', name: 'Solution', kind: 'data-query-sql', parent: null };
 const language: TestLanguage<Test, never> = {
   owners: [],
   discover: () => Promise.resolve([]),

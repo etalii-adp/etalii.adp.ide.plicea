@@ -1,4 +1,4 @@
-/* What SNMP Devices does with a device: it reads it, says how the settings of the document stand, applies them, and
+/* What SNMP devices does with a device: it reads it, says how the settings of the document stand, applies them, and
    takes back and makes again what it applied. The device is one of the test, on this computer (snmp-device.ts). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

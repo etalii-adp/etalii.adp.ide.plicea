@@ -29,7 +29,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: 'Rust Tests',
+  label: 'Rust tests',
   kinds: ['adp/code-rust-solution', 'adp/code-rust-project', 'adp/structure-group', 'adp/structure-area'],
 } as const satisfies ToolAddedTo;
 

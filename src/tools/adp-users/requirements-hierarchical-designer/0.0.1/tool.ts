@@ -1,25 +1,24 @@
-/* The Hierarchical Requirement Designer, as the catalogue has it: the designer etalii/hierarchical-requirement of the
+/* The Hierarchical requirement designer, as the catalogue has it: the designer etalii/hierarchical-requirement of the
    standalone IDE (etalii.adp definitions/designers/hierarchical-requirement.md), with the same page and the same
    files: one Markdown file of items and the requirements in them, and a registration beside it. It took the place of
    the tool knowledge-requirements, whose name it still reads. */
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'requirements',
-  called: 'requirements-hierarchical-designer',
-  formerly: ['knowledge-requirements'],
-  label: 'Hierarchical Requirement Designer',
+  name: 'requirements-hierarchical-designer',
+  formerly: ['requirements', 'knowledge-requirements'],
+  label: 'Hierarchical requirement designer',
   icon: 'reqtree',
   colour: 'blue',
   stored: '.requirements.md',
-  tool: 'reqs',
+  tool: 'requirements-hierarchical-designer',
   word: 'Designer',
   files: true,
   text: true,
   areas: ['Knowledge management'],
   offer: {
     id: 'requirements',
-    option: 'Hierarchical Requirement Designer',
+    option: 'Hierarchical requirement designer',
     about: 'Requirements in a hierarchy of items, with tags, categories and states',
     item: 'Requirements',
     itemAbout: 'The parts of a subject as items, and the requirements in them.',

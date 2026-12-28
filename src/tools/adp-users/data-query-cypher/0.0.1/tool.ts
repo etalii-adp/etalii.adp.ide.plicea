@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'cypherquery',
-  called: 'data-query-cypher',
+  name: 'data-query-cypher',
+  formerly: ['cypherquery'],
   label: 'Cypher query',
   icon: 'code',
   colour: 'teal',

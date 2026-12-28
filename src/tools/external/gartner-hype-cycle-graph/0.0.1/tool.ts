@@ -2,14 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'hypegraph',
-  called: 'gartner-hype-cycle-graph',
-  formerly: ['knowledge-hype-cycle-graph'],
+  name: 'gartner-hype-cycle-graph',
+  formerly: ['hypegraph', 'knowledge-hype-cycle-graph'],
   label: 'Gartner hype cycle graph',
   icon: 'hypegraph',
   colour: 'orange',
   stored: '.ghg',
-  tool: 'hypegraph',
+  tool: 'gartner-hype-cycle-graph',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

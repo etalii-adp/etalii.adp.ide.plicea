@@ -1,4 +1,4 @@
-# GLB Model
+# GLB model
 
 A 3D view of a GLB model (`.glb`), a glTF model in its one binary file: its nodes, meshes, materials and animations, looked at and changed in one page.
 

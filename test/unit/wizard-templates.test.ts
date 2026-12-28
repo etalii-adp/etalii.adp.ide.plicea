@@ -58,22 +58,22 @@ test('a file of a template says what goes with what was chosen', () => {
 test('a folder with the file of a project is that project, and a file is what its ending says', () => {
   const made = elementsOf(
     userTools().kinds,
-    'srcfile',
+    'source-file',
     { 'one/App.slnx': 'sln', 'one/App/App.csproj': 'proj', 'one/App/Program.cs': 'code', 'one/notes/Dockerfile': 'x' },
     { from: 'one', name: 'One', folder: 'One', tools: { App: ['adp/some-tool'] } },
   );
-  assert.deepEqual([made.name, made.kind, made.file, made.text], ['One', 'netsln', 'One', 'sln']);
+  assert.deepEqual([made.name, made.kind, made.file, made.text], ['One', 'code-net-solution', 'One', 'sln']);
   const children = present(made.children, 'its children');
   const app = nth(children, 0);
   const notes = nth(children, 1);
-  assert.deepEqual([app.kind, app.text, app.tools], ['netproj', 'proj', ['adp/some-tool']]);
+  assert.deepEqual([app.kind, app.text, app.tools], ['code-net-project', 'proj', ['adp/some-tool']]);
   assert.deepEqual(
     app.children?.map(child => [child.name, child.kind, child.text]),
-    [['Program.cs', 'csharp', 'code']],
+    [['Program.cs', 'source-csharp', 'code']],
   );
-  assert.deepEqual([notes.kind, notes.children?.[0]?.kind], ['group', 'srcfile']);
+  assert.deepEqual([notes.kind, notes.children?.[0]?.kind], ['structure-group', 'source-file']);
   assert.throws(
-    () => elementsOf(userTools().kinds, 'srcfile', {}, { from: 'none', name: 'None', folder: 'none' }),
+    () => elementsOf(userTools().kinds, 'source-file', {}, { from: 'none', name: 'None', folder: 'none' }),
     /No template is called none/,
   );
 });
@@ -130,13 +130,13 @@ test('a pyproject.toml with members is a solution, and one without is a project'
   const { plan } = madeOf('platform', every('platform'));
   const python: string[] = [];
   const walk = (planned: typeof plan.root): void => {
-    if (planned.kind === 'pysln' || planned.kind === 'pyproj') {
+    if (planned.kind === 'code-python-solution' || planned.kind === 'code-python-project') {
       const members = /^\[tool\.uv\.workspace\]/m.test(planned.document ?? '');
-      assert.equal(planned.kind, members ? 'pysln' : 'pyproj', planned.name);
+      assert.equal(planned.kind, members ? 'code-python-solution' : 'code-python-project', planned.name);
       python.push(planned.kind);
     }
     planned.children.forEach(walk);
   };
   walk(plan.root);
-  assert.deepEqual([...new Set(python)].sort(), ['pyproj', 'pysln']);
+  assert.deepEqual([...new Set(python)].sort(), ['code-python-project', 'code-python-solution']);
 });

@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'causalloop',
-  called: 'knowledge-causal-loop',
+  name: 'knowledge-causal-loop',
+  formerly: ['causalloop'],
   label: 'Causal loop diagram',
   icon: 'causalloop',
   colour: 'red',
   stored: '.cld',
-  tool: 'loops',
+  tool: 'knowledge-causal-loop',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],

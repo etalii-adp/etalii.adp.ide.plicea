@@ -22,7 +22,7 @@ import { briefOf, isUnanswered, offlineWhy, said } from '../live';
 import { useEffect, useState } from 'preact/hooks';
 
 /** The type the service of the tool is called by. */
-export const TYPE = `adp/${kind.called}`;
+export const TYPE = `adp/${kind.name}`;
 
 /** The lists of the designer. */
 export const LISTS = ['Installed', 'Discover'] as const;

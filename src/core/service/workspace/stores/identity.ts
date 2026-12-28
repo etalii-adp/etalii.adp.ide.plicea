@@ -1,5 +1,6 @@
 /* Identity, as the program answers it: the accounts of this computer, signing in with an email and a password, and a
    person's settings that belong to no project (research R17). Nothing of it reaches a repository. */
+import { settingsNow } from '../../../platform/formerly';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
@@ -67,8 +68,10 @@ const collaborateEmpty = (kept: KeptCollaborating): boolean =>
    each, and nothing else */
 const valuesOf = (kept: unknown): Record<string, string> =>
   kept && typeof kept === 'object'
-    ? Object.fromEntries(
-        Object.entries(kept).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+    ? settingsNow(
+        Object.fromEntries(
+          Object.entries(kept).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+        ),
       )
     : {};
 

@@ -48,7 +48,7 @@ async function specFor(host: ToolServiceHost, notebook: Notebook): Promise<Kerne
   const way = ways[0];
   if (!way) {
     throw new Error(
-      'Only Python in the page runs this notebook here, and that runs in the person’s page, not where the agent is: the agent runs cells with Jupyter on this computer, in the program, or with a Jupyter server whose address is in the settings of the Jupyter Notebook Editor.',
+      'Only Python in the page runs this notebook here, and that runs in the person’s page, not where the agent is: the agent runs cells with Jupyter on this computer, in the program, or with a Jupyter server whose address is in the settings of the Jupyter notebook editor.',
     );
   }
   const named = kernelOf(notebook);
@@ -156,7 +156,7 @@ export const run_cells: ToolCall<{ cells?: string[] }, RunCells> = {
   async run({ cells }, host) {
     if ((await host.setting(AGENT_RUNS)) !== true) {
       throw new Error(
-        'Running cells is the person’s: Let the agent run cells is off in the settings of the Jupyter Notebook Editor. Write code they can run as it stands, and tell them which cells to run.',
+        'Running cells is the person’s: Let the agent run cells is off in the settings of the Jupyter notebook editor. Write code they can run as it stands, and tell them which cells to run.',
       );
     }
     if (!host.document || !host.rewrite || !host.address) {
@@ -211,7 +211,7 @@ export const run_cells: ToolCall<{ cells?: string[] }, RunCells> = {
   },
   agent: {
     description:
-      'Runs code cells of the notebook with Jupyter, in order, as the person runs them, and writes what they said into the notebook as their outputs (one step of Undo); stops at the first cell that fails. Only where the person let the agent run cells in the settings of the Jupyter Notebook Editor, and only with Jupyter on this computer or a Jupyter server; otherwise it says why, and the person runs them. Variables stay between calls, as in one kernel.',
+      'Runs code cells of the notebook with Jupyter, in order, as the person runs them, and writes what they said into the notebook as their outputs (one step of Undo); stops at the first cell that fails. Only where the person let the agent run cells in the settings of the Jupyter notebook editor, and only with Jupyter on this computer or a Jupyter server; otherwise it says why, and the person runs them. Variables stay between calls, as in one kernel.',
     meta: {
       title: 'Run cells',
       effect: { does: 'changes' },

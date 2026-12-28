@@ -1,4 +1,4 @@
-/* What the page of the REST API Client asks its service, and the agent too: to send a request, the last answers, the secrets
+/* What the page of the REST API client asks its service, and the agent too: to send a request, the last answers, the secrets
    of this person (the network client library). */
 import { clientCalls } from '../../../../../libraries/library-network-client/0.0.1/public';
 import { form } from '../../disk/disk';

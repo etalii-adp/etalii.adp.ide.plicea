@@ -61,7 +61,7 @@ const settings = (name: string): object => {
 export const wizard = {
   options: HOSTING.map(([id, label, about], at) => ({ question: 'hosting', id, label, about, at })),
   recipes: ({ backed, askedOf, begun, template }) => {
-    const service = (...names: string[]) => names.map(name => begun(name, 'platformservice', settings(name)));
+    const service = (...names: string[]) => names.map(name => begun(name, 'platform-service', settings(name)));
     return [
       {
         id: 'host-paas',

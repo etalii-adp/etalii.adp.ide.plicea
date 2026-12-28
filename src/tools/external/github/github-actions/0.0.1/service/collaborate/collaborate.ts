@@ -3,4 +3,5 @@
    the host keeps both. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('ghactions', 'adp/github-actions@0.0.1', 'GitHub Actions workflow');
+export const form: Sharing = kit =>
+  kit.textForm('github-actions', 'adp/github-actions@0.0.1', 'GitHub Actions workflow');

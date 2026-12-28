@@ -5,4 +5,4 @@
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
 export const form: Sharing = kit =>
-  kit.textForm('abm', 'adp/ai-agent-behavior-modelling@0.0.1', 'Agent behavior model');
+  kit.textForm('ai-agent-behavior-modelling', 'adp/ai-agent-behavior-modelling@0.0.1', 'Agent behavior model');

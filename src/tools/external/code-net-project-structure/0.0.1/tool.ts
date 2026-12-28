@@ -1,7 +1,7 @@
 /* The structure of a .NET C# project on a canvas (Peter, 2026-12-22): the C# types found in the folder of the canvas and
    every folder below it are offered in the Toolbox, beside the shapes of UML and of flowcharts, the design patterns and
    notes; a person puts them on the canvas and links them. A canvas is a file of its own, in the folder of a .csproj or
-   any folder below it, and the .NET Project it was added to with Add Tool shows it with its button Canvas
+   any folder below it, and the .NET project it was added to with Add Tool shows it with its button Canvas
    (client/client.ts). The canvas is that of library-project-structure, which the structures of Node.js and Rust projects are
    made of too (Peter, 2026-12-23); what is of C# is model/language.ts and the reader of its source, model/source.ts. Nothing here
    changes a C# file. */
@@ -15,14 +15,14 @@ import type {
 } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netstructure',
-  called: 'code-net-project-structure',
-  label: '.NET C# Project Structure',
+  name: 'code-net-project-structure',
+  formerly: ['netstructure'],
+  label: '.NET C# project structure',
   icon: 'canvas',
   colour: 'purple',
   stored: '.structure.adp',
   also: ['.netstructure'],
-  tool: 'netstructure',
+  tool: 'code-net-project-structure',
   word: 'Diagram',
   files: true,
   everywhere: true,
@@ -53,7 +53,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: '.NET C# Project Structure',
+  label: '.NET C# project structure',
   kinds: ['adp/code-net-project'],
 } as const satisfies ToolAddedTo;
 

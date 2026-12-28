@@ -1,4 +1,4 @@
-/* SNMP Devices: what switches, routers, printers, power supplies and servers say of themselves over SNMP, shown as
+/* SNMP devices: what switches, routers, printers, power supplies and servers say of themselves over SNMP, shown as
    their interfaces, values, tables and charts, and the settings a person wants them to have, which are kept in the
    document, compared with the devices and applied to them (Peter, 2026-12-26: "a tool for it", with "undo/redo,
    collaboration and agentic capabilities"). The document holds what is wanted and never a password; what a device
@@ -6,13 +6,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'snmp',
-  called: 'network-snmp',
-  label: 'SNMP Devices',
+  name: 'network-snmp',
+  formerly: ['snmp'],
+  label: 'SNMP devices',
   icon: 'server',
   colour: 'teal',
   stored: '.adp',
-  tool: 'snmp',
+  tool: 'network-snmp',
   word: 'Designer',
   files: true,
   everywhere: true,

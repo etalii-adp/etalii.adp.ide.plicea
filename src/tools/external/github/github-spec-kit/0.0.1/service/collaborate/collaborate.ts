@@ -123,7 +123,7 @@ function docOf(shared: Shared<Part>): SharedSpecKit {
 
 export const form: Sharing = kit => ({
   ...kit.jsonForm<SharedSpecKit, Part>({
-    kind: 'speckit',
+    kind: 'github-spec-kit',
     fileKind: 'adp/github-spec-kit@0.0.1',
     called: 'Spec Kit',
     lines: LINES,

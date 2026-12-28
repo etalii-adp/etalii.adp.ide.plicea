@@ -4,4 +4,4 @@
    knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('owl-ontology', 'adp/data-ontology-owl@0.0.1', 'OWL ontology');
+export const form: Sharing = kit => kit.textForm('data-ontology-owl', 'adp/data-ontology-owl@0.0.1', 'OWL ontology');

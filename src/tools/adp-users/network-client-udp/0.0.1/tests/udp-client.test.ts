@@ -1,4 +1,4 @@
-/* The UDP Client against a socket on this computer that sends every datagram back twice. */
+/* The UDP client against a socket on this computer that sends every datagram back twice. */
 import assert from 'node:assert/strict';
 import { createSocket, type Socket } from 'node:dgram';
 import { after, before, test } from 'node:test';

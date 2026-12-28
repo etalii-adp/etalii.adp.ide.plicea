@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'graphview',
-  called: 'data-graph-view',
+  name: 'data-graph-view',
+  formerly: ['graphview'],
   label: 'Graph view',
   icon: 'share',
   colour: 'purple',
   stored: '.gview',
-  tool: 'graphview',
+  tool: 'data-graph-view',
   word: 'Diagram',
   files: true,
 } as const satisfies ToolKind;

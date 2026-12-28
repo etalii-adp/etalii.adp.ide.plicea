@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'release',
-  called: 'deployment-release',
+  name: 'deployment-release',
+  formerly: ['release'],
   label: 'Release pipeline',
   icon: 'rocket',
   colour: 'red',

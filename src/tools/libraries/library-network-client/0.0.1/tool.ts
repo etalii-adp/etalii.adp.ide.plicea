@@ -1,5 +1,5 @@
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. The network
-   client library is what the REST API Client and the WebSocket, gRPC, TCP and UDP Clients share (Peter, 2026-12-24:
+   client library is what the REST API client and the WebSocket, gRPC, TCP and UDP Clients share (Peter, 2026-12-24:
    "add a shared tool for the layouting and other reusable functionalities"): the page they are all laid out as, the
    document they keep their requests and variables in, how an answer is held to its checks, and the calls, the agent
    functions, the checks and the sharing that are made of what a protocol says of itself (model/protocol.ts). It knows

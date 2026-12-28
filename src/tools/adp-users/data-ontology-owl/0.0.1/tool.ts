@@ -4,13 +4,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'owl-ontology',
-  called: 'data-ontology-owl',
-  label: 'OWL Ontology',
+  name: 'data-ontology-owl',
+  formerly: ['owl-ontology'],
+  label: 'OWL ontology',
   icon: 'graph',
   colour: 'purple',
   stored: '.ttl',
-  tool: 'owl-ontology',
+  tool: 'data-ontology-owl',
   word: 'Designer',
   files: true,
   text: true,

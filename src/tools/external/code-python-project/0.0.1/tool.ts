@@ -3,22 +3,22 @@
    opened in a designer of its fields, its dependencies and its programs, or as its text. Every change is written into the
    TOML in place, so the file stays what uv and a person wrote. It is installed and compiled, and its programs are run and
    debugged, from the run configurations of the title bar and the bar of its designer, with the Python of the computer the
-   program runs on (Peter, 2026-12-22). In the family Code, after the Python Solution whose members hold it. */
+   program runs on (Peter, 2026-12-22). In the family Code, after the Python solution whose members hold it. */
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'pyproj',
-  called: 'code-python-project',
-  label: 'Python Project',
+  name: 'code-python-project',
+  formerly: ['pyproj'],
+  label: 'Python project',
   icon: 'package',
   colour: 'blue',
   /* the folder of its pyproject.toml, as PyCharm's project view shows a project: the pyproject.toml is the document, and
      the Python files and folders it holds are under it */
   stored: ['./pyproject.toml'],
-  takes: ['python'],
+  takes: ['source-python'],
   holdsFiles: true,
   holdsGroups: true,
-  tool: 'pyproj',
+  tool: 'code-python-project',
   word: 'Designer',
   files: true,
   text: true,
@@ -31,7 +31,7 @@ export const kind = {
   outputs: true,
 } as const satisfies ToolKind;
 
-/* where it stands in the catalogue, among the kinds of its set: after the Python Solution that holds it */
+/* where it stands in the catalogue, among the kinds of its set: after the Python solution that holds it */
 export const at = 483;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */

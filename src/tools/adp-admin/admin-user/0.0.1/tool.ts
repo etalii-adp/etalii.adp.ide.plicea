@@ -3,7 +3,6 @@ import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core
 
 export const kind = {
   name: 'admin-user',
-  called: 'admin-user',
   label: 'User',
   icon: 'user',
   colour: 'green',

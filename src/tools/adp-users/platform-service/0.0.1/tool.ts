@@ -3,8 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'platformservice',
-  called: 'platform-service',
+  name: 'platform-service',
+  formerly: ['platformservice'],
   label: 'Platform service',
   icon: 'cloud',
   colour: 'red',

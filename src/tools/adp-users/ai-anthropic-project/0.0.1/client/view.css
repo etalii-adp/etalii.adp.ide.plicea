@@ -1,4 +1,4 @@
-/* What the Claude Project Viewer draws inside the document area. Every colour is one of the IDE's own, by its name. */
+/* What the Claude project viewer draws inside the document area. Every colour is one of the IDE's own, by its name. */
 .cp {
   display: flex;
   flex-direction: column;

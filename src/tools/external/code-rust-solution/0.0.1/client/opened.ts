@@ -36,9 +36,9 @@ import type { CargoBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
 
 /** The type the service of the tool is called by, for what it tells of running programs. */
-export const TYPE = `adp/${kind.called}`;
+export const TYPE = `adp/${kind.name}`;
 /** The kind of the crates a solution holds. */
-const CRATE_KIND = 'rustproj';
+const CRATE_KIND = 'code-rust-project';
 
 /** The pages of the designer, in the order of their tabs. */
 export const PAGES = ['Members', 'Shared', 'Dependencies'] as const;

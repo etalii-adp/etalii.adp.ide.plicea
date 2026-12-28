@@ -5,4 +5,8 @@
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
 export const form: Sharing = kit =>
-  kit.textForm('jupyter-notebook', 'adp/science-computation-jupyter-notebook@0.0.1', 'Jupyter notebook');
+  kit.textForm(
+    'science-computation-jupyter-notebook',
+    'adp/science-computation-jupyter-notebook@0.0.1',
+    'Jupyter notebook',
+  );

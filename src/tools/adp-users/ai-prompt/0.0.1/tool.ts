@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'prompt',
-  called: 'ai-prompt',
+  name: 'ai-prompt',
+  formerly: ['prompt'],
   label: 'Prompt',
   icon: 'chat',
   colour: 'orange',

@@ -6,13 +6,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netrest',
-  called: 'network-client-rest',
-  label: 'REST API Client',
+  name: 'network-client-rest',
+  formerly: ['netrest'],
+  label: 'REST API client',
   icon: 'globe',
   colour: 'blue',
   stored: '.adp',
-  tool: 'netrest',
+  tool: 'network-client-rest',
   word: 'Designer',
   files: true,
   everywhere: true,

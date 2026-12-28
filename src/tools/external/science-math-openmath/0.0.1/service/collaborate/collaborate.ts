@@ -3,4 +3,5 @@
    OpenMath it is, a card at a time. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('openmath-sheet', 'adp/science-math-openmath@0.0.1', 'OpenMath sheet');
+export const form: Sharing = kit =>
+  kit.textForm('science-math-openmath', 'adp/science-math-openmath@0.0.1', 'OpenMath sheet');

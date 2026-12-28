@@ -3,4 +3,4 @@
    it is, an item at a time. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('jrxml-report', 'adp/reporting-jrxml@0.0.1', 'JRXML Report');
+export const form: Sharing = kit => kit.textForm('reporting-jrxml', 'adp/reporting-jrxml@0.0.1', 'JRXML report');

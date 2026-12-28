@@ -65,7 +65,7 @@ test('the agent adds a shape and a model file, places and paints them, and remov
     rotation: [0, 90, 0],
   }));
   ({ text } = run(usdAgent, text, 'place_prim', { prim: ball, scale: [2, 2, 2] }));
-  ({ text } = run(usdAgent, text, 'set_look', { prim: ball, color: [1, 0, 0], material: '/World/Looks/Steel' }));
+  ({ text } = run(usdAgent, text, 'set_look', { prim: ball, colour: [1, 0, 0], material: '/World/Looks/Steel' }));
   ({ text } = run(usdAgent, text, 'set_physics', { prim: ball, rigid_body: true, mass: 2.5 }));
   ({ text } = run(usdAgent, text, 'set_stage', { up_axis: 'Z', meters_per_unit: 0.01 }));
   const layer = readUsd(text);
@@ -95,7 +95,7 @@ test('what the agent asks wrongly of a scene is refused with why', () => {
   assert.throws(() => run(usdAgent, LAYER, 'place_prim', { prim: '/World/Nothing', position: [0, 0, 0] }), /no prim/);
   assert.throws(() => run(usdAgent, LAYER, 'place_prim', { prim: '/World/Crate', position: [0, 0] }), /three numbers/);
   assert.throws(() => run(usdAgent, LAYER, 'rename_prim', { prim: '/World/Crate', name: 'a b' }), /no name of a prim/);
-  assert.throws(() => run(usdAgent, LAYER, 'set_look', { prim: '/World/Crate', color: [2, 0, 0] }), /from 0 to 1/);
+  assert.throws(() => run(usdAgent, LAYER, 'set_look', { prim: '/World/Crate', colour: [2, 0, 0] }), /from 0 to 1/);
 });
 
 test('the agent reads and changes a glTF model, and its file stays written as it was', () => {
@@ -106,7 +106,7 @@ test('the agent reads and changes a glTF model, and its file stays written as it
     /- nodes\/1 "Flag": at \(0, 1, 0\); mesh meshes\/0, material materials\/0/,
   );
   let { text } = run(agent, before, 'place_node', { node: 'nodes/1', position: [3, 1, 0] });
-  ({ text } = run(agent, text, 'set_material', { material: 'materials/0', base_color: [0, 1, 0, 1], roughness: 0.2 }));
+  ({ text } = run(agent, text, 'set_material', { material: 'materials/0', base_colour: [0, 1, 0, 1], roughness: 0.2 }));
   ({ text } = run(agent, text, 'add_node', {
     name: 'Second flag',
     parent: 'nodes/0',
@@ -123,8 +123,8 @@ test('the agent reads and changes a glTF model, and its file stays written as it
   /* the document the function was handed is left as it was */
   const read = agent.read(before);
   present(
-    agent.functions.find(fn => fn.name === 'rename'),
-    'rename',
+    agent.functions.find(fn => fn.name === 'rename_part'),
+    'rename_part',
   ).run(read, { part: 'nodes/0', name: 'Mast' }, {});
   assert.equal(read.json.nodes?.[0]?.name, 'Base');
 });
@@ -132,7 +132,7 @@ test('the agent reads and changes a glTF model, and its file stays written as it
 test('the agent changes a GLB model in its file, whose binary buffer stays byte for byte', () => {
   const agent = gltfAgent(true);
   const before = base64Of(triangleGlb());
-  const { text } = run(agent, before, 'rename', { part: 'nodes/1', name: 'Pennant' });
+  const { text } = run(agent, before, 'rename_part', { part: 'nodes/1', name: 'Pennant' });
   const parts = glbParts(bytesOf(text));
   assert.equal(gltfOf(parts.json).nodes?.[1]?.name, 'Pennant');
   assert.deepEqual([...(parts.bin ?? [])], [...triangleBuffer()]);

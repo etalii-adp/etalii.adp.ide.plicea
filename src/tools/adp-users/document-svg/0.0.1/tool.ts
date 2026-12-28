@@ -4,13 +4,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'svg',
-  called: 'document-svg',
+  name: 'document-svg',
+  formerly: ['svg'],
   label: 'SVG drawing',
   icon: 'line-curve',
   colour: 'purple',
   stored: '.svg',
-  tool: 'svg',
+  tool: 'document-svg',
   word: 'Designer',
   files: true,
   text: true,

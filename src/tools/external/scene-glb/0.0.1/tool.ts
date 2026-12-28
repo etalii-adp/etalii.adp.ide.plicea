@@ -4,13 +4,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'glb-model',
-  called: 'scene-glb',
-  label: 'GLB Model',
+  name: 'scene-glb',
+  formerly: ['glb-model'],
+  label: 'GLB model',
   icon: 'cube',
   colour: 'amber',
   stored: '.glb',
-  tool: 'glb-model',
+  tool: 'scene-glb',
   word: 'Designer',
   files: true,
   binary: true,

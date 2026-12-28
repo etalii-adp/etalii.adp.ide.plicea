@@ -28,7 +28,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     when: 'After add_property with type rollup, or to change what a rollup fetches, shows or calculates.',
     examples: [
       { property: 'Owners', via: 'Team', shows: 'role', calculate: 'count-unique' },
-      { property: 'Path', via: 'itself', shows: '/', nameFrom: 'Code' },
+      { property: 'Path', via: 'itself', shows: '/', name_from: 'Code' },
     ],
   },
   remove_property: { title: 'Remove a table property', effect: { does: 'removes' } },

@@ -68,7 +68,7 @@ function docOf(parts: readonly DocumentPart[]): HypeGraphDocument {
 
 export const form: Sharing = kit =>
   kit.partsForm<HypeGraphDocument>({
-    kind: 'hypegraph',
+    kind: 'gartner-hype-cycle-graph',
     fileKind: 'adp/gartner-hype-cycle-graph@0.0.1',
     called: 'Hype cycle graph',
     isDocument,

@@ -97,7 +97,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       { staff: 1, from: { bar: 1, index: 1 }, to: { bar: 2, index: 4 }, mark: 'slur' },
     ],
   },
-  transpose: {
+  transpose_bars: {
     title: 'Transpose bars of a score',
     effect: { does: 'changes', repeatable: false },
     examples: [{ from: 1, to: 8, octaves: 1 }],
@@ -145,7 +145,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       { staff: 2, from: { bar: 2, index: 1 }, to: { bar: 2, index: 2 }, how: 'voices' },
     ],
   },
-  remove: {
+  remove_notes: {
     title: 'Remove notes or marks',
     effect: { does: 'removes' },
     examples: [{ staff: 2, from: { bar: 3, index: 1 }, to: { bar: 3, index: 4 }, what: 'notes' }],

@@ -1,4 +1,4 @@
-# USD Scene
+# USD scene
 
 A 3D view of a Universal Scene Description file (`.usda`), the root of a scene made of many files: the glTF and GLB models, the other USD layers and the pictures it refers to are all drawn in one viewport, and the scene is changed there.
 
@@ -22,7 +22,7 @@ Whatever is wrong in the file, a mistake in its text, a path that leads to no pr
 
 ## What it does not do yet
 
-- A binary USD file (`.usd`, `.usdc`, `.usdz`) is not changed here: the USD Scene (binary) tool shows it, and saved as text (`.usda`) it opens here.
+- A binary USD file (`.usd`, `.usdc`, `.usdz`) is not changed here: the USD scene (binary) tool shows it, and saved as text (`.usda`) it opens here.
 - A prim written inside a variant is shown, and changed in the text of the file.
 - Keys are of where a prim is, how it is turned and how large it is; what else changes over time, as a colour, is played, and changed in the text of the file.
 - Subdivision surfaces, curves and points are not drawn.

@@ -4,15 +4,15 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'image-document',
-  called: 'document-image',
+  name: 'document-image',
+  formerly: ['image-document'],
   label: 'Image',
   icon: 'image',
   colour: 'green',
   stored: '.png',
   /* a name is told apart by its letters, so the endings a camera writes are here too */
   also: ['.jpg', '.jpeg', '.bmp', '.gif', '.PNG', '.JPG', '.JPEG', '.BMP', '.GIF'],
-  tool: 'image-document',
+  tool: 'document-image',
   word: 'Designer',
   files: true,
   binary: true,

@@ -16,17 +16,15 @@ export function kindOf(doc: BuilderDocument): Record<string, unknown> | undefine
   if (applies.to !== 'file' && applies.to !== 'folder') {
     return undefined;
   }
-  const short = shortOf(doc);
   const stored = applies.to === 'file' ? applies.file : filled(applies.holds);
   return {
-    name: short,
-    called: doc.tool,
+    name: doc.tool,
     label: doc.name,
     icon: doc.icon,
     colour: doc.colour,
     ...(stored ? { stored } : {}),
     ...(filled(applies.also) ? { also: applies.also } : {}),
-    ...(doc.is === 'none' ? {} : { tool: short, word: WORDS[doc.is] }),
+    ...(doc.is === 'none' ? {} : { tool: doc.tool, word: WORDS[doc.is] }),
     ...(filled(applies.takes) ? { takes: applies.takes } : {}),
     ...(stored ? { files: true } : {}),
     ...(applies.text ? { text: true } : {}),
@@ -62,7 +60,8 @@ function partsOf(doc: BuilderDocument): Part[] {
   } else if (!label) {
     add('named', 'ToolNamed', 'what its settings and its functions of the agent go by', {
       ...(more.named as object | undefined),
-      name: shortOf(doc),
+      name: doc.tool,
+      says: shortOf(doc),
       label: doc.name,
     });
   }

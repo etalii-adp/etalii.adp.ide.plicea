@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'evalset',
-  called: 'ai-evaluation-set',
+  name: 'ai-evaluation-set',
+  formerly: ['evalset'],
   label: 'Evaluation set',
   icon: 'beaker',
   colour: 'orange',

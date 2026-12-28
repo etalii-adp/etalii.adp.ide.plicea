@@ -3,13 +3,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'promptqueue',
-  called: 'ai-prompt-queue',
+  name: 'ai-prompt-queue',
+  formerly: ['promptqueue'],
   label: 'Prompt queue',
   icon: 'list',
   colour: 'orange',
   stored: '.prompts.md',
-  tool: 'queue',
+  tool: 'ai-prompt-queue',
   word: 'Designer',
   files: true,
   text: true,

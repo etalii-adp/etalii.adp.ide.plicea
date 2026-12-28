@@ -98,7 +98,7 @@ export const itemFunctions = (agent: ReportRows): ReadonlyArray<AgentFunction<Do
     },
   ),
   fn(
-    'place',
+    'place_item',
     'Puts an item somewhere, in points from the corner of its section, and sets how large it is. What is not given stays.',
     { target: ITEM, ...PLACE },
     ['target'],
@@ -126,7 +126,7 @@ export const itemFunctions = (agent: ReportRows): ReadonlyArray<AgentFunction<Do
     },
   ),
   fn(
-    'arrange',
+    'arrange_items',
     'Lines items up with each other, gives them the same size or the same room between them, or puts them before or behind the others.',
     {
       items: ITEMS,
@@ -154,7 +154,7 @@ export const itemFunctions = (agent: ReportRows): ReadonlyArray<AgentFunction<Do
     },
   ),
   fn(
-    'duplicate',
+    'duplicate_items',
     'Copies items, a little to the right of and below where they are.',
     { items: ITEMS },
     ['items'],
@@ -168,7 +168,7 @@ export const itemFunctions = (agent: ReportRows): ReadonlyArray<AgentFunction<Do
       return agent.made(doc, agent.write.pasted(doc, first?.section ?? '', copies, { x: 12, y: 12 }), 'Duplicate');
     },
   ),
-  fn('remove', 'Takes items off the report.', { items: ITEMS }, ['items'], (doc, args) => {
+  fn('remove_items', 'Takes items off the report.', { items: ITEMS }, ['items'], (doc, args) => {
     const items = agent.itemsIn(agent.read(doc), args);
     const cell = items.find(one => one.fixed);
     if (cell) {

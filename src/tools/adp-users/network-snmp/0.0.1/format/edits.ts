@@ -1,4 +1,4 @@
-/* The changes of the document of SNMP Devices, as a person makes them on the page and the agent through its functions:
+/* The changes of the document of SNMP devices, as a person makes them on the page and the agent through its functions:
    one way for both. Each changes the document it is given, or throws, in words, why it cannot. */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import {

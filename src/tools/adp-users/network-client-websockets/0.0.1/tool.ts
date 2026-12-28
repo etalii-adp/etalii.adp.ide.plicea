@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netws',
-  called: 'network-client-websockets',
-  label: 'WebSocket Client',
+  name: 'network-client-websockets',
+  formerly: ['netws'],
+  label: 'WebSocket client',
   icon: 'plug',
   colour: 'teal',
   stored: '.adp',
-  tool: 'netws',
+  tool: 'network-client-websockets',
   word: 'Designer',
   files: true,
   everywhere: true,

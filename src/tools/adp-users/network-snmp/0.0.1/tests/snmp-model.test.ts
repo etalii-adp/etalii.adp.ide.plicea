@@ -1,4 +1,4 @@
-/* What SNMP Devices knows without a device: numbers and values as people read them, MIB files, the interfaces and how
+/* What SNMP devices knows without a device: numbers and values as people read them, MIB files, the interfaces and how
    fast they are, the edits of the document, what is wrong with one, and how it is shared. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

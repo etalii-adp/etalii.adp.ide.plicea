@@ -7,6 +7,7 @@
    them) starts lines that are there where that option was chosen, {{^postgres}} lines that are there where none of them
    was, and {{/}} ends them; they are not nested. {{,}} at the end of a line is a comma, but before a
    line that closes what it is in: JSON takes none there. {{word}} is one of the words below. */
+import type { KindName } from '../../platform/shapes';
 import type { ToolKind, WizardElement, WizardTemplate } from '../../platform/kind';
 import { GROUP } from '../../loader/system';
 import { nth } from '../../platform/present';
@@ -60,10 +61,10 @@ export function filled(text: string, chosen: ReadonlySet<string>, languages: rea
 /* what a file or a folder of a template is, by the endings and names the kinds of the build are kept as */
 interface Reading {
   /* the kind of a folder that holds a file of one of these names, with that file as its document */
-  readonly folderKind: (files: readonly string[]) => { readonly kind: string; readonly document: string } | undefined;
-  readonly fileKind: (file: string) => string;
+  readonly folderKind: (files: readonly string[]) => { readonly kind: KindName; readonly document: string } | undefined;
+  readonly fileKind: (file: string) => KindName;
 }
-function readingOf(kinds: readonly ToolKind[], other: string): Reading {
+function readingOf(kinds: readonly ToolKind[], other: KindName): Reading {
   const files = kinds.filter(kind => kind.files && typeof kind.stored === 'string' && kind.stored.startsWith('.'));
   const folders = kinds.flatMap(kind =>
     Array.isArray(kind.stored) && kind.stored.length === 1 && (kind.text ?? false)
@@ -93,15 +94,15 @@ function readingOf(kinds: readonly ToolKind[], other: string): Reading {
     one, any other is a group, and a file is of the kind its ending says, or else a source file (other). */
 export function elementsOf(
   kinds: readonly ToolKind[],
-  other: string,
+  other: KindName,
   texts: Readonly<Record<string, string>>,
   template: WizardTemplate,
 ): WizardElement {
   const reading = readingOf(kinds, other);
   const takes = new Map(kinds.map(kind => [kind.name, kind.takes ?? []]));
   /* a kind the template names, where the build has its tool; else its name says what it is */
-  const known = (kind: string | undefined): string | undefined =>
-    kind === GROUP || takes.has(kind ?? '') ? kind : undefined;
+  const known = (kind: KindName | undefined): KindName | undefined =>
+    kind && (kind === GROUP || takes.has(kind)) ? kind : undefined;
   const root = template.from + '/';
   const mine = Object.entries(texts)
     .filter(([path]) => path.startsWith(root))
@@ -137,7 +138,7 @@ export function elementsOf(
       name,
       kind,
       file,
-      accepts: [...new Set([...(takes.get(kind) ?? []), ...children.map(child => child.kind), GROUP])],
+      accepts: [...new Set<KindName>([...(takes.get(kind) ?? []), ...children.map(child => child.kind), GROUP])],
       children,
       ...(document ? { text: document[1] } : {}),
       ...(template.tools?.[at.slice(0, -1)] ? { tools: template.tools[at.slice(0, -1)] } : {}),

@@ -8,14 +8,14 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'nodesln',
-  called: 'code-nodejs-solution',
-  label: 'Node.JS Solution',
+  name: 'code-nodejs-solution',
+  formerly: ['nodesln'],
+  label: 'Node.js solution',
   icon: 'layers',
   colour: 'green',
   /* the one name its file has */
   stored: 'package.json',
-  tool: 'nodesln',
+  tool: 'code-nodejs-solution',
   word: 'Designer',
   files: true,
   text: true,

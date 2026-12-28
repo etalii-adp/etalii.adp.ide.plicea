@@ -43,7 +43,7 @@ export const KINDS: Record<KindName, KindInfo> = new Proxy(
   {},
   {
     get: (_kinds, name) => {
-      const kind = pageStorage().catalogue.kind(String(name));
+      const kind = pageStorage().catalogue.kind(String(name) as KindName);
       return off.has(kind.name) && kind.tool && kind.tool !== 'code' ? { ...kind, tool: 'code', files: false } : kind;
     },
   },

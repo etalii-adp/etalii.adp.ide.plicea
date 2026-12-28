@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'source',
-  called: 'data-source',
+  name: 'data-source',
+  formerly: ['source'],
   label: 'Data source',
   icon: 'plug',
   colour: 'teal',

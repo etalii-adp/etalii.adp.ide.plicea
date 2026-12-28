@@ -2,8 +2,10 @@
    spec 109, research R9), one per file. The build writes what the worker carries of them as modules (gen/) that are
    checked against these shapes, so a field that is missing or misspelt in a file fails the build. */
 
-/* a kind of item, as the tool.ts of its tool names it; no list of them is kept here */
-export type KindName = string;
+import type { KindName } from '../../platform/shapes';
+
+export type { KindName };
+
 export type Severity = 'error' | 'warning' | 'info';
 
 /* workspace.yaml */

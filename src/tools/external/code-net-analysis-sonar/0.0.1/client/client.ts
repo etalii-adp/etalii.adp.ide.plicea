@@ -11,7 +11,7 @@ import { settings } from './tool-settings';
 import { view } from './view';
 
 /* its name as a person adds it */
-const ADDED = '.NET Sonar Analysis';
+const ADDED = '.NET Sonar analysis';
 
 const adds: readonly AddedWay[] = [solution.name, project.name].map(kind => ({
   kind,

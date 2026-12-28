@@ -3,14 +3,14 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'pdf',
-  called: 'document-pdf',
+  name: 'document-pdf',
+  formerly: ['pdf'],
   label: 'PDF document',
   icon: 'pdf',
   colour: 'red',
   stored: '.adp',
   also: ['.pdf.json'],
-  tool: 'pdf',
+  tool: 'document-pdf',
   word: 'Designer',
   files: true,
   everywhere: true,

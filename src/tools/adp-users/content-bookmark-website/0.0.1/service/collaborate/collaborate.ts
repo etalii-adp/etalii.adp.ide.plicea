@@ -3,4 +3,5 @@
    all. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('bookmark', 'adp/content-bookmark-website@0.0.1', 'Website bookmark');
+export const form: Sharing = kit =>
+  kit.textForm('content-bookmark-website', 'adp/content-bookmark-website@0.0.1', 'Website bookmark');

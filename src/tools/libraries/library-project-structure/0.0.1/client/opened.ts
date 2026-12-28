@@ -38,7 +38,7 @@ const FIGURE = 'figure:';
 const NOTE = 'note';
 const DOCUMENT = 'document:';
 /* the kind of a Markdown document of the project, whose text a note can show */
-const MARKDOWN = 'doc';
+const MARKDOWN = 'document-markdown';
 
 /* the ways to work on the canvas */
 export const WAYS = relationWays(

@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'entity',
-  called: 'data-entity',
+  name: 'data-entity',
+  formerly: ['entity'],
   label: 'Entity type',
   icon: 'shapes',
   colour: 'purple',
   stored: '@',
-  tool: 'entity',
+  tool: 'data-entity',
   word: 'Designer',
   options: {
     'attribute-types': [

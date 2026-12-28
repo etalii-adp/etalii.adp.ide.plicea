@@ -3,13 +3,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'doc',
-  called: 'document-markdown',
+  name: 'document-markdown',
+  formerly: ['doc'],
   label: 'Markdown document',
   icon: 'doc',
   colour: 'muted',
   stored: '.md',
-  tool: 'markdown',
+  tool: 'document-markdown',
   word: 'Editor',
   files: true,
   text: true,

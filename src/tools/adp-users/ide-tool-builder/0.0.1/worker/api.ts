@@ -27,15 +27,23 @@ export function guide(known: Plicea, topic = ''): string {
   return score(headings[best] ?? '') ? (topics[best] ?? '').trim() : `The guide has no part on ${topic}.\n\n${list}`;
 }
 
+/** What the names of the agent functions of a tool begin with, as its agent.ts says, or its tool.ts where it is of no
+    kind. */
+export const saysOf = (known: Plicea, folder: string): string | undefined =>
+  /^ {2}name: '(\w+)'/m.exec(known.files[`${folder}/service/agent/agent.ts`] ?? '')?.[1] ??
+  /\bsays: '(\w+)'/.exec(known.files[`${folder}/tool.ts`] ?? '')?.[1];
+
 /** The tools Plicea comes with, each with what it offers other tools. */
 export function toolsOf(known: Plicea): KnownTool[] {
   return [...known.tools]
     .map(([tool, folder]) => {
-      const kind = /\bexport const kind = \{\s*name: '([^']+)'/.exec(known.files[`${folder}/tool.ts`] ?? '')?.[1];
+      const kind = /\bexport const kind = \{/.test(known.files[`${folder}/tool.ts`] ?? '');
+      const says = saysOf(known, folder);
       return {
         tool,
         folder,
-        ...(kind === undefined ? {} : { kind }),
+        ...(kind ? { kind } : {}),
+        ...(says === undefined ? {} : { says }),
         version: folder.slice(folder.lastIndexOf('/') + 1),
         about:
           /\babout:\s*(?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/

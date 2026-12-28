@@ -1,7 +1,7 @@
 import type { HierarchySurfaceDefinition } from './surface/definition';
 
 /**
- * What the Hierarchical Requirement Designer declares for the hierarchy surface (spec 029 R9): its levels are items and
+ * What the Hierarchical requirement designer declares for the hierarchy surface (spec 029 R9): its levels are items and
  * its entries requirements, the labels its `.des` gives under `surface.labels`, the icon of each assessment kind from
  * its `AssessmentKind`, the icon R10 settles for several open assessments, and the operations its gestures send with
  * their labels and the words of a delete's question and of the assessments' list, the tag operations of its tag

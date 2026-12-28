@@ -52,8 +52,8 @@ export const wizard = {
       elements: [
         level(
           `${label} app`,
-          'mobileapp',
-          ['group', 'page', 'component', 'theme'],
+          'application-mobile',
+          ['structure-group', 'web-page', 'component-web', 'web-theme'],
           [template(texts, { from: id, ...PROJECTS[id] })],
         ),
       ],

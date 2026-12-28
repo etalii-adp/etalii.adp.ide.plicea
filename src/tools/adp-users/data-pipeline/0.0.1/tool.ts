@@ -2,8 +2,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'pipeline',
-  called: 'data-pipeline',
+  name: 'data-pipeline',
+  formerly: ['pipeline'],
   label: 'Data pipeline',
   icon: 'flow',
   colour: 'green',

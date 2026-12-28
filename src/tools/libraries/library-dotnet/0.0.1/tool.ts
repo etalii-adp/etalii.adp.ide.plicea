@@ -22,7 +22,7 @@ export const needs = [
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under, and what Settings > Tools call it */
-export const named = { name: 'dotnet', label: '.NET' } as const satisfies ToolNamed;
+export const named = { name: 'library-dotnet', formerly: ['dotnet'], label: '.NET' } as const satisfies ToolNamed;
 
 /* what it runs itself: dotnet, to say which one its settings lead to; each tool made of it declares it again */
 export const io = { commands: ['dotnet'] } as const satisfies ToolIo;

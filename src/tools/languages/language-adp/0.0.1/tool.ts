@@ -9,7 +9,8 @@ import type { ToolDiscovery, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'adplang',
+  name: 'language-adp',
+  formerly: ['adplang'],
   label: 'ADP settings language',
   serves: ['.adp'],
 } as const satisfies ToolNamed;

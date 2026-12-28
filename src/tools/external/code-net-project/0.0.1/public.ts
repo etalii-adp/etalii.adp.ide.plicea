@@ -1,2 +1,2 @@
-/* What other tools may use of the .NET Project tool: its kind, whose items the .NET XUnit Tests show tests of. */
+/* What other tools may use of the .NET project tool: its kind, whose items the .NET xUnit tests show tests of. */
 export { kind } from './tool';

@@ -14,25 +14,25 @@ const check = async (kind: string, document: unknown, text = ''): Promise<readon
 
 test('every tool with a file format of its own has a check', () => {
   for (const kind of [
-    'timeline',
-    'depgraph',
-    'orgchart',
-    'sankey',
-    'abm',
-    'ghactions',
-    'causalloop',
-    'mindmap',
-    'geodata',
-    'geomap',
-    'knowledgetable',
-    'wardley',
-    'hypegraph',
-    'graphquery',
-    'graphview',
-    'schema',
-    'hypecycle',
-    'requirements',
-    'promptqueue',
+    'knowledge-timeline',
+    'knowledge-dependency-graph',
+    'knowledge-org-structure',
+    'process-sankey',
+    'ai-agent-behavior-modelling',
+    'github-actions',
+    'knowledge-causal-loop',
+    'knowledge-mind-map',
+    'data-gis-geojson',
+    'analysis-map',
+    'knowledge-designer',
+    'knowledge-wardley-map',
+    'gartner-hype-cycle-graph',
+    'data-graph-query',
+    'data-graph-view',
+    'data-schema',
+    'gartner-technology-radar',
+    'requirements-hierarchical-designer',
+    'ai-prompt-queue',
   ]) {
     assert.ok(userTools().checks?.[kind], kind);
   }
@@ -40,18 +40,22 @@ test('every tool with a file format of its own has a check', () => {
 
 test('each check says what is wrong, with where, and nothing of a file that is right', async () => {
   assert.deepEqual(
-    await check('mindmap', { root: { text: 'A', colour: 'blue', children: [{ text: 'B', colour: '#12ab9f' }] } }),
+    await check('knowledge-mind-map', {
+      root: { text: 'A', colour: 'blue', children: [{ text: 'B', colour: '#12ab9f' }] },
+    }),
     [],
   );
   assert.deepEqual(
-    await check('mindmap', { root: { id: 'a', text: 'A', colour: 'pink', children: [{ id: 'a', text: 'B' }] } }),
+    await check('knowledge-mind-map', {
+      root: { id: 'a', text: 'A', colour: 'pink', children: [{ id: 'a', text: 'B' }] },
+    }),
     [
       'root.colour is not "blue" or "green" or "orange" or "purple" or "teal" or "red" or "yellow"',
       'the id "a" is carried by 2 nodes; an id is carried by one',
     ],
   );
   assert.deepEqual(
-    await check('wardley', {
+    await check('knowledge-wardley-map', {
       components: [
         { name: 'User', visibility: 1, evolution: 0.5 },
         { name: 'X', visibility: 1.5, evolution: 0 },
@@ -61,7 +65,7 @@ test('each check says what is wrong, with where, and nothing of a file that is r
     ['components[1].visibility is not a number from 0 to 1', 'needs[0][1] is no component: there are 2'],
   );
   assert.deepEqual(
-    await check('hypegraph', {
+    await check('gartner-hype-cycle-graph', {
       trends: [{ name: 'T', start: '2026-05', stop: '2025-01', row: 0, phases: 5 }],
       triggers: [],
       influences: [{ to: 0 }],
@@ -72,26 +76,29 @@ test('each check says what is wrong, with where, and nothing of a file that is r
       'trends[0] stops before it starts',
     ],
   );
-  assert.deepEqual(await check('graphquery', { text: 'MATCH (c:Customer) RETURN c.name' }), []);
+  assert.deepEqual(await check('data-graph-query', { text: 'MATCH (c:Customer) RETURN c.name' }), []);
   assert.match(
-    present((await check('graphquery', { text: 'MATCH (c:Customer RETURN' }))[0], 'the value'),
+    present((await check('data-graph-query', { text: 'MATCH (c:Customer RETURN' }))[0], 'the value'),
     /^text is no query: Line 1, column/,
   );
   assert.match(
-    present((await check('geomap', { layers: [{ name: 'L', colour: 'red', filter: 'within(' }] }))[0], 'the value'),
+    present(
+      (await check('analysis-map', { layers: [{ name: 'L', colour: 'red', filter: 'within(' }] }))[0],
+      'the value',
+    ),
     /^layers\[0\]\.filter is no filter: /,
   );
-  assert.deepEqual(await check('geomap', { layers: [{ name: 'L', colour: 'pink' }], zoom: 40 }), [
+  assert.deepEqual(await check('analysis-map', { layers: [{ name: 'L', colour: 'pink' }], zoom: 40 }), [
     'layers[0].colour is not "blue" or "green" or "orange" or "purple" or "teal" or "yellow" or "red" or "muted"',
     'zoom is not from 3 to 18, as close as the map shows',
   ]);
-  assert.deepEqual(await check('hypecycle', { trends: [{ name: 'T', at: 120, plateau: 'soon' }] }), [
+  assert.deepEqual(await check('gartner-technology-radar', { trends: [{ name: 'T', at: 120, plateau: 'soon' }] }), [
     'trends[0].at is not a number from 0 to 100',
     'trends[0].plateau is not "under 2 years" or "2 to 5 years" or "5 to 10 years" or "over 10 years" or "obsolete before"',
   ]);
   assert.deepEqual(
     await check(
-      'requirements',
+      'requirements-hierarchical-designer',
       undefined,
       '<!-- ded: 0.2 designer: etalii/hierarchical-requirement -->\n# R\n\n## Requirements\n\n- REQ-0001 Alone\n- ITEM-0001\n',
     ),
@@ -99,7 +106,7 @@ test('each check says what is wrong, with where, and nothing of a file that is r
   );
   assert.deepEqual(
     await check(
-      'abm',
+      'ai-agent-behavior-modelling',
       undefined,
       '# Agent\n\n## Behavior\n\n- **Do in order:** Work\n  - **Check:** Ready\n    - **Do:** Too deep\n  - **Retry up to 0 times:** Again\n',
     ),
@@ -110,7 +117,7 @@ test('each check says what is wrong, with where, and nothing of a file that is r
     ],
   );
   assert.deepEqual(
-    await check('geodata', {
+    await check('data-gis-geojson', {
       type: 'FeatureCollection',
       features: [
         {
@@ -134,7 +141,7 @@ test('each check says what is wrong, with where, and nothing of a file that is r
     ['features[0].geometry.coordinates[0] is not closed: its last place is not its first'],
   );
   assert.deepEqual(
-    await check('knowledgetable', {
+    await check('knowledge-designer', {
       activeView: 'gone',
       properties: [{ id: 'p', name: 'Name', type: 'text', title: true }],
       views: [{ id: 'v', name: 'All', sorts: [{ property: 'q' }] }],
@@ -146,11 +153,11 @@ test('each check says what is wrong, with where, and nothing of a file that is r
       'activeView names the view "gone", which the table does not have',
     ],
   );
-  assert.deepEqual(await check('promptqueue', undefined, '# Next\n'), [
+  assert.deepEqual(await check('ai-prompt-queue', undefined, '# Next\n'), [
     'line 1 does not say what the file is: <!-- ded: 0.2 designer: etalii/prompt-queue -->',
     'it has no list of prompts: a line ## Prompts, with the prompts under it',
   ]);
-  assert.deepEqual(await check('wardley', undefined), ['it is not JSON']);
+  assert.deepEqual(await check('knowledge-wardley-map', undefined), ['it is not JSON']);
 });
 
 test('an .adp is checked against the settings schema of its kind: what it does not allow is told, an id of any shape is not', async () => {

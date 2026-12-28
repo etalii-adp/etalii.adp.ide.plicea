@@ -1,4 +1,4 @@
-/* The three sources of the Claude Project Viewer, read through a pretend ide-io (etalii.adp spec 119, contracts/
+/* The three sources of the Claude project viewer, read through a pretend ide-io (etalii.adp spec 119, contracts/
    sources.md): local Claude Code sessions from their .jsonl files, the Compliance API and Managed Agents from what
    Anthropic answers, each turned into the same projects, threads and messages; what a refusal says; and the plan
    usage, whose failure is a line and never a problem. */

@@ -7,8 +7,7 @@ import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '.
 
 export const kind = {
   name: 'scene-story',
-  called: 'scene-story',
-  label: 'Scene Story',
+  label: 'Scene story',
   icon: 'motion',
   colour: 'purple',
   stored: '.adp',

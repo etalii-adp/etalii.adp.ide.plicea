@@ -2,6 +2,7 @@
    service on the examples: the option that brings the nine tools of knowledge management with a document each, and the
    knowledge management example a project is made of as a copy. That a copy is its example's files under a name of
    its own is real-create.test.ts's, and that the worker's file system keeps one is worker-examples.test.ts's. */
+import type { KindName } from '../../src/core/platform/shapes';
 import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { asText } from '../../src/core/platform/texts/as-text';
@@ -83,21 +84,23 @@ const tableLinks = (doc: Doc): string[] => {
 
 /* the options of knowledge management, each with the kind of the item it brings and what its document holds */
 const TOOLS: Array<[option: string, name: string, kind: string, holds: string]> = [
-  ['km-mindmap', 'Mind map', 'mindmap', 'root'],
-  ['km-timeline', 'Timeline', 'timeline', 'elements'],
-  ['km-dependencies', 'Dependency graph', 'depgraph', 'elements'],
-  ['km-designer', 'Knowledge', 'knowledgetable', 'rows'],
-  ['km-hypegraph', 'Hype cycle graph', 'hypegraph', 'trends'],
-  ['km-hypecycle', 'Technology radar', 'hypecycle', 'trends'],
-  ['km-wardley', 'Wardley map', 'wardley', 'components'],
-  ['km-causalloop', 'Causal loops', 'causalloop', 'variables'],
-  ['km-requirements', 'Requirements', 'requirements', '## Requirements'],
-  ['km-cascade', 'Failure cascade', 'cascade', 'elements'],
-  ['km-orgchart', 'Organization structure', 'orgchart', 'units'],
+  ['km-mindmap', 'Mind map', 'knowledge-mind-map', 'root'],
+  ['km-timeline', 'Timeline', 'knowledge-timeline', 'elements'],
+  ['km-dependencies', 'Dependency graph', 'knowledge-dependency-graph', 'elements'],
+  ['km-designer', 'Knowledge', 'knowledge-designer', 'rows'],
+  ['km-hypegraph', 'Hype cycle graph', 'gartner-hype-cycle-graph', 'trends'],
+  ['km-hypecycle', 'Technology radar', 'gartner-technology-radar', 'trends'],
+  ['km-wardley', 'Wardley map', 'knowledge-wardley-map', 'components'],
+  ['km-causalloop', 'Causal loops', 'knowledge-causal-loop', 'variables'],
+  ['km-requirements', 'Requirements', 'requirements-hierarchical-designer', '## Requirements'],
+  ['km-cascade', 'Failure cascade', 'knowledge-cascading-dependency-graph', 'elements'],
+  ['km-orgchart', 'Organization structure', 'knowledge-org-structure', 'units'],
 ];
 /* the nine tools the knowledge management example was made with: the cascading dependency graph and the organization
    structure came after it */
-const EXAMPLE_TOOLS = TOOLS.filter(tool => tool[2] !== 'cascade' && tool[2] !== 'orgchart');
+const EXAMPLE_TOOLS = TOOLS.filter(
+  tool => tool[2] !== 'knowledge-cascading-dependency-graph' && tool[2] !== 'knowledge-org-structure',
+);
 const copy = (name: string, exampleId: string) => ({ name, sizeId: '', optionIds: [], recipeIds: [], exampleId });
 
 test('the wizard asks about knowledge management for every kind of solution, and each of its eleven options brings one tool with a document to start from', async () => {
@@ -119,7 +122,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
     child => child.name === 'Knowledge management',
   );
   assert.ok(area, 'the project has no area for knowledge management');
-  assert.equal(area.kind, 'area');
+  assert.equal(area.kind, 'structure-area');
   assert.deepEqual(
     present(area.children, 'area.children').map(child => [child.name, child.kind]),
     TOOLS.map(([, name, kind]) => [name, kind]),
@@ -129,7 +132,10 @@ test('the wizard asks about knowledge management for every kind of solution, and
       present(area.children, 'area.children').find(child => child.name === name),
       'the one asked of area.children',
     );
-    assert.ok(present(storage.catalogue.kinds[kind], 'storage.catalogue.kinds[kind]').tool, `${kind} has no tool`);
+    assert.ok(
+      present(storage.catalogue.kind(kind as KindName), 'storage.catalogue.kinds[kind]').tool,
+      `${kind} has no tool`,
+    );
     const doc = await read(project, item);
     /* a document that is a text holds a heading, and every other one a list */
     const held =
@@ -150,20 +156,20 @@ test('the wizard asks about knowledge management for every kind of solution, and
         'the one asked of area.children',
       ),
     );
-  const loops = await started('causalloop');
+  const loops = await started('knowledge-causal-loop');
   for (const link of present(loops, 'loops').links) {
     assert.ok(present(loops, 'loops').variables[link.from] && present(loops, 'loops').variables[link.to]);
   }
-  const graph = await started('depgraph');
+  const graph = await started('knowledge-dependency-graph');
   const nodes = new Set(present(graph, 'graph').elements.map(node => node.id));
   for (const relation of present(graph, 'graph').relations) {
     assert.ok(nodes.has(relation.from) && nodes.has(relation.to));
   }
-  const map = await started('wardley');
+  const map = await started('knowledge-wardley-map');
   for (const [component, needs] of present(map, 'map').needs) {
     assert.ok(present(map, 'map').components[component] && present(map, 'map').components[needs]);
   }
-  const timeline = await started('timeline');
+  const timeline = await started('knowledge-timeline');
   assert.ok(
     present(timeline, 'timeline').elements.some(element => !element.end),
     'the timeline starts without a moment',
@@ -172,7 +178,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
   for (const connection of present(timeline, 'timeline').connections) {
     assert.ok(elementIds.has(connection.from) && elementIds.has(connection.to));
   }
-  const hype = await started('hypegraph');
+  const hype = await started('gartner-hype-cycle-graph');
   for (const influence of present(hype, 'hype').influences) {
     assert.ok(
       present(hype, 'hype').trends[influence.to] &&
@@ -180,7 +186,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
     );
   }
   /* a table starts with a title, a row for each id, views, and relations to rows that are there */
-  const table = await started('knowledgetable');
+  const table = await started('knowledge-designer');
   assert.equal(nth(present(table, 'table').properties, 0).title, true);
   assert.ok(present(table, 'table').views.length >= 2);
   const rows = new Set(present(table, 'table').rows.map(row => row.id));
@@ -247,24 +253,24 @@ test('a copy of the knowledge management example has its nine tools in four area
   assert.deepEqual(
     present(root.children, 'root.children').map(child => [child.name, child.kind]),
     [
-      ['Knowledge', 'area'],
-      ['Explore', 'area'],
-      ['Decide', 'area'],
-      ['Plan', 'area'],
-      ['Read me first', 'doc'],
+      ['Knowledge', 'structure-area'],
+      ['Explore', 'structure-area'],
+      ['Decide', 'structure-area'],
+      ['Plan', 'structure-area'],
+      ['Read me first', 'document-markdown'],
     ],
   );
   /* a drawing holds no link and nothing leads to it: it is an item of "Explore" beside the tools that are tied */
   const drawings = present(root.children, 'root.children')
     .flatMap(area => area.children ?? [])
-    .filter(item => item.kind === 'scribbles');
+    .filter(item => item.kind === 'knowledge-scribbles');
   assert.deepEqual(
     drawings.map(drawing => [drawing.name, drawing.parent?.name]),
     [['Charging day', 'Explore']],
   );
   const tools = present(root.children, 'root.children')
     .flatMap(area => area.children ?? [])
-    .filter(item => item.kind !== 'scribbles');
+    .filter(item => item.kind !== 'knowledge-scribbles');
   assert.deepEqual([...new Set(tools.map(tool => tool.kind))].sort(), EXAMPLE_TOOLS.map(tool => tool[2]).sort());
   /* what is known is in the tables of the first area, and every other tool is there once */
   assert.deepEqual(
@@ -272,7 +278,7 @@ test('a copy of the knowledge management example has its nine tools in four area
       table.name,
       table.kind,
     ]),
-    ['Technologies', 'Stakeholders', 'Milestones', 'Risks'].map(name => [name, 'knowledgetable']),
+    ['Technologies', 'Stakeholders', 'Milestones', 'Risks'].map(name => [name, 'knowledge-designer']),
   );
   assert.equal(tools.length, EXAMPLE_TOOLS.length + 4);
   /* the areas show their items along the arrows between them */
@@ -318,7 +324,7 @@ test('a copy of the knowledge management example has its nine tools in four area
     grew = false;
     for (const [from, to] of leads) {
       for (const id of to) {
-        if (present(ids.get(id), 'ids.get(id)').kind !== 'doc' && reached.has(from) !== reached.has(id)) {
+        if (present(ids.get(id), 'ids.get(id)').kind !== 'document-markdown' && reached.has(from) !== reached.has(id)) {
           reached.add(from).add(id);
           grew = true;
         }
@@ -334,7 +340,7 @@ test('a copy of the knowledge management example has its nine tools in four area
     assert.ok(table.views.length >= 2, `${tool.name} has one view only`);
     for (const property of table.properties.filter(one => one.type === 'relation' && one.target !== 'project')) {
       const target = property.target ? ids.get(property.target) : tool;
-      assert.equal(target?.kind, 'knowledgetable', `${property.name} of ${tool.name} names rows of no table`);
+      assert.equal(target?.kind, 'knowledge-designer', `${property.name} of ${tool.name} names rows of no table`);
       const there = new Set(
         present(await read(project, target), '(await read(project, target))').rows.map(row => row.id),
       );

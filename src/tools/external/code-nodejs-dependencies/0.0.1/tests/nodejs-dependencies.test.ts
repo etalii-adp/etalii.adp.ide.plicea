@@ -1,4 +1,4 @@
-/* The TypeScript Dependencies tool: what its reader finds in programs that make their classes by hand, and in those of
+/* The TypeScript dependencies tool: what its reader finds in programs that make their classes by hand, and in those of
    NestJS, tsyringe and InversifyJS. Nothing of them is installed or run. */
 import assert from 'node:assert/strict';
 import { readFile, rm } from 'node:fs/promises';

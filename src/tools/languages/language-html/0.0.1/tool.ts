@@ -10,7 +10,8 @@ import type { ToolDiscovery, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'htmllang',
+  name: 'language-html',
+  formerly: ['htmllang'],
   label: 'HTML language',
   serves: ['.html', '.htm'],
 } as const satisfies ToolNamed;

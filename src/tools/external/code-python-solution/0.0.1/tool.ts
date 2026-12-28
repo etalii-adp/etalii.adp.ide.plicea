@@ -7,18 +7,18 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'pysln',
-  called: 'code-python-solution',
-  label: 'Python Solution',
+  name: 'code-python-solution',
+  formerly: ['pysln'],
+  label: 'Python solution',
   icon: 'layers',
   colour: 'blue',
   /* the folder of its pyproject.toml: the pyproject.toml is the document, and the projects, folders and files the folder
      holds are under it */
   stored: ['./pyproject.toml'],
-  takes: ['pyproj', 'python'],
+  takes: ['code-python-project', 'source-python'],
   holdsFiles: true,
   holdsGroups: true,
-  tool: 'pysln',
+  tool: 'code-python-solution',
   word: 'Designer',
   files: true,
   text: true,
@@ -30,7 +30,7 @@ export const kind = {
   outputs: true,
 } as const satisfies ToolKind;
 
-/* where it stands in the catalogue, among the kinds of its set: before the Python Project it holds */
+/* where it stands in the catalogue, among the kinds of its set: before the Python project it holds */
 export const at = 482;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */

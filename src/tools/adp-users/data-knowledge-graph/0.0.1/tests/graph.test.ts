@@ -235,9 +235,9 @@ test('the graph of the example is whole, and each of its views and queries finds
     relations: Array<{ name: string; from: string; to: string }>;
   };
   const { project, close } = await exampleProject();
-  const graphs = (await documentsOf<Graph>(project, 'kgraph')).byName;
-  const views = (await documentsOf<{ query: string }>(project, 'graphview')).byName;
-  const queries = (await documentsOf<{ text: string }>(project, 'graphquery')).byName;
+  const graphs = (await documentsOf<Graph>(project, 'data-knowledge-graph')).byName;
+  const views = (await documentsOf<{ query: string }>(project, 'data-graph-view')).byName;
+  const queries = (await documentsOf<{ text: string }>(project, 'data-graph-query')).byName;
   await close();
   const [name] = Object.keys(graphs);
   assert.ok(name, 'the example has no knowledge graph');

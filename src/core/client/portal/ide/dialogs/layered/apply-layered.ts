@@ -1,4 +1,5 @@
 /* What a setting is worth, by its levels, and what follows when one changes. */
+import type { KindName } from '../../../../../platform/shapes';
 import { LEVELS, type LevelName, PAGES, type Setting } from './setting';
 import { entrySecretOf, parsed, settings, toolOf, toolSettings } from './tool-rows';
 import { FIXED, TOOL_KEY, TOOL_SETTING_KEY, TOOL_VERSIONS, TOOL_VERSION_KEY, UPDATE_EVERY } from '../layered';
@@ -204,10 +205,10 @@ export function applyLayered(): void {
      the folder of Plicea's own tools, or one that cannot run without such a tool); the documents that use one that
      goes now are closed first, and what shows is drawn again where that changed */
   const toolsOff = new Set((projectIfOpen()?.layers.toolsOff ?? []).map(one => one.tool));
-  const off = new Set([
+  const off = new Set<KindName>([
     ...settings()
       .filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false)
-      .map(setting => setting.key.slice(TOOL_KEY.length)),
+      .map(setting => setting.key.slice(TOOL_KEY.length) as KindName),
     ...Object.values(pageStorage().catalogue.kinds)
       .filter(kind => toolsOff.has(toolOf(kind.type ?? '')))
       .map(kind => kind.name),

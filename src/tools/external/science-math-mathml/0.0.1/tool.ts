@@ -7,13 +7,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'mathml',
-  called: 'science-math-mathml',
-  label: 'MathML Math Notation Designer',
+  name: 'science-math-mathml',
+  formerly: ['mathml'],
+  label: 'MathML math notation designer',
   icon: 'sigma',
   colour: 'indigo',
   stored: '.mml',
-  tool: 'mathml',
+  tool: 'science-math-mathml',
   word: 'Designer',
   files: true,
   text: true,

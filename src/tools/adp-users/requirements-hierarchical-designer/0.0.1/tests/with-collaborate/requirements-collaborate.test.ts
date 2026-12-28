@@ -17,7 +17,7 @@ const done = (text: string, operation: string, target: string, params: Record<st
   );
 
 test('a requirement document is shared as its text, under the kind of the designer', () => {
-  const form = sharedFormOf('requirements');
+  const form = sharedFormOf('requirements-hierarchical-designer');
   assert.equal(form?.fileKind, 'adp/requirements-hierarchical-designer@0.0.1');
 });
 

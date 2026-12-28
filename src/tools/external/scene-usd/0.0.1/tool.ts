@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'usd-scene',
-  called: 'scene-usd',
-  label: 'USD Scene',
+  name: 'scene-usd',
+  formerly: ['usd-scene'],
+  label: 'USD scene',
   icon: 'globe',
   colour: 'blue',
   stored: '.usda',
-  tool: 'usd-scene',
+  tool: 'scene-usd',
   word: 'Designer',
   files: true,
   text: true,

@@ -4,14 +4,14 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'structural-formula',
-  called: 'chemistry-structural-formulas',
-  label: 'Chemistry Structural Formula Designer',
+  name: 'chemistry-structural-formulas',
+  formerly: ['structural-formula'],
+  label: 'Chemistry structural formula',
   icon: 'molecule',
   colour: 'teal',
   stored: '.cml',
-  tool: 'structural-formula',
-  word: 'Designer',
+  tool: 'chemistry-structural-formulas',
+  word: 'Diagram',
   files: true,
   text: true,
 } as const satisfies ToolKind;

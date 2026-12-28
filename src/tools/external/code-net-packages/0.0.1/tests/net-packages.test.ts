@@ -1,4 +1,4 @@
-/* The .NET Package Management: the order of NuGet's versions, what is read of nuget.org's answers and of a restore, the
+/* The .NET package management: the order of NuGet's versions, what is read of nuget.org's answers and of a restore, the
    changes the designer's buttons make to the file of central versions and its projects together, what the agent does
    with typed parameters, and what the checks say. nuget.org is never asked here: its answers are written below, in the
    shape it gives them. */

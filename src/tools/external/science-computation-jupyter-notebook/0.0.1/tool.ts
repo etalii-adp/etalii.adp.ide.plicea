@@ -6,14 +6,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'jupyter-notebook',
-  called: 'science-computation-jupyter-notebook',
-  formerly: ['analysis-notebook'],
-  label: 'Jupyter Notebook Editor',
+  name: 'science-computation-jupyter-notebook',
+  formerly: ['jupyter-notebook', 'analysis-notebook'],
+  label: 'Jupyter notebook editor',
   icon: 'notebook',
   colour: 'orange',
   stored: '.ipynb',
-  tool: 'jupyter-notebook',
+  tool: 'science-computation-jupyter-notebook',
   word: 'Editor',
   files: true,
   text: true,

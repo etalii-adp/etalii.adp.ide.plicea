@@ -1,4 +1,4 @@
-/* What is wrong with a document of SNMP Devices, whether or not a device answers: what keeps the tool from reading it
+/* What is wrong with a document of SNMP devices, whether or not a device answers: what keeps the tool from reading it
    (the client/reads.ts), what keeps a device from being asked or changed, and a password that stands in the file. */
 import {
   document as documentOf,

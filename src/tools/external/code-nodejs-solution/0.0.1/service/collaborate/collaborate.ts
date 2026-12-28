@@ -3,4 +3,5 @@
    change of the JSON it is. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('nodesln', 'adp/code-nodejs-solution@0.0.1', 'Node.js solution');
+export const form: Sharing = kit =>
+  kit.textForm('code-nodejs-solution', 'adp/code-nodejs-solution@0.0.1', 'Node.js solution');

@@ -3,4 +3,5 @@
    knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('doc', 'adp/document-markdown@0.0.1', 'Markdown document');
+export const form: Sharing = kit =>
+  kit.textForm('document-markdown', 'adp/document-markdown@0.0.1', 'Markdown document');
