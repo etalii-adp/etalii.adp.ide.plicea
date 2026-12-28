@@ -26,6 +26,17 @@ const { test, done } = runner(browser);
 const SOON = 2000;
 /* the file that holds a conflict */
 const CONFLICT = FILES - 1;
+/* Waits until an element shows that holds a text, looking at every frame of the page, also where it
+   goes to another page meanwhile. A locator that waits looks again after steps of up to half a second, which would be
+   counted as time the page took. */
+const drawn = (page, selector, text = '') =>
+  page.waitForFunction(
+    ([wanted, says]) =>
+      [...document.querySelectorAll(wanted)].some(
+        one => one.checkVisibility() && (one.textContent ?? '').includes(says),
+      ),
+    [selector, text],
+  );
 
 await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits opens, and stays usable`, async ({
   another,
@@ -67,12 +78,12 @@ await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits
     await within('showing the log of the project that opens', async () => {
       await within('opening the project', async () => {
         await page.locator('.pj-row').first().dblclick();
-        await row(page, 'Large').waitFor();
+        await drawn(page, '#tree .row .nm', 'Large');
       });
       if (!(await log.isVisible())) {
         await page.locator('[data-tw="git"]').first().click();
       }
-      await page.locator('#g-rows .g-row').first().waitFor();
+      await drawn(page, '#g-rows .g-row');
     });
     equal(await subjects(), told('-n', '100'), 'the first screen of the log');
     await expand(page, 'Large');
@@ -101,7 +112,7 @@ await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits
     /* a file opens as text, and the keys go from row to row, also to rows that are not drawn yet */
     await within('opening a file', async () => {
       await row(page, nameOf(FILES / 2)).click();
-      await opened(page, nameOf(FILES / 2)).waitFor();
+      await drawn(page, '#doc .code, #doc .rich-doc', nameOf(FILES / 2));
     });
     await within('going down a row', async () => {
       await page.locator('#tree').press('ArrowDown');
