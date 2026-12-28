@@ -4,7 +4,7 @@
    page that connects. The page that starts it names, in the worker's address, the version it was published from
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
-import { toolsGiven } from './tools-given';
+import { takeSent, toolsGiven } from './tools-given';
 import '../../service/workspace/git-host';
 import { FIRST_WINDOW } from '../../service/example/gen/window';
 import { otherProjects } from '../../service/example/others';
@@ -204,7 +204,21 @@ if ('onconnect' in self) {
   scope.onmessage = event => {
     const data: unknown = event.data;
     if (data && typeof data === 'object' && 'control' in data) {
-      page(data.control as MessagePort);
+      const control = data.control as MessagePort;
+      if ('tools' in data) {
+        /* the tools of the host come before anything reads what tools there are */
+        void takeSent(data.tools as Parameters<typeof takeSent>[0]).then(
+          () => {
+            page(control);
+          },
+          (error: unknown) => {
+            log.error('worker', 'The tools of the host could not be loaded', error);
+            control.postMessage({ state: 'failed', reason: NOT_STARTED, gone: true } satisfies CloneState);
+          },
+        );
+        return;
+      }
+      page(control);
     }
   };
 }

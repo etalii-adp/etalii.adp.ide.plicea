@@ -9,7 +9,8 @@ import { provideTools, type GivenTools } from '../../loader/set';
 import { MODULES } from 'plicea:lent/service';
 import { MODULES as SERVING } from 'plicea:lent/serve';
 import { givenHere, lendModules } from '../../loader/loaded';
-import type { Statements } from '../../loader/tool-sets';
+import { setWithLoaded, type Statements } from '../../loader/tool-sets';
+import { loadedOfSent, type ToolSent } from '../../loader/sent';
 import { packagedSet, type PackageModule } from '../../loader/packaged';
 import { provideStores } from './store-host';
 import { log } from '../../log';
@@ -37,6 +38,14 @@ export async function packagedTools(
   provideTools(tools);
   provideStores(serves);
   return { tools, statements };
+}
+
+/* Gives the sets with the tools the host of a collaboration sent its guest, in the worker of the guest's page. */
+export async function withSent(
+  { tools, statements }: { tools: GivenTools; statements: Statements },
+  sent: readonly ToolSent[],
+): Promise<void> {
+  provideTools({ ...tools, user: setWithLoaded(tools.user, statements, await loadedOfSent(sent)) });
 }
 
 /* what the service side of a package and the services of the storage it answers ask of Plicea's own

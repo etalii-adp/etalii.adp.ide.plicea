@@ -5,13 +5,15 @@
    (common/page-tools-given.ts): main.ts imports this first, and joins once toolsGiven is done. What the packages take of
    Plicea's own is lent when a package first takes it, so the page carries none of their code before it joins. */
 import '../../service/common/catalogue/icons-given';
-import { provideTools } from '../../loader/set';
+import { provideTools, type GivenTools } from '../../loader/set';
 import { MODULES_LATER } from 'plicea:lent/service-later';
 import { lendLater, setOfPackages } from '../../loader/loaded';
+import { setWithLoaded, type LoadedTool, type Statements } from '../../loader/tool-sets';
 import { packagedSet, PACKAGES } from '../../loader/packaged';
 import { givePageTools } from '../common/page-tools-given';
 import { log } from '../../log';
 import { repeated } from '../../platform/repeated';
+import { present } from '../../platform/present';
 
 /* what the service side of a package asks of Plicea's own, lent when a package first takes it */
 lendLater(MODULES_LATER);
@@ -21,6 +23,17 @@ provideTools({ user: none(), admin: none(), base: none() });
 
 /* what keeps a tool from reading a document, by the name of its kind, filled once the packages came */
 export const READS: Record<string, (document: unknown) => string | undefined> = {};
+
+/* the sets as Plicea comes with them, once they are here */
+let came: { readonly tools: GivenTools; readonly statements: Statements } | undefined;
+/* Gives the sets with the tools the host of the collaboration sent (tools-sent.ts), once Plicea's own are here. */
+export async function withTools(loaded: readonly LoadedTool[]): Promise<void> {
+  await toolsGiven;
+  const { tools, statements } = present(came, 'came');
+  const user = setWithLoaded(tools.user, statements, loaded);
+  Object.assign(READS, user.reads);
+  provideTools({ ...tools, user });
+}
 
 /* done once the sets are given: the modules of the packages, as they are served beside the folder of this page, and the
    tools of the page */
@@ -34,7 +47,8 @@ export const toolsGiven: Promise<void> = Promise.all([
     },
   ),
   givePageTools(),
-]).then(([{ sets, readers }]) => {
+]).then(([{ sets, readers, statements }]) => {
   Object.assign(READS, sets.user.reads);
-  provideTools({ ...sets, readers });
+  came = { tools: { ...sets, readers }, statements };
+  provideTools(came.tools);
 });

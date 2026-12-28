@@ -13,6 +13,7 @@ import {
 import type { FormOf, Shared, SharedForm } from '../../../platform/service/sharing';
 import { applied, changeFrom, changeSince, isEmpty, mergedChange, patchOf } from '../patch';
 import { present } from '../../../platform/present';
+import { Lacking } from './lacking';
 
 /* A guest's side of a collaboration: what the host shared, and the changes sent to it and taken from it. */
 export class GuestCollaboration {
@@ -23,6 +24,7 @@ export class GuestCollaboration {
   private readonly held = new Map<string, Held>();
   /* the items of a shared hierarchy, where one is shared */
   items: readonly SharedItem[] | undefined;
+  private readonly lacking = new Lacking();
   private presenceAt = 0;
   private presenceWaiting?: Doing | undefined;
   you = '';
@@ -123,6 +125,12 @@ export class GuestCollaboration {
       this.wire.send({ v: 1, t: redo ? 'redo' : 'undo', ...this.ofDoc(this.keyOf(doc)) }, this.host.peer);
     }
   }
+  /* asks the host for what it shares anew, as a whole */
+  again(): void {
+    if (this.host && !this.over) {
+      this.wire.send({ v: 1, t: 'again' }, this.host.peer);
+    }
+  }
   /* what was asked of the host and not answered whole yet, by the id it was asked with */
   private readonly asked = new Map<
     number,
@@ -138,7 +146,7 @@ export class GuestCollaboration {
     const id = ++this.sentId;
     return new Promise((done, fail) => {
       this.asked.set(id, { parts: [], done, fail });
-      this.wire.send({ v: 1, t: 'ask', id, name, args, ...this.ofDoc(this.keyOf(doc)) }, host.peer);
+      this.wire.send({ v: 1, t: 'ask', id, name, args, ...this.ofDoc(doc ?? '') }, host.peer);
     });
   }
   /* a part of an answer; the parts come in their order, and one that does not is no answer */
@@ -239,6 +247,10 @@ export class GuestCollaboration {
   private take(message: HostMessage): void {
     switch (message.t) {
       case 'welcome': {
+        /* the first welcome alone: what comes to a hierarchy later and cannot be shown is not opened */
+        if (this.events.lacks && !this.you && this.lacking.tell(message, this.formOf, this.events.lacks)) {
+          return;
+        }
         if (message.items) {
           /* a hierarchy: its items now, its documents each in a message of its own after it */
           this.held.clear();
@@ -299,9 +311,7 @@ export class GuestCollaboration {
       }
       case 'patched': {
         if (message.seq !== this.seq + 1) {
-          if (this.host) {
-            this.wire.send({ v: 1, t: 'again' }, this.host.peer);
-          }
+          this.again();
           return;
         }
         const key = this.keyOf(message.doc);
@@ -313,9 +323,7 @@ export class GuestCollaboration {
         }
         const change = changeFrom(message.patch, held.form.lines);
         if ('wrong' in change) {
-          if (this.host) {
-            this.wire.send({ v: 1, t: 'again' }, this.host.peer);
-          }
+          this.again();
           return;
         }
         this.seq = message.seq;
@@ -352,6 +360,7 @@ export class GuestCollaboration {
         this.events.trail?.(message.trail);
         return;
       case 'tools': {
+        this.lacking.hostRuns(message);
         /* The host's project makes the documents of a kind with another version of its tool than this page has: what
            one writes the other may not read, so this page leaves and says which. */
         const other = message.tools.find(one => {

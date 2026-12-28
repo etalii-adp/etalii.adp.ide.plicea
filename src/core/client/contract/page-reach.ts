@@ -207,6 +207,9 @@ export interface SharedPage {
      the type of the tool ('' for that of its kind), as JSON; and the bytes of a file its document names. */
   callForGuest?: (item: Item, tool: string, name: string, args: string) => Promise<string>;
   bytes?: (item: Item, path: string) => Promise<Uint8Array>;
+  /* the tool of a kind that Plicea does not come with, as a guest who agreed to run it is sent it, as JSON
+     (src/core/loader/sent.ts) */
+  toolSent?: (kind: string) => Promise<string>;
   /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
      while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
      items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */

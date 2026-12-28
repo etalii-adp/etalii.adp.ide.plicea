@@ -4,15 +4,21 @@
    beside the pages (etalii.adp spec 116, part I, T044; tools-packaged.ts), with the services of the storage they
    answer, but what the tools do that run on a person's own computer alone (src/core/platform/kind.ts, ToolPlace):
    main.ts imports this first, and serves once toolsGiven is done. */
-import { packagedTools, PACKAGES } from '../../service/workspace/tools-packaged';
+import { packagedTools, PACKAGES, withSent } from '../../service/workspace/tools-packaged';
 import { repeated } from '../../platform/repeated';
 
 const given = new URL(self.location.href).searchParams;
 /* done once the sets are given: the modules of the packages, as the site serves them beside the worker's folder, each
    asked for again where it did not load */
-export const toolsGiven: Promise<unknown> = packagedTools(
+export const toolsGiven = packagedTools(
   path => repeated(() => import(/* @vite-ignore */ new URL(`../${PACKAGES}/${path}`, self.location.href).href)),
   'web',
   /* the worker of a guest's page, which names its person (src/core/client/worker/main.ts) */
   given.get('start') === 'nothing' && given.has('person'),
 );
+
+/* Takes in the tools of the host of a collaboration that its guest agreed to run (client/collaborate/tools-sent.ts), in
+   the worker of the guest's page alone. */
+export const takeSent = async (sent: Parameters<typeof withSent>[1]): Promise<void> => {
+  await withSent(await toolsGiven, sent);
+};

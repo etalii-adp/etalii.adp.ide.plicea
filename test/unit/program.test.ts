@@ -20,6 +20,7 @@ import {
 import {
   CONTENT_SECURITY_POLICY,
   FRAMED_POLICY,
+  GUEST_POLICY,
   fileOf,
   listen,
   ownHost,
@@ -320,6 +321,12 @@ test('it serves its pages to its own address, and refuses another host, another 
     for (const rule of ["script-src 'self' 'wasm-unsafe-eval'", "frame-ancestors 'self'", "frame-src 'self'"]) {
       assert.ok(FRAMED_POLICY.split('; ').includes(rule), rule);
     }
+    /* the page of a collaboration's guest and its worker run a tool of the host the guest agreed to, from its text */
+    for (const path of ['/collaborate/', '/worker/main.js?start=nothing']) {
+      const guest = await ask(port, path, own);
+      assert.equal(guest.headers['content-security-policy'], GUEST_POLICY, path);
+    }
+    assert.ok(GUEST_POLICY.split('; ').includes("script-src 'self' blob: 'wasm-unsafe-eval'"));
     assert.equal((await ask(port, '/login/', { Host: `localhost:${port}` })).body, '<p>login/index.html</p>');
     /* a name that was pointed at this computer */
     assert.equal((await ask(port, '/', { Host: `evil.example:${port}` })).status, 403);

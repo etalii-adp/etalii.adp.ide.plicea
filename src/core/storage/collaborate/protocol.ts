@@ -206,6 +206,8 @@ export const ANSWER_PART = 600_000;
 /* what a guest asks for the bytes of a file its document names by; a call of a tool is asked by the tool's type and the
    call's name, with a slash between them */
 export const BYTES = 'bytes';
+/* what a guest asks for the tool of a document by, where its Plicea does not have it and the person agreed to run it */
+export const TOOL = 'tool';
 /* the most parts an answer is sent in */
 export const MOST_PARTS = 24;
 /* the most items a shared hierarchy shows */
