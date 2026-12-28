@@ -31,11 +31,12 @@ async function onDisk(clone, is, what, file) {
 }
 /* the row of a project in the Explorer, whose solution has the same name */
 const project = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).last();
-async function opened(another, errors, changed) {
+async function opened(another, errors, changed, prepared) {
   const program = await startProgram();
   const clone = await cloneOfExample(program.home, 'atlas-platform');
   await changed?.(clone);
   const page = await newPage(await another(), errors);
+  await prepared?.(page);
   await inIde(page, program, clone.folder);
   for (const name of ['Applications', 'Grid Loss Explorer', 'Source']) {
     await expand(page, name);
@@ -221,6 +222,52 @@ await test('a project without a canvas is given one, which starts with how it wo
       await page.screenshot({ path: `${process.env.LOOK}-5.png` });
     }
   } finally {
+    await program.stop();
+  }
+});
+
+/* a connection whose answers come late once late.by says how much, each after the one before it */
+const slow = late => page =>
+  page.routeWebSocket(/.*/, socket => {
+    const server = socket.connectToServer();
+    let before = Promise.resolve();
+    server.onMessage(message => {
+      const wait = late.by;
+      before = before.then(async () => {
+        if (wait) {
+          await new Promise(settled => setTimeout(settled, wait));
+        }
+        socket.send(message);
+      });
+    });
+    socket.onMessage(message => {
+      server.send(message);
+    });
+  });
+await test('a note that is added before the canvas has come is added to what is on it', async ({ another, errors }) => {
+  const late = { by: 0 };
+  const { program, clone, page } = await opened(another, errors, undefined, slow(late));
+  try {
+    const before = await canvas(clone);
+    await project(page, 'Atlas.Grid').dblclick();
+    const button = page.locator('button', { hasText: /^Canvas$/ }).first();
+    await button.waitFor();
+    late.by = 300;
+    await button.click();
+    await page.locator('#toolbox [data-entry="note"]').dblclick();
+    const now = await onDisk(
+      clone,
+      one => one.elements.at(-1).id !== before.elements.at(-1).id,
+      'the note is not added',
+    );
+    equal(
+      now.elements.slice(0, -1).map(one => one.id),
+      before.elements.map(one => one.id),
+      'the elements that were on the canvas',
+    );
+    equal(now.relations.length, before.relations.length, 'the arrows that were on the canvas');
+  } finally {
+    late.by = 0;
     await program.stop();
   }
 });

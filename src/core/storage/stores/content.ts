@@ -31,8 +31,9 @@ export class ContentStore {
   private readonly filesRead = new Map<string, number>();
   private filesChanged = 0;
   private readonly asked = new Set<string>();
-  /* the documents held whose tool's form is on its way to the page (etalii.adp spec 116, part I) */
-  private readonly formComing = new Set<string>();
+  /* the documents held whose tool's form is on its way to the page (etalii.adp spec 116, part I), each done when the
+     form is here and the document was read with it */
+  private readonly formComing = new Map<string, Promise<void>>();
   /* what is on its way, by what was asked: done when it is here or could not be read */
   private readonly onItsWay = new Map<string, Promise<void>>();
   /* the documents that changed again while they were being read again */
@@ -111,14 +112,18 @@ export class ContentStore {
   /* Done when the document of an item is no longer on its way: neither asked for and not here yet, nor being read
      again. A change of a real file is told before the file was read again, and what takes a change back is answered
      before that too: until then the document that is held is the one from before, and what is written on it is
-     refused as written on what changed meanwhile. So what changes a document waits for this first. Without an item it
-     is done when no document is on its way. */
+     refused as written on what changed meanwhile. So what changes a document waits for this first. A document whose
+     form is not here yet is on its way too: a change made of it before that would be made of an empty one, and take
+     everything out of the file. Without an item it is done when no document is on its way. */
   async settled(item?: Item): Promise<void> {
     /* a file beside the items is asked by its owner and its path, a document by its item */
     const reading = (): Array<Promise<void>> =>
       item
-        ? [this.onItsWay.get(item.id)].filter(one => one !== undefined)
-        : [...this.onItsWay].filter(([key]) => !key.includes('/')).map(([, one]) => one);
+        ? [this.onItsWay.get(item.id), this.formComing.get(item.id)].filter(one => one !== undefined)
+        : [
+            ...[...this.onItsWay].filter(([key]) => !key.includes('/')).map(([, one]) => one),
+            ...this.formComing.values(),
+          ];
     /* what is read again may be told once more meanwhile; a storage that goes on failing is not waited for forever */
     for (let times = 0, now = reading(); now.length && times < 8; times++, now = reading()) {
       await Promise.all(now);
@@ -479,8 +484,7 @@ export class ContentStore {
     /* a document of a kind whose form is not here yet is on its way until it is, and read again then */
     const waiting = this.ready(doc.itemId);
     if (waiting) {
-      this.formComing.add(doc.itemId);
-      void waiting.then(() => {
+      const read = waiting.then(() => {
         this.formComing.delete(doc.itemId);
         const held = this.docs.get(doc.itemId);
         if (held) {
@@ -490,6 +494,7 @@ export class ContentStore {
         this.link.took('Content');
         this.arrivals.tell();
       });
+      this.formComing.set(doc.itemId, read);
     }
     return !was || was.text !== doc.text;
   }
