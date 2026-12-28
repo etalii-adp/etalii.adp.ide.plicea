@@ -3,6 +3,7 @@
 import type { ToolHost, Item } from '../../../../../core/client/portal/tool/kit';
 import { useState, useEffect } from 'preact/hooks';
 import type { VNode } from 'preact';
+import { LINKS_CHANGED } from './elsewhere';
 
 /* how long what was read of the links of a document is taken as it is */
 const STALE_MS = 10_000;
@@ -17,16 +18,22 @@ interface Read {
 }
 
 const read = new Map<string, Read>();
-/* every document whose links were read */
-export const everyRead = (): Iterable<Read> => read.values();
-
 /* the labels drawn now, each told to draw again when what is linked changed */
 const drawn = new Set<() => void>();
 
-export const redraw = (): void => {
+const redraw = (): void => {
   for (const one of [...drawn]) {
     one();
   }
+};
+
+/* a link that was made or taken away has every label read its document's links again; asked for as each is drawn, and
+   heard once, since it is one function */
+const linksChanged = (): void => {
+  for (const one of read.values()) {
+    one.at = 0;
+  }
+  redraw();
 };
 
 const same = (one: ReadonlySet<string>, other: ReadonlySet<string>): boolean =>
@@ -64,6 +71,7 @@ export function useLinkedKeys(host: ToolHost, item: Item): ReadonlySet<string> {
   const [, draw] = useState(0);
   const keys = linkedKeys(host, item);
   useEffect(() => {
+    document.addEventListener(LINKS_CHANGED, linksChanged);
     const again = (): void => {
       draw(count => count + 1);
     };

@@ -15,9 +15,9 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
    goes on as it is: a second navigation would cut the first one off in the middle of its transition, which the
    browser reports as an error of the page. A page that is shown again, as after Back, is on its way nowhere. */
 let leavingFor = '';
-addEventListener('pageshow', () => {
+const shownAgain = (): void => {
   leavingFor = '';
-});
+};
 
 function leave(url: string): void {
   if (url === leavingFor) {
@@ -53,8 +53,9 @@ export function pageReady(): void {
   document.documentElement.classList.add('ready', 'drawn');
 }
 
-/* links between the pages carry data-nav */
+/* links between the pages carry data-nav; and a page that is shown again may be left again */
 export function wireNav(): void {
+  addEventListener('pageshow', shownAgain);
   document.addEventListener('click', event => {
     const link = hit<HTMLAnchorElement>(event, 'a[data-nav]');
     if (

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { aboutOf, ignored, log, logLevelOf, logsTo, type LogRecord } from '../../src/core/log';
+import { faultIn } from '../../src/core/environment';
 import { nth } from '../../src/core/platform/present';
 
 const kept = (from: Parameters<typeof logsTo>[1]): LogRecord[] => {
@@ -60,4 +61,11 @@ test('what an error carries beside its message is written, and a value that is n
   assert.equal(logLevelOf('DEBUG'), 'debug');
   assert.equal(logLevelOf('loud'), undefined);
   assert.equal(logLevelOf(undefined), undefined);
+});
+
+test('the program does not start with a level that is none, and says which there are', () => {
+  assert.equal(faultIn({}), undefined);
+  assert.equal(faultIn({ PLICEA_LOG: '' }), undefined);
+  assert.equal(faultIn({ PLICEA_LOG: ' debug ' }), undefined);
+  assert.equal(faultIn({ PLICEA_LOG: 'loud' }), 'PLICEA_LOG is "loud", which is none of debug, info, warn, error.');
 });

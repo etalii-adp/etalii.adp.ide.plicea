@@ -110,6 +110,7 @@ export function relate(doc: ToolDocument, from: string, to: string, says?: strin
   }
   return relation;
 }
+/** Takes the relation between two things away. */
 export function unrelate(doc: ToolDocument, from: string, to: string): void {
   doc.relations = doc.relations.filter(one => one.from !== from || one.to !== to);
 }

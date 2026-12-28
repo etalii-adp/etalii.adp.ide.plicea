@@ -182,7 +182,7 @@ for (const theme of THEMES) {
     const differs = await button.evaluate(shown => {
       const plain = document.createElement('button');
       plain.className = shown.className;
-      plain.innerHTML = shown.innerHTML;
+      plain.append(...shown.cloneNode(true).childNodes);
       document.body.append(plain);
       const keys = ['width', 'height', 'padding', 'borderBottomWidth', 'borderRadius', 'backgroundColor', 'color'];
       const [a, b] = [getComputedStyle(shown), getComputedStyle(plain)];

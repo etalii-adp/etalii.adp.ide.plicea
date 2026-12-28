@@ -16,6 +16,7 @@ import { linesOf, type ToolDocument } from @'../document';
 /* longer lines are hard to read beside anything else */
 const MOST = 400;
 
+/** What is wrong in a text, each with the line it is on. */
 export function findingsOf(text: ToolDocument): Finding[] {
   return linesOf(text).flatMap((line, at): Finding[] =>
     line.length > MOST
@@ -83,6 +84,7 @@ import { agentFunction, textArg, withMeta } from @'../../../../../../core/platfo
 import { linesOf, type ToolDocument } from @'../../document';
 import { findingsOf } from @'../../format/findings';
 
+/** The text for the agent, with how many lines it has and what is wrong in it. */
 export function describe(doc: ToolDocument): string {
   const found = findingsOf(doc).map(one => 'Line ' + (one.line ?? 1) + ': ' + one.message);
   return ['Text (' + linesOf(doc).length + ' lines):', '', doc, ...found].join('\\n');

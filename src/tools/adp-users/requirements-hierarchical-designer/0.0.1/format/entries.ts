@@ -184,6 +184,8 @@ export function clearWord(texts: Texts, list: List, targetId: string, typed?: st
 
 /* --- the operations on a list: a member added, renamed, recoloured, put elsewhere or deleted --- */
 
+/* Changes one member of a list, or adds one, in the texts of the document and its registration, and answers both as they
+   are then; refused where the list cannot be written or the member is not there. */
 export function listEdit(
   texts: Texts,
   list: List,

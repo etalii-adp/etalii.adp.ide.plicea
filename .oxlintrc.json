@@ -80,6 +80,9 @@
     "plicea/secret-in-steady-time": "error",
     "plicea/no-shared-instance": "error",
     "plicea/no-silent-catch": "error",
+    "plicea/environment-in-one-place": "error",
+    "plicea/no-act-on-import": "error",
+    "plicea/no-html-as-text": "error",
     "plicea/template-holds-markup": "error",
     "plicea/hook-beside-template": "error",
     "plicea/one-dropdown": "error",
@@ -230,6 +233,18 @@
   ],
   "overrides": [
     {
+      "files": ["src/core/environment.ts"],
+      "rules": { "plicea/environment-in-one-place": "off" }
+    },
+    {
+      "files": ["**/*.mjs", "**/*.cjs"],
+      "rules": { "plicea/environment-in-one-place": "off", "plicea/no-act-on-import": "off" }
+    },
+    {
+      "files": ["src/core/client/worker/main.ts", "src/service/adp-workspace.ts"],
+      "rules": { "plicea/no-act-on-import": "off" }
+    },
+    {
       "files": [
         "**/*.mjs",
         "**/*.cjs"
@@ -258,6 +273,8 @@
         "plicea/no-equal-fraction": "off",
         "plicea/no-shared-instance": "off",
         "plicea/no-silent-catch": "off",
+        "plicea/environment-in-one-place": "off",
+        "plicea/no-act-on-import": "off",
         "plicea/steady-counter": "off",
         "plicea/holds-tests": "error",
         "unicorn/no-thenable": "off"

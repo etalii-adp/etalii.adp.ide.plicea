@@ -12,6 +12,7 @@
 import { execFile } from 'node:child_process';
 import { delimiter, isAbsolute, join, win32 } from 'node:path';
 import { parse, stringify } from 'yaml';
+import { type Environment, environment } from '../../environment';
 import { ignored } from '../../log';
 import { gitHost } from '../port';
 import { realpath, statIfThere } from '../../files';
@@ -100,7 +101,7 @@ let knownIn = '';
    only hands on to the one that xcode-select chose and stays the same file when that is another. */
 async function fileOf(
   command: string,
-  env: Record<string, string | undefined> = process.env,
+  env: Environment = environment(),
 ): Promise<{ file: string; written: number; size: number } | undefined> {
   const windows = process.platform === 'win32';
   const places = isAbsolute(command)
@@ -195,7 +196,7 @@ function askedVersion(command: string): Promise<{ version: string } | { why: str
     execFile(
       command,
       ['--version'],
-      { timeout: 20_000, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } },
+      { timeout: 20_000, windowsHide: true, env: { ...environment(), GIT_TERMINAL_PROMPT: '0' } },
       (error, out, err) => {
         if (!error) {
           done({ version: String(out).trim() });
@@ -219,7 +220,7 @@ const numberOf = (said: string): string => /(?<!\d)(\d+\.\d+(?:\.\d+)?)/.exec(sa
 export async function lookFor(
   path: string,
   platform: string = process.platform,
-  env: Record<string, string | undefined> = process.env,
+  env: Environment = environment(),
   trusting = false,
 ): Promise<GitExecutable> {
   if (path) {
@@ -246,7 +247,7 @@ export async function lookFor(
 
 /* Looks for git again, with the path that is set, and runs what it finds from then on. */
 export async function findGit(trusting = false): Promise<GitExecutable> {
-  const now = await lookFor(set, process.platform, process.env, trusting);
+  const now = await lookFor(set, process.platform, environment(), trusting);
   const before = running;
   running = now.found || set || 'git';
   last = now;

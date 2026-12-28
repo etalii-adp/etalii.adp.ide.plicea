@@ -18,6 +18,7 @@ export function done(edited: Edited): { text: string; element: string } {
 
 /* ---- what is given ----------------------------------------------------------------------------------------------- */
 
+/* The job an argument of the agent names; where there is none, an error that lists the jobs there are. */
 export function jobIn(text: string, args: Args, name = 'job'): Job {
   const workflow = readWorkflow(text);
   const id = textArg(args, name);

@@ -15,6 +15,7 @@ import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { realpath, stat } from 'node:fs/promises';
 import { delimiter, isAbsolute, join, sep } from 'node:path';
 import { mayUse } from '../../../../../core/files';
+import { type Environment, environment } from '../../../../../core/environment';
 import { constants } from 'node:fs';
 import { ignored } from '../../../../../core/log';
 
@@ -33,7 +34,7 @@ export interface StartIn extends Omit<RunIn, 'input'> {
    that come first on the PATH. The names of Windows are the same in capitals and small letters (its PATH is called Path),
    so one that is added takes the place of the one that is there however either is written. */
 export function environmentOf(
-  own: NodeJS.ProcessEnv,
+  own: Environment,
   { env = {}, path = [] }: Pick<RunIn, 'env' | 'path'>,
   windows = process.platform === 'win32',
 ): NodeJS.ProcessEnv {
@@ -67,7 +68,7 @@ function stopTree(child: ChildProcess): void {
   }
   if (process.platform === 'win32') {
     /* by its own path, so that no program of that name in a folder of the PATH is run in its place */
-    const taskkill = `${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\taskkill.exe`;
+    const taskkill = `${environment().SystemRoot ?? 'C:\\Windows'}\\System32\\taskkill.exe`;
     execFile(taskkill, ['/pid', String(pid), '/T', '/F'], { windowsHide: true }, error => {
       if (error) {
         child.kill();
@@ -120,7 +121,7 @@ export function processesOf(tool: Declaring): ProcessesOfMade {
           cwd,
           shell: false,
           windowsHide: true,
-          env: environmentOf(process.env, within),
+          env: environmentOf(environment(), within),
           stdio: [within.input ? 'pipe' : 'ignore', 'pipe', 'pipe'],
           detached: process.platform !== 'win32',
         });
@@ -194,7 +195,7 @@ export function processesOf(tool: Declaring): ProcessesOfMade {
         return undefined;
       }
       const windows = process.platform === 'win32';
-      for (const folder of (process.env.PATH ?? '').split(delimiter).filter(isAbsolute)) {
+      for (const folder of (environment().PATH ?? '').split(delimiter).filter(isAbsolute)) {
         const at = join(folder, windows ? `${command}.exe` : command);
         try {
           await mayUse(at, constants.X_OK);
@@ -219,7 +220,7 @@ export function processesOf(tool: Declaring): ProcessesOfMade {
             timeout: within.timeoutMs ?? 60_000,
             windowsHide: true,
             maxBuffer: 16 * 1024 * 1024,
-            env: environmentOf(process.env, within),
+            env: environmentOf(environment(), within),
           },
           (error, out, err) => {
             const code = error ? (typeof error.code === 'number' ? error.code : 1) : 0;
