@@ -1,0 +1,331 @@
+/* What the Tool builder draws: the form at the left, and the code of the tool at the right, which goes under the form where
+   there is little room. */
+.tool.tool-builder {
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+}
+.tool-builder-parts {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+.tool-builder-form {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 22px 30px;
+  overflow: auto;
+}
+.tool-builder-code {
+  display: flex;
+  flex: 0 0 380px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 16px 24px;
+  overflow: auto;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+}
+.tool-builder h3 {
+  margin: 0 0 8px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.tool-builder-section {
+  max-width: 760px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tool-builder-section:last-child {
+  border-bottom: 0;
+}
+.tool-builder-about,
+.tool-builder-hint,
+.tool-builder-note {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.tool-builder-about {
+  margin-bottom: 10px;
+}
+.tool-builder-hint {
+  font-size: 12px;
+}
+.tool-builder-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 5px 0;
+}
+.tool-builder-label {
+  padding-top: 5px;
+  color: var(--muted);
+}
+.tool-builder-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.tool-builder-field > .in {
+  width: 100%;
+  max-width: 460px;
+}
+.tool-builder-field > textarea.in {
+  height: auto;
+  min-height: 46px;
+  padding: 5px 8px;
+  line-height: 1.4;
+  resize: vertical;
+}
+.tool-builder-icon,
+.tool-builder-add,
+.tool-builder-texts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tool-builder-texts .in {
+  flex: 0 1 220px;
+  min-width: 120px;
+}
+.tool-builder-text {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 4px 3px 8px;
+  background: var(--hover);
+  border-radius: 4px;
+}
+.tool-builder-text button {
+  display: inline-flex;
+  padding: 1px;
+  color: var(--muted);
+  border-radius: 3px;
+}
+.tool-builder-text button:hover {
+  color: var(--fg);
+  background: var(--ctl);
+}
+.tool-builder-tick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+}
+.tool-builder-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tool-builder-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+}
+.tool-builder-card span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.tool-builder-card:hover:not(:disabled) {
+  background: var(--hover);
+}
+.tool-builder-card.on {
+  background: var(--sel);
+  border-color: var(--accent);
+}
+.tool-builder-card.on span {
+  color: var(--fg);
+}
+.tool-builder-needs {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tool-builder-need {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 5px 10px;
+  text-align: left;
+}
+.tool-builder-need b {
+  flex: 0 1 210px;
+  font-weight: 400;
+}
+.tool-builder-need span,
+.tool-builder-need em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 12px;
+}
+.tool-builder-need:hover {
+  background: var(--hover);
+}
+.tool-builder-need.on {
+  background: var(--sel);
+}
+.tool-builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tool-builder-actions .btn,
+.tool-builder-trust .btn {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.tool-builder-start {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tool-builder-start p,
+.tool-builder-trust p {
+  margin: 0;
+  line-height: 1.5;
+}
+.tool-builder-trust {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--yellow);
+  border-radius: 6px;
+}
+.tool-builder-lamp {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border: 1.5px solid var(--dim);
+  border-radius: 50%;
+}
+.tool-builder-lamp.on {
+  background: var(--green);
+  border-color: var(--green);
+}
+.tool-builder-code ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tool-builder-code ul.tool-builder-lacks {
+  margin-bottom: 8px;
+  padding-left: 16px;
+  color: var(--muted);
+  line-height: 1.5;
+  list-style: disc;
+}
+.tool-builder-found,
+.tool-builder-step {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 4px 6px;
+  text-align: left;
+  border-radius: 4px;
+}
+.tool-builder-found:hover:not(:disabled) {
+  background: var(--hover);
+}
+.tool-builder-found span,
+.tool-builder-step span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tool-builder-found em {
+  display: block;
+  color: var(--muted);
+  font-style: normal;
+  font-size: 12px;
+}
+.tool-builder-code pre {
+  max-height: 180px;
+  margin: 4px 0 0;
+  overflow: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--mono);
+  white-space: pre-wrap;
+}
+.tool-builder-folder {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 4px;
+  align-items: baseline;
+  padding: 2px 0;
+}
+.tool-builder-folder > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  min-width: 0;
+}
+.tool-builder-folder > span {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+.tool-builder-file {
+  padding: 1px 5px;
+  text-align: left;
+  color: var(--link);
+  border-radius: 3px;
+}
+.tool-builder-file:hover {
+  background: var(--hover);
+}
+.menu.tool-builder-icons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+  padding: 10px;
+}
+.tool-builder-icons-found {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 30px);
+  gap: 2px;
+  max-height: 240px;
+  overflow: auto;
+}
+.tool-builder-icons .ib.on {
+  background: var(--sel);
+}
+@container (max-width: 760px) {
+  .tool-builder-parts {
+    flex-direction: column;
+    overflow: auto;
+  }
+  .tool-builder-form,
+  .tool-builder-code {
+    flex: none;
+    overflow: visible;
+  }
+  .tool-builder-code {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+/* a page beside other panels: each label above what it is of */
+@container (max-width: 420px) {
+  .tool-builder-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
