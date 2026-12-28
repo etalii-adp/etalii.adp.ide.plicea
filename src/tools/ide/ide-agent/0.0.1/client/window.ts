@@ -49,15 +49,16 @@ let talk: Talk = {
   working: false,
   hint: 'Ask about this project',
   unsendable: false,
+  at: '',
 };
 let listing: Listing | null = null;
 let about: About | null = null;
 /* true once the tool window was drawn */
 let drawn = false;
-/* whether the question is asked of the selected item, and what the log showed last: a conversation and how much of
-   it */
+/* whether the question is asked of the selected item */
 let aboutSelected = true;
-let shown = '';
+/* how many questions were asked here: the log shows its end for each */
+let asked = 0;
 /* a question that is on its way to the storage: that it is, its text, and how much the conversation held when it
    left */
 let sending = false;
@@ -283,6 +284,7 @@ function say(text: string): void {
   const part = about && about === ownerOf(reach().state.document) ? pickedPart() : null;
   const typed = field().value;
   sending = true;
+  asked++;
   pending = question;
   heldAtSend = reach().state.conversationId ? (project().agent.messages(reach().state.conversationId)?.length ?? 0) : 0;
   field().value = '';
@@ -291,7 +293,7 @@ function say(text: string): void {
   reach().state.showsConversations = false;
   mine().changed();
   project()
-    .agent.ask(question, reach().state.conversationId, about, part ? partNamed(part) : '', mentions)
+    .agent.ask(question, reach().state.conversationId, about, part ? partNamed(part) : '', added)
     .then(
       id => {
         reach().state.conversationId = id;
@@ -363,8 +365,6 @@ export function renderAgent(): void {
   const last = said?.at(-1);
   /* the agent's answer is coming in where the conversation answers and its last message is the agent's */
   const streaming = !!open?.answering && !!last && !last.mine;
-  const now = `${reach().state.conversationId}/${said?.length ?? -1}/${open?.answering ?? sending}/${last?.text.length ?? 0}`;
-  const wasWaiting = talk.waiting;
   talk = {
     hello: !open && !sending ? { project: root().name, starters: STARTERS } : null,
     said: said ?? [],
@@ -375,23 +375,8 @@ export function renderAgent(): void {
     streaming,
     hint: open ? 'Ask a follow-up' : 'Ask about this project',
     unsendable: sending || !(drawn && field().value.trim()) || !!open?.answering,
+    at: `${reach().state.conversationId}/${asked}`,
   };
   about = aboutNow();
-  /* what is new is at the end, so the log shows its end when it changed: while an answer comes in, only where the
-     person had not scrolled up to read what was said before */
-  const log = drawn ? $('.ag-log', element()) : null;
-  const atEnd = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
-  const grew = now.slice(0, now.lastIndexOf('/')) === shown.slice(0, shown.lastIndexOf('/'));
-  /* the agent starts to work in the conversation that was shown, by itself and not on a question just sent here: its
-     spark is brought into view only where the person was at the end of the log, never while they read what was said
-     before (Peter, 2026-12-17) */
-  const startsWorking = talk.waiting && !wasWaiting && !sending && now.split('/')[0] === shown.split('/')[0];
   paint();
-  if (now !== shown) {
-    shown = now;
-    if (startsWorking ? atEnd : !grew || atEnd) {
-      const drawnLog = $('.ag-log', element());
-      drawnLog.scrollTop = drawnLog.scrollHeight;
-    }
-  }
 }

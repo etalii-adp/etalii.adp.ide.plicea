@@ -232,7 +232,10 @@ export function layout(): void {
     }
     const place = state.docks[id];
     panelElements[id].classList.remove('as-document');
-    $('#place-' + place).append(panelElements[id]);
+    /* one that is in its place stays there: put there again, all that scrolls in it would be back at its start */
+    if (panelElements[id].parentElement !== $('#place-' + place)) {
+      $('#place-' + place).append(panelElements[id]);
+    }
     panelElements[id].hidden = state.active[place] !== id;
   }
   /* one the page has no more is in no place */

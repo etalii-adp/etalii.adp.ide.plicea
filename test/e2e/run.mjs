@@ -984,7 +984,7 @@ await test('agent: conversations that are over open, a question is answered from
   await ready(page);
   await page.locator('[data-tw="agent"]').click();
   assert(
-    (await page.locator('.ag-hello .ag-start').count()) === 4,
+    (await page.locator('.ag-hello .ag-start').count()) === 5,
     'a new conversation does not offer something to start with',
   );
   /* the conversations that are over, by day, and searched */
@@ -1090,6 +1090,104 @@ await test('agent: conversations that are over open, a question is answered from
   assert((await page.locator('.ag-hello').count()) === 1, 'the window still shows the conversation that was deleted');
 });
 
+await test('agent: the conversation keeps its place whatever else is opened, an arrow leads to its end, and the field grows with its lines', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  const agent = page.locator('.sb[data-tw="agent"]');
+  await agent.click();
+  await page.locator('#ag-all').click();
+  await page.locator('.ag-row .ag-open').nth(1).click();
+  await page.locator('.ag-msg').first().waitFor();
+  const arrow = page.locator('.ag-end');
+  /* waits until the log is in sight and stands at a place, counted from its top, or at its end */
+  const stands = (top, what) =>
+    page
+      .waitForFunction(
+        at => {
+          const log = document.querySelector('.ag-log');
+          const last = log.scrollHeight - log.clientHeight;
+          return log.clientHeight > 0 && last > 60 && Math.abs(log.scrollTop - (at ?? last)) <= 2;
+        },
+        top,
+        { timeout: 3000 },
+      )
+      .catch(() => {
+        throw new Error(what);
+      });
+  /* another tool window, another document, the Agent hidden and shown, and the Agent as a document behind another */
+  const elsewhere = async (top, where) => {
+    const git = page.locator('.sb[data-tw="git"]');
+    await git.click();
+    await stands(top, `hiding Git moved the conversation, ${where}`);
+    await row(page, 'Ingestion').click();
+    await stands(top, `opening a document moved the conversation, ${where}`);
+    await git.click();
+    await stands(top, `showing Git moved the conversation, ${where}`);
+    /* Problems shows in the place of the Agent */
+    await page.locator('.sb[data-tw="problems"]').click();
+    await page.locator('.ag-log').waitFor({ state: 'hidden' });
+    await agent.click();
+    await stands(top, `Problems in the place of the Agent moved the conversation, ${where}`);
+    await agent.click();
+    await agent.click();
+    await stands(top, `hiding the Agent and showing it moved the conversation, ${where}`);
+    await agent.click({ button: 'right' });
+    await menuItem(page, 'Document panel').click();
+    await page.locator('#doc .ag-log').waitFor();
+    await stands(top, `showing the Agent as a document moved the conversation, ${where}`);
+    await row(page, 'Ingestion').click();
+    await page.locator('#doc .ag-log').waitFor({ state: 'detached' });
+    await page.locator('#tabs .tab', { hasText: 'Agent' }).click();
+    await stands(top, `another document in the place of the Agent moved the conversation, ${where}`);
+    await agent.click({ button: 'right' });
+    await menuItem(page, 'Right Top').click();
+    await page.locator('#place-right-top .ag-log').waitFor();
+    await stands(top, `taking the Agent back to its side moved the conversation, ${where}`);
+    await agent.click({ button: 'right' });
+    await menuItem(page, 'Left Top').click();
+    await page.locator('#place-left-top .ag-log').waitFor();
+    await stands(top, `moving the Agent to the other side moved the conversation, ${where}`);
+    await agent.click({ button: 'right' });
+    await menuItem(page, 'Right Top').click();
+    await page.locator('#place-right-top .ag-log').waitFor();
+  };
+  await stands(null, 'a conversation that opens does not show its end');
+  assert(!(await arrow.count()), 'the arrow shows at the end of the conversation');
+  await elsewhere(null, 'at its end');
+  await page.locator('.ag-log').evaluate(log => void (log.scrollTop = 30));
+  await arrow.waitFor();
+  await elsewhere(30, 'scrolled back');
+  await arrow.click();
+  await stands(null, 'the arrow does not lead to the end of the conversation');
+  await arrow.waitFor({ state: 'detached' });
+  /* the field: two lines, as high as what is typed up to a part of the window, and two lines again once it is sent */
+  const field = page.locator('.ag-ask textarea');
+  await page.setViewportSize({ width: 1440, height: 1400 });
+  const height = async () => (await field.boundingBox()).height;
+  const least = await height();
+  await field.fill('One line');
+  assert((await height()) === least, 'one line makes the field higher');
+  await field.fill('A line\n'.repeat(5) + 'and the last');
+  const six = await height();
+  assert(six > least * 1.8, `six lines are typed in a field of ${six} pixels, where two have ${least}`);
+  assert(
+    await field.evaluate(one => one.scrollHeight <= one.clientHeight),
+    'the field scrolls while there is room for its lines',
+  );
+  await stands(null, 'a field that grows hides the end of the conversation');
+  await field.fill('A line\n'.repeat(60));
+  const most = await height();
+  const whole = (await page.locator('.ag').boundingBox()).height;
+  assert(most > six && most <= whole * 0.41, `sixty lines take ${most} of the ${whole} pixels of the window`);
+  await field.fill('What changed?\n\n\n\nTell me');
+  await page.keyboard.press('Enter');
+  await answered(page, 3);
+  assert((await height()) === least, 'the field stays high after its question was sent');
+  await stands(null, 'the answer to a question is not in sight');
+});
+
 await test('agent: an empty project is answered as well, and a slow storage shows the question while it is on its way', async (context, errors) => {
   const page = await newPage(context, errors);
   await madeOnEmpty(page);
@@ -1100,8 +1198,8 @@ await test('agent: an empty project is answered as well, and a slow storage show
   await page.locator('.ag-start').first().click();
   await answered(page, 1);
   assert(
-    (await answers(page).first().locator('.ag-text').innerText()).startsWith('Validation finds no problems in '),
-    'the agent does not answer on an empty project',
+    /holds \d+ items?.* Validation finds 0 errors/.test(await answers(page).first().locator('.ag-text').innerText()),
+    `the agent does not answer on an empty project: ${await answers(page).first().locator('.ag-text').innerText()}`,
   );
   const slow = await newPage(context, errors);
   await slow.goto(site.url + 'ide/index.html?backend=slow:600');
@@ -7492,6 +7590,8 @@ await test('agent: @ in the question lists the documents and items of the projec
   await page.keyboard.press('Enter');
   await page.locator('.ag-msg.mine .ag-text', { hasText: 'What threatens @Pilot starts and ?' }).waitFor();
   assert((await page.locator('.ag-mention').count()) === 0, 'what @ added stays once the question was sent');
+  /* and the agent is given it: the question names the document it is in */
+  await page.locator('.ag-msg.mine .ag-item', { hasText: 'Milestones' }).waitFor();
 });
 
 /* a row made as an item that exists (Peter, 2026-12-16): @ first in the title of a new row lists the items of the

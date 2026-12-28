@@ -1,6 +1,7 @@
 /* The example agent on the program's service (etalii.adp spec 109, T027, T036): the conversations that are over,
    asking, the answer that arrives later, and what a conversation is kept apart from. */
-import { nth, present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
+import { STARTERS } from '../../src/tools/ide/ide-agent/0.0.1/client/starters';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/core/storage';
@@ -170,6 +171,25 @@ test('the agent answers from the project as it is', async () => {
     [true, false, true, false],
   );
   assert.equal(present(project.agent.conversation(id), 'project.agent.conversation(id)').messages, 4);
+});
+
+test('the questions a new conversation offers are answered from what the documents share and hold', async () => {
+  const { project } = await page();
+  const ask = async (text: string, about?: Item): Promise<{ text: string; items: readonly Item[] }> =>
+    nth(await said(project, await project.agent.ask(text, '', about), 2), 1);
+  const [overview, connect, unknown, affect, diagram] = leading(STARTERS, 5);
+  const outages = named(project, 'Data quality dynamics');
+  assert.match((await ask(overview)).text, / holds 539 items under Ingestion, /);
+  assert.match((await ask(overview, outages)).text, / holds 539 items under Ingestion, /);
+  const connected = await ask(connect);
+  assert.match(connected.text, /items are shared by more than one document of .*\n- .+: .+, .+ and .+\n/);
+  assert.ok(connected.items.length > 2);
+  assert.match((await ask(unknown)).text, /\n- .+\? \(.+\)\n/);
+  assert.match((await ask(affect)).text, /^Select an item in the Explorer/);
+  const affected = await ask(affect, outages);
+  assert.match(affected.text, /^A change to Data quality dynamics can reach .*:\n(- .+\n)*- Data quality policy: /);
+  assert.ok(affected.items.includes(named(project, 'Data quality policy')));
+  assert.match((await ask(diagram, outages)).text, /of Data quality dynamics:\n- Mind map: /);
 });
 
 test('an empty question is refused', async () => {

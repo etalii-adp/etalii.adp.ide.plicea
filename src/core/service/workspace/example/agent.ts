@@ -25,6 +25,10 @@ import type { Opened } from '../stores/opened';
 import type { AgentPart, Workspace } from '../stores/shared';
 import { elementAt, statusOf } from '../stores/status';
 import { nth, present } from '../../../platform/present';
+import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
+import type { Call } from '../../common/core';
+import { ignored } from '../../../log';
+import { understood } from './understanding';
 
 export interface AgentWords {
   /* how long the agent takes to answer */
@@ -114,7 +118,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
     };
 
     /* what the agent says to a question, from the project as it is */
-    const compose = async (project: Opened, asked: string, aboutId: string): Promise<Answer> => {
+    const compose = async (project: Opened, asked: string, aboutId: string, call: Call): Promise<Answer> => {
       const { disk } = project;
       const question = asked.toLowerCase();
       const all = await itemsOf(project);
@@ -144,6 +148,43 @@ export function exampleAgent(words: AgentWords): AgentPart {
           continue;
         }
         changes.set(id, [...(changes.get(id) ?? []), change]);
+      }
+
+      const understanding = understood(question, {
+        project: root.name ?? '',
+        about:
+          about && about !== root
+            ? { name: about.name ?? '', ids: new Set(subtree(about).map(item => item.id ?? '')) }
+            : undefined,
+        /* a project without the tool that links items has none that are linked */
+        holders: () =>
+          workspace.server
+            /* a call of its own: one with the id of the question is answered as the question was */
+            .run(Content.method.readLinkables, { projectId: disk.id }, { ...call, id: `${call.id}.shared` })
+            .then(
+              read => read.documents,
+              (error: unknown) => {
+                ignored('example/agent')(error);
+                return [];
+              },
+            ),
+        kinds: new Set(workspace.catalogue.kinds.map(kind => kind.label)),
+        named: listed,
+      });
+      if (understanding) {
+        return understanding;
+      }
+      const overview = (): Answer => {
+        steps.push('Read what validation found', `Read the changes on ${state.branch}`);
+        const levels = childrenOf(root);
+        return {
+          text: `${root.name} holds ${plural(items.length, 'item')}${levels.length ? ` under ${listed(levels.map(level => level.name ?? ''))}` : ''}. Validation finds ${found}, and ${plural(changes.size, 'item has', 'items have')} changes that are not committed on ${state.branch}.\n\nAsk me how its parts connect, what is not known yet, what is wrong, what changed, or where something is. Select an item and I tell you about that one, or what a change to it affects.`,
+          itemIds: [],
+          steps,
+        };
+      };
+      if (has(question, 'project about')) {
+        return overview();
       }
 
       if (has(question, 'problem', 'error', 'warning', 'wrong', 'broken', 'validat', 'fix', 'issue')) {
@@ -327,13 +368,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
         };
       }
 
-      steps.push('Read what validation found', `Read the changes on ${state.branch}`);
-      const levels = childrenOf(root);
-      return {
-        text: `${root.name} holds ${plural(items.length, 'item')}${levels.length ? ` under ${listed(levels.map(level => level.name ?? ''))}` : ''}. Validation finds ${found}, and ${plural(changes.size, 'item has', 'items have')} changes that are not committed on ${state.branch}.\n\nAsk me what is wrong, what changed, who changed what lately, or where something is. Select an item and I tell you about that one.`,
-        itemIds: [],
-        steps,
-      };
+      return overview();
     };
 
     return {
@@ -341,10 +376,10 @@ export function exampleAgent(words: AgentWords): AgentPart {
       /* it only reads the project, so a question its part stopped answering is answered again */
       resumes: true,
       /* the example agent answers every question, a moment after it was asked, from the project as it is then */
-      prepare: project =>
+      prepare: (project, call) =>
         Promise.resolve(async (_conversation, asked, aboutId) => {
           await new Promise(done => setTimeout(done, words.answerMs));
-          return compose(project, asked, aboutId).catch((error: unknown): Answer => ({
+          return compose(project, asked, aboutId, call).catch((error: unknown): Answer => ({
             text: `I could not read the project: ${error instanceof Error ? error.message : String(error)}`,
             itemIds: [],
             steps: [],
