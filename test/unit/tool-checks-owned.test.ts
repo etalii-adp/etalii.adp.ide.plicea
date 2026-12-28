@@ -7,9 +7,11 @@ import { userTools } from '../../src/core/loader/set';
 
 /* what is checked in another way, by the kind it is of; a line goes away with its reason */
 const CHECKED_ELSEWHERE: Readonly<Record<string, string>> = {
-  entity: 'an entity type is held in the file of its ontology model, whose tool checks it',
-  page: 'a web page is three files, which the service reads together (src/core/service/workspace/project/page.ts)',
-  scribbles: 'its tool reads a drawing strictly: whatever is wrong in one is an error of the file (disk/disk.ts)',
+  'data-entity': 'an entity type is held in the file of its ontology model, whose tool checks it',
+  'web-page':
+    'a web page is three files, which the service reads together (src/core/service/workspace/project/page.ts)',
+  'knowledge-scribbles':
+    'its tool reads a drawing strictly: whatever is wrong in one is an error of the file (disk/disk.ts)',
 };
 /* a kind of text the tool shows as it is: its format is a language's, whose own tool finds what is wrong in it */
 const isText = (kind: { tool?: string; text?: boolean }): boolean => kind.tool === 'code' || !!kind.text;

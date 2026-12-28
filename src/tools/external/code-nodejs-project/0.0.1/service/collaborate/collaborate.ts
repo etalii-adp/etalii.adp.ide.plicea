@@ -1,5 +1,5 @@
 /* How a Node.js project is shared by a collaboration (spec 102): as every text document is shared
-   (src/core/storage/collaborate/text.ts), so that what one person changes in the designer reaches the others as the
+   (src/tools/base/collaborate/0.0.1/service/text.ts), so that what one person changes in the designer reaches the others as the
    change of the JSON it is. Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 

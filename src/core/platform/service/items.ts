@@ -3,7 +3,7 @@
    what it does when an item it holds was updated elsewhere. In the items/ folder of its service folder
    (src/tools/<set>/<tool>/service/items/items.ts), named in its service/service.ts as items, and found by the name of
    its kind in the sets (items). The program keeps which documents of a project hold each id
-   (src/core/service/workspace/items.ts) and tells every document that holds an id when the item was updated in one of
+   (src/core/service/workspace/agent/items.ts) and tells every document that holds an id when the item was updated in one of
    them; the tool then updates its own document. Nothing here reads a disk. */
 import { asText } from '../texts/as-text';
 

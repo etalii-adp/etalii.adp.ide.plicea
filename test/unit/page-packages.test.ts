@@ -33,7 +33,7 @@ const PARTS = ['client', 'form', 'reads', 'collaborate', 'inside', 'linked', 'pa
 /* what a page knows of a tool before its code came, and which parts it has */
 const saidOf = (one: PageTool) => ({
   tool: one.tool,
-  kind: one.kind ? { name: one.kind.name, called: one.kind.name } : undefined,
+  kind: one.kind ? { name: one.kind.name } : undefined,
   unnamed: !!one.unnamed,
   language: one.language ? { ...one.language, comment: String(one.language.comment) } : undefined,
   parts: PARTS.filter(part => one[part]),
@@ -131,12 +131,12 @@ test('a page says the tools of the packages, and loads the code of one the first
 
   const page = new PageTools();
   page.say(tools);
-  assert.deepEqual(page.kindsOnly, [{ kind: { name: 'one', called: 'one-tool' } }]);
+  assert.deepEqual(page.kindsOnly, [{ kind: { name: 'one-tool' } }]);
   assert.equal(page.unnamed, 'adp/one-tool');
-  assert.deepEqual(page.sharingKinds, ['one']);
+  assert.deepEqual(page.sharingKinds, ['one-tool']);
   assert.ok(page.later.has('adp/one-tool'));
   assert.equal(page.languages.length, 1);
-  assert.ok(page.shown.has('one') && !page.shown.has('none'));
+  assert.ok(page.shown.has('one-tool') && !page.shown.has('none'));
   /* said once */
   assert.throws(() => {
     page.say([]);

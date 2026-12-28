@@ -17,6 +17,7 @@ import { formIn } from './checks-form.mjs';
 import { outsideIn } from './checks-outside.mjs';
 import { foldersIn } from './checks-folders.mjs';
 import { filesWithKeys } from './checks-keys.mjs';
+import { gonePaths } from './checks-paths.mjs';
 import { lazyIn } from './checks-lazy.mjs';
 import { testsIn } from './checks-tests.mjs';
 import { answersIn, gitReadsIn, isomorphicGitIn, keptIn, openedIn, programGitIn } from './checks-storage.mjs';
@@ -175,6 +176,7 @@ export async function checkBoundary() {
     ...testsIn(tests),
     ...longIn(texts),
     ...filesWithKeys(),
+    ...gonePaths(),
   ].map(really);
 }
 

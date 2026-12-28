@@ -1,5 +1,5 @@
 /* The primitives a shape of a drawing is made of, as descriptions (spec 100, research R10;
-   src/tools/adp-users/library-shapes/0.0.1/primitives/primitives.ts and one file a group beside it): what the tool offers, and
+   src/tools/libraries/library-shapes/0.0.1/primitives/primitives.ts and one file a group beside it): what the tool offers, and
    the rules every description keeps, so that one more is one more description and nothing else. */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';

@@ -1,7 +1,7 @@
 /* How bank/GeneralUser-GS.sf3 is made (PROVENANCE.md): GeneralUser GS's SoundFont 2 file, read by spessasynth_core, every
    sample of it compressed as Ogg Vorbis by ffmpeg's libvorbis at the quality given (4 unless said otherwise), and written
    again as a SoundFont 3 file, which keeps every preset, instrument, loop and modulator as it was.
-   node src/tools/libraries/library-soundfont/bank/make.mjs <GeneralUser-GS.sf2> <GeneralUser-GS.sf3> [quality] */
+   node src/tools/libraries/library-soundfont/0.0.1/bank/make.mjs <GeneralUser-GS.sf2> <GeneralUser-GS.sf3> [quality] */
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';

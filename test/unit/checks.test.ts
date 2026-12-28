@@ -20,6 +20,7 @@ import {
   generatedIn,
 } from '../../scripts/checks.mjs';
 import { foldersIn, MOST_FILES } from '../../scripts/checks-folders.mjs';
+import { goneIn, placesOf } from '../../scripts/checks-paths.mjs';
 import { keysIn } from '../../scripts/checks-keys.mjs';
 import { lazyIn } from '../../scripts/checks-lazy.mjs';
 import { testsIn } from '../../scripts/checks-tests.mjs';
@@ -1172,4 +1173,22 @@ test('what looks like a key to a service is found, and data and names that do no
   }
   assert.deepEqual(keysIn(`-----BEGIN ${'PRIVATE KEY'}-----`).length, 1);
   assert.deepEqual(keysIn("'AAEAEAARAB' + 'IAEAASABMAFAAVABYAFAAWABcA'; AKIA; ghp_token"), []);
+});
+
+test('a path that a document or a comment names is there, and what is made or is another repository has is left', () => {
+  const there = placesOf(['src/core/platform/order.ts', 'docs/tools.md']);
+  const gone = (file: string, text: string): string[] => goneIn(file, text, there);
+  assert.match(
+    nth(gone('docs/a.md', 'One.\n\nRead `src/core/platform/kinds.ts`.'), 0),
+    /^docs\/a\.md:3: names src\/core\/pl/,
+  );
+  assert.equal(gone('src/a.ts', '/* as docs/old.md says */').length, 1);
+  for (const text of [
+    '/* src/core/platform/order.ts, src/core/platform/order, src/core/ and docs/tools.md */',
+    "const at = 'src/core/gone.ts';",
+    "/* src/tools/<set>/<tool>/tool.ts, src/tools/*, etalii.adp's docs/terminology.md, src/core/storage/gen/a.ts */",
+    '/* https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md, src/main.rs */',
+  ]) {
+    assert.deepEqual(gone('src/a.ts', text), [], text);
+  }
 });

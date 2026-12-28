@@ -26,7 +26,7 @@ const NAMES = new Set(
     ' ',
   ),
 );
-/* the word that ends what a tool is called, where it says of which sort the tool is (docs/terminology.md of etalii.adp) */
+/* the word that ends what a tool is called, where it says of which sort the tool is (etalii.adp's docs/terminology.md) */
 const SORTS: Readonly<Record<string, string>> = {
   diagram: 'Diagram',
   graph: 'Diagram',

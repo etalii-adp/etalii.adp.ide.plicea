@@ -34,7 +34,7 @@ export class GuestCollaboration {
 
   private readonly wire: Wire;
   private readonly hostKey: string;
-  /* how each kind of item is shared: what collaborate hands the page (src/tools/base/collaborate/0.0.1/forms.ts) */
+  /* how each kind of item is shared: what collaborate hands the page (src/tools/base/collaborate/0.0.1/service/forms.ts) */
   private readonly formOf: FormOf;
   private readonly events: GuestEvents;
 

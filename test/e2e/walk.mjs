@@ -12,7 +12,7 @@ const REFUSED_MS = 500;
 /* how long the calls of a step are waited for: a commit in the storage kept in the browser, with the reading of the log
    and the status after it, takes some seconds on a busy computer */
 const SETTLE_MS = 15_000;
-/* how long a toast is shown at most (src/client/portal/popups.ts), and a moment */
+/* how long a toast is shown at most (src/core/client/portal/dialogs/popups.ts), and a moment */
 const TOAST_MS = 7500;
 
 /* what a page shows, region by region */

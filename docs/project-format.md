@@ -234,7 +234,7 @@ A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder
 
 A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
 
-A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/core/disk/table.ts` reads and writes it.
+A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/tools/adp-users/knowledge-designer/0.0.1/disk/disk.ts` reads and writes it.
 
 ### 11.1 The document
 
@@ -395,7 +395,7 @@ A web page is a folder element of the kind `adp/web-page` (section 4): its level
 | `page.html` | What the page shows: its sections, as HTML (12.3) | A browser, and the page tool |
 | `page.css` | How the page looks, as CSS (12.4) | A browser, through the `link` of `page.html`, and the page tool |
 
-What a section shows **MUST** be in `page.html` and nowhere else, and how it looks in `page.css` and nowhere else. A file `page.ded` is no file of a web page: where a folder still holds one it is a file beside the page's own, and is text. `src/core/disk/page.ts` makes the page of the three files and writes `page.html`, and `src/core/disk/page-html.ts` reads `page.html`.
+What a section shows **MUST** be in `page.html` and nowhere else, and how it looks in `page.css` and nowhere else. A file `page.ded` is no file of a web page: where a folder still holds one it is a file beside the page's own, and is text. `src/tools/adp-users/web-page/0.0.1/disk/disk.ts` makes the page of the three files and writes `page.html`, and `src/tools/adp-users/web-page/0.0.1/disk/html.ts` reads `page.html`.
 
 ### 12.2 `.adp`: the metadata of a page
 
@@ -555,7 +555,7 @@ What the program that serves a real folder does with a page:
 
 ## 13. A Scribbles document: a drawing that is an `.adp` of its own
 
-A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/core/disk/scribbles.ts` reads and writes it, with the values a key takes in `src/core/disk/scribbles-values.ts`.
+A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/tools/adp-users/knowledge-scribbles/0.0.1/disk/disk.ts` reads and writes it, with the values a key takes in `src/tools/adp-users/knowledge-scribbles/0.0.1/disk/values.ts`.
 
 ### 13.1 The file, and how a level names it
 

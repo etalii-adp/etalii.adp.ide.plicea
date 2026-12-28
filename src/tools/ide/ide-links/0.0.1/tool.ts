@@ -2,7 +2,7 @@
    of the IDE (src/core/loader/system.ts, IDE_TOOLS): it has no kind, so it cannot be placed in the hierarchy, and it
    cannot be taken away. Linking items of several documents (ToolHost.links, HostLinks): the entry Link of the context
    menu of an item of a diagram, the dialog it opens, and Edit › Link › Find Potential Duplicates. Which documents hold
-   each id is the program's (src/core/service/workspace/items.ts); what a diagram holds and how it follows an update is
+   each id is the program's (src/core/service/workspace/agent/items.ts); what a diagram holds and how it follows an update is
    its own (src/core/platform/service/items.ts). */
 import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 

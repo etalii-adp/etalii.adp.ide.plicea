@@ -107,7 +107,7 @@ export function resultsOfJunit(text: string): TestRun {
     for (const child of elementsOf(element)) {
       if (child.local === 'testcase' && !fileOnly(child, suites)) {
         results.push(resultOf(child, suites));
-      } else if (child.local === 'quality-test-suite') {
+      } else if (child.local === 'testsuite') {
         walk(child, [...suites, attributeOf(child, 'name') ?? '']);
       } else if (child.local === 'testsuites') {
         walk(child, suites);
@@ -117,7 +117,7 @@ export function resultsOfJunit(text: string): TestRun {
   const root = document.root;
   if (root?.local === 'testsuites') {
     walk(root, []);
-  } else if (root?.local === 'quality-test-suite') {
+  } else if (root?.local === 'testsuite') {
     walk(root, [attributeOf(root, 'name') ?? '']);
   } else if (root?.local === 'testcase') {
     results.push(resultOf(root, []));

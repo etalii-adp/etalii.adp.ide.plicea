@@ -1118,7 +1118,7 @@ test('what a level accepts is written to its .adp, undone in one step, and a sys
   };
   const { git, onDisk, history, setAccepts, undo, items } = await shop(files);
   const before = await onDisk('docs/.adp');
-  const done = await setAccepts('docs0000', ['document-markdown', 'scribbles']);
+  const done = await setAccepts('docs0000', ['document-markdown', 'knowledge-scribbles']);
   assert.match(done.message, /docs\/\.adp/);
   assert.match(
     await onDisk('docs/.adp'),

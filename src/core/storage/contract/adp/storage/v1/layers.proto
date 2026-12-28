@@ -113,9 +113,9 @@ message ToolVersion {
   // code for the pages and its styles, served at /plicea-tools/<tool>@<version>/<file>.
   string client = 6;
   string style = 7;
-  // The tools this version depends on, as its package says (src/tools/kind.ts, ToolNeed).
+  // The tools this version depends on, as its package says (src/core/platform/kind.ts, ToolNeed).
   repeated ToolNeed needs = 8;
-  // What its code for the pages takes of the modules Plicea lends, as its package says (src/tools/loaded.ts,
+  // What its code for the pages takes of the modules Plicea lends, as its package says (src/core/loader/loaded.ts,
   // LentImports), as JSON text: a page refuses a version whose code takes what it does not lend before that code runs.
   string client_imports = 9;
   // Why the project does not run this version though a level chose it, in words: it could not be loaded, or what it
