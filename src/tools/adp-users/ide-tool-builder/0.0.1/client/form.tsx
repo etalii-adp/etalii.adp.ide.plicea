@@ -5,7 +5,7 @@ import { type Purpose, PURPOSES } from '../../../../../core/platform/kind';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { APPLIES_TO, COLOURS, PLACES, TOOL_IS } from '../document';
 import { type BuilderPage, IS, OFTEN, TO } from './page';
-import { Cards, Choose, Line, Row, Section, Texts, Tick } from './parts.tsx';
+import { Cards, Choose, Fields, Line, Row, Section, Texts, Tick, Ticks } from './parts.tsx';
 
 const purposes = Object.entries(PURPOSES).map(([key, one]) => [key as Purpose, one.name] as const);
 const colours = COLOURS.map(one => [one, one[0]?.toUpperCase() + one.slice(1)] as const);
@@ -13,106 +13,110 @@ const PLACE = { web: 'The online version', local: 'The program on a computer' } 
 
 const About = ({ p: { doc, locked, set, icon } }: { p: BuilderPage }): VNode => (
   <Section title="The tool">
-    <Row label="Name">
-      <Line
-        value={doc.name}
-        label="Name"
-        locked={locked}
-        commit={name => {
-          set({ name });
-        }}
-      />
-    </Row>
-    <Row label="What it is for" hint="One sentence. A person and the agent find the tool by it.">
-      <Line
-        value={doc.about}
-        label="What it is for"
-        long
-        locked={locked}
-        commit={about => {
-          set({ about });
-        }}
-      />
-    </Row>
-    <Row label="Id" hint="Words in lower case with dashes between them. Its code is in a folder of this name.">
-      <Line
-        value={doc.tool}
-        label="Id"
-        locked={locked}
-        commit={tool => {
-          set({ tool });
-        }}
-      />
-    </Row>
-    <Row label="Version">
-      <Line
-        value={doc.version}
-        label="Version"
-        locked={locked}
-        commit={version => {
-          set({ version });
-        }}
-      />
-    </Row>
-    <Row label="Icon">
-      <div class="tool-builder-icon">
-        <button
-          type="button"
-          class="btn"
-          disabled={locked}
-          aria-label={`Choose an icon, now ${doc.icon}`}
-          onClick={icon}
-        >
-          {ico(doc.icon, `c-${doc.colour}`)}
-          {doc.icon}
-        </button>
-        <Choose
-          value={doc.colour}
-          among={colours}
-          label="Colour of the icon"
+    <Fields>
+      <Row label="Name" takes="third">
+        <Line
+          value={doc.name}
+          label="Name"
           locked={locked}
-          choose={colour => {
-            set({ colour });
+          commit={name => {
+            set({ name });
           }}
         />
-      </div>
-    </Row>
-    <Row label="Listed under">
-      <Choose
-        value={doc.purpose}
-        among={purposes}
-        label="Listed under"
-        locked={locked}
-        choose={purpose => {
-          set({ purpose });
-        }}
-      />
-    </Row>
-    <Row label="Also found by">
-      <Texts
-        among={doc.keywords}
-        label="the words it is found by"
-        hint="Add a word"
-        id="tool-builder-keywords"
-        locked={locked}
-        set={keywords => {
-          set({ keywords });
-        }}
-      />
-    </Row>
-    <Row label="Runs in">
-      {PLACES.map(place => (
-        <Tick
-          key={place}
-          on={doc.runsOn.includes(place)}
-          label={PLACE[place]}
-          locked={locked || (doc.runsOn.length === 1 && doc.runsOn.includes(place))}
-          set={on => {
-            set({ runsOn: PLACES.filter(one => (one === place ? on : doc.runsOn.includes(one))) });
+      </Row>
+      <Row label="Id" takes="third" hint="Lower case, with dashes. Its folder has this name.">
+        <Line
+          value={doc.tool}
+          label="Id"
+          locked={locked}
+          commit={tool => {
+            set({ tool });
           }}
         />
-      ))}
-    </Row>
+      </Row>
+      <Row label="Version" takes="third">
+        <Line
+          value={doc.version}
+          label="Version"
+          locked={locked}
+          commit={version => {
+            set({ version });
+          }}
+        />
+      </Row>
+      <Row label="What it is for" hint="One sentence. A person and the agent find the tool by it.">
+        <Line
+          value={doc.about}
+          label="What it is for"
+          long
+          locked={locked}
+          commit={about => {
+            set({ about });
+          }}
+        />
+      </Row>
+      <Row label="Icon" takes="half">
+        <div class="tool-builder-icon">
+          <button
+            type="button"
+            class="btn"
+            disabled={locked}
+            aria-label={`Choose an icon, now ${doc.icon}`}
+            onClick={icon}
+          >
+            {ico(doc.icon, `c-${doc.colour}`)}
+            {doc.icon}
+          </button>
+          <Choose
+            value={doc.colour}
+            among={colours}
+            label="Colour of the icon"
+            locked={locked}
+            choose={colour => {
+              set({ colour });
+            }}
+          />
+        </div>
+      </Row>
+      <Row label="Listed under" takes="half">
+        <Choose
+          value={doc.purpose}
+          among={purposes}
+          label="Listed under"
+          locked={locked}
+          choose={purpose => {
+            set({ purpose });
+          }}
+        />
+      </Row>
+      <Row label="Also found by">
+        <Texts
+          among={doc.keywords}
+          label="the words it is found by"
+          hint="Add a word"
+          id="tool-builder-keywords"
+          locked={locked}
+          set={keywords => {
+            set({ keywords });
+          }}
+        />
+      </Row>
+      <Row label="Runs in">
+        <Ticks>
+          {PLACES.map(place => (
+            <Tick
+              key={place}
+              on={doc.runsOn.includes(place)}
+              label={PLACE[place]}
+              locked={locked || (doc.runsOn.length === 1 && doc.runsOn.includes(place))}
+              set={on => {
+                set({ runsOn: PLACES.filter(one => (one === place ? on : doc.runsOn.includes(one))) });
+              }}
+            />
+          ))}
+        </Ticks>
+      </Row>
+    </Fields>
   </Section>
 );
 const Kind = ({ p: { doc, locked, set } }: { p: BuilderPage }): VNode => (
@@ -132,6 +136,7 @@ const OfFile = ({ p: { doc, locked, apply } }: { p: BuilderPage }): VNode => (
   <>
     <Row
       label="Its name ends in"
+      takes="half"
       hint="As .recipe.yaml, or a whole name as Dockerfile. With .adp it is a document of Plicea's own."
     >
       <Line
@@ -144,7 +149,7 @@ const OfFile = ({ p: { doc, locked, apply } }: { p: BuilderPage }): VNode => (
         }}
       />
     </Row>
-    <Row label="Or in">
+    <Row label="Or in" takes="half">
       <Texts
         among={doc.applies.also ?? []}
         label="the endings it may have too"
@@ -157,22 +162,24 @@ const OfFile = ({ p: { doc, locked, apply } }: { p: BuilderPage }): VNode => (
       />
     </Row>
     <Row label="And">
-      <Tick
-        on={!!doc.applies.adopts}
-        label="A file that is there can be made an item of it"
-        locked={locked}
-        set={adopts => {
-          apply({ adopts });
-        }}
-      />
-      <Tick
-        on={!!doc.applies.text}
-        label="Its document is the text of the file as it is"
-        locked={locked}
-        set={text => {
-          apply({ text });
-        }}
-      />
+      <Ticks>
+        <Tick
+          on={!!doc.applies.adopts}
+          label="A file that is there can be made an item of it"
+          locked={locked}
+          set={adopts => {
+            apply({ adopts });
+          }}
+        />
+        <Tick
+          on={!!doc.applies.text}
+          label="Its document is the text of the file as it is"
+          locked={locked}
+          set={text => {
+            apply({ text });
+          }}
+        />
+      </Ticks>
     </Row>
   </>
 );
@@ -191,22 +198,24 @@ const OfFolder = ({ p: { doc, locked, apply } }: { p: BuilderPage }): VNode => (
       />
     </Row>
     <Row label="And">
-      <Tick
-        on={!!doc.applies.holdsFiles}
-        label="Files can be placed in it"
-        locked={locked}
-        set={holdsFiles => {
-          apply({ holdsFiles });
-        }}
-      />
-      <Tick
-        on={!!doc.applies.holdsGroups}
-        label="Folders and links can be placed in it"
-        locked={locked}
-        set={holdsGroups => {
-          apply({ holdsGroups });
-        }}
-      />
+      <Ticks>
+        <Tick
+          on={!!doc.applies.holdsFiles}
+          label="Files can be placed in it"
+          locked={locked}
+          set={holdsFiles => {
+            apply({ holdsFiles });
+          }}
+        />
+        <Tick
+          on={!!doc.applies.holdsGroups}
+          label="Folders and links can be placed in it"
+          locked={locked}
+          set={holdsGroups => {
+            apply({ holdsGroups });
+          }}
+        />
+      </Ticks>
     </Row>
   </>
 );
@@ -241,21 +250,23 @@ const AppliesTo = ({ p }: { p: BuilderPage }): VNode => {
           p.apply({ to: one });
         }}
       />
-      {to === 'file' ? <OfFile p={p} /> : null}
-      {to === 'folder' ? <OfFolder p={p} /> : null}
-      {to === 'items' ? <OfItems p={p} /> : null}
-      {to === 'file' || to === 'folder' ? (
-        <Row label="Where">
-          <Tick
-            on={!!everywhere}
-            label="It can be added to every folder"
-            locked={p.locked}
-            set={on => {
-              p.apply({ everywhere: on });
-            }}
-          />
-        </Row>
-      ) : null}
+      <Fields>
+        {to === 'file' ? <OfFile p={p} /> : null}
+        {to === 'folder' ? <OfFolder p={p} /> : null}
+        {to === 'items' ? <OfItems p={p} /> : null}
+        {to === 'file' || to === 'folder' ? (
+          <Row label="Where">
+            <Tick
+              on={!!everywhere}
+              label="It can be added to every folder"
+              locked={p.locked}
+              set={on => {
+                p.apply({ everywhere: on });
+              }}
+            />
+          </Row>
+        ) : null}
+      </Fields>
     </Section>
   );
 };
@@ -313,48 +324,52 @@ const Reach = ({ p: { doc, locked, reach } }: { p: BuilderPage }): VNode => (
     title="What it reaches"
     about="What its service needs beside the files of the project. It is refused all else."
   >
-    <Row label="Commands">
-      <Texts
-        among={doc.reaches?.commands ?? []}
-        label="the commands it runs"
-        hint="Add a command, as git"
-        id="tool-builder-commands"
-        locked={locked}
-        set={commands => {
-          reach({ commands });
-        }}
-      />
-    </Row>
-    <Row label="Addresses">
-      <Texts
-        among={doc.reaches?.hosts ?? []}
-        label="the addresses it calls"
-        hint="Add one, as api.example.org"
-        id="tool-builder-hosts"
-        locked={locked}
-        set={hosts => {
-          reach({ hosts });
-        }}
-      />
-    </Row>
-    <Row label="And">
-      <Tick
-        on={!!doc.reaches?.loopback}
-        label="Programs on the same computer"
-        locked={locked}
-        set={loopback => {
-          reach({ loopback });
-        }}
-      />
-      <Tick
-        on={!!doc.reaches?.anyHost}
-        label="Any address a person gives it"
-        locked={locked}
-        set={anyHost => {
-          reach({ anyHost });
-        }}
-      />
-    </Row>
+    <Fields>
+      <Row label="Commands" takes="half">
+        <Texts
+          among={doc.reaches?.commands ?? []}
+          label="the commands it runs"
+          hint="Add a command, as git"
+          id="tool-builder-commands"
+          locked={locked}
+          set={commands => {
+            reach({ commands });
+          }}
+        />
+      </Row>
+      <Row label="Addresses" takes="half">
+        <Texts
+          among={doc.reaches?.hosts ?? []}
+          label="the addresses it calls"
+          hint="Add one, as api.example.org"
+          id="tool-builder-hosts"
+          locked={locked}
+          set={hosts => {
+            reach({ hosts });
+          }}
+        />
+      </Row>
+      <Row label="And">
+        <Ticks>
+          <Tick
+            on={!!doc.reaches?.loopback}
+            label="Programs on the same computer"
+            locked={locked}
+            set={loopback => {
+              reach({ loopback });
+            }}
+          />
+          <Tick
+            on={!!doc.reaches?.anyHost}
+            label="Any address a person gives it"
+            locked={locked}
+            set={anyHost => {
+              reach({ anyHost });
+            }}
+          />
+        </Ticks>
+      </Row>
+    </Fields>
   </Section>
 );
 

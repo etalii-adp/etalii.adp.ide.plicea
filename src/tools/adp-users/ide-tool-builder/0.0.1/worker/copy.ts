@@ -164,7 +164,7 @@ export function copied(ts: TypeScript, known: Plicea, tool: string): Copied {
   const folder = known.tools.get(tool);
   const text = folder && known.files[`${folder}/tool.ts`];
   if (!folder || !text) {
-    throw new Unread(`Plicea comes with no tool ${tool}. list_tools says which there are.`);
+    throw new Unread(`Plicea comes with no tool ${tool}. tool_builder_list_tools says which there are.`);
   }
   const reader = new Reader(ts);
   const said = (reader.read('tool.ts', text).get('tool') ?? {}) as Known;

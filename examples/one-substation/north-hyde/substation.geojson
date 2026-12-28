@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "cy4l8gc4ugjnapzufx4lonrtn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4110915,
+          51.4998772
+        ]
+      },
+      "properties": {
+        "name": "North Hyde"
+      }
+    }
+  ]
+}

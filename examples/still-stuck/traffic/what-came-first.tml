@@ -1,0 +1,17 @@
+timeline: 1
+elements:
+  - { id: 5wua34qnfzpk30c7cfe9ptj89, label: "Houston: 3 lanes each way", begin: 1968-01-01, end: 2004-01-01, row: 0 }
+  - { id: 9dtjusmb1iydzef25793yla2n, label: "Being widened", begin: 2004-01-01, end: 2008-10-01, row: 0 }
+  - { id: a9i095sd6plh6hltqdztq8uw5, label: "26 lanes", begin: 2008-10-01, end: 2026-12-01, row: 0 }
+  - { id: 9k5unxvhv34gw35yf16bb7q46, label: "2011: the evening drive", begin: 2011-01-01, row: 1 }
+  - { id: azlbbomncj2ser70nooysbcr8, label: "2014: 55% longer", begin: 2014-12-01, row: 1 }
+  - { id: 8yhkz6gx42rwyesspwhxx2s9x, label: "Hundreds of cities compared", begin: 2011-10-01, row: 2 }
+  - { id: 6wnihdk6sqgsup1cf5iq1kv5p, label: "Price on", begin: 2006-01-03, end: 2006-07-31, row: 3 }
+  - { id: crl7hvksri1d66f91gewp0m1c, label: "Off", begin: 2006-08-01, end: 2007-07-31, row: 3 }
+  - { id: e2q2jcw3l10qwibb9s0l2gu8x, label: "Stockholm: on again, after a vote", begin: 2007-08-01, end: 2026-12-01, row: 3 }
+connections:
+  - { id: by0wsur6h4c3t6gohsd8t6u47, from: 5wua34qnfzpk30c7cfe9ptj89, to: 9dtjusmb1iydzef25793yla2n }
+  - { id: 5mq1llbhes8whnob7bd5kwwj9, from: 9dtjusmb1iydzef25793yla2n, to: a9i095sd6plh6hltqdztq8uw5 }
+  - { id: 3unzzpy6r9qa9m2g3qrrhd4y3, from: 9k5unxvhv34gw35yf16bb7q46, to: azlbbomncj2ser70nooysbcr8 }
+  - { id: 9lyhuazfx8hq9vi87beol6yxo, from: 6wnihdk6sqgsup1cf5iq1kv5p, to: crl7hvksri1d66f91gewp0m1c }
+  - { id: d8jqihbhdr2gaxc9u0du3m3r9, from: crl7hvksri1d66f91gewp0m1c, to: e2q2jcw3l10qwibb9s0l2gu8x }

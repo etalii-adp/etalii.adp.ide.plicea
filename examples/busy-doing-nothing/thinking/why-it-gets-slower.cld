@@ -1,0 +1,20 @@
+variables:
+  - { id: eb40o3ispjtiv0qbqb6oxb19v, name: "New tests", x: 450, y: 10 }
+  - { id: alwn57m4es9v3kwoixyxia46s, name: "Build time", x: 450, y: 220 }
+  - { id: 3wnvnyienkyi8sytlp8jfx4v7, name: "Jobs at once", x: 60, y: 220 }
+  - { id: 7dujtkw34roeel0d4g101z6cv, name: "Waiting for a machine", x: 230, y: 480 }
+  - { id: 8dz3o8kgt7y2hnaidcj6hczqj, name: "Builds thrown out", x: 719, y: 220 }
+  - { id: ahuojuhgx9odpmmbcv2c8ftva, name: "Builds started again", x: 710, y: 479 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 1, sign: "-" }
+  - { from: 2, to: 3, sign: "+" }
+  - { from: 3, to: 1, sign: "+" }
+  - { from: 1, to: 4, sign: "+" }
+  - { from: 4, to: 5, sign: "+" }
+  - { from: 5, to: 3, sign: "+" }
+loops:
+  - { id: 6aib1nxmr7zy8uh8tpsr805jr, name: "The quick fix", type: B, x: 270, y: 222, members: [alwn57m4es9v3kwoixyxia46s, 3wnvnyienkyi8sytlp8jfx4v7] }
+  - { id: c0cbs8n4bi3zms2jag0mp7r6v, name: "The crowd", type: R, x: 270, y: 350, members: [alwn57m4es9v3kwoixyxia46s, 3wnvnyienkyi8sytlp8jfx4v7, 7dujtkw34roeel0d4g101z6cv] }
+  - { id: bely7ncbuquzevwc812rkbmqn, name: "It eats itself", type: R, x: 590, y: 350, members: [alwn57m4es9v3kwoixyxia46s, 8dz3o8kgt7y2hnaidcj6hczqj, ahuojuhgx9odpmmbcv2c8ftva, 7dujtkw34roeel0d4g101z6cv] }

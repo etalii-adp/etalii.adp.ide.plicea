@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Ferry.Harbour/Ferry.Harbour.csproj" />
+  <Project Path="Ferry.Timetable/Ferry.Timetable.csproj" />
+  <Project Path="Ferry.Tickets/Ferry.Tickets.csproj" />
+  <Project Path="Ferry.Service/Ferry.Service.csproj" />
+  <Project Path="Ferry.Tests/Ferry.Tests.csproj" />
+</Solution>

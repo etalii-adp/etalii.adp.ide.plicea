@@ -65,7 +65,7 @@ const hostOf = (node: Node): Promise<ToolServiceHost> =>
   });
 
 test('the calls the agent may make are functions on an item of their kind, named after its agent form', async () => {
-  const tools = callTools(disk, hostOf, 'adp/code-nodejs-project');
+  const tools = callTools(disk, hostOf, ['adp/code-nodejs-project']);
   const named = (name: string) => tools.find(one => one.name === name);
   const debug = named('nodejs_project_debug_start');
   assert.ok(debug, 'the agent debugs a Node.js project');

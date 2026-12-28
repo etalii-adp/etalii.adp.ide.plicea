@@ -1989,7 +1989,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
         ),
       );
   assert(
-    (await page.locator('.wz-ex').count()) === 11 &&
+    (await page.locator('.wz-ex').count()) === 17 &&
       (await whole()) &&
       (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
       (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
@@ -6514,8 +6514,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,The red curtain`,
-    'the wizard does not offer its eleven examples',
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing`,
+    'the wizard does not offer its seventeen examples',
   );
   /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
@@ -6534,7 +6534,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     const scrolls = list.scrollHeight > list.clientHeight;
     list.lastElementChild.scrollIntoView({ block: 'nearest' });
     const last = list.lastElementChild.getBoundingClientRect();
-    const seen = body.scrollTop === 0 && last.top >= frame.top && last.bottom <= frame.bottom;
+    /* a list scrolls by whole pixels, so the last one may stick out by less than one */
+    const seen = body.scrollTop === 0 && last.top >= frame.top && last.bottom < frame.bottom + 1;
     extra.forEach(one => one.remove());
     list.scrollTop = 0;
     return { still, scrolls, seen };

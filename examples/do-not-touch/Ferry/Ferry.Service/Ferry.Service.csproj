@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ferry.Harbour\Ferry.Harbour.csproj" />
+    <ProjectReference Include="..\Ferry.Timetable\Ferry.Timetable.csproj" />
+    <ProjectReference Include="..\Ferry.Tickets\Ferry.Tickets.csproj" />
+  </ItemGroup>
+</Project>

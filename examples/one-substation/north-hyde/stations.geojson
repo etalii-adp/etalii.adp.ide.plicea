@@ -1,0 +1,75 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "66j13myv91iwez7gjpoj9o22s",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4718293,
+          51.5097364
+        ]
+      },
+      "properties": {
+        "name": "West Drayton"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d1ds6zz2jjsssyau4p0l3xt78",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.3858181,
+          51.4735822
+        ]
+      },
+      "properties": {
+        "name": "Hounslow West"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9v0680rv6ge50cwxuhyc7h94a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.3662332,
+          51.471307
+        ]
+      },
+      "properties": {
+        "name": "Hounslow Central"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "euqif4dkew3gozbkbjtdd6olg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4191564,
+          51.5029246
+        ]
+      },
+      "properties": {
+        "name": "Hayes and Harlington"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e7cb87ujedid5mk5ovx0rlzaz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.3775015,
+          51.5060205
+        ]
+      },
+      "properties": {
+        "name": "Southall"
+      }
+    }
+  ]
+}

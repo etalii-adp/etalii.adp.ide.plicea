@@ -31,7 +31,7 @@ import { AcpSessions } from './acp-sessions';
 import type { Answerer, Answering } from './conversations';
 import { askModel } from './model/ask-model';
 import type { ModelApi, ServerTool } from './model';
-import { agentTools, mentionedIn } from './tools/agent-tools';
+import { agentTools, atHandIn, mentionedIn } from './tools/agent-tools';
 import { present } from '../../../platform/present';
 
 export const NOT_CONNECTED = 'not-connected';
@@ -106,6 +106,7 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
             aboutId,
             part,
             settings.serverTools.includes('web_fetch'),
+            atHandIn(conversation),
           );
           const system = systemOf(
             value(AGENT_PROMPT),

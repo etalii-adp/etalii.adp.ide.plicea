@@ -16,6 +16,7 @@ import {
   defersTools,
   type ModelApi,
 } from '../../src/core/service/workspace/agent/model';
+import { MOST_ROUNDS, type ModelTools } from '../../src/core/service/workspace/agent/model/answers';
 import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
 import { membersIn } from '../../src/core/platform/fields';
 
@@ -396,7 +397,9 @@ const calling: Record<
   },
 };
 const results: Record<Calling, unknown> = {
-  anthropic: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'Added "Profit".' }],
+  anthropic: [
+    { type: 'tool_result', tool_use_id: 'toolu_1', content: 'Added "Profit".', cache_control: { type: 'ephemeral' } },
+  ],
   openai: [
     { type: 'reasoning', id: 'rs_1', summary: [], encrypted_content: 'enc' },
     {
@@ -524,8 +527,88 @@ test('a model that keeps calling functions is stopped', async () => {
     undefined,
     offered,
   );
-  assert.equal(seen.length, 17);
-  assert.equal(answer.text, '(Stopped: m-1 called functions 16 times in one answer.)');
+  assert.equal(seen.length, 10);
+  assert.equal(answer.text, '(Stopped: m-1 made the same call 10 times and was answered the same.)');
+});
+
+test('long work goes on past many calls, and ends only where it never does', async () => {
+  const settings = { api: 'openai-compatible' as const, endpoint: base, model: 'm-1', key: '' };
+  const working = (): ModelTools => {
+    let step = 0;
+    return { ...offered, run: () => Promise.resolve({ said: `Step ${++step}.` }) };
+  };
+  const { first, second } = calling['openai-compatible'];
+  /* a tool that is written takes more than a hundred calls */
+  seen.length = 0;
+  reply = () =>
+    seen.length <= 120 ? { status: 200, body: first.body ?? {} } : { status: 200, body: {}, events: second };
+  const done = await askModel(settings, 's', conversation, () => undefined, undefined, working());
+  assert.equal(seen.length, 121);
+  assert.doesNotMatch(done.text, /Stopped/);
+
+  seen.length = 0;
+  reply = () => ({ status: 200, body: first.body ?? {} });
+  const never = await askModel(settings, 's', conversation, () => undefined, undefined, working());
+  assert.equal(seen.length, MOST_ROUNDS + 1);
+  assert.match(never.text, /called functions 250 times in one answer\. Ask it to go on/);
+});
+
+/* Peter, 2026-12-28: an agent read of a function in the guide of a tool, looked for it twice, and was not shown it. */
+test('anthropic: the functions of a tool that are deferred are all shown where the model names the tool', async () => {
+  const tools: ModelTools = {
+    tools: [
+      { name: 'list_items', description: 'Lists.', parameters: { type: 'object', properties: {} } },
+      ...['guide', 'write_files'].map(name => ({
+        name: `tool_builder_${name}`,
+        description: 'Works.',
+        parameters: { type: 'object' as const, properties: {} },
+        family: 'tool_builder',
+        deferrable: true,
+      })),
+    ],
+    run: name => Promise.resolve({ said: `Ran ${name}.` }),
+  };
+  const call = (id: string, name: string, input: object) => ({
+    status: 200,
+    body: { stop_reason: 'tool_use', content: [{ type: 'tool_use', id, name, input }] },
+  });
+  seen.length = 0;
+  reply = () =>
+    [
+      call('a', 'show_functions', { tool: 'tool_builder' }),
+      call('b', 'tool_builder_write_files', {}),
+      call('c', 'show_functions', { tool: 'nothing' }),
+    ][seen.length - 1] ?? { status: 200, body: { content: [{ type: 'text', text: 'Done.' }] } };
+  const settings = { api: 'anthropic' as const, endpoint: base, model: 'claude-haiku-5-5', key: KEY, deferTools: true };
+  const answer = await askModel(settings, 's', conversation, () => undefined, undefined, tools);
+  assert.equal(answer.text, 'Done.');
+  const answered = seen.slice(1).map(one => {
+    const content = present((one.body.messages as Array<{ content: unknown }>).at(-1), 'the last message').content;
+    return present((content as Array<Record<string, unknown>>)[0], 'its block');
+  });
+  assert.deepEqual(present(answered[0], 'the first').content, [
+    { type: 'tool_reference', tool_name: 'tool_builder_guide' },
+    { type: 'tool_reference', tool_name: 'tool_builder_write_files' },
+  ]);
+  assert.equal(present(answered[1], 'the second').content, 'Ran tool_builder_write_files.');
+  assert.match(
+    String(present(answered[2], 'the third').content),
+    /No tool is called "nothing". There are tool_builder/,
+  );
+  /* each request reads again what the one before it sent, and marks no more than the four places the API takes */
+  for (const one of seen) {
+    assert.ok(JSON.stringify(one.body).split('"cache_control"').length - 1 <= 4);
+  }
+  assert.ok('cache_control' in present(answered[2], 'the third'));
+  assert.deepEqual(answer.steps.slice(1, 3), [
+    'Looked at the functions of tool builder',
+    'Called tool_builder_write_files',
+  ]);
+  /* where nothing is deferred there is nothing to show */
+  seen.length = 0;
+  reply = () => ({ status: 200, body: { content: [{ type: 'text', text: 'Done.' }] } });
+  await askModel({ ...settings, deferTools: false }, 's', conversation, () => undefined, undefined, tools);
+  assert.doesNotMatch(JSON.stringify(present(seen[0], 'the request').body.tools), /show_functions/);
 });
 
 /* What a model thinks comes back with what its functions answered, as Claude's API asks; a call that came cut off at
@@ -1054,7 +1137,7 @@ test('other tools’ functions are deferred to tool search with Anthropic alone,
   const settings = { api: 'anthropic' as const, endpoint: base, model: 'claude-opus-5-5', key: KEY, deferTools: true };
   const body = (one: Parameters<typeof requestOf>[0]) =>
     requestOf(one, 's', conversation, true, tools).body as {
-      system: string;
+      system: [{ text: string }];
       tools: Array<{ name: string; type?: string; defer_loading?: boolean }>;
     };
   const deferred = body(settings);
@@ -1067,7 +1150,7 @@ test('other tools’ functions are deferred to tool search with Anthropic alone,
       ['mind_map_add_node', true],
     ],
   );
-  assert.match(deferred.system, /^s\n\n.*tool_search_tool_bm25/s);
+  assert.match(deferred.system[0].text, /^s\n\n.*tool_search_tool_bm25/s);
   assert.ok(defersTools(settings, tools));
   /* switched off, with a model that takes no tool search, with nothing to defer, and with any other API: all shown */
   for (const one of [
@@ -1076,7 +1159,7 @@ test('other tools’ functions are deferred to tool search with Anthropic alone,
     { ...settings, model: 'claude-3-5-haiku-latest' },
   ]) {
     const all = body(one);
-    assert.equal(all.system, 's');
+    assert.equal(all.system[0].text, 's');
     assert.deepEqual(
       all.tools.map(tool => [tool.name, tool.defer_loading ?? false]),
       tools.map(tool => [tool.name, false]),

@@ -21,23 +21,31 @@ export const Section = ({
     {children}
   </section>
 );
-/** A row of the form: what it is called, and what is filled in. */
+/** The fields of a section, beside each other where there is room. */
+export const Fields = ({ children }: { children: ComponentChildren }): VNode => (
+  <div class="tool-builder-fields">{children}</div>
+);
+/** A field of the form, with what it is called above it: over the whole width of the section, half or a third of it. */
 export const Row = ({
   label,
   hint,
+  takes = 'all',
   children,
 }: {
   label: string;
   hint?: string;
+  takes?: 'all' | 'half' | 'third';
   children: ComponentChildren;
 }): VNode => (
-  <div class="tool-builder-row">
+  <div class={`tool-builder-field ${takes}`}>
     <span class="tool-builder-label">{label}</span>
-    <div class="tool-builder-field">
-      {children}
-      {hint ? <span class="tool-builder-hint">{hint}</span> : null}
-    </div>
+    {children}
+    {hint ? <span class="tool-builder-hint">{hint}</span> : null}
   </div>
+);
+/** Things that are so or not, beside each other. */
+export const Ticks = ({ children }: { children: ComponentChildren }): VNode => (
+  <div class="tool-builder-ticks">{children}</div>
 );
 /** A line that is typed in, taken when it is left. */
 export const Line = ({
