@@ -38,7 +38,7 @@ function tagOf(tool: string): Tag | undefined {
 }
 /* What a tool is found by in the Structured view of Tools: what it says of itself, and what its kind says of it. A tool
    that says nothing, as one of a package made elsewhere may, is found by its name and its kind. */
-function foundByOf(name: string, tool: string): FoundBy {
+export function foundByOf(name: string, tool: string): FoundBy {
   const said = projectIfOpen()?.layers.toolDiscoveries[tool];
   const { kinds, words } = pageStorage().catalogue;
   const kind = Object.hasOwn(kinds, name) ? kinds[name] : undefined;

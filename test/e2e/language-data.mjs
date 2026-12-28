@@ -7,7 +7,7 @@
 import '../git-settings.mjs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { asText, errorsTo, pageDrawn, row, typed } from './page.mjs';
+import { asText, chooseNew, errorsTo, pageDrawn, row, typed } from './page.mjs';
 import { equal, runner } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -35,11 +35,7 @@ async function none(page, says, what) {
 /* adds a file of a kind to the Documentation from the New menu, under a name, and opens it as its text */
 async function added(page, kind, name) {
   await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${kind}")`) })
-    .first()
-    .click();
+  await chooseNew(page, kind);
   await typed(page, name);
   await page.keyboard.press('Enter');
   await row(page, name).click();

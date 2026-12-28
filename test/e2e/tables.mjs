@@ -7,7 +7,7 @@ import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { parse } from 'yaml';
-import { expand, retyped, row, typed, typeOver } from './page.mjs';
+import { chooseNew, expand, retyped, row, typed, typeOver } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -583,11 +583,7 @@ await test('from outside: a line added in a terminal shows in the open table wit
 
     /* a new table: one file, in the form, and one line more in the .adp of its level */
     await row(page, 'Knowledge').click({ button: 'right' });
-    await menuItem(page, 'New').click();
-    await menuItem(page, 'New')
-      .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Knowledge table")') })
-      .first()
-      .click();
+    await chooseNew(page, 'Knowledge table');
     await typed(page, 'Suppliers');
     await page.keyboard.press('Enter');
     await row(page, 'Suppliers').waitFor();

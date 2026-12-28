@@ -6,7 +6,7 @@
    computer. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, KEYS, pageDrawn, quiet, row } from './page.mjs';
+import { chooseNew, errorsTo, expand, KEYS, pageDrawn, quiet, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -134,8 +134,7 @@ await test('words are found, and Enter goes to the next place', async page => {
 
 await test('a new document takes a PDF file from the computer', async page => {
   await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').hover();
-  await page.locator('.menu .menu .mi', { hasText: /^\s*PDF document\s*$/ }).click();
+  await chooseNew(page, 'PDF document');
   await page.locator('#tabs .on', { hasText: 'New PDF document' }).waitFor();
   await page.keyboard.press('Enter');
   await page

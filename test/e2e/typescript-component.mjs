@@ -8,7 +8,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
-import { expand, row } from './page.mjs';
+import { chooseNew, expand, row } from './page.mjs';
 import { assert, committed, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const image = process.env.SCREENSHOT;
@@ -89,8 +89,7 @@ if (!image) {
       const folder = join(repository, 'atlas-platform', 'components');
       const before = await readdir(folder);
       await row(page, 'Components').click({ button: 'right' });
-      await page.locator('.menu').getByText('New', { exact: true }).hover();
-      await page.locator('.menu').getByText('TypeScript component', { exact: true }).click();
+      await chooseNew(page, 'TypeScript component');
       const name = page.locator('#tree input').last();
       await name.fill('Status badge');
       await name.press('Enter');

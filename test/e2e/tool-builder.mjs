@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { WebSocket } from 'ws';
 import { startRelay } from '../support/relay.mjs';
-import { expand, pageDrawn, row } from './page.mjs';
+import { expand, pageDrawn, row, showNew } from './page.mjs';
 import { assert, cloneOfExample, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const LONG = 30_000;
@@ -51,17 +51,11 @@ async function trusted(page) {
 }
 /* a new item in a folder, by its menu */
 async function added(page, on, kind, name) {
-  const offered = page
-    .locator('.menu .menu .mi')
-    .filter({ hasText: new RegExp(`^\\s*${kind}\\s*$`) })
-    .first();
   /* a tool that was loaded a moment ago is in the menu once the page took it in */
+  let offered;
   for (const start = Date.now(); ;) {
     await row(page, on).click({ button: 'right' });
-    await page
-      .locator('.menu .mi', { hasText: /^\s*New/ })
-      .first()
-      .hover();
+    offered = await showNew(page, kind);
     const there = await offered.waitFor({ timeout: 1000 }).then(
       () => true,
       () => false,

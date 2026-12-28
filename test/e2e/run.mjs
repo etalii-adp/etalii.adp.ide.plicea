@@ -5,7 +5,21 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { filesOf, harmfulPage, withSections } from './harm.mjs';
-import { allKept, atRest, errorsTo, expand, KEYS, kindOf, quiet, row, shownText, typed, viewAs } from './page.mjs';
+import {
+  allKept,
+  atRest,
+  chooseNew,
+  errorsTo,
+  expand,
+  KEYS,
+  kindOf,
+  quiet,
+  row,
+  showNew,
+  shownText,
+  typed,
+  viewAs,
+} from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { erases } from './scribbles-erasers-walk.mjs';
@@ -625,16 +639,17 @@ await test('empty storage: every page draws, and every kind of item opens in its
     if (offers) {
       await menuItem(page, 'New').click();
     }
-    const kinds = offers ? await menuItem(page, 'New').locator('.menu > .mi > span:not(.lead)').allTextContents() : [];
+    const kinds = offers
+      ? (await menuItem(page, 'New').locator('.menu > .mi:not(:has(.menu)) > .lead + span').allTextContents()).filter(
+          line => line !== 'Search',
+        )
+      : [];
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     for (const kind of kinds.filter(k => k && !seen.has(k))) {
       seen.add(kind);
       await row(page, level).click({ button: 'right' });
-      await menuItem(page, 'New').click();
-      const offered = menuItem(page, 'New')
-        .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${kind}")`) })
-        .first();
+      const offered = await showNew(page, kind);
       /* a kind kept as a file of one name (package.json) that the level holds now is added a level lower */
       if (await offered.evaluate(e => e.classList.contains('dis'))) {
         seen.delete(kind);
@@ -1452,11 +1467,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
   assert((await page.locator('#tree .row .dot').count()) === 0, 'a project that was just made has problems');
   /* it is composed further as any project: the area takes another client */
   await row(page, 'Web').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Web application")') })
-    .first()
-    .click();
+  await chooseNew(page, 'Web application');
   await typed(page, 'Partner portal');
   await page.keyboard.press('Enter');
   await row(page, 'Partner portal').waitFor();
@@ -1944,11 +1955,7 @@ await test('wizard: an empty project is asked only its name and where it is kept
   );
   /* it is composed from there, as any project: its first area */
   await row(page, 'Blank slate').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Area")') })
-    .first()
-    .click();
+  await chooseNew(page, 'Area');
   await typed(page, 'Ideas');
   await page.keyboard.press('Enter');
   await row(page, 'Ideas').waitFor();
@@ -10805,11 +10812,7 @@ await test('music: a person new to Plicea makes a new score in the Arts and fill
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Music Engraving Designer")') })
-    .first()
-    .click();
+  await chooseNew(page, 'Music Engraving Designer');
   await typed(page, 'Tune');
   await page.keyboard.press('Enter');
   await row(page, 'Tune').waitFor();
@@ -10840,11 +10843,7 @@ await test('music: a person new to Plicea makes a new score in the Arts and fill
   await more(before);
   /* on another new score, a note name typed with nothing selected fills its first bar too */
   await row(page, 'Arts').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Music Engraving Designer")') })
-    .first()
-    .click();
+  await chooseNew(page, 'Music Engraving Designer');
   await typed(page, 'Song');
   await page.keyboard.press('Enter');
   await row(page, 'Song').waitFor();
@@ -10865,11 +10864,7 @@ await test('music: a person adds instruments to a new score from the context men
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Music Engraving Designer")') })
-    .first()
-    .click();
+  await chooseNew(page, 'Music Engraving Designer');
   await typed(page, 'Quartet');
   await page.keyboard.press('Enter');
   await row(page, 'Quartet').waitFor();
@@ -10940,11 +10935,7 @@ await test('music: a person adds a guitar and drums to a new score from the cont
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Music Engraving Designer")') })
-    .first()
-    .click();
+  await chooseNew(page, 'Music Engraving Designer');
   await typed(page, 'Band');
   await page.keyboard.press('Enter');
   await row(page, 'Band').waitFor();
