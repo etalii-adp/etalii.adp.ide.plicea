@@ -381,6 +381,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Do not touch',
       'Just one wall',
       'Busy doing nothing',
+      'The missing tool',
     ],
     'the examples offered',
   );

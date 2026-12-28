@@ -58,18 +58,24 @@ for (const [name, is, applies] of SHAPES) {
   });
 }
 
-test('the tool of the Atlas example checks, passes its tests, and is built and loaded', async () => {
-  const folder = 'examples/atlas-platform/components/plicea-tools';
-  const doc = form.text.read(readFileSync(join(folder, 'switching-plan.adpt'), 'utf8')) as BuilderDocument;
-  const project = projectOf(doc, 'switching-plan.adpt');
-  for (const path of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
-    if (path.startsWith('switching-plan') && statSync(join(folder, path)).isFile()) {
-      project.files.set(path.replaceAll('\\', '/'), readFileSync(join(folder, path), 'utf8'));
+/* the tools of the examples, each with the name its code is in a folder of */
+const EXAMPLES = [
+  ['Atlas Platform', 'examples/atlas-platform/components/plicea-tools', 'switching-plan.adpt', 'switching-plan'],
+  ['The missing tool', 'examples/the-missing-tool/tools', 'rubics-cube-solver.adpt', 'games-rubics'],
+] as const;
+for (const [example, folder, adpt, tool] of EXAMPLES) {
+  test(`the tool of the example ${example} checks, passes its tests, and is built and loaded`, async () => {
+    const doc = form.text.read(readFileSync(join(folder, adpt), 'utf8')) as BuilderDocument;
+    const project = projectOf(doc, adpt);
+    for (const path of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (path.startsWith(tool) && statSync(join(folder, path)).isFile()) {
+        project.files.set(path.replaceAll('\\', '/'), readFileSync(join(folder, path), 'utf8'));
+      }
     }
-  }
-  await whole(project);
-  assert.ok((await project.make<BuiltSaid>('load')).loaded?.runs);
-});
+    await whole(project);
+    assert.ok((await project.make<BuiltSaid>('load')).loaded?.runs);
+  });
+}
 
 test('an agent writes a function wrong, is told where, puts it right and sees it work', async () => {
   const project = projectOf(made('Recipe book', 'designer', ending('.recipe.yaml')));

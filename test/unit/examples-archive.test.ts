@@ -269,6 +269,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['do-not-touch', 'Do not touch', 'main'],
       ['just-one-wall', 'Just one wall', 'main'],
       ['busy-doing-nothing', 'Busy doing nothing', 'main'],
+      ['the-missing-tool', 'The missing tool', 'main'],
     ],
   );
   assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));

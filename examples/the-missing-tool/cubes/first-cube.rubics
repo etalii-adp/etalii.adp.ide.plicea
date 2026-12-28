@@ -1,0 +1,10 @@
+start:
+  up: "UBB BUU DLF"
+  right: "DLD DRF RUR"
+  front: "RDL DFF UUF"
+  down: "LBD LDF LRU"
+  left: "BRB RLR FBB"
+  back: "LDR LBU FFU"
+scramble: ""
+turns: ""
+solution: 0

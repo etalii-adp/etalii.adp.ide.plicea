@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cml xmlns="http://www.xml-cml.org/schema">
+  <molecule id="m4bg7ul87i0qgbdeumiriwrc19" title="Sulfur hexafluoride (SF6)">
+    <atomArray>
+      <atom id="acomh4z6505imh1aecfkll22fz" elementType="F" x2="-1.299" y2="0.75"/>
+      <atom id="a1cdjmukrj9mfrw4bgnckpohb4" elementType="S" x2="0" y2="0"/>
+      <atom id="ab2s1yz0tv5jgix11etanyp0sd" elementType="F" x2="-1.299" y2="-0.75"/>
+      <atom id="a2wcw1xuxe23kyr8g4uvggdjz6" elementType="F" x2="0" y2="-1.5"/>
+      <atom id="a6jcq9kv517us0mszt3wio18pt" elementType="F" x2="1.299" y2="-0.75"/>
+      <atom id="a5fqq4y1ug7ym2r4uelbmd55e5" elementType="F" x2="1.299" y2="0.75"/>
+      <atom id="a3igv5bljz6a9cl1pejtyce3rb" elementType="F" x2="0" y2="1.5"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b69qpt3sfwabrcty4jl0w97nj0" atomRefs2="acomh4z6505imh1aecfkll22fz a1cdjmukrj9mfrw4bgnckpohb4" order="1"/>
+      <bond id="bdralyp4aijlb9ns24924i5nkd" atomRefs2="a1cdjmukrj9mfrw4bgnckpohb4 ab2s1yz0tv5jgix11etanyp0sd" order="1"/>
+      <bond id="bd2z90eweptlmbg2wdd6gaslky" atomRefs2="a1cdjmukrj9mfrw4bgnckpohb4 a2wcw1xuxe23kyr8g4uvggdjz6" order="1"/>
+      <bond id="b8z2yyiu6lj3n9usuhvndl4uyy" atomRefs2="a1cdjmukrj9mfrw4bgnckpohb4 a6jcq9kv517us0mszt3wio18pt" order="1"/>
+      <bond id="b27wtmnr00w3l48kjnc6w0841r" atomRefs2="a1cdjmukrj9mfrw4bgnckpohb4 a5fqq4y1ug7ym2r4uelbmd55e5" order="1"/>
+      <bond id="bdk4a6sc2wx16e2fdlip7s93la" atomRefs2="a1cdjmukrj9mfrw4bgnckpohb4 a3igv5bljz6a9cl1pejtyce3rb" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="mch7n09ekssd69dzxhj9f7rabq" title="Fluoronitrile (C4-FN)">
+    <atomArray>
+      <atom id="a0m0dnmwdvigx0xotpec9xb5g7" elementType="F" x2="5.91" y2="-0.5825"/>
+      <atom id="a0roh59d8svkzpzo6zc5ohmbtf" elementType="C" x2="7.209" y2="-1.3325"/>
+      <atom id="a9v7xdszl8bqsncgdnkuebjpz6" elementType="F" x2="6.459" y2="-2.6316"/>
+      <atom id="aa89bf5mns7pwq7auaya8gdk7q" elementType="F" x2="8.508" y2="-2.0825"/>
+      <atom id="a58m5mxmahc62xcyevj77xjjw7" elementType="C" x2="7.959" y2="-0.0335"/>
+      <atom id="a4dkuyjqhl6x76mogfai49spj5" elementType="F" x2="9.258" y2="-0.7835"/>
+      <atom id="acjs12cqt2e4ucsyfievhdvl1q" elementType="C" x2="8.709" y2="1.2655"/>
+      <atom id="a7b7qpnxyz1zmxmfrg7bk19jra" elementType="N" x2="9.459" y2="2.5646"/>
+      <atom id="a4gl5wfuajp3lgsu8b89lu3aia" elementType="C" x2="6.66" y2="0.7165"/>
+      <atom id="a2x16dixmgtinoajo4if0moodv" elementType="F" x2="7.41" y2="2.0155"/>
+      <atom id="aed3ktuux1tjk81itvrvraj0oh" elementType="F" x2="5.361" y2="1.4665"/>
+      <atom id="a1gdz1xzpud19e27z17diuxk99" elementType="F" x2="5.91" y2="-0.5825"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b27gqpp20eiyb7p7gwkyvvc0wi" atomRefs2="a0m0dnmwdvigx0xotpec9xb5g7 a0roh59d8svkzpzo6zc5ohmbtf" order="1"/>
+      <bond id="bf01rgg9ldmauhb7z3c0psh69z" atomRefs2="a0roh59d8svkzpzo6zc5ohmbtf a9v7xdszl8bqsncgdnkuebjpz6" order="1"/>
+      <bond id="b9do1vg9gmp28aggkx61cftmrw" atomRefs2="a0roh59d8svkzpzo6zc5ohmbtf aa89bf5mns7pwq7auaya8gdk7q" order="1"/>
+      <bond id="bad3gon90vh7the2ogryfcuhcs" atomRefs2="a0roh59d8svkzpzo6zc5ohmbtf a58m5mxmahc62xcyevj77xjjw7" order="1"/>
+      <bond id="b7arw81ednm9uo6ddpnjknfsnz" atomRefs2="a58m5mxmahc62xcyevj77xjjw7 a4dkuyjqhl6x76mogfai49spj5" order="1"/>
+      <bond id="b5c2c4vkkdxk5gz70pp11bcfuk" atomRefs2="a58m5mxmahc62xcyevj77xjjw7 acjs12cqt2e4ucsyfievhdvl1q" order="1"/>
+      <bond id="b72t9l2qghpdmfm9cxxbqvctje" atomRefs2="acjs12cqt2e4ucsyfievhdvl1q a7b7qpnxyz1zmxmfrg7bk19jra" order="3"/>
+      <bond id="b2hccfibri5gjb1s3k7i2monzn" atomRefs2="a58m5mxmahc62xcyevj77xjjw7 a4gl5wfuajp3lgsu8b89lu3aia" order="1"/>
+      <bond id="bbdqalwwpvyhpzi2u7fq6g34oo" atomRefs2="a4gl5wfuajp3lgsu8b89lu3aia a2x16dixmgtinoajo4if0moodv" order="1"/>
+      <bond id="bb3ts48lgwfkltedixfkwilpmr" atomRefs2="a4gl5wfuajp3lgsu8b89lu3aia aed3ktuux1tjk81itvrvraj0oh" order="1"/>
+      <bond id="ba28vaxykdsngjapfly6o5vdqt" atomRefs2="a4gl5wfuajp3lgsu8b89lu3aia a1gdz1xzpud19e27z17diuxk99" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="m6vzg6d1m13y4apxqeb0pzltcb" title="Carbon dioxide">
+    <atomArray>
+      <atom id="a91p9pcexnlojkqf29qs744qgv" elementType="O" x2="12.045" y2="0.75"/>
+      <atom id="aafq9svueql15pmfu63fhgkdth" elementType="C" x2="13.344" y2="0"/>
+      <atom id="acxqqazxdi4bvilxge4uquuuju" elementType="O" x2="14.643" y2="-0.75"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b4oi2jdz78xz4wfx5x9r81irui" atomRefs2="a91p9pcexnlojkqf29qs744qgv aafq9svueql15pmfu63fhgkdth" order="2"/>
+      <bond id="b69j4jyxfh4xw674myhduzbp0t" atomRefs2="aafq9svueql15pmfu63fhgkdth acxqqazxdi4bvilxge4uquuuju" order="2"/>
+    </bondArray>
+  </molecule>
+  <molecule id="m4kuy7lchrjy7b5chkwvxjswbp" title="Oxygen">
+    <atomArray>
+      <atom id="a7hs9il3rf1sl4ncxelznedl32" elementType="O" x2="17.594" y2="0.375"/>
+      <atom id="aabrscp3fu67te21bzlql8mg4c" elementType="O" x2="18.893" y2="-0.375"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b5hezwfu27kcdwdxum0kotx21p" atomRefs2="a7hs9il3rf1sl4ncxelznedl32 aabrscp3fu67te21bzlql8mg4c" order="2"/>
+    </bondArray>
+  </molecule>
+</cml>
