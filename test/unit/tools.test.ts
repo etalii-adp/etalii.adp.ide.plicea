@@ -61,6 +61,8 @@ const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).inc
 /* the folder of one tool: that of the version Plicea is built with, in the tool's own (src/tools/<set>/<tool>/<version>/) */
 const at = (folder: string): string =>
   `${homeOf(folder)}/${folder}/${versionOf(`${homeOf(folder)}/${folder}`) ?? ''}`.replace(/\/$/, '');
+/* the same below src/tools/, for an import: the build takes in every file a pattern fits, and only those of the tools do */
+const inTools = (folder: string): string => at(folder).slice('src/tools/'.length);
 /* the folders of each side, in a tool's folder (and in no set's folder, which has only tools and _ folders) */
 const SIDES = ['client', 'service'];
 /* what every folder of a tool has to be a package of npm: its package.json and its documentation, which
@@ -407,6 +409,14 @@ const CAPABILITIES: Record<string, string[]> = {
     'kernels.ts',
     'kernel-calls.ts',
     'agent-runs.ts',
+    /* a tool that is being made: its files and its code, what is there to read, and how it is made, run and told of
+       (Tool builder) */
+    'code.ts',
+    'files.ts',
+    'reading.ts',
+    'making.ts',
+    'running.ts',
+    'telling.ts',
   ],
   /* a protocol a tool speaks itself over what ide-io opens for it: how its messages are written and read, how they are
      signed and encrypted, and a conversation of them (SNMP Devices) */
@@ -426,7 +436,8 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
        document, what each side reads of it, and the tests of the tool alone, which go with it when it is taken away;
        where its file is in a format of its own that both sides read, the reader and writer of that format and the
        schemas it is checked against (format/, as data-gis-nvg's), and the model both sides read it into (model/, as the
-       music engraving designer's; or the reader of the source it shows, as that of a project structure) */
+       music engraving designer's; or the reader of the source it shows, as that of a project structure); and what it
+       does on a thread beside the service, where that takes long (worker/, as the Tool builder compiles and tests) */
     assert.deepEqual(
       readdirSync(at(folder)).filter(
         one =>
@@ -434,6 +445,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
             'disk',
             'format',
             'model',
+            'worker',
             'tool.ts',
             SETTINGS,
             'public.ts',
@@ -511,8 +523,8 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
       `${folder} has no kind, so it has nothing on disk and nothing of the service`,
     );
     assert.deepEqual(strays(folder, 'client', OWN), [], `${folder} holds a file no folder of a tool has`);
-    const { tool } = (await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient };
-    const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
+    const { tool } = (await import(`../../src/tools/${inTools(folder)}/client/client.ts`)) as { tool: ToolClient };
+    const { tool: shared } = (await import(`../../src/tools/${inTools(folder)}/tool.ts`)) as { tool: ToolShared };
     assert.ok(tool.adds?.length, `${folder} has no kind and adds no way to show one`);
     for (const added of tool.adds ?? []) {
       if (added.kind === REPOSITORY) {
@@ -530,9 +542,9 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
 
 test('a tool a person adds to items says to the service what its pages say', async () => {
   for (const folder of foldersOfAll()) {
-    const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
+    const { tool: shared } = (await import(`../../src/tools/${inTools(folder)}/tool.ts`)) as { tool: ToolShared };
     const { tool } = existsSync(`${client(folder)}/client.ts`)
-      ? ((await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient })
+      ? ((await import(`../../src/tools/${inTools(folder)}/client/client.ts`)) as { tool: ToolClient })
       : { tool: undefined };
     const ways = (tool?.adds ?? []).filter(way => way.added);
     assert.deepEqual(
@@ -558,11 +570,11 @@ test('a tool without a kind that is called by a name of its own has settings, ag
     for (const one of ['disk', 'settings-schema.json', 'document.ts', ...(library ? [] : ['public.ts'])]) {
       assert.ok(!files.includes(one), `${folder} has no kind, so it has no ${one}`);
     }
-    const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
+    const { tool: shared } = (await import(`../../src/tools/${inTools(folder)}/tool.ts`)) as { tool: ToolShared };
     assert.ok(shared.named && /^[a-z0-9]+$/.test(shared.named.name), `${folder} names itself in letters and digits`);
     assert.ok(!byName.has(shared.named.name), `${folder} is called as a kind of the catalogue is`);
     const { tool } = files.includes('client')
-      ? ((await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient })
+      ? ((await import(`../../src/tools/${inTools(folder)}/client/client.ts`)) as { tool: ToolClient })
       : { tool: undefined };
     if (tool) {
       /* it may add ways to show the items a person adds it to, which its calls are then answered for; a tool that serves

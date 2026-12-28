@@ -64,6 +64,18 @@ export function openDoc(item: Item, mode?: DocMode): void {
   }
 }
 
+/* The item a file is of that is no item itself, with the path of the file from it: the nearest folder above the file that
+   is one, as the code of a tool is in folders the Explorer does not list. */
+async function ownerOf(path: string): Promise<{ owner: Item; name: string }> {
+  const parts = path.split('/');
+  for (let at = parts.length - 1; at > 0; at--) {
+    const owner = await openedProject().solution.revealPath(parts.slice(0, at).join('/'));
+    if (owner) {
+      return { owner, name: parts.slice(at).join('/') };
+    }
+  }
+  return { owner: rootItem(), name: path };
+}
 /* Opens the file at a path from the project's root folder as text: the item whose file it is where that opens as
    text, or else the file in the folder of the item it is under, as a settings file is and the file of an item whose
    tool is not the text editor. */
@@ -77,12 +89,8 @@ export async function openAsText(path: string, at?: TextPlace): Promise<void> {
       openDoc(item, 'editor');
       return;
     }
-    const cut = path.lastIndexOf('/');
-    const owner = cut < 0 ? rootItem() : await openedProject().solution.revealPath(path.slice(0, cut));
-    if (!owner) {
-      return;
-    }
-    const file = fileUnder(owner, path.slice(cut + 1));
+    const { owner, name } = await ownerOf(path);
+    const file = fileUnder(owner, name);
     if (at) {
       showTextAt(file.id, at);
     }

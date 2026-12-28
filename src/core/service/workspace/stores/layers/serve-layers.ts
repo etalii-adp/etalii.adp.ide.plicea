@@ -243,9 +243,12 @@ export function serveLayers(workspace: Workspace): void {
           /* the documents of the kinds whose tool is another now are read and checked again with the tool that runs:
              what the tool that ran found in them is no longer said, and what this one finds is */
           const turned = workspace.tools?.turnedOf(projectId) ?? new Set<string>();
-          if (turned.size && project.disk.useTools(turned)) {
+          /* and with a tool that came or went, what the folders hold is another: its files are items of its kind, or
+             plain files again */
+          const kinds = project.disk.useCatalogue(workspace.catalogue);
+          if ((turned.size && project.disk.useTools(turned)) || kinds) {
             await present(workspace.tools, 'workspace.tools').within(projectId, () =>
-              workspace.opened.changed(projectId, []),
+              workspace.opened.changed(projectId, kinds ? project.disk.readFolders() : []),
             );
           }
           /* what went wrong in finding them is in the project's Problems */

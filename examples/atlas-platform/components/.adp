@@ -9,3 +9,4 @@ children:
   - { id: bcnj7orbiearrp1ym23dw813c, folder: design-system }
   - { id: 5fw1l16ikum0nqd2itvmrwqb9, folder: identity-and-access }
   - { id: 71qssr0v4u2oc34v5yh2oot8j, folder: audit-logging }
+  - { id: 19lbny567jd8chbhm3aoz08a3, folder: plicea-tools }

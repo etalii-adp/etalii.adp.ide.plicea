@@ -157,7 +157,7 @@ test('the agent answers from the project as it is', async () => {
     await ask('Tell me about this', pipeline),
     /^Meter readings to Bronze is a data pipeline in .+ › Ingestion › Pipelines\. .*It has changes that are not committed\. Validation finds 1 problem on it/,
   );
-  assert.match(await ask('Hello'), /holds 537 items under Ingestion, /);
+  assert.match(await ask('Hello'), /holds 539 items under Ingestion, /);
   /* once the item with the error is gone, so is what the agent says of it */
   await project.solution.remove(pipeline);
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);
@@ -238,9 +238,12 @@ test('a question the agent was still answering when its part stopped is answered
   await first.shown.close();
   /* the part that stopped says nothing more: what it kept is as it was left once its answer would have come, so the
      answer below is the one of the part that starts again (on a busy computer its answer may have come before it
-     stopped, and is then what it left) */
+     stopped, and is then what it left, once it is written: that may still be on its way as the part stops) */
+  if (Date.now() - asked >= 1_500) {
+    await wait(1_000);
+  }
   const left = await keptFiles(kept);
-  await wait(Math.max(0, asked + 2_500 - Date.now()));
+  await wait(Math.max(500, asked + 2_500 - Date.now()));
   assert.deepEqual(await keptFiles(kept), left, 'the part that stopped kept an answer after it stopped');
   const again = workerOn(first.folder, 'examples', { answerMs: 0 });
   const other = pageOf(again);

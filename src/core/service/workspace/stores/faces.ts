@@ -2,6 +2,7 @@
    commands, the versions of tools the projects run and the agent that answers. The workspace (shared.ts) holds them by
    these shapes, and the stores that implement them (opened.ts, history.ts, ../tool-loading.ts, ../agent/) and those
    that use them name them from here, so that no two files of the workspace need each other, not even for a type. */
+import type { ToolBuilt } from '../../../platform/service/tool-service';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { WatchedRoot } from '../../../git/program/status/watched-root';
 import type { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
@@ -115,6 +116,14 @@ export interface ToolsRun {
   /* looks at the places tools are found in again and gives every project its versions anew; asked: by a person,
      with Reload of Settings > Tools */
   reload: (asked?: boolean) => Promise<void>;
+  /* the tools that were built in a project and put in this Plicea (../tool-built.ts), as the project runs them */
+  built: BuiltTools;
+}
+/** The packages of tools that were built in a project, which every project runs from then on (../tool-built.ts). */
+export interface BuiltTools {
+  load: (projectId: string, files: Readonly<Record<string, string>>) => Promise<ToolBuilt>;
+  unload: (tool: string) => Promise<boolean>;
+  loaded: (projectId: string) => Promise<ToolBuilt[]>;
 }
 
 /** What an agent says: its words, the items they name, and what it did to get there, a few words each. */

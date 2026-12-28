@@ -10,6 +10,7 @@
    copied in. */
 import { packageTexts } from './package-texts.mjs';
 import { folderTexts } from './folder-texts.mjs';
+import { pliceaSources } from './plicea-sources.mjs';
 import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -261,6 +262,7 @@ function workOptions(folder, contents) {
     external: ['fs'],
     plugins: [
       packageTexts({ root: ROOT }),
+      pliceaSources({ root: ROOT }),
       {
         name: 'own',
         setup(on) {

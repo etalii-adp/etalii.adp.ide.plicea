@@ -30,6 +30,15 @@ declare module 'package-texts:*' {
 declare module 'folder-texts:*' {
   export const texts: Readonly<Record<string, string>>;
 }
+/* Plicea's own sources, with what it lends the code of a tool, as the worker of the Tool builder holds them
+   (scripts/plicea-sources.mjs) */
+declare module 'plicea:sources' {
+  export const sources: () => Promise<{
+    readonly files: Readonly<Record<string, string>>;
+    readonly lent: { readonly client: readonly string[]; readonly service: readonly string[] };
+    readonly held: readonly string[];
+  }>;
+}
 declare module 'plicea:lent/client' {
   /* what the pages lend a package's code at once, and what when it first takes it */
   export const MODULES: import('./loaded').LentModules;

@@ -50,6 +50,7 @@ import {
 import { importsRefused, lendFor, lentNow, unlendFacesOf } from '../../loader/loaded';
 import { LoadedRegistry, type Registered } from '../../loader/registry';
 import { endWorkersOf } from './tool-workers';
+import { BuiltFolder } from './tool-built';
 import { EVERY_PLACE, type ToolKind, type ToolNeed } from '../../platform/kind';
 import { HOST_SETTINGS, levelIn, listFolderIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
 import type { Folders } from './system';
@@ -168,7 +169,9 @@ export class ProjectTools implements ToolsRun {
      not followed */
   private rebuilding = false;
   /* what went wrong when the folder of Plicea's own tools was built again last */
-  private built: readonly ToolProblem[] = [];
+  private rebuilt: readonly ToolProblem[] = [];
+  /* the tools that were built in a project and put here, which run in place of any other version of them */
+  readonly built: BuiltFolder;
 
   private given: {
     folders: Folders;
@@ -204,6 +207,7 @@ export class ProjectTools implements ToolsRun {
     this.changed = changed;
 
     this.came = given.tools;
+    this.built = new BuiltFolder(given.folders.data, this);
     useToolScope(() => {
       const projectId = this.scope.getStore();
       return projectId ? this.running.get(projectId)?.given : undefined;
@@ -390,6 +394,17 @@ export class ProjectTools implements ToolsRun {
       }
     }
   }
+  /* what BuiltHost says of it: what the watch sees meanwhile is not followed */
+  async changing(change: () => Promise<void>): Promise<void> {
+    this.rebuilding = true;
+    try {
+      await change();
+    } finally {
+      this.rebuilding = false;
+      clearTimeout(this.due);
+    }
+    await this.reload();
+  }
   /* follows a change in a watched folder once it has been quiet for a moment, so that a package that is being written
      is read when it is whole */
   private changedSoon(): void {
@@ -404,12 +419,10 @@ export class ProjectTools implements ToolsRun {
     const { folders } = this.given;
     const host = await levelIn(join(folders.settings, HOST_SETTINGS));
     const workspace = await levelIn(join(folders.data, WORKSPACE_SETTINGS));
-    this.watchPlaces(placesIn([workspace, host], TOOL_FOLDERS));
-    const { found, problems: notFound } = await this.find(
-      placesIn([workspace, host], TOOL_FOLDERS),
-      placesIn([workspace, host], TOOL_REPOSITORIES),
-    );
-    const problems: ToolProblem[] = [...this.built, ...notFound.map(message => ({ message }))];
+    const places = [...this.built.places(), ...placesIn([workspace, host], TOOL_FOLDERS)];
+    this.watchPlaces(places);
+    const { found, problems: notFound } = await this.find(places, placesIn([workspace, host], TOOL_REPOSITORIES));
+    const problems: ToolProblem[] = [...this.rebuilt, ...notFound.map(message => ({ message }))];
     const comes = new Set([
       ...this.kinds().map(kind => kind.called),
       ...Object.keys(this.given.statements.named ?? {}),
@@ -419,7 +432,8 @@ export class ProjectTools implements ToolsRun {
       /* the newest release found: Plicea comes with no version of it, so none of the same number stands in its way, as
          the version Plicea comes with does in chosenVersion (a tool put back while the program runs that was not there
          when it started is at the version every tool is at; Peter, 2026-12-21) */
-      const releases = found.filter(one => one.tool === tool && !one.preview && one.location);
+      const mine = found.filter(one => one.tool === tool && this.built.holds(one));
+      const releases = mine.length ? mine : found.filter(one => one.tool === tool && !one.preview && one.location);
       const version = releases.reduce<Found | undefined>(
         (best, one) => (!best || compareVersions(one.version, best.version) > 0 ? one : best),
         undefined,
@@ -493,8 +507,8 @@ export class ProjectTools implements ToolsRun {
       runsOn: placesOf(loaded),
       ...(loaded.shared.tag ? { tag: loaded.shared.tag } : {}),
       discovery: discoveryOf(loaded.shared),
-      /* a tool without a kind has its row on Settings > Tools by its label and the name it is called by, as one
-         Plicea comes with: also one that was not there when the program started (Peter, 2026-12-21) */
+      ...(found.hash ? { hash: found.hash } : {}),
+      /* a tool without a kind has its row on Settings > Tools by its label and its name (Peter, 2026-12-21) */
       ...(loaded.shared.kind
         ? {}
         : {
@@ -545,25 +559,31 @@ export class ProjectTools implements ToolsRun {
      Reload): a package that changed at the same version is loaded anew, the one that ran is unloaded, and the pages
      of each project whose versions changed are told. */
   reload(asked = false): Promise<void> {
-    const next = this.reloading.then(async () => {
-      if (asked && this.given.from) {
-        this.built = await this.rebuildOwn();
-        clearTimeout(this.due);
-      }
-      this.looked.clear();
-      const had = JSON.stringify(this.addedVersions());
-      await this.addFound();
-      for (const [projectId, one] of [...this.running]) {
-        if (one.folder) {
-          await this.follow(projectId, one.folder);
+    /* for every project, also where one of them asked for it: what it runs is not what the catalogue is read of */
+    const next = this.scope.exit(() =>
+      this.reloading.then(async () => {
+        if (asked && this.given.from) {
+          this.rebuilt = await this.rebuildOwn();
+          clearTimeout(this.due);
         }
-      }
-      /* with no project open, what was unloaded of the tools that were added is still taken back */
-      await this.unloadUnused(new Set());
-      if (had !== JSON.stringify(this.addedVersions())) {
-        this.changed();
-      }
-    });
+        this.looked.clear();
+        /* also where one was built again at its version */
+        const added = (): string => this.added.map(one => this.keyOf(one.found)).join('\n');
+        const had = added();
+        await this.addFound();
+        /* before the projects follow, whose folders are read again with the kinds there are now */
+        if (had !== added()) {
+          this.changed();
+        }
+        for (const [projectId, one] of [...this.running]) {
+          if (one.folder) {
+            await this.follow(projectId, one.folder);
+          }
+        }
+        /* with no project open, what was unloaded of the tools that were added is still taken back */
+        await this.unloadUnused(new Set());
+      }),
+    );
     this.reloading = next.catch(() => undefined);
     return next;
   }
@@ -645,7 +665,7 @@ export class ProjectTools implements ToolsRun {
         more = true;
       }
     }
-    const folderPlaces = placesIn([workspace, host], TOOL_FOLDERS);
+    const folderPlaces = [...this.built.places(), ...placesIn([workspace, host], TOOL_FOLDERS)];
     const repositoryPlaces = placesIn([workspace, host], TOOL_REPOSITORIES);
     const { found, problems: notFound } = await this.find(folderPlaces, repositoryPlaces);
     const problems: ToolProblem[] = [...this.addedProblems, ...notFound.map(message => ({ message })), ...offWith];
@@ -657,6 +677,8 @@ export class ProjectTools implements ToolsRun {
       /* a package of the folder of Plicea's own tools that changed since the program started runs in place of the
          one Plicea came with at its version (listOwn) */
       const version =
+        /* one that was built here runs wherever no level says which version it wants */
+        (choice === LATEST && found.find(one => one.tool === tool && this.built.holds(one))) ||
         (!picked.location &&
           found.find(one => one.tool === tool && one.version === picked.version && this.isOwn(one))) ||
         picked;
