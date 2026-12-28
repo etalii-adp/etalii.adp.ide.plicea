@@ -41,11 +41,11 @@ const kindsOf = (types: readonly string[] | undefined): string | undefined =>
   types?.map(type => userTools().kinds.find(one => `adp/${one.called}` === type)?.label ?? type).join(' or ');
 
 /** The functions the calls of the tools' services make, on the items of a project's disk; hostOf hands a call what its
-    tool may reach for an item, and focused is the type of the item in focus, whose tool's functions are always shown. */
+    tool may reach for an item, and shown are the types of the items in focus or at hand, whose tools' functions are always shown. */
 export function callTools(
   disk: Disk,
   hostOf: (node: Node, kind: CalledTool) => Promise<ToolServiceHost>,
-  focused?: string,
+  shown: readonly string[] = [],
   /* the agent's words for a function's description, as tools.ts says what calling it does (toldOf) */
   told: (description: string, meta: NonNullable<ToolCalls[string]['agent']>['meta']) => string = description =>
     description,
@@ -81,7 +81,7 @@ export function callTools(
           effect: agent.meta.effect,
           family,
           ...(agent.openWorld ? { openWorld: true as const } : {}),
-          deferrable: focused !== type,
+          deferrable: !shown.includes(type),
           parameters: serves
             ? one.arguments
             : {

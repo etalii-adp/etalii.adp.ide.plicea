@@ -1,11 +1,12 @@
 /* Asks a model, again where it was too busy, and adds the sources it names. */
 import { API_NAMES, MODEL_MS, type ModelSettings, dialectOf } from '../model';
 import type { Conversation } from '../../../../storage/gen/adp/storage/v1/agent_pb';
-import { MOST_NUDGES, MOST_ROUNDS, type ModelTools, type Source, cut } from './answers';
+import { MOST_NUDGES, MOST_ROUNDS, MOST_SAME, type ModelTools, type Source, cut } from './answers';
 import type { Answer } from '../conversations';
 import { DOWNLOAD_CHECK, downloadsOf, logUnchecked, uncheckedOf, uncheckedSaid } from '../downloads';
 import { BROKEN, CUT_OFF, SILENT, askOnce, sendable } from './ask-once';
 import type { AgentToolAnswer } from '../tools';
+import { showingTools } from './show-functions';
 import { present } from '../../../../platform/present';
 
 /* words said after words said before, a paragraph apart */
@@ -22,7 +23,7 @@ export async function askModel(
     /* nothing to do */
   },
   timeoutMs = MODEL_MS,
-  tools?: ModelTools,
+  given?: ModelTools,
   /* aborted where the person stopped the answer */
   stop?: AbortSignal,
 ): Promise<Answer> {
@@ -31,11 +32,15 @@ export async function askModel(
      along would hold the model's own words twice and change what came before the thinking Claude gives back, which
      its API then refuses as "bound to a different conversation" */
   const asked: Conversation = { ...conversation, messages: [...conversation.messages] };
+  const tools = given && showingTools(settings, given);
   const steps = [`Asked ${settings.model} through ${API_NAMES[settings.api]}`];
   const itemIds = new Set<string>();
   const exchanged: unknown[] = [];
   let words = '';
   let nudges = 0;
+  /* the last calls with what they were answered, and how many times in a row they were the same */
+  let last = '';
+  let same = 0;
   /* the sandbox Anthropic's server tools ran code in, which the next request of this answer goes on in, and the pages
      the answer cites */
   let container = '';
@@ -122,7 +127,10 @@ export async function askModel(
       break;
     }
     if (round > MOST_ROUNDS) {
-      words = after(words, `(Stopped: ${settings.model} called functions ${MOST_ROUNDS} times in one answer.)`);
+      words = after(
+        words,
+        `(Stopped: ${settings.model} called functions ${MOST_ROUNDS} times in one answer. Ask it to go on, and it goes on from there.)`,
+      );
       break;
     }
     const answers: AgentToolAnswer[] = [];
@@ -145,6 +153,16 @@ export async function askModel(
       partial(words, steps);
     }
     exchanged.push(...gathered.exchanged(calls, answers));
+    const now = JSON.stringify([calls.map(({ name, args }) => [name, args]), answers.map(({ said }) => said)]);
+    same = now === last ? same + 1 : 1;
+    last = now;
+    if (same === MOST_SAME) {
+      words = after(
+        words,
+        `(Stopped: ${settings.model} made the same call ${MOST_SAME} times and was answered the same.)`,
+      );
+      break;
+    }
   }
   const unchecked = checks ? uncheckedOf(fetched, checked) : [];
   if (unchecked.length) {
