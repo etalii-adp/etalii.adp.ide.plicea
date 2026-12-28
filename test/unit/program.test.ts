@@ -34,10 +34,15 @@ import { startedOn } from '../../src/core/service/workspace/stores/projects';
 import { adp, commit, tempFolder, write } from './on-disk';
 import { account, program } from './program';
 
+const PAGES = [
+  'index.html',
+  'login/index.html',
+  'tools/pages/a-tool/a-page.html',
+  'collaborate/index.html',
+  'worker/main.js',
+];
 const pages = (path: string): Page | undefined =>
-  path === 'index.html' || path === 'login/index.html' || path === 'tools/pages/a-tool/a-page.html'
-    ? { type: 'text/html; charset=utf-8', body: Buffer.from(`<p>${path}</p>`) }
-    : undefined;
+  PAGES.includes(path) ? { type: 'text/html; charset=utf-8', body: Buffer.from(`<p>${path}</p>`) } : undefined;
 
 /* a request as a program on this computer makes it, with the Host it says it is for */
 const ask = (
