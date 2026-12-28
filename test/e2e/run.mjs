@@ -6524,7 +6524,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     const scrolls = list.scrollHeight > list.clientHeight;
     list.lastElementChild.scrollIntoView({ block: 'nearest' });
     const last = list.lastElementChild.getBoundingClientRect();
-    const seen = body.scrollTop === 0 && last.top >= frame.top && last.bottom <= frame.bottom;
+    /* a list scrolls by whole pixels, so the last one may stick out by less than one */
+    const seen = body.scrollTop === 0 && last.top >= frame.top && last.bottom < frame.bottom + 1;
     extra.forEach(one => one.remove());
     list.scrollTop = 0;
     return { still, scrolls, seen };
