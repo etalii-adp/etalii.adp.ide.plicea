@@ -53,6 +53,11 @@ export class NetView {
     this.group.position.set(-1.5 * open, 0, 1.5 * (1 - open));
   }
 
+  /** The mesh of the sticker of a place. */
+  meshOf(sticker: number): Three.Mesh {
+    return nth(this.stickers, sticker).mesh;
+  }
+
   private face(at: number, shape: Three.BufferGeometry): Three.Group {
     const { THREE } = this;
     const group = new THREE.Group();
