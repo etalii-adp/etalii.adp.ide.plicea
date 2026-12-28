@@ -242,7 +242,7 @@ export function pasted(
   const keys = copies.map(markup => {
     const copy = open(`<Report>${markup}</Report>`);
     const names = (root: XmlElement): XmlElement[] =>
-      allOf(root).filter(one => KINDS[one.local] || one.local === 'Group');
+      allOf(root).filter(one => KINDS[one.local] !== undefined || one.local === 'Group');
     names(copy.root).forEach((one, at) => {
       copy.setAttribute(root => names(root)[at], 'Name', pen.name(attributeOf(one, 'Name') ?? one.local));
     });

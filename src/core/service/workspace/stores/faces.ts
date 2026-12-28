@@ -83,23 +83,23 @@ export interface ToolProblem {
 export type RunningVersion = ToolVersionThere & {
   loaded: boolean;
   /* what Settings > Tools call a tool without a kind, and the name the levels say it by */
-  label?: string;
-  name?: string;
-  client?: string;
-  style?: string;
+  label?: string | undefined;
+  name?: string | undefined;
+  client?: string | undefined;
+  style?: string | undefined;
   needs: readonly ToolNeed[];
   /* what its code for the pages takes of what Plicea lends (src/core/loader/loaded.ts, LentImports), as JSON text */
-  clientImports?: string;
+  clientImports?: string | undefined;
   /* why the project does not run it though a level chose it, where that is so */
-  refused?: string;
+  refused?: string | undefined;
   /* what its package holds, as a hash of its files, where the program read it */
-  hash?: string;
+  hash?: string | undefined;
   /* where it can run, where the program loaded it or added it (src/core/platform/kind.ts, ToolPlace) */
-  runsOn?: readonly ToolPlace[];
+  runsOn?: readonly ToolPlace[] | undefined;
   /* its tag, where the program loaded it or added it and it has one (ToolShared.tag) */
-  tag?: string;
+  tag?: string | undefined;
   /* what a person finds it by, where the program loaded it or added it and it says so (ToolShared.discovery) */
-  discovery?: ToolDiscovery;
+  discovery?: ToolDiscovery | undefined;
 };
 /** The versions of tools each project runs (../tool-loading.ts, ProjectTools). */
 export interface ToolsRun {
@@ -153,7 +153,7 @@ export interface Answerer {
      words, where nothing can answer, so that a question nobody would answer is not kept. */
   prepare: (project: Opened, call: Call) => Promise<Answering>;
   /* the conversations a project starts with, where none are kept */
-  seed?: (project: Opened) => Promise<Conversation[]>;
+  seed?: ((project: Opened) => Promise<Conversation[]>) | undefined;
   /* told that a conversation is gone, so that what it held for it is let go */
   forget?: (conversationId: string) => void;
   /* whether a question it was still answering when its part stopped is answered when the part starts again: true for

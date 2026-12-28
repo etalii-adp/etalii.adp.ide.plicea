@@ -46,7 +46,7 @@ export async function askJson(
     answer = await ask(ANTHROPIC + path, {
       method: init?.method ?? 'GET',
       headers: { ...headers, ...(init?.body !== undefined ? { 'content-type': 'application/json' } : {}) },
-      body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+      ...(init?.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
     });
   } catch (error) {
     throw new Error(`${what} could not be reached: ${error instanceof Error ? error.message : String(error)}`, {

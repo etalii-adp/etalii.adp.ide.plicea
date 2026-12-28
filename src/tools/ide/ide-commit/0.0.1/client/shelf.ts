@@ -12,6 +12,7 @@ import { own } from '../../../ide-git/0.0.1/client/public';
 import { DeleteShelved, Shelf, UnshelveForm } from './shelf.tsx';
 import type { ShelfLine } from './shelf-shared';
 import { act, project } from '../../../ide-git/0.0.1/client/public';
+import { nth } from '../../../../../core/platform/present';
 
 /* the rows that show what is under them, and the row that is selected, each by its key: a shelved change is closed
    until it is opened, as "Recently Deleted" is */
@@ -61,7 +62,7 @@ const listNamed = (name: string): Changelist | undefined =>
    whether what came back is taken off the shelf. paths names the files; all of them where it names none. */
 function askUnshelve(one: Shelved, paths: readonly string[]): void {
   const known = lists();
-  const first = known.find(list => list.name === one.name) ?? known.find(list => list.active) ?? known[0];
+  const first = known.find(list => list.name === one.name) ?? known.find(list => list.active) ?? nth(known, 0);
   dialog(
     'Unshelve Changes',
     h(UnshelveForm, { names: known.map(list => list.name), name: first.name }),

@@ -28,7 +28,7 @@ import {
   type CausalLoopDocument,
 } from '../../../../knowledge-causal-loop/0.0.1/public';
 import { TEMPLATE } from './template';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 
 /* where the page's title and heading are written, HTML-escaped, and where its data is */
 const TITLE_MARKER = '/*FLOW_PAGE_TITLE*/';
@@ -150,7 +150,7 @@ export function flowData(given: DeepReadonly<CausalLoopDocument>, layout: FlowLa
   });
   const drawn = doc.links.flatMap((link, at) => (doc.variables[link.from] && doc.variables[link.to] ? [at] : []));
   const links = drawn.map(at => {
-    const link = doc.links[at];
+    const link = nth(doc.links, at);
     return `[${id(link.from)},${id(link.to)},${link.sign === '-' ? -1 : 1},${link.delay ? 1 : 0},"",1,${layout.sides[at] === -1 ? 1 : 0}]`;
   });
   const loops = loopsOf(doc);
@@ -186,7 +186,7 @@ export function flowData(given: DeepReadonly<CausalLoopDocument>, layout: FlowLa
       variable.id ? (there.has(variable.id) ? 1 : 0) : at < given.variables.length ? 1 : 0,
     );
     const l = drawn.map(at => {
-      const link = doc.links[at];
+      const link = nth(doc.links, at);
       const key = keyOf(doc.variables[link.from]?.id, doc.variables[link.to]?.id);
       if (key) {
         return arrows.get(key) ?? '[0,0]';
@@ -220,10 +220,11 @@ export function flowPage(doc: DeepReadonly<CausalLoopDocument>, layout: FlowLayo
       .map(marker => ({ marker, at: rest.indexOf(marker) }))
       .filter(mark => mark.at >= 0)
       .sort((a, b) => a.at - b.at);
-    if (!marks.length) {
+    const [first] = marks;
+    if (!first) {
       break;
     }
-    const [{ marker, at }] = marks;
+    const { marker, at } = first;
     page += rest.slice(0, at) + (marker === TITLE_MARKER ? htmlEscaped(title) : written);
     rest = rest.slice(at + marker.length);
   }

@@ -1,6 +1,7 @@
 /* Where the cards of a level's canvas are, read from the level alone: the canvas draws them there, and a collaboration
    of the level sends them to its guests (shared-page.ts). */
 import type { Item, Point } from './types';
+import { nth } from '../../../platform/present';
 
 /* where the cards of a level are before anyone moved them: the shared layout, the places of a model's entity types, or
    a grid */
@@ -20,5 +21,5 @@ function defaultLayout(level: Item): Point[] {
 /* where the cards of a level are: where a person put them, and for the rest where they are by themselves */
 export const layoutOf = (level: Item): Point[] => {
   const places = defaultLayout(level);
-  return (level.children ?? []).map((child, i) => level.own?.get(child.id) ?? places[i]);
+  return (level.children ?? []).map((child, i) => level.own?.get(child.id) ?? nth(places, i));
 };

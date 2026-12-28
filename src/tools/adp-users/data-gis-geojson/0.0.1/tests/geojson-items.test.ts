@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
+import { nth } from '../../../../../core/platform/present';
 
 const FILE = JSON.stringify({
   type: 'FeatureCollection',
@@ -37,7 +38,7 @@ test('a feature takes a new id and name, written to the file, and the data befor
   const doc = items.read(FILE);
   const updated = items.update(doc, { key: 'route', newId: 'k3m9x0a2b1', name: 'Supply route' });
   assert.ok(updated);
-  assert.equal(doc.features[1].id, 'route');
+  assert.equal(nth(doc.features, 1).id, 'route');
   assert.deepEqual(
     items.items(items.read(items.write(updated))).map(one => [one.key, one.name]),
     [

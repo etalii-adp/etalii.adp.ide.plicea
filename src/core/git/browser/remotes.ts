@@ -25,7 +25,7 @@ export function remotes(r: Repository): Answering {
   const ONLINE_ONLY = `The online version pushes over HTTPS to ${hosting.map(one => one.name).join(', ')} only.`;
   const serviceOf = (address: string) => {
     const parsed = /^https:\/\/([^/@:]+)(\/[^?#]+)$/i.exec(address);
-    const host = parsed?.[1].toLowerCase();
+    const host = parsed?.[1]?.toLowerCase();
     const service = host && hosting.find(one => new URL(one.address.replace(/\{\w+\}/g, 'x')).host === host);
     return parsed && service ? { host: host, path: parsed[2], service } : undefined;
   };

@@ -8,10 +8,10 @@ export interface Row {
   readonly oid: string;
   readonly called: string;
   readonly setting?: Setting;
-  readonly now?: string;
+  readonly now?: string | undefined;
   readonly wanted: string;
-  readonly standing?: Standing;
-  readonly why?: string;
+  readonly standing?: Standing | undefined;
+  readonly why?: string | undefined;
   /** what a setting that is gone left, which a person may leave as it is */
   readonly left?: Compared;
 }

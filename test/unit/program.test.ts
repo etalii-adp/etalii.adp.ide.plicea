@@ -1,6 +1,6 @@
 /* The program that serves a real workspace: its arguments, what it writes, how it opens the browser, and what it
    answers and refuses before it reads anything (contracts/workspace-service.md). */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdtemp } from 'node:fs/promises';
 import { request } from 'node:http';
@@ -480,15 +480,15 @@ test('started, it says where it is and opens the browser there, and what cannot 
   });
   assert.ok(none);
   await none.close();
-  assert.match(said[0], /nowhere holds no project: it has no \.adp file\.\n$/);
+  assert.match(nth(said, 0), /nowhere holds no project: it has no \.adp file\.\n$/);
   assert.equal(said[1], banner(none.url, none.startCode, '', none.admin));
   /* what cannot be started says why, and starts nothing */
   said.length = 0;
   assert.equal(await start(['--loud'], pages, text => said.push(text)), null);
-  assert.match(said[0], /--loud is not an argument of the program\.\nUsage: /);
+  assert.match(nth(said, 0), /--loud is not an argument of the program\.\nUsage: /);
   said.length = 0;
   assert.equal(await start([join(home, 'not-there')], pages, text => said.push(text)), null);
-  assert.match(said[0], /not-there is not a folder on this computer/);
+  assert.match(nth(said, 0), /not-there is not a folder on this computer/);
 });
 
 test('the project it is started on is the folder itself, the root folder that is named, or the one folder below that holds a project', async () => {

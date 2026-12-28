@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addedEntry, changedEntries, changedEntry, readQueue } from '../client/queue';
 import { EXAMPLE } from './queue-example';
+import { nth } from '../../../../../core/platform/present';
 
 const ENTRIES = 1000;
 const head = EXAMPLE.split('## Prompts')[0];
@@ -32,7 +33,7 @@ test('a queue of 1,000 entries is read in well under the time it has to open', (
   readQueue(LARGE);
   const { took, result } = timed(() => readQueue(LARGE));
   assert.equal(result.entries.length, ENTRIES);
-  assert.equal(result.entries[999].prompt, 'Prompt number 1000, of a few words.');
+  assert.equal(nth(result.entries, 999).prompt, 'Prompt number 1000, of a few words.');
   assert.ok(took < 200, `reading took ${Math.round(took)} ms`);
 });
 

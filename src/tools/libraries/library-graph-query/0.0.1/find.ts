@@ -1,7 +1,7 @@
 /* Finds what a query asks for in a graph. */
 import type { GraphEdge, GraphNode, GraphValue } from './graph';
 import { type Condition, type NodePattern, type Operand, type Path, type Query, type Shown, parse } from './query';
-import { present } from '../../../../core/platform/present';
+import { nth, present } from '../../../../core/platform/present';
 import { QueryError } from './lark';
 
 /* the nodes of a graph and what relates them, as a query reads them */
@@ -61,17 +61,17 @@ function matchesOf(graph: ReadGraph, paths: readonly Path[]): Match[] {
     if (at === path.nodes.length - 1) {
       return ++count > MOST ? [] : [match];
     }
-    const step = path.steps[at];
-    const next = path.nodes[at + 1];
+    const step = nth(path.steps, at);
+    const next = nth(path.nodes, at + 1);
     const ways: Array<[edge: number, other: string]> = [];
     if (step.way !== 'back') {
       for (const i of out.get(node.id) ?? []) {
-        ways.push([i, graph.edges[i][2]]);
+        ways.push([i, nth(graph.edges, i)[2]]);
       }
     }
     if (step.way !== 'forth') {
       for (const i of into.get(node.id) ?? []) {
-        ways.push([i, graph.edges[i][0]]);
+        ways.push([i, nth(graph.edges, i)[0]]);
       }
     }
     return ways.flatMap(([i, otherId]) => {
@@ -80,7 +80,7 @@ function matchesOf(graph: ReadGraph, paths: readonly Path[]): Match[] {
       if (!other || match.edges.includes(i) || !fits(other, next)) {
         return [];
       }
-      if (step.relations.length && !step.relations.includes(graph.edges[i][1])) {
+      if (step.relations.length && !step.relations.includes(nth(graph.edges, i)[1])) {
         return [];
       }
       const placed = place(match, next, other, i);
@@ -90,7 +90,7 @@ function matchesOf(graph: ReadGraph, paths: readonly Path[]): Match[] {
   let found: Match[] = [{ bound: {}, nodes: [], edges: [] }];
   for (const path of paths) {
     found = found.flatMap(match => {
-      const first = path.nodes[0];
+      const first = nth(path.nodes, 0);
       const known = first.as ? match.bound[first.as] : undefined;
       return (known ? [known] : graph.nodes)
         .filter(node => fits(node, first))
@@ -114,7 +114,9 @@ const holds = (condition: Condition, match: Match): boolean => {
     return !holds(condition.none, match);
   }
   const read = (operand: Operand): GraphValue | undefined =>
-    'of' in operand ? valueOf(match.bound[operand.of], operand.field) : operand.value;
+    'of' in operand
+      ? valueOf(present(match.bound[operand.of], 'match.bound[operand.of]'), operand.field)
+      : operand.value;
   const left = read(condition.left);
   const right = read(condition.right);
   if (left === undefined || right === undefined) {
@@ -160,7 +162,7 @@ export function find(graph: ReadGraph, query: Query): Found {
       as: of,
     }));
   const cell = (one: Shown, match: Match): Cell => {
-    const node = match.bound[one.of];
+    const node = present(match.bound[one.of], 'match.bound[one.of]');
     return { value: one.what === 'field' ? (valueOf(node, one.field ?? '') ?? '') : node.name, node: node.id };
   };
   const counted = shown.some(one => one.what === 'count');
@@ -179,7 +181,9 @@ export function find(graph: ReadGraph, query: Query): Found {
     for (const row of rows) {
       shown.forEach((one, i) => {
         if (one.what === 'count') {
-          row.cells[i] = { value: new Set(row.of.map(match => match.bound[one.of].id)).size };
+          row.cells[i] = {
+            value: new Set(row.of.map(match => present(match.bound[one.of], 'match.bound[one.of]').id)).size,
+          };
         }
       });
     }
@@ -204,7 +208,7 @@ export function find(graph: ReadGraph, query: Query): Found {
         throw new QueryError(`ORDER BY ${by.as} is not something RETURN shows.`);
       }
       return {
-        read: (row: (typeof rows)[number]) => (column < 0 ? cell(by, row.of[0]) : row.cells[column]).value,
+        read: (row: (typeof rows)[number]) => (column < 0 ? cell(by, nth(row.of, 0)) : nth(row.cells, column)).value,
         descending,
       };
     });

@@ -77,7 +77,7 @@ export async function serverOf(host: ToolServiceHost): Promise<{ server: Server;
   return { server: serverAt(host.io(declared), address, token), token };
 }
 
-export const state: ToolCall<{ has?: string }, State> = {
+export const state: ToolCall<{ has?: string | undefined }, State> = {
   title: 'The last analysis',
   looked: true,
   arguments: args({

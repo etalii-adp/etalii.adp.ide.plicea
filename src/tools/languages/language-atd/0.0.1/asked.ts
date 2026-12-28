@@ -1,6 +1,5 @@
 /* What the worker of the ADP tool language is asked, and how a file is named to it (worker/worker.ts,
    service/service.ts): plain data, which is copied from one thread to the other. */
-
 /** One thing asked of the language service about a file as it shows. */
 export interface AtdAsked {
   /** what is wrong in the text, or what the protocol names: hover, completion, definition, references, rename */
@@ -42,10 +41,10 @@ export function readWith(text: string, descriptions: Readonly<Record<string, str
   if (origin === undefined) {
     return names;
   }
-  const read = new Set(names.filter(name => descriptions[name].includes(origin)));
+  const read = new Set(names.filter(name => descriptions[name]?.includes(origin)));
   for (let grew = true; grew;) {
     grew = false;
-    const texts = [text, ...[...read].map(name => descriptions[name])];
+    const texts = [text, ...[...read].map(name => descriptions[name] ?? '')];
     for (const name of names) {
       if (!read.has(name) && texts.some(one => one.includes(`"${name}"`))) {
         read.add(name);

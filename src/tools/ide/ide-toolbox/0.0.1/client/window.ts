@@ -24,7 +24,7 @@ import {
   type Ways,
 } from '../../../../../core/client/common/tool/kit';
 import { Ghost, Toolbox } from './window.tsx';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, present } from '../../../../../core/platform/present';
 
 /* what the Toolbox reaches of the page: handed to the part when the page starts it (PageReach) */
 let reach: PageReach | undefined;
@@ -84,7 +84,11 @@ export const offerFor = (
   ways?: Ways,
   search?: string,
 ): Offer => ({
-  icon: item.pseudo ? (item.entries ? 'folder' : 'file') : (nonEmpty(item.icon) ?? page().kinds.of[item.kind].icon),
+  icon: item.pseudo
+    ? item.entries
+      ? 'folder'
+      : 'file'
+    : (nonEmpty(item.icon) ?? present(page().kinds.of[item.kind], 'page().kinds.of[item.kind]').icon),
   colour: page().kinds.colour(item),
   name: item.name,
   what,
@@ -105,16 +109,16 @@ export const toolOffers = (
   ways?: Ways,
   search?: string,
 ): void => {
-  const tool = page().kinds.of[item.kind].tool;
+  const tool = present(page().kinds.of[item.kind], 'page().kinds.of[item.kind]').tool;
   offers(offerFor(item, tool ? page().kinds.word(tool) : '', onto, groups, add, locked, ways, search));
 };
 /* the kinds of item a level takes, as entries */
 export const kindEntries = (kinds: readonly KindName[]): ToolboxEntry[] =>
   kinds.map(kind => ({
     id: 'kind:' + kind,
-    label: page().kinds.of[kind].label,
-    icon: page().kinds.of[kind].icon,
-    colour: page().kinds.of[kind].colour,
+    label: present(page().kinds.of[kind], 'page().kinds.of[kind]').label,
+    icon: present(page().kinds.of[kind], 'page().kinds.of[kind]').icon,
+    colour: present(page().kinds.of[kind], 'page().kinds.of[kind]').colour,
   }));
 /* the kind an entry of kindEntries stands for */
 export const kindOf = (entry: string): KindName => entry.slice(5);

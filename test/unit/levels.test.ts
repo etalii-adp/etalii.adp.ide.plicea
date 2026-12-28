@@ -1,6 +1,6 @@
 /* The hierarchy a level at a time: what the storage answers and tells of the levels a connection holds open, and what a
    page that holds some levels open shows of a change. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import {
@@ -171,7 +171,7 @@ test('an item is revealed under the levels down to it, and a change in a level t
   const { backend, projectId, told, id } = await connection();
   const read = await backend.call(Solution.method.read, { projectId });
   const revealed = await backend.call(Solution.method.reveal, { projectId, itemIds: [id('Customer sync')] });
-  assert.equal(revealed.levels[0].itemId, id('Atlas Platform'));
+  assert.equal(nth(revealed.levels, 0).itemId, id('Atlas Platform'));
   assert.equal(present(revealed.levels.at(-1), 'revealed.levels.at(-1)').itemId, id('Pipelines'));
   assert.ok(sentNames(present(revealed.levels.at(-1), 'revealed.levels.at(-1)')).includes('Customer sync'));
   /* revealing holds no level open, and the revision has no gap */
@@ -200,7 +200,7 @@ test('Move takes an item to another level, tells both levels, and says in words 
     });
 
   assert.equal((await move('Customer sync', 'Ingestion', 'Pipelines')).message, 'Moved Customer sync to Ingestion');
-  const [change] = told();
+  const [change] = leading(told(), 1);
   const sent = (name: string): Sent =>
     present(
       change.upserted.find(item => item.id === id(name)),
@@ -218,7 +218,7 @@ test('Move takes an item to another level, tells both levels, and says in words 
   assert.equal(change.removed.length, 0);
   /* within its level it goes to another place */
   assert.equal((await move('Customer sync', 'Ingestion')).message, '');
-  assert.deepEqual(told()[0].upserted[0].children, [
+  assert.deepEqual(nth(nth(told(), 0).upserted, 0).children, [
     id('Sources'),
     id('Pipelines'),
     id('Smart meter data flow'),
@@ -265,11 +265,11 @@ test('a level that is gone is no longer held open when it is back', async () => 
     await backend.call(Solution.method.expand, { projectId, itemId: id(level) });
   }
   await backend.call(Solution.method.delete, { projectId, itemId: id('Pipelines') });
-  const [gone] = told();
+  const [gone] = leading(told(), 1);
   /* what is gone is named by its top: everything under it is gone with it */
   assert.deepEqual(gone.removed, [id('Pipelines')]);
   await backend.call(History.method.undo, { projectId });
-  assert.ok(told()[0].upserted.some(item => item.id === id('Pipelines')));
+  assert.ok(nth(told(), 0).upserted.some(item => item.id === id('Pipelines')));
   /* a change of the level, which nobody holds open any more: the folder of an item of it renamed */
   await backend.call(Solution.method.renameFile, {
     projectId,
@@ -313,7 +313,7 @@ test('a window opens with the items it kept the ids of and the levels it had ope
   /* what the git and the status store say is said of items that are here, wherever they are */
   const git = await backend.call(Git.method.read, { projectId });
   /* a change of a file that is no item's is not one of an item */
-  assert.ok(project.git.changes.length > 0 && project.git.changes.length <= git.roots[0].changes.length);
+  assert.ok(project.git.changes.length > 0 && project.git.changes.length <= nth(git.roots, 0).changes.length);
   assert.ok(project.git.changes.every(change => project.solution.has(change.item)));
   assert.ok(project.git.changes.filter(change => change.item.vcs).length >= 2);
   assert.equal(project.status.problems.length, 8);

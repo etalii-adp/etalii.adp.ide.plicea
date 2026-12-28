@@ -22,7 +22,7 @@ import {
   textContent,
   treeOf,
 } from './shown-of';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import type { Form } from '../../../../../core/client/common/tool/kit';
 export { type Shown, type BlockKind, type Block, treeOf, blocksOf, shownOf, shownOfBlock } from './shown-of';
 
@@ -33,7 +33,7 @@ const same = (a: Shown, b: Shown): boolean =>
   (a.tag === '#keep' ? a.attrs['data-r'] === b.attrs['data-r'] : (a.text ?? '') === (b.text ?? '')) &&
   (a.attrs['data-h'] ?? '') === (b.attrs['data-h'] ?? '') &&
   a.children.length === b.children.length &&
-  a.children.every((child, at) => same(child, b.children[at]));
+  a.children.every((child, at) => same(child, nth(b.children, at)));
 
 /* the nodes of a block by the stretch they were read from */
 function byRange(node: Node, base: number, into = new Map<string, Node>()): Map<string, Node> {

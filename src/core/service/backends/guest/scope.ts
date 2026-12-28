@@ -21,7 +21,7 @@ import type { SharedItem } from '../../../storage/collaborate/protocol';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { GuestProject, isLevel, type GuestServer } from './project';
 import { ALLOWED, GuestWire, HOST_ANSWERS, type HostAsked, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
-import { present } from '../../../platform/present';
+import { nth, present } from '../../../platform/present';
 import { knownAs } from '../../../platform/fields';
 
 /* what a guest's page writes the canvas of a level with, and what each is called as a change */
@@ -303,9 +303,9 @@ export class ScopeGuestBackend extends GuestWire {
   private target(redo: boolean): string {
     const list = this.listOf(redo ? this.undoneWhile : this.changedWhile);
     for (let at = list.length - 1; at >= 0; at--) {
-      const labels = this.said.get(list[at]);
+      const labels = this.said.get(nth(list, at));
       if (redo ? labels?.redo : labels?.undo) {
-        return list[at];
+        return nth(list, at);
       }
     }
     return this.current;

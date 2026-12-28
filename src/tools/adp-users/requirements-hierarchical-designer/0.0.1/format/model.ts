@@ -6,6 +6,7 @@ import { readBody } from './read-body';
 import { FILTER_ID, WIDTH_ID } from './operations';
 import { membersOf } from './members-of';
 import { blockOf, entryOf, readRegistration, type Registration } from './registration';
+import { nth } from '../../../../../core/platform/present';
 
 export type SurfaceRole = 'level' | 'entry';
 
@@ -100,7 +101,7 @@ function referencesOf(text: string, offset: number, ids: ReadonlyMap<string, str
   return [...text.matchAll(REFERENCE)].map(match => ({
     start: offset + match.index,
     length: match[0].length,
-    targetId: ids.get(match[1]) ?? '',
+    targetId: ids.get(nth(match, 1)) ?? '',
   }));
 }
 

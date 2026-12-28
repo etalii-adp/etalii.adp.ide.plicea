@@ -11,6 +11,7 @@ import { project } from './reach';
 import { inFull, whenOf } from '../../../../../core/storage/text';
 import { diffOfCommit } from './reach';
 import { sameText } from '../../../../../core/platform/same-text';
+import { nth } from '../../../../../core/platform/present';
 
 /* the file whose history shows: what was read of it, for which state of the repository, and the commit that is
    selected */
@@ -123,7 +124,7 @@ export function history(now: Date): ComponentChild {
     words: of.words,
     rows: of.commits.map(commit => ({
       hash: commit.hash,
-      message: commit.message.split('\n')[0],
+      message: nth(commit.message.split('\n'), 0),
       author: commit.author,
       when: whenOf(commit.at, now),
       inFull: inFull(commit.at),

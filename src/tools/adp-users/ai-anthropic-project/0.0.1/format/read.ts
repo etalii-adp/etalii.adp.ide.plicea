@@ -9,9 +9,9 @@ export interface Project {
   readonly id: string;
   readonly name: string;
   /* where the project opens in Claude, where the source has such a place */
-  readonly href?: string;
+  readonly href?: string | undefined;
   /* when it last changed, as an ISO 8601 time */
-  readonly updated?: string;
+  readonly updated?: string | undefined;
 }
 
 export type ThreadState = 'running' | 'idle' | 'ended' | 'unknown';
@@ -20,9 +20,9 @@ export interface Thread {
   readonly id: string;
   readonly title: string;
   readonly state: ThreadState;
-  readonly updated?: string;
-  readonly href?: string;
-  readonly model?: string;
+  readonly updated?: string | undefined;
+  readonly href?: string | undefined;
+  readonly model?: string | undefined;
 }
 
 /* a part of a message: text in Markdown, or a tool's call with what it was given and what it answered */
@@ -40,10 +40,10 @@ export interface Message {
   readonly id: string;
   readonly role: 'user' | 'assistant' | 'tool';
   /* who wrote it, where that is more than its role: the person a project's message came from, the coordinator */
-  readonly from?: string;
-  readonly at?: string;
+  readonly from?: string | undefined;
+  readonly at?: string | undefined;
   readonly parts: readonly Part[];
-  readonly model?: string;
+  readonly model?: string | undefined;
 }
 
 /* the messages of a thread from a point on, and where to read on from */

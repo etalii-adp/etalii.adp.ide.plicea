@@ -9,6 +9,7 @@ import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/p
 import type { CascadingDependency, CascadingDocument, CascadingElement } from '../../document';
 import { freeId } from '../../client/operations';
 import { ID, LEAST, MOST, ROUTES, STRAIGHT } from '../../disk/values';
+import { nth } from '../../../../../../core/platform/present';
 
 /* an element (`e.` and its id) and a dependency (`d.` and its id), each with the number of its place in its list */
 export type CascadingObject =
@@ -163,9 +164,9 @@ export function cascadingSharedOf(
   return {
     objects: [
       ...doc.elements.map((one, at): CascadingObject => ({
-        id: elementIds[at],
+        id: nth(elementIds, at),
         t: 'e',
-        order: elementOrders[at],
+        order: nth(elementOrders, at),
         name: one.name,
         x: one.x,
         y: one.y,
@@ -174,9 +175,9 @@ export function cascadingSharedOf(
         ...(one.critical ? { critical: true } : {}),
       })),
       ...doc.dependencies.map((one, at): CascadingObject => ({
-        id: dependencyIds[at],
+        id: nth(dependencyIds, at),
         t: 'd',
-        order: dependencyOrders[at],
+        order: nth(dependencyOrders, at),
         from: one.from,
         to: one.to,
         ...(one.route && one.route !== STRAIGHT ? { route: one.route } : {}),

@@ -71,7 +71,7 @@ test('every page of the experiment says what the frame asks of it', async () => 
     ['projects/index.html', '../'],
     ['wizard/index.html', '../'],
     ['ide/index.html', '../'],
-  ]) {
+  ] as const) {
     const page = put(frame, await readFile('src/core/client/' + file, 'utf8'), root);
     assert.doesNotMatch(page, /\{(page|root|title|meta|styles|script|shows)\}/, file);
     assert.match(page, new RegExp(`<script src="${root.replace(/\./g, '\\.')}common/boot\\.js">`), file);

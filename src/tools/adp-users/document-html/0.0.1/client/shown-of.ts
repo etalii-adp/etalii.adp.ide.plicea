@@ -140,7 +140,9 @@ export function blocksOf(text: string, tree = treeOf(text)): Block[] {
       }
       if (
         HOLDS.has(node.tagName) &&
-        node.childNodes.some(child => isElement(child) && (TYPES[child.tagName] || HOLDS.has(child.tagName)))
+        node.childNodes.some(
+          child => isElement(child) && (TYPES[child.tagName] !== undefined || HOLDS.has(child.tagName)),
+        )
       ) {
         walk(node);
         continue;

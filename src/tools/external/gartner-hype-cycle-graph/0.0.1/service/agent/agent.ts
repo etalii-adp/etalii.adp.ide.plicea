@@ -20,6 +20,7 @@ import { without } from '../../client/operations';
 import { form } from '../../disk/disk';
 import type { HypeGraphDocument, HypeGraphInfluence, HypeGraphTrend, HypeGraphTrigger } from '../../document';
 import { meta } from './meta';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 type Doc = HypeGraphDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -213,7 +214,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['trend'],
     (before, args) => {
       const doc = copyOf(before);
-      const trend = doc.trends[trendOf(doc, textArg(args, 'trend'))];
+      const trend = nth(doc.trends, trendOf(doc, textArg(args, 'trend')));
       const name = textArg(args, 'name', true);
       if (name) {
         free(doc, name, trend);
@@ -231,7 +232,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = trendOf(doc, textArg(args, 'trend'));
-      const [gone] = doc.trends.splice(at, 1);
+      const [gone] = leading(doc.trends.splice(at, 1), 1);
       doc.influences = without(doc.influences, 'trend', at);
       return { document: doc, said: `Removed "${gone.name}".`, label: `Remove ${gone.name}` };
     },
@@ -258,7 +259,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['trigger'],
     (before, args) => {
       const doc = copyOf(before);
-      const trigger = doc.triggers[triggerOf(doc, textArg(args, 'trigger'))];
+      const trigger = nth(doc.triggers, triggerOf(doc, textArg(args, 'trigger')));
       const name = textArg(args, 'name', true);
       if (name) {
         free(doc, name, trigger);
@@ -276,7 +277,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = triggerOf(doc, textArg(args, 'trigger'));
-      const [gone] = doc.triggers.splice(at, 1);
+      const [gone] = leading(doc.triggers.splice(at, 1), 1);
       doc.influences = without(doc.influences, 'trigger', at);
       return { document: doc, said: `Removed "${gone.name}".`, label: `Remove ${gone.name}` };
     },

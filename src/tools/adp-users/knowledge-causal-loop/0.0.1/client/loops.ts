@@ -5,6 +5,7 @@
    away, and every variable taken away with its arrows. Nothing here draws or changes a document. */
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument } from '../document';
+import { nth } from '../../../../../core/platform/present';
 
 type Doc = DeepReadonly<CausalLoopDocument>;
 
@@ -27,7 +28,7 @@ export function cyclesOf(doc: Doc): Cycle[] {
     const path = [start];
     const on = new Set(path);
     const walk = (at: number): void => {
-      for (const to of next[at]) {
+      for (const to of nth(next, at)) {
         if (found.length >= MOST_CYCLES) {
           return;
         }
@@ -44,7 +45,7 @@ export function cyclesOf(doc: Doc): Cycle[] {
     };
     walk(start);
   }
-  return found.sort((a, b) => a[0] - b[0] || a.length - b.length);
+  return found.sort((a, b) => nth(a, 0) - nth(b, 0) || a.length - b.length);
 }
 
 /* the ids of a cycle's variables, as a loop keeps them; undefined where one of them has none */
@@ -60,7 +61,7 @@ export function cycleKey(ids: readonly string[]): string {
   }
   let first = 0;
   ids.forEach((id, at) => {
-    if (id < ids[first]) {
+    if (id < nth(ids, first)) {
       first = at;
     }
   });
@@ -69,7 +70,7 @@ export function cycleKey(ids: readonly string[]): string {
 
 /* the name of a cycle, its variables in the order the arrows run, back to where it starts */
 export const cycleName = (doc: Doc, cycle: Cycle): string =>
-  [...cycle, cycle[0]].map(at => doc.variables[at]?.name ?? '?').join(' → ');
+  [...cycle, nth(cycle, 0)].map(at => doc.variables[at]?.name ?? '?').join(' → ');
 
 /* what a cycle is by its arrows: reinforcing on an even count of arrows that lower what they lead to, balancing on an
    odd one */
@@ -130,7 +131,7 @@ export function loopState(doc: Doc, at: number): LoopState {
   const against: number[] = [];
   const missing: string[] = [];
   places.forEach((from, i) => {
-    const to = places[(i + 1) % places.length];
+    const to = nth(places, (i + 1) % places.length);
     const along = doc.links.findIndex(link => link.from === from && link.to === to);
     if (along >= 0) {
       links.push(along);
@@ -140,7 +141,7 @@ export function loopState(doc: Doc, at: number): LoopState {
     if (back >= 0) {
       against.push(back);
     } else {
-      missing.push(`${doc.variables[from].name} → ${doc.variables[to].name}`);
+      missing.push(`${nth(doc.variables, from).name} → ${nth(doc.variables, to).name}`);
     }
   });
   if (missing.length) {

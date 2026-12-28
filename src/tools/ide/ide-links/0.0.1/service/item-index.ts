@@ -13,7 +13,7 @@ import {
   compared,
 } from './index';
 import type { OpenedProject, StoreLinks, StoreRename } from '../../../../../core/platform/service/store-host';
-import { perhaps, present } from '../../../../../core/platform/present';
+import { nth, perhaps, present } from '../../../../../core/platform/present';
 import type { ItemUpdate, ItemsForm, LinkableItem } from '../../../../../core/platform/service/items';
 import { Refused } from '../../../../../core/storage/backend';
 import { asShortGuid, newShortGuid } from '../../../../../core/platform/ids';
@@ -32,7 +32,7 @@ export class ItemIndex {
   private readonly host: StoreLinks;
   private readonly project: OpenedProject;
   /* where the cache is kept in the program's data folder, outside the project; none keeps it nowhere */
-  private readonly file?: string;
+  private readonly file?: string | undefined;
 
   constructor(host: StoreLinks, project: OpenedProject, file?: string) {
     this.host = host;
@@ -371,7 +371,7 @@ export class ItemIndex {
     if (ofDocuments.length > 1) {
       throw new Refused('invalid', 'Two documents cannot be linked with each other: each keeps its own id.');
     }
-    const targetId = items[target].item.id;
+    const targetId = nth(items, target).item.id;
     const chosen =
       ofDocuments[0] ?? (targetId && linked.includes(targetId) ? targetId : (linked[0] ?? targetId ?? newShortGuid()));
     const id = ofDocuments[0] ? chosen : this.fitting(chosen, items, documents);
@@ -488,9 +488,9 @@ export class ItemIndex {
       documents = new Map();
       items = await this.named(others, documents, 'unlinked');
     }
-    const was = items[0].item.id;
+    const was = nth(items, 0).item.id;
     if (!was || this.uses(was) < 2) {
-      throw new Refused('invalid', `"${items[0].item.name}" is not linked.`);
+      throw new Refused('invalid', `"${nth(items, 0).item.name}" is not linked.`);
     }
     if (items.some(one => one.item.id !== was)) {
       throw new Refused('invalid', 'The items are not linked with each other: they hold different ids.');

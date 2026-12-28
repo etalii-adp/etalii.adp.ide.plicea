@@ -36,6 +36,7 @@ import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, type Together, colourOf } from './opened';
 import { useCascading } from './use-cascading';
 import { namesIn } from '../../../../../core/platform/fields';
+import { nth } from '../../../../../core/platform/present';
 
 /* the arrowheads of the dependencies, filled in the colour of their line */
 const Heads = (): VNode => (
@@ -242,7 +243,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
               })}
             </svg>
             {doc.elements.map((element, i) => {
-              const box = boxes[i];
+              const box = nth(boxes, i);
               const worked = stateOf(element.id);
               const state = STATES[worked.state];
               const finding = findingOf.get(`e.${i}`);

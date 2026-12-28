@@ -10,6 +10,7 @@ import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/publ
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { SankeyDocument, SankeyFlow, SankeyNode } from '../../document';
 import { freeId } from '../../client/operations';
+import { nth } from '../../../../../../core/platform/present';
 
 type Settings = Omit<SankeyDocument, 'nodes' | 'flows'>;
 /* a node (`n.` and its id), a flow (`f.` and its id), each with the number of its place in its list, and the keys of
@@ -180,15 +181,15 @@ export function sankeySharedOf(
     objects: [
       { id: DIAGRAM, t: 'd', order: 0, ...membersOf<Settings>(doc, DIAGRAM_KEYS) },
       ...doc.nodes.map((node, at): SankeyObject => ({
-        id: nodeIds[at],
+        id: nth(nodeIds, at),
         t: 'n',
-        order: nodeOrders[at],
+        order: nth(nodeOrders, at),
         ...membersOf<Omit<SankeyNode, 'id'>>(node, NODE_KEYS),
       })),
       ...doc.flows.map((flow, at): SankeyObject => ({
-        id: flowIds[at],
+        id: nth(flowIds, at),
         t: 'f',
-        order: flowOrders[at],
+        order: nth(flowOrders, at),
         ...membersOf<Omit<SankeyFlow, 'id'>>(flow, FLOW_KEYS),
       })),
     ] as SankeyObject[],

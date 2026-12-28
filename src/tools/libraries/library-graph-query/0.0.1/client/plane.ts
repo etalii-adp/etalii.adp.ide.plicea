@@ -46,10 +46,10 @@ export function usePlane({
   graph: ReadGraph;
   types: Types;
   layout: GraphLayout;
-  moved?: Readonly<Record<string, { x: number; y: number }>>;
+  moved?: Readonly<Record<string, { x: number; y: number }>> | undefined;
   picked: string;
   pick: (id: string) => void;
-  move?: (id: string, to: { x: number; y: number }) => void;
+  move?: ((id: string, to: { x: number; y: number }) => void) | undefined;
 }): DrawnPlane {
   const { at, width, height } = place(
     graph.nodes.map(node => node.id),

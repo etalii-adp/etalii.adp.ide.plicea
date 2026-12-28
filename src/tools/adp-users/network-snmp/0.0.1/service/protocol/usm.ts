@@ -4,6 +4,7 @@
    and reaches no device either. */
 import type { Auth, Privacy } from '../../document';
 import { joined } from './ber';
+import { nth } from '../../../../../../core/platform/present';
 
 interface Hash {
   readonly update: (data: Uint8Array) => Hash;
@@ -84,7 +85,7 @@ function cipherOf(
   return {
     name: 'des-ede3-cbc',
     key: joined(des, des, des),
-    start: Uint8Array.from(salt, (byte, at) => byte ^ key[8 + at]),
+    start: Uint8Array.from(salt, (byte, at) => byte ^ nth(key, 8 + at)),
   };
 }
 type Times = Parameters<typeof cipherOf>[3];

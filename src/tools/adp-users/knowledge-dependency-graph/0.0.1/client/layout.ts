@@ -5,6 +5,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import type { DependencyDocument } from '../document';
 import { BOX, nodeOf, ROW } from './operations';
+import { nth } from '../../../../../core/platform/present';
 
 /* the margin around the graph */
 const MARGIN = 32;
@@ -72,7 +73,7 @@ export function laidOut(doc: DeepReadonly<DependencyDocument>): {
   const boxes = raw.map(box => ({ x: box.x + moved.x, y: box.y + moved.y }));
   const curves = doc.relations.map(relation => {
     const [from, to] = [nodeOf(doc, relation.from), nodeOf(doc, relation.to)];
-    return from >= 0 && to >= 0 && from !== to ? dependencyCurve(boxes[from], boxes[to]) : null;
+    return from >= 0 && to >= 0 && from !== to ? dependencyCurve(nth(boxes, from), nth(boxes, to)) : null;
   });
   /* a loop forward reaches out a little beyond the nodes; there is room for it in the margin, and more to the right */
   return { boxes, curves, moved, width: right - left + MARGIN * 2 + 40, height: bottom - top + MARGIN * 2 };

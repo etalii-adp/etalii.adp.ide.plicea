@@ -8,6 +8,7 @@ import type { Analysis } from '../analysis';
 import { type Laid, shown } from '../layout';
 import type { DependenciesLanguage } from '../language';
 import type { VNode } from 'preact';
+import { nth } from '../../../../../core/platform/present';
 
 /* how a person looks at the diagram of an item, kept in the browser */
 export interface Look {
@@ -86,7 +87,7 @@ export function showingOf(
     if (
       !problem.card ||
       problem.severity === 'info' ||
-      (problem.at && !problem.at.some(at => fits(compositions.all[at].pick, pick)))
+      (problem.at && !problem.at.some(at => fits(nth(compositions.all, at).pick, pick)))
     ) {
       continue;
     }
@@ -254,4 +255,9 @@ export function programSheet({
 }
 /* a choice with its switches in the order of the program, as the compositions have them */
 const sortedPick = (analysis: Analysis, pick: Pick): Pick =>
-  Object.fromEntries(analysis.switches.flatMap(one => (pick[one.id] === undefined ? [] : [[one.id, pick[one.id]]])));
+  Object.fromEntries(
+    analysis.switches.flatMap(({ id }) => {
+      const value = pick[id];
+      return value === undefined ? [] : [[id, value]];
+    }),
+  );

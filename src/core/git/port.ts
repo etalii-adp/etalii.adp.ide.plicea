@@ -67,7 +67,7 @@ export interface TreeFileRead {
 export interface FileRead {
   path: string;
   state: ChangeState;
-  previous?: string;
+  previous?: string | undefined;
 }
 
 export interface LineRead {

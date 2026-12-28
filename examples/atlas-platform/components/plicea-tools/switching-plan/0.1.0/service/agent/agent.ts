@@ -1,5 +1,6 @@
 /* What Switching plan offers the agent: the document in words, and the functions that change it as a person does on the page.
    Each parameter has a type and a description, and withMeta gives each function its title and what calling it does. */
+import { nth } from '../../../../../../core/platform/present';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import {
   agentFunction,
@@ -21,7 +22,8 @@ const DONE = { type: 'boolean', description: 'Whether it is done.' } as const;
 const ABOUT = { type: 'string', description: 'What to watch for, in a sentence or two.' } as const;
 
 const stepOf = (doc: ToolDocument, named: string): Step =>
-  doc.steps[
+  nth(
+    doc.steps,
     namedIn(
       doc.steps,
       named,
@@ -29,8 +31,8 @@ const stepOf = (doc: ToolDocument, named: string): Step =>
       one => one.id,
       one => one.name,
       'steps',
-    )
-  ];
+    ),
+  );
 
 export function describe(doc: ToolDocument): string {
   const steps = doc.steps.map(

@@ -11,7 +11,7 @@ import { eventsOf } from '../model/place-score';
 interface Adding {
   readonly entry: string;
   readonly picked: string;
-  readonly dropped?: { readonly x: number; readonly y: number };
+  readonly dropped?: { readonly x: number; readonly y: number } | undefined;
 }
 
 export const NOTE = 'note:';
@@ -86,9 +86,9 @@ export function entryEdit(texts: Texts, adding: Adding, under: string | undefine
 }
 
 /* the last of the signs named in the order of the score, and its first pitch */
-function lastOf(texts: Texts, froms: readonly string[]): { from: string; pitch?: Pitch } | undefined {
+function lastOf(texts: Texts, froms: readonly string[]): { from: string; pitch?: Pitch | undefined } | undefined {
   const score = scoreOfTexts(texts);
-  let best: { from: string; pitch?: Pitch; start: number } | undefined;
+  let best: { from: string; pitch?: Pitch | undefined; start: number } | undefined;
   for (const book of score.books) {
     for (const one of book.scores) {
       for (const event of eventsOf(one.music)) {

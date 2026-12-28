@@ -1,6 +1,7 @@
 /* What a remote of a repository may be called and where it may go (spec 106, FR-016, FR-017), the same wherever git
    is asked: by the program and by git in a browser. Each says why a value is refused, or
    nothing where it is taken. */
+import { nth } from '../platform/present';
 
 /* a remote's name: letters, digits and . _ -, not first a dot or a dash, and nothing git reads as a range */
 export function remoteNameRefusal(value: string): string {
@@ -48,5 +49,5 @@ export const PLICEA_REPOSITORY = 'https://github.com/etalii-adp/etalii.adp.ide.p
 /** the host of an address or of a hosting service's pattern of one, in lower case, or nothing */
 export function hostOf(address: string): string {
   const found = /^https:\/\/([^/@:?#]+)/i.exec(address);
-  return found ? found[1].toLowerCase() : '';
+  return found ? nth(found, 1).toLowerCase() : '';
 }

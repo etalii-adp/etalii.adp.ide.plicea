@@ -41,7 +41,7 @@ import {
   unitOf,
   whyNotUnder,
 } from './operations';
-import { perhaps } from '../../../../../core/platform/present';
+import { nth, perhaps } from '../../../../../core/platform/present';
 import { drop } from '../../../../../core/platform/drop';
 import { BOX, laidOut } from './layout';
 import { namesIn } from '../../../../../core/platform/fields';
@@ -84,7 +84,7 @@ export const viewWith = ({
         const type = typeOf(entry);
         if (at) {
           const on = unitAt(doc, at);
-          return addUnit(doc, type, on >= 0 ? doc.units[on].id : undefined);
+          return addUnit(doc, type, on >= 0 ? nth(doc.units, on).id : undefined);
         }
         const marked = picked.split(' ').find(one => one.startsWith('u.'));
         const place = marked ? Number(marked.slice(2)) : -1;
@@ -113,7 +113,7 @@ export const viewWith = ({
                     choice(
                       line.type,
                       LINE_TYPE_NAMES.map((type): Choice => [type, LINE_TYPES[type].label]),
-                      type => void change(doc => void (doc.lines[at].type = type as LineKind)),
+                      type => void change(doc => void (nth(doc.lines, at).type = type as LineKind)),
                       locked,
                     ),
                   ],
@@ -124,9 +124,9 @@ export const viewWith = ({
                       label =>
                         void change(doc => {
                           if (label.trim()) {
-                            doc.lines[at].label = label.trim();
+                            nth(doc.lines, at).label = label.trim();
                           } else {
-                            delete doc.lines[at].label;
+                            delete nth(doc.lines, at).label;
                           }
                         }),
                       locked,
@@ -174,7 +174,10 @@ export const viewWith = ({
           ['', 'Nothing: it is at the top'],
           ...placesFor(doc, at)
             .filter(one => !whyNotUnder(doc, at, one.at))
-            .map((one): Choice => [doc.units[one.at].id, `${'  '.repeat(one.depth)}${doc.units[one.at].name}`]),
+            .map((one): Choice => [
+              nth(doc.units, one.at).id,
+              `${'  '.repeat(one.depth)}${nth(doc.units, one.at).name}`,
+            ]),
         ];
         /* the lines of a type from this unit, or to it, as a list of the units on their other ends */
         const lineRow = (label: string, type: LineKind, outward: boolean): PropRow => {
@@ -211,9 +214,9 @@ export const viewWith = ({
         const text = (key: 'lead' | 'role' | 'about', value: string): void =>
           void change(doc => {
             if (value.trim()) {
-              doc.units[at][key] = value.trim();
+              nth(doc.units, at)[key] = value.trim();
             } else {
-              drop(doc.units[at], key);
+              drop(nth(doc.units, at), key);
             }
           });
         return {
@@ -229,7 +232,7 @@ export const viewWith = ({
                   'Name',
                   typed(
                     unit.name,
-                    name => void change(doc => void (doc.units[at].name = name.trim() || doc.units[at].name)),
+                    name => void change(doc => void (nth(doc.units, at).name = name.trim() || nth(doc.units, at).name)),
                     locked,
                   ),
                 ],
@@ -238,7 +241,7 @@ export const viewWith = ({
                   choice(
                     type,
                     UNIT_TYPES.map((one): Choice => [one, `${TYPES[one].label} (${SORTS[TYPES[one].sort].label})`]),
-                    to => void change(doc => void (doc.units[at].type = to as UnitKind)),
+                    to => void change(doc => void (nth(doc.units, at).type = to as UnitKind)),
                     locked,
                   ),
                 ],
@@ -283,7 +286,7 @@ export const viewWith = ({
                 [
                   'Belongs to',
                   choice(
-                    parent >= 0 ? doc.units[parent].id : '',
+                    parent >= 0 ? nth(doc.units, parent).id : '',
                     belongs,
                     id =>
                       void change(
@@ -307,7 +310,7 @@ export const viewWith = ({
                 lineRow('Works with', 'works-with', true),
               ],
             ],
-            host.properties.leads(unit.link, sheets, (doc, link) => void (doc.units[at].link = link)),
+            host.properties.leads(unit.link, sheets, (doc, link) => void (nth(doc.units, at).link = link)),
             removes(
               going > 1 ? `unit and the ${below === 1 ? 'unit' : `${below} units`} under it` : 'unit',
               () => void change(doc => void removeElements(doc, [element]), ''),

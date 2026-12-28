@@ -8,6 +8,7 @@ import type {
   Step,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
 import { Reader } from './modules';
+import { leading } from '../../../../../core/platform/present';
 
 /* the files that say what a program is, and those with source */
 export const LOOKED = {
@@ -123,7 +124,7 @@ class Leads {
         continue;
       }
       for (const [pattern, leads] of Object.entries(paths)) {
-        const [before, after] = pattern.split('*');
+        const [before, after] = leading(pattern.split('*'), 1);
         const fits = after === undefined ? to === pattern : to.startsWith(before) && to.endsWith(after);
         if (fits) {
           const rest = after === undefined ? '' : to.slice(before.length, to.length - after.length);

@@ -26,7 +26,7 @@ import {
 import { type Attributes, type Item, type Token, box, token } from './items-of';
 import { omXml } from './om-xml';
 import { boundName } from './om-paths';
-import { present } from '../../../../core/platform/present';
+import { nth, present } from '../../../../core/platform/present';
 
 /* An object as the formula that shows it. */
 export function drawn(om: Om, notations: Notations): Drawn {
@@ -176,7 +176,7 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
         return fallback();
       }
       return {
-        items: [token('mo', form.sign, at), ...part(drawn(args[0], notations), form.precedence)],
+        items: [token('mo', form.sign, at), ...part(drawn(nth(args, 0), notations), form.precedence)],
         precedence: form.precedence,
       };
     case 'postfix':
@@ -184,7 +184,7 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
         return fallback();
       }
       return {
-        items: [...part(drawn(args[0], notations), form.precedence + 1), token('mo', form.sign, at)],
+        items: [...part(drawn(nth(args, 0), notations), form.precedence + 1), token('mo', form.sign, at)],
         precedence: form.precedence,
       };
     case 'function': {
@@ -223,7 +223,7 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
       }
       return {
         items: [
-          box('sup', [part(drawn(args[0], notations), NO_PRECEDENCE), drawn(args[1], notations).items], {
+          box('sup', [part(drawn(nth(args, 0), notations), NO_PRECEDENCE), drawn(nth(args, 1), notations).items], {
             attributes: at,
           }),
         ],
@@ -233,15 +233,17 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
       if (args.length !== 2) {
         return fallback();
       }
-      const degree = args[1];
+      const degree = nth(args, 1);
       if (degree.kind === 'OMI' && degree.text === '2') {
         return {
-          items: [box('sqrt', [drawn(args[0], notations).items], { attributes: at })],
+          items: [box('sqrt', [drawn(nth(args, 0), notations).items], { attributes: at })],
           precedence: NO_PRECEDENCE,
         };
       }
       return {
-        items: [box('root', [drawn(args[0], notations).items, drawn(degree, notations).items], { attributes: at })],
+        items: [
+          box('root', [drawn(nth(args, 0), notations).items, drawn(degree, notations).items], { attributes: at }),
+        ],
         precedence: NO_PRECEDENCE,
       };
     }
@@ -251,7 +253,7 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
       }
       return {
         items: [
-          box('fence', [drawn(args[0], notations).items], { open: form.open, close: form.close, attributes: at }),
+          box('fence', [drawn(nth(args, 0), notations).items], { open: form.open, close: form.close, attributes: at }),
         ],
         precedence: NO_PRECEDENCE,
       };
@@ -274,7 +276,7 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
       if (
         args.length !== 2 ||
         !lambda ||
-        range.kind !== 'OMA' ||
+        range?.kind !== 'OMA' ||
         range.head.kind !== 'OMS' ||
         !sameSymbol(range.head, INTEGER_INTERVAL) ||
         range.args.length !== 2
@@ -284,18 +286,18 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
       const under: Item[] = [
         token('mi', lambda.name, { [OM]: 'v' }),
         token('mo', '='),
-        ...drawn(range.args[0], notations).items,
+        ...drawn(nth(range.args, 0), notations).items,
       ];
       return {
         items: [
-          box('underover', [[token('mo', form.sign, at)], under, drawn(range.args[1], notations).items]),
+          box('underover', [[token('mo', form.sign, at)], under, drawn(nth(range.args, 1), notations).items]),
           ...part(drawn(lambda.body, notations), 40),
         ],
         precedence: 35,
       };
     }
     case 'integral': {
-      const lambda = args.length === 1 ? lambdaOf(args[0]) : undefined;
+      const lambda = args.length === 1 ? lambdaOf(nth(args, 0)) : undefined;
       if (!lambda) {
         return fallback();
       }
@@ -315,7 +317,7 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
       if (
         args.length !== 2 ||
         !lambda ||
-        range.kind !== 'OMA' ||
+        range?.kind !== 'OMA' ||
         range.head.kind !== 'OMS' ||
         range.args.length !== 2
       ) {
@@ -333,8 +335,8 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
                 ...(range.head.name !== 'interval' ? { [OTHER]: `${range.head.cd}.${range.head.name}` } : {}),
               }),
             ],
-            drawn(range.args[0], notations).items,
-            drawn(range.args[1], notations).items,
+            drawn(nth(range.args, 0), notations).items,
+            drawn(nth(range.args, 1), notations).items,
           ]),
           ...part(drawn(lambda.body, notations), 40),
           token('mi', 'd', { mathvariant: 'normal' }),
@@ -346,7 +348,7 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
     case 'limit': {
       const [to, side, fn] = args;
       const lambda = fn && lambdaOf(fn);
-      if (args.length !== 3 || !lambda || side.kind !== 'OMS' || !sameSymbol(side, BOTH_SIDES)) {
+      if (args.length !== 3 || !lambda || !to || side?.kind !== 'OMS' || !sameSymbol(side, BOTH_SIDES)) {
         return fallback();
       }
       return {
@@ -396,12 +398,12 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
           return fallback();
         }
         if (sameSymbol(piece.head, form.piece) && piece.args.length === 2) {
-          cells.push(drawn(piece.args[0], notations).items, [
+          cells.push(drawn(nth(piece.args, 0), notations).items, [
             token('mtext', 'if '),
-            ...drawn(piece.args[1], notations).items,
+            ...drawn(nth(piece.args, 1), notations).items,
           ]);
         } else if (sameSymbol(piece.head, form.otherwise) && piece.args.length === 1) {
-          cells.push(drawn(piece.args[0], notations).items, [token('mtext', 'otherwise')]);
+          cells.push(drawn(nth(piece.args, 0), notations).items, [token('mtext', 'otherwise')]);
         } else {
           return fallback();
         }

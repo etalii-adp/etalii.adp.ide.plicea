@@ -10,6 +10,7 @@ import type {
   ScribblesRoute,
   ScribblesWeight,
 } from '../../document';
+import { nth } from '../../../../../../core/platform/present';
 
 /* every place the browser has for a pointer since the last one it told, where the browser tells them */
 export const coalescedOf = (event: PointerEvent): PointerEvent[] =>
@@ -54,7 +55,7 @@ export const namedIn = (
 
 /* what is selected as the history and the Properties call it: one object by what it is, several by how many */
 export const called = (objects: ReadonlyArray<DeepReadonly<ScribblesObject>>): string =>
-  objects.length === 1 ? kindOf(objects[0]) : `${objects.length} objects`;
+  objects.length === 1 ? kindOf(nth(objects, 0)) : `${objects.length} objects`;
 
 /* the selection as the document area keeps it, in the one text it has for what is marked, and back */
 
@@ -65,7 +66,7 @@ export const DASH_NAMES: Record<ScribblesDash, string> = {
   'dash-dot': 'Dash-dot',
 };
 
-export const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
+export const named = (word: string): string => nth(word, 0).toUpperCase() + word.slice(1);
 
 /* what a route and what is drawn at an end of a line are called */
 export const ROUTE_NAMES: Record<ScribblesRoute, string> = {

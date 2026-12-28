@@ -19,7 +19,7 @@ export interface Serving {
 
 /* serves what answers the calls over one connection, and gives that connection */
 export function serveOn(server: Server, socket: Socket, serving: Serving): Connection {
-  const send = (kind: MessageInitShape<typeof EnvelopeSchema>['kind']): void => {
+  const send = (kind: NonNullable<MessageInitShape<typeof EnvelopeSchema>['kind']>): void => {
     socket.send(toBinary(EnvelopeSchema, create(EnvelopeSchema, { kind })));
   };
   /* what changes is told to every connection, in the order it happened, and of the hierarchy what is in the levels the

@@ -20,7 +20,7 @@ test('steps are added, changed, moved and removed', () => {
   const one = addStep(doc, 'One');
   const two = addStep(doc, 'Two', 'The second');
   setStep(doc, one.id, { name: 'First', about: 'Now the first' });
-  assert.equal(doc.steps[0].about, 'Now the first');
+  assert.equal(doc.steps[0]?.about, 'Now the first');
   moveStep(doc, two.id, 0);
   assert.deepEqual(
     doc.steps.map(step => step.name),
@@ -46,7 +46,7 @@ test('a step that is done before one that comes first is a fault', () => {
   const lock = addStep(doc, 'Lock the breaker');
   setStep(doc, lock.id, { done: true });
   assert.deepEqual(findingsOf(doc), ['"Lock the breaker" is done before a step that comes first.']);
-  setStep(doc, doc.steps[0].id, { done: true });
+  setStep(doc, doc.steps[0]?.id ?? '', { done: true });
   assert.deepEqual(findingsOf(doc), []);
 });
 

@@ -22,6 +22,7 @@ import {
 } from '../document';
 import { asText } from '../../../../../core/platform/as-text';
 import type { DiskForm } from '../../../../../core/platform/disk';
+import { nth } from '../../../../../core/platform/present';
 
 /* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
 const LISTS = ['properties', 'views', 'rows'];
@@ -38,7 +39,7 @@ export function readTable(source: string): TableRead {
     const lines = new LineCounter();
     const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
     if (document.errors.length) {
-      fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+      fail(`It is not YAML: ${nth(document.errors, 0).message.split('\n')[0]}`);
     }
     const root = document.contents as Node | null;
     if (root == null) {

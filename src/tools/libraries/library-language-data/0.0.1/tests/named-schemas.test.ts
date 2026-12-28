@@ -7,6 +7,7 @@ import { besideAddress, heldTo, knownSchemas, schemaNamed, type SchemaReach } fr
 import { dataAsked, forgetFetched, type DataHost } from '../tool-asked';
 import { work } from '../worker/worker';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { nth } from '../../../../../core/platform/present';
 
 const METER = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
@@ -220,13 +221,16 @@ test('a YAML file is held to the schema its first comment names', async () => {
 test('a file whose schema cannot be had is checked for its form, with a remark where it names the schema', async () => {
   const found = await check('json', '{\n  "$schema": "https://example.org/s.json",\n  "anything": 1\n}\n');
   assert.equal(found.length, 1);
-  assert.deepEqual([found[0].severity, found[0].code, found[0].range.start.line], [3, 'schema', 1]);
-  assert.match(found[0].message, /checked for its form only\.$/);
+  assert.deepEqual([nth(found, 0).severity, nth(found, 0).code, nth(found, 0).range.start.line], [3, 'schema', 1]);
+  assert.match(nth(found, 0).message, /checked for its form only\.$/);
   /* and a mistake of its form is still found */
   const broken = await check('json', '{\n  "$schema": "https://example.org/s.json",\n  "anything": \n}\n');
   assert.ok(broken.some(one => one.severity === 1));
   const yaml = await check('yaml', '# $schema: ./missing.schema.json\nname: a\n');
-  assert.deepEqual([yaml[0].severity, yaml[0].range.start.line, yaml[0].range.end.character], [3, 0, 32]);
+  assert.deepEqual(
+    [nth(yaml, 0).severity, nth(yaml, 0).range.start.line, nth(yaml, 0).range.end.character],
+    [3, 0, 32],
+  );
 });
 
 test('a schema of the internet is fetched only where the person switched that on, and where the program may', async () => {
@@ -246,11 +250,11 @@ test('a schema of the internet is fetched only where the person switched that on
   const text = '{\n  "$schema": "https://example.org/size.json",\n  "size": "large"\n}\n';
   const own = { ownComputer: true, online: false, processes: true, network: true };
   /* switched off: nothing is asked of the network */
-  assert.equal((await check('json', text, hostOf({}, { io, offered: own })))[0].severity, 3);
+  assert.equal(nth(await check('json', text, hostOf({}, { io, offered: own })), 0).severity, 3);
   assert.deepEqual(calls, []);
   /* switched on in the online version: said, and nothing asked */
   const online = await check('json', text, hostOf({ fetchSchemas: true }, { io, offered: { ...own, online: true } }));
-  assert.match(online[0].message, /on your own computer alone/);
+  assert.match(nth(online, 0).message, /on your own computer alone/);
   assert.deepEqual(calls, []);
   /* switched on, on a computer: fetched once, however often the text is checked */
   const held = await check('json', text, hostOf({ fetchSchemas: true }, { io, offered: own }));
@@ -268,7 +272,7 @@ test('a JSON Schema is itself held to the draft it names', async () => {
     '{\n  "$schema": "http://json-schema.org/draft-07/schema#",\n  "type": "strnig"\n}\n',
   );
   assert.equal(found.length, 1);
-  assert.deepEqual([found[0].severity, found[0].range.start.line], [1, 2]);
+  assert.deepEqual([nth(found, 0).severity, nth(found, 0).range.start.line], [1, 2]);
 });
 
 test('a file of settings that tools read with comments in it may hold them, and another JSON file may not', async () => {

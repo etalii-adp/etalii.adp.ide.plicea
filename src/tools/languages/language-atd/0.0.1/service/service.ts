@@ -13,6 +13,7 @@ import {
 import { isDescription, MOST_BESIDE, MOST_BESIDE_TEXT, nameIn, namedIn, readWith, type AtdAsked } from '../asked';
 import { named } from '../tool';
 import { drop } from '../../../../../core/platform/drop';
+import { present } from '../../../../../core/platform/present';
 
 const OWN = 'language-atd';
 /* what the protocol calls each thing the editor asks of a place */
@@ -55,7 +56,7 @@ async function besideOf(
   const kept = new Set(readWith(file.text, beside));
   for (const name of Object.keys(beside)) {
     if (!kept.has(name)) {
-      size -= beside[name].length;
+      size -= present(beside[name], 'beside[name]').length;
       drop(beside, name);
     }
   }

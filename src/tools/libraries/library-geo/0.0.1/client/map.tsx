@@ -36,6 +36,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { figureOf } from './figure-of.tsx';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
+import { nth } from '../../../../../core/platform/present';
 
 /* The map. layers are drawn the first over the others. where is where the map is, null for a map that shows
    everything it has; move is told where a person took it, and null when it should show everything again. picked is
@@ -53,15 +54,15 @@ export const MapPlane = (props: {
   picked: string;
   pick: (element: string) => void;
   clear?: number;
-  edit?: MapEdit;
+  edit?: MapEdit | undefined;
   several?: boolean;
   base?: BaseLayer;
-  chooseBase?: (x: number, y: number) => void;
-  together?: MapTogether;
-  menu?: (x: number, y: number, element: string) => void;
+  chooseBase?: ((x: number, y: number) => void) | undefined;
+  together?: MapTogether | undefined;
+  menu?: ((x: number, y: number, element: string) => void) | undefined;
   /* told the zoom the map shows, whenever it changes: what is drawn as large as the map's scale says (a tactical
      graphic) is drawn anew for it */
-  zoomed?: (zoom: number) => void;
+  zoomed?: ((zoom: number) => void) | undefined;
   children?: ComponentChildren;
 }): VNode => {
   const {
@@ -311,7 +312,7 @@ export const MapPlane = (props: {
                   d={
                     path(pointer ? [...sketch, pointer] : sketch) +
                     (way === AREA && sketch.length > 1
-                      ? `L${point(sketch[0]).x.toFixed(1)} ${point(sketch[0]).y.toFixed(1)}`
+                      ? `L${point(nth(sketch, 0)).x.toFixed(1)} ${point(nth(sketch, 0)).y.toFixed(1)}`
                       : '')
                   }
                 />

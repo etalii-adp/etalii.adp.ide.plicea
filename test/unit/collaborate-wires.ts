@@ -41,7 +41,7 @@ export class Room {
 /* A page's wire in a room in memory, which keeps every message it sent for a test to look at. */
 export class MemoryWire implements Wire {
   /* every message this page sent, for a test to look at */
-  readonly sent: Array<{ message: unknown; to?: string }> = [];
+  readonly sent: Array<{ message: unknown; to?: string | undefined }> = [];
   private readonly messages: Array<Handler<[unknown, From]>> = [];
   private readonly joins: Array<Handler<[From]>> = [];
   private readonly leaves: Array<Handler<[From]>> = [];

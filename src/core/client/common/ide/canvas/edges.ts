@@ -6,6 +6,7 @@ import { toolboxPart } from '../given-parts';
 import type { Arrows } from '../canvas-shared';
 import { Clicks } from '../../drag';
 import { relationWays } from '../../tool/shared/select/held-select';
+import { nth } from '../../../../platform/present';
 
 /* The canvas the document area shows: its level and the items on it, where each card is (a copy: a card that is dragged
    moves here, and its place is kept when it is let go), how far the plane is moved and zoomed, whether it is being
@@ -77,10 +78,10 @@ export function edges({ area, level, items, places }: Live): Edge[] {
     .map((rel): [number, number] => [items.indexOf(rel[0]), items.indexOf(rel[1])])
     .filter(([from, to]) => cards[from] && cards[to])
     .map(([from, to]) => ({
-      key: keyOf(items[from], items[to]),
+      key: keyOf(nth(items, from), nth(items, to)),
       from,
       to,
-      ...curveBetween(places[from], sizeOf(cards[from]), places[to], sizeOf(cards[to])),
+      ...curveBetween(nth(places, from), sizeOf(nth(cards, from)), nth(places, to), sizeOf(nth(cards, to))),
     }));
 }
 /* whether the arrows of a level are its own to draw and change: those of a model are the relations of its document */

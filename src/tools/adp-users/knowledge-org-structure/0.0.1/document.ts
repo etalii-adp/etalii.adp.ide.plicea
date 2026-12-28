@@ -27,7 +27,7 @@ export interface OrgUnit {
   role?: string;
   /* a few words of what it does */
   about?: string;
-  link?: string;
+  link?: string | undefined;
   /* true where what belongs to it is hidden */
   folded?: boolean;
 }

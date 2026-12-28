@@ -27,6 +27,7 @@ import {
 import { form } from '../../disk/disk';
 import type { GraphViewDocument } from '../../document';
 import { meta } from './meta';
+import { nth } from '../../../../../../core/platform/present';
 
 type Doc = GraphViewDocument;
 
@@ -140,7 +141,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
             one => one.id,
             one => one.name,
           );
-          places[nodes[at].id] = {
+          places[nth(nodes, at).id] = {
             x: Math.max(EDGE, numberArg(given, 'x', true) ?? EDGE),
             y: Math.max(EDGE, numberArg(given, 'y', true) ?? EDGE),
           };

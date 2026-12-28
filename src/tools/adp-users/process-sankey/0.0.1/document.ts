@@ -29,7 +29,7 @@ export interface SankeyNode {
   column?: number;
   /* a few words of what it is, shown in the Properties */
   description?: string;
-  link?: string;
+  link?: string | undefined;
 }
 
 export interface SankeyFlow {

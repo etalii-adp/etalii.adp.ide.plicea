@@ -3,6 +3,7 @@
 import type { VNode } from 'preact';
 import { Side } from './shared.tsx';
 import { WIDTHS } from './widths';
+import { nth } from '../../../../platform/present';
 
 /* the buttons; width is the one chosen, and none before one was */
 export const Widths = ({
@@ -18,7 +19,7 @@ export const Widths = ({
     <div class="seg" id={id}>
       {WIDTHS.map(([shown, name]) => (
         <button
-          class={shown === (width ?? WIDTHS[0][0]) ? 'on' : ''}
+          class={shown === (width ?? nth(WIDTHS, 0)[0]) ? 'on' : ''}
           data-w={shown}
           onClick={() => {
             setWidth(shown);

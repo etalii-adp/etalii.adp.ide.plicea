@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { answers, MOST_BODY, relay, REPOSITORY, type Settings } from '../../src/collaboration-relay/handler';
 import { namesIn } from '../../src/core/platform/fields';
+import { nth } from '../../src/core/platform/present';
 // The second passage (etalii.adp spec 106, contracts/relay-push.md) is tested at the end of this file.
 
 const RELAY = 'https://plicea-git.example.workers.dev';
@@ -16,7 +17,7 @@ interface Reached {
   url: string;
   method: string;
   headers: Headers;
-  body?: Uint8Array;
+  body?: Uint8Array | undefined;
 }
 
 /* a relay in front of an upstream that answers `answer` and keeps what reached it */
@@ -58,10 +59,10 @@ test('the list of refs is asked of GitHub at the same path, and its answer comes
   assert.equal(answer.headers.get('Access-Control-Allow-Origin'), ORIGIN);
   assert.equal(answer.headers.get('Vary'), 'Origin');
   assert.equal(reached.length, 1);
-  assert.equal(reached[0].url, `https://github.example${REFS}`);
-  assert.equal(reached[0].method, 'GET');
-  assert.equal(reached[0].headers.get('Git-Protocol'), 'version=2');
-  assert.equal(reached[0].headers.get('Accept'), '*/*');
+  assert.equal(nth(reached, 0).url, `https://github.example${REFS}`);
+  assert.equal(nth(reached, 0).method, 'GET');
+  assert.equal(nth(reached, 0).headers.get('Git-Protocol'), 'version=2');
+  assert.equal(nth(reached, 0).headers.get('Accept'), '*/*');
 });
 
 test('a request for objects is passed on with its body unchanged', async () => {
@@ -74,10 +75,10 @@ test('a request for objects is passed on with its body unchanged', async () => {
   });
   assert.equal(answer.status, 200);
   assert.equal(await answer.text(), 'PACK');
-  assert.equal(reached[0].url, `https://github.example${PACK}`);
-  assert.equal(reached[0].method, 'POST');
-  assert.equal(reached[0].headers.get('Content-Type'), 'application/x-git-upload-pack-request');
-  assert.deepEqual(reached[0].body, body);
+  assert.equal(nth(reached, 0).url, `https://github.example${PACK}`);
+  assert.equal(nth(reached, 0).method, 'POST');
+  assert.equal(nth(reached, 0).headers.get('Content-Type'), 'application/x-git-upload-pack-request');
+  assert.deepEqual(nth(reached, 0).body, body);
 });
 
 test("a browser's preflight is answered by the relay itself", async () => {
@@ -106,7 +107,7 @@ test('another repository, a push, or anything else is refused and never reaches 
   ]) {
     const answer = await ask(path, {
       method: path.endsWith('pack') ? 'POST' : 'GET',
-      body: path.endsWith('pack') ? 'x' : undefined,
+      ...(path.endsWith('pack') ? { body: 'x' } : {}),
     });
     assert.equal(answer.status, 404, path);
     assert.equal(await answer.text(), 'This relay reads etalii-adp/etalii.adp.ide.plicea only.');
@@ -206,7 +207,7 @@ test('no credential or cookie crosses the relay, in either direction', async () 
   const answer = await ask(REFS, {
     headers: { Authorization: 'Basic dXNlcjpwYXNz', Cookie: 'session=mine', 'User-Agent': 'git/isomorphic-git@1.45.3' },
   });
-  const sent = reached[0].headers;
+  const sent = nth(reached, 0).headers;
   assert.equal(sent.get('Authorization'), null);
   assert.equal(sent.get('Cookie'), null);
   assert.equal(sent.get('Origin'), null);
@@ -233,10 +234,10 @@ test("a visitor's fetch and push of their own repository on a listed host are pa
     headers: { Authorization: 'Basic eC1hY2Nlc3MtdG9rZW46dG9rZW4=', 'Git-Protocol': 'version=2', Cookie: 'a=b' },
   });
   assert.equal(answer.status, 200);
-  assert.equal(reached[0].url, 'https://github.com/dana/shop.git/info/refs?service=git-receive-pack');
-  assert.equal(reached[0].headers.get('Authorization'), 'Basic eC1hY2Nlc3MtdG9rZW46dG9rZW4=');
+  assert.equal(nth(reached, 0).url, 'https://github.com/dana/shop.git/info/refs?service=git-receive-pack');
+  assert.equal(nth(reached, 0).headers.get('Authorization'), 'Basic eC1hY2Nlc3MtdG9rZW46dG9rZW4=');
   /* only the named headers pass on, and only the named ones come back */
-  assert.deepEqual([...reached[0].headers.keys()].sort(), ['authorization', 'git-protocol', 'user-agent']);
+  assert.deepEqual([...nth(reached, 0).headers.keys()].sort(), ['authorization', 'git-protocol', 'user-agent']);
   assert.equal(answer.headers.get('X-Other'), null);
 
   const body = new Uint8Array(2 * MOST_BODY);
@@ -246,12 +247,15 @@ test("a visitor's fetch and push of their own repository on a listed host are pa
     headers: { 'Content-Type': 'application/x-git-receive-pack-request', Authorization: 'Basic x' },
   });
   assert.equal(pushed.status, 200, 'a push may be larger than a fetch asks');
-  assert.equal(reached[1].url, 'https://github.com/dana/shop.git/git-receive-pack');
-  assert.equal(reached[1].body?.byteLength, body.byteLength);
+  assert.equal(nth(reached, 1).url, 'https://github.com/dana/shop.git/git-receive-pack');
+  assert.equal(nth(reached, 1).body?.byteLength, body.byteLength);
 
   /* Azure DevOps, whose addresses have no .git */
   await ask('/dev.azure.com/contoso/Harbour/_git/tides/info/refs?service=git-upload-pack');
-  assert.equal(reached[2].url, 'https://dev.azure.com/contoso/Harbour/_git/tides/info/refs?service=git-upload-pack');
+  assert.equal(
+    nth(reached, 2).url,
+    'https://dev.azure.com/contoso/Harbour/_git/tides/info/refs?service=git-upload-pack',
+  );
 });
 
 test('a refusal of the service comes back as the service said it, with its question for a credential', async () => {
@@ -279,7 +283,7 @@ test("an unlisted host, Plicea's own repository, a page that is not Plicea's, an
   ]) {
     const answer = await ask(path, {
       method: path.endsWith('pack') ? 'POST' : 'GET',
-      body: path.endsWith('pack') ? 'x' : undefined,
+      ...(path.endsWith('pack') ? { body: 'x' } : {}),
     });
     assert.equal(answer.status, 404, path);
   }

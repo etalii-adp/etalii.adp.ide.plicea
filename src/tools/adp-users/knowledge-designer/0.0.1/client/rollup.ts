@@ -315,7 +315,12 @@ export function hierarchicalName(
   doc: Doc,
   row: Row,
   reach?: Reach,
-  { item, up, by, busy }: { item?: string; up?: Property; by?: string; busy?: ReadonlySet<string> } = {},
+  {
+    item,
+    up,
+    by,
+    busy,
+  }: { item?: string; up?: Property | undefined; by?: string | undefined; busy?: ReadonlySet<string> } = {},
 ): string {
   const own = item ?? reach?.own ?? '';
   const parent = upwardOf(doc, own, up);

@@ -39,6 +39,7 @@ import {
 } from '../follow';
 import type { Arg, Expr, Fn, Module, Param, Part, ProgramSeen, Start, Step, TypeSeen } from '../program';
 import type { Given, Root, Take, WayIn } from '../analysis';
+import { leading, nth } from '../../../../../core/platform/present';
 
 export interface Frameworks {
   /* what a call of a package does, by the path of what is called; nothing where it is not known here */
@@ -210,7 +211,7 @@ export class Run {
     if (name === undefined) {
       return undefined;
     }
-    const [first, ...rest] = name.split(/\.|::/);
+    const [first, ...rest] = leading(name.split(/\.|::/), 1);
     let found = this.inModule(first, module);
     for (const one of rest) {
       found = found?.is === 'module' ? this.inModule(one, found.module) : undefined;
@@ -407,7 +408,7 @@ export class Run {
         handed.set(param.name, { is: 'list', items: inOrder.slice(at).map(one => one.value) });
         at = inOrder.length;
       } else if (at < inOrder.length) {
-        handed.set(param.name, inOrder[at].value);
+        handed.set(param.name, nth(inOrder, at).value);
         at += 1;
       } else {
         handed.set(param.name, param.first ? this.valueOf(param.first, scope) : NULL);
@@ -745,17 +746,17 @@ export class Run {
       /* a default beside the key is no part of what is asked for: the same as without it */
       const [key, first] = args;
       const asks = ['get', 'getenv', 'getOrDefault'].includes(name) && of.is === 'unread' && args.length === 2;
-      const handed = asks && isPlain(key.value) && isPlain(first.value) ? [key] : args;
+      const handed = asks && key && first && isPlain(key.value) && isPlain(first.value) ? [key] : args;
       /* whether one of what was given to the program is this: args.includes('--live') */
-      if (['includes', 'contains', 'has'].includes(name) && of.is === 'unread' && args.length === 1) {
+      if (['includes', 'contains', 'has'].includes(name) && of.is === 'unread' && key && args.length === 1) {
         return unread(`${codeOf(key.value)} in ${codeOf(of)}`, of.steady && isPlain(key.value));
       }
       return this.call(this.memberOf(of, name), handed, place, by);
     }
     const of = this.valueOf(expr.of, scope);
     const [key, first] = args;
-    const asks = of.is === 'unread' && of.code.endsWith('getenv') && args.length === 2 && isPlain(first.value);
-    return this.call(of, asks ? [key] : args, place, by);
+    const asks = of.is === 'unread' && of.code.endsWith('getenv') && args.length === 2 && first && isPlain(first.value);
+    return this.call(of, asks && key ? [key] : args, place, by);
   }
   private argOf({ name, value, spread }: Arg, scope: Scope): Handed[] {
     const held = this.valueOf(value, scope);

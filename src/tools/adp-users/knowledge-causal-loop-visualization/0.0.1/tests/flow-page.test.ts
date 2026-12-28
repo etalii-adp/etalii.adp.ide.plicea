@@ -9,7 +9,7 @@ import { flowData, flowLayout, flowPage, pageName } from '../client/flow-page/pa
 import { TEMPLATE } from '../client/flow-page/template';
 import { FRAME_PAGE, FRAME_SCRIPT, frameHash, framePage, frameScript } from '../client/flow-page/frame';
 import { pages } from '../client/pages';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* the starter's shape: a reinforcing loop of four and a balancing loop of three, sharing Demand and Quality */
 const diagram = (): CausalLoopDocument => ({
@@ -36,16 +36,16 @@ const diagram = (): CausalLoopDocument => ({
 /* the diagram with each loop said to be its cycle */
 const assigned = (): CausalLoopDocument => {
   const doc = diagram();
-  doc.loops[0].members = ['d', 'r', 'i', 'q'];
-  doc.loops[1].members = ['d', 'w', 'q'];
+  nth(doc.loops, 0).members = ['d', 'r', 'i', 'q'];
+  nth(doc.loops, 1).members = ['d', 'w', 'q'];
   return doc;
 };
 /* the diagram with an Inspection, an external pressure and a scenario that overwrites both of them */
 const scenaried = (): CausalLoopDocument => {
   const doc = assigned();
-  doc.variables[0].inspect = 'full';
-  doc.variables[0].pressure = 0.65;
-  doc.variables[4].inspect = 'middle';
+  nth(doc.variables, 0).inspect = 'full';
+  nth(doc.variables, 0).pressure = 0.65;
+  nth(doc.variables, 4).inspect = 'middle';
   doc.scenarios = [
     {
       id: 's1',
@@ -93,8 +93,8 @@ test('the visualization is the copied flow page with the diagram written in', ()
       [0.5, 'neutral'],
     ],
   );
-  assert.deepEqual(data.l[2].slice(0, 4), ['v2', 'v3', 1, 1]);
-  assert.deepEqual(data.l[5].slice(0, 3), ['v4', 'v3', -1]);
+  assert.deepEqual(nth(data.l, 2).slice(0, 4), ['v2', 'v3', 1, 1]);
+  assert.deepEqual(nth(data.l, 5).slice(0, 3), ['v4', 'v3', -1]);
   /* each loop carries where the diagram places its mark, as the page draws it: spread with the variables */
   assert.deepEqual(data.o, [
     ['R1', 'Growth', ['v0', 'v1', 'v2', 'v3'], 640, 320],
@@ -108,9 +108,9 @@ test('the visualization is the copied flow page with the diagram written in', ()
     s: Array<[string, string, number, Array<[string, number | null, number | null]>, unknown]>;
     n: unknown;
   };
-  assert.equal(withScenario.v[0][4], 0.65);
-  assert.equal(withScenario.v[0][6], 'full');
-  assert.equal(withScenario.v[4][6], 'middle');
+  assert.equal(nth(withScenario.v, 0)[4], 0.65);
+  assert.equal(nth(withScenario.v, 0)[6], 'full');
+  assert.equal(nth(withScenario.v, 4)[6], 'middle');
   assert.deepEqual(
     withScenario.s.map(one => one.slice(0, 4)),
     [
@@ -126,20 +126,20 @@ test('the visualization is the copied flow page with the diagram written in', ()
     ],
   );
   /* a scenario that changes no variable, arrow or loop has everything there as None has it */
-  assert.deepEqual(withScenario.s[0][4], withScenario.n);
+  assert.deepEqual(nth(withScenario.s, 0)[4], withScenario.n);
 
   /* a scenario that takes an arrow and a loop away and adds a variable with an arrow: the page holds them all, and
      says of None and of the scenario which are there */
   const changed = scenaried();
-  present(changed.scenarios, 'changed.scenarios')[0].links = [
+  nth(present(changed.scenarios, 'changed.scenarios'), 0).links = [
     { from: 'd', to: 'r', removed: true },
     { from: 'n', to: 'q', added: true, sign: '-', delay: true },
     { from: 'r', to: 'i', sign: '-' },
   ];
-  present(changed.scenarios, 'changed.scenarios')[0].variables = [
+  nth(present(changed.scenarios, 'changed.scenarios'), 0).variables = [
     { id: 'n', added: true, name: 'Noise', x: 500, y: 300 },
   ];
-  present(changed.scenarios, 'changed.scenarios')[0].loops = [{ id: 'g', removed: true }];
+  nth(present(changed.scenarios, 'changed.scenarios'), 0).loops = [{ id: 'g', removed: true }];
   const states = JSON.parse(flowData(changed, flowLayout(changed))) as {
     v: string[][];
     l: Array<[string, string, number]>;
@@ -164,7 +164,7 @@ test('the visualization is the copied flow page with the diagram written in', ()
     ],
     o: [1, 1],
   });
-  assert.deepEqual(states.s[0][4], {
+  assert.deepEqual(nth(states.s, 0)[4], {
     v: [1, 1, 1, 1, 1, 1],
     l: [
       [0, 0],
@@ -184,13 +184,13 @@ test('the visualization is the copied flow page with the diagram written in', ()
 
   /* only the loops the user configured are shown: a cycle of the arrows that no loop says it is, is not */
   const one = assigned();
-  one.loops[1].members = undefined;
+  nth(one.loops, 1).members = undefined;
   const configured = JSON.parse(flowData(one, layoutOf(one))) as {
     o: Array<[string, string, string[], number, number]>;
   };
   assert.deepEqual(
     configured.o.map(loop => [loop[0], loop[1]]),
-    [['R1', one.loops[0].name]],
+    [['R1', nth(one.loops, 0).name]],
   );
 
   const page = flowPage(doc, layout, 'Growth <and> limits');

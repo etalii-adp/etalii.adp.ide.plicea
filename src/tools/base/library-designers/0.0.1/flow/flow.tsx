@@ -14,10 +14,11 @@ import {
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { FlowDocument } from './document';
 import { TYPE_COLOURS, stepWidth, stepHeight, type NameLabel, useFlow } from './flow';
+import { nth } from '../../../../../core/platform/present';
 
 export const Flow = (props: {
   host: ToolHost;
-  label?: NameLabel;
+  label?: NameLabel | undefined;
   item: Item;
   /* what an item of its kind is called */
   called: string;
@@ -61,10 +62,10 @@ export const Flow = (props: {
                   <path
                     marker-end="url(#ar)"
                     d={curve(
-                      placeX(flow.nodes[from]) + stepWidth,
-                      placeY(flow.nodes[from]) + stepHeight / 2,
-                      placeX(flow.nodes[to]) - 2,
-                      placeY(flow.nodes[to]) + stepHeight / 2,
+                      placeX(nth(flow.nodes, from)) + stepWidth,
+                      placeY(nth(flow.nodes, from)) + stepHeight / 2,
+                      placeX(nth(flow.nodes, to)) - 2,
+                      placeY(nth(flow.nodes, to)) + stepHeight / 2,
                     )}
                   />
                 ))}

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { linesWere } from '../../git/diff/lines';
 import { base64Of } from '../../platform/base64';
 import { isAdpDocument } from '../../storage/rules/names-and-paths';
+import { nth } from '../../platform/present';
 
 /* the most that is opened as text */
 export const LARGEST = 2 * 1024 * 1024;
@@ -40,8 +41,8 @@ function decoded(bytes: Uint8Array, encoding: 'utf-8' | 'utf-16le'): string | un
 function swapped(bytes: Uint8Array): Uint8Array {
   const made = new Uint8Array(bytes);
   for (let at = 0; at + 1 < bytes.length; at += 2) {
-    made[at] = bytes[at + 1];
-    made[at + 1] = bytes[at];
+    made[at] = nth(bytes, at + 1);
+    made[at + 1] = nth(bytes, at);
   }
   return made;
 }

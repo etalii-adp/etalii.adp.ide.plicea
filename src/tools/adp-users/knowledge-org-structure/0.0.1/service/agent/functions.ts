@@ -25,7 +25,7 @@ import {
   refusedSaid,
   textArg,
 } from '../../../../../../core/platform/service/agent-kit';
-import { present } from '../../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../../core/platform/present';
 import {
   LINE_TYPES,
   UNIT_TYPES,
@@ -60,14 +60,14 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const name = textArg(args, 'name');
       const type = present(typeArg(args), 'typeArg(args)');
       const parentName = textArg(args, 'under', true);
-      const parent = parentName ? doc.units[unitNamed(doc, parentName)].id : undefined;
+      const parent = parentName ? nth(doc.units, unitNamed(doc, parentName)).id : undefined;
       const place = numberArg(args, 'place', true);
       let at = Number(addUnit(doc, type, parent, name).slice(2));
       const said = setDetails(doc, at, args);
       if (place !== undefined) {
         at = placeAmong(doc, at, place);
       }
-      const unit = doc.units[at];
+      const unit = nth(doc.units, at);
       return {
         document: doc,
         said: `Added the ${type} "${name}" (id ${unit.id})${parent ? ` under "${nameOf(doc, parent)}"` : ' at the top'}${said.length ? `, ${said.join(', ')}` : ''}.`,
@@ -123,26 +123,26 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         textArg(entry, 'under', true);
         const at = Number(addUnit(doc, type, undefined, name).slice(2));
         setDetails(doc, at, entry);
-        made.set(place, doc.units[at].id);
+        made.set(place, nth(doc.units, at).id);
         if (key) {
-          keys.set(key, doc.units[at].id);
+          keys.set(key, nth(doc.units, at).id);
         }
       });
       const refused = [...refusedUnits];
       /* what each belongs to, once every unit of the list is there, so that one may name a unit later in the list */
       for (const [place, id] of made) {
-        const named = textArg((args.units as Args[])[place - 1], 'under', true);
+        const named = textArg(nth(args.units as Args[], place - 1), 'under', true);
         if (!named) {
           continue;
         }
         try {
-          const parent = keys.get(named) ?? doc.units[unitNamed(doc, named)].id;
+          const parent = keys.get(named) ?? nth(doc.units, unitNamed(doc, named)).id;
           const at = unitOf(doc, id);
           const why = whyNotUnder(doc, at, unitOf(doc, parent));
           if (why) {
             throw new Error(why);
           }
-          doc.units[at].parent = parent;
+          nth(doc.units, at).parent = parent;
         } catch (error) {
           refused.push(
             `${place}: it was not put under "${named}", and is at the top: ${(error instanceof Error ? error.message : String(error)).replace(/\.$/, '')}`,
@@ -170,7 +170,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = unitNamed(doc, textArg(args, 'unit'));
-      const unit = doc.units[at];
+      const unit = nth(doc.units, at);
       const was = unit.name;
       const said: string[] = [];
       const name = textArg(args, 'name', true);
@@ -219,7 +219,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       let at = unitNamed(doc, textArg(args, 'unit'));
-      const name = doc.units[at].name;
+      const name = nth(doc.units, at).name;
       const said: string[] = [];
       if (args.under !== undefined && args.under !== null) {
         if (typeof args.under !== 'string') {
@@ -234,7 +234,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         said.push(
           parent === undefined
             ? 'it is at the top'
-            : `it is under "${nameOf(doc, present(doc.units[at].parent, 'doc.units[at].parent'))}"`,
+            : `it is under "${nameOf(doc, present(nth(doc.units, at).parent, 'doc.units[at].parent'))}"`,
         );
       }
       const place = numberArg(args, 'place', true);
@@ -262,7 +262,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = unitNamed(doc, textArg(args, 'unit'));
-      const unit = doc.units[at];
+      const unit = nth(doc.units, at);
       const kept = booleanArg(args, 'keep_units_under') ?? false;
       const below = under(doc, at).length;
       removeUnit(doc, at, kept);
@@ -287,15 +287,15 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const [from, to] = [unitNamed(doc, textArg(args, 'from')), unitNamed(doc, textArg(args, 'to'))];
       const type = present(lineTypeArg(args), 'lineTypeArg(args)');
-      const why = whyNotLine(doc, doc.units[from].id, doc.units[to].id, type);
+      const why = whyNotLine(doc, nth(doc.units, from).id, nth(doc.units, to).id, type);
       if (why) {
         throw new Error(why);
       }
-      const made = doc.lines[Number(addLine(doc, from, to, type, textArg(args, 'label', true)).slice(2))];
+      const made = nth(doc.lines, Number(addLine(doc, from, to, type, textArg(args, 'label', true)).slice(2)));
       return {
         document: doc,
-        said: `"${doc.units[from].name}" ${LINE_TYPES[type].says} "${doc.units[to].name}" now (line ${made.id}).`,
-        label: `${LINE_TYPES[type].label}: ${doc.units[from].name} to ${doc.units[to].name}`,
+        said: `"${nth(doc.units, from).name}" ${LINE_TYPES[type].says} "${nth(doc.units, to).name}" now (line ${made.id}).`,
+        label: `${LINE_TYPES[type].label}: ${nth(doc.units, from).name} to ${nth(doc.units, to).name}`,
       };
     },
   ),
@@ -315,7 +315,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       /* type is what it becomes, not which of the lines between two units it is */
       const at = lineNamed(doc, { ...args, type: undefined });
-      const line = doc.lines[at];
+      const line = nth(doc.lines, at);
       const said: string[] = [];
       const type = lineTypeArg(args);
       if (type && type !== line.type) {
@@ -356,7 +356,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = lineNamed(doc, args);
-      const [line] = doc.lines.splice(at, 1);
+      const [line] = leading(doc.lines.splice(at, 1), 1);
       return {
         document: doc,
         said: `The line from "${nameOf(doc, line.from)}" to "${nameOf(doc, line.to)}" is gone.`,

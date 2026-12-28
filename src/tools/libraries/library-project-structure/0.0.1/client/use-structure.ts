@@ -49,6 +49,7 @@ import {
 } from '../operations';
 import { type Attached, type Box, curveTo, endAt, laidOut } from './layout';
 import { h } from 'preact';
+import { leading, nth } from '../../../../../core/platform/present';
 
 /* What Structure shows and what its events do, worked out before it is drawn. */
 export function useStructure({
@@ -228,7 +229,7 @@ export function useStructure({
   };
 
   /* the notes, as every canvas has them; one of a Markdown document shows the text of that file, and is written there */
-  const selectedNote = selecting.ids.length === 1 ? elementOf(doc, selecting.ids[0]) : undefined;
+  const selectedNote = selecting.ids.length === 1 ? elementOf(doc, nth(selecting.ids, 0)) : undefined;
   const markdownOf = (of: string): { item?: Item; text: string | undefined; fixed: boolean } => {
     const one = documentOf(host, of);
     if (!one) {
@@ -435,7 +436,7 @@ export function useStructure({
     return room && (thingAt(room, x, y, 'data-anchor') ?? thingAt(room, x, y, 'data-node'));
   };
   const endOf = (said: string): End => {
-    const [id, anchor] = said.split(':');
+    const [id, anchor] = leading(said.split(':'), 1);
     return anchor ? { id, anchor } : { id };
   };
   /* Follows the drag of an arrow from an end that stays to the pointer, and hands over the end it is let go on. */

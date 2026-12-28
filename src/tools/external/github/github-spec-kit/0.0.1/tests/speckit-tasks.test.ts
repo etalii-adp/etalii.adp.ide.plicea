@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { promptOf, readTasks, ticked } from '../client/tasks';
+import { nth } from '../../../../../../core/platform/present';
 
 const TASKS = [
   '# Tasks: The thing',
@@ -35,10 +36,10 @@ test('tasks, their phases, marks and files are read as written', () => {
       ['T004', false, false, 'US1', 2, 10],
     ],
   );
-  assert.deepEqual(read.tasks[1].files, ['src/core/a.ts', 'docs/b.md']);
-  assert.deepEqual(read.tasks[3].files, ['src/core/view.tsx']);
-  assert.equal(read.tasks[3].text, 'Draw `the view` in `src/core/view.tsx`');
-  assert.equal(read.tasks[3].written, 'T003 [P] [US1] Draw `the view` in `src/core/view.tsx`');
+  assert.deepEqual(nth(read.tasks, 1).files, ['src/core/a.ts', 'docs/b.md']);
+  assert.deepEqual(nth(read.tasks, 3).files, ['src/core/view.tsx']);
+  assert.equal(nth(read.tasks, 3).text, 'Draw `the view` in `src/core/view.tsx`');
+  assert.equal(nth(read.tasks, 3).written, 'T003 [P] [US1] Draw `the view` in `src/core/view.tsx`');
 });
 
 test('a tick changes the one character in each box and nothing else', () => {
@@ -64,11 +65,11 @@ test('a tick changes the one character in each box and nothing else', () => {
 test('Copy prompt names the feature and every task as written, in the order of the file', () => {
   const { tasks } = readTasks(TASKS);
   assert.equal(
-    promptOf('specs/002-second', [tasks[1]]),
+    promptOf('specs/002-second', [nth(tasks, 1)]),
     'Implement task T001 of the Spec Kit feature specs/002-second/ (see its tasks.md, spec and plan):\n\nT001 Create `src/core/a.ts` and `docs/b.md` [FR-001]\n',
   );
   assert.equal(
-    promptOf('specs/002-second', [tasks[4], tasks[1], tasks[3]]),
+    promptOf('specs/002-second', [nth(tasks, 4), nth(tasks, 1), nth(tasks, 3)]),
     'Implement tasks T001, T003 and T004 of the Spec Kit feature specs/002-second/ (see its tasks.md, spec and plan):\n\nT001 Create `src/core/a.ts` and `docs/b.md` [FR-001]\nT003 [P] [US1] Draw `the view` in `src/core/view.tsx`\nT004 [US1] Done when it works\n',
   );
 });

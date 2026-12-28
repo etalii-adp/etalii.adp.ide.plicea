@@ -1,4 +1,5 @@
 /* What makes the code of a tool: starting it, copying that of another tool, and a new version, each one step of Undo. */
+import { stated } from '../../../../../../core/platform/fields';
 import type { ToolCall } from '../../../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { type BuilderDocument, codeFolder, shortOf } from '../../document';
@@ -143,7 +144,7 @@ export const copy_tool: ToolCall<{ tool: string; as: 'derived' | 'version'; vers
     const doc: BuilderDocument =
       as === 'version'
         ? { ...theirs, version: version ?? nextOf(source.placed.version) }
-        : {
+        : stated({
             ...theirs,
             name,
             tool: id,
@@ -152,11 +153,11 @@ export const copy_tool: ToolCall<{ tool: string; as: 'derived' | 'version'; vers
             keywords: keywords.length ? keywords : theirs.keywords,
             short: undefined,
             at: undefined,
-            applies: {
+            applies: stated({
               ...theirs.applies,
               ...(theirs.applies.to === 'file' && ending ? { file: ending, also: undefined } : {}),
-            },
-          };
+            }),
+          });
     const folder = folderWith(work, doc);
     await empty(host, folder);
     const { files, mentions } = renamed(source.files, source.placed, placeIn(await knownTools(host), doc));

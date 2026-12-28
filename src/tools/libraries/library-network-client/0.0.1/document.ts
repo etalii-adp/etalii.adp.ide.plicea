@@ -30,12 +30,12 @@ export interface NetRequest {
 export interface Pair {
   name: string;
   value: string;
-  off?: boolean;
+  off?: boolean | undefined;
 }
 /** A message that is sent: the text it is, or the bytes its text says. */
 export interface Message {
   value: string;
-  as?: MessageForm;
+  as?: MessageForm | undefined;
 }
 export type MessageForm = 'text' | 'hex' | 'base64';
 export const MESSAGE_FORMS: readonly MessageForm[] = ['text', 'hex', 'base64'];
@@ -45,9 +45,9 @@ export const MESSAGE_FORMS: readonly MessageForm[] = ['text', 'hex', 'base64'];
 export interface Rule {
   id: string;
   of: Measure;
-  at?: string;
+  at?: string | undefined;
   is: Comparison;
-  value?: string;
+  value?: string | undefined;
 }
 export type Measure = 'status' | 'header' | 'json' | 'text' | 'hex' | 'schema' | 'time' | 'size' | 'count';
 export type Comparison =

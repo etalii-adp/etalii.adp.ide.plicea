@@ -1,7 +1,7 @@
 /* The program's storage behind a connection: nothing is answered before a sign-in but the calls of signing in, a
    sign-in ends on every connection at once, and a person's settings and list of projects are their own (FR-042 to
    FR-044, FR-050 to FR-056). */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -229,16 +229,16 @@ test('the settings of a person are kept by the program for the account, and told
   assert.equal(heard.length, 1);
   assert.deepEqual(
     [
-      heard[0].settings?.theme,
-      heard[0].settings?.fontSize,
-      heard[0].settings?.density,
-      heard[0].settings?.animation,
-      heard[0].settings?.update,
-      heard[0].settings?.pushRejected,
+      nth(heard, 0).settings?.theme,
+      nth(heard, 0).settings?.fontSize,
+      nth(heard, 0).settings?.density,
+      nth(heard, 0).settings?.animation,
+      nth(heard, 0).settings?.update,
+      nth(heard, 0).settings?.pushRejected,
     ],
     ['dark', '14px', '28px', false, 'rebase', 'merge'],
   );
-  assert.equal(heard[0].signedOut, false);
+  assert.equal(nth(heard, 0).signedOut, false);
   assert.deepEqual(told(lee.events, 'Identity'), []);
   /* another browser has them after signing in, and another person has their own */
   const other = page(workspace);
@@ -373,7 +373,7 @@ test("a setting a person changes in a page is kept by the program once somebody 
     'signed-out',
   );
   assert.match(
-    await readFile(join(home, 'settings', 'accounts', (await kept())[0], 'settings.yaml'), 'utf8'),
+    await readFile(join(home, 'settings', 'accounts', nth(await kept(), 0), 'settings.yaml'), 'utf8'),
     /^theme: dark$/m,
   );
   made.wire.close();
@@ -416,7 +416,7 @@ test('each account has its own list of projects: a folder in a clone, with its r
     ['Charging', 'Shop'],
   );
   assert.equal(listed.lastOpenedId, charging.id);
-  assert.notEqual(listed.projects[0].colour, listed.projects[1].colour);
+  assert.notEqual(nth(listed.projects, 0).colour, nth(listed.projects, 1).colour);
 
   /* the other window of the account is told the list, and another account neither hears of it nor has it */
   await soon();
@@ -445,7 +445,7 @@ test('each account has its own list of projects: a folder in a clone, with its r
   /* a project of the list opens, for the account whose list it is in and for nobody else, and opening writes nothing */
   const opened = present((await here.wire.call(Projects.method.open, { projectId: shop.id })).project, 'its project');
   assert.deepEqual([opened.name, opened.ref, opened.errors], ['Shop', 'main', 0]);
-  assert.equal((await here.wire.call(Solution.method.read, { projectId: shop.id })).items[0].name, 'Shop');
+  assert.equal(nth((await here.wire.call(Solution.method.read, { projectId: shop.id })).items, 0).name, 'Shop');
   for (const call of [
     lee.wire.call(Projects.method.open, { projectId: shop.id }),
     lee.wire.call(Solution.method.read, { projectId: shop.id }),

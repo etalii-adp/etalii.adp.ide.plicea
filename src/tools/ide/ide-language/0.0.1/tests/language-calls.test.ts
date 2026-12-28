@@ -20,6 +20,7 @@ import {
   type LanguageStateOf,
 } from '../public';
 import { heard, hostOf, saidOf, until } from './support';
+import { present } from '../../../../../core/platform/present';
 
 let root = '';
 before(async () => {
@@ -213,12 +214,12 @@ test('the agent is answered what was found and how the service is, in words', as
   await call(said, 'opened', { file: 'a.tl', text: 'wrong\n', version: 1 }, host);
   await call(said, 'opened', { file: 'lib/b.tl', text: 'odd\n', version: 1 }, host);
   await until(() => to.found.get('Words')?.size === 2, 'the findings');
-  const findings = calls.findings;
+  const findings = present(calls.findings, 'calls.findings');
   const all = findings.agent?.said(await findings.run({ path: '' }, host), { path: '' });
   assert.equal(all, 'a.tl:1:1: error: This is wrong. [T001]\nlib/b.tl:1:1: warning: This is odd. [T002]');
   const under = findings.agent?.said(await findings.run({ path: 'lib' }, host), { path: 'lib' });
   assert.equal(under, 'lib/b.tl:1:1: warning: This is odd. [T002]');
-  const state = calls.state;
+  const state = present(calls.state, 'calls.state');
   assert.equal(
     state.agent?.said(await state.run({}, host), {}),
     'The Words language service runs (version 1.0.0). It answers: describe, complete, definition, uses, rename.',
@@ -235,7 +236,7 @@ test('the agent is answered what was found and how the service is, in words', as
     ['state', 'describe', 'definition', 'uses', 'rename', 'fixes', 'fix', 'findings'],
   );
   assert.equal(
-    calls.rename.agent?.said({ files: [{ file: 'a.tl', changes: 2 }], applied: true }, {}),
+    present(calls.rename, 'calls.rename').agent?.said({ files: [{ file: 'a.tl', changes: 2 }], applied: true }, {}),
     'Changed 1 file:\na.tl: 2 places',
   );
 });

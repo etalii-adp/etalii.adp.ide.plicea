@@ -1,4 +1,5 @@
 /* Answers what a page asks of the settings of each level. */
+import type { MessageInitShape } from '@bufbuild/protobuf';
 import { type Workspace, accountOf } from '../shared';
 import type { Account } from '../../accounts';
 import type { Opened } from '../faces';
@@ -32,6 +33,7 @@ import { Layer, Layers, LayersSnapshotSchema } from '../../../../storage/gen/adp
 import { present } from '../../../../platform/present';
 import { Refused } from '../../../../storage/backend';
 import { notSettableWhy } from '../../../../storage/rules';
+import { stated } from '../../../../platform/fields';
 
 /* What holds of every setting of the agent for an account in a project of the program: the four levels as their files
    and the account's own settings keep them, and the secrets of the host instance and of the account (etalii.adp spec
@@ -139,7 +141,10 @@ export function serveLayers(workspace: Workspace): void {
     workspace.opened.of(call, request.projectId);
   const files = (project: Opened) => filesOf(workspace, project);
   let revision = 0;
-  const snapshotOf = async (project: Opened, account: Account) => {
+  const snapshotOf = async (
+    project: Opened,
+    account: Account,
+  ): Promise<MessageInitShape<typeof LayersSnapshotSchema>> => {
     const at = files(project);
     return {
       /* the online version runs in a browser, which keeps no secret (FR-016): it says so, and keeps none */
@@ -158,10 +163,12 @@ export function serveLayers(workspace: Workspace): void {
       workspaceWhere: `${WORKSPACE_SETTINGS} in the data folder of the program`,
       projectWhere: `${PROJECT_SETTINGS} in the root folder of the project, committed with it`,
       /* the versions there are of its tools, and which it runs (tool-loading.ts); none where the program loads none */
-      toolVersions: (workspace.tools?.versionsOf(project.disk.id) ?? []).map(one => ({
-        ...one,
-        needs: one.needs.map(({ tool, range, optional }) => ({ tool, range, optional: !!optional })),
-      })),
+      toolVersions: (workspace.tools?.versionsOf(project.disk.id) ?? []).map(one =>
+        stated({
+          ...one,
+          needs: one.needs.map(({ tool, range, optional }) => ({ tool, range, optional: !!optional })),
+        }),
+      ),
       /* the tools it runs none of, and which of them were taken out of the folder of Plicea's own tools, and which do
          not run where this service does */
       toolsOff: [...new Set([...(workspace.tools?.offOf(project.disk.id) ?? []), ...toolsNotHere()])].map(tool => ({

@@ -11,6 +11,7 @@ import { readSettings } from '../../src/core/disk/write-settings';
 import { DataFolder } from '../../src/core/service/workspace/admin/data-folder-class';
 import { IGNORED } from '../../src/core/service/workspace/admin/data-folder';
 import { tempFolder } from './on-disk';
+import { leading, nth } from '../../src/core/platform/present';
 
 const NOW = '2026-12-05T10:00:00.000Z';
 let made = 0;
@@ -44,7 +45,7 @@ test('a data folder that is made holds its root, the two files of git and the us
     ['users'],
   );
   const users = await settingsOf(join(root, 'users', '.adp'));
-  assert.deepEqual([users.kind, users.name, users.id], ['adp/admin-users@0.0.1', 'Users', top.children[0].id]);
+  assert.deepEqual([users.kind, users.name, users.id], ['adp/admin-users@0.0.1', 'Users', nth(top.children, 0).id]);
   assert.equal(await readFile(join(root, '.gitattributes'), 'utf8'), '*.adp text eol=lf merge=union\n');
   assert.deepEqual((await readFile(join(root, '.gitignore'), 'utf8')).trim().split('\n'), [...IGNORED]);
   assert.deepEqual(IGNORED, ['.user.adp', 'preview.cache', '/users/*/*/*/', '/former/*/*/*/']);
@@ -109,7 +110,7 @@ test("a user that is added is a folder with the account in its .adp and a worksp
   const workspace = await settingsOf(join(root, 'users', 'priya-nair', 'default', '.adp'));
   assert.deepEqual(
     [workspace.id, workspace.name, workspace.kind],
-    [file.children[0].id, 'Default', 'adp/admin-workspace@0.0.1'],
+    [nth(file.children, 0).id, 'Default', 'adp/admin-workspace@0.0.1'],
   );
   /* git says of it what it says of any change: one file changed by one line, and the new folder */
   assert.deepEqual(git(root, 'status', '--porcelain', '--untracked-files=all').split('\n').sort(), [
@@ -168,8 +169,8 @@ test('what is wrong with a user is said as the folder contract has it, and the o
     ],
   );
   /* a user's state and settings are written as one line each, and read back */
-  const [ada] = read.users;
+  const [ada] = leading(read.users, 1);
   await data.writeUser({ ...ada, account: { ...ada.account, state: 'locked' }, settings: { theme: 'dark' } });
-  const after = (await data.read()).users[0];
+  const after = nth((await data.read()).users, 0);
   assert.deepEqual([after.account.state, after.settings], ['locked', { theme: 'dark' }]);
 });

@@ -9,7 +9,7 @@ export interface GraphNodeKind {
   /* what a node of the type says of itself, beside its name */
   properties: string[];
   /* the item that defines the type, such as an ontology model */
-  link?: string;
+  link?: string | undefined;
 }
 export interface GraphRelationKind {
   name: string;

@@ -9,6 +9,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { form, readCascading, writeCascading } from '../disk/disk';
 import { newExampleFile } from '../disk/starter';
 import { checks } from '../service/checks/checks';
+import { nth } from '../../../../../core/platform/present';
 
 const KIND = 'adp/knowledge-cascading-dependency-graph@0.0.1';
 const HEAD = `id: 5v0e2a6k1m9q3s7u4w8y0b2d4\nname: "Power grid"\nkind: ${KIND}\n`;
@@ -48,7 +49,7 @@ test('a graph is read from its file and written back as the same text', () => {
     knockout: 50,
     warning: 75,
   });
-  assert.equal(read.graph.elements[0].critical, true);
+  assert.equal(nth(read.graph.elements, 0).critical, true);
   assert.deepEqual(read.graph.dependencies[1], { id: 'd2', from: 'cooling', to: 'dc' });
   assert.equal(writeCascading(read.identity, read.graph), EXAMPLE);
 });

@@ -12,6 +12,7 @@ import {
   type TypeForm,
 } from '../../../../libraries/library-project-structure/0.0.1/public';
 import { blanked } from '../../../../libraries/library-dotnet/0.0.1/public';
+import { nth } from '../../../../../core/platform/present';
 
 const MODIFIERS = 'public|internal|protected|private|file|new|abstract|static|sealed|partial|readonly|ref|unsafe';
 const TOLD = new Set(['abstract', 'static', 'sealed', 'partial', 'readonly']);
@@ -125,8 +126,8 @@ function membersIn(body: string, typeName: string, open: boolean): string[] {
       /* a member that is one expression ends at the ; after it, whatever brackets that has */
       members.push(...memberOf(body.slice(from, i), typeName, open));
       while (i < body.length && body[i] !== ';') {
-        const bracket = '([{'.indexOf(body[i]);
-        i = bracket < 0 ? i + 1 : closed(body, i, '([{'[bracket], ')]}'[bracket]);
+        const bracket = '([{'.indexOf(nth(body, i));
+        i = bracket < 0 ? i + 1 : closed(body, i, nth('([{', bracket), nth(')]}', bracket));
       }
       from = ++i;
     } else {
@@ -176,7 +177,7 @@ export function typesInSource(text: string): SourceDeclaration[] {
   let fileScoped = '';
   for (let match = declared.exec(code); match; match = declared.exec(code)) {
     const start = match.index;
-    while (scopes.length && scopes[scopes.length - 1].end <= start) {
+    while (scopes.length && nth(scopes, scopes.length - 1).end <= start) {
       scopes.pop();
     }
     if (match[1]) {

@@ -54,8 +54,8 @@ export interface DrawnGraphView {
   item: Item;
   doc: {
     readonly query: string;
-    readonly layout?: GraphLayout;
-    readonly places?: Readonly<Record<string, { readonly x: number; readonly y: number }>>;
+    readonly layout?: GraphLayout | undefined;
+    readonly places?: Readonly<Record<string, { readonly x: number; readonly y: number }>> | undefined;
   } | null;
   graph: DeepReadonly<KnowledgeGraphDocument> | null;
   found: Found | { error: string } | null;

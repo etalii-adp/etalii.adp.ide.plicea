@@ -2,6 +2,7 @@
 import type { Item, Row } from './items-of';
 import { newShortGuidBeside } from '../../../../core/platform/ids';
 import { type Path, isRelation, tokensOf } from './formula';
+import { nth } from '../../../../core/platform/present';
 
 export interface Step {
   readonly id: string;
@@ -62,7 +63,7 @@ export function stepOf(sheet: Sheet, id: string): { card: Card; step: Step; at: 
   for (const card of sheet.cards) {
     const at = card.steps.findIndex(step => step.id === id);
     if (at >= 0) {
-      return { card, step: card.steps[at], at };
+      return { card, step: nth(card.steps, at), at };
     }
   }
   return undefined;
@@ -139,7 +140,7 @@ function definedBy(step: Step, always: boolean, first = true): string | undefine
   if (!always && !assigns && !(first && relation.text === '=')) {
     return undefined;
   }
-  return nameOf(row[0]);
+  return nameOf(nth(row, 0));
 }
 /** The name an item is, as definitions and uses are matched: an identifier, with its subscript. */
 export function nameOf(item: Item): string | undefined {
@@ -147,8 +148,8 @@ export function nameOf(item: Item): string | undefined {
     return item.text;
   }
   if (item.kind === 'box' && item.shape === 'sub') {
-    const base = item.slots[0];
-    const script = item.slots[1];
+    const base = nth(item.slots, 0);
+    const script = nth(item.slots, 1);
     if (base.length === 1 && base[0]?.kind === 'token' && base[0].tag === 'mi') {
       return `${base[0].text}_${script.map(one => (one.kind === 'token' ? one.text : '…')).join('')}`;
     }

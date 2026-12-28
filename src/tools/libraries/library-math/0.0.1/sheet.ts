@@ -9,6 +9,7 @@
 import { type Box, type Item, type Row, box, token } from './items-of';
 import { type Path, isRelation, rowAt, withRowAt } from './formula';
 import { type Card, type Frame, type Point, type Sheet, type Step, cardOf, newId, stepOf } from './uses-of';
+import { nth } from '../../../../core/platform/present';
 
 /** The folds of a step: the groups that carry a name, with where they are. */
 export function foldsOf(row: Row, path: Path = []): Array<{ name: string; box: Box; path: Path; at: number }> {
@@ -59,7 +60,7 @@ export function addCard(
     id: card,
     x: Math.round(at.x),
     y: Math.round(at.y),
-    steps: formulas.map((formula, n) => ({ id: steps[n], formula })),
+    steps: formulas.map((formula, n) => ({ id: nth(steps, n), formula })),
     ...Object.fromEntries(Object.entries(more).filter(([, value]) => value !== false && value !== '')),
   };
   return { sheet: { ...sheet, cards: [...sheet.cards, made] }, card, steps };
@@ -175,7 +176,7 @@ export function addBranch(
     from,
     ...(where.card.frame ? { frame: where.card.frame } : {}),
   });
-  return { sheet: made.sheet, card: made.card, step: made.steps[0] };
+  return { sheet: made.sheet, card: made.card, step: nth(made.steps, 0) };
 }
 
 /** Sets what a card is called and marked as. */
@@ -263,7 +264,7 @@ export function unfolded(sheet: Sheet, step: string, name: string): Sheet {
       ...one,
       formula: withRowAt(one.formula, found.path, row => [
         ...row.slice(0, found.at),
-        ...found.box.slots[0],
+        ...nth(found.box.slots, 0),
         ...row.slice(found.at + 1),
       ]),
     };

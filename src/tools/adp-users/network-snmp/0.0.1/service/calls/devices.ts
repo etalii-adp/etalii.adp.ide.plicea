@@ -6,6 +6,7 @@ import { addressOf, isSnmpDocument, isThree, type Device, type SnmpDocument } fr
 import { tool } from '../../tool';
 import { Session, type Speaking } from '../protocol/session';
 import { secretKey, secretsOf, type Secret, type Secrets } from './kept';
+import { nth } from '../../../../../../core/platform/present';
 
 /** The document as it is saved now. */
 export async function documentOf(host: ToolServiceHost): Promise<SnmpDocument> {
@@ -18,17 +19,18 @@ export async function documentOf(host: ToolServiceHost): Promise<SnmpDocument> {
 /** The device that is named by its id or its name; the only one where none is named. */
 export function deviceIn(doc: SnmpDocument, named: string | undefined): Device {
   if (!named && doc.devices.length === 1) {
-    return doc.devices[0];
+    return nth(doc.devices, 0);
   }
-  return doc.devices[
+  return nth(
+    doc.devices,
     namedIn(
       doc.devices,
       named ?? '',
       'device',
       one => one.id,
       one => one.name,
-    )
-  ];
+    ),
+  );
 }
 const USUAL_TIMEOUT = 3;
 /** What a device is spoken to with, to read it or to change it. */

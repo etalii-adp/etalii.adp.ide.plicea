@@ -24,7 +24,7 @@ import {
 } from '../format/edit';
 import { givenIds, upgraded } from '../format/upgrade';
 import { findingsOf } from '../format/validate';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const TESTS = join(process.cwd(), 'src/tools/external/science-computation-jupyter-notebook/0.0.1/tests');
 const corpus = (): Array<{ name: string; text: string }> =>
@@ -99,31 +99,31 @@ test('a cell is added, its source, type, tags and hidden flags set, as nbformat 
   );
   assert.equal(
     setSource(VALID, 0, 'Hello\nworld\n'),
-    changed(nb => (nb.cells[0].source = ['Hello\n', 'world\n'])),
+    changed(nb => (nth(nb.cells, 0).source = ['Hello\n', 'world\n'])),
   );
   assert.equal(
     setTags(VALID, 0, ['a', 'b']),
-    changed(nb => (nb.cells[0].metadata.tags = ['a', 'b'])),
+    changed(nb => (nth(nb.cells, 0).metadata.tags = ['a', 'b'])),
   );
   assert.equal(
     setTags(VALID, 1, []),
-    changed(nb => delete nb.cells[1].metadata.tags),
+    changed(nb => delete nth(nb.cells, 1).metadata.tags),
   );
   assert.equal(
     setHidden(VALID, 1, 'source', true),
-    changed(nb => (nb.cells[1].metadata.jupyter = { source_hidden: true })),
+    changed(nb => (nth(nb.cells, 1).metadata.jupyter = { source_hidden: true })),
   );
   assert.equal(setHidden(setHidden(VALID, 1, 'source', true), 1, 'source', false), VALID);
   assert.equal(
     setType(VALID, 0, 'code'),
-    changed(nb => Object.assign(nb.cells[0], { cell_type: 'code', execution_count: null, outputs: [] })),
+    changed(nb => Object.assign(nth(nb.cells, 0), { cell_type: 'code', execution_count: null, outputs: [] })),
   );
   assert.equal(
     setType(VALID, 1, 'markdown'),
     changed(nb => {
-      nb.cells[1].cell_type = 'markdown';
-      delete nb.cells[1].outputs;
-      delete nb.cells[1].execution_count;
+      nth(nb.cells, 1).cell_type = 'markdown';
+      delete nth(nb.cells, 1).outputs;
+      delete nth(nb.cells, 1).execution_count;
     }),
   );
   assert.equal(
@@ -160,7 +160,7 @@ test('cells are moved, split, merged and taken away; outputs cleared and set by 
   assert.equal(
     split.text,
     changed(nb => {
-      nb.cells[1].source = ["print('hello')"];
+      nth(nb.cells, 1).source = ["print('hello')"];
       nb.cells.splice(2, 0, {
         cell_type: 'code',
         execution_count: null,
@@ -174,18 +174,18 @@ test('cells are moved, split, merged and taken away; outputs cleared and set by 
   assert.equal(
     mergeCells(VALID, [0, 1]),
     changed(nb => {
-      nb.cells[0].source = ['# Load\n', 'Some $x^2$ text.\n', "print('hello')\n", '1 + 1'];
+      nth(nb.cells, 0).source = ['# Load\n', 'Some $x^2$ text.\n', "print('hello')\n", '1 + 1'];
       nb.cells.splice(1, 1);
     }),
   );
   assert.equal(
     clearOutputs(VALID),
-    changed(nb => Object.assign(nb.cells[1], { outputs: [], execution_count: null })),
+    changed(nb => Object.assign(nth(nb.cells, 1), { outputs: [], execution_count: null })),
   );
   const output = { name: 'stdout', output_type: 'stream', text: ['3\n'] };
   assert.equal(
     setRun(VALID, 1, [output], 7),
-    changed(nb => Object.assign(nb.cells[1], { outputs: [output], execution_count: 7 })),
+    changed(nb => Object.assign(nth(nb.cells, 1), { outputs: [output], execution_count: 7 })),
   );
   for (const text of [split.text, mergeCells(VALID, [1, 2]), setRun(VALID, 1, [], null)]) {
     assert.deepEqual(findingsOf(text), []);
@@ -197,7 +197,7 @@ test('a change keeps the layout of a notebook another program wrote: its indent,
   const done = setSource(two, 0, 'One\nTwo');
   assert.ok(!/[^\r]\n/.test(done), 'no bare line feed');
   assert.equal(layoutOf(done).step, '  ');
-  assert.deepEqual((JSON.parse(done) as Notebook).cells[0].source, ['One\n', 'Two']);
+  assert.deepEqual(nth((JSON.parse(done) as Notebook).cells, 0).source, ['One\n', 'Two']);
   const added = addCell(two, 3, 'markdown', 'End').text;
   assert.ok(added.includes('\r\n    {\r\n      "cell_type": "markdown",'), added.slice(-300));
 });
@@ -217,7 +217,7 @@ test('every notebook of the corpus can be changed, and stays as nbformat reads i
 });
 
 test('ids are given and renewed, and an older notebook upgraded to 4.5', () => {
-  const without = changed(nb => delete nb.cells[0].id);
+  const without = changed(nb => delete nth(nb.cells, 0).id);
   const given = givenIds(without);
   assert.match(
     present(

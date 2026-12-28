@@ -54,7 +54,7 @@ test('a name or an address that git could read as something else, or that holds 
     ['ok', 'https://token@example.com/a.git'],
     ['ok', 'ext::sh -c touch% x'],
     ['ok', 'https://example.com/a.git\nfetch = x'],
-  ]) {
+  ] as const) {
     await assert.rejects(
       runGit(repository, 'remoteAdd', name, to),
       /is not a remote|not an address|password or a token/,

@@ -4,7 +4,7 @@ import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
 import { NoteBoxSchema, type NoteBox } from '../../storage/gen/adp/storage/v1/levels_pb';
 import { options } from './catalogue/kinds';
-import { present, nonZero } from '../../platform/present';
+import { nonZero, present } from '../../platform/present';
 
 /* how small and how large a note can be, and how long its text */
 const SMALLEST = { width: 120, height: 72 };
@@ -24,7 +24,7 @@ export const boxOf = (box: Box | undefined, otherwise?: Box): NoteBox =>
       within(nonZero(box?.height) ?? nonZero(otherwise?.height) ?? 150, SMALLEST.height, LARGEST.height),
     ),
   });
-const colours = (): string[] => options()['note-colours'];
+const colours = (): string[] => present(options()['note-colours'], "options()['note-colours']");
 /* the colour a note has when nobody says one: the first of the note colours (catalogue/kinds.ts) */
 export const FIRST_COLOUR = 'yellow';
 /* The colour of a note, refusing one that notes do not have. */

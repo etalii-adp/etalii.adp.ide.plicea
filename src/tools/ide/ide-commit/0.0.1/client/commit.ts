@@ -15,6 +15,7 @@ import { CHANGES } from '../../../../../core/storage/changes';
 import { h } from 'preact';
 import { DeleteNew, MoveForm, RollbackForm } from './commit.tsx';
 import { ChangelistForm } from './commit-window.tsx';
+import { nth } from '../../../../../core/platform/present';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 export const mine = own();
@@ -47,7 +48,7 @@ function listedOf(root: string, repository?: string): CommitList[] {
   const changes = git.changes.filter(change => change.root === root);
   const unversioned = git.unversioned.filter(change => change.root === root);
   const known: readonly Changelist[] = git.changelists.length ? git.changelists : [{ ...CHANGES, active: true }];
-  const active = known.find(list => list.active) ?? known[0];
+  const active = known.find(list => list.active) ?? nth(known, 0);
   const lists: CommitList[] = known.map(list => ({
     id: list.id,
     root,
@@ -88,7 +89,7 @@ export function shownOf(lists: readonly CommitList[]): CommitLine[] {
     if (under) {
       const key = 'r:' + part.root;
       const open = !closed.has(key);
-      const first = part.lists[0];
+      const first = nth(part.lists, 0);
       const ticks = part.lists.flatMap(one =>
         one.list.groups.flatMap(group => group.files.map(file => ticked(group.item.id, file.file))),
       );
@@ -127,7 +128,7 @@ function listLines(lines: CommitLine[], list: CommitList, l: number, under: bool
           group,
           file,
           open: false,
-          ticks: [inGroup[f]],
+          ticks: [nth(inGroup, f)],
         }),
       );
     }
@@ -136,13 +137,13 @@ function listLines(lines: CommitLine[], list: CommitList, l: number, under: bool
 
 /* the files of a row: of a repository, of a changelist, of an item in it, or the one file */
 export function filesOf(lists: readonly CommitList[], row: CommitRow): Rolled[] {
-  const list = lists[row.list];
+  const list = nth(lists, row.list);
   if (row.repository) {
     return lists.flatMap((one, l) => (one.root === list.root ? filesOf(lists, { list: l }) : []));
   }
-  const groups = row.group === undefined ? list.groups : [list.groups[row.group]];
+  const groups = row.group === undefined ? list.groups : [nth(list.groups, row.group)];
   return groups.flatMap(group =>
-    (row.file === undefined ? group.files : [group.files[row.file]]).map(file => ({
+    (row.file === undefined ? group.files : [nth(group.files, row.file)]).map(file => ({
       item: group.item,
       file: file.file,
       vcs: file.vcs,

@@ -153,8 +153,8 @@ export const ZoomBar = ({
   children,
 }: {
   id: string;
-  out?: () => void;
-  into?: () => void;
+  out?: (() => void) | undefined;
+  into?: (() => void) | undefined;
   fit: () => void;
   says?: string;
   fits?: string;

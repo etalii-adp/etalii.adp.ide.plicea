@@ -6,6 +6,7 @@
 import type * as PdfJs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { pageOf, type PdfPage } from '../text';
 import { pieceOf, refusalOf, type PdfItem } from '../locate';
+import { nth } from '../../../../../core/platform/present';
 
 export {
   type PdfGiven,
@@ -131,7 +132,7 @@ export async function openPdf(bytes: Uint8Array): Promise<OpenPdf> {
   }
   const texts = new Map<number, Promise<PdfPage>>();
   const textOf = async (number: number): Promise<PdfPage> => {
-    const page = pages[number - 1];
+    const page = nth(pages, number - 1);
     const viewport = page.getViewport({ scale: 1 });
     const { items } = await page.getTextContent();
     const pieces = (items as PdfItem[]).filter(item => item.str).map(item => pieceOf(item, viewport.transform));
@@ -150,7 +151,7 @@ export async function openPdf(bytes: Uint8Array): Promise<OpenPdf> {
       return text;
     },
     draw: (number, canvas, scale) => {
-      const page = pages[number - 1];
+      const page = nth(pages, number - 1);
       const viewport = page.getViewport({ scale });
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);

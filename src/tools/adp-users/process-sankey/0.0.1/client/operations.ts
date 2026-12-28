@@ -8,7 +8,7 @@ import type { FlowColour, SankeyDocument, SankeyFlow, SankeyNode } from '../docu
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { columnAt, drawnOf, laidOut, valueOf } from './layout';
-import { present, nonEmpty } from '../../../../../core/platform/present';
+import { leading, nonEmpty, nth, present } from '../../../../../core/platform/present';
 import { arrangedOrder } from './arranged-order';
 
 export type Doc = SankeyDocument;
@@ -43,10 +43,11 @@ export const isColour = (colour: string | undefined): boolean =>
 /* the colour a style draws a word or a hex in; the fallback's where it is no colour this diagram knows */
 export const paintOf = (colour: string | undefined, fallback = DEFAULT_COLOUR): string =>
   colour && Object.hasOwn(PALETTE, colour)
-    ? PALETTE[colour]
+    ? present(PALETTE[colour], 'PALETTE[colour]')
     : colour && isHex(colour)
       ? colour.toLowerCase()
-      : (PALETTE[fallback] ?? (isHex(fallback) ? fallback : PALETTE[DEFAULT_COLOUR]));
+      : (PALETTE[fallback] ??
+        (isHex(fallback) ? fallback : present(PALETTE[DEFAULT_COLOUR], 'PALETTE[DEFAULT_COLOUR]')));
 /* whose colour the flows of a diagram take that state none */
 export const flowColourOf = (doc: Read): FlowColour => (doc['flow-color'] === 'source' ? 'source' : 'target');
 /* the colour a flow is drawn in: its own, or that of the end the diagram names */
@@ -232,12 +233,12 @@ export function removalSaid(doc: Read, at: number): string | undefined {
 export function columnOf(doc: Read, at: number): number[] {
   const laid = laidOut(doc);
   const bar = laid.byNode.get(at);
-  return bar ? laid.columns[bar.column] : [];
+  return bar ? nth(laid.columns, bar.column) : [];
 }
 /* Moves a node's entry so that it is before the node at before, or after the last node of its column where before is
    none; answers it where it is then. */
 function moveEntry(doc: Doc, at: number, column: readonly number[], before: number | undefined): string {
-  const [node] = doc.nodes.splice(at, 1);
+  const [node] = leading(doc.nodes.splice(at, 1), 1);
   const shifted = (place: number): number => (place > at ? place - 1 : place);
   const last = column.filter(one => one !== at).pop();
   const to =
@@ -254,7 +255,7 @@ export function placeInColumn(doc: Doc, at: number, middle: number): string {
   if (!bar) {
     return '';
   }
-  const column = laid.columns[bar.column];
+  const column = nth(laid.columns, bar.column);
   const others = column.filter(one => one !== at);
   const before = others.find(one => {
     const other = present(laid.byNode.get(one), 'laid.byNode.get(one)');

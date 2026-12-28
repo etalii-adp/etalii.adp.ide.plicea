@@ -26,6 +26,7 @@ import { heard, hostOf, until } from '../../../../ide/ide-language/0.0.1/tests/s
 import { DOTNET, ROSLYN, SETTING } from '../installable';
 import { change, nested, opened, runtimeOf, said, tool as service, versionOf } from '../service/service';
 import { io, named, tag } from '../tool';
+import { nth } from '../../../../../core/platform/present';
 
 test('the versions are read from what the language server keeps beside it and from what dotnet writes', () => {
   assert.equal(versionOf('5.10.0-1.26365.3\n'), '5.10.0-1.26365.3');
@@ -181,7 +182,7 @@ test('a group of ways and a way for every such finding are read as Roslyn says t
     asked.push([method, params]);
     return Promise.resolve({ edit: { changes: {} } });
   };
-  assert.deepEqual(await change(reaches[1], ask), { changes: {} });
+  assert.deepEqual(await change(nth(reaches, 1), ask), { changes: {} });
   assert.deepEqual(asked, [
     ['codeAction/resolveFixAll', { title: 'Fix All: Remove unused variable', data: { id: 2 }, scope: 'Project' }],
   ]);
@@ -298,7 +299,7 @@ test(
     assert.deepEqual(written, [{ 'Program.cs': TEXT }]);
     const whole = await call<LanguageRenamed>(
       'fix',
-      { ...place, fix: all.nested[0].id, title: 'In this file', apply: false },
+      { ...place, fix: nth(all.nested, 0).id, title: 'In this file', apply: false },
       writing,
     );
     assert.deepEqual(whole.files, [{ file: 'Program.cs', changes: 1 }]);

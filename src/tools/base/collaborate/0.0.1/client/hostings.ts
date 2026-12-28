@@ -10,6 +10,7 @@ import {
   randomCode,
 } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { sharingReady } from '../service/forms';
+import { nth } from '../../../../../core/platform/present';
 
 /* a collaboration of a page: of one document, or of a hierarchy */
 export type AnyHosting = Hosting | ScopeHosting;
@@ -60,7 +61,7 @@ export class Hostings {
   ): Promise<{ hosting: AnyHosting; link: string }> {
     const before = this.started(item);
     if (before) {
-      return { hosting: before, link: before.address(before.collaboration.links[0]) };
+      return { hosting: before, link: before.address(nth(before.collaboration.links, 0)) };
     }
     /* how the documents are shared, where the page loads it when a collaboration first needs it */
     await sharingReady();
@@ -70,7 +71,7 @@ export class Hostings {
     const meanwhile = this.started(item);
     if (meanwhile) {
       await wire.close();
-      return { hosting: meanwhile, link: meanwhile.address(meanwhile.collaboration.links[0]) };
+      return { hosting: meanwhile, link: meanwhile.address(nth(meanwhile.collaboration.links, 0)) };
     }
     const hosting =
       sharesHierarchy(item) || sharesCompanions(item)

@@ -35,7 +35,7 @@ export const READ_ONLY = 'read-only';
 /* what a folder element holds, as its files give it */
 export interface Held {
   settings: Settings;
-  user?: UserSettings;
+  user?: UserSettings | undefined;
   children: Node[];
   /* the files beside the elements: the ones that are entered as plain files, then the others by name; one in a folder
      that is no element by its path from here */
@@ -54,7 +54,7 @@ export interface Linked {
   settings?: Settings;
   /* the name the files its element is kept as go by where they are named after their folder ('*' in ToolKind.stored):
      that of the file that is there, since a clone has whatever name a person gave its folder */
-  called?: string;
+  called?: string | undefined;
   /* why it cannot be followed, and the branches and tags of its repository where they were read all the same */
   error?: DiskError;
   refs?: string[];
@@ -69,19 +69,19 @@ export interface Node {
   parent?: Node;
   found: Found;
   /* what it holds, once its level was read */
-  held?: Held;
+  held?: Held | undefined;
   /* what is wrong with its own file, once that was read: a conflict, or a document that is not text */
-  wrong?: DiskError;
+  wrong?: DiskError | undefined;
   /* true for a link in the file system that leads out of the project: it is listed, and never read */
   out?: boolean;
   /* the size and the moment of its file when that was read */
-  seen?: string;
+  seen?: string | undefined;
   /* the item as it was last made of this, to tell what changed */
   made?: string;
   /* of a link: where it leads, once it was followed */
-  linked?: Linked;
+  linked?: Linked | undefined;
   /* the link an element is read through, for one that is in a linked project */
-  via?: Node;
+  via?: Node | undefined;
 }
 /* what differs after folders were read again */
 export interface Differences {

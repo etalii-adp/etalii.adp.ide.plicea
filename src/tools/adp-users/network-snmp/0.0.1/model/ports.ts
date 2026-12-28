@@ -4,7 +4,7 @@
 import type { Held } from '../document';
 import { after, compareOids, isUnder } from './oid';
 import { numberOf, rateOf, type Value } from './values';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../../core/platform/present';
 
 const IF = '1.3.6.1.2.1.2.2.1';
 const IFX = '1.3.6.1.2.1.31.1.1.1';
@@ -48,12 +48,12 @@ export interface Port {
   readonly index: string;
   readonly name: string;
   readonly descr: string;
-  readonly alias?: string;
-  readonly mac?: string;
-  readonly mtu?: number;
-  readonly type?: string;
-  readonly admin?: string;
-  readonly oper?: string;
+  readonly alias?: string | undefined;
+  readonly mac?: string | undefined;
+  readonly mtu?: number | undefined;
+  readonly type?: string | undefined;
+  readonly admin?: string | undefined;
+  readonly oper?: string | undefined;
   /** what its lamp shows: up, down, switched off, or one of the rarer states */
   readonly lamp: Lamp;
   /** in bits a second; 0 where the device does not say it */
@@ -119,7 +119,7 @@ export interface Point {
 /** How fast a counter rose between each two readings of it, times a factor. */
 export const ratesOf = (samples: readonly Sample[] | undefined, times = 1): Point[] =>
   (samples ?? []).flatMap((one, at, all) => {
-    const rate = at ? rateOf(all[at - 1], one) : undefined;
+    const rate = at ? rateOf(nth(all, at - 1), one) : undefined;
     return rate === undefined ? [] : [{ at: one.at, value: rate * times }];
   });
 /** The numbers a value was, over time. */

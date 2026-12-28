@@ -2,6 +2,7 @@
    is a list of strokes in a box of -1.6..1.6 by -1..1; a stroke is [x1, y1, x2, y2, weight], and the weight says how densely it is
    dotted. */
 
+import { nth } from '../../../platform/present';
 export type Stroke = [x1: number, y1: number, x2: number, y2: number, weight: number];
 
 const stroke = (strokes: Stroke[], x1: number, y1: number, x2: number, y2: number, w = 1): void => {
@@ -37,7 +38,7 @@ const arc = (
 type Point = [x: number, y: number];
 const line = (strokes: Stroke[], points: Point[], wt = 1): void => {
   for (let i = 1; i < points.length; i++) {
-    stroke(strokes, points[i - 1][0], points[i - 1][1], points[i][0], points[i][1], wt);
+    stroke(strokes, nth(points, i - 1)[0], nth(points, i - 1)[1], nth(points, i)[0], nth(points, i)[1], wt);
   }
 };
 
@@ -66,8 +67,8 @@ export function shapeSilos(): Stroke[] {
   ];
   /* a link leaves one silo's side and enters another's, dashed; a broken one has a gap in the middle */
   const link = (i: number, j: number, broken = false): void => {
-    const [x1, y1, r1] = silos[i];
-    const [x2, y2, r2] = silos[j];
+    const [x1, y1, r1] = nth(silos, i);
+    const [x2, y2, r2] = nth(silos, j);
     const d = Math.hypot(x2 - x1, y2 - y1);
     const ux = (x2 - x1) / d;
     const uy = (y2 - y1) / d;
@@ -214,7 +215,7 @@ export function shapeHandshake(): Stroke[] {
   flow(-0.42, 0.2, -1.05, 0.3);
   const trace = (points: Point[]): void => {
     wire(points);
-    const end = points[points.length - 1];
+    const end = nth(points, points.length - 1);
     dot(end[0] + 0.045, end[1]);
   };
   trace([

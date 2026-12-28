@@ -3,7 +3,7 @@
    Commit and Rollback of the files that are named and of no other, the shelf, fetching and updating from a remote,
    and pushing to one. Each test makes a repository, and git in a terminal says what happened to it. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { chmod, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -128,7 +128,7 @@ test('the state of a root is what git says in a terminal: the branch, its upstre
   git('commit', '--quiet', '-am', 'A line in the notes');
   const { read, changes, close } = await opened(folder);
 
-  let root = (await read()).roots[0];
+  let root = nth((await read()).roots, 0);
   assert.deepEqual(
     [root.branch, root.detached, root.upstream, root.ahead, root.behind, root.operation, root.unavailable],
     ['main', '', 'origin/main', 1, 0, Operation.UNSPECIFIED, ''],
@@ -195,10 +195,10 @@ test('the state of a root is what git says in a terminal: the branch, its upstre
   /* no branch: the tag the commit carries, or the commit */
   git('stash', '--quiet', '--include-untracked');
   git('switch', '--quiet', '--detach', 'v1.0');
-  root = (await (await opened(folder)).read()).roots[0];
+  root = nth((await (await opened(folder)).read()).roots, 0);
   assert.deepEqual([root.branch, root.detached, root.upstream], ['', 'v1.0', '']);
   git('switch', '--quiet', '--detach', 'main');
-  root = (await (await opened(folder)).read()).roots[0];
+  root = nth((await (await opened(folder)).read()).roots, 0);
   assert.deepEqual([root.branch, root.detached], ['', git('rev-parse', 'HEAD').trim().slice(0, 7)]);
   close();
   closeAgain();
@@ -221,11 +221,11 @@ test('a project in a folder of a repository has the changes of that folder, and 
     'new: new.md UNVERSIONED',
     'Notes: notes.md MODIFIED in Changes',
   ]);
-  assert.equal((await read()).roots[0].branch, 'main');
+  assert.equal(nth((await read()).roots, 0).branch, 'main');
   /* the last commit is the repository's, whatever it changed: it is the one an amended commit replaces */
   git('commit', '--quiet', '-m', 'Beside the project', '--', 'outside.txt');
   await workspace.opened.changed(projectId, ['notes.md']);
-  assert.equal((await read()).roots[0].lastMessage, 'Beside the project');
+  assert.equal(nth((await read()).roots, 0).lastMessage, 'Beside the project');
   close();
 });
 
@@ -233,7 +233,7 @@ test('a folder in no repository, and a repository with no commit yet, are a proj
   const alone = join(await tempFolder('git-none'), 'shop');
   await write(alone, SHOP);
   const none = await opened(alone);
-  const root = (await none.read()).roots[0];
+  const root = nth((await none.read()).roots, 0);
   assert.deepEqual(
     [root.unavailable, root.branch, root.changes.length],
     ['This folder is in no git repository.', '', 0],
@@ -250,11 +250,11 @@ test('a folder in no repository, and a repository with no commit yet, are a proj
   for (const [key, value] of [
     ['user.name', 'A test'],
     ['user.email', 'test@example.test'],
-  ]) {
+  ] as const) {
     execFileSync('git', ['config', key, value], { cwd: fresh });
   }
   const made = await opened(fresh);
-  const first = (await made.read()).roots[0];
+  const first = nth((await made.read()).roots, 0);
   assert.deepEqual([first.unavailable, first.branch, first.detached, first.refs.length], ['', 'trunk', '', 0]);
   assert.deepEqual([first.fetched, first.lastMessage], ['Never fetched', '']);
   const all = await made.changes();
@@ -289,8 +289,8 @@ test('a folder in no repository, and a repository with no commit yet, are a proj
 test('what git did in a terminal shows by itself: git’s own folder is watched', async () => {
   const { folder, git } = await shop('git-watched');
   const { read, told, changes, page, close } = await opened(folder, true);
-  assert.equal((await read()).roots[0].branch, 'main');
-  const branchTold = (): string | undefined => told().at(-1)?.roots[0].branch;
+  assert.equal(nth((await read()).roots, 0).branch, 'main');
+  const branchTold = (): string | undefined => told().at(-1)?.roots[0]?.branch;
 
   /* another branch, with nothing changed in the files */
   git('switch', '--quiet', '-c', 'features/one');
@@ -298,16 +298,16 @@ test('what git did in a terminal shows by itself: git’s own folder is watched'
   /* a commit in a terminal: the changes are gone, and the branch is at another commit */
   await write(folder, { 'notes.md': '# Notes\n\nA line.\n' });
   await until('the window was told of the change', async () => (await changes()).length === 1);
-  await until('the change was told', () => told().at(-1)?.roots[0].changes.length === 1);
+  await until('the change was told', () => told().at(-1)?.roots[0]?.changes.length === 1);
   const before = told().length;
   git('commit', '--quiet', '-am', 'A line');
   await until(
     'the window was told of the commit',
-    () => told().length > before && present(told().at(-1), 'told().at(-1)').roots[0].changes.length === 0,
+    () => told().length > before && nth(present(told().at(-1), 'told().at(-1)').roots, 0).changes.length === 0,
   );
   assert.equal(
     present(
-      present(told().at(-1), 'told() .at(-1)').roots[0].refs.find(ref => ref.name === 'features/one'),
+      nth(present(told().at(-1), 'told() .at(-1)').roots, 0).refs.find(ref => ref.name === 'features/one'),
       'the one asked of told',
     ).hash,
     git('rev-parse', '--short', 'HEAD').trim(),
@@ -319,18 +319,18 @@ test('what git did in a terminal shows by itself: git’s own folder is watched'
     () =>
       !!told()
         .at(-1)
-        ?.roots[0].refs.some(ref => ref.name === 'v2.0'),
+        ?.roots[0]?.refs.some(ref => ref.name === 'v2.0'),
   );
   git('switch', '--quiet', 'main');
   await write(folder, { 'notes.md': '# Notes\n\nAnother line.\n' });
   git('commit', '--quiet', '-am', 'Another line');
   assert.throws(() => git('merge', '--quiet', 'features/one'));
-  await until('the window was told of the merge', () => told().at(-1)?.roots[0].operation === Operation.MERGE);
+  await until('the window was told of the merge', () => told().at(-1)?.roots[0]?.operation === Operation.MERGE);
   assert.deepEqual(await changes(), ['Notes: notes.md CONFLICTED in Changes']);
   git('merge', '--abort');
   await until(
     'the window was told the merge is over',
-    () => told().at(-1)?.roots[0].operation === Operation.UNSPECIFIED,
+    () => told().at(-1)?.roots[0]?.operation === Operation.UNSPECIFIED,
   );
   /* every event has a revision of its own, which only goes up, and is of nobody's call */
   const revisions = page.events.filter(event => event.store === 'Git').map(event => event.revision);
@@ -547,7 +547,7 @@ test('a commit takes the files that are named and no other, with the message as 
     [id('Shop'), '../../outside.txt'],
     [id('Shop'), '/etc/passwd'],
     [id('Docs'), '../../../outside.txt'],
-  ]) {
+  ] as const) {
     const no = await refused(call(Git.method.commit, { projectId, message: 'x', files: [{ itemId, path }] }));
     assert.equal(no.code, 'gone', path);
   }
@@ -589,17 +589,17 @@ test('a commit takes the files that are named and no other, with the message as 
   );
   assert.deepEqual(
     [
-      present(told().at(-1), 'told().at(-1)').roots[0].changes.length,
+      nth(present(told().at(-1), 'told().at(-1)').roots, 0).changes.length,
       present(told().at(-1), 'told().at(-1)').recentMessages,
     ],
     [2, [message]],
   );
   assert.equal(
-    present(told().at(-1), 'told().at(-1)').roots[0].refs[0].hash,
+    nth(nth(present(told().at(-1), 'told().at(-1)').roots, 0).refs, 0).hash,
     git('rev-parse', '--short', 'HEAD').trim(),
   );
   /* the message of the last commit is told whole: an amended commit starts from it */
-  assert.equal(present(told().at(-1), 'told().at(-1)').roots[0].lastMessage, message);
+  assert.equal(nth(present(told().at(-1), 'told().at(-1)').roots, 0).lastMessage, message);
 
   /* amend: the last commit is another one, with what it had and what is named now */
   const amended = await call(Git.method.commit, {
@@ -621,7 +621,7 @@ test('a commit takes the files that are named and no other, with the message as 
     [count(), git('log', '-1', '--format=%s').trim(), committed().length],
     [2, 'The notes and the guide', 3],
   );
-  assert.equal((await read()).roots[0].lastMessage, 'The notes and the guide');
+  assert.equal(nth((await read()).roots, 0).lastMessage, 'The notes and the guide');
   assert.deepEqual((await read()).recentMessages, [
     'The notes and the guide',
     'Change the notes and the guide',
@@ -861,7 +861,7 @@ test('a file a terminal made or deleted is told under the item it is of at once:
   const { read, told, items, id, page, close } = await opened(folder);
   await read();
   const ownerOf = (snapshot: GitSnapshot, path: string): string | undefined =>
-    snapshot.roots[0].changes.find(group => group.files.some(file => file.path === path))?.itemId;
+    nth(snapshot.roots, 0).changes.find(group => group.files.some(file => file.path === path))?.itemId;
   /* nobody watches here, as in the moment before a watcher says what changed: the state is asked for, and what is
      answered and what every window is told has the new file under an item of its own, which the windows were told of
      first, and at no time under the folder it is in */
@@ -907,7 +907,7 @@ test('whoever asks while the folder of a new file is read again waits for that r
   await read();
   await other.read();
   const ownerOf = (snapshot: GitSnapshot, path: string): string | undefined =>
-    snapshot.roots[0].changes.find(group => group.files.some(file => file.path === path))?.itemId;
+    nth(snapshot.roots, 0).changes.find(group => group.files.some(file => file.path === path))?.itemId;
   /* Two windows ask at the same moment, time and again: the first finds that the file is of no item it knows and reads
      its folder again, and whoever finds the file asked for already, the other window or what every window is told,
      says nothing of it before that is done. */
@@ -939,14 +939,14 @@ test('what git did in a terminal is told although a call that only reads found i
   const { folder, git } = await shop('git-read-first');
   const { read, told, call, projectId, page, close } = await opened(folder);
   const head = (snapshot: GitSnapshot | undefined): string | undefined =>
-    snapshot?.roots[0].refs.find(ref => ref.name === 'main')?.hash;
+    snapshot?.roots[0]?.refs.find(ref => ref.name === 'main')?.hash;
   await read();
   const from = page.events.length;
   /* a commit in a terminal, and before any watcher says so a window reads the log and a commit: both ask git for the
      state as it is now, and the window that showed the state before is told that it is another */
   git('commit', '--quiet', '--allow-empty', '-m', 'In a terminal');
   const now = git('rev-parse', '--short', 'HEAD').trim();
-  assert.equal((await call(Git.method.log, { projectId, limit: 10 })).commits[0].hash, now);
+  assert.equal(nth((await call(Git.method.log, { projectId, limit: 10 })).commits, 0).hash, now);
   await call(Git.method.readCommit, { projectId, hash: now });
   await until('the window is told of the commit', () => head(told(from).at(-1)) === now);
   assert.equal(told(from).length, 1);
@@ -997,7 +997,7 @@ test('the shelf sets changes aside and brings them back, whole or file by file, 
   assert.deepEqual(status(), [' M outside.txt', ' M projects/shop/docs/guide.md']);
 
   /* one file comes back, into a changelist, and is taken off the shelf */
-  const [one] = (await call(Git.method.readShelf, { projectId })).shelved;
+  const [one] = leading((await call(Git.method.readShelf, { projectId })).shelved, 1);
   await call(Git.method.addChangelist, { projectId, name: 'Later', active: false });
   const later = present(
     (await read()).changelists.find(list => list.name === 'Later'),
@@ -1056,7 +1056,7 @@ test('the shelf sets changes aside and brings them back, whole or file by file, 
   assert.equal(await text('docs/guide.md'), '# Guide\n');
   await write(repository, { 'projects/shop/docs/guide.md': '# Guide\n\nOther.\n' });
   git('commit', '--quiet', '-m', 'Another guide', '--', 'projects/shop/docs/guide.md');
-  const [guide] = (await call(Git.method.readShelf, { projectId })).shelved;
+  const [guide] = leading((await call(Git.method.readShelf, { projectId })).shelved, 1);
   assert.equal(
     (await call(Git.method.unshelve, { projectId, id: guide.id, remove: true })).message,
     'Unshelved 1 file, with conflicts in docs/guide.md',
@@ -1140,7 +1140,7 @@ test('an update fetches and then merges or rebases, with local changes set aside
     (await call(Git.method.readShelf, { projectId })).shelved.map(
       one => `${one.deleted ? '(deleted) ' : ''}${one.name}: ${one.files.map(file => file.path).join(', ')}`,
     );
-  const far = async (): Promise<number[]> => (root => [root.ahead, root.behind])((await read()).roots[0]);
+  const far = async (): Promise<number[]> => (root => [root.ahead, root.behind])(nth((await read()).roots, 0));
 
   /* nothing to take in */
   const none = await call(Git.method.update, { projectId, how: UpdateHow.MERGE });
@@ -1201,7 +1201,7 @@ test('an update fetches and then merges or rebases, with local changes set aside
   const kept = await shelf();
   assert.equal(kept.length, 1);
   assert.match(
-    kept[0],
+    nth(kept, 0),
     /^\(deleted\) Uncommitted changes before Update at \d+ \w+ \d{4}, \d\d:\d\d \[Later\]: docs\/plain\/loose\.txt$/,
   );
 
@@ -1263,7 +1263,7 @@ test('an update that meets a conflict says so and keeps the local changes on the
     'plain/loose.txt MODIFIED in Changes',
   ]);
   assert.deepEqual(await shelf(), ['(deleted) docs/plain/loose.txt']);
-  assert.equal((await read()).roots[0].operation, Operation.UNSPECIFIED);
+  assert.equal(nth((await read()).roots, 0).operation, Operation.UNSPECIFIED);
   await rm(join(folder, 'docs', 'clash.md'));
 
   /* both changed the same line: the merge stops at the conflict, which is said, and what was not committed stays on
@@ -1274,7 +1274,7 @@ test('an update that meets a conflict says so and keeps the local changes on the
   const stopped = await call(Git.method.update, { projectId, how: UpdateHow.MERGE });
   assert.match(stopped.message, /^origin\/main was merged with a conflict in 1 file\. /);
   assert.match(stopped.message, /on the shelf/);
-  const root = (await read()).roots[0];
+  const root = nth((await read()).roots, 0);
   assert.equal(root.operation, Operation.MERGE);
   assert.ok((await changes()).includes('Notes: notes.md CONFLICTED in Changes'), (await changes()).join());
   assert.equal(await text('docs/plain/loose.txt'), 'loose\n');
@@ -1323,7 +1323,7 @@ test('a push says what goes out before it goes, sends it, makes a new branch on 
   const there = gitIn(remote);
   const at = (where: Terminal, name: string): string => where('rev-parse', name).trim();
   const far = async (): Promise<Array<string | number>> =>
-    (root => [root.branch, root.upstream, root.ahead, root.behind])((await read()).roots[0]);
+    (root => [root.branch, root.upstream, root.ahead, root.behind])(nth((await read()).roots, 0));
   /* what would go out: the commits by the first line of their message, each with the files of the project it
      changed */
   const going = async (): Promise<string[]> =>
@@ -1357,15 +1357,15 @@ test('a push says what goes out before it goes, sends it, makes a new branch on 
     'Loose and more: docs/plain/loose.txt MODIFIED, docs/plain/more.txt ADDED',
     'Mine: notes.md MODIFIED',
   ]);
-  const files = (await call(Git.method.outgoing, { projectId })).commits[2].files;
-  assert.deepEqual([files[0].itemId, files[0].previousPath], [id('Notes'), '']);
+  const files = nth((await call(Git.method.outgoing, { projectId })).commits, 2).files;
+  assert.deepEqual([nth(files, 0).itemId, nth(files, 0).previousPath], [id('Notes'), '']);
   assert.notEqual(at(there, 'main'), at(git, 'main'));
   const from = told().length;
   assert.equal((await call(Git.method.push, { projectId })).message, 'Pushed 3 commits to origin/main');
   assert.equal(at(there, 'main'), at(git, 'main'));
   assert.deepEqual(await far(), ['main', 'origin/main', 0, 0]);
   /* every window is told that nothing is left to push */
-  assert.equal(told(from).at(-1)?.roots[0].ahead, 0);
+  assert.equal(told(from).at(-1)?.roots[0]?.ahead, 0);
   assert.deepEqual(await going(), []);
 
   /* somebody pushed meanwhile: the push is rejected, which is told apart from any other refusal, and the remote is
@@ -1479,7 +1479,7 @@ test('a commit that is asked to push as well commits and then pushes, and a firs
     ['origin', 'main', true, git('log', '--format=%s').trim().split('\n')],
   );
   assert.deepEqual(
-    first.commits[0].files.map(file => `${file.path} ${ChangeState[file.state]}`),
+    nth(first.commits, 0).files.map(file => `${file.path} ${ChangeState[file.state]}`),
     ['notes.md MODIFIED'],
   );
   assert.ok(
@@ -1489,7 +1489,7 @@ test('a commit that is asked to push as well commits and then pushes, and a firs
   );
   assert.equal((await call(Git.method.push, { projectId })).message, 'Pushed main to new branch origin/main');
   assert.equal(gitIn(remote)('rev-parse', 'main'), git('rev-parse', 'main'));
-  assert.equal((await read()).roots[0].upstream, 'origin/main');
+  assert.equal(nth((await read()).roots, 0).upstream, 'origin/main');
   /* with a remote the commit goes out with it */
   await write(repository, { 'notes.md': '# Notes\n\nTwo.\n' });
   assert.equal((await commitAndPush('Two')).message, 'Committed 1 file to main and pushed to origin/main');
@@ -1500,7 +1500,7 @@ test('a commit that is asked to push as well commits and then pushes, and a firs
 test('a branch is made, checked out, renamed, deleted and restored, and a tag or a commit is checked out with no branch', async () => {
   const { repository, folder, git } = await shop('git-branches');
   const { call, projectId, read, close } = await opened(folder);
-  const root = async () => (await read()).roots[0];
+  const root = async () => nth((await read()).roots, 0);
   const branches = async () => (await root()).refs.filter(ref => ref.kind === RefKind.LOCAL).map(ref => ref.name);
 
   assert.equal(
@@ -1728,7 +1728,7 @@ test('a branch is merged and rebased with the changes set aside, stops at a conf
     stopped.message,
     /^features\/one was merged with a conflict in 1 file\. Resolve it and conclude the merge\. Your uncommitted changes are on the shelf as "Uncommitted changes before Merge at .* \[Changes\]", and come back with "Unshelve"\.$/,
   );
-  assert.equal((await read()).roots[0].operation, Operation.MERGE);
+  assert.equal(nth((await read()).roots, 0).operation, Operation.MERGE);
   /* in the middle of it nothing else moves the branch */
   for (const asked of [
     call(Git.method.checkout, { projectId, ref: 'features/one' }),

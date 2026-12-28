@@ -3,6 +3,7 @@
    apart, and whether a place is inside an area. A place is its longitude and latitude, as GeoJSON has it. */
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import type { GeoFeature, Geometry, Position } from './geojson';
+import { nth } from '../../../../core/platform/present';
 
 type Place = Readonly<Position>;
 type Feature = DeepReadonly<GeoFeature>;
@@ -218,15 +219,15 @@ export function inside(place: Place, rings: ReadonlyArray<readonly Place[]>): bo
   const within = (ring: readonly Place[]): boolean => {
     let isIn = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [x1, y1] = ring[i];
-      const [x2, y2] = ring[j];
+      const [x1, y1] = nth(ring, i);
+      const [x2, y2] = nth(ring, j);
       if (y1 > place[1] !== y2 > place[1] && place[0] < ((x2 - x1) * (place[1] - y1)) / (y2 - y1) + x1) {
         isIn = !isIn;
       }
     }
     return isIn;
   };
-  return rings.length > 0 && within(rings[0]) && !rings.slice(1).some(within);
+  return rings.length > 0 && within(nth(rings, 0)) && !rings.slice(1).some(within);
 }
 /* whether something of a feature is inside an area */
 export function isWithin(feature: Feature, area: Feature): boolean {

@@ -24,6 +24,14 @@ export const membersIn = <T extends object>(of: T): Array<Member<T>> =>
     return isThere(value) ? [[name, value]] : [];
   });
 
+/* what `stated` gives: the members that may be undefined are ones that may be left out */
+type Stated<T> = { [K in keyof T as undefined extends T[K] ? never : K]: T[K] } & {
+  [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined>;
+};
+/* The members of an object without those that are undefined, for what tells a member that is undefined from one that is
+   not there, as the types of the browser, of protobuf and of Preact do (ADP-CONFIG-002). */
+export const stated = <T extends object>(of: T): Stated<T> => knownAs<Stated<T>>(Object.fromEntries(membersIn(of)));
+
 /* An object as a table of whatever it holds, for code that reads or writes its members by names it was given. It is the
    same object, so what is written is written in it, and what is read has to be looked at before it is used. */
 export const fieldsOf = (of: object): Record<string, unknown> => of as Record<string, unknown>;

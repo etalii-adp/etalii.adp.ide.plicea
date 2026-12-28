@@ -12,6 +12,7 @@ import { protocol } from '../model/protocol';
 import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/model/findings';
 import { calls } from '../service/calls/calls';
 import { addressOf } from '../service/calls/exchange';
+import { nth, present } from '../../../../../core/platform/present';
 
 let server: Server;
 let base = '';
@@ -65,7 +66,7 @@ const sent = (request: Record<string, unknown>, more = {}): Promise<Answer> =>
 const echoed = async (request: Record<string, unknown>): Promise<Echo> => {
   const answer = await sent(request);
   assert.equal(answer.error, undefined);
-  return JSON.parse(textIn(answer.received[0]) ?? '') as Echo;
+  return JSON.parse(textIn(nth(answer.received, 0)) ?? '') as Echo;
 };
 
 test('it sends the parameters, headers, cookies and body of a request', async () => {
@@ -99,7 +100,7 @@ test('it sends a form and a multipart form', async () => {
   ];
   assert.equal((await echoed({ method: 'POST', send: 'form', form })).body, 'a=1+2&b=%C3%A9');
   const parts = await echoed({ method: 'POST', send: 'multipart', form });
-  const mark = parts.headers['content-type'].split('boundary=')[1];
+  const mark = present(parts.headers['content-type'], "parts.headers['content-type']").split('boundary=')[1];
   assert.equal(parts.body.split(`--${mark}`).length, 4);
   assert.match(parts.body, /name="b"\r\n\r\né\r\n/);
 });
@@ -124,7 +125,7 @@ test('it follows a redirect, or says that there is one', async () => {
   ]);
 });
 test('it unpacks an answer', async () => {
-  assert.equal(textIn((await sent({ url: `${base}/zipped` })).received[0]), '{"zipped":true}');
+  assert.equal(textIn(nth((await sent({ url: `${base}/zipped` })).received, 0)), '{"zipped":true}');
 });
 test('an answer is valid by the checks of its request, or by its status', async () => {
   assert.equal((await sent({})).valid, true);
@@ -155,7 +156,7 @@ test('a secret is sent and never told', async () => {
   assert.match((await made(calls, 'send', { request: 'r' }, host)).error ?? '', /key/);
   await made(calls, 'set_secret', { variable: 'v', value: 'hush-hush' }, host);
   const answer = await made(calls, 'send', { request: 'r' }, host);
-  const got = JSON.parse(textIn(answer.received[0]) ?? '') as Echo;
+  const got = JSON.parse(textIn(nth(answer.received, 0)) ?? '') as Echo;
   assert.equal(got.headers.authorization, 'Bearer hush-hush');
   assert.ok(!JSON.stringify(answer.log.filter(line => line.way !== 'heard')).includes('hush'));
   assert.ok(!answer.address.includes('hush'));

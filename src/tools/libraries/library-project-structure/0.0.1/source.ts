@@ -1,6 +1,7 @@
 /* What the readers of source share: a type as the source says it, whatever the language, and the small steps a reading
    of a text is made of. A language reads its own source (the tool of each has its reader), and hands the canvas the
    types it found as these. */
+import { nth } from '../../../../core/platform/present';
 
 /** What a type, a module or a function can be, in every language: each has a box of UML of the same name (figures.ts). */
 export const FORMS = [
@@ -59,13 +60,13 @@ export function closed(code: string, at: number, open: string, close: string): n
 }
 /** The same for a round, a square or a curly bracket, whichever is at the place. */
 export function closedAny(code: string, at: number): number {
-  const sort = '([{'.indexOf(code[at]);
-  return sort < 0 ? at + 1 : closed(code, at, '([{'[sort], ')]}'[sort]);
+  const sort = '([{'.indexOf(code[at] ?? ' ');
+  return sort < 0 ? at + 1 : closed(code, at, nth('([{', sort), nth(')]}', sort));
 }
 /** The place of the first character at or after a place that is no space. */
 export function pastSpace(code: string, at: number): number {
   let i = at;
-  while (i < code.length && /\s/.test(code[i])) {
+  while (i < code.length && /\s/.test(nth(code, i))) {
     i++;
   }
   return i;
@@ -76,9 +77,9 @@ export function parted(text: string, mark = ','): string[] {
   let depth = 0;
   let from = 0;
   for (let i = 0; i < text.length; i++) {
-    if ('<([{'.includes(text[i])) {
+    if ('<([{'.includes(nth(text, i))) {
       depth++;
-    } else if ('>)]}'.includes(text[i]) && !isArrow(text, i)) {
+    } else if ('>)]}'.includes(nth(text, i)) && !isArrow(text, i)) {
       depth--;
     } else if (text[i] === mark && depth === 0) {
       parts.push(text.slice(from, i));

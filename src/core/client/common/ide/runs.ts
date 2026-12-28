@@ -19,6 +19,7 @@ import { pagePortal } from './portal';
 import { act, openedProject } from './storage';
 import { toolHost } from './tool-host';
 import { RunsMenu, RunWidget } from './runs.tsx';
+import { present } from '../../../platform/present';
 
 /* how many configurations Recent Configurations lists */
 const RECENT = 5;
@@ -44,8 +45,8 @@ const startedBy = (kind: string): RunConfiguration[] =>
   ofKind(kind).map(item => ({
     id: item.id,
     label: item.name,
-    icon: KINDS[kind].icon,
-    group: KINDS[kind].label + 's',
+    icon: present(KINDS[kind], 'KINDS[kind]').icon,
+    group: present(KINDS[kind], 'KINDS[kind]').label + 's',
     run: () => void act(openedProject().status.run(item, true)),
   }));
 

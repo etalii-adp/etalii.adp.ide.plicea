@@ -54,6 +54,7 @@ import {
   whyNotRelation,
 } from '../operations';
 import { isShortGuid } from '../../../../../core/platform/ids';
+import { nth } from '../../../../../core/platform/present';
 
 export const functionsOf = (language: StructureLanguage): ReadonlyArray<AgentFunction<Doc>> => [
   agentFunction<Doc>(
@@ -427,7 +428,7 @@ export const functionsOf = (language: StructureLanguage): ReadonlyArray<AgentFun
       return {
         document: doc,
         said: `Took ${names} away${relations ? `, with ${relations} relation${relations === 1 ? '' : 's'}` : ''}.`,
-        label: `Remove ${going.length === 1 ? calledOf(going[0]) : `${going.length} elements`}`,
+        label: `Remove ${going.length === 1 ? calledOf(nth(going, 0)) : `${going.length} elements`}`,
       };
     },
   ),

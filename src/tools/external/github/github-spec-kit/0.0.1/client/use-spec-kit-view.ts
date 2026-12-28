@@ -16,7 +16,7 @@ import { type Heading, headingsOf, treeOf } from '../../../../../base/library-ma
 import { type Dispatch, type StateUpdater, useEffect, useMemo, useState } from 'preact/hooks';
 import type { Look, SpecKitPage, Together } from './opened';
 import { KEYS, type KeyScope, type Presence } from '../../../../../../core/client/common/tool/kit';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 
 export const percent = (done: number, all: number): number => (all ? Math.round((done / all) * 100) : 0);
 
@@ -232,7 +232,9 @@ export function useSpecKitView(props: { page: SpecKitPage }): DrawnSpecKitView {
     }
     page.clipboard(promptOf(feature.folder, tasks)).then(
       () => {
-        page.toast(tasks.length === 1 ? `Prompt for ${tasks[0].id} copied` : `Prompt for ${tasks.length} tasks copied`);
+        page.toast(
+          tasks.length === 1 ? `Prompt for ${nth(tasks, 0).id} copied` : `Prompt for ${tasks.length} tasks copied`,
+        );
       },
       () => {
         page.failed('The clipboard could not be written. Nothing was copied.');

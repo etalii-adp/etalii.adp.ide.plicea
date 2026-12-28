@@ -15,6 +15,7 @@ import { programGit } from '../../src/core/git/program/answers';
 import type { GitRow } from '../../src/core/git/program/run';
 import { ask, said } from './git-asking';
 import { utcOfGit } from './git-utc';
+import { leading } from '../../src/core/platform/present';
 
 process.env.TZ = 'UTC';
 const top = mkdtempSync(join(tmpdir(), 'local-remote-'));
@@ -46,7 +47,10 @@ interface Side {
   other: string;
 }
 function side(name: string): Side {
-  const [repo, remote, other] = ['repo', 'remote.git', 'other'].map(part => join(top, name, part));
+  const [repo, remote, other] = leading(
+    ['repo', 'remote.git', 'other'].map(part => join(top, name, part)),
+    3,
+  );
   fs.mkdirSync(repo, { recursive: true });
   time = Date.parse('2026-02-01T09:00:00Z') / 1000;
   plain(repo, 'init', '--quiet', '--initial-branch=develop');

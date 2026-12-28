@@ -69,7 +69,7 @@ export function talkCalls(
   connects: (request: NetRequest) => SocketAsked,
 ): ToolCalls {
   /* the connection of a request, by the id or the name it is asked with */
-  const keyIn = async (host: ToolServiceHost, request: string): Promise<{ id: string; talk?: Line }> => {
+  const keyIn = async (host: ToolServiceHost, request: string): Promise<{ id: string; talk?: Line | undefined }> => {
     const id = await idIn(document, host, request, talks);
     return { id, talk: talks.get(keyOf(host, id)) };
   };

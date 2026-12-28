@@ -11,6 +11,7 @@ import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { dotnetCalls } from '../public';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { present } from '../../../../../core/platform/present';
 
 const skip = process.platform === 'win32';
 const tool = { kind: { called: 'code-net-project' }, io: { commands: ['dotnet'] } };
@@ -87,7 +88,10 @@ test(
       push: () => undefined,
     });
     await mkdir(join(root, 'src', 'One'), { recursive: true });
-    const call = dotnetCalls(debugs, { solution: true, debuggerOf: 'netproj' }).debug_start;
+    const call = present(
+      dotnetCalls(debugs, { solution: true, debuggerOf: 'netproj' }).debug_start,
+      "dotnetCalls(debugs, { solution: true, debuggerOf: 'netproj' }).debug_start",
+    );
     assert.deepEqual(call.arguments.required, ['project']);
     /* a debugger that ends at once is no session */
     await assert.rejects(Promise.resolve(call.run({ project: 'src/One/One.csproj' }, host)));
@@ -115,7 +119,7 @@ test('the agent lists the tests of a project as its source says them', { skip },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,
   });
-  const { discover } = dotnetCalls(tool, { solution: false });
+  const discover = present(dotnetCalls(tool, { solution: false }).discover, 'discover');
   const said = async (args: Record<string, unknown>): Promise<string> =>
     discover.agent?.said(await discover.run(args, host), args) ?? '';
   assert.match(

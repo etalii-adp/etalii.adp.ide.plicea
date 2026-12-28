@@ -32,7 +32,7 @@ export function leadsOf(address: string, threads: ReadonlyArray<{ id: string }>)
 }
 
 /** The page of a thread at Claude, where its source names one that is https: no other address is opened. */
-export const pageOf = ({ href }: { readonly href?: string }): string | undefined =>
+export const pageOf = ({ href }: { readonly href?: string | undefined }): string | undefined =>
   href && /^https:\/\//i.test(href) ? href : undefined;
 
 /** Follows a link of the conversation an item shows: in the browser, in Plicea, or by choosing a thread. */

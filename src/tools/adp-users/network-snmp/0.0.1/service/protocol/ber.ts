@@ -3,6 +3,7 @@
    comes from anybody. */
 import type { Held, SettableForm, ValueForm } from '../../document';
 import { partsOf } from '../../model/oid';
+import { leading, nth, present } from '../../../../../../core/platform/present';
 
 export const TAG = {
   integer: 0x02,
@@ -51,7 +52,7 @@ export function integer(value: number | bigint, tag: number = TAG.integer): Uint
   do {
     octets.unshift(Number(left & 0xffn));
     left >>= 8n;
-  } while (!((left === 0n && octets[0] < 0x80) || (left === -1n && octets[0] >= 0x80)));
+  } while (!((left === 0n && nth(octets, 0) < 0x80) || (left === -1n && nth(octets, 0) >= 0x80)));
   return encoded(tag, Uint8Array.from(octets));
 }
 export const octets = (value: Uint8Array | string): Uint8Array =>
@@ -62,7 +63,7 @@ export function oid(value: string): Uint8Array {
   if (!parts || parts.length < 2) {
     throw new Error(`"${value}" is no object identifier.`);
   }
-  const [first, second, ...others] = parts;
+  const [first, second, ...others] = leading(parts, 2);
   const bytes: number[] = [];
   for (const part of [40 * first + second, ...others]) {
     const group = [part % 128];
@@ -151,7 +152,7 @@ export class Reader {
     if (this.at >= this.bytes.length) {
       throw new Error('The answer ends before it is whole.');
     }
-    return this.bytes[this.at++];
+    return nth(this.bytes, this.at++);
   }
 }
 const unsigned = (bytes: Uint8Array): bigint => bytes.reduce((sum, byte) => (sum << 8n) | BigInt(byte), 0n);
@@ -195,7 +196,7 @@ export function heldOf(name: string, { tag, content }: Read): Held {
     return { oid: name, type: 'integer', value: String(signed(content)) };
   }
   if (tag in NUMBERS) {
-    return { oid: name, type: NUMBERS[tag], value: String(unsigned(content)) };
+    return { oid: name, type: present(NUMBERS[tag], 'NUMBERS[tag]'), value: String(unsigned(content)) };
   }
   if (tag === TAG.octets) {
     const text = textRead(content);

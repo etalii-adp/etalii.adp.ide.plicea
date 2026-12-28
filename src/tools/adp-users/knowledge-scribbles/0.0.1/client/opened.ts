@@ -16,7 +16,7 @@ import {
   type ToolHost,
   zoomedAround,
 } from '../../../../../core/client/common/tool/kit';
-import { present } from '../../../../../core/platform/present';
+import { leading, present } from '../../../../../core/platform/present';
 import type { Frame, Handle } from './geometry/touched';
 import type { Deed } from './opened/words-of-scribbles';
 import { PEN_LOOKS, said, tenth } from './geometry/traced';
@@ -93,7 +93,7 @@ export type Pointers = Map<number, { x: number; y: number }>;
 
 /* what the pointers that are down do to the view they started on: one moves it, two zoom and move it */
 export function moved(from: PlaneView, began: Pointers, now: Pointers): PlaneView {
-  const [first, second] = [...began.keys()];
+  const [first, second] = leading([...began.keys()], 1);
   const [a, b] = [present(began.get(first), 'began.get(first)'), present(now.get(first), 'now.get(first)')];
   if (second === undefined || !now.has(second)) {
     return { k: from.k, x: from.x + b.x - a.x, y: from.y + b.y - a.y };
@@ -137,8 +137,8 @@ export const ties = (doing: Acting): doing is Tying =>
 /* a line as it would be, and the shape and the anchor point of it that its dragged end is on */
 export interface Tied {
   line: ScribblesLine;
-  on?: string;
-  anchor?: string;
+  on?: string | undefined;
+  anchor?: string | undefined;
 }
 
 /* What a move, a scaling or a turn comes to with the pointer at a place of the surface: how the layer of the
@@ -278,7 +278,7 @@ export interface DrawnScribbles {
   at: RefObject<PlaneView>;
   trail: readonly ScribblesObject[] | null;
   hover: Dispatch<StateUpdater<string | undefined>>;
-  typing: { object: ScribblesObject; fresh?: TextLook; typed: Typed } | null;
+  typing: { object: ScribblesObject; fresh?: TextLook | undefined; typed: Typed } | null;
   shift: HeldSelect;
   select: (ids: readonly string[]) => void;
   spot: RefObject<{ x: number; y: number } | null>;
@@ -294,11 +294,11 @@ export interface DrawnScribbles {
   marked: ScribblesObject[];
   ids: string[];
   lone: ScribblesLine | null;
-  up: { ids: ReadonlySet<string>; anew?: ReadonlySet<string>; until?: ScribblesObject[] } | null;
+  up: { ids: ReadonlySet<string>; anew?: ReadonlySet<string> | undefined; until?: ScribblesObject[] } | null;
   all: Among;
   frame: Frame | undefined;
   tying: (Tied & { until?: ScribblesObject[] }) | null;
-  wiped: { objects: ScribblesObject[]; marks?: ReadonlySet<string>; until?: ScribblesObject[] } | null;
+  wiped: { objects: ScribblesObject[]; marks?: ReadonlySet<string> | undefined; until?: ScribblesObject[] } | null;
   onPlane: (x: number, y: number) => [number, number];
   ringAt: (where: { x: number; y: number } | null) => void;
   typeInto: (object: ScribblesObject, at?: { x: number; y: number }, fresh?: TextLook) => void;

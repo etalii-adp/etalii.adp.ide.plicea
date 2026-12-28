@@ -137,7 +137,7 @@ test('it lists what is in the folder, without what is hidden', async () => {
     address: 'Folder',
     names: (folder: string) => Promise.resolve(folder === 'Folder' ? ['b.md', '.adp', 'a.md'] : []),
   } as unknown as ToolServiceHost;
-  assert.deepEqual(await calls.look.run({}, host), { names: ['a.md', 'b.md'] });
+  assert.deepEqual(await calls.look?.run({}, host), { names: ['a.md', 'b.md'] });
 });
 `;
 

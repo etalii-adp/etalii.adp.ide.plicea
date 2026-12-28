@@ -7,7 +7,7 @@ import { openedProject, pageStorage } from './storage';
 import { awaited } from './parts';
 import type { Query } from '../../../storage';
 import { KINDS, switchedOff } from './kinds';
-import { present, nonEmpty } from '../../../platform/present';
+import { nonEmpty, nth, present } from '../../../platform/present';
 import { pagePortal } from './portal';
 
 /* the root of the project that is open */
@@ -71,7 +71,7 @@ export const inOrder = (items: readonly Item[]): Item[] => {
     const [at, bt] = [present(places.get(a), 'places.get(a)'), present(places.get(b), 'places.get(b)')];
     for (let i = 0; i < at.length && i < bt.length; i++) {
       if (at[i] !== bt[i]) {
-        return at[i] - bt[i];
+        return nth(at, i) - nth(bt, i);
       }
     }
     return at.length - bt.length;
@@ -90,7 +90,7 @@ export const readLinkedRepos = (): Promise<unknown> => openedProject().solution.
 export const slug = rules.slug;
 /* the files of an item that is stored as a folder of files, and the suffix of one that is stored as a single file */
 const storedFiles = (item: Item): readonly string[] => {
-  const stored = KINDS[item.kind].stored;
+  const stored = present(KINDS[item.kind], 'KINDS[item.kind]').stored;
   return typeof stored === 'object' ? stored : [];
 };
 /* by their names in its folder: a .NET project is kept as the project file named after its folder */
@@ -105,16 +105,17 @@ export const wrapsFolder = (item: Item): boolean =>
 export const documentPath = (item: Item): string =>
   wrapsFolder(item) ? path(item) + '/' + filesOf(item)[0] : path(item);
 export const suffixOf = (item: Item): string => {
-  const stored = KINDS[item.kind].stored;
+  const stored = present(KINDS[item.kind], 'KINDS[item.kind]').stored;
   return typeof stored === 'string' ? stored : '';
 };
 /* kept as the files of a folder; an item of a kind that wraps its folder entered as one file of its level is that file */
 export const storedAsFiles = (item: Item): boolean =>
-  typeof KINDS[item.kind].stored === 'object' && (!!item.children || !rules.wrapsFolder(storedFiles(item)));
+  typeof present(KINDS[item.kind], 'KINDS[item.kind]').stored === 'object' &&
+  (!!item.children || !rules.wrapsFolder(storedFiles(item)));
 /* stored inside its parent's file */
-export const embedded = (item: Item): boolean => KINDS[item.kind].stored === '@';
+export const embedded = (item: Item): boolean => present(KINDS[item.kind], 'KINDS[item.kind]').stored === '@';
 /* a pure container, with no tool of its own */
-export const isBox = (item: Item): boolean => !!item.children && !KINDS[item.kind].tool;
+export const isBox = (item: Item): boolean => !!item.children && !present(KINDS[item.kind], 'KINDS[item.kind]').tool;
 /* an item as the rules of the hierarchy read it */
 const elementOf = (item: Item): rules.Element => ({
   name: item.name,

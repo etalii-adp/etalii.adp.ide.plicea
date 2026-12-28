@@ -22,6 +22,7 @@ import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';
 import { asText } from '../../platform/as-text';
+import { nth } from '../../platform/present';
 
 /* what a link to another repository is in a tree, as the number of its mode: no file of this one */
 const SUBMODULE = 0o160000;
@@ -225,7 +226,7 @@ export function reads(r: Repository): Answering {
         short: short(commit.oid),
         author: commit.author.name,
         date: iso(commit.author, settings.utc),
-        subject: commit.message.split('\n\n')[0].replace(/\n/g, ' ').trim(),
+        subject: nth(commit.message.split('\n\n'), 0).replace(/\n/g, ' ').trim(),
       };
     },
     aheadBehind: async (dir, [upstream]) => {
@@ -266,7 +267,12 @@ export function reads(r: Repository): Answering {
         const parent = commit.parents[0] ? (await commitOf(dir, commit.parents[0], shallow)).tree : undefined;
         /* a merge changed nothing of its own, as git says of one */
         const files = commit.parents.length > 1 ? [] : await changedIn(dir, parent, commit.tree, String(within));
-        read.push({ hash: commit.oid, author: commit.author.name, subject: commit.message.split('\n', 1)[0], files });
+        read.push({
+          hash: commit.oid,
+          author: commit.author.name,
+          subject: nth(commit.message.split('\n', 1), 0),
+          files,
+        });
       }
       return read;
     },
@@ -328,7 +334,7 @@ export function reads(r: Repository): Answering {
         return { commit: shown, files: [] };
       }
       const before = commit.parents.length
-        ? await filesOf(at(dir), (await commitOf(dir, commit.parents[0], new Set())).tree, within)
+        ? await filesOf(at(dir), (await commitOf(dir, nth(commit.parents, 0), new Set())).tree, within)
         : new Map<string, Leaf>();
       const files = differing(before, await filesOf(at(dir), commit.tree, within));
       /* a commit that changed nothing of the folder it is asked of is not shown at all */

@@ -26,7 +26,7 @@ import {
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { KINDS, iconColour } from '../../../ide-git/0.0.1/client/public';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, present } from '../../../../../core/platform/present';
 
 /* a button of a toolbar: an icon that says what it does where the pointer rests on it */
 export const tool = (id: string, icon: string, label: string, action: () => void, disabled = false): VNode => (
@@ -96,12 +96,23 @@ export const SaidOfRepository = ({ name, count }: { name: string; count: number 
 
 /* what a row says after its tick: a changelist its name, an item its icon and name, each with how many files it
    holds, and a file its name in the colour of what git says of it */
-export const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): VNode =>
+export const Said = ({
+  list,
+  group,
+  file,
+}: {
+  list: CommitList;
+  group?: CommitGroup | undefined;
+  file?: ChangedFile | undefined;
+}): VNode =>
   file ? (
     <>
       {/* a file has the icon of the document, area, group or folder it is a file of, as that has in the Explorer */}
       {group
-        ? ico(nonEmpty(group.item.icon) ?? KINDS[group.item.kind].icon, 'c-' + iconColour(group.item))
+        ? ico(
+            nonEmpty(group.item.icon) ?? present(KINDS[group.item.kind], 'KINDS[group.item.kind]').icon,
+            'c-' + iconColour(group.item),
+          )
         : ico('file', 'c-muted')}
       <span class={'mono nm v' + file.vcs} title={file.was ? `Was ${file.was}` : undefined}>
         {file.file}
@@ -110,7 +121,10 @@ export const Said = ({ list, group, file }: { list: CommitList; group?: CommitGr
     </>
   ) : group ? (
     <>
-      {ico(nonEmpty(group.item.icon) ?? KINDS[group.item.kind].icon, 'c-' + iconColour(group.item))}
+      {ico(
+        nonEmpty(group.item.icon) ?? present(KINDS[group.item.kind], 'KINDS[group.item.kind]').icon,
+        'c-' + iconColour(group.item),
+      )}
       <span title={whereOf(group.item) || undefined}>{group.item.name}</span>
       <RowNote>{files(group.files.length)}</RowNote>
     </>

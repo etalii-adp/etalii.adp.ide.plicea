@@ -52,7 +52,7 @@ export interface FoundProject extends TestProject {
 export interface Found {
   readonly finding: boolean;
   readonly projects: readonly FoundProject[];
-  readonly refused?: string;
+  readonly refused?: string | undefined;
 }
 /** What a test came to: the worst of its cases, how long they took together, and each case's result. */
 export interface Came {

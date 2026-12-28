@@ -14,6 +14,7 @@ import type { AgentLevel } from '../../../storage/rules/names-and-paths';
 import { Refused } from '../../../storage/backend';
 import { hostSecretsFile, keepSecret, secretNamesIn } from './secrets';
 import { Layer, Layers, LayersSnapshotSchema } from '../../../storage/gen/adp/storage/v1/layers_pb';
+import { present } from '../../../platform/present';
 
 /* the names of the files the levels are kept in */
 export const HOST_SETTINGS = 'host-settings.yaml';
@@ -68,7 +69,7 @@ async function writeLevel(file: string, level: Record<string, string>): Promise<
   const kept = Object.fromEntries(
     Object.keys(level)
       .sort(textOrder)
-      .map(key => [key, JSON.parse(level[key]) as unknown]),
+      .map(key => [key, JSON.parse(present(level[key], 'level[key]')) as unknown]),
   );
   await writeKept(
     file,

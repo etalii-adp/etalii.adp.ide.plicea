@@ -7,6 +7,7 @@ import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/s
 import { calls } from '../service/calls/calls';
 import { usageSaid } from '../service/calls/said';
 import { FIXTURES, fixtureIo } from './fixture-io';
+import { nth } from '../../../../../core/platform/present';
 
 const SESSION = '11111111-aaaa-4bbb-8ccc-000000000001';
 
@@ -59,8 +60,8 @@ test('the agent reads the threads and a thread of the project the item shows', a
 test('the agent sends a message into a thread, and one that starts with a dash is no option of the command', async () => {
   const { told, ran } = shown('project: -home-me-shop\n');
   assert.match(await told('send', { thread: SESSION, text: '--version' }), /was sent/);
-  assert.equal(ran[0].at(-1), ' --version');
-  assert.ok(ran[0].includes(SESSION));
+  assert.equal(nth(ran, 0).at(-1), ' --version');
+  assert.ok(nth(ran, 0).includes(SESSION));
 });
 test('an item that shows no project is said so', async () => {
   await assert.rejects(async () => shown('').told('threads'), /choose one first/);

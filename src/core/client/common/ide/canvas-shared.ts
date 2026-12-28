@@ -5,6 +5,7 @@ import type { KeyScope } from '../keys';
 import type { Point, Item } from './types';
 import { worstSeverity } from './severity';
 import { KINDS } from './kinds';
+import { present } from '../../../platform/present';
 
 /* what the canvas asks for: what the pointer, the wheel and the keys do on the plane get the event, for where it
    happened and with what; the buttons say what they are for */
@@ -53,6 +54,6 @@ export function useCard({ item, place, at, selected }: { item: Item; place: numb
   selected: boolean;
 } {
   const severity = worstSeverity(item);
-  const kind = KINDS[item.kind];
+  const kind = present(KINDS[item.kind], 'KINDS[item.kind]');
   return { severity, kind, item, place, at, selected };
 }

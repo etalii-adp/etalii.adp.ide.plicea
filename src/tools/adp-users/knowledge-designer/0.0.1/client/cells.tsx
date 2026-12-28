@@ -156,13 +156,13 @@ export const Cell = (props: {
       return (
         <Field
           class={'in cell' + (property.title ? ' ttl' : '') + (wraps ? ' km-wrapped' : '')}
-          rows={wraps ? 1 : undefined}
+          {...(wraps ? { rows: 1 } : {})}
           ref={
             wraps
               ? (field: HTMLTextAreaElement | HTMLInputElement | null) => {
                   fitHeight(field);
                 }
-              : undefined
+              : null
           }
           {...mark}
           {...typed(textOf(value), text => act(table => setText(table, on, property.id, text)))}
@@ -296,7 +296,7 @@ export const Cell = (props: {
           aria-disabled={locked}
           ref={
             locked
-              ? undefined
+              ? null
               : opens(from => {
                   pickOption(shown, property, row, from);
                 })
@@ -326,7 +326,7 @@ export const Cell = (props: {
           data-c={property.id}
           aria-label={property.name}
           aria-disabled={locked}
-          ref={locked ? undefined : opens(pick)}
+          ref={locked ? null : opens(pick)}
           onClick={event => {
             if (!locked) {
               pick(event.currentTarget);

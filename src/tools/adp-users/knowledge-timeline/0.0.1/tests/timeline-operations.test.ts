@@ -22,7 +22,7 @@ import { arrange, findingsOf } from '../client/arrange-and-check';
 import { DAY, lasting, readTime } from '../client/times';
 import { laidOut, ticks } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -51,7 +51,7 @@ test('a time is read at face value, at offset zero, in the forms every host read
 
 test('a drag moves an element by whole days and rows, keeping how long it lasts and the form of its times', () => {
   const doc = START();
-  moveBy(doc.elements[0], 2.6 * DAY, 1);
+  moveBy(nth(doc.elements, 0), 2.6 * DAY, 1);
   assert.deepEqual(doc.elements[0], {
     id: 'discovery',
     label: 'Discovery',
@@ -60,21 +60,21 @@ test('a drag moves an element by whole days and rows, keeping how long it lasts 
     row: 2,
   });
   /* a moment gains no end from a drag; a time of day moves by whole seconds */
-  moveBy(doc.elements[1], -DAY, -3);
+  moveBy(nth(doc.elements, 1), -DAY, -3);
   assert.deepEqual(doc.elements[1], { id: 'launch', label: 'Launch', begin: '2025-12-03', row: -3 });
-  moveBy(doc.elements[2], 90_400, 0);
-  assert.equal(doc.elements[2].begin, '2025-05-02T09:01:30');
-  assert.equal(doc.elements[2].end, '2025-05-02T09:16:30');
+  moveBy(nth(doc.elements, 2), 90_400, 0);
+  assert.equal(nth(doc.elements, 2).begin, '2025-05-02T09:01:30');
+  assert.equal(nth(doc.elements, 2).end, '2025-05-02T09:16:30');
 });
 
 test('a resized edge moves alone, and stops at the other edge rather than crossing it', () => {
   const doc = START();
-  resize(doc.elements[0], 'end', Date.UTC(2025, 6, 1, 13));
-  assert.equal(doc.elements[0].end, '2025-07-02');
-  resize(doc.elements[0], 'begin', Date.UTC(2025, 8, 1));
-  assert.equal(doc.elements[0].begin, '2025-07-02', 'the begin stops at the end');
-  resize(doc.elements[1], 'end', Date.UTC(2026, 0, 1));
-  assert.equal(doc.elements[1].end, undefined, 'a moment has no end to resize');
+  resize(nth(doc.elements, 0), 'end', Date.UTC(2025, 6, 1, 13));
+  assert.equal(nth(doc.elements, 0).end, '2025-07-02');
+  resize(nth(doc.elements, 0), 'begin', Date.UTC(2025, 8, 1));
+  assert.equal(nth(doc.elements, 0).begin, '2025-07-02', 'the begin stops at the end');
+  resize(nth(doc.elements, 1), 'end', Date.UTC(2026, 0, 1));
+  assert.equal(nth(doc.elements, 1).end, undefined, 'a moment has no end to resize');
 });
 
 test('an element added after or below another is related from it; a relation to itself is refused', () => {
@@ -86,7 +86,7 @@ test('an element added after or below another is related from it; a relation to 
   );
   const below = elementAt(doc, addBelow(doc, 0));
   assert.deepEqual(
-    [doc.elements[below].begin, doc.elements[below].end, doc.elements[below].row],
+    [nth(doc.elements, below).begin, nth(doc.elements, below).end, nth(doc.elements, below).row],
     ['2025-04-27', '2025-05-11', 2],
   );
   const ids = doc.elements.map(one => one.id);
@@ -102,7 +102,7 @@ test('an element added after or below another is related from it; a relation to 
   assert.throws(() => relate(doc, 1, 1), new RegExp(SELF));
   /* let go on the empty timeline from an element's begin: the new one leads to it */
   const made = elementAt(doc, addRelated(doc, 1, Date.UTC(2025, 10, 3, 17), 4, true));
-  assert.deepEqual([doc.elements[made].begin, doc.elements[made].row], ['2025-11-03', 4]);
+  assert.deepEqual([nth(doc.elements, made).begin, nth(doc.elements, made).row], ['2025-11-03', 4]);
   assert.deepEqual(
     [
       present(present(doc.connections, 'doc.connections').at(-1), "present(doc.connections, 'doc.connections').at(-1)")
@@ -110,7 +110,7 @@ test('an element added after or below another is related from it; a relation to 
       present(present(doc.connections, 'doc.connections').at(-1), "present(doc.connections, 'doc.connections').at(-1)")
         .to,
     ],
-    [doc.elements[made].id, 'launch'],
+    [nth(doc.elements, made).id, 'launch'],
   );
 });
 
@@ -171,7 +171,7 @@ test('what is wrong is said in the order every host says it, and an element with
   assert.ok(needsIds(doc));
   giveIds(doc);
   assert.ok(!needsIds(doc));
-  assert.equal(doc.elements[1].id, 'x', 'the first holder of an id keeps it');
+  assert.equal(nth(doc.elements, 1).id, 'x', 'the first holder of an id keeps it');
 });
 
 test('the scale is fitted once and kept; the ruler says round times as often as there is room for', () => {
@@ -202,7 +202,7 @@ test('the scale is fitted once and kept; the ruler says round times as often as 
 });
 
 test('the tool reads a timeline with elements and connections, and refuses one whose row is not whole', () => {
-  const reads = READS.timeline;
+  const reads = present(READS.timeline, 'READS.timeline');
   assert.equal(reads(START()), undefined);
   assert.match(
     present(

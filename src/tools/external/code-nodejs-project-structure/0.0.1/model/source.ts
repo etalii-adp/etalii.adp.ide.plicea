@@ -15,6 +15,7 @@ import {
   pastSpace,
   type SourceDeclaration,
 } from '../../../../libraries/library-project-structure/0.0.1/public';
+import { nth } from '../../../../../core/platform/present';
 
 /* the place after a text or a template that starts at a place, whatever a template holds between ${ and } */
 function pastText(text: string, at: number): number {
@@ -37,7 +38,7 @@ function pastHole(text: string, from: number): number {
   let depth = 1;
   let i = from;
   while (i < text.length && depth) {
-    if (`"'\``.includes(text[i])) {
+    if (`"'\``.includes(nth(text, i))) {
       i = pastText(text, i);
       continue;
     }
@@ -78,7 +79,7 @@ export function blanked(text: string): string {
     } else if (text.startsWith('/*', at)) {
       const end = text.indexOf('*/', at + 2);
       past = end < 0 ? text.length : end + 2;
-    } else if (`"'\``.includes(text[at])) {
+    } else if (`"'\``.includes(nth(text, at))) {
       past = Math.min(pastText(text, at), text.length);
     } else if (text[at] === '/') {
       past = pastPattern(text, at, code);
@@ -88,7 +89,7 @@ export function blanked(text: string): string {
       continue;
     }
     const gone = text.slice(at, past).replace(/[^\n]/g, ' ');
-    code += `"'\``.includes(text[at]) && gone.length > 1 ? text[at] + gone.slice(2) + text[at] : gone;
+    code += `"'\``.includes(nth(text, at)) && gone.length > 1 ? text[at] + gone.slice(2) + text[at] : gone;
     at = past;
   }
   return code;
@@ -100,7 +101,7 @@ function endOf(code: string, from: number, commas = false): number {
   let angles = 0;
   let i = from;
   while (i < code.length) {
-    const char = code[i];
+    const char = nth(code, i);
     if ('([{'.includes(char)) {
       i = closedAny(code, i);
       continue;
@@ -161,7 +162,7 @@ function memberOf(text: string, isClass: boolean): string[] {
   if (!named || /\bprivate\b/.test(modifiers)) {
     return [];
   }
-  const name = named[1];
+  const name = nth(named, 1);
   const next = rest[modifiers.length + named[0].length];
   const called = (next === '(' || next === '<') && !/\b[gs]et\s+$/.test(modifiers);
   if (name === 'constructor' && isClass) {
@@ -184,7 +185,7 @@ function aliasOf(code: string, text: string): { members: string[]; bases: string
   const choices = parted(said, '|');
   if (choices.length && choices.every(one => /^(["']).*\1$/.test(one))) {
     /* a list of texts, which only the text itself still has */
-    return { members: [...text.matchAll(/'([^'\n]*)'|"([^"\n]*)"/g)].map(one => one[1] ?? one[2]), bases: [] };
+    return { members: [...text.matchAll(/'([^'\n]*)'|"([^"\n]*)"/g)].map(one => one[1] ?? nth(one, 2)), bases: [] };
   }
   if (choices.length > 1) {
     return { members: choices.filter(one => /^[\w$.]+(?:<.*>)?$/.test(one)), bases: [] };
@@ -212,12 +213,12 @@ function heldFunction(code: string): string[] | undefined {
   /* the type a const is given ends at the = that is no arrow */
   let at = 0;
   while (at < code.length && !(code[at] === '=' && code[at + 1] !== '>' && code[at + 1] !== '=')) {
-    at = '([{'.includes(code[at]) ? closedAny(code, at) : at + 1;
+    at = '([{'.includes(nth(code, at)) ? closedAny(code, at) : at + 1;
   }
   const value = code.slice(pastSpace(code, at + 1)).replace(/^async\b\s*/, '');
   const single = /^([\w$]+)\s*=>/.exec(value);
   if (single) {
-    return [single[1]];
+    return [nth(single, 1)];
   }
   const written = /^function\b\s*\*?\s*[\w$]*\s*/.exec(value)?.[0].length ?? 0;
   const open = value[written] === '<' ? pastSpace(value, closed(value, written, '<', '>')) : written;
@@ -298,7 +299,7 @@ function declaredIn(
       const headFrom = name === named ? generic : past - named.length;
       let open = headFrom;
       while (open < code.length && code[open] !== '{') {
-        open = '(['.includes(code[open]) ? closedAny(code, open) : open + 1;
+        open = '(['.includes(code[open] ?? ' ') ? closedAny(code, open) : open + 1;
       }
       end = closedAny(code, open);
       const head = code.slice(headFrom, open);
@@ -356,7 +357,7 @@ function exportedBy(statement: string): string[] {
   const list =
     /^export\s+(?:type\s+)?\{([^}]*)\}/.exec(statement) ?? /^module\.exports\s*=\s*\{([^}]*)\}/.exec(statement);
   if (list) {
-    return parted(list[1]).flatMap(one => /(?<![\w$])[\w$]+$/.exec(before(one, ':').trimEnd())?.[0] ?? []);
+    return parted(nth(list, 1)).flatMap(one => /(?<![\w$])[\w$]+$/.exec(before(one, ':').trimEnd())?.[0] ?? []);
   }
   const one = /^(?:module\.)?exports\.([\w$]+)\s*=/.exec(statement)?.[1];
   return one ? [one] : /^(?:export\s+default\b|module\.exports\s*=)/.test(statement) ? ['default'] : [];
@@ -370,10 +371,10 @@ export function typesInSource(text: string, file: string): SourceDeclaration[] {
   /* the files beside it that it takes something from, by the names of their modules; the blanked text says where one is */
   const taken = [...text.matchAll(/\b(?:from|import)\s*(?:\(\s*)?(["'])(\.{1,2}\/[^"'\n]*)\1/g)]
     .filter(one => /^(?:from|import)/.test(code.slice(one.index)))
-    .map(one => one[2].replace(/\.[cm]?[jt]sx?$/, ''));
+    .map(one => nth(one, 2).replace(/\.[cm]?[jt]sx?$/, ''));
   /* what a module takes all of from another is said by the name of that one */
   const all = [...text.matchAll(/^export\s*\*\s*from\s*(["'])([^"'\n]*)\1/gm)].map(
-    one => `* of ${one[2].replace(/\.[cm]?[jt]sx?$/, '')}`,
+    one => `* of ${nth(one, 2).replace(/\.[cm]?[jt]sx?$/, '')}`,
   );
   return [...moduleNamed(moduleName(file), taken, [...reading.exported, ...all]), ...reading.types];
 }

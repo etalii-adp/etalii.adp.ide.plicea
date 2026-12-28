@@ -3,6 +3,7 @@
    internet. Whatever it is, the text is checked; where its schema cannot be had, for its form only, with a sentence
    that says why. Nothing here reads a file or the network itself: the language tool hands over how. */
 import type { DataForm, DataOf } from './asked';
+import { nonEmpty, nth } from '../../../../core/platform/present';
 
 /** What a language tool hands over to find the schema a text names. */
 export interface SchemaReach {
@@ -49,7 +50,7 @@ export function schemaNamed(as: DataForm, text: string): string | undefined {
       const at = said.indexOf('$schema');
       const name = at < 0 ? '' : said.slice(at + '$schema'.length).trim();
       if (name.startsWith('=') || name.startsWith(':')) {
-        return name.slice(1).trim().split(/\s/)[0] || undefined;
+        return nonEmpty(name.slice(1).trim().split(/\s/)[0]) ?? undefined;
       }
     }
     return undefined;
@@ -97,7 +98,7 @@ export function schemaNamed(as: DataForm, text: string): string | undefined {
 /** The address of a file a text names beside itself, from the project's root: undefined where the name leads out of
     the project. A name that starts with a slash is from the project's root. */
 export function besideAddress(address: string, name: string): string | undefined {
-  const path = decodeURI(name.split('#')[0].split('?')[0]);
+  const path = decodeURI(nth(nth(name.split('#'), 0).split('?'), 0));
   const parts = path.startsWith('/') ? [] : address.split('/').slice(0, -1);
   for (const part of path.split('/')) {
     if (part === '..') {

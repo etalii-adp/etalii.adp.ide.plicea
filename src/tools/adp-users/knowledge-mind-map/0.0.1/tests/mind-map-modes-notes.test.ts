@@ -22,7 +22,7 @@ import { checks } from '../service/checks/checks';
 import { lineOfNode, MIND_LINES, nodeOfLine, treeOf } from '../service/collaborate/nodes';
 import { nodesOf } from '../service/collaborate/nodes-of';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
 const LONG = 'A branch that says a great deal more than a compact node has room for on its one line';
@@ -135,8 +135,8 @@ test('a note is placed from the middle of the central topic, and one above the m
   const plain = laidOut(doc);
   addNote(doc, { x: 0, y: -400 }, {});
   const laid = laidOut(doc);
-  const root = laid.nodes[0];
-  const [note] = laid.notes;
+  const root = nth(laid.nodes, 0);
+  const [note] = leading(laid.notes, 1);
   assert.equal(note.x - laid.origin.x, 0);
   assert.equal(note.y - laid.origin.y, -400);
   assert.equal(laid.origin.x, root.x + root.width / 2);
@@ -148,16 +148,19 @@ test('a note is placed from the middle of the central topic, and one above the m
 test('a map with modes and notes is read; a mode or a note the tool cannot read is refused', () => {
   const doc = map();
   doc.mode = 'expanded';
-  present(doc.root.children, 'doc.root.children')[0].mode = 'multiline';
+  nth(present(doc.root.children, 'doc.root.children'), 0).mode = 'multiline';
   addNote(doc, { x: 1, y: 2 }, { text: 'x' });
-  assert.equal(READS.mindmap(doc), undefined);
-  assert.match(String(READS.mindmap({ ...doc, mode: 'tiny' })), /mode/);
-  assert.match(String(READS.mindmap({ ...doc, notes: [{ id: 'n', text: 'x' }] })), /notes\[0\]\.colour/);
+  assert.equal(present(READS.mindmap, 'READS.mindmap')(doc), undefined);
+  assert.match(String(present(READS.mindmap, 'READS.mindmap')({ ...doc, mode: 'tiny' })), /mode/);
+  assert.match(
+    String(present(READS.mindmap, 'READS.mindmap')({ ...doc, notes: [{ id: 'n', text: 'x' }] })),
+    /notes\[0\]\.colour/,
+  );
 });
 
 test('the checks say what is wrong with a mode or a note, and an id a node and a note both carry', async () => {
   const doc = map() as Record<string, unknown> & MindMapDocument;
-  present(doc.root.children, 'doc.root.children')[0].mode = 'big' as never;
+  nth(present(doc.root.children, 'doc.root.children'), 0).mode = 'big' as never;
   doc.notes = [
     { id: 'a', text: '', colour: 'pink', x: 0, y: 0, width: 50, height: 100 },
     { id: 'n2', text: '', colour: 'green', x: 0, y: 0, width: 200, height: 100, addedAt: 'yesterday' },
@@ -197,7 +200,7 @@ test('the agent sets the text modes, and adds, changes and takes away notes', ()
 
   const added = run(doc, 'add_note', { text: '- [ ] Ask', colour: 'green', x: 10, y: -300 });
   doc = present(added.document, 'added.document');
-  const [note] = present(doc.notes, 'doc.notes');
+  const [note] = leading(present(doc.notes, 'doc.notes'), 1);
   assert.equal(note.text, '- [ ] Ask');
   assert.equal(note.author, 'Agent');
   assert.match(added.said, new RegExp(`id ${note.id}`));
@@ -207,8 +210,8 @@ test('the agent sets the text modes, and adds, changes and takes away notes', ()
     run(doc, 'change_note', { note: note.id, text: '- [x] Ask', width: 300 }).document,
     "run(doc, 'change_note', { note: note.id, text: '- [x] Ask...",
   );
-  assert.equal(present(doc.notes, 'doc.notes')[0].text, '- [x] Ask');
-  assert.equal(present(doc.notes, 'doc.notes')[0].width, 300);
+  assert.equal(nth(present(doc.notes, 'doc.notes'), 0).text, '- [x] Ask');
+  assert.equal(nth(present(doc.notes, 'doc.notes'), 0).width, 300);
   assert.throws(() => run(doc, 'change_note', { note: note.id }), /Say what to change/);
   assert.throws(() => run(doc, 'change_note', { note: note.id, colour: 'pink' }), /colour is one of/);
   assert.throws(() => run(doc, 'change_note', { note: note.id, width: 20 }), /width is from/);
@@ -223,7 +226,7 @@ test('the agent sets the text modes, and adds, changes and takes away notes', ()
 test('a map is shared with its modes and notes, each note an object of its own, and comes back the same', () => {
   const doc = map();
   doc.mode = 'expanded';
-  present(doc.root.children, 'doc.root.children')[2].mode = 'multiline';
+  nth(present(doc.root.children, 'doc.root.children'), 2).mode = 'multiline';
   const first = addNote(doc, { x: 5, y: 6 }, { text: 'First', addedAt: new Date('2026-12-17T09:00:00Z') });
   addNote(doc, { x: 7, y: 8 }, { text: 'Second', author: 'P', addedAt: new Date('2026-12-17T10:00:00Z') });
   const shared = nodesOf(doc);
@@ -238,8 +241,8 @@ test('a map is shared with its modes and notes, each note an object of its own, 
     object.id === first ? { ...object, x: 500 } : object.id === 'b' ? { ...object, text: 'Bee' } : object,
   );
   const back = treeOf({ objects: moved });
-  assert.equal(present(back.notes, 'back.notes')[0].x, 500);
-  assert.equal(present(back.root.children, 'back.root.children')[2].text, 'Bee');
+  assert.equal(nth(present(back.notes, 'back.notes'), 0).x, 500);
+  assert.equal(nth(present(back.root.children, 'back.root.children'), 2).text, 'Bee');
   /* what no mind map holds is not read */
   assert.equal(nodeOfLine(JSON.stringify({ id: 'x', kind: 'note', text: 'x' })), undefined);
   assert.equal(nodeOfLine(JSON.stringify({ id: '_map', kind: 'map', mode: 'tiny' })), undefined);

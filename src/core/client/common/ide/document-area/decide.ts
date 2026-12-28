@@ -30,6 +30,7 @@ import { contentsTool } from '../tools/contents';
 import { mergeTool } from '../tools/merge/merge-tool';
 import { toolHost } from '../tool-host';
 import { holdLevels } from '../levels';
+import { present } from '../../../../platform/present';
 
 /* the editor of a file of the File System view, which is of no kind */
 const fileTool = codeTool();
@@ -62,7 +63,7 @@ export function close(tab: Item): void {
      from the Explorer */
   sharing().closed(item);
   if (state.document === item) {
-    openDoc(state.tabs[Math.max(0, i - 1)] || rootItem());
+    openDoc(state.tabs[Math.max(0, i - 1)] ?? rootItem());
   } else {
     renderEditor();
   }
@@ -151,7 +152,7 @@ const addedWays = (item: Item, views: readonly View[]): ReadonlySet<View> =>
 export function decide(item: Item): Shows {
   const views = viewsOf(item);
   const shows = viewOf(item);
-  const kindTool = KINDS[item.kind].tool;
+  const kindTool = present(KINDS[item.kind], 'KINDS[item.kind]').tool;
   /* An item that shows as the text of a file it has, which is the file the File System view shows under it: a level
      as the .adp every area and group has, and an item whose tool names one of the files it is kept as, as a web page
      its page.html. */
@@ -173,7 +174,7 @@ export function decide(item: Item): Shows {
     : (added ??
       (asText
         ? textTool
-        : kindTool === 'code' && !KINDS[item.kind].files
+        : kindTool === 'code' && !present(KINDS[item.kind], 'KINDS[item.kind]').files
           ? fileTool
           : pagePortal().views.viewOf(item.kind)));
   /* a level whose kind has a table of its own among the page's tools shows as that one, where every other level
@@ -199,7 +200,7 @@ export function decide(item: Item): Shows {
             : asText
               ? 'Editor'
               : kindTool
-                ? WORD[kindTool]
+                ? present(WORD[kindTool], 'WORD[kindTool]')
                 : '';
   /* a tool window that shows as a document (window-documents.ts) has its own buttons where a document has its ways, and
      what they read is read here */

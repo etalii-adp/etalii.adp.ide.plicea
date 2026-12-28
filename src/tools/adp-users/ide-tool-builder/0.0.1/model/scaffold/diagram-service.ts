@@ -37,6 +37,7 @@ export const form: Sharing = kit =>
 
 const AGENT = `/* What @NAME@ offers the agent: the diagram in words, and the functions that change it as a person does on the canvas.
    Each parameter has a type and a description, and withMeta gives each function its title and what calling it does. */
+import { nth } from @'../../../../../../core/platform/present';
 import type { AgentForm, AgentFunction } from @'../../../../../../core/platform/service/agent';
 import {
   agentFunction,
@@ -58,15 +59,16 @@ const X = { type: 'number', minimum: 0, description: 'How far it is from the lef
 const Y = { type: 'number', minimum: 0, description: 'How far it is from the top, in pixels; things are 56 high.' } as const;
 
 const thingOf = (doc: ToolDocument, named: string): Thing =>
-  doc.things[
+  nth(
+    doc.things,
     namedIn(
       doc.things,
       named,
       'thing',
       one => one.id,
       one => one.name,
-    )
-  ];
+    ),
+  );
 
 export function describe(doc: ToolDocument): string {
   const names = new Map(doc.things.map(one => [one.id, one.name]));
@@ -215,7 +217,7 @@ test('things are added at free places, related, changed and removed with their r
   );
   assert.equal(linesOf(doc).length, 1);
   setThing(doc, one.id, { name: 'First', x: -5 });
-  assert.equal(doc.things[0].x, 0);
+  assert.equal(doc.things[0]?.x, 0);
   removeThing(doc, other.id);
   assert.deepEqual(doc.relations, []);
 });

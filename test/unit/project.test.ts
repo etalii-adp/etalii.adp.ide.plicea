@@ -1,7 +1,7 @@
 /* A project that is a folder in a clone (FR-006, FR-007, FR-012; research R5, R6): where it is found, its hierarchy
    read a level at a time, what the whole of it is read for, that reading writes nothing, and what differs when a
    folder is read again. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -85,7 +85,7 @@ test('a project is named by its clone, the branch or tag that is checked out, an
   assert.equal(await refOf(folder), head.slice(0, 7));
   const project = await DiskProject.open('p', inner, CATALOGUE);
   assert.equal(project.where.ref, head.slice(0, 7));
-  assert.equal((await project.items([project.root]))[0].name, 'Shop', 'A project at a commit is browsed.');
+  assert.equal(nth(await project.items([project.root]), 0).name, 'Shop', 'A project at a commit is browsed.');
 
   /* a folder that is in no clone is where it is, at nothing */
   const bare = await tempFolder('bare');
@@ -99,7 +99,7 @@ test('a project is named by its clone, the branch or tag that is checked out, an
 
 test('a level is read from disk when it is asked for, and an item says what its folder holds', async () => {
   const { project } = await small();
-  const [root] = await project.items([project.root]);
+  const [root] = leading(await project.items([project.root]), 1);
   assert.deepEqual(
     { id: root.id, name: root.name, kind: root.kind, parentId: root.parentId, path: root.path },
     { id: 'root0000', name: 'Shop', kind: 'solution', parentId: '', path: '' },
@@ -113,7 +113,11 @@ test('a level is read from disk when it is asked for, and an item says what its 
 
   const children = await itemsOf(project, await project.children(project.root));
   assert.deepEqual(Object.keys(children), ['Docs', 'Notes', 'loose']);
-  const { Docs, Notes, loose } = children;
+  const [Docs, Notes, loose] = [
+    present(children.Docs, 'Docs'),
+    present(children.Notes, 'Notes'),
+    present(children.loose, 'loose'),
+  ];
   assert.deepEqual(
     [Docs.kind, Docs.icon, Docs.path, Docs.container, Docs.childCount, Docs.entered, Docs.file],
     ['area', 'book', 'docs', true, 2, true, ''],
@@ -136,7 +140,7 @@ test('a level is read from disk when it is asked for, and an item says what its 
     project,
     await project.children(present(project.node('docs0000'), "project.node('docs0000')")),
   );
-  assert.equal(deep.Deep.childCount, 1);
+  assert.equal(present(deep.Deep, 'deep.Deep').childCount, 1);
   assert.ok(project.node('innr0000'));
   assert.equal(project.at('docs/deep/inner.md')?.id, 'innr0000');
 });
@@ -173,7 +177,10 @@ test('the whole project is read in the background, for the settings of its level
   assert.ok(inner && inner.id !== 'note0000');
   assert.equal(project.node('note0000')?.path, 'notes.md');
   /* an element of a kind nobody knows shows as a group, and is the error's */
-  assert.equal((await project.items([present(project.node('oddk0000'), "project.node('oddk0000')")]))[0].kind, 'group');
+  assert.equal(
+    nth(await project.items([present(project.node('oddk0000'), "project.node('oddk0000')")]), 0).kind,
+    'group',
+  );
 
   /* the settings of the levels: what everybody gets from .adp, and a person's own from .user.adp */
   assert.deepEqual(project.levels(), [
@@ -213,7 +220,10 @@ test('a folder that changed is read again, and what differs is what is said', as
   let differs = await project.refresh(['docs/added.md']);
   assert.deepEqual(names(differs.upserted), ['Docs', 'added']);
   assert.deepEqual(differs.removed, []);
-  assert.equal((await project.items([present(project.node('docs0000'), "project.node('docs0000')")]))[0].childCount, 3);
+  assert.equal(
+    nth(await project.items([present(project.node('docs0000'), "project.node('docs0000')")]), 0).childCount,
+    3,
+  );
 
   /* nothing changed: nothing is said */
   differs = await project.refresh(['docs/added.md']);
@@ -286,7 +296,7 @@ test('a large project is ready before every file of it was looked at, and a smal
     disk
       .errors()
       .filter(error => error.code === 'conflict')
-      .map(error => error.paths[0]);
+      .map(error => nth(error.paths, 0));
   const large = join(await tempFolder('large'), 'large');
   await makeLarge(large, 2100, 2099);
   const disk = await DiskProject.open('large', large, CATALOGUE);

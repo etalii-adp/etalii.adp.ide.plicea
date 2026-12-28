@@ -12,7 +12,7 @@ import { gfm } from 'micromark-extension-gfm';
 import type { Nodes, Root, RootContent } from 'mdast';
 
 import type { Form, ShownNode } from '../../../../../core/client/common/tool/kit';
-import { present } from '../../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 
 /* A node as the rich view shows it (the kit's ShownNode). attrs holds what the view writes on the element to read it
    back: data-r the stretch of the block's text it was read from, counted from the start of the block, so that it
@@ -120,7 +120,7 @@ function cutsOf(text: string): number[] {
       blank = false;
       const opened = /^ {0,3}(`{3,}|~{3,})/.exec(line);
       if (opened) {
-        fence = opened[1];
+        fence = nth(opened, 1);
       } else if (/^ {0,3}<!--/.test(line) && !line.includes('-->')) {
         raw = /-->/;
       } else if (/^ {0,3}<(pre|script|style|textarea)\b/i.test(line)) {
@@ -150,7 +150,7 @@ function moved<N extends Nodes>(node: N, by: number): N {
 }
 /* the nodes of a text at its top level, read in parts where it is large; within a number of milliseconds, the nodes
    read by then and where the rest starts */
-function childrenOf(text: string, within = Infinity): { children: RootContent[]; rest?: number } {
+function childrenOf(text: string, within = Infinity): { children: RootContent[]; rest?: number | undefined } {
   if (text.length <= WHOLE) {
     return { children: treeOf(text).children };
   }
@@ -183,15 +183,15 @@ function childrenOf(text: string, within = Infinity): { children: RootContent[];
     /* a part's nodes are its own, and are moved where the part is now; a part that is twice in the text is copied for
        its second place */
     if (used.has(key)) {
-      children.push(...read.children.map(node => moved(structuredClone(node), cuts[at] - read.at)));
+      children.push(...read.children.map(node => moved(structuredClone(node), nth(cuts, at) - read.at)));
     } else {
       used.add(key);
       if (read.at !== cuts[at]) {
         for (const node of read.children) {
-          moved(node, cuts[at] - read.at);
+          moved(node, nth(cuts, at) - read.at);
         }
       }
-      read.at = cuts[at];
+      read.at = nth(cuts, at);
       children.push(...read.children);
     }
   }
@@ -207,7 +207,7 @@ export function blocksWithin(text: string, within: number): Block[] & { more?: b
     return blocks;
   }
   if (blocks.length) {
-    blocks[blocks.length - 1] = { ...blocks[blocks.length - 1], to: rest };
+    blocks[blocks.length - 1] = { ...nth(blocks, blocks.length - 1), to: rest };
   }
   blocks.push({
     from: rest,
@@ -232,9 +232,9 @@ function blocksOfNodes(text: string, nodes: readonly RootContent[]): Block[] {
   return children.map((node, at) => {
     const type = TYPES[node.type] ?? 'other';
     return {
-      from: at === 0 ? 0 : starts[at],
-      to: at + 1 < children.length ? starts[at + 1] : text.length,
-      start: starts[at],
+      from: at === 0 ? 0 : nth(starts, at),
+      to: at + 1 < children.length ? nth(starts, at + 1) : text.length,
+      start: nth(starts, at),
       end: offsets(node)[1],
       type,
       editable: EDITABLE.has(type),
@@ -277,7 +277,7 @@ export function shownOf(node: Nodes, text: string, tight = false, base = 0): Sho
       return element('blockquote', node, all(node));
     case 'list': {
       const [from] = offsets(node);
-      const marker = node.ordered ? (/^\s*\d+([.)])/.exec(text.slice(from))?.[1] ?? '.') : text[from] || '-';
+      const marker = node.ordered ? (/^\s*\d+([.)])/.exec(text.slice(from))?.[1] ?? '.') : (text[from] ?? '-');
       const attrs: Record<string, string> = { 'data-m': marker };
       if (node.ordered) {
         attrs['data-s'] = String(node.start ?? 1);
@@ -362,7 +362,7 @@ const same = (a: Shown, b: Shown): boolean =>
   (a.attrs['data-c'] ?? '') === (b.attrs['data-c'] ?? '') &&
   (a.attrs['data-h'] ?? '') === (b.attrs['data-h'] ?? '') &&
   a.children.length === b.children.length &&
-  a.children.every((child, at) => same(child, b.children[at]));
+  a.children.every((child, at) => same(child, nth(b.children, at)));
 
 /* the nodes of a tree by the stretch they were read from */
 function byRange(node: Nodes, base: number, into = new Map<string, Nodes>()): Map<string, Nodes> {
@@ -545,7 +545,7 @@ function block(shown: Shown, writing: Writing): string {
         0,
         ...[...code.matchAll(new RegExp(`^${fence.startsWith('~') ? '~' : '`'}{3,}`, 'gm'))].map(run => run[0].length),
       );
-      const fenced = fence.length > longest ? fence : fence[0].repeat(longest + 1);
+      const fenced = fence.length > longest ? fence : nth(fence, 0).repeat(longest + 1);
       return `${fenced}${shown.attrs['data-l'] ?? ''}\n${code}\n${fenced}`;
     }
     case 'blockquote':
@@ -603,7 +603,7 @@ function tableOf(shown: Shown, writing: Writing): string {
       ' |',
   );
   const columns = rows[0]?.children.filter(c => c.tag === 'th' || c.tag === 'td').length ?? 0;
-  const under = shown.attrs['data-d'] || '|' + ' --- |'.repeat(columns);
+  const under = nonEmpty(shown.attrs['data-d']) ?? '|' + ' --- |'.repeat(columns);
   return [lines[0] ?? '', under, ...lines.slice(1)].join('\n');
 }
 

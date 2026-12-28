@@ -25,6 +25,7 @@ import { makeWorkspace } from '../../src/core/service/workspace/service';
 import type { Workspace } from '../../src/core/service/workspace/stores/shared';
 import { clock, CODE, page, PASSWORD, PASSWORD_COST, PATIENT, SILENT, told, type Page } from './program';
 import { ADMIN } from './set-up';
+import { nth } from '../../src/core/platform/present';
 
 export const refused = async (run: Promise<unknown>, code: string): Promise<Refused> => {
   let caught: unknown;
@@ -97,7 +98,7 @@ export async function portal(): PortalMade {
     now: () => NOW,
     passwordCost: PASSWORD_COST,
   });
-  const projectId = (await wire.call(Projects.method.read, {})).projects[0].id;
+  const projectId = nth((await wire.call(Projects.method.read, {})).projects, 0).id;
   await wire.call(Projects.method.open, { projectId });
   /* a window of the user portal that signs in, or is refused */
   const signIn = async (email: string, password = PASSWORD): Promise<Page> => {

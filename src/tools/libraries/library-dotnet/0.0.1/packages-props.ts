@@ -34,9 +34,9 @@ export interface CentralPackage {
   readonly version: string;
   readonly written: string;
   /* the property of this file its version is written as, as XunitVersion */
-  readonly property?: string;
+  readonly property?: string | undefined;
   readonly global: boolean;
-  readonly condition?: string;
+  readonly condition?: string | undefined;
   readonly element: XmlElement;
 }
 export interface PackagesProps {

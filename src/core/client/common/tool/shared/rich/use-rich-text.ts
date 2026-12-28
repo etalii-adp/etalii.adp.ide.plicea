@@ -18,7 +18,7 @@ import {
   typing,
 } from '../rich';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { present } from '../../../../../platform/present';
+import { nth, present } from '../../../../../platform/present';
 import { caretElement, cellBelow, codeLine, crossed, emptyItem, quoteParagraph } from '../rich-keys';
 import { caretLine } from '../carets';
 
@@ -138,7 +138,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
     index = index < 0 ? blocks.length - 1 : index;
     /* what changed ends before the block: a block was taken away there, and the caret goes to the end of the one
        before it */
-    if (index > 0 && end <= blocks[index].start) {
+    if (index > 0 && end <= nth(blocks, index).start) {
       index--;
     }
     const element = root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${index}"]`);

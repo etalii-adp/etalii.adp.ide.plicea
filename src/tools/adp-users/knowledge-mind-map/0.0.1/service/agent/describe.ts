@@ -12,6 +12,7 @@ import {
   newNodeId,
   noteOf,
 } from '../../client/operations';
+import { nth } from '../../../../../../core/platform/present';
 
 export type Doc = MindMapDocument;
 export type Args = Readonly<Record<string, unknown>>;
@@ -155,7 +156,7 @@ export function nodeNamed(doc: Doc, named: string): string {
   const lower = named.toLowerCase();
   const found = all.filter(one => one.node.text.toLowerCase() === lower);
   if (found.length === 1) {
-    return found[0].path;
+    return nth(found, 0).path;
   }
   if (found.length > 1) {
     throw new Error(`${found.length} nodes say "${named}": name one by its id.`);

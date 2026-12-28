@@ -13,7 +13,7 @@ import { $maybe, draw } from '../../../dom';
 import { act, openedProject } from '../../storage';
 import { h } from 'preact';
 import { Merge } from '../merge.tsx';
-import { present } from '../../../../../platform/present';
+import { nth, present } from '../../../../../platform/present';
 import { dialog } from '../../../popups';
 
 /* closes the tab of a merge; the tab before it opens */
@@ -24,7 +24,7 @@ function close(item: Item): void {
     update('tabs', tabs => void tabs.splice(at, 1));
   }
   if (state.document === item) {
-    openDoc(state.tabs[Math.max(0, at - 1)] || rootItem());
+    openDoc(state.tabs[Math.max(0, at - 1)] ?? rootItem());
   } else {
     toolChanged();
   }
@@ -56,7 +56,7 @@ function blocksOf(merge: three.Merging, side: MergeSide): MergeBlock[] {
             : !chunk[side].length
               ? 'deleted'
               : 'changed',
-      waits: three.open(merge, merge.changes[change], side),
+      waits: three.open(merge, nth(merge.changes, change), side),
       lines,
     };
   });
@@ -69,7 +69,7 @@ function marksOf(merge: three.Merging, at: number): string[] {
     const found = merge.changes[change];
     const waits = found && (three.open(merge, found, 'yours') || three.open(merge, found, 'theirs'));
     const mark =
-      (waits ? (merge.chunks[index].kind === 'conflict' ? 'conflict' : 'changed') : '') +
+      (waits ? (nth(merge.chunks, index).kind === 'conflict' ? 'conflict' : 'changed') : '') +
       (found && change === at ? ' at' : '');
     return part.map(() => mark.trim());
   });

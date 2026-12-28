@@ -1,6 +1,6 @@
 /* The path of a stroke: smoothed, simplified, and as wide as the pen was fast. */
 import { type ScribblesDash, type ScribblesPen, WIDTH_RANGE } from '../../document';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 
 export interface Box {
   x: number;
@@ -47,25 +47,30 @@ export function smoothPath(points: readonly number[]): string {
   if (count < 1) {
     return '';
   }
-  let path = `M${at(points[0], points[1])}`;
+  let path = `M${at(nth(points, 0), nth(points, 1))}`;
   if (count === 1) {
-    return `${path}L${at(points[0], points[1])}`;
+    return `${path}L${at(nth(points, 0), nth(points, 1))}`;
   }
   for (let i = 1; i < count - 1; i++) {
-    const [x, y, nextX, nextY] = [points[2 * i], points[2 * i + 1], points[2 * i + 2], points[2 * i + 3]];
+    const [x, y, nextX, nextY] = [
+      nth(points, 2 * i),
+      nth(points, 2 * i + 1),
+      nth(points, 2 * i + 2),
+      nth(points, 2 * i + 3),
+    ];
     path += `Q${at(x, y)} ${at((x + nextX) / 2, (y + nextY) / 2)}`;
   }
-  return `${path}L${at(points[2 * count - 2], points[2 * count - 1])}`;
+  return `${path}L${at(nth(points, 2 * count - 2), nth(points, 2 * count - 1))}`;
 }
 
 /* a side of an outline as a smooth curve that goes on from where the path is */
 function side(places: ReadonlyArray<[number, number]>): string {
   let path = '';
   for (let i = 1; i < places.length - 1; i++) {
-    const [[x, y], [nextX, nextY]] = [places[i], places[i + 1]];
+    const [[x, y], [nextX, nextY]] = [nth(places, i), nth(places, i + 1)];
     path += `Q${at(x, y)} ${at((x + nextX) / 2, (y + nextY) / 2)}`;
   }
-  const [x, y] = places[places.length - 1];
+  const [x, y] = nth(places, places.length - 1);
   return `${path}L${at(x, y)}`;
 }
 
@@ -104,17 +109,17 @@ export function kept(points: readonly number[], tolerance: number): number[] {
   const left: Array<[number, number]> = [[0, places.length - 1]];
   while (left.length) {
     const [from, to] = present(left.pop(), 'left.pop()');
-    const [a, b] = [places[from], places[to]];
+    const [a, b] = [nth(places, from), nth(places, to)];
     let [furthest, at] = [tolerance, -1];
     for (let i = from + 1; i < to; i++) {
-      const place = places[i];
+      const place = nth(places, i);
       const far = off(
-        points[2 * place],
-        points[2 * place + 1],
-        points[2 * a],
-        points[2 * a + 1],
-        points[2 * b],
-        points[2 * b + 1],
+        nth(points, 2 * place),
+        nth(points, 2 * place + 1),
+        nth(points, 2 * a),
+        nth(points, 2 * a + 1),
+        nth(points, 2 * b),
+        nth(points, 2 * b + 1),
       );
       if (far > furthest) {
         [furthest, at] = [far, i];
@@ -130,7 +135,7 @@ export function kept(points: readonly number[], tolerance: number): number[] {
 }
 /* the places of a pointer made fewer, as kept says */
 export const simplified = (points: readonly number[], tolerance: number): number[] =>
-  kept(points, tolerance).flatMap(place => [points[2 * place], points[2 * place + 1]]);
+  kept(points, tolerance).flatMap(place => [nth(points, 2 * place), nth(points, 2 * place + 1)]);
 
 /* A stroke as it is kept, so that it stays as it was drawn: the places kept says, and beside each of them at which
    the curve that is drawn through them (smoothPath) would leave the line of the pointer by more than the tolerance,
@@ -144,8 +149,11 @@ export function traced(
 ): { points: number[]; widths?: number[] } {
   const places = kept(points, tolerance);
   const count = places.length;
-  const at = (place: number): [number, number] => [points[2 * places[place]], points[2 * places[place] + 1]];
-  const wide = (place: number): number => widths?.[places[place]] ?? 1;
+  const at = (place: number): [number, number] => [
+    nth(points, 2 * nth(places, place)),
+    nth(points, 2 * nth(places, place) + 1),
+  ];
+  const wide = (place: number): number => widths?.[nth(places, place)] ?? 1;
   const out: number[] = [];
   const outWide: number[] = [];
   const put = (x: number, y: number, width: number): void => {
@@ -184,15 +192,15 @@ export function traced(
 export function boxed(points: readonly number[]): Box & { points: number[] } {
   let [left, top] = [Infinity, Infinity];
   for (let i = 0; i < points.length; i += 2) {
-    left = Math.min(left, points[i]);
-    top = Math.min(top, points[i + 1]);
+    left = Math.min(left, nth(points, i));
+    top = Math.min(top, nth(points, i + 1));
   }
   const [x, y] = [tenth(left), tenth(top)];
   const counted = points.map((value, i) => Math.max(0, tenth(value - (i % 2 ? y : x))));
   let [width, height] = [0, 0];
   for (let i = 0; i < counted.length; i += 2) {
-    width = Math.max(width, counted[i]);
-    height = Math.max(height, counted[i + 1]);
+    width = Math.max(width, nth(counted, i));
+    height = Math.max(height, nth(counted, i + 1));
   }
   return { x, y, width, height, points: counted };
 }
@@ -213,19 +221,22 @@ export function widthsOf(points: readonly number[], times: readonly number[], zo
   const [least, most] = WIDTH_RANGE;
   const widths: number[] = [];
   for (let i = 1; i < count; i++) {
-    const took = times[i] - times[i - 1];
+    const took = nth(times, i) - nth(times, i - 1);
     const before = widths[widths.length - 1];
     /* two places at one moment say nothing of how fast */
     if (!(took > 0)) {
       widths.push(before ?? 1);
       continue;
     }
-    const fast = (Math.hypot(points[2 * i] - points[2 * i - 2], points[2 * i + 1] - points[2 * i - 1]) * zoom) / took;
+    const fast =
+      (Math.hypot(nth(points, 2 * i) - nth(points, 2 * i - 2), nth(points, 2 * i + 1) - nth(points, 2 * i - 1)) *
+        zoom) /
+      took;
     const wide = Math.max(least, Math.min(most, AT_REST - ((AT_REST - least) * fast) / FASTEST));
     widths.push(before === undefined ? wide : (before + wide) / 2);
   }
   /* the first place is as wide as the line that leaves it */
-  return [widths[0], ...widths].map(width => Math.max(least, Math.min(most, tenth(width))));
+  return [nth(widths, 0), ...widths].map(width => Math.max(least, Math.min(most, tenth(width))));
 }
 
 /* The outline of a brush, as the path of an SVG that is filled: at each point the line is as wide as the size times
@@ -237,7 +248,7 @@ export function brushOutline(points: readonly number[], widths: readonly number[
   }
   const half = (i: number): number => ((widths?.[i] ?? 1) * size) / 2;
   if (count === 1) {
-    const [x, y, r] = [points[0], points[1], half(0)];
+    const [x, y, r] = [nth(points, 0), nth(points, 1), half(0)];
     return `M${at(x - r, y)}A${said(r)} ${said(r)} 0 1 0 ${at(x + r, y)}A${said(r)} ${said(r)} 0 1 0 ${at(x - r, y)}Z`;
   }
   const left: Array<[number, number]> = [];
@@ -247,21 +258,24 @@ export function brushOutline(points: readonly number[], widths: readonly number[
   let [alongX, alongY] = [1, 0];
   for (let i = 0; i < count; i++) {
     const [before, after] = [Math.max(0, i - 1), Math.min(count - 1, i + 1)];
-    const [dx, dy] = [points[2 * after] - points[2 * before], points[2 * after + 1] - points[2 * before + 1]];
+    const [dx, dy] = [
+      nth(points, 2 * after) - nth(points, 2 * before),
+      nth(points, 2 * after + 1) - nth(points, 2 * before + 1),
+    ];
     const length = Math.hypot(dx, dy);
     if (length > 0) {
       [alongX, alongY] = [dx / length, dy / length];
     }
-    const [x, y, r] = [points[2 * i], points[2 * i + 1], half(i)];
+    const [x, y, r] = [nth(points, 2 * i), nth(points, 2 * i + 1), half(i)];
     left.push([x - alongY * r, y + alongX * r]);
     right.push([x + alongY * r, y - alongX * r]);
   }
   const [first, last] = [half(0), half(count - 1)];
   const back = [...right].reverse();
   return (
-    `M${at(...left[0])}${side(left)}` +
-    `A${said(last)} ${said(last)} 0 0 0 ${at(...back[0])}${side(back)}` +
-    `A${said(first)} ${said(first)} 0 0 0 ${at(...left[0])}Z`
+    `M${at(...nth(left, 0))}${side(left)}` +
+    `A${said(last)} ${said(last)} 0 0 0 ${at(...nth(back, 0))}${side(back)}` +
+    `A${said(first)} ${said(first)} 0 0 0 ${at(...nth(left, 0))}Z`
   );
 }
 

@@ -1,7 +1,7 @@
 /* The example data folder (examples/administration): spec 101, FR-050, T052. The folder is a data folder as its
    contract has it (contracts/data-folder.md): it reads without an error with the kinds a data folder is made of, is
    written back as it is, and holds nothing that authenticates; and it names no address that exists. */
-import { present } from '../../src/core/platform/present';
+import { leading, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -31,8 +31,8 @@ const lines = (text: string): string[] => text.split('\n').filter(Boolean);
 test('the example data folder reads as a data folder without an error, and is written back as it is', () => {
   const root = read();
   assert.equal(kindOf(root), 'admin-portal');
-  assert.deepEqual(lines(files['.gitattributes']), [ATTRIBUTES]);
-  assert.deepEqual(lines(files['.gitignore']), [...IGNORED]);
+  assert.deepEqual(lines(present(files['.gitattributes'], "files['.gitattributes']")), [ATTRIBUTES]);
+  assert.deepEqual(lines(present(files['.gitignore'], "files['.gitignore']")), [...IGNORED]);
   const written = writeProject(root);
   for (const [path, text] of written) {
     assert.equal(text, files[path], `examples/administration/${path}`);
@@ -44,7 +44,7 @@ test('the example data folder reads as a data folder without an error, and is wr
 });
 
 test('it holds five users, each with an account that is complete, an email of its own and a workspace at least', () => {
-  const [users, ...more] = held(read()).parts;
+  const [users, ...more] = leading(held(read()).parts, 1);
   assert.deepEqual([kindOf(users), users.disk, more.length], ['admin-users', 'users', 0]);
   const all = held(users).parts;
   assert.equal(all.length, 5);
@@ -63,7 +63,10 @@ test('it holds five users, each with an account that is complete, an email of it
       for (const repository of held(workspace).parts) {
         assert.equal(kindOf(repository), 'admin-repository');
         /* its file says which folder holds the clone, by a name, and when it was added; never an address */
-        const text = files[`users/${user.disk}/${workspace.disk}/${repository.disk}`];
+        const text = present(
+          files[`users/${user.disk}/${workspace.disk}/${repository.disk}`],
+          'files[`users/${user.disk}/${workspace.disk}/${repository.disk}`]',
+        );
         assert.match(text, /^folder: [a-z0-9-]+$/m);
         assert.match(text, /^added: "\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"$/m);
         assert.ok(!/https?:|git@|outside:/.test(text), `${repository.disk} names an address`);

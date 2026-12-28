@@ -213,7 +213,7 @@ export function letterParts(code: string): readonly CodePart[] {
   if (scheme === 'W') {
     parts.push(
       { id: 'category', label: 'Category', from: 1, length: 1, options: METOC_CATEGORIES },
-      { id: 'dimension', label: 'Static or dynamic', from: 2, length: 1, options: DIMENSIONS.W },
+      { id: 'dimension', label: 'Static or dynamic', from: 2, length: 1, options: DIMENSIONS.W ?? [] },
     );
   } else {
     parts.push(

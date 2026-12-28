@@ -12,7 +12,7 @@ export interface SnmpDocument {
   /** the last values a person kept of a device, shown where it cannot be asked */
   recorded?: Recorded[];
   /** the objects read from MIB files */
-  objects?: MibObject[];
+  objects?: MibObject[] | undefined;
 }
 export type Version = '1' | '2c' | '3';
 export const VERSIONS: readonly Version[] = ['1', '2c', '3'];
@@ -40,7 +40,7 @@ export interface Device {
   privacy?: Privacy;
   context?: string;
   /** whether settings may be applied to it: a person allows it for each device */
-  writes?: boolean;
+  writes?: boolean | undefined;
   /** how long an answer is waited for, in seconds; 3 where it says nothing */
   timeout?: number;
 }
@@ -52,12 +52,12 @@ export interface Watch {
   id: string;
   device: string;
   oid: string;
-  name?: string;
+  name?: string | undefined;
   /** value where it says nothing */
-  as?: WatchForm;
-  least?: number;
-  most?: number;
-  unit?: string;
+  as?: WatchForm | undefined;
+  least?: number | undefined;
+  most?: number | undefined;
+  unit?: string | undefined;
 }
 /** The forms a value of SNMP has. A text of octets that is no readable text is hex. */
 export type ValueForm =

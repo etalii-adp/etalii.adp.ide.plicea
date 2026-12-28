@@ -17,7 +17,7 @@ import { NAME_GAP, namePlace, POINT_SIZE } from '../../../../libraries/library-g
 import { keep, loaded, parse } from '../client/filter';
 import type { GeoFeature, Position } from '../../../../libraries/library-geo/0.0.1/public';
 import { documentsOf, exampleProject } from '../../../../../../test/support/for-tools';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({
   type: 'Feature',
@@ -124,8 +124,8 @@ test('the tiles of a map cover its room, at the nearest level, round the earth a
   assert.deepEqual([...new Set(tilesFor([5.1, 52.09], 11.75, 900, 500).map(tile => tile.level))], [12]);
   assert.deepEqual([...new Set(tilesFor([5.1, 52.09], 11.25, 900, 500).map(tile => tile.level))], [11]);
   /* a tile that is drawn smaller than it is, and one that is drawn larger */
-  assert.ok(tilesFor([5.1, 52.09], 11.75, 900, 500)[0].size < TILE);
-  assert.ok(tilesFor([5.1, 52.09], 11.25, 900, 500)[0].size > TILE);
+  assert.ok(nth(tilesFor([5.1, 52.09], 11.75, 900, 500), 0).size < TILE);
+  assert.ok(nth(tilesFor([5.1, 52.09], 11.25, 900, 500), 0).size > TILE);
   /* the middle of the room is in the tile of the place */
   const middle = tilesFor([5.1214, 52.0907], 12, 900, 500).find(
     t => t.left <= 450 && 450 < t.left + TILE && t.top <= 250 && 250 < t.top + TILE,
@@ -190,7 +190,7 @@ test('a tile that has not come is stood in for by one of another level that has,
     key => finer.has(key) || key.startsWith('9/'),
     ...room,
   );
-  assert.equal(mixed[0].level, 9);
+  assert.equal(nth(mixed, 0).level, 9);
   /* a parent is used before children, and nothing that has not come stands in */
   const both = standInsFor(
     now,
@@ -217,7 +217,7 @@ test('a map that shows everything has all of it in its room, and is no further a
     [900, 500],
     [400, 700],
     [1600, 300],
-  ]) {
+  ] as const) {
     const { at, zoom } = fit(box, width, height, 40);
     const shows = (zoom: number): boolean => {
       const middle = toPlane(at, zoom);
@@ -234,7 +234,7 @@ test('a map that shows everything has all of it in its room, and is no further a
     assert.ok(!shows(zoom + 0.25), `closer would do in ${width} by ${height}`);
   }
   /* one place alone is shown as close as a neighbourhood, not as close as a map goes */
-  assert.equal(fit(present(boxOf([features[2]]), 'boxOf([features[2]])'), 900, 500).zoom, 15);
+  assert.equal(fit(present(boxOf([nth(features, 2)]), 'boxOf([features[2]])'), 900, 500).zoom, 15);
   assert.equal(boxOf([]), null);
 });
 
@@ -322,7 +322,7 @@ test('the maps of the example are whole: every layer has its data, and every fil
   const held = await documentsOf<{ type: string; features: GeoFeature[] }>(project, 'geodata');
   const sets = held.byName;
   const maps = (await documentsOf<{ layers: Layer[] }>(project, 'geomap')).byName;
-  const graph = Object.values((await documentsOf<Graph>(project, 'kgraph')).byName)[0];
+  const graph = nth(Object.values((await documentsOf<Graph>(project, 'kgraph')).byName), 0);
   /* NATO Vector Graphics data is a layer too where that tool is there (library-geo's sources); its own tests hold it */
   const overlays = (await documentsOf<string>(project, 'nvg').catch(() => undefined))?.byId;
   await close();
@@ -406,7 +406,7 @@ test('the maps of the example are whole: every layer has its data, and every fil
     }
   }
   /* the outages that are open are the ones the report of the outages counts */
-  const open = keep("status = 'open'", sets.Outages.features, called);
+  const open = keep("status = 'open'", present(sets.Outages, 'sets.Outages').features, called);
   assert.ok('features' in open);
   assert.equal(open.features.length, 3);
   assert.equal(

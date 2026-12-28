@@ -2,6 +2,7 @@
    the pointer with what each line was then, and what each colour is where there are more lines than one. */
 import type { VNode } from 'preact';
 import { agoSaid, HIGH, laidOut, usePointed, WIDE, type Series } from './chart';
+import { nth } from '../../../../../core/platform/present';
 
 export const Chart = ({
   series,
@@ -24,7 +25,7 @@ export const Chart = ({
           {series.map(one => (
             <span key={one.name} class="snmp-key">
               <i class={'snmp-swatch snmp-swatch-' + one.tone}></i>
-              {one.name} <b>{one.points.length ? said(one.points[one.points.length - 1].value) : '–'}</b>
+              {one.name} <b>{one.points.length ? said(nth(one.points, one.points.length - 1).value) : '–'}</b>
             </span>
           ))}
         </figcaption>
@@ -35,7 +36,7 @@ export const Chart = ({
             <svg viewBox={`0 0 ${WIDE} ${HIGH}`} preserveAspectRatio="none" aria-hidden="true">
               <path class="snmp-grid" d={`M0 0H${WIDE}M0 ${HIGH / 2}H${WIDE}M0 ${HIGH}H${WIDE}`} />
               {laid.paths.map((path, at) => (
-                <path key={series[at].name} class={'snmp-run snmp-run-' + series[at].tone} d={path} />
+                <path key={nth(series, at).name} class={'snmp-run snmp-run-' + nth(series, at).tone} d={path} />
               ))}
             </svg>
             <span class="snmp-scale snmp-scale-high">{said(laid.high)}</span>

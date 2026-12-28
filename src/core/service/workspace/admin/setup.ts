@@ -70,7 +70,7 @@ export async function folderFor(given: string): Promise<{ folder: string; holds:
 export class SetUp {
   private folder = '';
   private problem = '';
-  private held?: DataFolder;
+  private held?: DataFolder | undefined;
   /* what is taken into a data folder when it is made: what the computer had before (research R8). Whoever holds the
      accounts of the user portal says it; it answers whether it wrote anything */
   fill: (data: DataFolder) => Promise<boolean> = () => Promise.resolve(false);

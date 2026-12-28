@@ -2,6 +2,7 @@
    called, the group the Toolbox shows it in, the size a shape of it is dropped at, the forms it is drawn with in a box
    of 100 by 100, the anchor points a connection line attaches to, and the part of its box a text is written in. The
    descriptions themselves are one file a group (primitives-<group>.ts), and primitives.ts joins them. */
+import { leading, nth } from '../../../../../core/platform/present';
 
 /* the groups, in the order the Toolbox shows them, and what each is called there */
 export const PRIMITIVE_GROUPS = ['basic', 'arrows', 'flowchart', 'callouts', 'people', 'symbols'] as const;
@@ -82,7 +83,7 @@ export const anchorsAt = (
   right: readonly [number, number],
   bottom: readonly [number, number],
   left: readonly [number, number],
-): Anchor[] => [top, right, bottom, left].map(([x, y], at) => ({ id: SIDES[at], x, y, leaves: SIDES[at] }));
+): Anchor[] => [top, right, bottom, left].map(([x, y], at) => ({ id: nth(SIDES, at), x, y, leaves: nth(SIDES, at) }));
 
 /* how a shape names a primitive */
 export const spelled = (primitive: Pick<Primitive, 'group' | 'id'>): string => `${primitive.group}/${primitive.id}`;
@@ -101,7 +102,7 @@ export function pathParts(d: string): PathPart[] {
   const parts: PathPart[] = [];
   const found = d.trim().match(/[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?|[^\s,]/g) ?? [];
   for (let at = 0; at < found.length;) {
-    const command = found[at++];
+    const command = nth(found, at++);
     const takes = TAKES[command];
     if (takes === undefined) {
       throw new Error(`"${command}" is no command a primitive's path is written with: ${d}`);
@@ -147,7 +148,7 @@ export function placesOf(form: Form): Array<[number, number]> {
   const places: Array<[number, number]> = [];
   const pairs = (numbers: readonly number[]): void => {
     for (let at = 0; at + 1 < numbers.length; at += 2) {
-      places.push([numbers[at], numbers[at + 1]]);
+      places.push([nth(numbers, at), nth(numbers, at + 1)]);
     }
   };
   if (form.is === 'polygon') {
@@ -246,11 +247,8 @@ function along(
 /* The places of an arc of a path from a place to its end, without the place it starts at: the middle of its ellipse
    and its two angles are worked out from its ends, as SVG says an arc that is not turned is. Radii that are too
    short to reach are made as long as they need to be. */
-function arcTo(
-  fromX: number,
-  fromY: number,
-  [radiusX, radiusY, , large, sweep, toX, toY]: readonly number[],
-): number[] {
+function arcTo(fromX: number, fromY: number, arc: readonly number[]): number[] {
+  const [radiusX, radiusY, , large, sweep, toX, toY] = leading(arc, 7);
   let [rx, ry] = [Math.abs(radiusX), Math.abs(radiusY)];
   if (!rx || !ry || (fromX === toX && fromY === toY)) {
     return [toX, toY];
@@ -361,13 +359,13 @@ export function outlined(form: Form, width: number, height: number): Outline[] {
     {
       line.points.push(
         ...arcTo(fromX, fromY, [
-          numbers[0] * across,
-          numbers[1] * down,
+          nth(numbers, 0) * across,
+          nth(numbers, 1) * down,
           0,
-          numbers[3],
-          numbers[4],
-          numbers[5] * across,
-          numbers[6] * down,
+          nth(numbers, 3),
+          nth(numbers, 4),
+          nth(numbers, 5) * across,
+          nth(numbers, 6) * down,
         ]),
       );
     } else {
@@ -380,8 +378,8 @@ export function outlined(form: Form, width: number, height: number): Outline[] {
             : [rest ** 3, 3 * rest * rest * part, 3 * rest * part * part, part ** 3];
         const places = [fromX, fromY, ...scaled];
         line.points.push(
-          shares.reduce((sum, share, at) => sum + share * places[2 * at], 0),
-          shares.reduce((sum, share, at) => sum + share * places[2 * at + 1], 0),
+          shares.reduce((sum, share, at) => sum + share * nth(places, 2 * at), 0),
+          shares.reduce((sum, share, at) => sum + share * nth(places, 2 * at + 1), 0),
         );
       }
     }

@@ -2,6 +2,7 @@
 import { ChangeState, RefKind } from '../../../storage/gen/adp/storage/v1/git_pb';
 import type { StatusRead } from '../../port';
 import type { RefRead, RemoteRead } from '../../../platform/git-state';
+import { leading, nth } from '../../../platform/present';
 
 /* ---- what git wrote, read ---------------------------------------------------------------------------------------- */
 
@@ -24,7 +25,7 @@ export function parseStatus(out: string): StatusRead {
   const read: StatusRead = { head: '', branch: '', upstream: '', ahead: 0, behind: 0, changed: [] };
   const parts = out.split('\0');
   for (let at = 0; at < parts.length; at++) {
-    const part = parts[at];
+    const part = nth(parts, at);
     if (part.startsWith('# branch.oid ')) {
       read.head = part.slice(13) === '(initial)' ? '' : part.slice(13);
     } else if (part.startsWith('# branch.head ')) {
@@ -40,11 +41,11 @@ export function parseStatus(out: string): StatusRead {
     } else if (part.startsWith('1 ')) {
       /* 1 XY sub mH mI mW hH hI path: the path is what follows the eighth space, and may hold spaces itself */
       const fields = part.split(' ');
-      read.changed.push({ path: fields.slice(8).join(' '), state: stateOf(fields[1]) });
+      read.changed.push({ path: fields.slice(8).join(' '), state: stateOf(nth(fields, 1)) });
     } else if (part.startsWith('2 ')) {
       /* 2 XY sub mH mI mW hH hI Xscore path, and where it was as the next part */
       const fields = part.split(' ');
-      read.changed.push({ path: fields.slice(9).join(' '), state: ChangeState.RENAMED, previous: parts[++at] });
+      read.changed.push({ path: fields.slice(9).join(' '), state: ChangeState.RENAMED, previous: nth(parts, ++at) });
     } else if (part.startsWith('u ')) {
       /* u XY sub m1 m2 m3 mW h1 h2 h3 path */
       read.changed.push({ path: part.split(' ').slice(10).join(' '), state: ChangeState.CONFLICTED });
@@ -62,8 +63,8 @@ const KINDS: Array<[prefix: string, kind: RefKind]> = [
 export function parseRefs(out: string): RefRead[] {
   const refs: RefRead[] = [];
   for (const line of out.split('\n')) {
-    const [name, object, short, peeled, upstream = '', track = ''] = line.split('\0');
-    const found = KINDS.find(([prefix]) => name?.startsWith(prefix));
+    const [name = '', object, short = '', peeled, upstream = '', track = ''] = line.split('\0');
+    const found = KINDS.find(([prefix]) => name.startsWith(prefix));
     if (!found || !object) {
       continue;
     }
@@ -96,7 +97,7 @@ export function parseRemotes(out: string): RemoteRead[] {
     if (!found) {
       continue;
     }
-    const [, name, address, which] = found;
+    const [, name, address, which] = leading(found, 4);
     const remote = remotes.get(name) ?? { name, address: '', pushAddress: '' };
     if (which === 'fetch') {
       remote.address = address;

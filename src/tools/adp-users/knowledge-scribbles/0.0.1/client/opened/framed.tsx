@@ -69,7 +69,15 @@ export const Ends = (props: { line: ScribblesLine; among: Among; zoom: number })
 };
 
 /* the anchor points of a shape, where they are now, each as large at every zoom: the one an end is on is marked */
-export const Anchors = ({ shape, on, zoom }: { shape: ScribblesShape; on?: string; zoom: number }): VNode => (
+export const Anchors = ({
+  shape,
+  on,
+  zoom,
+}: {
+  shape: ScribblesShape;
+  on?: string | undefined;
+  zoom: number;
+}): VNode => (
   <g id="sc-anchors" data-of={shape.id}>
     {anchorsOf(shape).map(anchor => (
       <circle

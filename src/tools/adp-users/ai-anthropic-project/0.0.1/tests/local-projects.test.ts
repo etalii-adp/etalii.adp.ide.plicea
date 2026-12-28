@@ -8,6 +8,7 @@ import type { ToolCallIo, ToolListed } from '../../../../../core/platform/servic
 import { envelopeOf, titleFrom, unwrap } from '../service/calls/envelopes';
 import { COORDINATOR } from '../service/calls/local';
 import { LocalSource } from '../service/calls/local-source';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 const encoder = new TextEncoder();
 const line = (value: object): string => JSON.stringify(value) + '\n';
@@ -23,7 +24,7 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
         if (!(path in files)) {
           return Promise.reject(new Error(`no ${path}`));
         }
-        return Promise.resolve(encoder.encode(files[path].text));
+        return Promise.resolve(encoder.encode(present(files[path], 'files[path]').text));
       },
       readFrom: (path, at, length) =>
         Promise.resolve(
@@ -35,7 +36,7 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
           if (!path.startsWith(folder + '/')) {
             continue;
           }
-          const [name, ...rest] = path.slice(folder.length + 1).split('/');
+          const [name, ...rest] = leading(path.slice(folder.length + 1).split('/'), 1);
           names.set(name, {
             name,
             folder: rest.length > 0,
@@ -113,7 +114,7 @@ test('the envelopes Claude Code wraps around a user message read as what they sa
   const relay = unwrap(RELAY('2026-12-15T11:00:00Z', 'Make it blue', 'Peter wants it blue.'));
   assert.equal(relay.from, 'Coordinator');
   assert.equal(relay.relays.length, 1);
-  assert.match(relay.relays[0].text, /\*\*Peter\*\* wrote:\n\n> Make it blue\n\nPeter wants it blue\./);
+  assert.match(nth(relay.relays, 0).text, /\*\*Peter\*\* wrote:\n\n> Make it blue\n\nPeter wants it blue\./);
   const event = unwrap(
     '<wake reason="external-event"><event source="github" kind="pull_request.closed"><!-- harness --> {"outcome":"merged"}</event></wake>',
   );
@@ -202,7 +203,7 @@ test('the threads of a Claude project are the sessions its wakes started, with i
     ['2026-12-15T09:00:00Z', '2026-12-15T11:00:00Z'],
   );
   assert.ok(coordinator.items.every(one => one.from === 'Coordinator'));
-  assert.match((coordinator.items[0].parts[0] as { text: string }).text, /Publish it[\s\S]*_To: Fix the site_/);
+  assert.match((nth(coordinator.items, 0).parts[0] as { text: string }).text, /Publish it[\s\S]*_To: Fix the site_/);
   assert.deepEqual((await source.messages(CHAN, COORDINATOR, coordinator.cursor)).items, []);
   await assert.rejects(source.send(CHAN, COORDINATOR, 'Hello'), /runs at claude\.ai/);
 });
@@ -227,7 +228,7 @@ test('a large session is known by its start and its end, never read whole to lis
     },
   };
   const source = new LocalSource(counted, ROOT, 'claude');
-  const [thread] = await source.threads('-home-me-adp');
+  const [thread] = leading(await source.threads('-home-me-adp'), 1);
   assert.equal(thread.title, 'A long session');
   assert.equal(thread.model, 'claude-opus-5-5');
   assert.equal(whole, 0);

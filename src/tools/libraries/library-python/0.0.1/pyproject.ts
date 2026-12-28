@@ -144,12 +144,12 @@ export function removeMember(text: string, path: string): string {
 
 /** What is set of a dependency; what is left out stays as it is. */
 export interface DependencyChange {
-  readonly versions?: string;
-  readonly extras?: readonly string[];
-  readonly marker?: string;
-  readonly source?: PythonSource;
+  readonly versions?: string | undefined;
+  readonly extras?: readonly string[] | undefined;
+  readonly marker?: string | undefined;
+  readonly source?: PythonSource | undefined;
   /* the folder, the git repository or the address it comes from, where the source is one of those */
-  readonly from?: string;
+  readonly from?: string | undefined;
 }
 /* the dependency of a name a use has now */
 const heldIn = (text: string, use: PythonUse, name: string): PythonDependency | undefined =>

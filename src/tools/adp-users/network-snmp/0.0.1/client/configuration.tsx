@@ -10,7 +10,13 @@ import { rowsOf, timeSaid, type Row } from './configuration';
 import type { SnmpPage } from './page';
 import { Act, Choose, Line, Want } from './parts.tsx';
 
-const Standing = ({ standing, why }: { standing: Compared['standing'] | undefined; why?: string }): VNode => {
+const Standing = ({
+  standing,
+  why,
+}: {
+  standing: Compared['standing'] | undefined;
+  why?: string | undefined;
+}): VNode => {
   switch (standing) {
     case 'same':
       return <span class="c-green">{ico('check')} as it should be</span>;
@@ -172,7 +178,7 @@ export const History = ({ p }: { p: SnmpPage }): VNode => (
   </div>
 );
 
-const Field = ({ label, children, about }: { label: string; children: VNode; about?: string }): VNode => (
+const Field = ({ label, children, about }: { label: string; children: VNode; about?: string | undefined }): VNode => (
   <div class="snmp-field">
     <span class="snmp-label">{label}</span>
     <div class="snmp-field-in">

@@ -15,6 +15,7 @@ import { crumbsOf, tabItem } from '../model/shown-items';
 import { Conflicts } from './merge.tsx';
 import { state } from '../state';
 import { openDoc } from '../open';
+import { nth } from '../../../../platform/present';
 
 /* what the repository is in the middle of, as a command names it */
 const NAMES: Record<string, string> = {
@@ -114,7 +115,7 @@ export function askConflicts(): void {
       }
     }
     if (!picked.size && files.length) {
-      picked.add(keyOf(files[0]));
+      picked.add(keyOf(nth(files, 0)));
     }
     const rows: ConflictRow[] = files.map(file => {
       const sides = read.get(keyOf(file));

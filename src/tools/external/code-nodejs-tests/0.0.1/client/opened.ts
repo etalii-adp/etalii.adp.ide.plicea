@@ -22,6 +22,7 @@ import {
   type Came,
   type FoundPackage,
 } from './tests';
+import { present } from '../../../../../core/platform/present';
 
 /** A row of the tree: a package, a file, or a test. */
 export type TestRow =
@@ -207,7 +208,7 @@ export const MARKS: Readonly<Record<string, readonly [icon: string, cls: string,
   running: ['reload', 'c-blue', 'Running'],
 };
 export const markOf = (came: string): readonly [icon: string, cls: string, said: string] =>
-  MARKS[came] ?? MARKS['not run'];
+  MARKS[came] ?? present(MARKS['not run'], "MARKS['not run']");
 
 /* the tool, drawn with the component of its template (opened.tsx), which hands it in */
 export const viewWith =

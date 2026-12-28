@@ -11,6 +11,7 @@ import { GitRefused, changing } from '../../../git/program/run';
 import { Refused } from '../../../storage/backend';
 import type { KeptLink } from '../../../platform/adp-file';
 import { localPathOf } from '../where';
+import { nth } from '../../../platform/present';
 
 const exists = async (path: string): Promise<boolean> => !!(await stat(path).catch(() => null));
 const holds = (folder: string, path: string): boolean => !folder || path === folder || path.startsWith(folder + '/');
@@ -29,7 +30,7 @@ export function rootOf(named: string): string {
     named.includes('\\') ||
     /^[A-Za-z]:/.test(named) ||
     parts.some(part => !part || part === '.' || part === '..') ||
-    parts[0].toLowerCase() === '.git'
+    nth(parts, 0).toLowerCase() === '.git'
   ) {
     throw new NotFollowed(`"${named}" is not a folder of a repository: a root is written as docs/handbook.`);
   }
@@ -39,7 +40,7 @@ export function rootOf(named: string): string {
 /* the commit a work tree is at, where no branch is checked out in it: git keeps it in the tree's own HEAD */
 async function headAt(tree: string): Promise<string> {
   try {
-    const pointer = /^gitdir: (.+)$/m.exec(await readText(inFolder(tree, '.git')))?.[1].trim();
+    const pointer = /^gitdir: (.+)$/m.exec(await readText(inFolder(tree, '.git')))?.[1]?.trim();
     if (!pointer) {
       return '';
     }
@@ -90,7 +91,7 @@ export class Links {
   }
 
   /* the clones whose remote was asked in the update that is going on */
-  private asked?: Set<string>;
+  private asked?: Set<string> | undefined;
   /* One update of several links: the remote of a repository is asked once in it, however many of its branches and
      tags are linked. Each was asked for every link before, half a second each on Windows. */
   async once<T>(run: () => Promise<T>): Promise<T> {
@@ -234,7 +235,7 @@ export class Links {
     if (through.length > DEEPEST) {
       throw new NotFollowed(`It is read through more than ${DEEPEST} links.`);
     }
-    const from = through[through.length - 1];
+    const from = nth(through, through.length - 1);
     const root = rootOf(link.root ?? '');
     const ref = link.ref ?? '';
     const own = link.repository === OWN;
@@ -247,12 +248,12 @@ export class Links {
     const repository = own
       ? from.repository
       : beside
-        ? await this.beside(link.repository, from, through[0].repository)
+        ? await this.beside(link.repository, from, nth(through, 0).repository)
         : link.repository;
     /* the project's own repository, which is told in words as that, wherever the link is read from */
-    const ours = repository === through[0].repository;
-    const local = !own && this.confine ? await localPathOf(repository, through[0].repository) : null;
-    const why = local ? this.confine?.(local, through[0].repository) : undefined;
+    const ours = repository === nth(through, 0).repository;
+    const local = !own && this.confine ? await localPathOf(repository, nth(through, 0).repository) : null;
+    const why = local ? this.confine?.(local, nth(through, 0).repository) : undefined;
     if (why) {
       throw new NotFollowed(why);
     }

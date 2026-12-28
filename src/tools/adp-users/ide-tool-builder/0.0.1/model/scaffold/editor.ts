@@ -145,7 +145,7 @@ import { agent } from @'../service/agent/agent';
 
 test('nothing is wrong with what a new one starts with, and a line that is too long is found', () => {
   assert.deepEqual(findingsOf(newExampleFile('Example')), []);
-  assert.equal(findingsOf('first\\n' + 'x'.repeat(500))[0].line, 2);
+  assert.equal(findingsOf('first\\n' + 'x'.repeat(500))[0]?.line, 2);
 });
 
 test('the agent replaces a passage that is there once', () => {

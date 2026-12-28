@@ -4,6 +4,7 @@ import type { ComponentChild, RefObject } from 'preact';
 import { type RichTogether, placeOf } from './carets';
 import type { MenuEntry } from '../../popups';
 import type { Collaborator, Presence } from '../../../contract/contract';
+import { nth } from '../../../../platform/present';
 
 /* A node as a rich view shows it: an element of the tool's closed list by its tag, a text ('#text'), or a part the
    view shows and never changes ('#keep'). attrs holds the data-* the tool reads back, and alt of a picture. */
@@ -59,7 +60,7 @@ export interface RichProps<B extends RichBlock> {
   /* a class the document's element gets, for the look of the tool */
   className?: string;
   /* a picture of the document that is a file of the project, as an address an img shows, once it is read */
-  picture?: (address: string) => Promise<string | undefined>;
+  picture?: ((address: string) => Promise<string | undefined>) | undefined;
   /* merges two changes of one stretch of text made from the same text, keeping both (the host's documents.merged);
      without it, what was typed here is written as it is */
   merged?: (was: string, first: string, second: string) => string;
@@ -119,10 +120,10 @@ export function shownFrom(nodes: Iterable<Node>): ShownNode[] {
   /* a line break that ends an element shows nothing: it is the one a browser leaves in a block whose words were all
      taken out, and read back it would become a hard line break of its own */
   let last = shown.length - 1;
-  while (last >= 0 && shown[last].tag === '#text' && !shown[last].text) {
+  while (last >= 0 && nth(shown, last).tag === '#text' && !nth(shown, last).text) {
     last--;
   }
-  if (last >= 0 && shown[last].tag === 'br' && !shown[last].attrs['data-r']) {
+  if (last >= 0 && nth(shown, last).tag === 'br' && !nth(shown, last).attrs['data-r']) {
     shown.splice(last, 1);
   }
   return shown;
@@ -181,8 +182,8 @@ export interface BlockProps {
   nodes: () => ShownNode[];
   editable: boolean;
   type: string;
-  picture?: (address: string) => Promise<string | undefined>;
-  extra?: ComponentChild;
+  picture?: ((address: string) => Promise<string | undefined>) | undefined;
+  extra?: ComponentChild | undefined;
   /* counts up where the block is to be drawn again although its source did not change; 0 where it is not */
   again?: number;
 }
@@ -254,7 +255,7 @@ export function barKey(event: KeyboardEvent): (typeof BAR)[number] | undefined {
   const named = (event.shiftKey ? 'Shift+' : '') + (event.altKey ? 'Alt+' : '');
   return BAR.find(button => {
     const [, ...rest] = button.keys.split('+');
-    const last = rest[rest.length - 1].toLowerCase();
+    const last = nth(rest, rest.length - 1).toLowerCase();
     const wants = rest
       .slice(0, -1)
       .map(part => part + '+')

@@ -150,7 +150,7 @@ export interface RunIn {
   readonly root: string;
   readonly cwd?: string;
   readonly env?: Readonly<Record<string, string>>;
-  readonly path?: readonly string[];
+  readonly path?: readonly string[] | undefined;
   readonly timeoutMs?: number;
   readonly input?: string;
 }

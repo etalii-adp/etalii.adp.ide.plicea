@@ -1,6 +1,7 @@
 /* The entries under an entry, and a link written into the text. */
 import { type Body, type Entry, textOf } from './body';
 import { readBody } from './read-body';
+import { nonEmpty, nth } from '../../../../../core/platform/present';
 
 /* the entries nested directly in an entry, or at the top (null), in the order of the file */
 export const childrenOf = (body: Body, parent: Entry | null): Entry[] =>
@@ -32,13 +33,13 @@ export function withLink(text: string, number: string, id: string): string {
   const line = `<!-- links: ${pairs.join(' ')} -->`;
   if (body.linksAt >= 0) {
     if (pairs.length) {
-      lines[body.linksAt] = { ...lines[body.linksAt], text: line };
+      lines[body.linksAt] = { ...nth(lines, body.linksAt), text: line };
     } else {
       lines.splice(body.linksAt, 1);
     }
   } else if (pairs.length) {
     const at = body.mark ? body.mark.line + 1 : 1;
-    lines.splice(at, 0, { text: line, eol: lines[0]?.eol || body.eol });
+    lines.splice(at, 0, { text: line, eol: nonEmpty(lines[0]?.eol) ?? body.eol });
   }
   return textOf(lines);
 }

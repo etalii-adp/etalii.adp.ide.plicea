@@ -2,7 +2,7 @@
    and the functions that add, change and take away each; an influence follows the trends and triggers it is between. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import type { HypeGraphDocument } from '../document';
 import { agent } from '../service/agent/agent';
 
@@ -63,7 +63,7 @@ test('a month that is none, and a stop before the start, are refused', () => {
   const doc = START();
   assert.throws(() => run(doc, 'change_trend', { trend: 'A', start: '2020' }), /month as 2027-03/);
   assert.throws(() => run(doc, 'change_trend', { trend: 'A', stop: '2019-01' }), /before it starts/);
-  const changed = run(doc, 'change_trend', { trend: 'B', tags: [], peakEnd: '2024-01' }).doc.trends[1];
+  const changed = nth(run(doc, 'change_trend', { trend: 'B', tags: [], peakEnd: '2024-01' }).doc.trends, 1);
   assert.equal(changed.peakEnd, '2024-01');
   assert.equal(changed.tags, undefined);
 });

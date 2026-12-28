@@ -14,7 +14,7 @@ import { pagePortal } from './portal';
 import type { Item, Point, View } from './types';
 import { ZOOM_STEP } from '../tool/shared/zoom';
 import { type CanvasActions, type Arrows, useCard } from './canvas-shared';
-import { present, nonEmpty } from '../../../platform/present';
+import { nonEmpty, nth, present } from '../../../platform/present';
 import { SURFACE } from '../tool/kit';
 
 /* the small picture on the card of an item whose tool is one of the page's own (the tools other tools are made of, and
@@ -67,7 +67,10 @@ const Card = (props: { item: Item; place: number; at: Point; selected: boolean }
         <ul>
           {item.children.slice(0, 5).map(child => (
             <li>
-              {ico(nonEmpty(child.icon) ?? KINDS[child.kind].icon, 'c-' + iconColour(child))}
+              {ico(
+                nonEmpty(child.icon) ?? present(KINDS[child.kind], 'KINDS[child.kind]').icon,
+                'c-' + iconColour(child),
+              )}
               {child.name}
             </li>
           ))}
@@ -195,7 +198,7 @@ export const Canvas = ({
               style={`left:${shown.box.x}px;top:${shown.box.y}px;width:${shown.box.width}px;height:${shown.box.height}px`}
             />
           ) : (
-            <Card key={item.id} item={item} place={i} at={at[i]} selected={chosen.has(item.id)} />
+            <Card key={item.id} item={item} place={i} at={nth(at, i)} selected={chosen.has(item.id)} />
           );
         })}
         {/* the ends of the arrow that is picked, over the cards, to drag to another card */}

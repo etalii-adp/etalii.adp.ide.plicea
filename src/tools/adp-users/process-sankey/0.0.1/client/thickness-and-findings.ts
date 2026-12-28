@@ -1,14 +1,14 @@
 /* How thick the flows are drawn, and what is wrong with a Sankey diagram. */
 import { COLOURS, type Doc, FLOW_COLOURS, type Read, VERSION, isColour, nodeOf } from './operations';
 import { arrangedOrder } from './arranged-order';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { laidOut, statedColumn } from './layout';
 
 /* Arrange diagram: the nodes of each column in the order whose bands cross least, weighed by how thick they are. */
 export function arrange(doc: Doc): string {
   const order = arrangedOrder(doc);
   if (order) {
-    doc.nodes = order.map(at => doc.nodes[at]);
+    doc.nodes = order.map(at => nth(doc.nodes, at));
   }
   return '';
 }

@@ -9,6 +9,7 @@ import { type Collaborator, KEYS as SHORTCUTS, type KeyScope } from '../../../..
 import type { Doc } from './relations';
 import { rowLines } from '../rows';
 import { addRow as newRow } from '../operations/property-types';
+import { nth } from '../../../../../../core/platform/present';
 
 /* Whether the last press, before a context menu the press of the right button, was in a field that was being typed
    in: the press itself puts the focus in a field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */
@@ -155,12 +156,12 @@ export function useTable(shown: TableShown): DrawnTable {
     if (!nested) {
       return [];
     }
-    const depth = nested[at].depth;
+    const depth = nth(nested, at).depth;
     let [from, to] = [at, at];
-    while (from > 0 && nested[from - 1].depth >= depth) {
+    while (from > 0 && nth(nested, from - 1).depth >= depth) {
       from--;
     }
-    while (to < nested.length - 1 && nested[to + 1].depth >= depth) {
+    while (to < nested.length - 1 && nth(nested, to + 1).depth >= depth) {
       to++;
     }
     return nested

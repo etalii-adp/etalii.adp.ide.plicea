@@ -11,6 +11,7 @@ import { Room, settle } from '../../../../../../../test/support/for-tools';
 import type { SnmpDocument } from '../../document';
 import { docOf, lines, needsIds, sharedOf } from '../../model/sharing';
 import { standIn } from '../../../../../../../test/support/stand-in';
+import { nth } from '../../../../../../core/platform/present';
 
 const NAME = '1.3.6.1.2.1.1.5.0';
 const devices = (): SnmpDocument => ({
@@ -34,7 +35,7 @@ test('a document is its devices, watched values and settings and back, and one t
     assert.deepEqual(lines.objectOf(lines.lineOf(one)), one);
   }
   const next = structuredClone(devices()) as { settings: Array<{ value: string }> };
-  next.settings[0].value = 'Riverside';
+  nth(next.settings, 0).value = 'Riverside';
   const change = changeOf(shared, sharedOf(ordersOf, next as never, shared), lines);
   assert.deepEqual(
     change.set.map(one => one.id),

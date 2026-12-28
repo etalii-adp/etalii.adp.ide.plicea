@@ -57,7 +57,7 @@ test('a path is joined, resolved, split and compared as Node does on POSIX', () 
     ['a', ''],
     ['/', 'x'],
     ['a/b', '../../..'],
-  ]) {
+  ] as const) {
     assert.equal(path.join(a, b), posix.join(a, b), `join ${a} ${b}`);
   }
   for (const [a, b] of [
@@ -66,7 +66,7 @@ test('a path is joined, resolved, split and compared as Node does on POSIX', () 
     ['/a/b', '..'],
     ['/x/', 'y/'],
     ['/', ''],
-  ]) {
+  ] as const) {
     assert.equal(path.resolve(a, b), posix.resolve(a, b), `resolve ${a} ${b}`);
   }
   for (const [a, b] of [
@@ -74,7 +74,7 @@ test('a path is joined, resolved, split and compared as Node does on POSIX', () 
     ['/a', '/a'],
     ['/a/b/c', '/a'],
     ['/', '/x/y'],
-  ]) {
+  ] as const) {
     assert.equal(path.relative(a, b), posix.relative(a, b), `relative ${a} ${b}`);
   }
   assert.equal(path.basename('/a/b.txt', '.txt'), 'b');

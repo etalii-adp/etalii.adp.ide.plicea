@@ -30,7 +30,7 @@ export const items: ItemsForm<string> = {
     }
     const found: LinkableItem[] = [];
     score.books.forEach((book, at) => {
-      const title = book.headers.title || book.title || `Book ${at + 1}`;
+      const title = nonEmpty(book.headers.title) ?? nonEmpty(book.title) ?? `Book ${at + 1}`;
       found.push({ key: placedKey(`b.${at + 1}`), name: title, path: [], what: 'Book' });
       const staves = book.scores.flatMap(music => stavesOf(music.music));
       staves.forEach((staff, number) =>

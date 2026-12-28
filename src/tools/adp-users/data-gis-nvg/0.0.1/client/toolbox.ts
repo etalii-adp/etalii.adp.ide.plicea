@@ -91,11 +91,11 @@ export interface EntryShape {
   readonly geometry: 'point' | 'line' | 'area';
   readonly least: number;
   /* the most places it takes, where it takes a fixed number */
-  readonly most?: number;
+  readonly most?: number | undefined;
   /* how it is measured, where mil-sym-ts draws it by measures in metres as well as its places */
-  readonly measured?: GraphicShape;
+  readonly measured?: GraphicShape | undefined;
   readonly symbol?: string;
-  readonly label?: string;
+  readonly label?: string | undefined;
 }
 
 /* The geometry an entry of the toolbox draws and how many points it needs at least, or nothing where it is not one. */

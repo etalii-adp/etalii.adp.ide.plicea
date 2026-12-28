@@ -14,6 +14,7 @@ import {
 } from '../../client/operations';
 import { LEAST, MOST, ROUTES } from '../../disk/values';
 import { STATES, cascade, whySaid } from '../../client/cascade';
+import { nth } from '../../../../../../core/platform/present';
 
 /* what the agent reads and changes: what identifies the file, and the graph */
 export interface Doc {
@@ -47,7 +48,10 @@ export function dependencyNamed(graph: CascadingDocument, args: Args): number {
   if (!from || !to) {
     throw new Error('Name a dependency by its id (dependency), or by its two elements (from and to).');
   }
-  const [input, dependent] = [graph.elements[elementNamed(graph, from)].id, graph.elements[elementNamed(graph, to)].id];
+  const [input, dependent] = [
+    nth(graph.elements, elementNamed(graph, from)).id,
+    nth(graph.elements, elementNamed(graph, to)).id,
+  ];
   const at = graph.dependencies.findIndex(one => one.from === input && one.to === dependent);
   if (at < 0) {
     throw new Error(`"${nameOf(graph, dependent)}" does not depend on "${nameOf(graph, input)}".`);
@@ -190,12 +194,16 @@ export function relate(graph: CascadingDocument, at: number, args: Args): string
     for (const named of textsArg(args, key)) {
       const other = elementNamed(graph, named);
       const [from, to] = input ? [other, at] : [at, other];
-      const why = whyNotDependency(graph, graph.elements[from].id, graph.elements[to].id);
+      const why = whyNotDependency(graph, nth(graph.elements, from).id, nth(graph.elements, to).id);
       if (why) {
         throw new Error(why);
       }
       addDependency(graph, from, to);
-      said.push(input ? `depends on "${graph.elements[other].name}"` : `"${graph.elements[other].name}" depends on it`);
+      said.push(
+        input
+          ? `depends on "${nth(graph.elements, other).name}"`
+          : `"${nth(graph.elements, other).name}" depends on it`,
+      );
     }
   }
   return said;

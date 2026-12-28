@@ -12,6 +12,7 @@ import {
 import { type Dispatch, type StateUpdater, useState } from 'preact/hooks';
 import { GRID, laidOut } from './view-with';
 import { textOrder } from '../../../../../core/platform/order';
+import { nth } from '../../../../../core/platform/present';
 
 type Trigger = HypeGraphDocument['triggers'][number];
 
@@ -130,7 +131,9 @@ export function useHypeGraph({
       return {
         within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
         by: (doc, dx, dy) => {
-          what === 't' ? moveTrend(doc.trends[at], ...to(dx, dy)) : moveTrigger(doc.triggers[at], ...to(dx, dy));
+          what === 't'
+            ? moveTrend(nth(doc.trends, at), ...to(dx, dy))
+            : moveTrigger(nth(doc.triggers, at), ...to(dx, dy));
         },
       };
     },

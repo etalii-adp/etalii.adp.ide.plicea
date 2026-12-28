@@ -6,6 +6,7 @@ import type { Change, ColouredBy } from '../model/history';
 import { type File, type Thing, hashOf } from '../model/scene';
 import type { Scene } from '../model/scene-class';
 import type { PlaneView } from '../../../../../core/client/common/tool/kit';
+import { nth } from '../../../../../core/platform/present';
 
 /* the colours of the types of files, by the names the IDE has them under, for the types there are most files of */
 const TYPE_COLOURS = [
@@ -48,7 +49,7 @@ export class Types {
   }
   meet(type: string): void {
     if (!this.given.has(type) && this.given.size < TYPE_COLOURS.length) {
-      this.given.set(type, TYPE_COLOURS[this.given.size]);
+      this.given.set(type, nth(TYPE_COLOURS, this.given.size));
     }
   }
 }
@@ -61,7 +62,9 @@ export function colourOfPerson(name: string, dark: boolean): string {
 /** The first letters of someone's name, one or two. */
 export function lettersOf(name: string): string {
   const words = name.split(/[\s._-]+/).filter(Boolean);
-  const letters = [words[0], words.length > 1 ? words[words.length - 1] : ''].map(word => Array.from(word)[0] ?? '');
+  const letters = [nth(words, 0), words.length > 1 ? nth(words, words.length - 1) : ''].map(
+    word => Array.from(word)[0] ?? '',
+  );
   return letters.join('').toUpperCase() || '?';
 }
 
@@ -103,7 +106,7 @@ const discs = new Map<string, HTMLCanvasElement>();
 /* how many are kept: a repository can have thousands of people with a colour each */
 const DISCS = 4000;
 function discOf(colour: string, pixels: number): HTMLCanvasElement {
-  const size = SIZES.find(one => one >= pixels) ?? SIZES[SIZES.length - 1];
+  const size = SIZES.find(one => one >= pixels) ?? nth(SIZES, SIZES.length - 1);
   const key = `${colour} ${size}`;
   let disc = discs.get(key);
   if (!disc) {
@@ -218,7 +221,7 @@ export function paintFiles(context: CanvasRenderingContext2D, painting: Painting
       const { x, y } = file;
       const radius = Math.max(dot, file.drawn);
       const pixels = radius * 2 * scale;
-      if (pixels > SIZES[SIZES.length - 1]) {
+      if (pixels > nth(SIZES, SIZES.length - 1)) {
         context.moveTo(x + radius, y);
         context.arc(x, y, radius, 0, TAU);
       } else if (x + radius > box.left && x - radius < box.right && y + radius > box.top && y - radius < box.bottom) {

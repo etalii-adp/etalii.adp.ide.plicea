@@ -3,7 +3,7 @@ import { type Applied, DRIFTED, type List, type Params, type Texts, membersOf, n
 import { type Assessment, type Body, type Entry, type Line, type Word, sameName, textOf } from './body';
 import { readBody } from './read-body';
 import { headOf, same, settled, spaces, start } from './structure';
-import { present } from '../../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 import {
   type Block,
   COLOURS,
@@ -200,7 +200,7 @@ export function listEdit(
   const key = targetId.startsWith(`${list.id}/`) ? targetId.slice(list.id.length + 1) : targetId;
   const member = entryOf(block, key);
   const name = named(params.name, list);
-  const colour = (COLOURS as readonly string[]).includes(params.colour) ? params.colour : '';
+  const colour = COLOURS.find(one => one === params.colour) ?? '';
   let lines = body.lines;
   let label = '';
   if (operation === 'add') {
@@ -210,7 +210,7 @@ export function listEdit(
     if (entryOf(block, name)) {
       return refused(`${name} is a ${list.one} of this document already.`);
     }
-    block.entries.push({ key: name, value: colour || 'default' });
+    block.entries.push({ key: name, value: nonEmpty(colour) ?? 'default' });
     label = `Add ${list.one} ${name}`;
   } else if (!member) {
     return refused(DRIFTED);
@@ -249,7 +249,7 @@ export function listEdit(
             ? [{ ...word, name, text: list.word(name) }]
             : [],
       );
-      lines[entry.line].text = headOf(entry, entry.number, entry.title, words);
+      nth(lines, entry.line).text = headOf(entry, entry.number, entry.title, words);
     }
     if (renames) {
       member.key = name;

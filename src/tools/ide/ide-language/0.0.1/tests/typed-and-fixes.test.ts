@@ -25,6 +25,7 @@ import {
   type LanguageStateOf,
 } from '../public';
 import { heard, hostOf, saidOf, until } from './support';
+import { nth, present } from '../../../../../core/platform/present';
 
 let root = '';
 before(async () => {
@@ -267,7 +268,7 @@ test('the ways of a place are listed with their groups, and applied as one step 
   ]);
   /* as the agent reads them */
   assert.equal(
-    languageCalls(said).fixes.agent?.said(listed, {}),
+    present(languageCalls(said).fixes, 'languageCalls(said).fixes').agent?.said(listed, {}),
     '1 Make it even (fix)\n2 Make every such even:\n  2.1 In the file (fix)\n  2.2 In the project (fix)\n3 More:\n  3.1 Begin with a remark',
   );
   /* at a place with no finding the fixes of a finding are not offered */
@@ -300,7 +301,7 @@ test('the ways of a place are listed with their groups, and applied as one step 
   assert.deepEqual(written[1], { label: 'Begin with a remark', texts: { 'a.tl': '# \ndef alpha\nodd alpha\n' } });
   /* a way whose change its tool asks for in the language's own way */
   await call(said, 'fix', { ...place, fix: '2.1', title: 'In the file', apply: true }, host);
-  assert.deepEqual(written[2].texts, { 'a.tl': 'def alpha\neven alpha\n' });
+  assert.deepEqual(nth(written, 2).texts, { 'a.tl': 'def alpha\neven alpha\n' });
 
   /* a way that is another by now, a group, and a number there is none of, are refused and change nothing */
   for (const [fix, title] of [

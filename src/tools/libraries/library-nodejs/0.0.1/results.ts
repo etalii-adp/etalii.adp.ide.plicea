@@ -5,7 +5,7 @@
    it took, and of one that failed its message and stack. */
 import { attributeOf, elementsOf, readXml, textOf, type XmlElement } from '../../library-xml/0.0.1/public';
 import { JOIN } from './tests-source';
-import { present } from '../../../../core/platform/present';
+import { nth, present } from '../../../../core/platform/present';
 
 /** An error or warning of a build, where its file says it. */
 export interface BuildDiagnostic {
@@ -34,16 +34,16 @@ export function diagnosticsOf(output: string): BuildDiagnostic[] {
     const diagnostic: BuildDiagnostic = placed
       ? {
           severity: placed[3] as 'error' | 'warning',
-          code: placed[4],
-          message: placed[5].trim(),
+          code: nth(placed, 4),
+          message: nth(placed, 5).trim(),
           file: line.slice(0, placed.index).trim(),
           line: Number(placed[1]),
           column: Number(placed[2]),
         }
       : {
           severity: present(whole, 'whole')[1] as 'error' | 'warning',
-          code: present(whole, 'whole')[2],
-          message: present(whole, 'whole')[3].trim(),
+          code: nth(present(whole, 'whole'), 2),
+          message: nth(present(whole, 'whole'), 3).trim(),
         };
     const key = `${diagnostic.file}|${diagnostic.line}|${diagnostic.column}|${diagnostic.code}|${diagnostic.message}`;
     if (!found.has(key)) {

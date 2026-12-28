@@ -26,6 +26,7 @@ import {
 import { readProto } from '../model/proto';
 import { protocol } from '../model/protocol';
 import { calls } from '../service/calls/calls';
+import { leading, nth } from '../../../../../core/platform/present';
 
 const PROTO = `
 // a service for the tests
@@ -58,7 +59,7 @@ service Shop {
 const registry = registryOfText(PROTO);
 const file = readProto(PROTO, OWN_FILES);
 /* the service says its messages without the names of their fields in JSON, as some do */
-file.messageType[1].field[0].jsonName = '';
+nth(nth(file.messageType, 1).field, 0).jsonName = '';
 const REFLECTION = `syntax = "proto3"; package grpc.reflection.v1alpha;
 service ServerReflection { rpc ServerReflectionInfo(stream Ask) returns (stream Told); }
 message Ask { string file_by_filename = 3; string file_containing_symbol = 4; string list_services = 7; }
@@ -91,7 +92,7 @@ before(async () => {
       const { messages } = unframed(new Uint8Array(Buffer.concat(parts)));
       if (path === 'grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo') {
         const method = methodIn(reflection, path);
-        const asked = JSON.parse(read(method.input, messages[0], reflection)) as Record<string, string>;
+        const asked = JSON.parse(read(method.input, nth(messages, 0), reflection)) as Record<string, string>;
         const told = asked.listServices
           ? { listServicesResponse: { service: [{ name: 'shop.v1.Shop' }] } }
           : {
@@ -116,7 +117,7 @@ before(async () => {
           registry,
         );
       if (method.name === 'Get') {
-        answer(stream, [item(names[0])]);
+        answer(stream, [item(nth(names, 0))]);
       } else if (method.name === 'List') {
         answer(stream, [item('a'), item('b')]);
       } else if (method.name === 'Add') {
@@ -153,7 +154,7 @@ test('it calls a method with the .proto of the request', async () => {
   assert.equal(got.error, undefined);
   assert.equal(got.valid, true, JSON.stringify(got.judged));
   assert.deepEqual(heard.at(-1), { path: 'shop.v1.Shop/Get', names: ['tea'], who: 'me' });
-  const item = JSON.parse(textIn(got.received[0]) ?? '') as Record<string, unknown>;
+  const item = JSON.parse(textIn(nth(got.received, 0)) ?? '') as Record<string, unknown>;
   /* a number of 64 bits keeps every digit, and a field nothing was said for is there */
   assert.equal(item.cents, '9007199254740993');
   assert.deepEqual(item.sizes, { a: 'TALL' });
@@ -169,7 +170,7 @@ test('it asks the service what its methods are where there is no .proto', async 
     found.map(each => each.value),
     ['shop.v1.Shop/Get', 'shop.v1.Shop/List', 'shop.v1.Shop/Add', 'shop.v1.Shop/Refuse'],
   );
-  assert.match(JSON.stringify(found[0].sets), /\\"name\\"/);
+  assert.match(JSON.stringify(nth(found, 0).sets), /\\"name\\"/);
 });
 test('it hears a stream and sends one', async () => {
   const listed = await sent({ method: 'shop.v1.Shop/List', proto: PROTO });
@@ -178,7 +179,7 @@ test('it hears a stream and sends one', async () => {
     method: '/shop.v1.Shop/Add',
     messages: [{ value: '{"name":"a"}' }, { value: '{"name":"b"}' }],
   });
-  assert.match(textIn(added.received[0]) ?? '', /a\+b/);
+  assert.match(textIn(nth(added.received, 0)) ?? '', /a\+b/);
 });
 test('a call that is refused says how', async () => {
   const got = await sent({ method: 'shop.v1.Shop/Refuse', proto: PROTO });
@@ -197,7 +198,7 @@ test('what is wrong with a call is said before it is made', async () => {
   assert.match(await error({ proto: 'message A { B b = 1; }' }), /no message or enum called B/);
 });
 test('a .proto text is read into what protobuf writes messages with', () => {
-  const [item] = file.messageType;
+  const [item] = leading(file.messageType, 1);
   assert.deepEqual(
     item.field.map(field => [field.name, field.jsonName, field.number]),
     [

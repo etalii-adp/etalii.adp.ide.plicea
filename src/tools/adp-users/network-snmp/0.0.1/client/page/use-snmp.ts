@@ -36,6 +36,8 @@ import {
   setWatch,
 } from '../../model/edits';
 import { type MenuEntry, clamp, follow } from '../../../../../../core/client/common/tool/kit';
+import { stated } from '../../../../../../core/platform/fields';
+import { nth } from '../../../../../../core/platform/present';
 
 /** Works out what the page draws of a document of SNMP Devices. */
 export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
@@ -178,7 +180,7 @@ export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
     menu: (event, id) => {
       event.preventDefault();
       const at = doc.devices.findIndex(one => one.id === id);
-      const one = doc.devices[at];
+      const one = nth(doc.devices, at);
       const entries: MenuEntry[] = [
         {
           label: one.writes ? 'Forbid Changes' : 'Allow Changes',
@@ -276,7 +278,7 @@ export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
     watch: oid => {
       if (device) {
         change(now => {
-          addWatch(now, device.id, oid, { now: values.get(oid)?.type });
+          addWatch(now, device.id, oid, stated({ now: values.get(oid)?.type }));
         });
       }
     },

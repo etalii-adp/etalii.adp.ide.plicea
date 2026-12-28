@@ -52,9 +52,9 @@ export interface Target {
   readonly scripts: Map<string, string>;
   /* the breakpoints of the inspector, by the path of their file */
   readonly points: Map<string, string[]>;
-  paused?: { readonly frames: readonly CallFrame[] };
+  paused?: { readonly frames: readonly CallFrame[] } | undefined;
   /* what the last step or pause was, so that the next stop says it */
-  asked?: 'step' | 'pause';
+  asked?: 'step' | 'pause' | undefined;
   ran: boolean;
 }
 

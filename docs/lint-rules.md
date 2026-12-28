@@ -129,7 +129,7 @@ Eight rules of the guide were cleared and made errors on 27 December 2026 (Peter
 - `plicea/no-null-alias` (ADP-NULL-005, `scripts/lint-rules-guide.mjs`) refuses a type by a name that also stands for `null` or `undefined`. It leaves a union that holds `false` too, which is what a list leaves out, and five types whose `null` is a value that a file writes, as JSON does; each says so in a comment above it.
 - `typescript/prefer-nullish-coalescing` (ADP-NULL-008) leaves `a || b` between booleans. Where an empty text or a zero counts as nothing too, the code says so with a helper below.
 
-Nineteen more were cleared on 27 December 2026 (Peter) and hold in `src/`, `scripts/` and `test/` alike: ADP-API-006, ADP-ASYNC-003, ADP-COLLECTION-002, ADP-COLLECTION-003, ADP-COLLECTION-006, ADP-DOC-002, ADP-ENUM-001, ADP-ERROR-003, ADP-ERROR-004, ADP-ERROR-005, ADP-FLOW-006, ADP-MODULE-002, ADP-MODULE-003, ADP-MODULE-006, ADP-SAFETY-004, ADP-TYPE-005, ADP-VAR-007 and ADP-VAR-008 by the linter, and ADP-CONFIG-002 by the compiler. Those of `plicea/` are in `scripts/lint-rules-guide.mjs`; the rules that go by types leave JavaScript, which has none.
+Nineteen more were cleared on 27 December 2026 (Peter) and hold in `src/`, `scripts/` and `test/` alike: ADP-API-006, ADP-ASYNC-003, ADP-COLLECTION-002, ADP-COLLECTION-003, ADP-COLLECTION-006, ADP-DOC-002, ADP-ENUM-001, ADP-ERROR-003, ADP-ERROR-004, ADP-ERROR-005, ADP-FLOW-006, ADP-MODULE-002, ADP-MODULE-003, ADP-MODULE-006, ADP-SAFETY-004, ADP-TYPE-005, ADP-VAR-007 and ADP-VAR-008 by the linter, and ADP-CONFIG-002 by the compiler: `tsconfig.json` sets `exactOptionalPropertyTypes`, under which a member that may be left out is not one that may be `undefined`, and `noUncheckedIndexedAccess`, under which an element of a list or a record may not be there. Every other `tsconfig.json` extends that one. Those of `plicea/` are in `scripts/lint-rules-guide.mjs`; the rules that go by types leave JavaScript, which has none.
 
 Where one of these rules refuses what the code means, a helper says it once:
 
@@ -142,6 +142,9 @@ Where one of these rules refuses what the code means, a helper says it once:
 | `Object.keys(TABLE) as Name[]`, `Object.entries(...) as ...` | `namesIn(TABLE)` and `membersIn(TABLE)` of `src/core/platform/fields.ts` |
 | `{ ... } as Item` | A type on the variable or on what the function returns; in a test, `standIn<Item>({ ... })` of `test/support/stand-in.ts` for an object that holds only what the test needs |
 | `text \|\| other`, where an empty text counts as nothing | `nonEmpty(text) ?? other` of `src/core/platform/present.ts`, and `nonZero(number) ?? other` for a zero |
+| `points[at - 1]`, where the code knows that the place is in the list | `nth(points, at - 1)` of `src/core/platform/present.ts`, which is an error for a place that is not; where nothing may be there, `points[at]?.x` or `points[at] ?? other` |
+| `const [name, value] = line.split('=')`, where the list is known to be that long | `leading(line.split('='), 2)` of `src/core/platform/present.ts`; where it may be shorter, `const [name = '', value] = ...` |
+| `{ title: titleOf(item) }`, where `title?` may be left out and the value may be `undefined` | `stated({ title: titleOf(item) })` of `src/core/platform/fields.ts`, which leaves it out, or `title?: string \| undefined` where the two mean the same |
 | `Object.assign({}, ...records)` | `joined(records)` of `src/core/platform/joined.ts`, which keeps their type |
 | `require()` | `import`; only the preload script of the desktop app is CommonJS, as Electron runs it as nothing else |
 

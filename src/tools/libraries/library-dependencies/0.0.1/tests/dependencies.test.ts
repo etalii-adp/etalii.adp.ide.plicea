@@ -14,6 +14,7 @@ import { along } from '../layout/order';
 import { laidOut } from '../layout/laid-out';
 import { analysisSaid } from '../said';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 const language: DependenciesLanguage = {
   id: 'test',
@@ -95,7 +96,10 @@ test('a choice of the program puts together what is registered under it, and not
 });
 
 test('of an if on two switches and its else, one answers in every combination, and both while they are open', () => {
-  const [live, debug] = ['live', 'debug'].map(id => ({ id, label: id, values: PROGRAM.switches[0].values }));
+  const [live, debug] = leading(
+    ['live', 'debug'].map(id => ({ id, label: id, values: nth(PROGRAM.switches, 0).values })),
+    2,
+  );
   const yes = (id: string) => ({ switch: id, values: ['Yes'] });
   const no = (id: string) => ({ switch: id, values: ['No'] });
   const program: Analysis = {
@@ -156,7 +160,7 @@ test('classes that need each other are said once, as the circle they are', () =>
   const found = examined(circle, cardsOf(circle), language.lives);
   const errors = found.problems.filter(one => one.severity === 'error');
   assert.equal(errors.length, 1);
-  assert.match(problemSaid(errors[0], circle, found), /A.*B/);
+  assert.match(problemSaid(nth(errors, 0), circle, found), /A.*B/);
 });
 
 test('every level lays the program out from left to right, with nothing over anything else', () => {
@@ -206,7 +210,7 @@ test('the lines of a card that is moved keep the style of the others, wherever i
     [300, 400],
     [1500, 20],
     [0, 700],
-  ]) {
+  ] as const) {
     const laid = laidOut(PROGRAM, 'both', [{ level: 'both', card: app, x, y }]);
     assert.ok(laid.lines.some(line => line.from === app));
     for (const line of laid.lines) {
@@ -241,7 +245,7 @@ test('the file has an entry to a line, is read back as it was, and says what of 
 
 test('reading the source again keeps where a person put the cards that are still there', () => {
   const places = [
-    { level: 'both', card: [...cards.keys()][1], x: 10, y: 20 },
+    { level: 'both', card: nth([...cards.keys()], 1), x: 10, y: 20 },
     { level: 'both', card: 'gone', x: 1, y: 2 },
   ] as const;
   const { language: _, read: __, places: ___, ...analysis } = PROGRAM;
@@ -274,8 +278,10 @@ test('the agent says where the cards stand, moves them, arranges them again and 
   const { language: _, read: _read, places: _places, ...source } = program;
   const calls = dependenciesCalls(language, () => Promise.resolve(source));
   const run = async (name: string, args: Record<string, unknown> = {}, on = host): Promise<string> =>
-    calls[name].agent?.said(await calls[name].run(args, on), args) ?? '';
-  const kept = (): DependenciesDocument => readDependencies(files['app/.dependencies.adp']).document;
+    present(calls[name], 'calls[name]').agent?.said(await present(calls[name], 'calls[name]').run(args, on), args) ??
+    '';
+  const kept = (): DependenciesDocument =>
+    readDependencies(present(files['app/.dependencies.adp'], "files['app/.dependencies.adp']")).document;
 
   assert.match(await run('read_places'), /- App: x \d+, y \d+/);
   assert.match(await run('move_cards', { cards: [{ card: 'app', x: 500.4, y: 40 }] }), /App: x 500, y 40/);
@@ -284,7 +290,7 @@ test('the agent says where the cards stand, moves them, arranges them again and 
   /* a card in a frame moves its frame, and the picture with only what a choice uses has places of its own */
   const live = { only_used: true, choices: [{ switch: 'Live', value: 'yes' }] };
   await run('move_cards', { cards: [{ card: 'Under', x: 7, y: 9 }], ...live });
-  assert.deepEqual(kept().places[1].used, { live: 'Yes' });
+  assert.deepEqual(nth(kept().places, 1).used, { live: 'Yes' });
   assert.match(await run('read_places', live), /IRule \(Over, Under\): x 7, y 9/);
   await assert.rejects(run('read_places', { choices: live.choices }), /only with only_used/);
   await assert.rejects(run('move_cards', { cards: [{ card: 'Nothing', x: 0, y: 0 }] }), /no card called Nothing/);

@@ -4,6 +4,7 @@ import { beginOf, giveIds, placeOfId, shownLabel } from '../../client/operations
 import { readTime } from '../../client/times';
 import { findingsOf } from '../../client/arrange-and-check';
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
+import { nth } from '../../../../../../core/platform/present';
 
 export type Doc = TimelineDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -57,7 +58,7 @@ export function elementNamed(doc: Doc, named: string): number {
   const lower = named.toLowerCase();
   const found = doc.elements.flatMap((element, at) => (element.label.toLowerCase() === lower ? [at] : []));
   if (found.length === 1) {
-    return found[0];
+    return nth(found, 0);
   }
   if (found.length > 1) {
     throw new Error(`${found.length} elements say "${named}": name one by its id.`);
@@ -79,8 +80,8 @@ export function connectionNamed(doc: Doc, args: Args): number {
     return at;
   }
   const [from, to] = [
-    doc.elements[elementNamed(doc, text(args, 'from'))].id,
-    doc.elements[elementNamed(doc, text(args, 'to'))].id,
+    nth(doc.elements, elementNamed(doc, text(args, 'from'))).id,
+    nth(doc.elements, elementNamed(doc, text(args, 'to'))).id,
   ];
   const found = connections.flatMap((one, at) => (one.from === from && one.to === to ? [at] : []));
   if (!found.length) {
@@ -89,7 +90,7 @@ export function connectionNamed(doc: Doc, args: Args): number {
   if (found.length > 1) {
     throw new Error(`${found.length} connections lead from that element to that one: name one by its id.`);
   }
-  return found[0];
+  return nth(found, 0);
 }
 export const quoted = (element: Readonly<TimelineElement> | undefined): string =>
   `"${element ? shownLabel(element) : '?'}"`;

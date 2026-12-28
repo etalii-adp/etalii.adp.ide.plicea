@@ -12,7 +12,7 @@ import { ManagedSource, managedMessageOf } from '../service/calls/managed';
 import { claudeFolderOf, sourceFor } from '../service/calls/source';
 import { eventsIn } from '../service/calls/sse';
 import { usageFor, windowOf } from '../service/calls/usage';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 const encoder = new TextEncoder();
 const line = (value: object): string => JSON.stringify(value) + '\n';
@@ -41,7 +41,7 @@ function pretend(
           if (!path.startsWith(folder + '/')) {
             continue;
           }
-          const [name, ...rest] = path.slice(folder.length + 1).split('/');
+          const [name, ...rest] = leading(path.slice(folder.length + 1).split('/'), 1);
           names.set(name, { name, folder: rest.length > 0, size: text.length, changed });
         }
         if (!names.size) {
@@ -71,7 +71,7 @@ function pretend(
     ask: (address, init) => {
       asked.push({ address, ...(init ? { init } : {}) });
       const path = address.replace('https://api.anthropic.com', '');
-      const answer = answers[path.split('?')[0]];
+      const answer = answers[nth(path.split('?'), 0)];
       if (!answer) {
         return Promise.resolve(new Response('{"error":{"message":"not here"}}', { status: 404 }));
       }
@@ -124,7 +124,7 @@ test('a local Claude Code session is a thread, its lines its messages, and a lin
     projects.map(one => [one.id, one.name]),
     [['-home-me-app', '/home/me/app']],
   );
-  const [thread] = await source.threads('-home-me-app');
+  const [thread] = leading(await source.threads('-home-me-app'), 1);
   assert.equal(thread.id, SESSION);
   assert.equal(thread.title, 'Fix the login page');
   assert.equal(thread.model, 'claude-opus-5-5');
@@ -138,7 +138,7 @@ test('a local Claude Code session is a thread, its lines its messages, and a lin
     ],
   );
   assert.deepEqual(
-    read.items[1].parts.map(part => part.kind),
+    nth(read.items, 1).parts.map(part => part.kind),
     ['text', 'tool'],
   );
   assert.equal(
@@ -155,9 +155,9 @@ test('a local session is resumed with the claude command in the folder it worked
   const source = new LocalSource(io, FOLDER, 'claude');
   await source.send('-home-me-app', SESSION, 'Try again', 'sonnet');
   assert.equal(ran.length, 1);
-  assert.equal(ran[0].root, '/home/me/app');
-  assert.deepEqual(ran[0].args.slice(0, 5), ['-p', '--resume', SESSION, '--model', 'sonnet']);
-  assert.equal(ran[0].args.at(-1), 'Try again');
+  assert.equal(nth(ran, 0).root, '/home/me/app');
+  assert.deepEqual(nth(ran, 0).args.slice(0, 5), ['-p', '--resume', SESSION, '--model', 'sonnet']);
+  assert.equal(nth(ran, 0).args.at(-1), 'Try again');
   await assert.rejects(source.messages('-home-me-app', '../../etc'), /no Claude Code session/);
   await assert.rejects(source.messages('..', SESSION), /no local project/);
 });
@@ -218,9 +218,9 @@ test('the Compliance API: projects, their chats with the creator, and the messag
     (await source.projects()).map(one => one.id),
     ['proj_1'],
   );
-  assert.match(asked[0].address, /organization_ids%5B%5D=org_1|organization_ids\[\]=org_1/);
-  assert.equal((asked[0].init?.headers as Record<string, string>).authorization, 'Bearer sk-ant-admin-x');
-  const [chat] = await source.threads('proj_1');
+  assert.match(nth(asked, 0).address, /organization_ids%5B%5D=org_1|organization_ids\[\]=org_1/);
+  assert.equal((nth(asked, 0).init?.headers as Record<string, string>).authorization, 'Bearer sk-ant-admin-x');
+  const [chat] = leading(await source.threads('proj_1'), 1);
   assert.deepEqual([chat.id, chat.title, chat.state], ['chat_1', 'Roadmap', 'ended']);
   assert.match(present(asked.at(-1), 'asked.at(-1)').address, /user_ids\[\]=user_9/);
   const read = await source.messages('proj_1', 'chat_1');
@@ -379,7 +379,7 @@ test('plan usage is read with the sign-in token, and a failure is a line', async
   );
   const usage = await usageFor(hostWith({}, { usageToken: 'tok' }, io));
   assert.ok('fiveHour' in usage && usage.fiveHour?.used === 0.1 && usage.week?.used === 0.8);
-  assert.equal((asked[0].init?.headers as Record<string, string>)['anthropic-beta'], 'oauth-2025-04-20');
+  assert.equal((nth(asked, 0).init?.headers as Record<string, string>)['anthropic-beta'], 'oauth-2025-04-20');
   assert.deepEqual(await usageFor(hostWith({}, {}, io)), {
     unread: 'Usage cannot be read: no claude.ai sign-in token is set.',
   });

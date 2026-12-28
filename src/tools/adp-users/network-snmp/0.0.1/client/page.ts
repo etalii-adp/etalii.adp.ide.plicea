@@ -95,7 +95,11 @@ export interface SnmpPage {
   /** what a number is called */
   called: (oid: string) => string;
   /** the object a person names, or why it is none */
-  objectNamed: (name: string) => { readonly oid?: string; readonly object?: MibObject; readonly wrong?: string };
+  objectNamed: (name: string) => {
+    readonly oid?: string | undefined;
+    readonly object?: MibObject | undefined;
+    readonly wrong?: string | undefined;
+  };
   /** the objects that can be set, as a field offers them: those the device has, and those every device has once */
   readonly settable: readonly string[];
   readonly sized: Readonly<Record<string, string>>;
@@ -106,7 +110,7 @@ export interface SnmpPage {
 export interface Look {
   readonly device?: string;
   readonly tab?: TabName;
-  readonly port?: string;
+  readonly port?: string | undefined;
   readonly object?: string;
   readonly every?: number;
 }

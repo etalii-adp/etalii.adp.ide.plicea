@@ -1,6 +1,7 @@
 /* What diff.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
 import type { Piece } from '../../../../git/diff/words';
+import { nth } from '../../../../platform/present';
 
 /* a line of one text: its number, its text, and where only some of it changed, its pieces */
 export interface DiffLine {
@@ -40,8 +41,8 @@ export interface DiffActions {
 }
 
 /* the first row of a difference is found by its number: between two differences is a line both texts have */
-export const first = (rows: readonly DiffRow[], at: number): boolean => at === 0 || !rows[at - 1].kind;
+export const first = (rows: readonly DiffRow[], at: number): boolean => at === 0 || !nth(rows, at - 1).kind;
 
 /* the first row of the difference that was gone to is marked */
 export const marked = (shown: DiffShown, at: number): string | undefined =>
-  shown.rows[at].kind && shown.rows[at].at === shown.at && first(shown.rows, at) ? 'at' : undefined;
+  nth(shown.rows, at).kind && nth(shown.rows, at).at === shown.at && first(shown.rows, at) ? 'at' : undefined;

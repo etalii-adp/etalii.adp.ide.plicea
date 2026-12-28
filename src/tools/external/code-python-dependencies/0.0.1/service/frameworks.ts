@@ -31,6 +31,7 @@ import {
   providerCalled,
   serviceOf,
 } from './provider';
+import { nth } from '../../../../../core/platform/present';
 
 /* ---- injector -------------------------------------------------------------------------------------------------------- */
 
@@ -58,6 +59,9 @@ function madeBy(run: Run, fn: Value & { is: 'function' }): Pick<Registered, 'typ
 }
 function bind(run: Run, args: readonly Handed[], place: Place): void {
   const [token, second, third] = args;
+  if (!token) {
+    return;
+  }
   const to = (args.find(one => one.name === 'to') ?? (second?.name === undefined ? second : undefined))?.value;
   const scope = (args.find(one => one.name === 'scope') ?? (third?.name === undefined ? third : undefined))?.value;
   const service = serviceOf(token.value);
@@ -283,7 +287,7 @@ export const frameworks: Frameworks = {
       return providerCalled(run, of, place);
     }
     if (path === 'dependency_injector.wiring.Provide' && args.length) {
-      return providerCalled(run, args[0].value, place);
+      return providerCalled(run, nth(args, 0).value, place);
     }
     if (path === 'injector.Injector') {
       args.forEach(one => {
@@ -296,11 +300,11 @@ export const frameworks: Frameworks = {
       return BINDER;
     }
     if (path === 'injector.Binder.install' && args.length) {
-      configured(run, args[0].value);
+      configured(run, nth(args, 0).value);
       return BINDER;
     }
     if (/^injector\.Injector\(\)\.(get|create_object)$/.test(path) && args.length) {
-      const service = serviceOf(args[0].value);
+      const service = serviceOf(nth(args, 0).value);
       return asks(run, service, bare(service), place);
     }
     if (DEPENDS.test(path)) {
@@ -309,7 +313,7 @@ export const frameworks: Frameworks = {
         code: 'Depends(…)',
         path: DEPENDED,
         steady: false,
-        ...(args.length ? { holds: [args[0].value] } : {}),
+        ...(args.length ? { holds: [nth(args, 0).value] } : {}),
       };
     }
     return undefined;

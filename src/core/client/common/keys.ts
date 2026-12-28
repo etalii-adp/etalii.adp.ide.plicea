@@ -96,10 +96,10 @@ export interface KeyScope {
 /* what the dispatcher reads of a line of a menu */
 export type KeyedEntry =
   | {
-      readonly shortcut?: string;
-      readonly disabled?: string | boolean | null;
-      readonly action?: () => void;
-      readonly submenu?: readonly KeyedEntry[];
+      readonly shortcut?: string | undefined;
+      readonly disabled?: string | boolean | null | undefined;
+      readonly action?: (() => void) | undefined;
+      readonly submenu?: readonly KeyedEntry[] | undefined;
     }
   | { readonly heading: string }
   | '-'

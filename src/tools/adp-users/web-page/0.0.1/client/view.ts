@@ -22,7 +22,7 @@ import { useMemo } from 'preact/hooks';
 import { safeHtml } from '../../../../../core/client/common/tool/kit';
 import { useLayoutEffect } from 'preact/hooks';
 import { render } from 'preact';
-import { present, nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 
 type Section = PageDocument['sections'][number];
 
@@ -189,7 +189,7 @@ function add(host: ToolHost, area: HTMLElement, item: Item, component: string, a
         ? under < 0
           ? doc.sections.length
           : Math.min(under, doc.sections.length)
-        : last >= 0 && doc.sections[last].type === 'footer'
+        : last >= 0 && nth(doc.sections, last).type === 'footer'
           ? last
           : doc.sections.length;
       const id = sectionIdOf(doc);

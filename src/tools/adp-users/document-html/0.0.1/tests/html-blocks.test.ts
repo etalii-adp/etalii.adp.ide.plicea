@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as html from '../client/blocks';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 type Shown = html.Shown;
 /* the lines of two texts that differ, by number */
@@ -49,7 +49,7 @@ const PAGE = [
 ].join('\n');
 
 function htmlChanged(text: string, at: number, change: (shown: Shown[]) => void): string {
-  const block = html.blocksOf(text)[at];
+  const block = nth(html.blocksOf(text), at);
   const shown = structuredClone(html.shownOfBlock(block, text));
   change(shown);
   return html.writeBlock(text, block, shown);
@@ -88,7 +88,7 @@ test('an HTML block that shows as it was read is written as it was, and every bl
 
 test('typing in an HTML paragraph changes only its line, and keeps its tags, its marks and its entities', () => {
   const after = htmlChanged(PAGE, 1, shown => {
-    const paragraph = shown[0];
+    const paragraph = nth(shown, 0);
     paragraph.children.push({ tag: '#text', text: ' More <soon>.', attrs: {}, children: [] });
   });
   assert.deepEqual(differing(PAGE, after), [12]);
@@ -98,7 +98,7 @@ test('typing in an HTML paragraph changes only its line, and keeps its tags, its
   );
   /* a word made bold is a strong of its own; the rest stays */
   const bold = htmlChanged(PAGE, 0, shown => {
-    shown[0].children = [
+    nth(shown, 0).children = [
       { tag: 'strong', attrs: {}, children: [{ tag: '#text', text: 'Release notes', attrs: {}, children: [] }] },
     ];
   });
@@ -108,7 +108,7 @@ test('typing in an HTML paragraph changes only its line, and keeps its tags, its
 
 test('an item added to an HTML list is a line of its own, and the head, the scripts and the comment stay', () => {
   const after = htmlChanged(PAGE, 2, shown => {
-    shown[0].children.push({
+    nth(shown, 0).children.push({
       tag: 'li',
       attrs: {},
       children: [{ tag: '#text', text: 'A third', attrs: {}, children: [] }],
@@ -129,14 +129,14 @@ test('an item added to an HTML list is a line of its own, and the head, the scri
 test('an HTML block takes another form with its attributes, and one emptied is taken out with its line', () => {
   const blocks = html.blocksOf(PAGE);
   assert.equal(
-    present(html.formOf(PAGE, blocks[0], 'h2'), "html.formOf(PAGE, blocks[0], 'h2')").split('\n')[10],
+    present(html.formOf(PAGE, nth(blocks, 0), 'h2'), "html.formOf(PAGE, blocks[0], 'h2')").split('\n')[10],
     '    <h2 id="top">Release notes</h2>',
   );
   assert.equal(
-    present(html.formOf(PAGE, blocks[2], 'ol'), "html.formOf(PAGE, blocks[2], 'ol')").split('\n')[13],
+    present(html.formOf(PAGE, nth(blocks, 2), 'ol'), "html.formOf(PAGE, blocks[2], 'ol')").split('\n')[13],
     '    <ol>',
   );
-  assert.equal(html.formOf(PAGE, blocks[3], 'h2'), undefined, 'a table is not typed in');
+  assert.equal(html.formOf(PAGE, nth(blocks, 3), 'h2'), undefined, 'a table is not typed in');
   const without = htmlChanged(PAGE, 0, shown => void shown.splice(0));
   assert.equal(without, PAGE.replace('    <h1 id="top">Release notes</h1>\n', ''));
 });

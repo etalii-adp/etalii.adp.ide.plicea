@@ -81,7 +81,7 @@ export function useElements({
   /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
   menu: (key: string, x: number, y: number) => boolean;
   /* adds a point, as the button under the table does; none where the data cannot be changed */
-  add?: () => void;
+  add?: (() => void) | undefined;
 }): DrawnElements {
   const [search, find] = useState('');
   const { document, stale } = documentOf(item, text);

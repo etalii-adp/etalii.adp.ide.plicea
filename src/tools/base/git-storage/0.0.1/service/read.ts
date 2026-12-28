@@ -6,6 +6,7 @@ import { logOfRoots, logPart, readCommit } from '../../../../ide/ide-git/0.0.1/s
 import { commitOf, CLONED_FROM, fileOf, inRoot, type LinkedRoot } from './context';
 import type { GitContext } from './steps';
 import { accountOf, type Opened } from './host';
+import { nth } from '../../../../../core/platform/present';
 
 /* Has the server answer the calls of git that read: the state of a project and of the repositories it links. */
 export function serveRead(context: GitContext): void {
@@ -91,7 +92,7 @@ export function serveRead(context: GitContext): void {
     return {
       commits: part.commits.map(commit => ({
         ...commitOf(commit),
-        root: commit.root ? linked[commit.root - 1].link.id : '',
+        root: commit.root ? nth(linked, commit.root - 1).link.id : '',
         lane: commit.lane,
         parentLanes: commit.parentLanes,
       })),

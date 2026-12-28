@@ -54,8 +54,7 @@ export function removeEntry(doc: ToolDocument, id: string): void {
 export function moveEntry(doc: ToolDocument, id: string, to: number): void {
   const at = doc.entries.findIndex(one => one.id === id);
   if (at >= 0) {
-    const [entry] = doc.entries.splice(at, 1);
-    doc.entries.splice(Math.max(0, to), 0, entry);
+    doc.entries.splice(Math.max(0, to), 0, ...doc.entries.splice(at, 1));
   }
 }
 `;
@@ -138,6 +137,7 @@ export const form: Sharing = kit =>
 
 const AGENT = `/* What @NAME@ offers the agent: the document in words, and the functions that change it as a person does on the page.
    Each parameter has a type and a description, and withMeta gives each function its title and what calling it does. */
+import { nth } from @'../../../../../../core/platform/present';
 import type { AgentForm, AgentFunction } from @'../../../../../../core/platform/service/agent';
 import {
   agentFunction,
@@ -157,7 +157,8 @@ const NAME = { type: 'string', description: 'What the entry is called.' } as con
 const ABOUT = { type: 'string', description: 'What the entry is about, in a sentence or two.' } as const;
 
 const entryOf = (doc: ToolDocument, named: string): Entry =>
-  doc.entries[
+  nth(
+    doc.entries,
     namedIn(
       doc.entries,
       named,
@@ -165,8 +166,8 @@ const entryOf = (doc: ToolDocument, named: string): Entry =>
       one => one.id,
       one => one.name,
       'entries',
-    )
-  ];
+    ),
+  );
 
 export function describe(doc: ToolDocument): string {
   const entries = doc.entries.map(one => '- "' + one.name + '" (id ' + one.id + ')' + (one.about ? ': ' + one.about : ''));
@@ -259,7 +260,7 @@ test('entries are added, changed, moved and removed', () => {
   const one = addEntry(doc, 'One');
   const two = addEntry(doc, 'Two', 'The second');
   setEntry(doc, one.id, { name: 'First', about: 'Now the first' });
-  assert.equal(doc.entries[0].about, 'Now the first');
+  assert.equal(doc.entries[0]?.about, 'Now the first');
   moveEntry(doc, two.id, 0);
   assert.deepEqual(
     doc.entries.map(entry => entry.name),

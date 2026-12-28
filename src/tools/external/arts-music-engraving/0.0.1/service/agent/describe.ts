@@ -252,7 +252,7 @@ export function describe(doc: Doc): string {
             : '';
         };
         lines.push(
-          `  Staff ${number + 1}: ${staffName(staff)}; clef ${sign('clef') || 'treble'}, key ${sign('key') || 'c major'}, time ${sign('time') || music.bars[0]?.time || '4/4'}; ${staff.voices.length} voice${staff.voices.length === 1 ? '' : 's'}${staff.lyrics.length ? `, ${staff.lyrics.length} verse${staff.lyrics.length === 1 ? '' : 's'} of lyrics` : ''}`,
+          `  Staff ${number + 1}: ${staffName(staff)}; clef ${nonEmpty(sign('clef')) ?? 'treble'}, key ${nonEmpty(sign('key')) ?? 'c major'}, time ${nonEmpty(sign('time')) ?? nonEmpty(music.bars[0]?.time) ?? '4/4'}; ${staff.voices.length} voice${staff.voices.length === 1 ? '' : 's'}${staff.lyrics.length ? `, ${staff.lyrics.length} verse${staff.lyrics.length === 1 ? '' : 's'} of lyrics` : ''}`,
         );
       });
     }

@@ -21,7 +21,7 @@ import { present } from '../../../../../core/platform/present';
 export class Placer {
   readonly root: StaffGroup;
   private readonly staves: Staff[] = [];
-  private readonly lyricsFor: Array<{ voice: string; lyrics: Lyrics; staff?: Staff }> = [];
+  private readonly lyricsFor: Array<{ voice: string; lyrics: Lyrics; staff?: Staff | undefined }> = [];
   readonly checks: Array<{ at: Rational; from: From }> = [];
   /* the voice music last went into, which \addlyrics follows */
   private lastVoice: Voice | undefined;
@@ -379,7 +379,7 @@ export class Placer {
   }
 
   /* the lyrics of music, each with the name of the voice it follows where \lyricsto gives one */
-  private collect(music: Music, at: Rational, follow?: string): Array<{ lyrics: Lyrics; follow?: string }> {
+  private collect(music: Music, at: Rational, follow?: string): Array<{ lyrics: Lyrics; follow?: string | undefined }> {
     if (music.t === 'lyricsto') {
       return this.collect(music.music, at, music.voice);
     }
@@ -466,7 +466,7 @@ export class Placer {
     for (const { voice, lyrics, staff } of this.lyricsFor) {
       const found = this.findVoice(voice);
       if (!found) {
-        (lyrics as { voice?: string }).voice = undefined;
+        (lyrics as { voice?: string | undefined }).voice = undefined;
       }
       (found?.staff ?? staff)?.lyrics.push(lyrics);
     }

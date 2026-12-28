@@ -331,7 +331,7 @@ export class Users {
       if (settings !== null) {
         await rm(settingsFile, { force: true });
       }
-      const [workspace] = (await data.workspaces(user)).filter(found => found.name === DEFAULT_WORKSPACE);
+      const workspace = (await data.workspaces(user)).find(found => found.name === DEFAULT_WORKSPACE);
       const list = await readKept(join(this.folders.data, 'accounts', account.id, 'projects.yaml'));
       const projects =
         ((list ? parse(list) : null) as { projects?: Array<{ repository?: unknown }> } | null)?.projects ?? [];
@@ -339,7 +339,9 @@ export class Users {
         projects.flatMap(project => (typeof project.repository === 'string' ? project.repository : [])),
       );
       for (const clone of clones) {
-        await data.addRepository(user, workspace, basename(clone) || clone, { outside: clone });
+        if (workspace) {
+          await data.addRepository(user, workspace, basename(clone) || clone, { outside: clone });
+        }
       }
       wrote = true;
     }

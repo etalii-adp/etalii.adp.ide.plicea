@@ -4,6 +4,7 @@ import { DEFAULTS, type ScribblesObject } from '../../document';
 import { type Box, PEN_LOOKS, tenth, turned } from './traced';
 import { type Among, type WithBox, about, amongOf, around, endsOf, routeOf, sizeOf, within } from '../geometry';
 import { knownAs } from '../../../../../../core/platform/fields';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 /* The lines that are neither where they were nor as the others that go while the named objects are moved, scaled or
    turned together (FR-022): a line that goes and has an end on a shape that stays, which keeps that end there, and a
@@ -32,7 +33,7 @@ function crosses(box: Box, fromX: number, fromY: number, toX: number, toY: numbe
     [dx, box.x + box.width - fromX],
     [-dy, fromY - box.y],
     [dy, box.y + box.height - fromY],
-  ]) {
+  ] as const) {
     if (!by) {
       if (to < 0) {
         return false;
@@ -83,7 +84,7 @@ export function touched<T extends DeepReadonly<ScribblesObject>>(
       const { points } = routeOf(object, among);
       const box = grown((object.size ?? DEFAULTS.size) / 2);
       for (let at = 0; at + 3 < points.length; at += 2) {
-        if (crosses(box, points[at], points[at + 1], points[at + 2], points[at + 3])) {
+        if (crosses(box, nth(points, at), nth(points, at + 1), nth(points, at + 2), nth(points, at + 3))) {
           return true;
         }
       }
@@ -94,7 +95,7 @@ export function touched<T extends DeepReadonly<ScribblesObject>>(
       const [midX, midY] = [object.x + width / 2, object.y + height / 2];
       const { points } = object;
       const place = (at: number): [number, number] =>
-        about(object.x + points[at], object.y + points[at + 1], midX, midY, object.rotation ?? 0);
+        about(object.x + nth(points, at), object.y + nth(points, at + 1), midX, midY, object.rotation ?? 0);
       const box = grown(((object.size ?? DEFAULTS.size) * PEN_LOOKS[object.pen ?? DEFAULTS.pen].times) / 2);
       let [fromX, fromY] = place(0);
       if (points.length < 4) {
@@ -111,7 +112,7 @@ export function touched<T extends DeepReadonly<ScribblesObject>>(
     }
     /* a box has a part in the frame where an edge of it passes through the frame, or the frame lies within it */
     const corners = cornersOf(object);
-    if (corners.some(([x, y], at) => crosses(frame, x, y, ...corners[(at + 1) % 4]))) {
+    if (corners.some(([x, y], at) => crosses(frame, x, y, ...nth(corners, (at + 1) % 4)))) {
       return true;
     }
     const [px, py] = within(object, frame.x, frame.y);
@@ -140,7 +141,7 @@ export function frameOf(objects: ReadonlyArray<DeepReadonly<ScribblesObject>>, a
     return { ...around(among ? routeOf(object, among).points : endsOf(object)), rotation: 0 };
   };
   if (objects.length === 1) {
-    return own(objects[0]);
+    return own(nth(objects, 0));
   }
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const object of objects) {
@@ -159,7 +160,10 @@ export function frameOf(objects: ReadonlyArray<DeepReadonly<ScribblesObject>>, a
    was. */
 export function moved<T extends DeepReadonly<ScribblesObject>>(object: T, dx: number, dy: number): T {
   if (object.type === 'line') {
-    const [from, to] = [object.from, object.to].map(end => ({ ...end, x: tenth(end.x + dx), y: tenth(end.y + dy) }));
+    const [from, to] = leading(
+      [object.from, object.to].map(end => ({ ...end, x: tenth(end.x + dx), y: tenth(end.y + dy) })),
+      2,
+    );
     return from.x === object.from.x && from.y === object.from.y && to.x === object.to.x && to.y === object.to.y
       ? object
       : { ...object, from, to };

@@ -29,11 +29,11 @@ export interface TableProperty {
   /* the one text property whose value names a row */
   title?: true;
   /* what a selection chooses from */
-  options?: TableOption[];
+  options?: TableOption[] | undefined;
   /* the item whose document holds what a relation names: a knowledge table, whose rows it names, or another document,
      whose items it names (by their ids, src/core/platform/service/items.ts); PROJECT for items of the project; without
      one, the rows of this table */
-  target?: string;
+  target?: string | undefined;
   /* how many rows or items a cell holds: any number unless one */
   limit?: 'one' | 'any';
   /* a relation to this table that says which row a row is under */
@@ -47,7 +47,7 @@ export interface TableProperty {
   /* Of a relation, what a row it names is shown and searched by: a property of the table it names rows of, by its id;
      without one, its title. Of a rollup, what it shows of each: a property, by its id in the table the relation
      names, and by its name in each table rows are linked with, or HIERARCHICAL_NAME; without one, the name of each. */
-  shows?: string;
+  shows?: string | undefined;
   /* of a rollup that shows the hierarchical name of each, the property each row in it is named by, by its id in the
      table it fetches from: any property, a relation and a rollup too; without one, its title */
   nameFrom?: string;
@@ -155,10 +155,10 @@ export interface TableView {
   name: string;
   columns?: TableColumn[];
   /* the first sorts first */
-  sorts?: TableSort[];
+  sorts?: TableSort[] | undefined;
   /* any where one condition of the view's own list is enough */
   filterMatch?: 'any';
-  filter?: TableFilter[];
+  filter?: TableFilter[] | undefined;
   /* the id of the property the rows are grouped by */
   groupBy?: string;
   hideEmptyGroups?: true;

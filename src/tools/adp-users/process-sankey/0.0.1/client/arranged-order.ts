@@ -1,5 +1,5 @@
 /* The order of the nodes of each column with the fewest crossings. */
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import type { Read } from './geometry';
 import { type Laid, laidOut } from './layout';
 
@@ -53,7 +53,7 @@ function costOf(
   let cost = 0;
   for (let i = 0; i < between.length; i++) {
     for (let j = i + 1; j < between.length; j++) {
-      const [a, b] = [between[i], between[j]];
+      const [a, b] = [nth(between, i), nth(between, j)];
       if (a.left === b.left || a.right === b.right) {
         continue;
       }
@@ -86,7 +86,7 @@ function arrangement(doc: Read): { laid: Laid; best: string[][]; cost: number; w
         ? { left: band.from.id, right: band.to.id, value: band.value }
         : { left: band.to.id, right: band.from.id, value: band.value },
     );
-  let current = laid.columns.map(places => places.map(at => doc.nodes[at].id));
+  let current = laid.columns.map(places => places.map(at => nth(doc.nodes, at).id));
   let best = current.map(ids => [...ids]);
   const was = costOf(best, between, columnOf, values);
   let cost = was;
@@ -98,7 +98,7 @@ function arrangement(doc: Read): { laid: Laid; best: string[][]; cost: number; w
     for (const c of range) {
       const positions = positionsOf(current, values);
       const pulls = new Map(
-        current[c].map(id => {
+        nth(current, c).map(id => {
           const along = between
             .filter(flow => (rightwards ? flow.right === id : flow.left === id))
             .map(flow => ({ other: rightwards ? flow.left : flow.right, value: flow.value }));
@@ -146,7 +146,7 @@ export function arrangedOrder(doc: Read): number[] | undefined {
   const queues = best.map(ids => ids.map(id => present(placeOf.get(id), 'placeOf.get(id)')));
   const order = doc.nodes.map((_, at) => {
     const bar = laid.byNode.get(at);
-    return bar ? present(queues[bar.column].shift(), 'queues[bar.column].shift()') : at;
+    return bar ? present(nth(queues, bar.column).shift(), 'queues[bar.column].shift()') : at;
   });
   return order.every((at, place) => at === place) ? undefined : order;
 }

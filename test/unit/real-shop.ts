@@ -4,7 +4,7 @@ import type { Item } from '../../src/core/storage/gen/adp/storage/v1/solution_pb
 import type { DescMethodUnary, MessageInitShape, DescMessage, MessageShape } from '@bufbuild/protobuf';
 import type { CallOptions } from '../../src/core/storage/backend';
 import type { Workspace } from '../../src/core/service/workspace/stores/shared';
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fromBinary } from '@bufbuild/protobuf';
@@ -78,7 +78,7 @@ export async function windowOn(page: Page, folder: string): WindowOnMade {
   const changes = async (): Promise<string[]> => {
     const git = await read();
     const lists = new Map(git.changelists.map(list => [list.id, list.name]));
-    return git.roots[0].changes.flatMap(group =>
+    return nth(git.roots, 0).changes.flatMap(group =>
       group.files.map(
         file =>
           `${items.find(item => item.id === group.itemId)?.name}: ${file.path} ${ChangeState[file.state]}` +

@@ -1,6 +1,6 @@
 /* The contract between the page and its tools (src/core/client/contract/, src/core/client/common/tool/kit.ts): every name of the kit and everything the host
    offers is something a tool uses, so that it says what the tools need of the page and no more. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -57,7 +57,7 @@ const designersTakenIn = (text: string, designers: ReadonlyMap<string, string>):
   );
 const given = (text: string): string[] =>
   [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap(m =>
-    m[1]
+    nth(m, 1)
       .split(',')
       .map(name =>
         name
@@ -74,7 +74,7 @@ const taken = (text: string): string[] =>
       /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'/g,
     ),
   ].flatMap(m =>
-    m[1]
+    nth(m, 1)
       .split(',')
       .map(name =>
         name
@@ -98,7 +98,7 @@ const contractText = async (): Promise<string> =>
 function groupsOf(contract: string, of: 'ToolHost'): Array<[group: string, type: string]> {
   const text = contract.replace(/\/\*[\s\S]*?\*\//g, '');
   const body = (name: string): string =>
-    present(/\{([\s\S]*?)\n\}/.exec(text.slice(text.indexOf(`export interface ${name} `))), 'the value')[1];
+    nth(present(/\{([\s\S]*?)\n\}/.exec(text.slice(text.indexOf(`export interface ${name} `))), 'the value'), 1);
   return [...body(of).matchAll(/readonly (\w+): (\w+);/g)].map(([, group, type]) => [
     present(group, 'group'),
     present(type, 'type'),
@@ -108,7 +108,7 @@ function groupsOf(contract: string, of: 'ToolHost'): Array<[group: string, type:
 function offered(contract: string): string[] {
   const text = contract.replace(/\/\*[\s\S]*?\*\//g, '');
   const body = (name: string): string =>
-    present(/\{([\s\S]*?)\n\}/.exec(text.slice(text.indexOf(`export interface ${name} `))), 'the value')[1];
+    nth(present(/\{([\s\S]*?)\n\}/.exec(text.slice(text.indexOf(`export interface ${name} `))), 'the value'), 1);
   return groupsOf(contract, 'ToolHost').flatMap(([group, type]) =>
     [...body(type).matchAll(/^ {2}(?:readonly )?(\w+)[(<:?]/gm)].map(m => `${group}.${m[1]}`),
   );
@@ -380,10 +380,10 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   for (const file of await toolSources()) {
     /* a folder of tools in a set's folder (src/tools/external/github/) is read as a set of its own */
     const nested = file.startsWith('src/tools/external/github/');
-    const [, , set, tool] = nested ? ['', '', 'external/github', file.split('/')[4]] : file.split('/');
+    const [, , set = '', tool = ''] = nested ? ['', '', 'external/github', file.split('/')[4]] : file.split('/');
     if (
       file.split('/').length < 5 ||
-      present(set, 'set').startsWith('_') ||
+      set.startsWith('_') ||
       (set === 'base' && tool === 'library-designers') ||
       /^(client|service|_|ide-)/.test(tool)
     ) {

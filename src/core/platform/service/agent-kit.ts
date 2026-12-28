@@ -28,7 +28,7 @@ export function withMeta<D>(
       `The agent functions and what they tell the agent differ: ${[...missing.map(name => `${name} tells nothing`), ...stray.map(name => `there is no ${name}`)].join(', ')}.`,
     );
   }
-  return functions.map(one => ({ ...one, meta: metas[one.name] }));
+  return functions.map(one => ({ ...one, meta: present(metas[one.name], one.name) }));
 }
 
 type Args = Readonly<Record<string, unknown>>;

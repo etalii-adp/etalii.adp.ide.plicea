@@ -31,7 +31,7 @@ import {
   until,
   write,
 } from '../../../../../../test/support/for-tools';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 import { insideOf } from '../../../../../../test/support/stand-in';
 
 /* what a new item of each kind of the user portal starts with */
@@ -710,7 +710,7 @@ test('a stroke that a pen draws is one command, "Draw stroke", and a look that i
   };
   /* a stroke of a marker: one line after the lines that are there, over the strokes that are there */
   await drawn(doc => addStroke(doc, { points: [5, 60, 25, 64, 45, 60], pen: 'marker', colour: 'blue' }), 'Draw stroke');
-  const [, , first] = held().objects as ScribblesStroke[];
+  const [, , first] = leading(held().objects as ScribblesStroke[], 3);
   assert.match(first.id, /^[0-9a-z]{25}$/);
   assert.deepEqual([first.order, first.pen, first.colour], [3, 'marker', 'blue']);
   const line = `  - { id: ${first.id}, type: stroke, order: 3, x: 5, y: 60, width: 40, height: 4, pen: marker, colour: blue, points: [0, 0, 20, 4, 40, 0] }`;
@@ -751,7 +751,7 @@ test('a stroke that a pen draws is one command, "Draw stroke", and a look that i
   await typed(PATH, (await onDisk(PATH)) + lineOf('z000000009', 40, 120) + '\n');
   await until('The stroke that was added in a terminal', () => ids().includes('z000000009'));
   await drawn(doc => addStroke(doc, { points: [5, 130, 45, 130], pen: 'pencil' }), 'Draw stroke');
-  assert.equal(held().objects[6].order, 41);
+  assert.equal(nth(held().objects, 6).order, 41);
   assert.equal(git('status', '--porcelain'), ' M knowledge/sketch.adp\n');
   /* nothing waits to be saved: a program that is started on the folder has every stroke, and the files of the folder
      are the ones there were */

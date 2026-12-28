@@ -55,9 +55,9 @@ export const isNote = (line: CanvasLine): line is NoteLine => 'note' in line;
 export interface SectionLine {
   id: string;
   name: string;
-  type?: SectionKind;
+  type?: SectionKind | undefined;
   /* the id of the item of the project the section is, where its component is one of the project's own */
-  component?: string;
+  component?: string | undefined;
   binding?: string;
   refresh?: string;
   /* the section needs a binding and has none */
@@ -116,9 +116,9 @@ export interface Settings {
   canvas: CanvasLine[];
   /* of a web page alone: where its components come from, the components that can be added to it, and what is known
      of its sections */
-  from?: string;
-  components?: string[];
-  sections?: SectionLine[];
+  from?: string | undefined;
+  components?: string[] | undefined;
+  sections?: SectionLine[] | undefined;
   /* of a user of a data folder alone: the account, and the settings that belong to no project */
   account?: AccountLine;
   settings?: KeptSettings;
@@ -139,7 +139,7 @@ export interface DocumentIdentity {
   name: string;
   /* its kind as the file names it, with its version */
   kind: string;
-  icon?: string;
+  icon?: string | undefined;
   /* the colour its icon is drawn in, where that is not the colour of its kind */
-  colour?: string;
+  colour?: string | undefined;
 }

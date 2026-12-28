@@ -69,11 +69,11 @@ export function useNvgMap({
   menu: (x: number, y: number) => void;
   up: (() => void) | undefined;
   /* what the Toolbox's ways draw, reshape and erase on the map; none where the data cannot be changed */
-  edit?: MapEdit;
+  edit?: MapEdit | undefined;
   /* chooses a way of the Toolbox by its key (V, P, L, A, E) */
-  choose?: (way: string) => void;
+  choose?: ((way: string) => void) | undefined;
   /* the others the data is shared with (spec 102) */
-  together?: MapTogether;
+  together?: MapTogether | undefined;
   /* whether the labels of the elements show beside them, and turning them on or off (the button beside the search) */
   labels: boolean;
   showLabels: (on: boolean) => void;

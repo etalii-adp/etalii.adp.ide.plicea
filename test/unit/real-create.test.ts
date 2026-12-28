@@ -2,7 +2,7 @@
    as the folders and files of a project into an empty folder, with the .gitignore and .gitattributes of its root and
    a repository of its own where the folder is in none. Nothing is written where it is refused. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -123,8 +123,8 @@ test('a new project is written into a folder that is not there yet, in a reposit
   const opened = await page.wire.call(Projects.method.open, { projectId: present(project, 'project').id });
   assert.equal(present(opened.project, 'opened.project').errors, 0);
   const items = (await hierarchy(page.wire, present(project, 'project').id)).items;
-  assert.equal(items[0].name, 'Web Shop');
-  const top = items.filter(item => item.parentId === items[0].id).map(item => item.name);
+  assert.equal(nth(items, 0).name, 'Web Shop');
+  const top = items.filter(item => item.parentId === nth(items, 0).id).map(item => item.name);
   assert.deepEqual(top.at(-1), 'Project brief');
   assert.ok(top.length > 1, top.join(', '));
   assert.deepEqual(
@@ -134,7 +134,7 @@ test('a new project is written into a folder that is not there yet, in a reposit
   /* and what a person sets for themselves there is not offered to git */
   await page.wire.call(Levels.method.setView, {
     projectId: present(project, 'project').id,
-    itemId: items[0].id,
+    itemId: nth(items, 0).id,
     view: ViewMode.FILES,
   });
   assert.ok(await there(join(folder, '.user.adp')));
@@ -264,7 +264,7 @@ test('the examples are offered in a real workspace, and a copy of each is its fi
     const opened = await page.wire.call(Projects.method.open, { projectId: present(project, 'project').id });
     assert.equal(present(opened.project, 'opened.project').errors, 0, example.name);
     const items = (await hierarchy(page.wire, present(project, 'project').id)).items;
-    assert.equal(items[0].name, name);
+    assert.equal(nth(items, 0).name, name);
     /* a link into its own repository leads to what was written beside it, read as it is checked out */
     const links = items.filter(item => item.link);
     for (const link of links) {

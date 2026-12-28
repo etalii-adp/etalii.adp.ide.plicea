@@ -30,7 +30,7 @@ import {
   ProjectsSnapshotSchema,
   type WorkspaceSchema,
 } from '../../../../storage/gen/adp/storage/v1/projects_pb';
-import { present, nonEmpty } from '../../../../platform/present';
+import { nonEmpty, nth, present } from '../../../../platform/present';
 import type { Call } from '../../../common/core';
 import { projectWizard } from '../../../common/catalogue';
 import { Catalogue, type ProjectWizard } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
@@ -203,7 +203,7 @@ export function serveProjects(workspace: Workspace): void {
     const listed: Listed = kept.projects.find(project => project.id === at.id) ?? {
       id: at.id,
       name: at.name,
-      colour: BADGE_COLOURS[kept.projects.length % BADGE_COLOURS.length],
+      colour: nth(BADGE_COLOURS, kept.projects.length % BADGE_COLOURS.length),
       repository: at.repository,
       root: at.root,
     };
@@ -235,7 +235,7 @@ export function serveProjects(workspace: Workspace): void {
               kept.projects.push({
                 id: at.id,
                 name: at.name,
-                colour: BADGE_COLOURS[kept.projects.length % BADGE_COLOURS.length],
+                colour: nth(BADGE_COLOURS, kept.projects.length % BADGE_COLOURS.length),
                 repository: at.repository,
                 root: at.root,
               });

@@ -4,6 +4,7 @@
 import type { ComponentChildren, VNode } from 'preact';
 import type { Nodes, Root } from 'mdast';
 import { headingsOf } from './markdown';
+import { nth } from '../../../../../core/platform/present';
 
 /* A document drawn from its tree; a link is followed by follow, which says whether it led somewhere in the project.
    With breaks, a line break inside a paragraph is drawn as one, as a conversation reads, rather than as a space. A
@@ -81,7 +82,7 @@ export function Markdown(props: {
       }
       case 'listItem': {
         /* a single paragraph of an item is drawn without its margins, as a list reads */
-        const only = node.children.length === 1 && node.children[0].type === 'paragraph';
+        const only = node.children.length === 1 && nth(node.children, 0).type === 'paragraph';
         const body = only
           ? (node.children[0] as Extract<Nodes, { type: 'paragraph' }>).children.map((child, at) => draw(child, at))
           : inner();

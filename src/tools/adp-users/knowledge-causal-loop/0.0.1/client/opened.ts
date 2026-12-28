@@ -40,6 +40,7 @@ import {
 } from './operations';
 import { changeInScenario } from './scenario-deltas';
 import { cycleKey, cycleName, cyclesOf, idsOfCycle } from './loops';
+import { nth } from '../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({
@@ -126,7 +127,7 @@ export const viewWith = ({
                             ['+', `Raises it: more ${from.name} makes more ${to.name}`],
                             ['-', `Lowers it: more ${from.name} makes less ${to.name}`],
                           ],
-                          sign => void change(doc => void (doc.links[at].sign = sign === '-' ? '-' : '+')),
+                          sign => void change(doc => void (nth(doc.links, at).sign = sign === '-' ? '-' : '+')),
                           locked,
                         ),
                       ],
@@ -136,7 +137,7 @@ export const viewWith = ({
                           field: link.delay ? 'true' : '',
                           tick: true,
                           lock: locked,
-                          set: on => void change(doc => void (doc.links[at].delay = !!on || undefined)),
+                          set: on => void change(doc => void (nth(doc.links, at).delay = !!on || undefined)),
                         },
                       ],
                       [
@@ -145,7 +146,7 @@ export const viewWith = ({
                           field: link.flipped ? 'true' : '',
                           tick: true,
                           lock: locked,
-                          set: on => void change(doc => void (doc.links[at].flipped = !!on || undefined)),
+                          set: on => void change(doc => void (nth(doc.links, at).flipped = !!on || undefined)),
                         },
                       ],
                       ['In', sheets.item.name],
@@ -176,7 +177,7 @@ export const viewWith = ({
                         'Name',
                         typed(
                           loop.name,
-                          name => void change(doc => void (doc.loops[at].name = name || 'Loop')),
+                          name => void change(doc => void (nth(doc.loops, at).name = name || 'Loop')),
                           locked,
                         ),
                       ],
@@ -188,7 +189,7 @@ export const viewWith = ({
                             ['R', 'Reinforcing: it grows by itself'],
                             ['B', 'Balancing: it holds itself back'],
                           ],
-                          type => void change(doc => void (doc.loops[at].type = type === 'R' ? 'R' : 'B')),
+                          type => void change(doc => void (nth(doc.loops, at).type = type === 'R' ? 'R' : 'B')),
                           locked,
                         ),
                       ],
@@ -228,11 +229,11 @@ export const viewWith = ({
         const makes = (sign: Link['sign']): Choice[] =>
           doc.links
             .filter(link => link.from === at && link.sign === sign && doc.variables[link.to])
-            .map(link => [String(link.to), doc.variables[link.to].name + (link.delay ? ', later' : '')]);
+            .map(link => [String(link.to), nth(doc.variables, link.to).name + (link.delay ? ', later' : '')]);
         const free = doc.variables
           .map((_, other) => other)
           .filter(other => other !== at && !doc.links.some(link => link.from === at && link.to === other))
-          .map((other): Choice => [String(other), doc.variables[other].name]);
+          .map((other): Choice => [String(other), nth(doc.variables, other).name]);
         const many = (sign: Link['sign']) => ({
           many: makes(sign),
           options: free,
@@ -294,7 +295,7 @@ export const viewWith = ({
                   'Name',
                   typed(
                     variable.name,
-                    name => void change(doc => void (doc.variables[at].name = name || 'Variable')),
+                    name => void change(doc => void (nth(doc.variables, at).name = name || 'Variable')),
                     locked,
                   ),
                 ],
@@ -325,7 +326,7 @@ export const viewWith = ({
                   'It follows',
                   doc.links
                     .filter(link => link.to === at && doc.variables[link.from])
-                    .map(link => `${doc.variables[link.from].name} (${link.sign === '+' ? 'more' : 'less'})`)
+                    .map(link => `${nth(doc.variables, link.from).name} (${link.sign === '+' ? 'more' : 'less'})`)
                     .join(', ') || 'Nothing',
                 ],
                 ...late.map((link): [string, PropField] => [
@@ -345,7 +346,7 @@ export const viewWith = ({
                 ]),
               ],
             ],
-            host.properties.leads(variable.link, sheets, (doc, link) => void (doc.variables[at].link = link)),
+            host.properties.leads(variable.link, sheets, (doc, link) => void (nth(doc.variables, at).link = link)),
             removes('variable', () => void change(doc => removeVariable(doc, at), ''), locked),
             scenario,
           ],

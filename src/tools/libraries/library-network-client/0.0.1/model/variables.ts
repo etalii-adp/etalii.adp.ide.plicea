@@ -1,11 +1,12 @@
 /* The variables of a document: {{name}} in any text of a request stands for the value of the variable of that name. */
 import type { NetDocument, NetRequest, Variable } from '../document';
+import { nth } from '../../../../../core/platform/present';
 
 const NAMED = /\{\{([^{}]+)\}\}/g;
 /** The names of the variables a value names, in every text in it. */
 export function namesIn(value: unknown): string[] {
   if (typeof value === 'string') {
-    return [...value.matchAll(NAMED)].map(found => found[1].trim());
+    return [...value.matchAll(NAMED)].map(found => nth(found, 1).trim());
   }
   if (Array.isArray(value)) {
     return value.flatMap(namesIn);

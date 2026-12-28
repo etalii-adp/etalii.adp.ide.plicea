@@ -73,7 +73,7 @@ export function addThing(
 export function setThing(
   doc: ToolDocument,
   id: string,
-  change: { name?: string; about?: string; x?: number; y?: number },
+  change: { name?: string; about?: string; x?: number | undefined; y?: number | undefined },
 ): void {
   const thing = doc.things.find(one => one.id === id);
   if (!thing) {

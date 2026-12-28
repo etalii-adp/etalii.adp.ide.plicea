@@ -3,7 +3,7 @@ import { type Body, type Entry, type Line, type Word, countOf, numberOf, textOf 
 import { readBody } from './read-body';
 import { childrenOf, within } from './with-link';
 import { type Applied, DRIFTED, type Params, type Texts, refused } from './members-of';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* --- the lines of the Markdown file --- */
 
@@ -47,7 +47,7 @@ function numbered(body: Body, give: 'item' | 'requirement' | null): { lines: Lin
       continue;
     }
     const kind = entry.item ? 'item' : 'requirement';
-    lines[entry.line].text = headOf(entry, numberOf(entry.item, ++last[kind]));
+    nth(lines, entry.line).text = headOf(entry, numberOf(entry.item, ++last[kind]));
     changed = true;
   }
   let given = '';
@@ -60,8 +60,8 @@ function numbered(body: Body, give: 'item' | 'requirement' | null): { lines: Lin
   }
   const mark = `<!-- last: ${numberOf(true, last.item)} ${numberOf(false, last.requirement)} -->`;
   if (body.mark) {
-    if (lines[body.mark.line].text !== mark) {
-      lines[body.mark.line].text = mark;
+    if (nth(lines, body.mark.line).text !== mark) {
+      nth(lines, body.mark.line).text = mark;
     }
     return { lines, given };
   }
@@ -99,11 +99,11 @@ function atTop(body: Body, number: string, title: string): { at: number; texts: 
   }
   if (body.requirementsAt < 0) {
     const end = body.lines.length;
-    const blank = end > 0 && body.lines[end - 1].text.trim() !== '' ? [''] : [];
+    const blank = end > 0 && nth(body.lines, end - 1).text.trim() !== '' ? [''] : [];
     return { at: end, texts: [...blank, '## Requirements', '', `- ${number} ${title}`] };
   }
   let at = body.requirementsEnd;
-  while (at > body.requirementsAt + 1 && body.lines[at - 1].text.trim() === '') {
+  while (at > body.requirementsAt + 1 && nth(body.lines, at - 1).text.trim() === '') {
     at--;
   }
   return { at, texts: ['', `- ${number} ${title}`] };
@@ -221,7 +221,7 @@ export function structure(texts: Texts, operation: string, targetId: string, par
       const requirements = children.filter(child => !child.item);
       const items = children.filter(child => child.item);
       const lastRequirement = requirements[requirements.length - 1];
-      const at = lastRequirement ? lastRequirement.end : items.length ? items[0].line : present(self, 'self').end;
+      const at = lastRequirement ? lastRequirement.end : items.length ? nth(items, 0).line : present(self, 'self').end;
       const text = bulletOf(lastRequirement ?? items[0], self, given, REQUIREMENT_TITLE);
       return {
         body: textOf(inserted(lines, at, [text], body.eol)),
@@ -264,12 +264,12 @@ export function structure(texts: Texts, operation: string, targetId: string, par
         if (!ofItsKind.length) {
           return { label: '', history: true };
         }
-        [at, beside] = [ofItsKind[0].line, ofItsKind[0]];
+        [at, beside] = [nth(ofItsKind, 0).line, ofItsKind[0]];
       } else if (present(self, 'self').item) {
         const last = siblings[siblings.length - 1];
         [at, beside] = [into ? into.end : last ? last.end : atTop(body, '', '').at, last];
       } else if (ofItsKind.length) {
-        [at, beside] = [ofItsKind[ofItsKind.length - 1].end, ofItsKind[ofItsKind.length - 1]];
+        [at, beside] = [nth(ofItsKind, ofItsKind.length - 1).end, ofItsKind[ofItsKind.length - 1]];
       } else {
         const first = siblings.find(child => child.item);
         [at, beside] = [first ? first.line : present(into, 'into').end, first];

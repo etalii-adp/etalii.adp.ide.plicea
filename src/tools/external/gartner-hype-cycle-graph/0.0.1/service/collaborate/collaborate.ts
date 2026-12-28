@@ -4,7 +4,7 @@
 import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { form as file } from '../../disk/disk';
 import type { HypeGraphDocument, HypeGraphInfluence, HypeGraphTrend, HypeGraphTrigger } from '../../document';
-import { nonEmpty } from '../../../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../../../core/platform/present';
 
 /* what each thing of a list is known by: the second of a name is told from the first */
 function keysOf(list: ReadonlyArray<{ id?: string; name: string }>): string[] {
@@ -32,13 +32,13 @@ interface Shown {
 function partsOf(doc: HypeGraphDocument): DocumentPart[] {
   const [trends, triggers] = [keysOf(doc.trends), keysOf(doc.triggers)];
   return [
-    ...doc.trends.map((value, at) => ({ list: 'trends', key: trends[at], value })),
-    ...doc.triggers.map((value, at) => ({ list: 'triggers', key: triggers[at], value })),
+    ...doc.trends.map((value, at) => ({ list: 'trends', key: nth(trends, at), value })),
+    ...doc.triggers.map((value, at) => ({ list: 'triggers', key: nth(triggers, at), value })),
     ...doc.influences.map(({ trend, trigger, to }) => {
       const value: Shown = {
         ...(trend === undefined ? {} : { trend: trends[trend] }),
         ...(trigger === undefined ? {} : { trigger: triggers[trigger] }),
-        to: trends[to],
+        to: nth(trends, to),
       };
       return { list: 'influences', key: JSON.stringify(value), value };
     }),

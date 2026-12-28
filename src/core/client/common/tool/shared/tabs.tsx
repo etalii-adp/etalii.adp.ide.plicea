@@ -43,7 +43,7 @@ export const TabStrip = ({
   /* what the row chooses among, as a screen reader says it */
   label: string;
   inline?: boolean;
-  id?: string;
+  id?: string | undefined;
   class?: string;
   children: ComponentChildren;
 }): VNode => {

@@ -8,7 +8,7 @@ import { cycleKey, cyclesOf, findingsOf, idsOfCycle, loopState } from '../client
 import { flipCurve, invertLink, invertSign, removeVariable, setLoopCycle, unturnable } from '../client/operations';
 import { laidOut } from '../client/layout';
 import { loopsDocOf, loopsSharedOf } from '../service/collaborate/loops-shared-of';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 /* the starter's shape: a reinforcing loop of four and a balancing loop of three, sharing Demand and Quality */
 const diagram = (): CausalLoopDocument => ({
@@ -55,23 +55,23 @@ test('the cycles of the arrows are found once each, and follow the arrows as the
 
 test('a loop said to be a cycle keeps its variables by their ids, and one without an id gets one', () => {
   const doc = diagram();
-  delete doc.variables[4].id;
+  delete nth(doc.variables, 4).id;
   setLoopCycle(doc, 1, [0, 4, 3]);
-  assert.equal(doc.loops[1].members?.length, 3);
-  assert.ok(doc.variables[4].id);
+  assert.equal(nth(doc.loops, 1).members?.length, 3);
+  assert.ok(nth(doc.variables, 4).id);
   assert.equal(
-    cycleKey(present(doc.loops[1].members, 'doc.loops[1].members')),
+    cycleKey(present(nth(doc.loops, 1).members, 'doc.loops[1].members')),
     cycleKey(present(idsOfCycle(doc, [4, 3, 0]), 'idsOfCycle(doc, [4, 3, 0])')),
   );
   setLoopCycle(doc, 1, null);
-  assert.equal(doc.loops[1].members, undefined);
+  assert.equal(nth(doc.loops, 1).members, undefined);
   assert.deepEqual(findingsOf(assigned()), []);
 });
 
 test('a loop whose arrow is taken away, or whose variable is, is broken: an error', () => {
   const doc = assigned();
   doc.links.splice(1, 1);
-  const [finding] = findingsOf(doc);
+  const [finding] = leading(findingsOf(doc), 1);
   assert.equal(finding.severity, 'error');
   assert.equal(finding.element, 'o.0');
   assert.match(finding.message, /Growth is broken: no relation leads Revenue → Investment/);
@@ -93,12 +93,12 @@ test('a loop whose arrow runs against it, or whose arrows make it the other type
     findingsOf(doc).map(one => [one.severity, one.element]),
     [['warning', 'o.0']],
   );
-  assert.match(findingsOf(doc)[0].message, /a relation runs against the direction of the loop/);
+  assert.match(nth(findingsOf(doc), 0).message, /a relation runs against the direction of the loop/);
 
   const signs = assigned();
   invertSign(signs, 0);
-  assert.equal(signs.links[0].sign, '-');
-  const [finding] = findingsOf(signs);
+  assert.equal(nth(signs.links, 0).sign, '-');
+  const [finding] = leading(findingsOf(signs), 1);
   assert.equal(finding.severity, 'warning');
   assert.match(finding.message, /Growth is marked reinforcing, but its relations make it balancing/);
 });
@@ -124,16 +124,16 @@ test('Flip curve bends an arrow to the other side, and back', () => {
   const doc = diagram();
   const before = present(laidOut(doc).arrows[0], 'laidOut(doc).arrows[0]');
   flipCurve(doc, 0);
-  assert.equal(doc.links[0].flipped, true);
+  assert.equal(nth(doc.links, 0).flipped, true);
   const after = present(laidOut(doc).arrows[0], 'laidOut(doc).arrows[0]');
   assert.equal(after.side, -before.side);
   assert.notEqual(after.d, before.d);
   flipCurve(doc, 0);
-  assert.equal(doc.links[0].flipped, undefined);
+  assert.equal(nth(doc.links, 0).flipped, undefined);
 });
 
 test('the members of a loop and a flipped arrow are kept by a collaboration', () => {
   const doc = assigned();
-  doc.links[2].flipped = true;
+  nth(doc.links, 2).flipped = true;
   assert.deepEqual(loopsDocOf(loopsSharedOf(doc)), doc);
 });

@@ -3,6 +3,7 @@ import type { OpenPdf } from '../../../../libraries/library-pdf-reader/0.0.1/cli
 import type { RefObject } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import { nth } from '../../../../../core/platform/present';
 
 /* ---- a page ------------------------------------------------------------------------------------------------------ */
 
@@ -26,7 +27,7 @@ export function useSheet(
     }
     const watching = new IntersectionObserver(
       seen => {
-        setNear(seen[seen.length - 1].isIntersecting);
+        setNear(nth(seen, seen.length - 1).isIntersecting);
       },
       { root: element.closest('.pd-room'), rootMargin: '75% 0px' },
     );
@@ -40,7 +41,7 @@ export function useSheet(
       ink.current?.replaceChildren();
       return;
     }
-    const size = file.sizes[page - 1];
+    const size = nth(file.sizes, page - 1);
     const sharp = Math.min(scale * devicePixelRatio, Math.sqrt(MOST_PIXELS / (size.width * size.height)));
     const canvas = document.createElement('canvas');
     let drawing: ReturnType<OpenPdf['draw']> | undefined;

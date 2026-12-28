@@ -14,7 +14,7 @@ export interface TimelineElement {
   end?: string;
   row: number;
   /* the item of the project it leads to */
-  link?: string;
+  link?: string | undefined;
 }
 export interface TimelineConnection {
   id?: string;

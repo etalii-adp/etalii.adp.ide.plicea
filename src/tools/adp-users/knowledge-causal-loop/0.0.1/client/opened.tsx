@@ -32,7 +32,7 @@ import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, CANVAS } from './opened';
 import type { Together } from './canvas-of';
 import { useCausalLoops } from './use-causal-loops';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Together }): VNode => {
   const shown = useCausalLoops(props);
@@ -228,10 +228,10 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
                       arrows[at] ? (
                         <line
                           class="km-pull"
-                          x1={doc.loops[pulling].x}
-                          y1={doc.loops[pulling].y}
-                          x2={present(arrows[at], 'arrows[at]').reach[0].toFixed(1)}
-                          y2={present(arrows[at], 'arrows[at]').reach[1].toFixed(1)}
+                          x1={nth(doc.loops, pulling).x}
+                          y1={nth(doc.loops, pulling).y}
+                          x2={arrows[at].reach[0].toFixed(1)}
+                          y2={arrows[at].reach[1].toFixed(1)}
                         />
                       ) : (
                         ''
@@ -262,7 +262,7 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
                 data-move={`v.${i}`}
                 data-var={i}
                 data-item={variable.id}
-                style={`left:${(moved.x + boxes[i].x - boxes[i].w).toFixed(1)}px;top:${(moved.y + boxes[i].y - boxes[i].h).toFixed(1)}px;width:${boxes[i].width}px;height:${BOX.height}px`}
+                style={`left:${(moved.x + nth(boxes, i).x - nth(boxes, i).w).toFixed(1)}px;top:${(moved.y + nth(boxes, i).y - nth(boxes, i).h).toFixed(1)}px;width:${nth(boxes, i).width}px;height:${BOX.height}px`}
                 onPointerDown={pressVariable(i)}
               >
                 {renaming === `v.${i}` ? (

@@ -43,6 +43,7 @@ import { SHAPED, called, namedIn, written } from './words-of-scribbles';
 import { primitiveOf, primitivesBy, spelled } from '../primitives';
 import { Sketch } from '../objects.tsx';
 import { remove } from '../operations/move-and-erase';
+import { leading } from '../../../../../../core/platform/present';
 
 /* the sheet of the area eraser: how large its circle is, across, in pixels of the screen */
 const eraserSheet = (host: ToolHost): PropSheet => ({
@@ -171,7 +172,7 @@ function onSurface(at?: Point): { place: [number, number]; zoom: number } | unde
     return undefined;
   }
   const { left, top, width, height } = room.getBoundingClientRect();
-  const [x, y, k] = placed.slice(1).map(Number);
+  const [x, y, k] = leading(placed.slice(1).map(Number), 3);
   const [px, py] = at ? [at.x - left, at.y - top] : [width / 2, height / 2];
   return { place: [(px - x) / k, (py - y) / k], zoom: k };
 }

@@ -9,13 +9,13 @@ export interface MapLayer {
   id?: string;
   name: string;
   /* the id of the item that holds the GeoJSON data */
-  data?: string;
+  data?: string | undefined;
   colour: string;
-  hidden?: boolean;
+  hidden?: boolean | undefined;
   /* whether the features show their names */
-  labels?: boolean;
+  labels?: boolean | undefined;
   /* what the features are kept to, as status = 'open' AND homes >= 50 */
-  filter?: string;
+  filter?: string | undefined;
 }
 export interface MapDocument {
   layers: MapLayer[];

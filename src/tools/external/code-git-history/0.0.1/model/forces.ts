@@ -1,5 +1,6 @@
 /* The forces that push the folders of a repository apart until nothing overlaps. */
 import { CELL, type Placed, Squares, WIDE, apart, lineOf } from './layout';
+import { nth } from '../../../../../core/platform/present';
 
 /* Keeps the folders that are not wide out of each other: a folder is only held against those in its own cell and the
    ones around that, where every one it can overlap is. */
@@ -26,16 +27,16 @@ class Cells {
       for (let across = column - 1; across <= column + 1; across++) {
         for (let down = row - 1; down <= row + 1; down++) {
           /* cells far from each other can share a list; those in it that are not near are left alone */
-          for (let other = this.first[this.listOf(across, down)]; other >= 0; other = this.next[other]) {
-            const { x, y } = nodes[other];
+          for (let other = nth(this.first, this.listOf(across, down)); other >= 0; other = nth(this.next, other)) {
+            const { x, y } = nth(nodes, other);
             if (Math.floor(x / CELL) === across && Math.floor(y / CELL) === down) {
-              apart(node, nodes[other]);
+              apart(node, nth(nodes, other));
             }
           }
         }
       }
       const list = this.listOf(column, row);
-      this.next[index] = this.first[list];
+      this.next[index] = nth(this.first, list);
       this.first[list] = index;
     }
   }
@@ -81,7 +82,7 @@ export class Forces {
     const parts = whole ? 1 : Math.ceil(nodes.length / AT_ONCE);
     this.turn = (this.turn + 1) % parts;
     for (let index = this.turn; index < nodes.length; index += parts) {
-      this.squares.push(nodes[index], index, this.warmth);
+      this.squares.push(nth(nodes, index), index, this.warmth);
     }
     this.cells.keepApart(nodes);
     for (const wide of nodes) {
@@ -113,7 +114,7 @@ export class Forces {
       node.x += node.vx * less;
       node.y += node.vy * less;
     }
-    const root = nodes[0];
+    const root = nth(nodes, 0);
     const [atX, atY] = [root.x, root.y];
     for (const node of nodes) {
       node.x -= atX;

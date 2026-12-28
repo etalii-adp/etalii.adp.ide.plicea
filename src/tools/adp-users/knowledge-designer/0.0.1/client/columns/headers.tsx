@@ -11,6 +11,7 @@ import { freeze, groupBy, moveColumn, setColumn, unfreeze, ungroup } from '../op
 import { setParentRelation } from '../operations';
 import type { VNode } from 'preact';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
+import { nth } from '../../../../../../core/platform/present';
 
 /* The menu of a column: what changes the property, what the view does with it, how its column shows, and what is
    beside it. An entry that does not apply to the column is not offered. */
@@ -86,7 +87,9 @@ function linesOf(
       label: 'Filter',
       icon: 'filter',
       action: () => {
-        act(table => addCondition(table, view.id, [], { property: id, operator: comparisonsOf(property.type)[0] }));
+        act(table =>
+          addCondition(table, view.id, [], { property: id, operator: nth(comparisonsOf(property.type), 0) }),
+        );
         open.filter(id);
       },
     },
@@ -157,7 +160,7 @@ function linesOf(
     {
       label: 'Insert left',
       action: () => {
-        askProperty(of, at === 0 ? null : properties[at - 1].id);
+        askProperty(of, at === 0 ? null : nth(properties, at - 1).id);
       },
     },
     {
@@ -210,7 +213,7 @@ export const Headers = (
     };
     /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
      changed */
-    all?: { on: boolean; select: (on: boolean) => void };
+    all?: { on: boolean; select: (on: boolean) => void } | undefined;
   },
 ): VNode => {
   const { picked, pick, locked, act, of, look, named, shown, view, properties, naming, open, all } = useHeaders(props);

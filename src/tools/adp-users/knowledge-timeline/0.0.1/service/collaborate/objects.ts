@@ -7,6 +7,7 @@ import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/publ
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { TimelineDocument } from '../../document';
 import { isId, newId } from '../../client/operations';
+import { nth } from '../../../../../../core/platform/present';
 
 export type TimelineObject =
   | { id: string; t: 'e'; order: number; label: string; begin: string; end?: string; row: number; link?: string }
@@ -139,9 +140,9 @@ export function timelineSharedOf(
   return {
     objects: [
       ...doc.elements.map((one, at): TimelineObject => ({
-        id: elements[at],
+        id: nth(elements, at),
         t: 'e',
-        order: elementOrders[at],
+        order: nth(elementOrders, at),
         label: one.label,
         begin: one.begin,
         ...(one.end !== undefined ? { end: one.end } : {}),
@@ -149,9 +150,9 @@ export function timelineSharedOf(
         ...(one.link !== undefined ? { link: one.link } : {}),
       })),
       ...(doc.connections ?? []).map((one, at): TimelineObject => ({
-        id: connections[at],
+        id: nth(connections, at),
         t: 'c',
-        order: connectionOrders[at],
+        order: nth(connectionOrders, at),
         from: one.from,
         to: one.to,
         ...(one.label !== undefined ? { label: one.label } : {}),

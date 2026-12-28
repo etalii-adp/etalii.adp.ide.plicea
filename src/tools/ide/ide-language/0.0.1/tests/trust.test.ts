@@ -13,6 +13,7 @@ import { toolTrust, trustAnswered, trustKept } from '../../../../../core/service
 import { stateSaid } from '../functions';
 import { languageCalls, languageDisposed, languageSessions, type LanguageSaid, type LanguageStateOf } from '../public';
 import { heard, hostOf, saidOf, until } from './support';
+import { leading } from '../../../../../core/platform/present';
 
 let root = '';
 let data = '';
@@ -138,7 +139,7 @@ test('Not Now is an answer too, and the trust can be given later and taken back,
 
   await call(said, 'trust', { trusted: true }, page);
   await until(() => pids('Changed').length === 1, 'its program to start');
-  const [pid] = pids('Changed');
+  const [pid] = leading(pids('Changed'), 1);
   await call(said, 'trust', { trusted: false }, page);
   const back = await stateOf(said, page);
   assert.equal(back.state, 'untrusted');

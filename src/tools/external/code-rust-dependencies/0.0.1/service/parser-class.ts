@@ -37,6 +37,7 @@ import type {
   Step,
   TypeSaid,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
+import { leading, nth } from '../../../../../core/platform/present';
 
 /* Goes through the words of a Rust file and gathers what it declares. */
 export class Parser {
@@ -85,7 +86,7 @@ export class Parser {
     return one ? (one.is === 'text' ? '"' : one.text) : '';
   }
   private get kind(): Token['is'] | undefined {
-    return this.at < this.end ? this.tokens[this.at].is : undefined;
+    return this.at < this.end ? nth(this.tokens, this.at).is : undefined;
   }
   private get line(): number {
     return this.tokens.at(Math.min(this.at, this.tokens.length - 1))?.line ?? 1;
@@ -107,7 +108,7 @@ export class Parser {
       throw new Unread('no name');
     }
     this.at += 1;
-    return this.tokens[this.at - 1].text;
+    return nth(this.tokens, this.at - 1).text;
   }
   private closing(): number {
     const close = this.closes.get(this.at);
@@ -141,7 +142,7 @@ export class Parser {
     return all;
   }
   private codeFrom(from: number): string {
-    const [first, last] = [this.tokens[from], this.tokens[Math.max(this.at - 1, from)]];
+    const [first, last] = [nth(this.tokens, from), nth(this.tokens, Math.max(this.at - 1, from))];
     return this.text.slice(first.start, last.end).replace(/\s+/g, ' ');
   }
   /* goes past <…> */
@@ -184,7 +185,7 @@ export class Parser {
         if (!(error instanceof Unread)) {
           throw error;
         }
-        this.notes.push({ message: 'What begins here could not be read', line: this.tokens[from].line });
+        this.notes.push({ message: 'What begins here could not be read', line: nth(this.tokens, from).line });
         this.at = from;
         this.pass();
       }
@@ -286,7 +287,7 @@ export class Parser {
       if (one.is === 'word' && one.text === 'type' && this.tokens[at + 2]?.text === '=') {
         this.at = at + 3;
         try {
-          this.aliases.set(this.tokens[at + 1].text, this.type());
+          this.aliases.set(nth(this.tokens, at + 1).text, this.type());
         } catch (error) {
           if (!(error instanceof Unread)) {
             throw error;
@@ -442,7 +443,7 @@ export class Parser {
         this.attributes();
         const isAmount = this.take('const');
         const life = this.kind === 'life';
-        const name = this.tokens[this.at].text;
+        const name = nth(this.tokens, this.at).text;
         this.at += 1;
         /* one may name another that comes after it */
         const bounds = this.take(':') ? (isAmount ? [this.type()] : this.bounds()) : [];
@@ -533,7 +534,7 @@ export class Parser {
     }
     if (this.peek() === '(') {
       const parts = this.between(() => this.each(() => this.type()));
-      return parts.length === 1 ? parts[0] : { text: '', value: parts.every(one => one.value) };
+      return parts.length === 1 ? nth(parts, 0) : { text: '', value: parts.every(one => one.value) };
     }
     if (this.peek() === '[') {
       return {
@@ -595,16 +596,13 @@ export class Parser {
       }
       path.push(this.word());
     }
-    const last = path[path.length - 1];
+    const last = nth(path, path.length - 1);
     if (path.length === 1) {
       if (last === 'Self' && this.self !== undefined) {
         return { text: this.self, name: this.self };
       }
-      const known =
-        [...this.generics]
-          .reverse()
-          .find(one => one.has(last))
-          ?.get(last) ?? this.aliases.get(last);
+      const own = [...this.generics].reverse().find(one => one.has(last));
+      const known = own?.get(last) ?? this.aliases.get(last);
       if (known) {
         return known;
       }
@@ -614,22 +612,22 @@ export class Parser {
       return { text: '', value: true };
     }
     if (AROUND.has(last) && of.length) {
-      return of[0];
+      return nth(of, 0);
     }
     if (last === 'Option' && of.length) {
-      return { ...of[0], optional: true };
+      return { ...nth(of, 0), optional: true };
     }
     if (MANY.has(last) && of.length) {
-      return { ...of[0], many: true };
+      return { ...nth(of, 0), many: true };
     }
     if (TABLES.has(last) && of.length > 1) {
-      return { ...of[1], many: true };
+      return { ...nth(of, 1), many: true };
     }
     if (VALUES.has(last)) {
       return { text: last, value: true };
     }
     /* what a generic type has of its own: S::Error */
-    if (path.length > 1 && this.generics.some(one => one.has(path[0]))) {
+    if (path.length > 1 && this.generics.some(one => one.has(nth(path, 0)))) {
       return { text: this.codeFrom(from) };
     }
     return { text: path.join('::'), name: path.join('::') };
@@ -777,7 +775,7 @@ export class Parser {
     if (this.at >= this.end) {
       return [{ is: 'give', of, line }];
     }
-    if (isBlock || this.tokens[this.at - 1].text === '}') {
+    if (isBlock || nth(this.tokens, this.at - 1).text === '}') {
       return [{ is: 'do', of, line }];
     }
     throw new Unread('a statement goes on');
@@ -806,7 +804,7 @@ export class Parser {
       any.push(this.patternOne());
     }
     if (any.length === 1) {
-      return any[0];
+      return nth(any, 0);
     }
     return any.every(one => one.values && !one.some && !one.parts?.length)
       ? { values: any.flatMap(one => one.values ?? []) }
@@ -841,12 +839,12 @@ export class Parser {
       const isList = this.peek() === '[';
       const parts = this.between(() => this.each(() => this.pattern()));
       return parts.length === 1 && !isList
-        ? parts[0]
+        ? nth(parts, 0)
         : { parts: parts.map((of, key) => ({ key, of })), ...(isList ? { open: true } : {}) };
     }
     const from = this.at;
     const path = this.path();
-    const last = path[path.length - 1];
+    const last = nth(path, path.length - 1);
     if (path.length === 1 && this.take('@')) {
       return { ...this.pattern(), name: last };
     }
@@ -856,7 +854,7 @@ export class Parser {
     if (this.peek() === '(') {
       const parts = this.between(() => this.each(() => this.pattern()));
       if (['Some', 'Ok'].includes(last) && parts.length === 1) {
-        return parts[0].values ? parts[0] : { ...parts[0], some: true };
+        return nth(parts, 0).values ? nth(parts, 0) : { ...parts[0], some: true };
       }
       if (last === 'Err') {
         return { values: [NONE], parts: parts.map((of, key) => ({ key, of })) };
@@ -897,15 +895,15 @@ export class Parser {
     return path;
   }
   private said(from: number): { code: string; line: number } {
-    return { code: this.codeFrom(from), line: this.tokens[from].line };
+    return { code: this.codeFrom(from), line: nth(this.tokens, from).line };
   }
   /* what a path is: std::env::var is one name, of what is not in the source */
   private pathOf(path: readonly string[], from: number): Expr {
     const said = this.said(from);
-    if (['std', 'core', 'alloc'].includes(path[0])) {
+    if (['std', 'core', 'alloc'].includes(nth(path, 0))) {
       return { is: 'name', name: path.join('::'), ...said };
     }
-    const [first, ...rest] = path;
+    const [first, ...rest] = leading(path, 1);
     return rest.reduce<Expr>((of, name) => ({ is: 'member', of, name, ...said }), { is: 'name', name: first, ...said });
   }
   private expr(least = 0, bare = false): Expr {
@@ -939,7 +937,7 @@ export class Parser {
   private sign(): string {
     const said = this.kind === 'mark' ? this.peek() : '';
     const twice = (said === '<' || said === '>') && this.peek(1) === said;
-    return twice && this.tokens[this.at].end === this.tokens[this.at + 1].start ? said + said : said;
+    return twice && nth(this.tokens, this.at).end === nth(this.tokens, this.at + 1).start ? said + said : said;
   }
   private joined(sign: string, left: Expr, right: Expr): Expr {
     switch (sign) {
@@ -1008,7 +1006,7 @@ export class Parser {
     const said = this.peek();
     if (kind === 'text') {
       this.at += 1;
-      return { is: 'text', value: this.tokens[from].text };
+      return { is: 'text', value: nth(this.tokens, from).text };
     }
     if (kind === 'number') {
       this.at += 1;
@@ -1067,9 +1065,9 @@ export class Parser {
     switch (said) {
       case '(': {
         const { closes } = this;
-        const last = this.tokens[(closes.get(from) ?? 1) - 1];
+        const last = nth(this.tokens, (closes.get(from) ?? 1) - 1);
         const parts = this.between(() => this.each(() => this.expr()));
-        return parts.length === 1 && last.text !== ',' ? parts[0] : { is: 'list', items: parts };
+        return parts.length === 1 && last.text !== ',' ? nth(parts, 0) : { is: 'list', items: parts };
       }
       case '[':
         return { is: 'list', items: this.between(() => this.listed()), ...this.said(from) };
@@ -1174,7 +1172,7 @@ export class Parser {
     if (this.take('else')) {
       arms.push({ gives: this.peek() === 'if' ? this.ifs() : blockOf(...this.block()) });
     }
-    return { is: 'choose', arms, line: this.tokens[from].line };
+    return { is: 'choose', arms, line: nth(this.tokens, from).line };
   }
   private match(): Expr {
     const from = this.at;
@@ -1195,13 +1193,13 @@ export class Parser {
           gives = this.expr();
         }
         all.push(armOf(pattern, on, guard, gives));
-        if (this.at < this.end && !this.take(',') && !isBlock && this.tokens[this.at - 1].text !== '}') {
+        if (this.at < this.end && !this.take(',') && !isBlock && nth(this.tokens, this.at - 1).text !== '}') {
           throw new Unread('a way of a match goes on');
         }
       }
       return all;
     });
-    return { is: 'choose', on, arms, line: this.tokens[from].line };
+    return { is: 'choose', on, arms, line: nth(this.tokens, from).line };
   }
   private loop(): Expr {
     const said = this.word();
@@ -1224,7 +1222,7 @@ export class Parser {
       return { is: 'self' };
     }
     const path = this.path();
-    const last = path[path.length - 1];
+    const last = nth(path, path.length - 1);
     if (this.peek() === '!' && this.closes.has(this.at + 1)) {
       this.at += 1;
       return this.macro(last, from);
@@ -1256,7 +1254,7 @@ export class Parser {
             return { value: this.expr(), spread: true };
           }
           const at = this.at;
-          const name = this.tokens[this.at].text;
+          const name = nth(this.tokens, this.at).text;
           this.at += 1;
           return { name, value: this.take(':') ? this.expr() : this.pathOf([name], at) };
         }),
@@ -1264,7 +1262,7 @@ export class Parser {
       return { is: 'object', type: path.join('::'), entries, ...this.said(from) };
     }
     /* a struct that holds nothing is written by its name alone */
-    const isWhole = isType && this.peek() !== '(' && (path.length === 1 || !/^\p{Lu}/u.test(path[path.length - 2]));
+    const isWhole = isType && this.peek() !== '(' && !/^\p{Lu}/u.test(path.at(-2) ?? '');
     return isWhole ? { is: 'object', type: path.join('::'), entries: [], ...this.said(from) } : this.pathOf(path, from);
   }
   private macro(name: string, from: number): Expr {

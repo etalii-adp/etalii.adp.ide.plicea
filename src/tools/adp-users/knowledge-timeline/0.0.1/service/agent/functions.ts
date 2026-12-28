@@ -29,7 +29,7 @@ import {
   whyNotEnd,
 } from '../../client/operations';
 import { MOST_IMPORTED, importEach, refusedSaid } from '../../../../../../core/platform/service/agent-kit';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { arrange } from '../../client/arrange-and-check';
 import { hasClock, readTime } from '../../client/times';
 
@@ -68,7 +68,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (from >= 0) {
         relate(doc, from, made);
       }
-      const added = doc.elements[made];
+      const added = nth(doc.elements, made);
       return {
         document: doc,
         said: `Added ${end === undefined ? 'the moment' : 'the element'} "${label}" (id ${added.id}) ${end === undefined ? `at ${begin}` : `from ${begin} to ${end}`} on row ${row}${from >= 0 ? `, connected from ${quoted(doc.elements[from])}` : ''}.`,
@@ -145,7 +145,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           connected++;
         }
         if (key) {
-          keys.set(key, present(doc.elements[made].id, 'doc.elements[made].id'));
+          keys.set(key, present(nth(doc.elements, made).id, 'doc.elements[made].id'));
         }
       });
       const arranged = args.arrange === true ? arrange(doc) : 0;
@@ -176,7 +176,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = elementNamed(doc, text(args, 'element'));
-      const element = doc.elements[at];
+      const element = nth(doc.elements, at);
       const was = shownLabel(element);
       const said: string[] = [];
       const label = text(args, 'label', true);
@@ -246,7 +246,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = elementNamed(doc, text(args, 'element'));
-      const element = doc.elements[at];
+      const element = nth(doc.elements, at);
       const days = args.days ?? 0;
       if (typeof days !== 'number' || !Number.isInteger(days)) {
         throw new Error('days is a whole number.');
@@ -294,11 +294,11 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       }
       const label = text(args, 'label', true);
       const made = relate(doc, from, to, label || undefined);
-      const one = present(doc.connections, 'doc.connections')[Number(made.slice(2))];
+      const one = nth(present(doc.connections, 'doc.connections'), Number(made.slice(2)));
       return {
         document: doc,
         said: `Connected ${quoted(doc.elements[from])} to ${quoted(doc.elements[to])} (id ${one.id})${label ? `, saying "${label}"` : ''}.`,
-        label: `Connect ${shownLabel(doc.elements[from])}`,
+        label: `Connect ${shownLabel(nth(doc.elements, from))}`,
       };
     },
   ),
@@ -318,7 +318,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (typeof args.label !== 'string') {
         throw new Error('label is a text; "" takes it away.');
       }
-      const one = present(doc.connections, 'doc.connections')[at];
+      const one = nth(present(doc.connections, 'doc.connections'), at);
       if (args.label.trim()) {
         one.label = args.label.trim();
       } else {
@@ -345,7 +345,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = connectionNamed(doc, args);
-      const id = present(doc.connections, 'doc.connections')[at].id;
+      const id = nth(present(doc.connections, 'doc.connections'), at).id;
       removeAll(doc, [connectionKey(at)]);
       return { document: doc, said: `Took the connection ${id} away.`, label: 'Remove a connection' };
     },
@@ -358,7 +358,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = elementNamed(doc, text(args, 'element'));
-      const element = doc.elements[at];
+      const element = nth(doc.elements, at);
       const count = connectionsOf(doc, at).length;
       removeAll(doc, [elementKey(at)]);
       return {

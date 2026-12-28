@@ -2,7 +2,7 @@
    that add, change, move and take away requests, their checks and the variables, as a person does on the page. The
    parameters of a request are the fields of the protocol, each of its own type. That a request is sent is a call of
    the service (calls.ts). Nothing here reads a disk. */
-import { perhaps } from '../../../../../core/platform/present';
+import { leading, nth, perhaps } from '../../../../../core/platform/present';
 import type { AgentForm, AgentFunction, AgentFunctionMeta } from '../../../../../core/platform/service/agent';
 import {
   agentFunction,
@@ -170,7 +170,7 @@ export function clientAgent(protocol: Protocol, form: TextForm<Doc>): AgentForm<
       ['request'],
       (before, args) => {
         const doc = copyOf(before);
-        const request = doc.requests[requestAt(doc, args)];
+        const request = nth(doc.requests, requestAt(doc, args));
         const name = textArg(args, 'name', true);
         if (name) {
           request.name = name;
@@ -190,7 +190,7 @@ export function clientAgent(protocol: Protocol, form: TextForm<Doc>): AgentForm<
       ['request', 'place'],
       (before, args) => {
         const doc = copyOf(before);
-        const request = doc.requests[requestAt(doc, args)];
+        const request = nth(doc.requests, requestAt(doc, args));
         moveRequest(doc, request.id, (numberArg(args, 'place', true) ?? 1) - 1);
         return {
           document: doc,
@@ -206,7 +206,7 @@ export function clientAgent(protocol: Protocol, form: TextForm<Doc>): AgentForm<
       ['request'],
       (before, args) => {
         const doc = copyOf(before);
-        const [request] = doc.requests.splice(requestAt(doc, args), 1);
+        const [request] = leading(doc.requests.splice(requestAt(doc, args), 1), 1);
         return { document: doc, said: `Removed "${request.name}".`, label: `Remove ${request.name}` };
       },
     ),
@@ -246,13 +246,16 @@ export function clientAgent(protocol: Protocol, form: TextForm<Doc>): AgentForm<
       (before, args) => {
         const doc = copyOf(before);
         const list = doc.variables ?? [];
-        const [variable] = list.splice(
-          namedIn(
-            list,
-            textArg(args, 'name'),
-            'variable',
-            one => one.id,
-            one => one.name,
+        const [variable] = leading(
+          list.splice(
+            namedIn(
+              list,
+              textArg(args, 'name'),
+              'variable',
+              one => one.id,
+              one => one.name,
+            ),
+            1,
           ),
           1,
         );

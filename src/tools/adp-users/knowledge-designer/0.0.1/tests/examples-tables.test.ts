@@ -78,7 +78,7 @@ test('the examples hold their thirty-three knowledge tables, each an element of 
       tables
         .filter(([of]) => of === folder)
         .map(([, path, name]) => {
-          const table = readTable(examples[`${folder}/${path}`]);
+          const table = readTable(present(examples[`${folder}/${path}`], 'examples[`${folder}/${path}`]'));
           assert.ok(!('error' in table), `examples/${folder}/${path} does not read as a table`);
           const element = elements.get(table.identity.id);
           assert.equal(element?.name, name, `examples/${folder}/${path} is not the element ${name} of its level`);

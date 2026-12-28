@@ -3,7 +3,7 @@
    the text has been drawn (tools/code.ts). */
 export interface TextPlace {
   readonly line: number;
-  readonly column?: number;
+  readonly column?: number | undefined;
 }
 
 const waiting = new Map<string, TextPlace>();

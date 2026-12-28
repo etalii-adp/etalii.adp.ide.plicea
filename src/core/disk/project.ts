@@ -16,6 +16,7 @@ import { readSettings, readUserSettings, writeSettings, writeUserSettings } from
 import type { Entry, Settings, UserSettings } from '../platform/adp-file';
 import { readDocument, stampDocument } from '../loader/documents';
 import { toolOf as typeOf } from '../platform/kind';
+import { nth } from '../platform/present';
 
 /* the text of every file of a project, by its path from the project's root with / between its parts */
 export type Files = ReadonlyMap<string, string>;
@@ -103,7 +104,7 @@ function listings(files: Files): Map<string, Map<string, boolean>> {
   for (const path of files.keys()) {
     const parts = path.split('/');
     for (let i = 0; i < parts.length; i++) {
-      within(parts.slice(0, i).join('/')).set(parts[i], i < parts.length - 1);
+      within(parts.slice(0, i).join('/')).set(nth(parts, i), i < parts.length - 1);
     }
   }
   return folders;

@@ -14,7 +14,7 @@ import type {
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { isShortGuid } from '../../../../../core/platform/ids';
 import { PROJECT } from '../document';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../../core/platform/present';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -181,7 +181,7 @@ export function drawnOf(
       to = at;
       break;
     }
-    y += talls[at];
+    y += nth(talls, at);
     if (from < 0 && y > top) {
       from = at;
     }
@@ -520,7 +520,7 @@ const nests = (property: Pick<Property, 'type' | 'parent'>): boolean =>
 export interface NestedRow {
   row: Row;
   depth: number;
-  under?: string;
+  under?: string | undefined;
   parent: boolean;
   folded: boolean;
 }
@@ -677,7 +677,9 @@ export function calculated(
           return rounded(sum / numbers.length);
         case 'median':
           return rounded(
-            numbers.length % 2 ? numbers[Math.floor(middle)] : (numbers[middle - 1] + numbers[middle]) / 2,
+            numbers.length % 2
+              ? nth(numbers, Math.floor(middle))
+              : (nth(numbers, middle - 1) + nth(numbers, middle)) / 2,
           );
         case 'min':
           return rounded(least);

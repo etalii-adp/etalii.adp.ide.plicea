@@ -47,7 +47,7 @@ export interface RunState {
   readonly status: Status;
   /* the cells that wait to run, in order, and the one that runs, with its outputs so far and when it started */
   readonly waiting: readonly string[];
-  readonly current?: { readonly key: string; readonly running: Running; readonly since: number };
+  readonly current?: { readonly key: string; readonly running: Running; readonly since: number } | undefined;
   readonly timed: Readonly<Record<string, Timed>>;
 }
 

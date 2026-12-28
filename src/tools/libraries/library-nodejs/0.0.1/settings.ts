@@ -11,6 +11,7 @@ import type {
 } from '../../../../core/platform/service/tool-service';
 import type { ToolFound } from '../../../../core/platform/service/tool-call';
 import { named, tool as declared } from './tool';
+import { nonEmpty } from '../../../../core/platform/present';
 
 export const SETTING = { program: 'program', manager: 'packageManager', variables: 'variables' } as const;
 export const MANAGERS = ['npm', 'pnpm', 'yarn'] as const;
@@ -55,7 +56,7 @@ export const found: Readonly<Record<string, ToolFound>> = {
       throw new Error(
         node.command === 'node' && !(await node.io.locate('node'))
           ? 'node is not on the PATH: install Node.js, or name where it is here.'
-          : `node does not say its version: ${(ran.err || ran.out).trim().split(/\r?\n/)[0] || `it ended with exit code ${ran.code}`}`,
+          : `node does not say its version: ${nonEmpty((nonEmpty(ran.err) ?? ran.out).trim().split(/\r?\n/)[0]) ?? `it ended with exit code ${ran.code}`}`,
       );
     }
     return `Node.js ${said}`;

@@ -18,6 +18,7 @@ import { drop } from '../../platform/drop';
 import { textOrder } from '../../platform/order';
 import { inFolder, readText } from '../../files';
 import { namesIn } from '../../platform/fields';
+import { nth } from '../../platform/present';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
@@ -117,7 +118,7 @@ export async function fetchedOf(common: string, now: Date): Promise<string> {
     return 'Never fetched';
   }
   const when = whenOf(about.mtime, now);
-  return 'Fetched ' + (/^(Today|Yesterday)/.test(when) ? when[0].toLowerCase() + when.slice(1) : when);
+  return 'Fetched ' + (/^(Today|Yesterday)/.test(when) ? nth(when, 0).toLowerCase() + when.slice(1) : when);
 }
 
 /* What a root keeps of its repository from one read of its state to the next, so that git is started for what may
@@ -125,7 +126,7 @@ export async function fetchedOf(common: string, now: Date): Promise<string> {
    101, section 6). As an IDE does it: where the repository is does not change while it is one, the branches and tags
    are in files that say when they changed, and a commit keeps its message. */
 export interface Kept {
-  folders?: GitFolders;
+  folders?: GitFolders | undefined;
   /* the branches and tags as git last said them, and what the files it keeps them in said then */
   refs?: RefRead[];
   refsMark?: string;

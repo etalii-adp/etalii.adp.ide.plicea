@@ -1,5 +1,6 @@
 /* A project the tests of the Tool builder make: files in memory, as the service hands them to a call, and the worker,
    which runs here. */
+import { nth } from '../../../../../core/platform/present';
 import type { ToolBuilt, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { ToolCall } from '../../../../../core/platform/service/tool-call';
 import { wrongArgs } from '../../../../../core/service/workspace/agent/tools';
@@ -54,7 +55,9 @@ export function projectOf(doc: BuilderDocument, address = `Tools/${doc.tool}.adp
         const under = folder ? `${folder}/` : '';
         return Promise.resolve([
           ...new Set(
-            [...files.keys()].flatMap(path => (path.startsWith(under) ? [path.slice(under.length).split('/')[0]] : [])),
+            [...files.keys()].flatMap(path =>
+              path.startsWith(under) ? [nth(path.slice(under.length).split('/'), 0)] : [],
+            ),
           ),
         ]);
       },
@@ -101,6 +104,6 @@ export function projectOf(doc: BuilderDocument, address = `Tools/${doc.tool}.adp
   return project;
 }
 const loadedOf = (made: Readonly<Record<string, string>>): ToolBuilt => {
-  const { tool, version } = JSON.parse(made['tool.json']) as { tool: string; version: string };
+  const { tool, version } = JSON.parse(made['tool.json'] ?? '') as { tool: string; version: string };
   return { tool, version, runs: true };
 };

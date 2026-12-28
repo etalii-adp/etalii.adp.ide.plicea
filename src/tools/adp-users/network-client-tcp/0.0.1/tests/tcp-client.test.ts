@@ -9,6 +9,7 @@ import { clientHost, made, one } from '../../../../libraries/library-network-cli
 import { newExampleFile } from '../disk/starter';
 import { protocol } from '../model/protocol';
 import { calls } from '../service/calls/calls';
+import { nth } from '../../../../../core/platform/present';
 
 let server: Server;
 let port = 0;
@@ -46,17 +47,17 @@ test('it sends a line, and the pieces that come back are one answer', async () =
   const answer = await sent({ messages: [{ value: 'hello' }] });
   assert.equal(answer.error, undefined);
   assert.equal(answer.received.length, 1);
-  assert.equal(textIn(answer.received[0]), '"hello\\r\\n"');
+  assert.equal(textIn(nth(answer.received, 0)), '"hello\\r\\n"');
   assert.equal(answer.valid, true);
 });
 test('a text ends as the request says, and bytes are sent as they are', async () => {
-  assert.equal(textIn((await sent({ messages: [{ value: 'a' }], ending: 'none' })).received[0]), '"a"');
-  assert.equal(textIn((await sent({ messages: [{ value: 'a\nb' }], ending: 'lf' })).received[0]), '"a\\nb\\n"');
-  assert.equal(textIn((await sent({ messages: [{ value: '61 62', as: 'hex' }] })).received[0]), '"ab"');
+  assert.equal(textIn(nth((await sent({ messages: [{ value: 'a' }], ending: 'none' })).received, 0)), '"a"');
+  assert.equal(textIn(nth((await sent({ messages: [{ value: 'a\nb' }], ending: 'lf' })).received, 0)), '"a\\nb\\n"');
+  assert.equal(textIn(nth((await sent({ messages: [{ value: '61 62', as: 'hex' }] })).received, 0)), '"ab"');
 });
 test('an answer is complete once the service closes the connection', async () => {
   const answer = await sent({ messages: [{ value: 'bye' }], quiet: 60_000 });
-  assert.equal(textIn(answer.received[0]), 'farewell');
+  assert.equal(textIn(nth(answer.received, 0)), 'farewell');
 });
 test('a port nothing listens at is said', async () => {
   const answer = await sent({ port: 1 });

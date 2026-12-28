@@ -6,6 +6,7 @@
    file (# links: build=<id>), which GitHub does not read. */
 import { asText } from '../../../../../../core/platform/as-text';
 import { isPlainMap } from './splice';
+import { nth } from '../../../../../../core/platform/present';
 
 /** What is wrong in a workflow, where, and the element of the canvas it is about. */
 export interface Finding {
@@ -60,7 +61,7 @@ export interface Job {
   environment: string;
   timeout: string;
   /* its matrix: how many times it runs, where that can be counted, and what it runs over */
-  matrix?: { runs?: number; over: string };
+  matrix?: { runs?: number; over: string } | undefined;
   steps: readonly Step[];
   keys: readonly string[];
 }
@@ -184,10 +185,10 @@ function titleOf(step: Record<string, unknown>): string {
     return textOf(step.name);
   }
   if (step.uses !== undefined) {
-    return textOf(step.uses).split('@')[0].replace(/^\.\//, '');
+    return nth(textOf(step.uses).split('@'), 0).replace(/^\.\//, '');
   }
   if (step.run !== undefined) {
-    return textOf(step.run).trim().split('\n')[0];
+    return nth(textOf(step.run).trim().split('\n'), 0);
   }
   const key = ['wait', 'wait-all', 'cancel', 'parallel'].find(one => one in step);
   return key ? key.replace('-', ' ') : 'An empty step';

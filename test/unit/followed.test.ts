@@ -47,7 +47,7 @@ test('several marked elements go where they went, and what is gone is marked no 
 });
 
 const followSaid = followWords<Listed>(doc =>
-  doc.ids.map((says, at) => [`e.${at}`, says ?? '', says?.startsWith('#')] as const),
+  doc.ids.map((says, at) => [`e.${at}`, says ?? '', says?.startsWith('#') ?? false] as const),
 );
 
 test('an element without an id is known by what it says: at its place, elsewhere, or renamed at its place', () => {

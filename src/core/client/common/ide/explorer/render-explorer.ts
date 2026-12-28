@@ -158,7 +158,7 @@ let dragged: Item | null = null;
    its bottom): into the level the row is, in its middle, or before or after the row among the items of its level, at
    its top or its bottom. A row that is no level has only a top half and a bottom half. Nothing where it would stay
    where it is. */
-function dropOf(id: string, y: number): { place: Place; to: Item; before?: Item } | null {
+function dropOf(id: string, y: number): { place: Place; to: Item; before?: Item | undefined } | null {
   const row = byId(id);
   if (!dragged || !row) {
     return null;

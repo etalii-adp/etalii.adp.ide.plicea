@@ -4,6 +4,7 @@ import ignore from 'ignore';
 import { type BrowserGitSettings, type Commit, refuse } from '../repository';
 import { type Bytes, type RunnerFs, encoder } from '../file-system';
 import { ignored as letGo } from '../../../log';
+import { nth } from '../../../platform/present';
 
 /* what repository gives */
 export interface Repository {
@@ -190,7 +191,7 @@ export function repository(settings: BrowserGitSettings): Repository {
       );
       const same = commit.parents.findIndex((_, n) => theirs[n] === mine);
       if (same >= 0) {
-        followed.set(oid, [commit.parents[same]]);
+        followed.set(oid, [nth(commit.parents, same)]);
       } else {
         followed.set(oid, commit.parents);
         if (mine !== undefined || theirs.some(tree => tree !== undefined)) {

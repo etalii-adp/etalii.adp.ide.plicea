@@ -22,6 +22,7 @@ import { services } from './remotes';
 import { PLICEA_REPOSITORY, hostOf } from '../../../../../core/storage/remotes';
 import { DefineRemote, TokenAsk } from './remotes.tsx';
 import { plural, whenOf } from '../../../../../core/storage/text';
+import { nth } from '../../../../../core/platform/present';
 
 /* what "Update Project" has chosen when it opens: what was chosen the last time */
 let method: UpdateMethod = 'merge';
@@ -182,7 +183,7 @@ function showPush(root: string, setup?: RemoteSetup, name = 'origin'): void {
           message: commit.message,
           about: `${commit.hash} · ${commit.author} · ${whenOf(commit.at, now)}`,
         })),
-        filesOf: at => foldersOf(at < 0 ? out.commits : [out.commits[at]]),
+        filesOf: at => foldersOf(at < 0 ? out.commits : [nth(out.commits, at)]),
         count: files => plural(files, 'file'),
       }),
       'Push',

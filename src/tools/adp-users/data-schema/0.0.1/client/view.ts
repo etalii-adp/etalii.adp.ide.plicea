@@ -9,6 +9,7 @@ import {
   type ToolHost,
 } from '../../../../../core/client/common/tool/kit';
 import { highlight } from '../../../../base/library-designers/0.0.1/client/public';
+import { nonEmpty, nth } from '../../../../../core/platform/present';
 
 const jsonType: Record<string, string> = {
   int: 'integer',
@@ -55,7 +56,7 @@ const jsonSchema = (item: Item, fields: DeepReadonly<SchemaField[]>): string =>
         fields.map(field => [
           field[0],
           {
-            type: jsonType[field[1]] || field[1],
+            type: nonEmpty(jsonType[field[1]]) ?? field[1],
             ...(field[1] === 'datetime' ? { format: 'date-time' } : field[1] === 'date' ? { format: 'date' } : {}),
             ...(field[1] === 'enum' && field[3]
               ? { enum: field[3].split(' | ') }
@@ -146,12 +147,12 @@ export const viewWith =
           },
           text: (at, column, value) => {
             void change(schema => {
-              schema.fields[at][column] = value;
+              nth(schema.fields, at)[column] = value;
             });
           },
           required: (at, on) => {
             void change(schema => {
-              schema.fields[at][2] = on;
+              nth(schema.fields, at)[2] = on;
             });
           },
           remove: at => {
@@ -194,4 +195,4 @@ export interface SchemaActions {
 }
 
 /* a list to choose from: the one that is chosen, where a value the list lacks shows as its first, and what it offers */
-export const chosen = (list: readonly string[], value: string): string => (list.includes(value) ? value : list[0]);
+export const chosen = (list: readonly string[], value: string): string => (list.includes(value) ? value : nth(list, 0));

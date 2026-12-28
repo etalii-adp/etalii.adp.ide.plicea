@@ -3,6 +3,7 @@
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { Box, Effect, ImageDocument, Mark, MarkKind, Turn } from '../document';
 import { namesIn } from '../../../../../core/platform/fields';
+import { nth } from '../../../../../core/platform/present';
 
 export interface Size {
   readonly width: number;
@@ -163,7 +164,7 @@ function tidy(mark: Omit<Mark, 'id'>): Omit<Mark, 'id'> {
 export function changeMark(doc: ImageDocument, id: string, to: Partial<Omit<Mark, 'id' | 'kind'>>): void {
   const at = doc.marks.findIndex(mark => mark.id === id);
   if (at >= 0) {
-    const { id: _, ...was } = doc.marks[at];
+    const { id: _, ...was } = nth(doc.marks, at);
     doc.marks[at] = { id, ...tidy({ ...was, ...to }) };
   }
 }

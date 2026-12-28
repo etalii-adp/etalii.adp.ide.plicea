@@ -1,6 +1,6 @@
 /* docs/kinds.md lists the kinds of the catalogue, and says of each what the catalogue says. It is written from the
    catalogue, never by hand: WRITE_KINDS=1 node test/unit/run.mjs kinds writes it again. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -22,8 +22,8 @@ const FILE = 'docs/kinds.md';
 
 /* the families, in the order the catalogue first names them, each with the name it has as a heading */
 const HEADINGS: Record<string, string> = { ai: 'AI' };
-const familyOf = (type: string): string => type.slice('adp/'.length).split('-')[0];
-const headingOf = (family: string): string => HEADINGS[family] ?? family[0].toUpperCase() + family.slice(1);
+const familyOf = (type: string): string => nth(type.slice('adp/'.length).split('-'), 0);
+const headingOf = (family: string): string => HEADINGS[family] ?? nth(family, 0).toUpperCase() + family.slice(1);
 
 const code = (text: string): string => '`' + text + '`';
 /* a file of the File System view is the one kind that is neither a container nor kept by a rule of its own */
@@ -42,7 +42,11 @@ const keptAs = (kind: (typeof KINDS)[number]): string =>
             ? 'One file'
             : 'A folder';
 const opensIn = (kind: (typeof KINDS)[number]): string =>
-  kind.tool ? WORDS[kind.tool] : isFile(kind) ? WORDS.code : 'Canvas';
+  kind.tool
+    ? present(WORDS[kind.tool], 'WORDS[kind.tool]')
+    : isFile(kind)
+      ? present(WORDS.code, 'WORDS.code')
+      : 'Canvas';
 const labelOf = new Map(KINDS.map(kind => [present(kind.name, 'kind.name'), present(kind.label, 'kind.label')]));
 /* the kinds whose tool, which is not the text editor, reads the files of a project on a person's computer */
 const readsRealFiles = (): string[] =>

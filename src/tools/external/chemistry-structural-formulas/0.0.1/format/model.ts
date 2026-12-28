@@ -16,7 +16,7 @@ export interface Atom {
   charge?: number;
   isotope?: number;
   /* the hydrogens it carries as its file says (hydrogenCount); where it says none, they follow from its valence */
-  hydrogens?: number;
+  hydrogens?: number | undefined;
   /* its spin multiplicity: 2 for a radical */
   radical?: number;
   /* true where its file gives it no place, so that the designer placed it */

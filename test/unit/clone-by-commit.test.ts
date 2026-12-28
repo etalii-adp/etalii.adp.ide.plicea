@@ -14,6 +14,7 @@ import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 import { gitIn } from './on-disk';
+import { nth } from '../../src/core/platform/present';
 
 let source: string;
 let commits: string[];
@@ -72,7 +73,7 @@ test('a newer commit is fetched by its id, and the log deepens on demand', async
     headers,
     tags: false,
   });
-  const newer = await git.readCommit({ fs, dir, oid: commits[2] });
+  const newer = await git.readCommit({ fs, dir, oid: nth(commits, 2) });
   assert.equal(newer.commit.message, 'version 3\n');
   await git.checkout({ fs, dir, ref: commits[2], force: true });
   assert.equal(fs.readFileSync(join(dir, 'notes.md'), 'utf8'), 'version 3\n');

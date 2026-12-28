@@ -55,7 +55,7 @@ import {
   wheelTurn,
 } from '../../tool/shared/gestures';
 import { follow, still } from '../../drag';
-import { present } from '../../../../platform/present';
+import { nth, present } from '../../../../platform/present';
 import { pressed } from '../../keys';
 import { KEYS } from '../../keys/default-keys';
 import { toolboxPart } from '../given-parts';
@@ -83,7 +83,7 @@ function choose(ids: readonly string[]): void {
   }
   held.picked(ids.length > 0);
   chosen = [...ids];
-  const last = ids.length ? byId(ids[ids.length - 1]) : null;
+  const last = ids.length ? byId(nth(ids, ids.length - 1)) : null;
   if (last) {
     pick(last);
   } else if (state.selected !== canvas.level && inside(state.selected, canvas.level)) {
@@ -178,10 +178,10 @@ function fit(canvas: Live): void {
   let right = -1e9;
   let bottom = -1e9;
   cards.forEach((card, i) => {
-    left = Math.min(left, canvas.places[i].x);
-    top = Math.min(top, canvas.places[i].y);
-    right = Math.max(right, canvas.places[i].x + card.offsetWidth);
-    bottom = Math.max(bottom, canvas.places[i].y + card.offsetHeight);
+    left = Math.min(left, nth(canvas.places, i).x);
+    top = Math.min(top, nth(canvas.places, i).y);
+    right = Math.max(right, nth(canvas.places, i).x + card.offsetWidth);
+    bottom = Math.max(bottom, nth(canvas.places, i).y + card.offsetHeight);
   });
   for (const note of notes) {
     left = Math.min(left, note.x);
@@ -234,12 +234,12 @@ function relate(
           x: (to.x - rect.left - canvas.view.x) / canvas.view.k,
           y: (to.y - rect.top - canvas.view.y) / canvas.view.k,
         };
-        const size = sizeOf($$('.card', canvas.area)[anchor]);
+        const size = sizeOf(nth($$('.card', canvas.area), anchor));
         const none = { width: 0, height: 0 };
         canvas.band = (
           moving === 'to'
-            ? curveBetween(canvas.places[anchor], size, point, none)
-            : curveBetween(point, none, canvas.places[anchor], size)
+            ? curveBetween(nth(canvas.places, anchor), size, point, none)
+            : curveBetween(point, none, nth(canvas.places, anchor), size)
         ).d;
       }
       paint();
@@ -257,18 +257,20 @@ function relate(
     done: target => {
       const other = Number(target);
       const pair =
-        moving === 'to' ? [canvas.items[anchor], canvas.items[other]] : [canvas.items[other], canvas.items[anchor]];
+        moving === 'to'
+          ? [nth(canvas.items, anchor), nth(canvas.items, other)]
+          : [nth(canvas.items, other), nth(canvas.items, anchor)];
       /* the level may have been drawn again while the arrow was drawn, as once the storage told of a change: the arrow
          is picked where it is drawn now */
       const shown = (): Live => (live?.level.id === canvas.level.id ? live : canvas);
-      const key = keyOf(pair[0], pair[1]);
+      const key = keyOf(nth(pair, 0), nth(pair, 1));
       shown().picked = shown().coming = key;
       shown().band = null;
       if (live === shown()) {
         paint();
       }
       const before = was ? ([was[0].id, was[1].id] as const) : null;
-      void act(openedProject().levels.setFlow(canvas.level, before, [pair[0].id, pair[1].id])).then(done => {
+      void act(openedProject().levels.setFlow(canvas.level, before, [nth(pair, 0).id, nth(pair, 1).id])).then(done => {
         const now = shown();
         /* refused: it does not come */
         if (!done && now.coming === key) {
@@ -387,7 +389,7 @@ function key(event: KeyboardEvent): boolean {
   const picked = canvas.edges.find(edge => edge.key === canvas.picked);
   if (picked && pressed(event, KEYS.remove)) {
     canvas.picked = null;
-    const was = [canvas.items[picked.from].id, canvas.items[picked.to].id] as const;
+    const was = [nth(canvas.items, picked.from).id, nth(canvas.items, picked.to).id] as const;
     void act(openedProject().levels.setFlow(level, was, null)).then(() => {
       paint();
     });
@@ -413,11 +415,11 @@ function key(event: KeyboardEvent): boolean {
     const far = event.shiftKey ? 10 : 1;
     for (const id of selected) {
       const j = canvas.items.findIndex(item => item.id === id);
-      canvas.places[j] = { x: canvas.places[j].x + arrow[0] * far, y: canvas.places[j].y + arrow[1] * far };
+      canvas.places[j] = { x: nth(canvas.places, j).x + arrow[0] * far, y: nth(canvas.places, j).y + arrow[1] * far };
     }
     paint();
     openedProject()
-      .levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]])))
+      .levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, nth(canvas.places, j)])))
       .then(() => {
         if (live === canvas) {
           paint();
@@ -491,7 +493,7 @@ const on: CanvasActions = {
     const end = hit(event, '.cv-end');
     const picked = canvas.edges.find(edge => edge.key === canvas.picked);
     if (end && picked) {
-      const was = [canvas.items[picked.from], canvas.items[picked.to]] as const;
+      const was = [nth(canvas.items, picked.from), nth(canvas.items, picked.to)] as const;
       if (end.dataset.end === 'to') {
         relate(event, canvas, surface, picked.from, 'to', was);
       } else {
@@ -552,7 +554,7 @@ const on: CanvasActions = {
       (among ? chosenNow() : [id])
         .map(one => [one, canvas.items.findIndex(item => item.id === one)] as const)
         .filter(([, j]) => j >= 0)
-        .map(([one, j]) => [one, { ...canvas.places[j] }]),
+        .map(([one, j]) => [one, { ...nth(canvas.places, j) }]),
     );
     let moved = false;
     const move = (dx: number, dy: number): boolean => {
@@ -589,7 +591,7 @@ const on: CanvasActions = {
       }
       if (moved) {
         openedProject()
-          .levels.setLayout(now.level, new Map(now.items.map((item, j) => [item.id, now.places[j]])))
+          .levels.setLayout(now.level, new Map(now.items.map((item, j) => [item.id, nth(now.places, j)])))
           .then(() => {
             if (live === now) {
               paint();
@@ -633,7 +635,8 @@ const on: CanvasActions = {
       }
       const canvas = live;
       const chosen = chosenNow().filter(id => canvas?.items.some(item => item.id === id));
-      const item = chosen.length === 1 && !canvas?.edges.some(edge => edge.key === canvas.picked) && byId(chosen[0]);
+      const item =
+        chosen.length === 1 && !canvas?.edges.some(edge => edge.key === canvas.picked) && byId(nth(chosen, 0));
       return item ? contextMenu(item) : [];
     },
     keys: event => key(event),
@@ -703,7 +706,7 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
     area,
     level,
     items,
-    places: layoutOf(level).map((point, i) => ({ ...(going?.places.get(items[i]?.id) ?? point) })),
+    places: layoutOf(level).map((point, i) => ({ ...(going?.places.get(items[i]?.id ?? '') ?? point) })),
     view: kept ?? { x: 0, y: 0, k: 1 },
     panning: going?.panning ?? false,
     edges: [],
@@ -717,8 +720,8 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
     surface: () => (live === canvas ? $maybe('.cv', area) : null),
     cards: () =>
       $$('.card', area).map((card, i) => ({
-        x: canvas.places[i].x,
-        y: canvas.places[i].y,
+        x: nth(canvas.places, i).x,
+        y: nth(canvas.places, i).y,
         width: card.offsetWidth,
         height: card.offsetHeight,
       })),
@@ -764,7 +767,7 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
   }
 }
 /* the document area shows something else from here on, or with next the canvas of that level, drawn afresh */
-let carried: { level: string; picked: string | null; coming?: string | null } | null = null;
+let carried: { level: string; picked: string | null; coming?: string | null | undefined } | null = null;
 /* Leaves the canvas that shows, keeping what was picked where the next item is the same level. */
 export function leaveCanvas(next: Item | null = null): void {
   carried = live && next?.id === live.level.id ? { level: next.id, picked: live.picked, coming: live.coming } : null;
@@ -807,7 +810,7 @@ export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
       y: Math.round((at.y - surfaceRect.top - canvas.view.y) / canvas.view.k - (card?.offsetHeight ?? 80) / 2),
     };
     await openedProject()
-      .levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]])))
+      .levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, nth(canvas.places, j)])))
       .catch(refused);
   }
   pick(made.item);

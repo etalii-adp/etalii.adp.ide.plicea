@@ -6,7 +6,7 @@
 import type { TimelineConnection, TimelineDocument, TimelineElement } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { DAY, dateText, dayOf, hasClock, readTime, textLike, today } from './times';
-import { present, nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 
 export interface ReadonlyDoc {
   readonly elements: ReadonlyArray<Readonly<TimelineElement>>;
@@ -131,7 +131,13 @@ export const dayAt = (time: number): string => dateText(dayOf(time));
 /* Adds an element, or a moment where it has no end, and answers its name on the canvas. Its times are dates. */
 export function addElement(
   doc: TimelineDocument,
-  adding: { label?: string; begin: number | string; end?: number | string | null; row: number; link?: string },
+  adding: {
+    label?: string;
+    begin: number | string;
+    end?: number | string | null | undefined;
+    row: number;
+    link?: string | undefined;
+  },
 ): string {
   const begin = typeof adding.begin === 'number' ? dayAt(adding.begin) : adding.begin;
   const end =
@@ -220,7 +226,7 @@ export const connectionsOf = (doc: ReadonlyDoc, at: number): number[] => {
 export function removeAll(doc: TimelineDocument, keys: readonly string[]): string {
   const elements = new Set(keys.map(key => elementAt(doc, key)).filter(at => at >= 0));
   const connections = new Set(keys.map(key => connectionAt(doc, key)).filter(at => at >= 0));
-  const gone = new Set([...elements].flatMap(at => doc.elements[at].id ?? []));
+  const gone = new Set([...elements].flatMap(at => nth(doc.elements, at).id ?? []));
   const kept = doc.elements.filter((_, at) => !elements.has(at));
   /* an id that another element still holds keeps its connections */
   for (const element of kept) {

@@ -14,7 +14,7 @@ import {
   keyScope,
 } from '../../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
-import { present } from '../../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../../core/platform/present';
 import { namesIn } from '../../../../../../core/platform/fields';
 
 /* What the Spec Kit tool shows of a project's specifications: the list of features and the one that is selected. */
@@ -202,7 +202,10 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     const select = (task: Task, event: MouseEvent): void => {
       const order = shown.map(t => t.line);
       if (event.shiftKey && selected.path === path && selected.anchor !== undefined) {
-        const [a, b] = [order.indexOf(selected.anchor), order.indexOf(task.line)].sort((x, y) => x - y);
+        const [a, b] = leading(
+          [order.indexOf(selected.anchor), order.indexOf(task.line)].sort((x, y) => x - y),
+          2,
+        );
         if (a >= 0) {
           setSelected({ path, lines: order.slice(a, b + 1), anchor: selected.anchor });
           return;
@@ -579,7 +582,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     if (!docs.length) {
       return <p class="sk-empty sk-page">This project has no constitution yet.</p>;
     }
-    const path = docs.includes(look.file ?? '') ? present(look.file, 'look.file') : docs[0];
+    const path = docs.includes(look.file ?? '') ? present(look.file, 'look.file') : nth(docs, 0);
     const read = page.read(path);
     const under = (root ? root + '/' : '') + '.specify/memory/';
     return (

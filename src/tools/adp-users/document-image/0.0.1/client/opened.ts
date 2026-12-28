@@ -25,7 +25,7 @@ import { earlierImage } from '../format/earlier';
 import { base64Of, bytesOf } from '../../../../../core/platform/base64';
 import { fileOf } from './drawn';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 
 /* what a collaboration of the document lets the tool ask and say, as the page's host has it */
 export interface Together {
@@ -90,8 +90,10 @@ function coloursFor(
   const [first] = marks;
   return {
     swatch: first?.colour ?? '',
-    swatches: COLOUR_NAMES.map(name => [COLOURS[name], name[0].toUpperCase() + name.slice(1), COLOURS[name]] as const),
-    differs: marks.some(mark => mark.colour !== first.colour),
+    swatches: COLOUR_NAMES.map(
+      name => [COLOURS[name], nth(name, 0).toUpperCase() + name.slice(1), COLOURS[name]] as const,
+    ),
+    differs: marks.some(mark => mark.colour !== present(first, 'first').colour),
     lock: locked,
     set: colour => {
       host.shell.look(COLOUR_KEPT, colour);

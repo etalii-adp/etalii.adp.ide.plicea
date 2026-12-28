@@ -15,6 +15,7 @@ import { structureReads } from '../reads';
 import { FORMS, moduleNamed, parted, shortName, type SourceDeclaration } from '../source';
 import { emptyCanvas, exampleOf } from '../disk/public';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { leading, nth } from '../../../../../core/platform/present';
 
 /* a language of the test: each line of a file is the form and the name of a type */
 const typesIn = (text: string): SourceDeclaration[] =>
@@ -22,7 +23,7 @@ const typesIn = (text: string): SourceDeclaration[] =>
     .split('\n')
     .filter(Boolean)
     .map((said, at) => {
-      const [form, name] = said.split(' ');
+      const [form, name] = leading(said.split(' '), 2);
       assert.ok(FORMS.includes(form as SourceDeclaration['form']), form);
       return {
         fullName: `Atlas.${name}`,
@@ -56,8 +57,8 @@ const items = structureItems(
   standIn<TextForm<StructureDocument>>({ read: JSON.parse, write: (doc: StructureDocument) => JSON.stringify(doc) }),
 );
 const empty = emptyCanvas;
-const FEEDER = { file: 'Network/Feeder.plan', ...typesIn('class Feeder')[0] };
-const SWITCH = { file: 'ISwitch.plan', ...typesIn('interface ISwitch')[0] };
+const FEEDER = { file: 'Network/Feeder.plan', ...nth(typesIn('class Feeder'), 0) };
+const SWITCH = { file: 'ISwitch.plan', ...nth(typesIn('interface ISwitch'), 0) };
 
 function linked() {
   const doc = empty();
@@ -101,7 +102,7 @@ test('a type is drawn as its form until it is shown as something else, and its a
   };
   assert.equal(figureName(ops.drawnAs(one())), 'uml/class');
   ops.reconnect(doc, arrow, 'to', { id: feeder });
-  ops.reconnect(doc, arrow, 'to', { id: doc.elements[1].id, anchor: 'observer-1' });
+  ops.reconnect(doc, arrow, 'to', { id: nth(doc.elements, 1).id, anchor: 'observer-1' });
   ops.showAs(doc, feeder, 'pattern/strategy');
   assert.equal(figureName(ops.drawnAs(one())), 'pattern/strategy');
   assert.equal(one().type, 'Atlas.Feeder');
@@ -129,7 +130,7 @@ test('a new element goes beside the one that is selected, on no other', () => {
   const { doc, feeder } = linked();
   const place = ops.placeForNew(doc, feeder);
   assert.equal(place.x, 280);
-  const [, pattern] = doc.elements;
+  const [, pattern] = leading(doc.elements, 2);
   assert.ok(place.y >= pattern.y + pattern.height, 'it is on the pattern beside it');
   assert.equal(ops.placeForNew(doc).x, 0);
   assert.deepEqual(ops.placeForNew(empty()), { x: 0, y: 0 });
@@ -159,7 +160,7 @@ test('the check of a file names a type its file no longer declares, and a file t
     ops.missingSaid('Atlas.ISwitch', 'ISwitch.plan'),
   ]);
   /* an arrow that leads nowhere is named without the source */
-  doc.relations.push({ id: 'r', from: doc.elements[0].id, to: 'nowhere' });
+  doc.relations.push({ id: 'r', from: nth(doc.elements, 0).id, to: 'nowhere' });
   assert.equal(ops.findingsOf(doc).length, 1);
 });
 
@@ -171,7 +172,7 @@ test('a new canvas is one its tool reads, with nothing wrong in it, and an empty
     example.elements.map(one => one.is),
     ['note', 'figure'],
   );
-  assert.notEqual(exampleOf('Plan').elements[0].id, example.elements[0].id);
+  assert.notEqual(nth(exampleOf('Plan').elements, 0).id, nth(example.elements, 0).id);
   assert.deepEqual(emptyCanvas(), empty());
   assert.ok(structureReads({ elements: [{ id: 'a', is: 'cloud' }], relations: [] }));
 });
@@ -186,9 +187,9 @@ test('Link lists the elements, and gives one another id with the arrows that nam
     ],
   );
   const updated = items.update(doc, { key: pattern, newId: 'shared', name: 'Watchers' });
-  assert.equal(updated?.relations[0].to, 'shared');
-  assert.equal(updated.elements[1].id, 'shared');
-  assert.equal(items.items(updated)[1].name, 'Watchers');
+  assert.equal(updated?.relations[0]?.to, 'shared');
+  assert.equal(nth(updated.elements, 1).id, 'shared');
+  assert.equal(nth(items.items(updated), 1).name, 'Watchers');
   assert.equal(items.update(doc, { key: 'nowhere', newId: 'x' }), undefined);
 });
 
@@ -205,7 +206,7 @@ test('every form a type can have has its box, and a file is source by its ending
 test('a type is called without what it is in, and a module by its file', () => {
   assert.equal(shortName('Atlas.Grid.Box`1'), 'Box');
   assert.equal(shortName('inner::Reading'), 'Reading');
-  assert.equal(shortName(moduleNamed('outage.service', [], ['a'])[0].fullName), 'outage.service');
+  assert.equal(shortName(nth(moduleNamed('outage.service', [], ['a']), 0).fullName), 'outage.service');
   assert.deepEqual(moduleNamed('empty', ['a'], []), []);
   assert.deepEqual(parted('a: Map<string, number>, b = (x) => x, c: Fn(u8) -> u8'), [
     'a: Map<string, number>',
