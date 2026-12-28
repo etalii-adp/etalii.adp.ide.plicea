@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { Discovered, Tested } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { discover, ownersOf, resultsAt, runTests } from '../client/tests';
+import { tests } from '../client/tests';
 import { standIn } from '../../../../../../test/support/stand-in';
+
+const { discover, ownersOf, resultsAt, runTests } = tests;
 
 const item = (id: string, kind: string, parent: Item | null): Item => standIn<Item>({ id, name: id, kind, parent });
 const folder = item('tests-folder', 'group', null);

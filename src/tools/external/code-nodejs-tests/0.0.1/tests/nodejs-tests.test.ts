@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { Discovered, Tested } from '../../../../libraries/library-nodejs/0.0.1/public';
-import { discover, ownersOf, resultsAt, runTests } from '../client/tests';
+import { tests } from '../client/tests';
 import { standIn } from '../../../../../../test/support/stand-in';
+
+const { discover, ownersOf, resultsAt, runTests } = tests;
 
 const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
 const area = item('area', 'area', null);
@@ -103,7 +105,7 @@ test('a folder is owned by the solutions below it, or else by its projects', () 
 test("the tests of the owners are found and run together, and Run Failed runs an owner's failed ones alone", async () => {
   const now = await discover(host, area);
   assert.deepEqual(
-    now.packages.flatMap(one => one.tests.map(test => test.fullName)),
+    now.projects.flatMap(one => one.tests.map(test => test.fullName)),
     ['summarize > sums the minutes', 'summarize > lists the worst first'],
   );
   assert.equal(resultsAt(host, area).get('summarize > sums the minutes')?.outcome, 'not run');

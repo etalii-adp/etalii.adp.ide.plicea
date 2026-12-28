@@ -11,11 +11,9 @@ export const needs = [
   { tool: 'code-net-project', range: '>=0.0.1 <1.0.0' },
   { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
   { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-code-tests', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-dotnet', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 

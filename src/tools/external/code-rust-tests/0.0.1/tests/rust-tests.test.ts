@@ -6,8 +6,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { runOf, type Discovered, type Tested, type TestResult } from '../../../../libraries/library-rust/0.0.1/public';
-import { cratesAt, discover, isDocs, ownersOf, resultsAt, runTests, tookAt } from '../client/tests';
+import { isDocs, tests } from '../client/tests';
 import { standIn } from '../../../../../../test/support/stand-in';
+
+const { discover, ownersOf, projectsAt, resultsAt, runTests, tookAt } = tests;
 
 const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
 const area = item('area', 'area', null);
@@ -78,7 +80,7 @@ test('a folder is owned by the solutions below it, or else by its projects', () 
 });
 
 test("the tests of the owners are found and run together, and Run Failed runs an owner's failed ones alone", async () => {
-  const names = (): string[] => cratesAt(host, area).flatMap(one => one.tests.map(each => each.fullName));
+  const names = (): string[] => projectsAt(host, area).flatMap(one => one.tests.map(each => each.fullName));
   await discover(host, area);
   assert.deepEqual(names(), [SUMS, PEAKS]);
   assert.equal(resultsAt(host, area).get(SUMS)?.outcome, 'not run');
@@ -90,7 +92,7 @@ test("the tests of the owners are found and run together, and Run Failed runs an
   assert.equal(tookAt(host, area), 40);
   /* the test of the documentation, which no file says, is listed with its crate now that it ran */
   assert.deepEqual(names(), [SUMS, PEAKS, DOCS]);
-  const [crate] = cratesAt(host, area);
+  const [crate] = projectsAt(host, area);
   assert.ok(crate);
   assert.deepEqual(
     crate.tests.map(one => isDocs(crate, one)),

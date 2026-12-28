@@ -1,78 +1,83 @@
-/* What the Tests view of Rust draws inside the document area beside the bar of library-rust: the counts, the tree of
-   crates, files and tests with their marks, and the details of the test that is chosen in the editor's monospaced
+/* What the Tests view draws inside the document area beside the bar of library-code-designer: the counts, the tree of
+   projects, classes and tests with their marks, and the details of the test that is chosen in the editor's monospaced
    text. */
-.tool.rt {
+.tool.ct {
   display: flex;
   flex-direction: column;
 }
-.rt-counts {
+.ct-counts {
   display: flex;
   gap: 14px;
   padding: 4px 12px;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
 }
-.rt-only {
+.ct-only {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.rt-tree {
+.ct-tree {
   padding: 4px 0;
 }
-.rt-row {
+.ct-row {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 2px 12px;
   cursor: default;
 }
-.rt-row:hover {
+.ct-row:hover {
   background: var(--hover);
 }
-.rt-row.on {
+.ct-row.on {
   background: var(--sel);
 }
-.rt-row.rt-file {
+.ct-row.ct-group {
   padding-left: 30px;
 }
-.rt-row.rt-test {
+.ct-row.ct-test {
   padding-left: 48px;
 }
-.rt-crate .rt-label {
+.ct-project .ct-label {
   font-weight: 600;
 }
-.rt-mark {
+.ct-mark {
   display: inline-flex;
 }
-.rt-dim {
+.ct-dim {
   color: var(--dim);
 }
-.rt-none {
+.ct-took {
+  margin-left: auto;
+  color: var(--muted);
+}
+.ct-none {
   padding: 8px 12px;
   color: var(--muted);
 }
-.rt-details {
+.ct-details {
   max-height: 40%;
   overflow: auto;
   border-top: 1px solid var(--line);
   padding: 8px 12px;
 }
-.rt-name {
+.ct-name,
+.ct-case {
   display: flex;
   align-items: center;
   gap: 6px;
   font-weight: 600;
 }
-.rt-details pre {
+.ct-details pre {
   margin: 6px 0;
   font: 12px var(--mono);
   white-space: pre-wrap;
 }
-.rt-message {
+.ct-message {
   color: var(--red);
 }
-.rt-place,
-.rt-output {
+.ct-stack,
+.ct-output {
   color: var(--muted);
 }

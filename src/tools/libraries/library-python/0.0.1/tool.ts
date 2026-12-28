@@ -9,16 +9,16 @@
 import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of TOML its files are read with, the icons
-   its bar of actions draws, the faces of the page its runs report through, the settings its page reads, ide-io, which
+   its bar of actions draws, the record its runs are kept in, the settings its page reads, ide-io, which
    runs python, and ide-debug, whose sessions its programs are debugged in */
 export const needs = [
   { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-code-runs', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-toml', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];

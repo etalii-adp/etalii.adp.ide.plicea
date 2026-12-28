@@ -1,6 +1,7 @@
 /* What compiling Python code and a run of its tests came to, as the scripts of scripts.ts tell it: each a line of JSON
    after a mark, so that what a program of the project writes beside it is not taken for it; and the errors of the type
    checker mypy, each a line of JSON of its own (--output=json). */
+import { countsOf, type Outcome } from '../../library-code-runs/0.0.1/public';
 import { MARK } from './scripts';
 
 /** An error or warning of the code, where its file says it. */
@@ -14,7 +15,7 @@ export interface CodeDiagnostic {
   readonly column?: number;
 }
 /** What came of one test. */
-export type Outcome = 'passed' | 'failed' | 'skipped';
+export type { Outcome };
 export interface TestResult {
   /* the file it is in from the item's folder, and its path there as pytest names it, with its case in brackets */
   readonly name: string;
@@ -39,10 +40,7 @@ export interface TestRun {
 
 /** The counts of a run's results. */
 export const runOf = (results: readonly TestResult[]): TestRun => ({
-  results,
-  passed: results.filter(one => one.outcome === 'passed').length,
-  failed: results.filter(one => one.outcome === 'failed').length,
-  skipped: results.filter(one => one.outcome === 'skipped').length,
+  ...countsOf(results),
   ms: results.reduce((sum, one) => sum + one.ms, 0),
 });
 

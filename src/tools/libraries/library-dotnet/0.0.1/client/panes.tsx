@@ -6,7 +6,7 @@ import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import type { DotnetRuns } from './runner';
+import { doingOf, type DotnetRuns } from './runner';
 
 /** The bar of actions of a solution or a project. */
 export const RunBar = ({
@@ -30,22 +30,7 @@ export const RunBar = ({
 }): VNode => {
   const busy = runs.doing !== null;
   return (
-    <ActionBar
-      label="Build and run"
-      doing={
-        runs.doing === 'build'
-          ? 'Building'
-          : runs.doing === 'test'
-            ? 'Testing'
-            : runs.running
-              ? 'Running'
-              : runs.built === false
-                ? 'Build failed'
-                : runs.built
-                  ? 'Built'
-                  : ''
-      }
-    >
+    <ActionBar label="Build and run" doing={doingOf(runs)}>
       <Dropdown
         class="cd-config"
         title="Build type"

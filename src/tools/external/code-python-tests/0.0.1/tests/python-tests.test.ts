@@ -11,8 +11,10 @@ import {
   type Tested,
   type TestResult,
 } from '../../../../libraries/library-python/0.0.1/public';
-import { discover, ownersOf, projectsAt, resultsAt, runTests, tookAt } from '../client/tests';
+import { tests } from '../client/tests';
 import { standIn } from '../../../../../../test/support/stand-in';
+
+const { discover, ownersOf, projectsAt, resultsAt, runTests, tookAt } = tests;
 
 const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
 const area = item('area', 'area', null);
