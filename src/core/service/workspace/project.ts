@@ -90,10 +90,10 @@ export class DiskProject {
   /* the links that were followed, by where each is from the project's root folder */
   private readonly mounts = new Map<string, Node>();
   private rootedAt = '';
-  private readonly kinds: readonly KindOnDisk[];
-  private readonly byType: Map<string, Kind>;
-  private readonly byName: Map<string, Kind>;
-  private readonly defaults: string[];
+  private kinds: readonly KindOnDisk[] = [];
+  private byType = new Map<string, Kind>();
+  private byName = new Map<string, Kind>();
+  private defaults: string[] = [];
   private readonly byId = new Map<string, Node>();
   /* the settings files that hold the markers of a conflict */
   private readonly conflicted = new Set<string>();
@@ -155,6 +155,13 @@ export class DiskProject {
 
     this.roots = roots;
     this.checks = new FileChecks(this);
+    this.useCatalogue(catalogue);
+  }
+
+  /* Takes the kinds there are now, and says whether they are others than before: a tool was added or taken away while
+     the program runs, so what a folder holds is to be read again with them. */
+  useCatalogue(catalogue: CatalogueSnapshot): boolean {
+    const same = JSON.stringify(this.kinds) === JSON.stringify(catalogue.kinds);
     this.kinds = catalogue.kinds;
     this.byType = new Map(catalogue.kinds.map(kind => [typeOf(kind.type), kind]));
     this.byName = new Map(catalogue.kinds.map(kind => [kind.name, kind]));
@@ -162,6 +169,7 @@ export class DiskProject {
       const kind = this.byName.get(name);
       return kind ? [typeOf(kind.type)] : [];
     });
+    return !same;
   }
 
   /* Opens the project a folder is. Refused where the folder has no .adp of a solution that can be read. */

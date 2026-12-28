@@ -7,7 +7,7 @@ import { allTools, userTools } from '../../loader/set';
 import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
 import type { ToolKind } from '../../platform/kind';
 import { keptNameRefused } from '../../platform/service/tool-call';
-import type { ToolServiceHost } from '../../platform/service/tool-service';
+import type { ToolLoading, ToolServiceHost, ToolTrust } from '../../platform/service/tool-service';
 import type { Call } from '../common/core';
 import type { Account } from './accounts';
 import { readThrough, type Node } from './nodes';
@@ -25,7 +25,8 @@ import { bytesAt } from './hierarchy/sheets';
 import { readKept, writeKept } from './system';
 import { versionOf } from './text';
 import { workersFor } from './tool-workers';
-import type { Step } from './write';
+import { exists, parentOf, type Step } from './write';
+import type { BuiltTools } from './stores/faces';
 import { toolTrust } from './trust';
 import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
 
@@ -68,6 +69,60 @@ export type CalledTool = Pick<ToolKind, 'called' | 'name'>;
 
 /* the most a file may hold to be read as a text for a tool */
 const MOST_TEXT = 2_000_000;
+
+/* writes, makes and takes away files of a project as one command, with the folders that are not there yet */
+const writeAll = (
+  workspace: Workspace,
+  project: Opened,
+  call: Call,
+  label: string,
+  texts: Readonly<Record<string, string | null>>,
+): Promise<void> =>
+  inTurn(project, async () => {
+    const steps: Step[] = [];
+    const folders = new Set<string>();
+    for (const [address, written] of Object.entries(texts)) {
+      const bytes = await bytesAt(project.disk, address);
+      if (written === null) {
+        if (bytes) {
+          /* held to what a change of it is held to: a file a link brings, or that is read-only, stays */
+          await saving(project, address, versionOf(bytes), '', true);
+          steps.push({ do: 'remove', path: address });
+        }
+        continue;
+      }
+      const { step } = await saving(project, address, bytes ? versionOf(bytes) : '', written, true, !bytes);
+      if (step) {
+        steps.push(step);
+        for (let folder = parentOf(address); folder && !folders.has(folder); folder = parentOf(folder)) {
+          if (await exists(await project.disk.absolute(folder))) {
+            break;
+          }
+          folders.add(folder);
+        }
+      }
+    }
+    if (steps.length) {
+      const made = [...folders].sort((one, other) => one.length - other.length);
+      await carryOut(workspace, project, call, label, [
+        ...made.map((path): Step => ({ do: 'folder', path })),
+        ...steps,
+      ]);
+    }
+  });
+
+/* the loading of built tools as a tool's service is handed it: nothing is loaded for a person who does not trust the
+   project it was built in, since it is code that runs with that person's rights */
+const loadingFor = (built: BuiltTools, projectId: string, trust: ToolTrust | undefined): ToolLoading => ({
+  load: async files => {
+    if ((await trust?.answered()) !== true) {
+      throw new Refused('invalid', 'You have not said yet that this project may run its own code on this computer.');
+    }
+    return built.load(projectId, files);
+  },
+  unload: tool => built.unload(tool),
+  loaded: () => built.loaded(projectId),
+});
 
 /** What a tool's service is handed for an item of its kind, or one it was added to, for the account that asks in a project: its own secrets
     and settings as the levels say them, its kept data, the pages to tell of a change, and ide-io's faces. The pages'
@@ -112,8 +167,9 @@ export async function toolServiceHost(
         file => ({ ...home, file, ...(fixed ? { fixed: true } : {}) }),
         () => undefined,
       );
+  const trust = where && toolTrust(workspace.folders.data, account.id, where.root, byPerson);
   return {
-    ...(where ? { where, trust: toolTrust(workspace.folders.data, account.id, where.root, byPerson) } : {}),
+    ...(where ? { where, trust } : {}),
     item: node.id,
     address: node.path,
     ...(keeps ? { keeps: keptOf(node, keeps) } : {}),
@@ -212,7 +268,12 @@ export async function toolServiceHost(
               }
               await carryOut(workspace, project, call, label, steps);
             }),
+          write: (label: string, texts: Readonly<Record<string, string | null>>) =>
+            writeAll(workspace, project, call, label, texts),
         }
+      : {}),
+    ...(where && toolOffer().ownComputer && workspace.tools
+      ? { tools: loadingFor(workspace.tools.built, project.disk.id, trust) }
       : {}),
     /* with the hosts its own settings name, where it declares configuredHosts */
     io: tool => toolIo(tool, hostsNamedIn(levels.own)),

@@ -6,6 +6,7 @@ import { keptOf } from '../example/kept';
 import { catalogue } from './catalogue';
 import { folderOf } from './project';
 import { starterOf } from './starters';
+import { once } from '../../loader/set';
 import { newDiskName } from '../../disk/names';
 import type { Folder, Part } from '../../disk/project';
 import { SHARED_HEADER } from '../../disk/pairs-of';
@@ -20,9 +21,8 @@ export const asFolder = (kind: Pick<Kind, 'storedSuffix' | 'storedFiles' | 'tool
   !kind.storedSuffix && (!kind.tool || kind.storedFiles.length > 0);
 
 /* the kinds as the tools have them, by their names; a real workspace shows the file of many of them as text */
-let tools: Map<string, Kind> | undefined;
-const toolKind = (kindName: string): Kind | undefined =>
-  (tools ??= new Map(catalogue().kinds.map(kind => [kind.name, kind]))).get(kindName);
+const tools = once(() => new Map(catalogue().kinds.map(kind => [kind.name, kind])));
+const toolKind = (kindName: string): Kind | undefined => tools().get(kindName);
 /* The file a document is kept as, by the kind it is of: text that ends in a line end, and what a tool reads as JSON
    over several lines, so that a change to it is a change of a few lines. A file that is no text (Kind.binary) is not
    written as one: it is empty until its bytes are. */

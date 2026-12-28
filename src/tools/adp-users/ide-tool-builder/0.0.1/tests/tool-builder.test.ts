@@ -1,0 +1,206 @@
+/* What the Tool builder does with a tool, from its .adpt file to the package Plicea loads: the code of every shape of
+   tool it starts is checked, tested and built, and an agent's way through it is walked. */
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { type Applies, type BuilderDocument, newDocument, RANGE, type ToolIs } from '../document';
+import { form } from '../disk/disk';
+import type { BuiltSaid, Findings } from '../model/answers';
+import type { Tested, Tried } from '../model/work';
+import { type Project, projectOf } from './project-of-files';
+
+const made = (name: string, is: ToolIs, applies: Applies): BuilderDocument => ({
+  ...newDocument(name),
+  is,
+  about: `It's what "${name}" is for.`,
+  applies,
+});
+const ending = (file: string): Applies => ({ to: 'file', file, everywhere: true, adopts: true });
+const SHAPES: ReadonlyArray<readonly [string, ToolIs, Applies]> = [
+  ['Form of its own', 'designer', ending('.own.yaml')],
+  ['Form in an adp', 'designer', ending('.adp')],
+  ['Drawing', 'diagram', ending('.drawing.yaml')],
+  ['Text', 'editor', ending('.words')],
+  ['Plain file', 'none', ending('.plain.yaml')],
+  ['Folder with a form', 'designer', { to: 'folder', holds: ['form.yaml'], everywhere: true }],
+  ['Folder with a drawing', 'diagram', { to: 'folder', holds: ['drawing.yaml'], everywhere: true }],
+  ['Added to folders', 'designer', { to: 'items', kinds: ['adp/structure-group'] }],
+  ['Library', 'none', { to: 'nothing' }],
+];
+
+const failedOf = ({ tests }: Tested): string[] =>
+  tests.flatMap(one => (one.failed ? [`${one.name}: ${one.failed}`] : []));
+async function whole(project: Project): Promise<void> {
+  assert.deepEqual((await project.make<Findings>('check')).findings, []);
+  const tested = await project.make<Tested>('run_tests');
+  assert.ok(tested.tests.length);
+  assert.deepEqual(failedOf(tested), []);
+  assert.deepEqual(
+    (await project.make<Tried>('try_out')).steps.filter(one => !one.fine),
+    [],
+  );
+}
+
+for (const [name, is, applies] of SHAPES) {
+  test(`${name}: the code it starts with checks, passes its tests, and is built and loaded`, async () => {
+    const project = projectOf(made(name, is, applies));
+    await project.make('start_code');
+    await whole(project);
+    const built = await project.make<BuiltSaid>('load');
+    assert.deepEqual(built.findings, []);
+    assert.ok(built.loaded?.runs);
+    assert.ok(project.loaded?.['client.js'] && project.loaded['service.js']);
+    assert.match(await project.said('state'), /It has every part a whole tool has\./);
+  });
+}
+
+test('the tool of the Atlas example checks, passes its tests, and is built and loaded', async () => {
+  const folder = 'examples/atlas-platform/components/plicea-tools';
+  const doc = form.text.read(readFileSync(join(folder, 'switching-plan.adpt'), 'utf8')) as BuilderDocument;
+  const project = projectOf(doc, 'switching-plan.adpt');
+  for (const path of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+    if (path.startsWith('switching-plan') && statSync(join(folder, path)).isFile()) {
+      project.files.set(path.replaceAll('\\', '/'), readFileSync(join(folder, path), 'utf8'));
+    }
+  }
+  await whole(project);
+  assert.ok((await project.make<BuiltSaid>('load')).loaded?.runs);
+});
+
+test('an agent writes a function wrong, is told where, puts it right and sees it work', async () => {
+  const project = projectOf(made('Recipe book', 'designer', ending('.recipe.yaml')));
+  await project.make('start_code');
+  await project.make('write_files', {
+    files: [{ path: 'model/count.ts', text: 'export const count: number = "one";\n' }],
+  });
+  const { findings } = await project.make<Findings>('check');
+  assert.deepEqual(
+    findings.map(one => [one.path, one.line, one.severity]),
+    [['model/count.ts', 1, 'error']],
+  );
+  assert.equal((await project.make<BuiltSaid>('build')).files, undefined, 'code with an error is built');
+  await project.make('change_file', { path: 'model/count.ts', find: '"one"', replace: '1' });
+  await whole(project);
+  const tried = await project.said('try_out', { call: 'add_entry', given: [{ name: 'name', text: 'Soup' }] });
+  assert.match(tried, /Added "Soup"/);
+  await assert.rejects(project.make('change_file', { path: 'model/count.ts', find: 'nothing' }), /is not in/);
+  await assert.rejects(
+    project.make('write_files', { files: [{ path: 'tool.ts', text: 'x' }] }),
+    /written from the \.adpt/,
+  );
+  await assert.rejects(project.make('write_files', { files: [{ path: '../out.ts', text: 'x' }] }), /no path of a file/);
+  await project.make('remove_files', { paths: ['model/count.ts'] });
+  assert.equal(project.files.has('Tools/recipe-book/0.0.1/model/count.ts'), false);
+});
+
+test('a test and an example that are wrong say why and where', async () => {
+  const project = projectOf(made('Failing', 'designer', ending('.failing.yaml')));
+  await project.make('start_code');
+  await project.make('write_files', {
+    files: [
+      {
+        path: 'tests/wrong.test.ts',
+        text: "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\n\ntest('one is two', () => {\n  assert.equal(1, 2);\n});\n",
+      },
+      { path: 'examples/bad.failing.yaml', text: 'entries:\n  - { id: a, name: "" }\n' },
+    ],
+  });
+  const failed = failedOf(await project.make<Tested>('run_tests'));
+  assert.equal(failed.length, 2);
+  assert.match(failed[0], /one is two[\s\S]*tests\/wrong\.test\.ts:5/);
+  assert.match(failed[1], /Entry 1 has no name/);
+  assert.equal((await project.make<Tested>('run_tests', { only: 'wrong' })).tests.length, 1);
+});
+
+test('a new version keeps the old one, and code that is there is never written over', async () => {
+  const project = projectOf(made('Versions', 'diagram', ending('.versions.yaml')));
+  await project.make('start_code');
+  await assert.rejects(project.make('start_code'), /There is code in/);
+  await project.make('new_version', {});
+  assert.equal(project.adpt().version, '0.0.2');
+  assert.ok(project.files.has('Tools/versions/0.0.1/tool.ts'));
+  assert.match(
+    project.files.get('Tools/versions/0.0.2/service/collaborate/collaborate.ts') ?? '',
+    /adp\/versions@0\.0\.2/,
+  );
+  await whole(project);
+});
+
+test('a tool Plicea comes with is copied as one of its own, and as a new version of itself', async () => {
+  const derived = projectOf({ ...newDocument('Milestones'), about: 'Milestones on a line.' });
+  await derived.make('copy_tool', { tool: 'knowledge-timeline', as: 'derived' });
+  const doc = derived.adpt();
+  assert.deepEqual([doc.name, doc.tool, doc.from?.tool], ['Milestones', 'milestones', 'knowledge-timeline']);
+  assert.deepEqual((await derived.make<BuiltSaid>('load')).findings, []);
+  assert.ok(derived.loaded);
+
+  const next = projectOf(newDocument('Timeline'), 'Timeline.adpt');
+  await next.make('copy_tool', { tool: 'knowledge-timeline', as: 'version' });
+  assert.deepEqual([next.adpt().tool, next.adpt().version], ['knowledge-timeline', '0.0.2']);
+  assert.ok(next.files.has('knowledge-timeline/0.0.2/tool.ts'));
+  assert.deepEqual((await next.make<BuiltSaid>('build')).findings, []);
+});
+
+test('a tool is made with another one that is built in the project', async () => {
+  const project = projectOf({
+    ...made('User of it', 'designer', ending('.user.yaml')),
+    needs: [...newDocument().needs, { tool: 'word-counter', range: '>=0.0.1 <1.0.0' }],
+  });
+  await project.make('start_code');
+  assert.match(await project.said('check'), /needs word-counter, which Plicea does not come with/);
+  const library = projectOf(made('Word counter', 'none', { to: 'nothing' }));
+  await library.make('start_code');
+  library.files.forEach((text, path) => project.files.set(path, text));
+  await project.make('write_files', {
+    files: [
+      {
+        path: 'model/counted.ts',
+        text: "import { wordsIn } from '../../../word-counter/0.0.1/public';\n\nexport const counted = (text: string): number => wordsIn(text);\n",
+      },
+    ],
+  });
+  assert.deepEqual((await project.make<Findings>('check')).findings, []);
+});
+
+test('nothing of a project runs before a person trusts it, and nothing at all in the online version', async () => {
+  const project = projectOf(made('Untrusted', 'designer', ending('.untrusted.yaml')));
+  await project.make('start_code');
+  project.trusted = undefined;
+  for (const name of ['run_tests', 'try_out', 'load']) {
+    await assert.rejects(project.make(name), /may not run its own code/);
+  }
+  await assert.rejects(project.make('trust', { trusted: true }), /Only a person/);
+  assert.deepEqual((await project.make<Findings>('check')).findings, []);
+  const online = projectOf(made('Online', 'designer', ending('.online.yaml')), 'online.adpt', true);
+  await online.make('start_code');
+  assert.ok((await online.make<BuiltSaid>('build')).files);
+  await assert.rejects(online.make('load'), /online version/);
+});
+
+test('an agent finds the guide, what it can call and how others do it', async () => {
+  const project = projectOf(newDocument('Reader'));
+  assert.match(await project.said('guide'), /Writing a tool/);
+  assert.match(await project.said('guide', { topic: 'agent functions' }), /withMeta/);
+  assert.match(await project.said('find_api', { words: 'newShortGuid' }), /core\/platform\/ids/);
+  assert.match(await project.said('list_tools', { words: 'timeline' }), /knowledge-timeline/);
+  assert.match(await project.said('find_icons', { words: 'date planning' }), /^- calendar: Calendar$/m);
+  assert.match(await project.said('find_icons', { words: 'wheelbarrow made of cheese' }), /No icon/);
+  assert.match(await project.said('list_sources', { folder: 'src/tools/ide' }), /ide-shell/);
+  assert.match(await project.said('read_source', { path: 'src/core/platform/ids.ts', lines: 5 }), /lines 1 to 5/);
+});
+
+test('every file the guide shows is code that works', async () => {
+  const project = projectOf(made('My tool', 'designer', ending('.mine.yaml')));
+  await project.make('start_code');
+  const doc = project.adpt();
+  doc.needs.push({ tool: 'library-toml', range: RANGE });
+  project.files.set('Tools/my-tool.adpt', form.text.write(doc));
+  const text = readFileSync('src/tools/adp-users/ide-tool-builder/0.0.1/docs/writing-a-tool.md', 'utf8');
+  const shown = [...text.matchAll(/```ts\n\/\/ (\S+)\n([\s\S]*?)```/g)].map(([, path, code]) => ({ path, text: code }));
+  assert.equal(shown.length, 12);
+  await project.make('write_files', { files: shown });
+  await whole(project);
+  assert.ok((await project.make<BuiltSaid>('build', { keep: true })).files);
+  assert.ok(project.files.has('Tools/dist/my-tool@0.0.1/tool.json'));
+});

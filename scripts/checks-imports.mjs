@@ -40,6 +40,8 @@ const GATHERER = /^src\/core\/(platform|loader)\/|^src\/tools\/[\w-]+(\.ts)?$/;
    shared code (src/core/loader/set.ts). Every other module reads the sets as it is given them, so that a set it was not made
    with is no import of it. A type is no import of a module. */
 const MADE = 'plicea:';
+/* Plicea's own sources as texts (scripts/plicea-sources.mjs): no set of tools, and what the Tool builder's worker reads */
+const SOURCES = 'plicea:sources';
 export const GIVES_TOOLS =
   /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools-packaged\.ts$|^src\/core\/client\/common\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* whether the statement an import is in takes types alone */
@@ -135,8 +137,14 @@ const RULES = [
     says: ({ named }) => `imports ${named}, the page's host; the page hands it to a tool where it calls one`,
   },
   {
+    /* Plicea's own sources as texts (scripts/plicea-sources.mjs) are no set of tools: the tool that reads them imports them */
     broken: ({ file, text, index, named }) =>
-      named.startsWith(MADE) && inCode(file) && !GIVES_TOOLS.test(file) && !typesOnly(text, index),
+      named !== 'plicea:sources' &&
+      named !== SOURCES &&
+      named.startsWith(MADE) &&
+      inCode(file) &&
+      !GIVES_TOOLS.test(file) &&
+      !typesOnly(text, index),
     says: ({ named }) =>
       `imports ${named}, which is made of the tools' folders; the shared code reads the sets it is given (src/core/loader/set.ts), and only a module that gives an entry point its tools imports it (its tools-given.ts)`,
   },
