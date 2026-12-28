@@ -1,4 +1,5 @@
 /* The first layer: the white cross with white up, and then the white corners with white down. */
+import { leading, nth } from '../../../../../../core/platform/present';
 import { type Cube, goesTo, turned } from '../cube';
 import { CORNERS, COLOURS, EDGES, fits, heldWith, pieceAt, pieceSaid, whereIs } from '../pieces';
 import { FACES } from '../turns';
@@ -9,7 +10,7 @@ const MOVES = FACES.flatMap(face => [face, `${face}'`, `${face}2`]);
 const STICKERS = EDGES.flat();
 const NUMBER = new Map(STICKERS.map((at, index) => [at, index]));
 const numbered = (at: number): number => NUMBER.get(at) ?? 0;
-const GOES = MOVES.map(turn => STICKERS.map(at => numbered(goesTo(turn)[at])));
+const GOES = MOVES.map(turn => STICKERS.map(at => numbered(nth(goesTo(turn), at))));
 
 /* the fewest turns that bring some white stickers, each of an edge, from where they are to where they belong */
 function shortest(from: readonly number[], to: readonly number[]): string[] {
@@ -25,7 +26,7 @@ function shortest(from: readonly number[], to: readonly number[]): string[] {
     for (const places of layer) {
       const at = code(places);
       GOES.forEach((goes, move) => {
-        const then = places.map(one => goes[one]);
+        const then = places.map(one => nth(goes, one));
         const reached = code(then);
         if (cameBy[reached] === -1) {
           cameBy[reached] = move;
@@ -37,8 +38,8 @@ function shortest(from: readonly number[], to: readonly number[]): string[] {
     layer = next;
   }
   const made: string[] = [];
-  for (let at = goal; at !== first; at = cameFrom[at]) {
-    made.unshift(MOVES[cameBy[at]]);
+  for (let at = goal; at !== first; at = nth(cameFrom, at)) {
+    made.unshift(nth(MOVES, nth(cameBy, at)));
   }
   return made;
 }
@@ -61,7 +62,7 @@ function edgeSeen(cube: Cube, piece: string): string {
 export function whiteCross(walk: Walk): void {
   const turnsUp = heldWith(walk.cube, 'U') ?? [];
   let holding = turnsUp;
-  const homeOf = (cube: Cube, side: string): number => [7, 5, 1, 3][[22, 13, 49, 40].findIndex(at => cube[at] === side)];
+  const homeOf = (cube: Cube, side: string): number => nth([7, 5, 1, 3], [22, 13, 49, 40].findIndex(at => cube[at] === side));
   const sides = ['F', 'R', 'B', 'L'];
   const start = turned(walk.cube, holding);
   const done = sides.filter(side => fits(start, EDGES.find(one => one.includes(homeOf(start, side))) ?? []));
@@ -74,7 +75,7 @@ export function whiteCross(walk: Walk): void {
       side,
       turns: shortest([...done, side].map(place), [...done, side].map(home)),
     }));
-    const [{ side, turns }] = ways.sort((a, b) => a.turns.length - b.turns.length);
+    const [{ side, turns }] = leading(ways.sort((a, b) => a.turns.length - b.turns.length), 1);
     const piece = pieceName(side);
     const there = done.length;
     done.push(side);
@@ -101,8 +102,8 @@ const pieceName = (side: string): string => `U${side}`;
 export const capital = (text: string): string => text.slice(0, 1).toUpperCase() + text.slice(1);
 
 export const RIGHTY = "R U R' U'";
-const RIGHT_FRONT = CORNERS[4];
-const TOP = CORNERS.slice(0, 4);
+const RIGHT_FRONT = nth(CORNERS, 4);
+const ABOVE = nth(CORNERS, 0);
 
 /* how often the four turns are done until the corner is in its place, or nothing where it never is */
 function timesOf(cube: Cube, turns: string, most: number, done: (now: Cube) => boolean): number | undefined {
@@ -126,16 +127,16 @@ export function whiteCorners(walk: Walk): void {
     const ways = [0, 1, 2, -1].flatMap(about =>
       [0, 1, 2, -1].flatMap(up => {
         const now = turned(cube, [...hold(about).turns, ...set(up).turns]);
-        const piece = pieceAt(now, TOP[0]);
+        const piece = pieceAt(now, ABOVE);
         const times = piece.includes('U') && timesOf(now, RIGHTY, 5, then => fits(then, RIGHT_FRONT));
-        return times ? [{ about, up, times, piece, white: whiteOf(now, TOP[0]) }] : [];
+        return times ? [{ about, up, times, piece, white: whiteOf(now, ABOVE) }] : [];
       }),
     );
     const price = (way: (typeof ways)[number]): number => way.times * 4 + Math.abs(way.up) + Math.abs(way.about) / 2;
     const [way] = ways.sort((a, b) => price(a) - price(b));
     const before = { what: 'hold', turns: over } as const;
     over = [];
-    if (perhaps(way)) {
+    if (way) {
       walk.add({
         stage: 1,
         title: capital(pieceSaid(way.piece)),
@@ -168,5 +169,4 @@ export function whiteCorners(walk: Walk): void {
     });
   }
 }
-export const timesSaid = (times: number): string => ['', 'once', 'twice', 'three times', 'four times', 'five times'][times];
-const perhaps = <T>(value: T | undefined): value is T => value !== undefined;
+export const timesSaid = (times: number): string => nth(['', 'once', 'twice', 'three times', 'four times', 'five times'], times);

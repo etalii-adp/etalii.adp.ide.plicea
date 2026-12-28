@@ -1,5 +1,6 @@
 /* What the page of Rubics Cube solver offers beside its view: the turns in the Toolbox, and the color of a sticker in the
    Properties, by which a real cube is copied. */
+import { nth } from '../../../../../core/platform/present';
 import type { VNode } from 'preact';
 import { choice, toolBy, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
 import { emptyDocument, type ToolDocument } from '../document';
@@ -7,7 +8,7 @@ import { FACE_NAMES } from '../model/cube';
 import { cubeNow, paint, reset, turnBy } from '../model/edits';
 import { capital } from '../model/solver/first-layer';
 import { COLOURS } from '../model/pieces';
-import { FACES, turnSaid } from '../model/turns';
+import { FACES, letterOf, turnSaid } from '../model/turns';
 
 const FACE_COLOURS: Readonly<Record<string, string>> = {
   U: 'muted',
@@ -21,7 +22,7 @@ const entry = (turn: string): { id: string; label: string; icon: string; colour:
   id: turn,
   label: `${turn}  ${turnSaid(turn).split(',')[0]}`,
   icon: 'reset',
-  colour: FACE_COLOURS[turn[0]] ?? 'accent',
+  colour: FACE_COLOURS[letterOf(turn)] ?? 'accent',
 });
 const stickerOf = (element: string): number | undefined => {
   const at = /^sticker-(\d+)$/.exec(element)?.[1];
@@ -47,11 +48,11 @@ export const viewWith = ({ View }: { View: (shown: Shown<ToolDocument>) => VNode
         if (sticker === undefined) {
           return null;
         }
-        const colour = cubeNow(doc)[sticker];
-        const face = capital(FACE_NAMES[Math.floor(sticker / 9)]);
+        const colour = nth(cubeNow(doc), sticker);
+        const face = capital(nth(FACE_NAMES, Math.floor(sticker / 9)));
         return {
           icon: 'cube',
-          title: `${capital(COLOURS[colour])} sticker`,
+          title: `${capital(COLOURS[colour] ?? '')} sticker`,
           subtitle: `${face} face, row ${Math.floor((sticker % 9) / 3) + 1}, column ${(sticker % 3) + 1}`,
           groups: [
             [

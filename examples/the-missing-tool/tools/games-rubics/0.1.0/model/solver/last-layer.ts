@@ -1,4 +1,5 @@
 /* The last layer: the yellow cross, its edges beside their own colors, the corners in their places, and the corners turned. */
+import { nth } from '../../../../../../core/platform/present';
 import { type Cube, isSolved, turned } from '../cube';
 import { belongs, CORNERS, EDGES, fits, pieceAt, pieceSaid } from '../pieces';
 import { capital, timesSaid } from './first-layer';
@@ -12,6 +13,7 @@ const QUARTERS = [0, 1, 2, -1] as const;
 /* the edges and the corners of the upper layer, and the places of the cross at the back, the left, the right and the front */
 const EDGES_UP = EDGES.slice(0, 4);
 const CORNERS_UP = CORNERS.slice(0, 4);
+const RIGHT_FRONT = nth(CORNERS_UP, 0);
 const [BACK, LEFT, RIGHT, FRONT] = [1, 3, 5, 7];
 
 const yellow = (cube: Cube, at: number): boolean => cube[at] === 'D';
@@ -101,9 +103,9 @@ export function yellowCorners(walk: Walk): void {
   const right = (cube: Cube): number => CORNERS_UP.filter(one => belongs(cube, one)).length;
   while (right(walk.cube) < 4) {
     const one = right(walk.cube) > 0;
-    const about = one ? (QUARTERS.find(way => belongs(turned(walk.cube, hold(way).turns), CORNERS_UP[0])) ?? 0) : 0;
+    const about = one ? (QUARTERS.find(way => belongs(turned(walk.cube, hold(way).turns), RIGHT_FRONT)) ?? 0) : 0;
     const now = turned(walk.cube, hold(about).turns);
-    const stays = pieceAt(now, CORNERS_UP[0]);
+    const stays = pieceAt(now, RIGHT_FRONT);
     walk.add({
       stage: 5,
       title: one ? 'Three corners change places' : 'Find a corner that fits',
@@ -119,16 +121,16 @@ export function yellowCorners(walk: Walk): void {
 
 /** The yellow corners turned, each at the front and the right, until yellow looks up. */
 export function yellowTurned(walk: Walk): void {
-  const upward = (cube: Cube, at: number): boolean => yellow(cube, CORNERS_UP[at][0]);
+  const upward = (cube: Cube, at: number): boolean => yellow(cube, nth(nth(CORNERS_UP, at), 0));
   while (CORNERS_UP.some((_, at) => !upward(walk.cube, at))) {
     const up = QUARTERS.find(one => !upward(turned(walk.cube, set(one).turns), 0)) ?? 0;
     const now = turned(walk.cube, set(up).turns);
-    const piece = pieceAt(now, CORNERS_UP[0]);
+    const piece = pieceAt(now, RIGHT_FRONT);
     const times = [2, 4].find(count => upward(turned(now, Array.from({ length: count }, () => words(CORNER)).flat()), 0)) ?? 2;
     walk.add({
       stage: 6,
       title: capital(pieceSaid(piece)),
-      seen: `Yellow looks ${now[CORNERS_UP[0][1]] === 'D' ? 'to the right' : 'to the front'}. That takes the four turns ${timesSaid(times)}.`,
+      seen: `Yellow looks ${yellow(now, nth(RIGHT_FRONT, 1)) ? 'to the right' : 'to the front'}. That takes the four turns ${timesSaid(times)}.`,
       why: 'The four turns turn this corner in its place and leave the rest of the upper layer alone. The layers below look broken meanwhile. Keep holding the cube the same way and only turn the upper face to the next corner: at the last one everything falls into place.',
       parts: [set(up), does('Corner turn', CORNER, times)],
       pieces: [piece],

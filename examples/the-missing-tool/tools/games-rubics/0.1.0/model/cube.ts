@@ -1,5 +1,6 @@
 /* A cube as its 54 stickers, face by face in the order U R F D L B and each face from its top left to its bottom right.
    A sticker is the letter of the face it belongs to on a solved cube that is held with white up and green in front. */
+import { nth } from '../../../../../core/platform/present';
 import type { Net } from '../document';
 import { type Axis, FACES, turning } from './turns';
 
@@ -38,7 +39,7 @@ export const dot = (a: Axis, b: Axis): number => a[0] * b[0] + a[1] * b[1] + a[2
 export const quarter = (v: Axis, k: Axis): Axis => {
   const d = dot(k, v);
   const cross = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
-  const part = (i: 0 | 1 | 2): number => k[i] * d - cross[i] || 0;
+  const part = (i: 0 | 1 | 2): number => k[i] * d - nth(cross, i) || 0;
   return [part(0), part(1), part(2)];
 };
 export const turns = (place: Axis, turn: string): boolean => {
@@ -72,7 +73,7 @@ export function turned(cube: Cube, made: readonly string[]): Cube {
   return made.reduce<Cube>((now, turn) => {
     const next = [...now];
     goesTo(turn).forEach((to, from) => {
-      next[to] = now[from];
+      next[to] = nth(now, from);
     });
     return next;
   }, cube);

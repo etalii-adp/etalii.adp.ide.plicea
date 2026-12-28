@@ -1,6 +1,7 @@
 /* The cube in 3D. Its 26 pieces are always put where the player says they are: a layer that turns is turned as one about
    its own axis by the angle it has now, from places that are exact, so nothing adds up to a small error over many turns.
    It can be looked at from any side, opened up into its net, and a layer follows the pointer that drags it. */
+import { nth } from '../../../../../core/platform/present';
 import type { Three, ThreeKit } from '../../../../libraries/library-scene/0.0.1/client/public';
 import { type Cube, dot, PLACES } from '../model/cube';
 import { whereIs } from '../model/pieces';
@@ -212,7 +213,7 @@ export class Stage {
     const shape = new THREE.PlaneGeometry(0.16, 0.16);
     const letters = Object.values(STICKERS);
     this.bits = Array.from({ length: 150 }, (_, at) => {
-      const mesh = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ color: letters[at % 6], side: THREE.DoubleSide }));
+      const mesh = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ color: nth(letters, at % 6), side: THREE.DoubleSide }));
       const round = at * 2.399;
       mesh.position.set(Math.cos(round) * 1.4, 1.2, Math.sin(round) * 1.4);
       this.scene.add(mesh);
@@ -314,7 +315,7 @@ export class Stage {
       this.layer.quaternion.setFromAxisAngle(new this.kit.THREE.Vector3(...moving.axis), -moving.angle * QUARTER);
     }
     const breath = this.breathes ? 0.5 - 0.5 * Math.cos(((this.time - this.markedAt) / BREATH) * 2 * Math.PI) : 0;
-    const lights = new Set(this.marked.flatMap(piece => whereIs(cube, piece).map(one => PLACES[one].at.join())));
+    const lights = new Set(this.marked.flatMap(piece => whereIs(cube, piece).map(one => nth(PLACES, one).at.join())));
     for (const { at, group, body } of this.bodies) {
       const turns = !!moving && moving.layers.includes(dot(at, moving.axis));
       const parent = turns ? this.layer : this.whole;
@@ -326,7 +327,7 @@ export class Stage {
       body.emissiveIntensity = lit ? 0.7 + 1.1 * breath : 0;
     }
     this.stickers.forEach((material, index) => {
-      material.color.set(STICKERS[cube[index]] ?? '#777');
+      material.color.set(STICKERS[nth(cube, index)] ?? '#777');
     });
     const spin = 1 - this.cheer;
     this.whole.rotation.y = this.cheer > 0 ? spin * spin * (3 - 2 * spin) * Math.PI * 2 : 0;
@@ -334,7 +335,7 @@ export class Stage {
   }
   private placeNet(cube: Cube, open: number): void {
     this.flat.forEach((material, index) => {
-      material.color.set(STICKERS[cube[index]] ?? '#777');
+      material.color.set(STICKERS[nth(cube, index)] ?? '#777');
     });
     for (const hinge of this.hinges) {
       const [x, y] = hinge.userData.about as [number, number];
@@ -382,7 +383,7 @@ export class Stage {
     const ray = new THREE.Raycaster();
     ray.setFromCamera(at, this.camera);
     /* the whole side of a piece takes the pointer, not its sticker alone */
-    const [found] = ray.intersectObjects(this.bodies.map(one => one.group.children[0]), false);
+    const [found] = ray.intersectObjects(this.bodies.map(one => nth(one.group.children, 0)), false);
     const place = found?.object.userData.at as Axis | undefined;
     const point = found?.point;
     if (!place || !point) {
@@ -390,7 +391,7 @@ export class Stage {
     }
     const sides = [point.x, point.y, point.z];
     const side = sides.map(Math.abs).indexOf(Math.max(...sides.map(Math.abs)));
-    const out = AXES[side].map(one => one * Math.sign(sides[side]) || 0);
+    const out = nth(AXES, side).map(one => one * Math.sign(nth(sides, side)) || 0);
     const index = PLACES.findIndex(one => one.at.join() === place.join() && one.out.join() === out.join());
     return index < 0 ? undefined : index;
   }
@@ -448,7 +449,7 @@ export class Stage {
      screen the way the pointer goes */
   private turnFor(sticker: number, dx: number, dy: number): NonNullable<Drag['turn']> {
     const { THREE } = this.kit;
-    const { at, out } = PLACES[sticker];
+    const { at, out } = nth(PLACES, sticker);
     const from = new THREE.Vector3(...at).addScaledVector(new THREE.Vector3(...out), 0.5);
     const screen = (point: Three.Vector3): readonly [number, number] => {
       const seen = point.clone().project(this.camera);
@@ -466,7 +467,7 @@ export class Stage {
       return { axis, layer: dot(at, axis), along, px: Math.max(40, long * 1.5 * QUARTER), angle: 0 };
     });
     const fit = (way: (typeof ways)[number]): number => Math.abs(dx * way.along[0] + dy * way.along[1]);
-    return ways.sort((a, b) => fit(b) - fit(a))[0];
+    return nth(ways.sort((a, b) => fit(b) - fit(a)), 0);
   }
   private readonly dropped = (): void => {
     const { drag } = this;

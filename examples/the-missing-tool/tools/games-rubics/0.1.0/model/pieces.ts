@@ -1,4 +1,5 @@
 /* The pieces of a cube: which stickers are of one piece, what a piece is called, and whether a cube can be real. */
+import { leading, nth } from '../../../../../core/platform/present';
 import { type Cube, turned } from './cube';
 
 /* the stickers of the places an edge and a corner can be in; those of a corner go round it clockwise */
@@ -20,7 +21,7 @@ const ORDER = 'UDFBRL';
 const sorted = (letters: readonly string[]): string =>
   [...letters].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).join('');
 /** What a piece is known by, wherever it is: the letters of its colors in a fixed order. */
-export const pieceAt = (cube: Cube, stickers: readonly number[]): string => sorted(stickers.map(at => cube[at]));
+export const pieceAt = (cube: Cube, stickers: readonly number[]): string => sorted(stickers.map(at => nth(cube, at)));
 export const pieceSaid = (piece: string): string => {
   const words = [...piece].map(one => COLOURS[one]);
   return `${words.slice(0, -1).join(', ')} and ${words.at(-1) ?? ''} ${piece.length === 2 ? 'edge' : 'corner'}`;
@@ -34,7 +35,7 @@ export const fits = (cube: Cube, stickers: readonly number[]): boolean =>
   stickers.every(at => cube[at] === cube[at - (at % 9) + 4]);
 /** Whether the piece belongs in the place, whichever way round it is in it. */
 export const belongs = (cube: Cube, stickers: readonly number[]): boolean =>
-  pieceAt(cube, stickers) === sorted(stickers.map(at => cube[at - (at % 9) + 4]));
+  pieceAt(cube, stickers) === sorted(stickers.map(at => nth(cube, at - (at % 9) + 4)));
 
 const HOLDS = ['', 'x', 'x2', "x'", 'z', "z'"].flatMap(first => ['', 'y', 'y2', "y'"].map(then => [first, then].filter(Boolean)));
 /** The turns of the whole cube that bring a color up, and another in front where one is said. */
@@ -78,12 +79,14 @@ export function faultOf(cube: Cube): string | undefined {
       return `One ${kind ? 'corner' : 'edge'} has colors that no piece of a real cube has, or is there twice.`;
     }
   }
-  const [edges, corners] = orders;
-  const flips = edges.reduce((sum, one, at) => sum + round(held, EDGES[at], home[EDGES[one][0]]), 0);
+  const [edges, corners] = leading(orders, 2);
+  /* the letter that the first sticker of a piece has on a solved cube */
+  const own = (places: ReadonlyArray<readonly number[]>, piece: number): string => nth(home, nth(nth(places, piece), 0));
+  const flips = edges.reduce((sum, one, at) => sum + round(held, nth(EDGES, at), own(EDGES, one)), 0);
   if (flips % 2) {
     return 'One edge is the wrong way round: no turns of a real cube lead to this.';
   }
-  const twists = corners.reduce((sum, one, at) => sum + round(held, CORNERS[at], home[CORNERS[one][0]]), 0);
+  const twists = corners.reduce((sum, one, at) => sum + round(held, nth(CORNERS, at), own(CORNERS, one)), 0);
   if (twists % 3) {
     return 'One corner is turned in its place: no turns of a real cube lead to this.';
   }

@@ -1,5 +1,6 @@
 /* The steps of the solution as the panel beside the cube shows them: each in its stage, each stage in its phase, with how
    many of them are done, and the turns of a step with the one that is being made. */
+import { nth } from '../../../../../core/platform/present';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { PHASES, STAGES } from '../model/solution';
 import { type Part, type Phase, type Step, turnsIn } from '../model/solver/walk';
@@ -46,7 +47,7 @@ const stateOf = (begin: number, end: number, made: number, at: boolean): State =
 export function phasesOf({ course, made, at }: Pick<Cubed, 'course' | 'made' | 'at'>): ShownPhase[] {
   const { steps, begins, turns } = course.solution;
   const shown = steps.map((step, index): ShownStep => {
-    const begin = begins[index];
+    const begin = nth(begins, index);
     const end = begin + turnsIn(step).length;
     return { step, index, begin, end, state: stateOf(begin, end, made, index === at) };
   });

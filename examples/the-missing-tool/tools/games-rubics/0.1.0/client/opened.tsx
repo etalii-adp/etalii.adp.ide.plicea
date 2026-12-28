@@ -1,5 +1,6 @@
 /* What the page of Rubics Cube solver looks like: the cube, the bar under it, and beside it the way to solve it. What it
    works out is in opened.ts and use-cube.ts. */
+import { nth } from '../../../../../core/platform/present';
 import type { VNode } from 'preact';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
@@ -14,7 +15,7 @@ const Now = ({ cube }: { cube: Cubed }): VNode | null => {
   const step = cube.course.solution.steps[cube.at];
   return step && cube.made < cube.course.solution.turns.length ? (
     <div class="games-rubics-now">
-      <small>{STAGES[step.stage].name}</small>
+      <small>{nth(STAGES, step.stage).name}</small>
       <b>{step.title}</b>
     </div>
   ) : (

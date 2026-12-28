@@ -1,4 +1,5 @@
 /* The middle layer: the four edges without yellow, each put in from the upper layer. */
+import { leading, nth } from '../../../../../../core/platform/present';
 import { type Cube, turned } from '../cube';
 import { COLOURS, EDGES, fits, pieceAt, pieceSaid } from '../pieces';
 import { capital } from './first-layer';
@@ -6,8 +7,8 @@ import { does, hold, set, type Walk } from './walk';
 
 const TO_RIGHT = "U R U' R' U' F' U F";
 const TO_LEFT = "U' L' U L U F U' F'";
-const ABOVE_FRONT = EDGES[1];
-const RIGHT = EDGES[8];
+const ABOVE_FRONT = nth(EDGES, 1);
+const RIGHT = nth(EDGES, 8);
 const QUARTERS = [0, 1, 2, -1] as const;
 
 /* the edges above that can go in now, each with how the cube is held for it */
@@ -16,8 +17,10 @@ const waysIn = (cube: Cube): Array<{ about: number; up: number; piece: string; r
     QUARTERS.flatMap(up => {
       const now = turned(cube, [...hold(about).turns, ...set(up).turns]);
       const piece = pieceAt(now, ABOVE_FRONT);
-      return !piece.includes('D') && now[ABOVE_FRONT[1]] === now[22]
-        ? [{ about, up, piece, right: now[ABOVE_FRONT[0]] === now[13], front: now[22] }]
+      const front = nth(now, 22);
+      const [upward, forward] = leading(ABOVE_FRONT, 2);
+      return !piece.includes('D') && now[forward] === front
+        ? [{ about, up, piece, right: now[upward] === now[13], front }]
         : [];
     }),
   );
@@ -25,8 +28,9 @@ const waysIn = (cube: Cube): Array<{ about: number; up: number; piece: string; r
 export function middleEdges(walk: Walk): void {
   while (EDGES.slice(8).some(one => !fits(walk.cube, one))) {
     const ways = waysIn(walk.cube).sort((a, b) => Math.abs(a.up) + Math.abs(a.about) - Math.abs(b.up) - Math.abs(b.about));
-    if (ways.length) {
-      const [{ about, up, piece, right, front }] = ways;
+    const [way] = ways;
+    if (way) {
+      const { about, up, piece, right, front } = way;
       walk.add({
         stage: 2,
         title: capital(pieceSaid(piece)),

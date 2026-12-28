@@ -1,6 +1,7 @@
 /* The document: what a change makes of it, how it is written, what is found wrong with it, and what the agent does. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { nth } from '../../../../../core/platform/present';
 import { form } from '../disk/disk';
 import { emptyDocument, type ToolDocument } from '../document';
 import { isSolved, SOLVED, turned } from '../model/cube';
@@ -44,10 +45,10 @@ test('it is written as text a person can read and type in, and read again', () =
 });
 test('what is wrong is said', () => {
   assert.deepEqual(findingsOf(mixed()), []);
-  assert.match(findingsOf({ ...mixed(), turns: 'R Q' })[0], /"Q" is no turn/);
+  assert.match(nth(findingsOf({ ...mixed(), turns: 'R Q' }), 0), /"Q" is no turn/);
   const painted = emptyDocument();
   paint(painted, 0, 'R');
-  assert.match(findingsOf(painted)[0], /nine of each color/);
+  assert.match(nth(findingsOf(painted), 0), /nine of each color/);
   assert.equal(readsDocument(mixed()), undefined);
   assert.notEqual(readsDocument({ turns: 3 }), undefined);
 });

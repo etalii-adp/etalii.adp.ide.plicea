@@ -1,5 +1,6 @@
 /* What Rubics Cube solver offers the agent: the cube and the way to solve it in words, and the functions that turn it as a
    person does on the page. What it changes, everybody sees turning. */
+import { leading, nth } from '../../../../../../core/platform/present';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction, copyOf, numberArg, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { form } from '../../disk/disk';
@@ -27,7 +28,7 @@ const turnsGiven = (text: string): string[] => {
   return turnsOf(text);
 };
 const stepSaid = (step: Step, index: number): string =>
-  `${index + 1}. ${step.title} (${PHASES.find(one => one.phase === STAGES[step.stage].phase)?.name}, ${STAGES[step.stage].name}): ${written(turnsIn(step))}`;
+  `${index + 1}. ${step.title} (${PHASES.find(one => one.phase === nth(STAGES, step.stage).phase)?.name}, ${nth(STAGES, step.stage).name}): ${written(turnsIn(step))}`;
 
 export function describe(doc: ToolDocument): string {
   const { solution, made, scramble, turns } = courseOf(doc);
@@ -89,7 +90,7 @@ const functions: ReadonlyArray<AgentFunction<ToolDocument>> = [
       const upTo = (phase: string): number => {
         const last = PHASES.findIndex(one => one.phase === phase);
         const phases = PHASES.slice(0, last + 1).map(one => one.phase);
-        return solution.steps.filter(one => phases.includes(STAGES[one.stage].phase)).length;
+        return solution.steps.filter(one => phases.includes(nth(STAGES, one.stage).phase)).length;
       };
       const step = args.phase === undefined ? (numberArg(args, 'step') ?? solution.steps.length) : upTo(textArg(args, 'phase'));
       if (step > solution.steps.length) {
@@ -126,7 +127,7 @@ const functions: ReadonlyArray<AgentFunction<ToolDocument>> = [
     [...FACE_NAMES],
     (before, args) => {
       const document = copyOf(before);
-      const [up, right, front, down, left, back] = FACE_NAMES.map(name => textArg(args, name));
+      const [up, right, front, down, left, back] = leading(FACE_NAMES.map(name => textArg(args, name)), 6);
       const cube = cubeOf({ up, right, front, down, left, back });
       if (!cube) {
         throw new Error('Each face has nine letters, each one of U, R, F, D, L and B.');

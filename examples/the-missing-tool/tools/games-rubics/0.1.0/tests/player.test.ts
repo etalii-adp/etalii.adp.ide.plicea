@@ -24,7 +24,7 @@ test('it makes every turn, and takes back what is no longer there', () => {
   assert.equal(player.busy, false);
 });
 test('it stops in a whole position, before or after the turn it is making', () => {
-  for (const [frames, left] of [[3, 0], [20, 1]]) {
+  for (const [frames, left] of [[3, 0], [20, 1]] as const) {
     const player = new Player();
     player.to(SOLVED, turnsOf('R U F'), true);
     for (let at = 0; at < frames; at++) {
