@@ -22,6 +22,7 @@ import { outputSaid } from '../../format/outputs';
 import { CELLS, cellName, cellOf } from '../agent/arguments';
 import { asked, started, waysOf } from './kernels';
 import { nth } from '../../../../../../core/platform/present';
+import { ignored } from '../../../../../../core/log';
 
 /* the setting that lets the agent run cells (client/tool-settings.ts, AGENT_RUNS) */
 const AGENT_RUNS = 'agentRuns';
@@ -40,8 +41,8 @@ async function specFor(host: ToolServiceHost, notebook: Notebook): Promise<Kerne
       if (ways.includes(chosen.way)) {
         return chosen;
       }
-    } catch {
-      /* a choice that cannot be read is no choice */
+    } catch (error) {
+      /* a choice that cannot be read is no choice */ ignored('science-computation-jupyter-notebook/agent-runs')(error);
     }
   }
   const way = ways[0];

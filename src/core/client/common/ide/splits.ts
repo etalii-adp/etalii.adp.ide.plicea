@@ -28,7 +28,7 @@ import {
 import { state } from './state';
 import type { Item } from './types';
 import { isWindowTab } from './model/shown-items';
-import { elements, held } from './splits/drag-splitter';
+import { elementsOfGroup, held } from './splits/drag-splitter';
 import { activate, apply, moveTab } from './splits/move-tab';
 import { openDoc } from './open';
 import type { MenuEntry } from '../popups';
@@ -153,7 +153,7 @@ export function nextGroup(step: 1 | -1): void {
   const to = all[(at + step + all.length) % all.length];
   if (to) {
     activate(to.group);
-    elements.get(to.group)?.root.querySelector<HTMLElement>('.tab.on')?.focus();
+    elementsOfGroup(to.group)?.root.querySelector<HTMLElement>('.tab.on')?.focus();
   }
 }
 

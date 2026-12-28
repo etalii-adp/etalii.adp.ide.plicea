@@ -4,6 +4,7 @@
    of which stop an install, as errors. Each is said on the line it is written on. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { projectPathOf, readPyproject } from '../../../../../libraries/library-python/0.0.1/public';
+import { ignored } from '../../../../../../core/log';
 
 export const checks: FindingChecks = async file => {
   const read = readPyproject(file.text);
@@ -12,7 +13,8 @@ export const checks: FindingChecks = async file => {
   if (!beside) {
     return found;
   }
-  const isThere = async (path: string): Promise<boolean> => (await beside(path).catch(() => undefined)) !== undefined;
+  const isThere = async (path: string): Promise<boolean> =>
+    (await beside(path).catch(ignored('code-python-project/checks'))) !== undefined;
   for (const one of read.dependencies.filter(dependency => dependency.source === 'path')) {
     const folder = projectPathOf(one.from);
     /* a file is an archive of a package (a wheel), which is taken as it is */

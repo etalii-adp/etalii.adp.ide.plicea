@@ -86,6 +86,7 @@ async function run(id: number, code: string): Promise<void> {
   try {
     /* the packages the build holds that the code imports, loaded the first time one is */
     await loaded.loadPackagesFromImports(code, { messageCallback: () => undefined, errorCallback: () => undefined });
+    /* oxlint-disable-next-line plicea/no-silent-catch -- this worker holds the kernel alone and imports nothing of Plicea, its records included */
   } catch {
     /* a package the build does not hold: the import itself says so */
   }

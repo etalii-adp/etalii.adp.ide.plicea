@@ -3,8 +3,11 @@ import {
   MESSAGE_HEIGHT,
   type Rolled,
   allNew,
-  chosen,
-  closed,
+  carryOut,
+  chooses,
+  everyChosen,
+  choosesAsBefore,
+  closesRow,
   deleteNew,
   editChangelist,
   everyChange,
@@ -13,11 +16,12 @@ import {
   mine,
   moveToAnother,
   newChangelist,
+  opensEveryRow,
+  opensRow,
   refresh,
   rollback,
   shown,
   shownOf,
-  carryOut,
   ticked,
   trackedOf,
 } from './commit';
@@ -67,7 +71,7 @@ export function askCommit(asked?: readonly FileOf[]): void {
   const lists = listed();
   const files = asked ?? lists.flatMap((list, l) => (list.active ? filesOf(lists, { list: l }) : []));
   for (const file of files) {
-    chosen.set(fileKey(file.item.id, file.file), true);
+    chooses(fileKey(file.item.id, file.file), true);
   }
   tab = 'commit';
   show('commit');
@@ -303,9 +307,9 @@ export function renderCommit(): void {
   const here = new Set(
     lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => fileKey(group.item.id, file.file)))),
   );
-  for (const one of [...chosen.keys()]) {
+  for (const one of everyChosen()) {
     if (!here.has(one)) {
-      chosen.delete(one);
+      choosesAsBefore(one);
     }
   }
   const picked = lists.flatMap(list =>
@@ -358,7 +362,7 @@ export function renderCommit(): void {
   /* ticks files in or out of the commit, and shows what that leaves */
   const tick = (row: CommitRow, on: boolean): void => {
     for (const file of filesOf(lists, row)) {
-      chosen.set(fileKey(file.item.id, file.file), on);
+      chooses(fileKey(file.item.id, file.file), on);
     }
     state.commitMessage = message().value;
     mine.changed();
@@ -380,8 +384,8 @@ export function renderCommit(): void {
     if (line.file) {
       return;
     }
-    if (!closed.delete(line.key)) {
-      closed.add(line.key);
+    if (!opensRow(line.key)) {
+      closesRow(line.key);
     }
     again();
   };
@@ -526,11 +530,11 @@ export function renderCommit(): void {
           shelve,
           refresh,
           unfold: open => {
-            closed.clear();
+            opensEveryRow();
             if (!open) {
               for (const line of shownOf(lists)) {
                 if (!line.file) {
-                  closed.add(line.key);
+                  closesRow(line.key);
                 }
               }
             }

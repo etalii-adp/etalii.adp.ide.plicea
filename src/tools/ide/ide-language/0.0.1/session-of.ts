@@ -1,10 +1,21 @@
 /* The session of a language: whether the person trusts it, whether it runs, and what it remembers. */
 import type { ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import type { LanguageSaid, LanguageStateOf, LanguageTrust } from './served';
-import { IDLE_MS, type Session, isWindows, keyOf, sessions, tellState, uriIn } from './sessions';
+import {
+  IDLE_MS,
+  type Session,
+  endsSession,
+  isWindows,
+  keepsSession,
+  keyOf,
+  sessionAt,
+  tellState,
+  uriIn,
+} from './sessions';
 import { end, touch, unmarked } from './program-session';
 import { start } from './open-documents';
 import { io } from './tool';
+import { ignored } from '../../../../core/log';
 
 /* ---- what the calls ask ----------------------------------------------------------------------------------------- */
 
@@ -40,7 +51,7 @@ export function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
   const root = host.where?.root ?? '';
   const at = host.where?.at ?? '';
   const key = keyOf(host.project, said.name, at);
-  let session = sessions.get(key);
+  let session = sessionAt(key);
   if (!session) {
     session = {
       key,
@@ -65,7 +76,7 @@ export function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
       idleMs: IDLE_MS,
       trusted: () => trustOf(host),
     };
-    sessions.set(key, session);
+    keepsSession(key, session);
     const made = session;
     made.unfollow = host.follows?.(
       paths => {
@@ -73,8 +84,8 @@ export function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
       },
       () => {
         /* its project closed */
-        if (sessions.get(key) === made) {
-          sessions.delete(key);
+        if (sessionAt(key) === made) {
+          endsSession(key);
           end(made, 'resting');
         }
       },
@@ -105,7 +116,7 @@ function changedOnDisk(session: Session, paths: readonly string[]): void {
       }),
     });
   } else if (session.state === 'resting' && served.some(path => session.marks.has(path))) {
-    start(session).catch(() => undefined);
+    start(session).catch(ignored('ide-language/session-of'));
   }
 }
 
@@ -161,7 +172,7 @@ export async function languageState(said: LanguageSaid, host: LanguageHost): Pro
   await settled(session);
   let memory: number | undefined;
   if (session.pid !== undefined && session.state === 'running') {
-    memory = await memoryOf(session.pid, host).catch(() => undefined);
+    memory = await memoryOf(session.pid, host).catch(ignored('ide-language/session-of'));
   }
   return {
     name: said.name,

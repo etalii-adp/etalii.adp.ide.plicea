@@ -15,6 +15,7 @@ import type { DocumentIdentity } from '../platform/adp-file';
 import { quoted, word } from './write-settings';
 import { Unreadable } from './pairs-of';
 import type { Node } from 'yaml';
+import { ignored } from '../log';
 
 type Values = Record<string, unknown>;
 const isPlain = (value: unknown): value is Values => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -89,8 +90,8 @@ function heldIn(source: string, identified: boolean): Held {
     try {
       const read = JSON.parse(source) as Values;
       return { identity: new Map(), document: read };
-    } catch {
-      /* no JSON, and a map between braces is YAML all the same: read as that */
+    } catch (error) {
+      /* no JSON, and a map between braces is YAML all the same: read as that */ ignored('disk/yaml-document')(error);
     }
   }
   const parsed = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });

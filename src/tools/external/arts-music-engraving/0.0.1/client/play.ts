@@ -12,6 +12,7 @@ import { type Synth, synthOf } from '../../../../libraries/library-soundfont/0.0
 import type { Book } from '../model/types';
 import { PLAYED, tonesOf } from './tones-of';
 import { present } from '../../../../../core/platform/present';
+import { ignored } from '../../../../../core/log';
 
 /* the seconds from the start of the music to a moment, by the tempo marks before it */
 function secondsAt(at: Rational, tempi: ReadonlyArray<{ at: Rational; quarters: number }>): number {
@@ -39,7 +40,9 @@ export const sounding = (): ReadonlySet<string> => soundingNow;
 /* the synthesizer of the page, made once at the rate of the page's sound */
 let made: Promise<Synth | undefined> | undefined;
 const synthAt = (rate: number): Promise<Synth | undefined> =>
-  (made ??= synthOf(rate).catch(() => undefined)).then(synth => (synth?.rate === rate ? synth : undefined));
+  (made ??= synthOf(rate).catch(ignored('arts-music-engraving/play'))).then(synth =>
+    synth?.rate === rate ? synth : undefined,
+  );
 
 /* how far ahead of what is heard the sound is made, and in pieces of how many frames */
 const AHEAD = 1.5;

@@ -14,12 +14,15 @@ import { type QueueFilter, filterOf, widthOf } from './filter';
 import type { EntryState } from './queue';
 import { shortGuidOf } from '../../../../../core/platform/ids';
 import { type Dispatch, type StateUpdater, useState } from 'preact/hooks';
+import { ignored } from '../../../../../core/log';
 
 const takes = (host: ToolHost, what: () => Edits): void => {
   try {
     host.shell.edits.takes(what);
-  } catch {
-    /* a page without an Edit menu, as a shared view is, has the context menu alone */
+  } catch (error) {
+    /* a page without an Edit menu, as a shared view is, has the context menu alone */ ignored(
+      'ai-prompt-queue/opened',
+    )(error);
   }
 };
 

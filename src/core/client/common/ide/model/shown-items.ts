@@ -5,13 +5,15 @@ import {
   documentPath,
   embedded,
   everyItem,
-  files,
-  filesById,
+  fileAt,
   filesOf,
+  keepsFile,
+  keepsFileById,
   modeOf,
   ownerOf,
   path,
-  retired,
+  retires,
+  revives,
   rootItem,
   showAll,
   storedAsFiles,
@@ -47,7 +49,7 @@ export const fileOf = (item: Item): string => (item.parent?.pseudo ? fileOf(item
    place says */
 const pseudoFile = (parent: Item, name: string, ignored = false): Item => {
   const key = parent.id + name;
-  let file = files.get(key);
+  let file = fileAt(key);
   if (!file) {
     const entries: Item[] = [];
     file = {
@@ -63,8 +65,8 @@ const pseudoFile = (parent: Item, name: string, ignored = false): Item => {
         return entries.length ? entries : undefined;
       },
     };
-    files.set(key, file);
-    filesById.set(file.id, file);
+    keepsFile(key, file);
+    keepsFileById(file.id, file);
     folders.set(file, entries);
   }
   return file;
@@ -73,8 +75,12 @@ const pseudoFile = (parent: Item, name: string, ignored = false): Item => {
    of a file. It is made once per key, and what says what it is, such as "Difference". */
 const tabs = new Map<string, Item>();
 const tabWhat = new WeakMap<Item, string>();
-export const retireTab = (tab: Item): void => void retired.add(tab);
-export const reviveTab = (tab: Item): void => void retired.delete(tab);
+export const retireTab = (tab: Item): void => {
+  retires(tab);
+};
+export const reviveTab = (tab: Item): void => {
+  revives(tab);
+};
 /* The item that stands for a tab that shows no item of the project, such as a diff, made once for each key. */
 export function tabItem(key: string, name: string, what: string, icon = 'diff'): Item {
   let tab = tabs.get(key);
@@ -89,7 +95,7 @@ export function tabItem(key: string, name: string, what: string, icon = 'diff'):
       ignored: false,
     };
     tabs.set(key, tab);
-    filesById.set(tab.id, tab);
+    keepsFileById(tab.id, tab);
     tabWhat.set(tab, what);
   }
   return tab;

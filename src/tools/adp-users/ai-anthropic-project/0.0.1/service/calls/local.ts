@@ -10,6 +10,7 @@
    it worked in. Read through ide-io only, offered only on a person's own computer. */
 import { type Message, type Model, type Part, type Read, listOf, readOf, textOf } from '../../format/read';
 import { type Relay, unwrap } from './envelopes';
+import { ignored } from '../../../../../../core/log';
 
 /* a session whose file changed this recently is taken to be at work */
 export const RUNNING_MS = 60_000;
@@ -122,8 +123,8 @@ export function linesOf(text: string): { lines: Read[]; used: number } {
     }
     try {
       lines.push(readOf(JSON.parse(line)));
-    } catch {
-      /* a line that is no JSON is not shown */
+    } catch (error) {
+      /* a line that is no JSON is not shown */ ignored('ai-anthropic-project/local')(error);
     }
   }
   return { lines, used: new TextEncoder().encode(text.slice(0, end + 1)).length };

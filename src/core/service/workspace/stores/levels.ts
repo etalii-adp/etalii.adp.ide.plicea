@@ -32,6 +32,7 @@ import { present } from '../../../platform/present';
 import { flowsAfter } from '../../common/flows';
 import { FIRST_COLOUR, boxOf, changeOf, colourOf, textOf } from '../../common/notes';
 import { newShortGuid } from '../../../storage/ids';
+import { ignored } from '../../../log';
 
 /* Has the workspace's server answer the calls of Levels: the levels of a project and how each is shown. */
 export function serveLevels(workspace: Workspace): void {
@@ -251,7 +252,7 @@ export function serveLevels(workspace: Workspace): void {
   /* The child of a level that a note shows in the place of its card: one of the level's own elements, of a kind that
      can show as a note, which is not shown as one already. */
   async function shownOf(disk: DiskProject, sheet: Sheet, id: string, note?: string): Promise<Node> {
-    const child: Node | null = await nodeOf(disk, id).catch(() => null);
+    const child = await nodeOf(disk, id).catch(ignored('workspace/levels'));
     if (!child || child.parent !== sheet.node) {
       throw new Refused('invalid', `${sheet.node.found.name} holds no item ${id} to show as a note.`);
     }

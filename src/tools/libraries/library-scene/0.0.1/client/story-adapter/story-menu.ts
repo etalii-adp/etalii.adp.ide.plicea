@@ -8,7 +8,7 @@ import {
   edit,
   named,
   primField,
-  scenes,
+  sceneAt,
   seconds,
   setOrDrop,
   textOf,
@@ -42,7 +42,7 @@ import { type Box, type Working, shown, typedNumber } from '../adapter';
 /* The properties of an effect. */
 export function effectSheet(doc: Doc, one: Effect, sheets: Sheets<Box>): PropSheet {
   const { locked } = sheets;
-  const known = scenes.get(doc.scene);
+  const known = sceneAt(doc.scene);
   const set = (by: (entry: Effect) => void): void => {
     edit(sheets, now => {
       const found = now.effects.find(entry => entry.id === one.id);
@@ -200,7 +200,7 @@ const ADDS: Readonly<Record<string, (doc: Doc, picked: readonly string[]) => str
   ),
 };
 /* what a new interaction or effect is put on until a person says where: the first prim of the scene that is drawn */
-const firstPrim = (doc: Doc): string => scenes.get(doc.scene)?.paths[0] ?? '';
+const firstPrim = (doc: Doc): string => sceneAt(doc.scene)?.paths[0] ?? '';
 /* Adds an entry of the Toolbox to the story, and says its key. */
 export function add(text: string, entry: string, picked: readonly string[]): { text: string; keys: readonly string[] } {
   const doc = docOf(text);

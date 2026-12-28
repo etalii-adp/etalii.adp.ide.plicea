@@ -7,6 +7,7 @@ import { perhaps } from '../../../../../core/platform/present';
 import { drawnCode, schemeOf } from '../symbols';
 import { ANCHOR_POINTS } from '../anchor-points';
 import { fieldsOf } from '../../../../../core/platform/fields';
+import { ignored } from '../../../../../core/log';
 
 export interface SymbolInfo {
   readonly scheme: string;
@@ -114,8 +115,8 @@ export const keysOf = (lib: Library, modifiers: Readonly<Record<string, string>>
     let key = '';
     try {
       key = lib.Modifiers.getModifierKey(letter) ?? '';
-    } catch {
-      /* a modifier the library does not know of is not drawn */
+    } catch (error) {
+      /* a modifier the library does not know of is not drawn */ ignored('library-mil-sym/draw')(error);
     }
     if (key) {
       map.set(key, value);

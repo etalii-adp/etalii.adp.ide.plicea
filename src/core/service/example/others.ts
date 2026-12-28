@@ -3,7 +3,7 @@
 import { shortGuidOf } from '../../storage/ids';
 import { listed } from './gen/projects';
 
-export const OTHERS = new Map(
+export const OTHERS: ReadonlyMap<string, OtherProjectsMade['projects'][number]> = new Map(
   listed.projects
     .filter(project => project.name !== listed.opens)
     .map(project => {

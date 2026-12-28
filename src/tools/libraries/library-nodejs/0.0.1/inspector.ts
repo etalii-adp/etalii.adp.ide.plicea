@@ -9,6 +9,10 @@
    Lines count from 1 here and from 0 in the inspector; files are paths of the computer, as the inspector's file
    addresses (file:///) name them. Nothing here starts a process or opens a socket itself: connect is handed in. */
 import { asText } from '../../../../core/platform/as-text';
+import { ignored } from '../../../../core/log';
+
+/** What an inspector does not answer is let go, and written down. */
+export const unsaid = ignored('library-nodejs/node-inspector');
 
 /** What the inspector of a process answers and tells, as far as this reads it. */
 export interface Cdp {

@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import type { ToolTrust } from '../../platform/service/tool-service';
 import { readKept, writeKept } from './system';
 import { drop } from '../../platform/drop';
+import { ignored } from '../../log';
 
 /* a person's answers: the folder of each project they answered for, and whether they trust it */
 type Answers = Record<string, boolean>;
@@ -15,7 +16,7 @@ type Answers = Record<string, boolean>;
 const fileOf = (data: string, account: string): string => join(data, 'trust', `${account}.json`);
 
 async function answersIn(file: string): Promise<Answers> {
-  const text = await readKept(file).catch(() => null);
+  const text = await readKept(file).catch(ignored('workspace/trust'));
   if (!text) {
     return {};
   }
@@ -42,17 +43,15 @@ export async function trustKept(
 ): Promise<void> {
   const file = fileOf(data, account);
   const before = writing.get(file) ?? Promise.resolve();
-  const now = before
-    .catch(() => undefined)
-    .then(async () => {
-      const answers = await answersIn(file);
-      if (answer === undefined) {
-        drop(answers, resolve(folder));
-      } else {
-        answers[resolve(folder)] = answer;
-      }
-      await writeKept(file, `${JSON.stringify(answers, null, 2)}\n`);
-    });
+  const now = before.catch(ignored('workspace/trust')).then(async () => {
+    const answers = await answersIn(file);
+    if (answer === undefined) {
+      drop(answers, resolve(folder));
+    } else {
+      answers[resolve(folder)] = answer;
+    }
+    await writeKept(file, `${JSON.stringify(answers, null, 2)}\n`);
+  });
   writing.set(file, now);
   try {
     await now;
@@ -65,7 +64,7 @@ export async function trustKept(
 
 /** What a person answered for the project in a folder: undefined where they were not asked yet. */
 export async function trustAnswered(data: string, account: string, folder: string): Promise<boolean | undefined> {
-  await writing.get(fileOf(data, account))?.catch(() => undefined);
+  await writing.get(fileOf(data, account))?.catch(ignored('workspace/trust'));
   return (await answersIn(fileOf(data, account)))[resolve(folder)];
 }
 

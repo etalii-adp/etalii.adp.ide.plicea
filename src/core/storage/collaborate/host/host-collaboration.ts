@@ -43,6 +43,7 @@ import {
   otherVersion,
 } from '../protocol';
 import { perhaps } from '../../../platform/present';
+import { ignored } from '../../../log';
 
 /* A host's side of a collaboration: the links to the guests, who takes part, and the steps of each shared document. */
 export class HostCollaboration {
@@ -680,9 +681,7 @@ export class HostCollaboration {
 
   private inTurn<T>(run: () => Promise<T>): Promise<T> {
     const next = this.turn.then(run, run);
-    this.turn = next.catch(() => {
-      /* nothing to do */
-    });
+    this.turn = next.catch(ignored('collaborate/host'));
     return next;
   }
 

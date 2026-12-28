@@ -74,11 +74,12 @@ export function isBookmarkFrame(details, window) {
 /** Lets the window's website bookmarks show what refuses to be framed (see above). */
 export function letBookmarksFrame(session, windowOf) {
   session.webRequest.onHeadersReceived({ urls: ['https://*/*'] }, (details, done) => {
-    let parentOk = false;
+    let parentOk;
     try {
       parentOk = isBookmarkFrame(details, windowOf());
     } catch {
       /* a frame that is gone meanwhile has nothing to show */
+      parentOk = false;
     }
     const headers = parentOk ? unframed(details.responseHeaders) : undefined;
     done(headers ? { responseHeaders: headers } : {});

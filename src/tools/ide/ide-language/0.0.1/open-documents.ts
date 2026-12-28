@@ -10,7 +10,7 @@ import {
   addressOf,
   clock,
   marked,
-  sessions,
+  sessionAt,
   tellState,
   uriIn,
   uriOf,
@@ -33,6 +33,7 @@ import {
 import { DapReader, dapFrame } from '../../ide-debug/0.0.1/public';
 import { type BuiltInMessage, builtInService } from './builtin';
 import { LspClient, Unanswered } from './lsp';
+import { ignored } from '../../../../core/log';
 
 /* the part of Plicea that answers for a language as a program would: it is handed the frames a session writes, and
    what it writes is read as a program's */
@@ -182,9 +183,9 @@ function exited(session: Session, client: LspClient, code: number): void {
   }
   const now = clock.now();
   session.restarts = [...session.restarts.filter(at => now - at < RESTART_WINDOW_MS), now];
-  if (session.restarts.length <= MOST_RESTARTS && sessions.get(session.key) === session) {
+  if (session.restarts.length <= MOST_RESTARTS && sessionAt(session.key) === session) {
     session.state = 'starting';
-    start(session).catch(() => undefined);
+    start(session).catch(ignored('ide-language/open-documents'));
     return;
   }
   session.state = 'stopped';

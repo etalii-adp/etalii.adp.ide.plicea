@@ -13,11 +13,11 @@ import type { VNode } from 'preact';
 import { type Item, type ToolHost, pressKeys } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { LINKS_CHANGED } from './elsewhere';
-import { read, redraw, kept, GOES, useItemLabel } from './label';
+import { GOES, everyRead, kept, redraw, useItemLabel } from './label';
 
 if (typeof document !== 'undefined') {
   document.addEventListener(LINKS_CHANGED, () => {
-    for (const one of read.values()) {
+    for (const one of everyRead()) {
       one.at = 0;
     }
     redraw();

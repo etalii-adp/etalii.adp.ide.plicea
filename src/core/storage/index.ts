@@ -231,8 +231,8 @@ export class ProjectStorage {
           this.agent.load(),
           this.layers.load().catch(ignored('storage/index')),
         ]);
-      } catch {
-        /* the storage is away: it is read again when it is back */
+      } catch (error) {
+        /* the storage is away: it is read again when it is back */ ignored('storage/index')(error);
       } finally {
         this.again = null;
         this.link.tell();

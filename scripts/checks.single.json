@@ -80,8 +80,6 @@
     "tool": "base/collaborate",
     "reason": "What a collaboration is described with, its link and its host are the contract between the page, the storage and the collaborate tool (etalii.adp specs 102 and 116), and a merge of texts is the storage's.",
     "exports": [
-      "src/core/loader/set.ts#sharedLater",
-      "src/core/loader/set.ts#sharingReady",
       "src/core/storage/collaborate/canvas.ts#CanvasObject",
       "src/core/storage/collaborate/canvas.ts#CanvasShared",
       "src/core/storage/collaborate/host/host-collaboration.ts#HostCollaboration",
@@ -180,6 +178,13 @@
     "exports": [
       "src/core/platform/ids.ts#keptIds",
       "src/core/platform/ids.ts#sameId"
+    ]
+  },
+  "shared-kinds": {
+    "tool": "base/collaborate",
+    "reason": "How the kinds of every loaded tool are shared, which the loader hands the one tool that collaborates (src/core/platform/service/shared-kinds.ts), so that it imports nothing of the loader.",
+    "exports": [
+      "src/core/platform/service/shared-kinds.ts#sharedKindsGiven"
     ]
   }
 }

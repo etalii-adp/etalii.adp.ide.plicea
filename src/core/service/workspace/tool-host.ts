@@ -1,6 +1,5 @@
 /* What a tool's service is handed for an item of its kind (etalii.adp spec 119, part A, contracts/tool-calls.md), whoever
    makes the call: a page (tool-calls.ts) or the agent a person set (agent/tools.ts). */
-import { mkdir, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { allTools, userTools } from '../../loader/set';
@@ -30,6 +29,8 @@ import { exists, parentOf, type Step } from './write';
 import type { BuiltTools } from './stores/faces';
 import { toolTrust } from './trust';
 import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
+import { mkdir, readdir, rm } from '../../files';
+import { ignored } from '../../log';
 
 /* who tells the pages of a change a tool's service saw */
 const TOOLS: Call = { id: '', user: 'Tools' };
@@ -220,7 +221,7 @@ export async function toolServiceHost(
       if (!address || address.startsWith('/') || address.split('/').includes('..')) {
         return undefined;
       }
-      const bytes = await bytesAt(project.disk, address).catch(() => null);
+      const bytes = await bytesAt(project.disk, address).catch(ignored('workspace/tool-host'));
       if (!bytes || bytes.length > MOST_TEXT || bytes.includes(0)) {
         return undefined;
       }

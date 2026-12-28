@@ -83,7 +83,7 @@ export const POWER = oms('arith1', 'power');
 export const DIVIDE = oms('arith1', 'divide');
 export const ROOT = oms('arith1', 'root');
 export const ABS = oms('arith1', 'abs');
-export const DIFFERENTIAL_SIGNS = new Set(['d', 'ⅆ']);
+export const DIFFERENTIAL_SIGNS: ReadonlySet<string> = new Set(['d', 'ⅆ']);
 
 /** An empty place, as a formula keeps it. */
 export const emptyPlace = (): Om => ome(EMPTY);

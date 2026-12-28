@@ -4,6 +4,7 @@
    does at a later visit, is left as it is, with what was done in it. */
 import { unpack } from '../../service/examples-archive';
 import type { RunnerFs } from '../../git/browser';
+import { requested } from '../../network';
 
 /** Writes the examples into `fs` unless `dir` is their repository already; answers whether it wrote them. */
 export async function examplesStart(fs: RunnerFs, dir: string, archive: () => Promise<Uint8Array>): Promise<boolean> {
@@ -23,7 +24,7 @@ export async function examplesStart(fs: RunnerFs, dir: string, archive: () => Pr
 
 /** The archive at an address, as the worker fetches it. */
 export async function fetched(address: string): Promise<Uint8Array> {
-  const answer = await fetch(address);
+  const answer = await requested(address);
   if (!answer.ok) {
     throw new Error(`The examples cannot be fetched: ${address} answers ${answer.status}.`);
   }

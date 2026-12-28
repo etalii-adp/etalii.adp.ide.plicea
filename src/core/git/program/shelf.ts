@@ -4,9 +4,8 @@
    deleted is listed as deleted until it is restored or deleted for good. */
 import { perhaps } from '../../platform/present';
 import { log } from '../../log';
-import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { inFolder, writeTo } from '../../files';
+import { inFolder, mkdir, rm, writeTo } from '../../files';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../storage/backend';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';

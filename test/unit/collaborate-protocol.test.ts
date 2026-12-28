@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import { fromEtaliiAdp } from './etalii-adp';
 import { test } from 'node:test';
 import {
-  FIELDS,
   GUEST_MESSAGES,
-  guestMessage,
   HOST_MESSAGES,
-  hostMessage,
   MAX_MESSAGE_BYTES,
+  fieldsOf,
+  guestMessage,
+  hostMessage,
   otherVersion,
 } from '../../src/core/storage/collaborate/protocol';
 
@@ -54,7 +54,7 @@ test('every message of the contract is checked, with the fields its row names an
     }
     assert.deepEqual([...rows.keys()].sort(), Object.keys(checks).sort(), heading);
     for (const [type, fields] of rows) {
-      const own = present(FIELDS.get(checks[type as keyof typeof checks]), 'the one asked of FIELDS').filter(
+      const own = present(fieldsOf(checks[type as keyof typeof checks]), 'the one asked of FIELDS').filter(
         f => f !== 'v' && f !== 't',
       );
       assert.deepEqual(own.sort(), fields.sort(), `${heading}: ${type}`);

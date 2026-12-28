@@ -7,12 +7,13 @@ import {
   GROUNDS,
   type Ground,
   type Live,
-  movedLive,
   MOST_BOXES,
   type SvgShown,
   type Typing,
-  asksPicture,
+  asksNoPicture,
+  asksPictureOf,
   fromPlane,
+  movedLive,
   pageHandles,
   pageOf,
   pictureOf,
@@ -222,7 +223,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
   }, [item.id]);
   useEffect(
     () => () => {
-      asksPicture.delete(item.id);
+      asksNoPicture(item.id);
     },
     [item.id],
   );
@@ -561,7 +562,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
     });
     input.click();
   };
-  asksPicture.set(item.id, at => {
+  asksPictureOf(item.id, at => {
     addPicture(at ? fromPlane(view, at) : middleOf(view));
   });
 

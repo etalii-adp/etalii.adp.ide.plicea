@@ -10,9 +10,7 @@ import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { shownFromText } from './catalogue';
 import { insideFormOf } from '../../../loader/service/insides';
 import { SETTINGS_FILE, USER_SETTINGS_FILE, inSentence, keptName } from '../../../storage/rules/names-and-paths';
-import type { Stats } from 'node:fs';
-import { mayUse } from '../../../files';
-import { constants, stat } from 'node:fs/promises';
+import { type Stats, constants, mayUse, statIfThere } from '../../../files';
 import type { DiskProject } from '../project';
 import { type DiskError, conflictError, disables, hasConflictMarkers, join } from '../../../disk/errors';
 import { AS_TEXT } from './status';
@@ -105,7 +103,7 @@ export async function fileAt(disk: DiskProject, path: string, binary = false): P
     }
     return { text: '', version: '', notText: LEADS_OUT, readOnly: true, editable: false };
   }
-  const about = await stat(file).catch(() => null);
+  const about = await statIfThere(file);
   if (!about) {
     throw new Refused('gone', `${path} is no longer there.`);
   }
@@ -221,7 +219,7 @@ export async function savedAt(
     throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
   }
   const file = await disk.absolute(path);
-  const about = await stat(file).catch(() => null);
+  const about = await statIfThere(file);
   if (!about) {
     throw new Refused('gone', `${path || 'The project'} is no longer there.`);
   }
@@ -262,7 +260,7 @@ export async function bytesBeside(disk: DiskProject, folder: string, address: st
     throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
   }
   const file = await disk.absolute(path);
-  const about = await stat(file).catch(() => null);
+  const about = await statIfThere(file);
   if (!about?.isFile()) {
     throw new Refused('gone', `${path} is not there.`);
   }

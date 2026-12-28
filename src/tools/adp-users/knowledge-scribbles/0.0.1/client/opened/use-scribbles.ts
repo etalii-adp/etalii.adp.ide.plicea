@@ -54,6 +54,7 @@ import { addLabel, addMemo, eraseArea, move as moveBy, setText } from '../operat
 import { addLine, setBend, setEnd } from '../operations/looks-and-lines';
 import { coalescedOf } from './words-of-scribbles';
 import { nth, present } from '../../../../../../core/platform/present';
+import { ignored } from '../../../../../../core/log';
 
 /* what Scribbles shows and what its events do, worked out before it is drawn */
 export function useScribbles({
@@ -937,8 +938,10 @@ export function useScribbles({
     surface.focus();
     try {
       surface.setPointerCapture(event.pointerId);
-    } catch {
-      /* a pointer the browser does not know is followed for as long as it is over the surface */
+    } catch (error) {
+      /* a pointer the browser does not know is followed for as long as it is over the surface */ ignored(
+        'knowledge-scribbles/use-scribbles',
+      )(error);
     }
     const box = surface.getBoundingClientRect();
     const where = { x: event.clientX - box.left, y: event.clientY - box.top };

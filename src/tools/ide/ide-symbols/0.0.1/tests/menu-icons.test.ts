@@ -1,14 +1,14 @@
 /* Every menu item has the right icon (Peter, 2026-12-07; checked again 2026-12-16): its own, or the one its label calls
-   for in menu-icons.ts. Every `label: '…'` of the sources that is a command of a menu (an object with an action, a
+   for in menu-icons.ts. Every label of the sources that is a command of a menu (an object with an action, a
    submenu or a submenu read later) and names no icon of its own is read, and its label has to call for one. A choice,
    which shows its tick, is left out, and so is a label that is made of data (a name, a path, a message), which no rule
    can know; of a label that starts with words and goes on with data, those words are read. */
-import { present } from '../../src/core/platform/present';
+import { present } from '../../../../../core/platform/present';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { menuIcon } from '../../src/tools/ide/ide-symbols/0.0.1/client/menu-icons';
+import { menuIcon } from '../client/menu-icons';
 
 const files = (folder: string): string[] =>
   readdirSync(folder).flatMap(name => {

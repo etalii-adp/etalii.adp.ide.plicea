@@ -76,7 +76,7 @@ export interface Read {
 /* where the files of a score are: the text of one by its path from the score's folder, undefined where it is not */
 export type FilesOf = (path: string) => string | undefined;
 
-export const POWERS = new Set([1, 2, 4, 8, 16, 32, 64, 128]);
+export const POWERS: ReadonlySet<number> = new Set([1, 2, 4, 8, 16, 32, 64, 128]);
 export const SPECIAL_DURATIONS: Record<string, number> = { breve: -1, longa: -2, maxima: -3 };
 export const ARTICULATIONS: Record<string, string> = {
   '.': 'staccato',
@@ -88,12 +88,12 @@ export const ARTICULATIONS: Record<string, string> = {
   _: 'portato',
   '|': 'staccatissimo',
 };
-export const DYNAMICS = new Set(
+export const DYNAMICS: ReadonlySet<string> = new Set(
   'ppppp pppp ppp pp p mp mf f ff fff ffff fffff fp sf sff sp spp sfz rfz fz n'
     .split(' ')
     .concat(['sfp', 'sfpp', 'rf']),
 );
-export const ARTICULATION_COMMANDS = new Set(
+export const ARTICULATION_COMMANDS: ReadonlySet<string> = new Set(
   (
     'staccato staccatissimo tenuto accent marcato portato espressivo stopped open halfopen snappizzicato upbow downbow ' +
     'flageolet thumb lheel rheel ltoe rtoe varcoda segno coda shortfermata fermata longfermata verylongfermata ' +
@@ -101,12 +101,12 @@ export const ARTICULATION_COMMANDS = new Set(
     'upmordent downmordent pralldown prallup lineprall turn reverseturn signumcongruentiae slashturn haydnturn'
   ).split(' '),
 );
-export const ORNAMENTS = new Set(
+export const ORNAMENTS: ReadonlySet<string> = new Set(
   'trill prall mordent prallprall prallmordent upprall downprall upmordent downmordent pralldown prallup lineprall turn reverseturn slashturn haydnturn'.split(
     ' ',
   ),
 );
-export const FERMATAS = new Set(
+export const FERMATAS: ReadonlySet<string> = new Set(
   'shortfermata fermata longfermata verylongfermata henzeshortfermata henzelongfermata veryshortfermata'.split(' '),
 );
 /* commands written after a note that the drawing marks, beside articulations and dynamics */
@@ -154,7 +154,7 @@ export const VOICE_ROLES: Record<string, number> = {
   voiceFour: 4,
   oneVoice: 0,
 };
-export const NO_ARGUMENTS = new Set(
+export const NO_ARGUMENTS: ReadonlySet<string> = new Set(
   (
     'stemUp stemDown stemNeutral slurUp slurDown slurNeutral slurDashed slurDotted slurSolid slurHalfDashed slurHalfSolid ' +
     'phrasingSlurUp phrasingSlurDown phrasingSlurNeutral phrasingSlurDashed phrasingSlurDotted phrasingSlurSolid ' +
@@ -181,8 +181,8 @@ export const NO_ARGUMENTS = new Set(
   ).split(/\s+/),
 );
 /* the contexts that group staves, and those that are staves */
-export const GROUP_CONTEXTS = new Set(['StaffGroup', 'PianoStaff', 'GrandStaff', 'ChoirStaff']);
-export const STAFF_CONTEXTS = new Set([
+export const GROUP_CONTEXTS: ReadonlySet<string> = new Set(['StaffGroup', 'PianoStaff', 'GrandStaff', 'ChoirStaff']);
+export const STAFF_CONTEXTS: ReadonlySet<string> = new Set([
   'Staff',
   'RhythmicStaff',
   'DrumStaff',
@@ -224,7 +224,11 @@ export class Cursor {
 
 /* the file each node is written in, by the node: a file included in the middle of another one's music is read on in its
    place, so the nodes of one sequence may come from more files than one */
-export const FILES = new WeakMap<object, string>();
+const FILES = new WeakMap<object, string>();
+/* the file a tree was read from */
+export const fileOfTree = (key: object): string | undefined => FILES.get(key);
+/* keeps the file a tree was read from */
+export const treeIsOf = (key: object, value: string): void => void FILES.set(key, value);
 /* Says which reader a file of LilyPond's own has. */
 export function register(node: Node, file: string): void {
   FILES.set(node, file);

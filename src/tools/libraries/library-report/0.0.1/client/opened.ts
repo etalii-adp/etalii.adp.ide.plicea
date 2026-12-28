@@ -38,6 +38,7 @@ import { type NewKind, composed, mainSectionOf } from '../model/compose';
 import { columnOf, severalOf, sheetOf } from './sheet-of';
 import { followItems, movedKey } from './follow';
 import { useEffect, useState } from 'preact/hooks';
+import { ignored } from '../../../../../core/log';
 
 /* what a report asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
@@ -63,7 +64,14 @@ export const modeOf = (host: Shown<ReportBox>['host'], id: string): Mode =>
   host.shell.looked(modeName(id)) === 'design' ? 'design' : 'preview';
 
 /* the reports that show, by their items: what a double click in the Toolbox or a drop finds its place by */
-export const showing = new Map<string, { scene: Scene; asksPicture: (at?: Box & { section: string }) => void }>();
+const showing = new Map<string, { scene: Scene; asksPicture: (at?: Box & { section: string }) => void }>();
+/* says what the page of an item shows */
+export const showsScene = (
+  key: string,
+  value: { scene: Scene; asksPicture: (at?: Box & { section: string }) => void },
+): void => void showing.set(key, value);
+/* the page of an item is gone */
+export const showsNoScene = (key: string): boolean => showing.delete(key);
 
 /* the designer of a format, drawn with the components of its template (opened.tsx) */
 export const designerWith =
@@ -257,7 +265,7 @@ export function usePictures(
     for (const source of names.split('\n').filter(Boolean)) {
       void host.shell
         .picture(item, source)
-        .catch(() => undefined)
+        .catch(ignored('library-report/opened'))
         .then(address => {
           if (!gone) {
             keep(was => ({ ...was, [source]: address }));

@@ -681,12 +681,12 @@ await test('while git clones the dialog says so and can be closed: the clone goe
   });
   try {
     const from = await makeClone(join(program.home, 'remote'), 'web-shop');
-    /* a clone git refuses after the dialog was closed is said in a message, with git's words */
+    /* a clone git refuses after the dialog was closed is said above the list, with git's words */
     await clone(page, { url: join(program.home, 'remote', 'nowhere') });
     await page.locator('#cl-busy:not([hidden])').waitFor();
     await page.click('#cl-cancel');
     await page
-      .locator('.toast, [data-panel="problems"] .prb > button', {
+      .locator('#pj-no', {
         hasText: /nowhere' (?:does not exist|does not appear to be a git repository)/,
       })
       .waitFor({ state: 'attached' });

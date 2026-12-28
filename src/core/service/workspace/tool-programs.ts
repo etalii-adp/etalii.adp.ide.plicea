@@ -3,9 +3,9 @@
    the files of a program it downloaded and unpacked; they are written to a name nobody reads and given the folder's
    name last, so that a program is there whole or not at all. Nothing is written outside the folder, whatever a file
    is called, and nothing of it is a link. */
-import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import type { ToolFetchedFile } from '../../platform/service/tool-call';
+import { chmod, mkdir, rename, rm, writeTo } from '../../files';
 
 /* a folder of the programs, and a part of a path inside one: plain names */
 const PLAIN = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;
@@ -38,7 +38,7 @@ export async function putProgram(programs: string, folder: string, files: readon
     for (const file of files) {
       const to = join(made, ...file.path.split('/'));
       await mkdir(dirname(to), { recursive: true });
-      await writeFile(to, file.bytes);
+      await writeTo(to, file.bytes);
       if (file.runs) {
         await chmod(to, 0o700);
       }

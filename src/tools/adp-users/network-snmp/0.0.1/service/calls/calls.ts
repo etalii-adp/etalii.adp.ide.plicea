@@ -31,6 +31,7 @@ import { deviceIn, documentOf, spoken } from './devices';
 import { appliedSaid, changesSaid } from './words';
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { nth } from '../../../../../../core/platform/present';
+import { ignored } from '../../../../../../core/log';
 
 const mayChange = (device: Device): void => {
   if (!device.writes) {
@@ -75,7 +76,7 @@ async function made(
     why = worded(error);
   }
   /* read again even where it failed: a device that did not answer may have done it all the same */
-  const now = await session.get(oids).catch(() => undefined);
+  const now = await session.get(oids).catch(ignored('network-snmp/calls'));
   const applied: Applied[] = [];
   const changes: Change[] = [];
   steps.forEach((step, at) => {

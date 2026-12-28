@@ -233,8 +233,12 @@ function past(text: string, from: number): number {
 }
 
 const nameAt = (attributes: readonly Attribute[] | undefined, at: number): string => attributes?.[at]?.name ?? `$${at}`;
-export const spansOf = new WeakMap<Model, Map<string, { start: number; end: number }>>();
-export const ends = new WeakMap<Model, number>();
+const spansOf = new WeakMap<Model, Map<string, { start: number; end: number }>>();
+/* where the lines of a model are in the text it was read from */
+export const spansIn = (model: Model): Map<string, { start: number; end: number }> | undefined => spansOf.get(model);
+const ends = new WeakMap<Model, number>();
+/* where the lines of a model end in the text it was read from */
+export const endIn = (model: Model): number | undefined => ends.get(model);
 const MOST_FAULTS = 200;
 
 /** Reads a STEP file. It never throws: what cannot be read is a fault of the model, on its line. */

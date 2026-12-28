@@ -54,6 +54,7 @@ function record(level: LogLevel, where: string, words: string, about?: unknown):
   }
   try {
     sink({ at: Date.now(), level, where, words, ...(about === undefined ? {} : { about: aboutOf(about) }) });
+    /* oxlint-disable-next-line plicea/no-silent-catch -- this is the record itself: there is nowhere to write that it failed */
   } catch {
     /* a record that cannot be written stops nothing */
   }

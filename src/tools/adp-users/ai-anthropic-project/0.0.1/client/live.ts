@@ -5,6 +5,7 @@
 import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
 import type { KeptProject, Message, Model, NoUsage, Project, Thread, Usage } from '../format/read';
 import { kind } from '../tool';
+import { ignored } from '../../../../../core/log';
 
 export const TYPE = `adp/${kind.called}`;
 /* how often a viewer that shows a project renews its watch, well inside the service's lease of 90 seconds */
@@ -146,7 +147,7 @@ export function closeReading(host: ToolHost, item: Item): void {
   readings.delete(item.id);
   reading.problems.clear();
   report(host, item, reading);
-  void host.service.call(item, 'unwatch', { project: reading.project }).catch(() => undefined);
+  void host.service.call(item, 'unwatch', { project: reading.project }).catch(ignored('ai-anthropic-project/live'));
 }
 
 async function start(host: ToolHost, item: Item, reading: Reading): Promise<void> {

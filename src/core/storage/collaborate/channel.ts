@@ -8,6 +8,7 @@ import { joinRoom as joinNostr } from 'trystero';
 import { joinRoom as joinRelay } from '@trystero-p2p/ws-relay';
 import type { Room } from 'trystero';
 import { roomConfig, type Connecting, type Wire } from './wire';
+import { ignored } from '../../log';
 
 export * from './wire';
 
@@ -32,9 +33,7 @@ export function wireOf(room: string, connecting: Connecting): Wire {
       return { peer: self.peerId, user: self.userId };
     },
     send: (message, to) =>
-      void action.send(JSON.stringify(message), to ? { target: to } : {}).catch(() => {
-        /* nothing to do */
-      }),
+      void action.send(JSON.stringify(message), to ? { target: to } : {}).catch(ignored('collaborate/channel')),
     onMessage: handler =>
       void action.onMessage((data, context) => {
         let message: unknown;

@@ -1,9 +1,8 @@
 /* Where a project is (FR-006): the clone a folder is in, the branch or tag that is checked out there, and the root
    folder in it, read from the files git keeps without starting git. */
-import { realpath, stat } from 'node:fs/promises';
 import { dirname, join as onDisk, relative, resolve, sep } from 'node:path';
 import { inflateSync } from 'node:zlib';
-import { inFolder, readBytes, readText } from '../../files';
+import { inFolder, readBytes, readText, realpath, statIfThere } from '../../files';
 import { Roots } from './paths';
 import { nth } from '../../platform/present';
 
@@ -19,7 +18,7 @@ export const textOf = async (file: string): Promise<string | null> => {
 /* the folder of the clone a folder is in: the nearest folder above it, or itself, that holds git's own */
 export async function repositoryOf(folder: string): Promise<string | null> {
   for (let at = folder; ; at = dirname(at)) {
-    if (await stat(onDisk(at, '.git')).catch(() => null)) {
+    if (await statIfThere(onDisk(at, '.git'))) {
       return at;
     }
     if (dirname(at) === at) {
@@ -30,7 +29,7 @@ export async function repositoryOf(folder: string): Promise<string | null> {
 /* where git keeps its own of a clone; a worktree has a file that says where that is */
 async function gitFolderOf(repository: string): Promise<string> {
   const git = onDisk(repository, '.git');
-  const pointer = (await stat(git).catch(() => null))?.isFile() ? await textOf(git) : null;
+  const pointer = (await statIfThere(git))?.isFile() ? await textOf(git) : null;
   const elsewhere = pointer?.match(/^gitdir: (.+)$/m)?.[1]?.trim();
   return elsewhere ? resolve(repository, elsewhere) : git;
 }

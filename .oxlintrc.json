@@ -76,6 +76,8 @@
     "plicea/no-enum": "error",
     "plicea/no-null-alias": "error",
     "plicea/no-types-in-comments": "error",
+    "plicea/no-shared-instance": "error",
+    "plicea/no-silent-catch": "error",
     "typescript/consistent-type-assertions": [
       "error",
       {
@@ -249,6 +251,8 @@
         "plicea/owners-mode": "off",
         "plicea/whole-program-path": "off",
         "plicea/no-equal-fraction": "off",
+        "plicea/no-shared-instance": "off",
+        "plicea/no-silent-catch": "off",
         "plicea/steady-counter": "off",
         "plicea/holds-tests": "error",
         "unicorn/no-thenable": "off"

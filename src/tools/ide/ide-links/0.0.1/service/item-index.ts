@@ -17,6 +17,7 @@ import { nth, perhaps, present } from '../../../../../core/platform/present';
 import type { ItemUpdate, ItemsForm, LinkableItem } from '../../../../../core/platform/service/items';
 import { Refused } from '../../../../../core/storage/backend';
 import { asShortGuid, newShortGuid } from '../../../../../core/platform/ids';
+import { ignored } from '../../../../../core/log';
 
 /* The items of a project that can be linked, as documents and their elements, kept up to date as files change. */
 export class ItemIndex {
@@ -62,8 +63,10 @@ export class ItemIndex {
           this.documents.set(id, one);
         }
       }
-    } catch {
-      /* no cache, or one that cannot be read: it is made again from the documents */
+    } catch (error) {
+      /* no cache, or one that cannot be read: it is made again from the documents */ ignored('ide-links/item-index')(
+        error,
+      );
     }
   }
   private keep(): void {
@@ -72,7 +75,9 @@ export class ItemIndex {
       return;
     }
     const kept: Kept = { version: KEPT_VERSION, documents: Object.fromEntries(this.documents) };
-    this.keeping = this.keeping.then(() => this.host.keep(file, JSON.stringify(kept))).catch(() => undefined);
+    this.keeping = this.keeping
+      .then(() => this.host.keep(file, JSON.stringify(kept)))
+      .catch(ignored('ide-links/item-index'));
   }
 
   /* the form of the items of an element's document, where its tool has one and the document is a file of the project

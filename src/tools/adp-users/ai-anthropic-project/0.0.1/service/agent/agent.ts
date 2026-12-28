@@ -10,6 +10,7 @@ import type { AgentContext } from '../../../../../../core/platform/service/agent
 import { keptName, SOURCE_IDS, type KeptProject, type Message, type Part, type Thread } from '../../format/read';
 import { chosenOf, withChosen, type ClaudeProjectDocument } from '../../document';
 import { meta } from './meta';
+import { ignored } from '../../../../../../core/log';
 
 type Doc = ClaudeProjectDocument;
 
@@ -41,8 +42,8 @@ function keptOf(doc: Doc, context: AgentContext | undefined): KeptProject {
       if (perhaps<unknown>(kept.version) === 1 && (!newest || kept.read > newest.read)) {
         newest = kept;
       }
-    } catch {
-      /* what cannot be read is not shown */
+    } catch (error) {
+      /* what cannot be read is not shown */ ignored('ai-anthropic-project/agent')(error);
     }
   }
   if (!newest) {

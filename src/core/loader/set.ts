@@ -16,6 +16,7 @@ import type {
   ToolShared,
   WizardPart,
 } from '../platform/kind';
+import { giveSharedKinds } from '../platform/service/shared-kinds';
 import type { ToolFunction } from '../platform/service/functions';
 import { knowFormerly } from '../platform/formerly';
 import type { InsideForm } from '../platform/service/inside';
@@ -259,3 +260,11 @@ export function once<T>(make: () => T): () => T {
     return one.value;
   };
 }
+
+/* the tool that collaborates reads how the kinds of the sets are shared from the platform, and nothing of this module */
+giveSharedKinds({
+  sharings: () => allShared().flatMap(set => set.collaborate),
+  later: sharedLater,
+  ready: sharingReady,
+  once,
+});

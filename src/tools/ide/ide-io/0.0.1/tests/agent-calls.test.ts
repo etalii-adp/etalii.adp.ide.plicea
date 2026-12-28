@@ -7,13 +7,13 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ToolServiceHost } from '../../src/core/platform/service/tool-service';
-import { callTools } from '../../src/core/service/workspace/agent/calls';
-import type { Node } from '../../src/core/service/workspace/nodes';
-import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/calls-of';
-import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
-import { loopbackOf, networkOf, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
-import { standIn } from '../support/stand-in';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import { callTools } from '../../../../../core/service/workspace/agent/calls';
+import type { Node } from '../../../../../core/service/workspace/nodes';
+import { callsOf } from '../service/calls-of';
+import { files } from '../service/public';
+import { loopbackOf, networkOf, processesOf } from '../service/processes-of';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 let root = '';
 before(async () => {

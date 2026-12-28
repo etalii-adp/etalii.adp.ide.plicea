@@ -10,11 +10,11 @@
    The path that was set is kept in git.yaml in the settings folder of the program, beside the settings of the host
    instance, and never in a repository. */
 import { execFile } from 'node:child_process';
-import { realpath, stat } from 'node:fs/promises';
 import { delimiter, isAbsolute, join, win32 } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { ignored } from '../../log';
 import { gitHost } from '../port';
+import { realpath, statIfThere } from '../../files';
 
 /* the file that keeps the path of git the administrator set */
 export const GIT_SETTINGS = 'git.yaml';
@@ -111,7 +111,7 @@ async function fileOf(
         .filter(isAbsolute)
         .flatMap(folder => (windows ? ['.com', '.exe'] : ['']).map(end => join(folder, command + end)));
   for (const place of places) {
-    const about = await stat(place).catch(() => null);
+    const about = await statIfThere(place);
     if (!about?.isFile() || (!windows && !(about.mode & 0o111))) {
       continue;
     }
@@ -152,8 +152,10 @@ export async function knowVersionsIn(settingsFolder: string): Promise<void> {
         known.set(one.file, { version: one.version, written: one.written, size: one.size });
       }
     }
-  } catch {
-    /* a file that cannot be read says nothing: git is asked, and the file is written anew */
+  } catch (error) {
+    /* a file that cannot be read says nothing: git is asked, and the file is written anew */ ignored('git/executable')(
+      error,
+    );
   }
 }
 async function keepVersion(at: { file: string; written: number; size: number }, version: string): Promise<void> {

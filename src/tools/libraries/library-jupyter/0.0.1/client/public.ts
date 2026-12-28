@@ -14,6 +14,7 @@ import {
 } from '../kernel';
 import { messageOf, type OutputMessage } from '../protocol';
 import type { WorkerAsked, WorkerSaid } from '../pyodide/worker';
+import { ignored } from '../../../../../core/log';
 
 export * from '../public';
 
@@ -117,7 +118,7 @@ export function pageKernel(notebook: { readonly folder: string; readonly files: 
   const stop = async (): Promise<void> => {
     const was = started;
     started = undefined;
-    const one = await was?.catch(() => undefined);
+    const one = await was?.catch(ignored('library-jupyter/public'));
     if (one) {
       end(one);
     }
@@ -141,7 +142,7 @@ export function pageKernel(notebook: { readonly folder: string; readonly files: 
       });
     },
     interrupt: async () => {
-      const one = await started?.catch(() => undefined);
+      const one = await started?.catch(ignored('library-jupyter/public'));
       if (!one?.runs.size) {
         return;
       }
@@ -162,7 +163,7 @@ export function pageKernel(notebook: { readonly folder: string; readonly files: 
       become('none');
     },
     written: async () => {
-      const one = await started?.catch(() => undefined);
+      const one = await started?.catch(ignored('library-jupyter/public'));
       if (!one) {
         return {};
       }

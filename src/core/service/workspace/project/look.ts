@@ -1,13 +1,11 @@
 /* A look at an element's own file: opened once for what the system says of it and for what it holds. One that is being
    written is looked at once it is filled (filled.ts); one that is not read for what is wrong with it is not waited
    for. */
-import type { FileHandle } from 'node:fs/promises';
-import type { Stats } from 'node:fs';
 import * as text from '../text';
 import { type Settles, type Whole, filled } from '../filled';
 import { LOOKED_AT, type Looked } from './looked';
 import type { Node } from '../nodes';
-import { openToRead } from '../../../files';
+import { type FileHandle, type Stats, openToRead } from '../../../files';
 import { textFormOf } from '../../../loader/documents';
 
 /* what is looked at, and how */

@@ -22,6 +22,7 @@ import { chosenOf } from '../../document';
 import { messageText, threadsText } from '../agent/agent';
 import { usageFor } from './usage';
 import { usageSaid } from './said';
+import { ignored } from '../../../../../../core/log';
 
 /* the most messages kept of one thread */
 const KEPT_MESSAGES = 10_000;
@@ -42,8 +43,8 @@ export async function keptOf(host: ToolServiceHost, source: SourceId, project: s
       ) {
         return kept;
       }
-    } catch {
-      /* made again below */
+    } catch (error) {
+      /* made again below */ ignored('ai-anthropic-project/calls')(error);
     }
   }
   return { version: 1, read: '', threads: [], messages: {} };

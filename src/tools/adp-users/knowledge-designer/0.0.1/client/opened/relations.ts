@@ -18,7 +18,9 @@ export const emptyTable = (): KnowledgeTableDocument => ({
 
 /* The view that shows of a table that cannot be changed, or that is shared with others, by the id of its item: the
    view such a table is left in is not written, so it is of the window. */
-export const showing = new Map<string, string>();
+const showing = new Map<string, string>();
+/* keeps which view of a table is shown */
+export const showsView = (key: string, value: string): void => void showing.set(key, value);
 
 /* The place of the view of a table that shows: the view the table was left in, which the table keeps, and for a
    table that cannot be changed or is shared the one that was last chosen in this window. */

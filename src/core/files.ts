@@ -3,9 +3,31 @@
    2026-12-22; Aikido's ts_generic_path_traversal). The check stands in every function itself, as Aikido's scanner sees
    it only there. What a path may lead to is the caller's: a file of a project is held in its folders by Roots
    (src/core/service/workspace/paths.ts), links included. */
-import { readFileSync } from 'node:fs';
-import { access, open, readFile, writeFile } from 'node:fs/promises';
+import { readFileSync, type Stats } from 'node:fs';
+import { access, lstat, open, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ignored } from './log';
+
+/* The core reaches the file system through this module alone (ADP-BOUNDARY-008; scripts/checks-outside.mjs), so that
+   one place says what is used of it. What needs no guard is handed on as Node has it. */
+export { constants, existsSync, watch, appendFileSync, type FSWatcher, type Stats } from 'node:fs';
+export {
+  chmod,
+  copyFile,
+  cp,
+  lstat,
+  mkdir,
+  mkdtemp,
+  opendir,
+  readdir,
+  readlink,
+  realpath,
+  rename,
+  rm,
+  rmdir,
+  stat,
+  type FileHandle,
+} from 'node:fs/promises';
 
 const STEPS = /[\\/]/;
 const climbs = (path: string): Error => new Error(`${path} climbs out of its folder with .., and is not opened.`);
@@ -65,4 +87,23 @@ export async function mayUse(path: string, mode: number): Promise<void> {
     throw climbs(path);
   }
   await access(path, mode);
+}
+
+/* what the file system answers of a path that leads to nothing */
+const NOT_THERE = new Set(['ENOENT', 'ENOTDIR']);
+const letGo = ignored('files');
+/* nothing for a path that leads nowhere, which is an answer; another error is written down before it is let go */
+const nothingThere = (error: unknown): undefined => {
+  if (!NOT_THERE.has(String((error as { code?: unknown }).code))) {
+    letGo(error);
+  }
+  return undefined;
+};
+/** What the file system says of a file or a folder, or nothing where there is none. */
+export function statIfThere(path: string): Promise<Stats | undefined> {
+  return stat(path).catch(nothingThere);
+}
+/** The same of a link itself, not of what it leads to. */
+export function lstatIfThere(path: string): Promise<Stats | undefined> {
+  return lstat(path).catch(nothingThere);
 }

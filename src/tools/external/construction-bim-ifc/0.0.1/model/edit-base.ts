@@ -10,7 +10,7 @@ import type { Vec2 } from './vectors';
 import { setLength } from './write';
 
 export const EPS = 1e-4;
-export const positive = new Set([
+export const positive: ReadonlySet<string> = new Set([
   'Length',
   'Thickness',
   'Height',

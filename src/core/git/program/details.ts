@@ -3,12 +3,12 @@
    and the address of each, what is checked out, the last commit, ahead and behind, the changed files counted, and the
    branches. The configuration of a repository is never read as text and never listed, and no credential is asked
    for; every address goes through shownAddress, which takes out of it what authenticates (FR-034, FR-035). */
-import { realpath } from 'node:fs/promises';
 import { GitRefused } from './run';
 import { git } from './answers';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { textOrder } from '../../platform/order';
 import { leading } from '../../platform/present';
+import { realpath } from '../../files';
 
 export interface Remote {
   readonly name: string;

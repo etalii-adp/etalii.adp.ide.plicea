@@ -2,6 +2,7 @@
 import { type Diagnostic, END_MS, type Session, clock, marked, tellState, uriIn, uriOf } from './sessions';
 import { LANGUAGE_OFFERS, type LanguageOffer, type LanguageSaid, type LanguageState } from './served';
 import type { LspClient } from './lsp';
+import { ignored } from '../../../../core/log';
 
 /* takes away all it found, as when it is switched off or stopped */
 export function unmarked(session: Session): void {
@@ -242,12 +243,12 @@ export function end(session: Session, as: LanguageState, why?: string): void {
   if (client) {
     client
       .ask('shutdown', undefined, { timeoutMs: END_MS })
-      .catch(() => undefined)
+      .catch(ignored('ide-language/program-session'))
       .then(() => {
         client.tell('exit');
         client.ended();
       })
-      .catch(() => undefined);
+      .catch(ignored('ide-language/program-session'));
     clock.later(() => stop?.(), END_MS);
   } else {
     stop?.();
@@ -300,6 +301,6 @@ export function pull(session: Session, file: string, uri: string, client: LspCli
         answered.set(source, report.items ?? []);
         marked(session, uri, [...answered.values()].flat());
       })
-      .catch(() => undefined);
+      .catch(ignored('ide-language/program-session'));
   }
 }

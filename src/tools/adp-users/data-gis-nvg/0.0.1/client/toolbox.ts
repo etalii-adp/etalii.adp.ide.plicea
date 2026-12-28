@@ -20,7 +20,7 @@ import { mapShown } from '../../../../libraries/library-geo/0.0.1/client/public'
 import { useState, useEffect } from 'preact/hooks';
 
 /* the pictures of the entries drawn so far, by scheme and code: an SVG, or null where none can be drawn */
-export const glyphs = new Map<string, string | null>();
+const glyphs = new Map<string, string | null>();
 
 /* a unit at each echelon, by the letter of character 12 of APP-6B and the digits of the amplifier of APP-6D */
 export const FORMATIONS: ReadonlyArray<readonly [letter: string, digits: string, label: string]> = [

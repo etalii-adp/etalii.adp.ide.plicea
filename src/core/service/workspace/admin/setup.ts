@@ -2,9 +2,8 @@
    holds the data of all users. The administrator is the one account of accounts of its own, kept under admin/ of the
    system's data folder; admin.yaml beside it names the data folder. Neither is in a repository, and neither is in the
    data folder. Until both are there and the folder can be used, the user portal is not open. */
-import { constants, readdir, stat } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { inFolder, mayUse, readText } from '../../../files';
+import { constants, inFolder, mayUse, readText, readdir, statIfThere } from '../../../files';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
 import { readSettings } from '../../../disk/write-settings';
@@ -12,6 +11,7 @@ import { SETTINGS_FILE } from '../../../storage/rules/names-and-paths';
 import { Accounts, type Account, type Clock, type SignInName } from '../accounts';
 import { readKept, writeKept, type Folders } from '../system';
 import { DataFolder } from './data-folder-class';
+import { ignored } from '../../../log';
 
 /* the kind of the root of a data folder (contracts/data-folder.md, section 1) */
 export const PORTAL = 'adp/admin-portal';
@@ -40,7 +40,7 @@ export async function folderFor(given: string): Promise<{ folder: string; holds:
   if (!isAbsolute(folder)) {
     throw folderRefused(`${folder} is not a whole path. Enter the folder as your computer names it.`);
   }
-  const found = await stat(folder).catch(() => null);
+  const found = await statIfThere(folder);
   if (!found) {
     return { folder, holds: 'nothing' };
   }
@@ -56,8 +56,8 @@ export async function folderFor(given: string): Promise<{ folder: string; holds:
   if (!names.length) {
     return { folder, holds: 'nothing' };
   }
-  const text = await readText(inFolder(folder, SETTINGS_FILE)).catch(() => null);
-  const read = text === null ? null : readSettings(text);
+  const text = await readText(inFolder(folder, SETTINGS_FILE)).catch(ignored('workspace/setup'));
+  const read = text === undefined ? undefined : readSettings(text);
   if (read && !('error' in read) && read.settings.kind.split('@')[0] === PORTAL) {
     return { folder, holds: 'data' };
   }

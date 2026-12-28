@@ -1,6 +1,8 @@
 /* Server-sent events, as a Managed Agents session streams what happens in it (etalii.adp spec 119, research R2): the
    data of each event, one at a time, until the stream ends or is let go. */
 
+import { ignored } from '../../../../../../core/log';
+
 /** Reads the events of a stream's body and hands each one's data, parsed as JSON, to `told`. */
 export async function readEvents(body: ReadableStream<Uint8Array>, told: (data: unknown) => void): Promise<void> {
   const reader = body.getReader();
@@ -31,8 +33,8 @@ export function eventsIn(text: string, told: (data: unknown) => void): string {
     }
     try {
       told(JSON.parse(data) as unknown);
-    } catch {
-      /* an event that is no JSON, as a heartbeat, tells nothing */
+    } catch (error) {
+      /* an event that is no JSON, as a heartbeat, tells nothing */ ignored('ai-anthropic-project/sse')(error);
     }
   }
   return rest;

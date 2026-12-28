@@ -81,7 +81,7 @@ export interface Plan {
   readonly opening: readonly Opening[];
 }
 
-export const DRAWN = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer', 'chordName']);
+export const DRAWN: ReadonlySet<string> = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer', 'chordName']);
 
 /* the staves of a group in order, and the braces and brackets that join them */
 export function stavesOf(

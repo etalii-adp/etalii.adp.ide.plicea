@@ -1,7 +1,7 @@
 /* Writing a model as STEP: what was not changed is written back as it was. */
 import type { Entity, Model } from './model';
 import type { Schema } from './schema';
-import { ends, Reader, spansOf, textWritten, written } from './step';
+import { Reader, endIn, spansIn, textWritten, written } from './step';
 import { isDerived, isList, isRef, isTyped, same, type Value } from './values';
 
 export const kindAt = (schema: Schema, entity: Entity, name: string): string =>
@@ -33,7 +33,7 @@ export function rewritten(model: Model, entity: Entity, was: string): string {
     before them, so that what two people add at once are two stretches of the file. */
 export function writeStep(model: Model): string {
   const text = model.text;
-  const spans = spansOf.get(model) ?? new Map<string, { start: number; end: number }>();
+  const spans = spansIn(model) ?? new Map<string, { start: number; end: number }>();
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const parts: string[] = [];
   let at = 0;
@@ -43,7 +43,7 @@ export function writeStep(model: Model): string {
       return span ? [{ id, span }] : [];
     })
     .sort((a, b) => a.span.start - b.span.start);
-  const end = ends.get(model) ?? text.length;
+  const end = endIn(model) ?? text.length;
   for (const { id, span } of touched) {
     const entity = model.entities.get(id);
     parts.push(text.slice(at, span.start));

@@ -16,8 +16,7 @@
    was found holding something, and a file that is empty and changed at that very moment is being emptied: it is looked
    at again when a change has had the time to settle, and is empty when it is then as it was. A file that was never
    found holding something is not known this way, and is taken by when it says it changed alone. */
-import { stat } from 'node:fs/promises';
-import { readBytes } from '../../files';
+import { readBytes, stat } from '../../files';
 import { TIMING, type Timing } from './watch';
 
 /* how long a change takes to settle, and the longest it is waited for: the watching's own times */

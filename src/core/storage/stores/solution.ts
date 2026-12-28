@@ -198,7 +198,7 @@ export class SolutionStore {
      levels it had open, which the holder holds from then on. What is no longer there is left out. */
   async restore(named: readonly string[], opened: readonly string[], holder: object): Promise<void> {
     const ids = [...new Set(opened)].filter(id => id && !this.open.has(id));
-    const levels = ids.map(id => this.ask(Solution.method.expand, { itemId: id }).catch(() => null));
+    const levels = ids.map(id => this.ask(Solution.method.expand, { itemId: id }).catch(ignored('storage/solution')));
     await this.reveal([...named, ...ids]);
     const read = (await Promise.all(levels))
       .filter(children => !!children)

@@ -3,10 +3,9 @@
    to be read again. Where the system cannot watch a folder, as on some network drives, the levels somebody holds open
    are read again every two seconds, and the program says so once in its own output. */
 import { ignored } from '../../log';
-import { watch as watchFolder, type FSWatcher } from 'node:fs';
-import { lstat, readdir } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { isBeside } from './beside';
+import { type FSWatcher, lstatIfThere, readdir, watch as watchFolder } from '../../files';
 
 export interface Watched {
   /* paths that changed, each from the folder with / between its folders; one that ends in /. is a folder to read
@@ -83,7 +82,7 @@ export const byFolder: Watcher = (root, hint, failed) => {
       return;
     }
     const folder = path ? join(root, path) : root;
-    const about = await lstat(folder).catch(() => null);
+    const about = await lstatIfThere(folder);
     const was = watched.get(path);
     /* a folder that is gone, or is another than the one that was there, is no longer the one that is watched */
     if (was && was.file !== about?.ino) {

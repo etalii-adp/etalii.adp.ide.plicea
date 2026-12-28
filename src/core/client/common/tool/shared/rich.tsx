@@ -16,18 +16,18 @@ import { PresenceRow } from '../presence.tsx';
 import { safeHtml } from './safe-html';
 import { Steady } from './shared.tsx';
 import {
-  type ShownNode,
+  BAR,
+  type BlockProps,
+  MANY,
+  PICTURE,
   type RichBlock,
   type RichProps,
-  PICTURE,
+  type ShownNode,
   caretIn,
-  putCaret,
-  MANY,
-  type BlockProps,
+  drawsIn,
+  isTypedIn,
   pictured,
-  typing,
-  drawnOf,
-  BAR,
+  putCaret,
 } from './rich';
 import { useRichText } from './rich/use-rich-text';
 import { present, nonZero } from '../../../../platform/present';
@@ -106,7 +106,7 @@ export function useBlock({ index, source, nodes, editable, type, picture, extra,
       return;
     }
     /* a block a person is typing in keeps what they typed; it is drawn anew once they leave it */
-    if (typing.has(at) && drawnFrom.current !== null) {
+    if (isTypedIn(at) && drawnFrom.current !== null) {
       return;
     }
     const caret = at.contains(document.activeElement) || document.activeElement === at ? caretIn(at) : null;
@@ -118,7 +118,7 @@ export function useBlock({ index, source, nodes, editable, type, picture, extra,
     }
     drawnFrom.current = source;
     drawnAgain.current = nonZero(again) ?? drawnAgain.current;
-    drawnOf.set(at, source);
+    drawsIn(at, source);
     if (caret) {
       putCaret(at, caret.from, caret.to);
     }

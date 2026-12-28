@@ -6,14 +6,14 @@ import { chmod, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { programNamed, variableRefused, variablesIn } from '../../src/core/platform/programs';
-import { offerToolCalls } from '../../src/core/service/workspace/tool-calls';
-import type { ToolCallIo, ToolOffer } from '../../src/core/platform/service/tool-service';
-import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
-import { processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
-import { withNotes, page } from '../support/stores';
-import { refused } from './support';
-import { standIn } from '../support/stand-in';
+import { programNamed, variableRefused, variablesIn } from '../../../../../core/platform/programs';
+import { offerToolCalls } from '../../../../../core/service/workspace/tool-calls';
+import type { ToolCallIo, ToolOffer } from '../../../../../core/platform/service/tool-service';
+import { files } from '../service/public';
+import { processesOf } from '../service/processes-of';
+import { withNotes, page } from '../../../../../../test/support/stores';
+import { refused } from '../../../../../../test/support/for-tools';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 /* the program as it runs on a person's own computer (service/main.ts) */
 const OWN: ToolOffer = { ownComputer: true, online: false, processes: true, network: true };

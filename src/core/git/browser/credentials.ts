@@ -4,6 +4,8 @@
    forgotten at once. "Forget Credentials" and Start Over forget every one. Nothing here is sent anywhere but to the
    service, through the relay, by the push itself. */
 
+import { databaseOf } from '../../browser-kept';
+
 /** Where remembered tokens are kept: the browser's database in the worker, memory in the tests. */
 export interface TokenStore {
   get: (address: string) => Promise<string | undefined>;
@@ -36,17 +38,7 @@ export function memoryTokens(): TokenStore & { readonly kept: Map<string, string
 /* the browser's database: one store, keyed by the repository's address */
 export function browserTokens(name = 'plicea-credentials'): TokenStore {
   const STORE = 'tokens';
-  const opened = (): Promise<IDBDatabase> =>
-    new Promise((done, failed) => {
-      const asked = indexedDB.open(name, 1);
-      asked.onupgradeneeded = () => asked.result.createObjectStore(STORE);
-      asked.onsuccess = () => {
-        done(asked.result);
-      };
-      asked.onerror = () => {
-        failed(asked.error ?? new Error('The store of the credentials refused it.'));
-      };
-    });
+  const opened = (): Promise<IDBDatabase> => databaseOf(name, STORE, 'The store of the credentials refused it.');
   const at = async <T>(mode: IDBTransactionMode, does: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
     const db = await opened();
     try {

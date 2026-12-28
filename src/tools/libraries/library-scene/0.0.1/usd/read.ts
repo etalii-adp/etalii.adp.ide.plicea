@@ -169,8 +169,8 @@ export const metaOf = (metadata: readonly UsdMeta[], name: string): UsdMeta | un
 
 /* ---- the reading ---- */
 
-export const SPECIFIERS = new Set(['def', 'over', 'class']);
-export const LIST_OPS = new Set(['add', 'prepend', 'append', 'delete', 'reorder']);
+export const SPECIFIERS: ReadonlySet<string> = new Set(['def', 'over', 'class']);
+export const LIST_OPS: ReadonlySet<string> = new Set(['add', 'prepend', 'append', 'delete', 'reorder']);
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 /** Whether a text can be the name of a prim. */
 export const isPrimName = (name: string): boolean => NAME.test(name);

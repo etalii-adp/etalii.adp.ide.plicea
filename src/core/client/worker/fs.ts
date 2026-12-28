@@ -7,6 +7,7 @@ import { perhaps } from '../../platform/present';
 import LightningFS from '@isomorphic-git/lightning-fs';
 import { gathering, idbBackend, type Gathering } from './gathered';
 import { textOrder } from '../../platform/order';
+import { ignored } from '../../log';
 
 /** What the program and isomorphic-git ask of a file's or a folder's state. */
 export interface Stats {
@@ -161,7 +162,7 @@ export function browserFs(
   const backend = (db ?? kept) as LightningFS.Options['db'];
   const lightning = new LightningFS(name, backend ? { db: backend } : {}).promises;
   /* a start that fails is told by the first call */
-  numberedOnce(lightning).catch(() => undefined);
+  numberedOnce(lightning).catch(ignored('worker/fs'));
   const told = (path: string, gone = false) => written?.(path, gone);
   const exists = (path: string) =>
     lightning.lstat(path).then(

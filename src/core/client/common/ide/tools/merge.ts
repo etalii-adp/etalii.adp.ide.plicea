@@ -251,7 +251,11 @@ interface Open {
   at: number;
   touched: boolean;
 }
-export const open = new WeakMap<Item, Open>();
+const open = new WeakMap<Item, Open>();
+/* the merge that is open of an item */
+export const mergeShownOf = (item: Item): Open | undefined => open.get(item);
+/* no merge is open of an item */
+export const showsNoMerge = (item: Item): boolean => open.delete(item);
 export const isMerge = (item: Item): boolean => open.has(item);
 
 /* "Merge": opens the three panes of a file in conflict in a tab of its own; a tab that was closed starts anew */

@@ -63,7 +63,11 @@ export const higher = (item: Item): (() => void) | undefined =>
     : undefined;
 /* the element of an item that is marked when the item shows next: what led to the item names it, as a cell that
    holds a row of another table names that row */
-export const led = new Map<string, string>();
+const led = new Map<string, string>();
+/* where in the document of an item a link leads */
+export const ledTo = (key: string): string | undefined => led.get(key);
+/* the link was followed */
+export const ledThere = (key: string): boolean => led.delete(key);
 /* opens an item as it is now, with an element of it marked where one is named; one that is gone meanwhile is not
    opened */
 export const openNow = (item: Item, element?: string): void => {

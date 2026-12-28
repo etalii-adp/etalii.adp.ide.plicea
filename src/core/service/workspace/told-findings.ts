@@ -3,6 +3,7 @@
    (ToolServiceHost) and what it tells is kept here, by who told it and the file it is in. What a source says of a file
    replaces what it said of that file before; the Problems list it beside what the checks found (stores/status.ts). */
 import type { FoundInFile } from '../../platform/service/tool-service';
+import { ignored } from '../../log';
 
 /** One thing a service told, with the file it is in, by its path from the project's root folder, who found it, as
     the name of a language service, and the tool that told it, by its folder. */
@@ -97,8 +98,8 @@ export class ProjectTold {
     for (const told of [...this.following]) {
       try {
         told.changed(paths);
-      } catch {
-        /* what a service does with it is its own to go wrong */
+      } catch (error) {
+        /* what a service does with it is its own to go wrong */ ignored('workspace/told-findings')(error);
       }
     }
   }
@@ -118,8 +119,8 @@ export class ProjectTold {
     for (const one of following) {
       try {
         one.closed?.();
-      } catch {
-        /* what a service does with it is its own to go wrong */
+      } catch (error) {
+        /* what a service does with it is its own to go wrong */ ignored('workspace/told-findings')(error);
       }
     }
   }
@@ -139,7 +140,7 @@ export class ProjectTold {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       if (!this.stopped) {
-        this.tell().catch(() => undefined);
+        this.tell().catch(ignored('workspace/told-findings'));
       }
     }, SETTLE_MS);
   }

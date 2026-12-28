@@ -4,6 +4,7 @@ import type { AgentToolAnswer } from '../tools';
 import { Gathered } from './gathered';
 import type { Conversation } from '../../../../storage/gen/adp/storage/v1/agent_pb';
 import { said } from './answers';
+import { requested } from '../../../../network';
 
 /* the most bytes of files one answer of a model is sent, all its requests holding them: Anthropic's takes 32 MB, which
    they are a third larger in as text */
@@ -89,7 +90,7 @@ export async function askOnce(
   try {
     let response: Response;
     try {
-      response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: quiet.signal });
+      response = await requested(url, { method: 'POST', headers, body: JSON.stringify(body), signal: quiet.signal });
     } catch (error) {
       if (quiet.signal.aborted) {
         return failed(`${settings.model} did not answer within ${secondsOf(timeoutMs)}.`);

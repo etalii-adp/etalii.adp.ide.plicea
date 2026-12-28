@@ -16,6 +16,7 @@ import { realpath, stat } from 'node:fs/promises';
 import { delimiter, isAbsolute, join, sep } from 'node:path';
 import { mayUse } from '../../../../../core/files';
 import { constants } from 'node:fs';
+import { ignored } from '../../../../../core/log';
 
 let offer: IoOffer = { processes: true, network: true };
 /* says once, as the program starts, which faces it offers */
@@ -200,8 +201,8 @@ export function processesOf(tool: Declaring): ProcessesOfMade {
           if ((await stat(at)).isFile()) {
             return at;
           }
-        } catch {
-          /* not in this folder */
+        } catch (error) {
+          /* not in this folder */ ignored('ide-io/processes-of')(error);
         }
       }
       return undefined;

@@ -162,7 +162,7 @@ export function previousNote(voice: Voice, event: MusicEvent): MusicEvent | unde
   return undefined;
 }
 
-export const HAIRPIN_ENDS = new Set(['end']);
+export const HAIRPIN_ENDS: ReadonlySet<string> = new Set(['end']);
 
 /* articulations, dynamics and words of a note */
 export function decorate(sign: Drawn['sign'], marks: readonly Mark[]): void {

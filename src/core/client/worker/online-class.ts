@@ -294,7 +294,13 @@ export function online(settings: OnlineSettings): Online {
              nosemgrep: AIK_ts_generic_path_traversal */
           .readFile(inside(path), 'utf8')
           .then(read => (typeof read === 'string' ? read : new TextDecoder().decode(read)))
-          .catch(() => null),
+          .then(
+            read => read,
+            (error: unknown) => {
+              ignored('worker/online-class')(error);
+              return null;
+            },
+          ),
       ),
     );
 

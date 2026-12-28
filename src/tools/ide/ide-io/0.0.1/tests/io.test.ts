@@ -6,8 +6,8 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
-import { networkOf, offerIo, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
+import { files } from '../service/public';
+import { networkOf, offerIo, processesOf } from '../service/processes-of';
 
 test('a file is read, and asked about, by the absolute path the program gave', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'adp-io-'));

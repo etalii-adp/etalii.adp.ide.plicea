@@ -13,7 +13,7 @@ export type Args = Readonly<Record<string, unknown>>;
 
 export const STEPS = ['c', 'd', 'e', 'f', 'g', 'a', 'b'] as const;
 const DURATIONS = ['1', '2', '4', '8', '16', '32', '64', '128'] as const;
-export const MUSIC = new Set(['note', 'chord', 'rest', 'fullBarRest']);
+export const MUSIC: ReadonlySet<string> = new Set(['note', 'chord', 'rest', 'fullBarRest']);
 export const HEADER_FIELDS = [
   'title',
   'subtitle',
