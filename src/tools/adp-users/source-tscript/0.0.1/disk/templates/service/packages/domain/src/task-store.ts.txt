@@ -1,0 +1,16 @@
+import type { Task } from './task.ts';
+
+/** Where the tasks are kept. */
+export interface TaskStore {
+  /** What it is called where the service says how it is. */
+  readonly name: string;
+  /** Makes what it keeps the tasks in, where that is not there yet. */
+  prepare(): Promise<void>;
+  /** Every task: first what is still to be done, by its day. */
+  list(): Promise<Task[]>;
+  find(id: string): Promise<Task | undefined>;
+  /** Keeps a new task, or the changes of one that is there. */
+  save(task: Task): Promise<void>;
+  /** Whether there was such a task to remove. */
+  remove(id: string): Promise<boolean>;
+}

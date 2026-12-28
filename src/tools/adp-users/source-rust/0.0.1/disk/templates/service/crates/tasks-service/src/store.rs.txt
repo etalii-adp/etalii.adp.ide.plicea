@@ -1,0 +1,67 @@
+//! Where the tasks are kept.
+
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use anyhow::Result;
+use async_trait::async_trait;
+use tasks_domain::{Task, in_order};
+use uuid::Uuid;
+
+/// What a store of tasks does. It has its database ready once it is made.
+#[async_trait]
+pub trait Store: Send + Sync {
+    /// What it is called where the service says how it is.
+    fn name(&self) -> &'static str;
+    /// Every task: first what is still to be done, by its day.
+    async fn list(&self) -> Result<Vec<Task>>;
+    async fn find(&self, id: Uuid) -> Result<Option<Task>>;
+    /// Keeps a new task, or the changes of one that is there.
+    async fn save(&self, task: &Task) -> Result<()>;
+    /// Whether there was such a task to remove.
+    async fn remove(&self, id: Uuid) -> Result<bool>;
+}
+
+/// Chooses where the tasks are kept, by the address of the database (DATABASE_URL).
+pub async fn at(address: Option<&str>) -> Result<Arc<dyn Store>> {
+    match address {
+        None => Ok(Arc::new(MemoryStore::default())),
+        Some(address) => crate::database::at(address).await,
+    }
+}
+
+/// Keeps the tasks as long as the service runs.
+#[derive(Default)]
+pub struct MemoryStore {
+    tasks: Mutex<HashMap<Uuid, Task>>,
+}
+
+impl MemoryStore {
+    fn with<T>(&self, does: impl FnOnce(&mut HashMap<Uuid, Task>) -> T) -> T {
+        does(&mut self.tasks.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
+
+#[async_trait]
+impl Store for MemoryStore {
+    fn name(&self) -> &'static str {
+        "memory"
+    }
+
+    async fn list(&self) -> Result<Vec<Task>> {
+        Ok(in_order(self.with(|tasks| tasks.values().cloned().collect())))
+    }
+
+    async fn find(&self, id: Uuid) -> Result<Option<Task>> {
+        Ok(self.with(|tasks| tasks.get(&id).cloned()))
+    }
+
+    async fn save(&self, task: &Task) -> Result<()> {
+        self.with(|tasks| tasks.insert(task.id, task.clone()));
+        Ok(())
+    }
+
+    async fn remove(&self, id: Uuid) -> Result<bool> {
+        Ok(self.with(|tasks| tasks.remove(&id)).is_some())
+    }
+}

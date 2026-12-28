@@ -1,0 +1,19 @@
+using Tasks.Domain;
+
+namespace Tasks.Api;
+
+/// <summary>A few tasks to look at the first time. Remove this class once you have your own.</summary>
+public static class Samples
+{
+    public static async Task AddWhereEmptyAsync(ITaskStore store, CancellationToken cancel)
+    {
+        if ((await store.ListAsync(cancel)).Count > 0)
+        {
+            return;
+        }
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        await store.SaveAsync(TaskItem.Create("Send the offer to the new customer", today.AddDays(1)), cancel);
+        await store.SaveAsync(TaskItem.Create("Pay the invoice of the printer", today.AddDays(-1)), cancel);
+        await store.SaveAsync(TaskItem.Create("Book the room for the team day", null).Finish(), cancel);
+    }
+}

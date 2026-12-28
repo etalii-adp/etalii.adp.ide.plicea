@@ -1,0 +1,16 @@
+package late
+
+import "testing"
+
+func TestOnlyWhatIsPastItsDayAndNotDoneIsLate(t *testing.T) {
+	yesterday, today := "2026-04-30", "2026-05-01"
+	late := Of([]Task{
+		{Title: "yesterday", Due: &yesterday},
+		{Title: "today", Due: &today},
+		{Title: "yesterday and done", Due: &yesterday, Done: true},
+		{Title: "some day"},
+	}, today)
+	if len(late) != 1 || late[0].Title != "yesterday" {
+		t.Errorf("late are %v", late)
+	}
+}

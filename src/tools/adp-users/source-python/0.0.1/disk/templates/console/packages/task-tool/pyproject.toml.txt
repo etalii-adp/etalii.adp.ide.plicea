@@ -1,0 +1,16 @@
+[project]
+name = "task-tool"
+version = "0.1.0"
+description = "Keeps a list of tasks from the command line"
+requires-python = ">=3.12"
+dependencies = ["task-tool-core"]
+
+[project.scripts]
+task-tool = "task_tool.commands:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.sources]
+task-tool-core = { workspace = true }

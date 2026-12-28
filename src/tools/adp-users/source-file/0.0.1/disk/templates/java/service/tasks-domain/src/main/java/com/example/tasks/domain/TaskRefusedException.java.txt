@@ -1,0 +1,8 @@
+package com.example.tasks.domain;
+
+/** What was asked breaks a rule of a task; the message says which. */
+public class TaskRefusedException extends RuntimeException {
+    public TaskRefusedException(String message) {
+        super(message);
+    }
+}

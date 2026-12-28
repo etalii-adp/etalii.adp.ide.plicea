@@ -54,6 +54,7 @@ What may be imported:
 - The core: anything `tool_builder_find_api` finds. On the page that is above all the tool kit, `core/client/common/tool/kit`; in the service the agent kit, `core/platform/service/agent-kit`; on both sides `core/platform/`.
 - Another tool: only its `public.ts`, `client/public.ts`, `service/public.ts` and `disk/public.ts`, and only of a tool that is named among the needs.
 - The npm packages Plicea lends: `preact`, `preact/hooks`, `yaml`, `parse5`, `saxes`, `@babel/parser`, `@etalii/lark` and the Markdown readers of mdast. No other package of npm can be used; `tool_builder_check` says so.
+- The texts of a folder of your tool: `import { texts } from 'folder-texts:./templates'` in `disk/wizard.ts` holds every file of `disk/templates/` by its path from there. Keep each as `<name>.txt`; the name in `texts` is without that ending.
 
 A `.tsx` holds what is drawn and nothing else; what it works out is in the `.ts` of the same name. An import of a type is `import type`. A file imports a `.tsx` with its ending.
 

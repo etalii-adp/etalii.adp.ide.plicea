@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "In memory": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:{{port-csharp}}",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }{{,}}
+{{#postgres}}
+    "PostgreSQL": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:{{port-csharp}}",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DATABASE_URL": "Host=localhost;Port=5432;Database=tasks;Username=tasks;Password=tasks"
+      }
+    }{{,}}
+{{/}}
+{{#sqlserver}}
+    "SQL Server": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:{{port-csharp}}",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DATABASE_URL": "Server=localhost,1433;Database=tasks;User Id=sa;Password=Local-only-1;TrustServerCertificate=true"
+      }
+    }{{,}}
+{{/}}
+{{#mongodb}}
+    "MongoDB": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:{{port-csharp}}",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DATABASE_URL": "mongodb://localhost:27017/tasks"
+      }
+    }{{,}}
+{{/}}
+  }
+}

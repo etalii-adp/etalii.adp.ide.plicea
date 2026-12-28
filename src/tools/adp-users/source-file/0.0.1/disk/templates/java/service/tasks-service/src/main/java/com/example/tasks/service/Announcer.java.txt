@@ -1,0 +1,9 @@
+package com.example.tasks.service;
+
+import com.example.tasks.domain.Task;
+
+/** Tells the other parts of the solution what happened to a task. */
+interface Announcer {
+    /** Tells that a task was added (TaskAdded) or finished (TaskFinished). */
+    void say(String happened, Task task);
+}

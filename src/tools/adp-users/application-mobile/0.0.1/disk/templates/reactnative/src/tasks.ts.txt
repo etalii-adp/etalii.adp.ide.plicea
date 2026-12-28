@@ -1,0 +1,43 @@
+/* What the app knows of a task, and how it asks the Tasks service. */
+import { SERVICE } from './service';
+
+export interface Task {
+  id: string;
+  title: string;
+  /* the day it is due, as 2030-05-01 */
+  due: string | null;
+  done: boolean;
+}
+
+/* Asks the service, and throws what it says where it refuses. */
+async function ask(method: string, path = '', body?: object): Promise<Response> {
+  let answer: Response;
+  try {
+    answer = await fetch(`${SERVICE}/api/tasks${path}`, {
+      method,
+      ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
+    });
+  } catch {
+    throw new Error(`The Tasks service does not answer at ${SERVICE}. Is it running?`);
+  }
+  if (!answer.ok) {
+    const said = (await answer.json().catch(() => ({}))) as { error?: string };
+    throw new Error(said.error ?? `The Tasks service answers ${answer.status}.`);
+  }
+  return answer;
+}
+
+export const listTasks = async (): Promise<Task[]> => (await ask('GET')).json();
+export const addTask = (title: string, due: string): Promise<unknown> => ask('POST', '', { title, due: due || null });
+export const finishTask = (id: string): Promise<unknown> => ask('POST', `/${id}/finish`);
+export const removeTask = (id: string): Promise<unknown> => ask('DELETE', `/${id}`);
+
+const twoDigits = (part: number): string => String(part).padStart(2, '0');
+const dayOf = (moment: Date): string =>
+  `${moment.getFullYear()}-${twoDigits(moment.getMonth() + 1)}-${twoDigits(moment.getDate())}`;
+
+/* A task is late once its day has passed and it is not done. */
+export const isLate = (task: Task, today = dayOf(new Date())): boolean =>
+  !task.done && task.due !== null && task.due < today;
+
+export const dayInWords = (day: string): string => new Date(`${day}T00:00`).toDateString();

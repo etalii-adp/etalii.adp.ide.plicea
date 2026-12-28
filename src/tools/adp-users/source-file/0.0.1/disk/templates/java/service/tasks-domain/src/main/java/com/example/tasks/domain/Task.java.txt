@@ -1,0 +1,35 @@
+package com.example.tasks.domain;
+
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.UUID;
+
+/** Something that has to be done, perhaps by a day. */
+public record Task(UUID id, String title, LocalDate due, boolean done) {
+    private static final int LONGEST_TITLE = 200;
+
+    /** What is still to be done comes first, by its day. */
+    public static final Comparator<Task> ORDER = Comparator.comparing(Task::done)
+            .thenComparing(Task::due, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(Task::title);
+
+    /** A new task, which is not done yet. It needs a title. */
+    public static Task create(String title, LocalDate due) {
+        var said = title == null ? "" : title.strip();
+        if (said.isEmpty()) {
+            throw new TaskRefusedException("A task needs a title.");
+        }
+        if (said.length() > LONGEST_TITLE) {
+            throw new TaskRefusedException("A title has at most " + LONGEST_TITLE + " characters.");
+        }
+        return new Task(UUID.randomUUID(), said, due, false);
+    }
+
+    /** The same task, done. A task is finished once. */
+    public Task finish() {
+        if (done) {
+            throw new TaskAlreadyDoneException(title);
+        }
+        return new Task(id, title, due, true);
+    }
+}

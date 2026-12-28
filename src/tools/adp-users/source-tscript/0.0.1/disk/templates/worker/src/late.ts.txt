@@ -1,0 +1,11 @@
+/** A task as the Tasks service says it. */
+export interface Task {
+  readonly id: string;
+  readonly title: string;
+  readonly due: string | null;
+  readonly done: boolean;
+}
+
+/** The tasks that are past their day and not done. */
+export const lateOf = (tasks: readonly Task[], today: string): Task[] =>
+  tasks.filter(task => !task.done && task.due !== null && task.due < today);

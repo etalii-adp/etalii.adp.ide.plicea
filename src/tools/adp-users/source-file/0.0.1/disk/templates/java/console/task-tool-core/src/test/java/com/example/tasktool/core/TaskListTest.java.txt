@@ -1,0 +1,28 @@
+package com.example.tasktool.core;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class TaskListTest {
+    private final TaskList tasks = new TaskList(List.of());
+
+    @Test
+    void whatIsStillToBeDoneComesFirstByItsDay() {
+        tasks.add("some day", null);
+        tasks.add("soon", LocalDate.of(2030, 5, 1));
+        tasks.finish(tasks.add("done", null).id());
+        assertEquals(List.of("soon", "some day", "done"), tasks.inOrder().stream().map(Task::title).toList());
+    }
+
+    @Test
+    void aTaskNeedsATitleAndIsFinishedOnce() {
+        assertThrows(IllegalArgumentException.class, () -> tasks.add("  ", null));
+        var id = tasks.add("Call the plumber", null).id();
+        tasks.finish(id);
+        assertThrows(IllegalArgumentException.class, () -> tasks.finish(id));
+    }
+}

@@ -1,0 +1,99 @@
+//! Keeps a list of tasks from the command line.
+
+use std::error::Error;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use chrono::NaiveDate;
+use clap::{Parser, Subcommand};
+use task_tool_core::{Task, read, write};
+
+#[derive(Parser)]
+#[command(about, version)]
+struct Asked {
+    /// The file of the tasks
+    #[arg(long, global = true, default_value = "tasks.json")]
+    file: PathBuf,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Adds a task
+    Add {
+        #[arg(required = true)]
+        title: Vec<String>,
+        /// The day it is due, as 2030-05-01
+        #[arg(long)]
+        due: Option<NaiveDate>,
+    },
+    /// Shows the tasks
+    List,
+    /// Finishes a task
+    Done { number: u32 },
+}
+
+fn line(task: &Task) -> String {
+    let mark = if task.done { 'x' } else { ' ' };
+    let by = task.due.map(|due| format!(" (by {due})")).unwrap_or_default();
+    format!("{:>3} [{mark}] {}{by}", task.id, task.title)
+}
+
+/// Does what was asked, and gives what there is to say about it.
+fn run(asked: Asked) -> Result<String, Box<dyn Error>> {
+    let mut tasks = read(&asked.file)?;
+    let said = match asked.command {
+        Command::Add { title, due } => format!("Added {}", line(tasks.add(&title.join(" "), due)?)),
+        Command::Done { number } => format!("Finished {}", line(tasks.finish(number)?)),
+        Command::List => {
+            let lines: Vec<_> = tasks.in_order().into_iter().map(line).collect();
+            return Ok(if lines.is_empty() {
+                "Nothing to do. Add a task with: add <title>".to_owned()
+            } else {
+                lines.join("\n")
+            });
+        }
+    };
+    write(&asked.file, &tasks)?;
+    Ok(said)
+}
+
+fn main() -> ExitCode {
+    match run(Asked::parse()) {
+        Ok(said) => {
+            println!("{said}");
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_task_is_added_listed_and_finished() -> Result<(), Box<dyn Error>> {
+        let file = std::env::temp_dir().join(format!("task-tool-{}.json", std::process::id()));
+        let type_in = |words: &[&str]| {
+            let file = file.to_string_lossy();
+            run(Asked::try_parse_from([&["task-tool", "--file", &file], words].concat())?)
+        };
+        type_in(&["add", "Call", "the", "plumber", "--due", "2030-05-01"])?;
+        assert_eq!(type_in(&["list"])?, "  1 [ ] Call the plumber (by 2030-05-01)");
+        type_in(&["done", "1"])?;
+        assert!(type_in(&["list"])?.contains("[x] Call the plumber"));
+        assert!(type_in(&["done", "1"]).is_err());
+        std::fs::remove_file(&file)?;
+        Ok(())
+    }
+
+    #[test]
+    fn a_day_that_is_none_is_refused() {
+        assert!(Asked::try_parse_from(["task-tool", "add", "Paint", "--due", "tomorrow"]).is_err());
+    }
+}

@@ -1,0 +1,29 @@
+namespace Reminders.Worker;
+
+/// <summary>Looks every ten seconds, and reminds of a late task once a day. Send a mail where this writes a line.</summary>
+public sealed class ReminderLoop(IServiceScopeFactory scopes, ILogger<ReminderLoop> log) : BackgroundService
+{
+    private readonly HashSet<(Guid, DateOnly)> _reminded = [];
+
+    protected override async Task ExecuteAsync(CancellationToken cancel)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));
+        do
+        {
+            try
+            {
+                using var scope = scopes.CreateScope();
+                var today = DateOnly.FromDateTime(DateTime.UtcNow);
+                var late = await scope.ServiceProvider.GetRequiredService<TaskReminder>().LateAsync(today, cancel);
+                foreach (var task in late.Where(task => _reminded.Add((task.Id, today))))
+                {
+                    log.LogInformation("Late since {Due:yyyy-MM-dd}: {Title}", task.Due, task.Title);
+                }
+            }
+            catch (HttpRequestException error)
+            {
+                log.LogWarning("The Tasks service does not answer: {Message}", error.Message);
+            }
+        } while (await timer.WaitForNextTickAsync(cancel));
+    }
+}

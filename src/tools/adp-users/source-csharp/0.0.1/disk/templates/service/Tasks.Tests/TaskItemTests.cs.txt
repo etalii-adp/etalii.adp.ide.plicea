@@ -1,0 +1,31 @@
+using Tasks.Domain;
+
+namespace Tasks.Tests;
+
+public class TaskItemTests
+{
+    private static readonly DateOnly Today = new(2026, 5, 1);
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public void ATaskNeedsATitle(string? title) =>
+        Assert.Throws<TaskRefused>(() => TaskItem.Create(title, null));
+
+    [Fact]
+    public void ATaskIsFinishedOnce()
+    {
+        var done = TaskItem.Create("Call the plumber", null).Finish();
+        Assert.True(done.Done);
+        Assert.Throws<TaskAlreadyDone>(() => done.Finish());
+    }
+
+    [Fact]
+    public void ATaskIsLateAfterItsDayUntilItIsDone()
+    {
+        var task = TaskItem.Create("Call the plumber", Today);
+        Assert.False(task.IsLate(Today));
+        Assert.True(task.IsLate(Today.AddDays(1)));
+        Assert.False(task.Finish().IsLate(Today.AddDays(1)));
+    }
+}

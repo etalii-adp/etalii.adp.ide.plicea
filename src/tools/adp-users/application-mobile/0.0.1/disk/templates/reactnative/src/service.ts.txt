@@ -1,0 +1,5 @@
+import { Platform } from 'react-native';
+
+/* Where the Tasks service is. An Android emulator calls the computer it runs on 10.0.2.2. */
+const computer = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+export const SERVICE = process.env['EXPO_PUBLIC_TASKS_URL'] ?? `http://${computer}:{{api}}`;

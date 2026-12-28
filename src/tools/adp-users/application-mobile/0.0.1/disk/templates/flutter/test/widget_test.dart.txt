@@ -1,0 +1,47 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tasks_app/main.dart';
+import 'package:tasks_client/testing.dart';
+
+void main() {
+  testWidgets('a task is added and shown', (tester) async {
+    final titles = <String>[];
+    final client = clientOf((request) {
+      if (request.method == 'POST') {
+        final asked = jsonDecode(request.body) as Map<String, dynamic>;
+        titles.add(asked['title'] as String);
+      }
+      return (
+        200,
+        [
+          for (final title in titles)
+            {'id': title, 'title': title, 'due': null, 'done': false},
+        ],
+      );
+    });
+    await tester.pumpWidget(TasksApp(client: client));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing to do.'), findsOneWidget);
+
+    await tester.enterText(
+      find.bySemanticsLabel('What has to be done'),
+      'Paint',
+    );
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Finish Paint'), findsOneWidget);
+  });
+
+  testWidgets('what the service refuses is said', (tester) async {
+    final client = clientOf(
+      (request) => request.method == 'POST'
+          ? (400, {'error': 'A task needs a title.'})
+          : (200, <Object>[]),
+    );
+    await tester.pumpWidget(TasksApp(client: client));
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('A task needs a title.'), findsOneWidget);
+  });
+}

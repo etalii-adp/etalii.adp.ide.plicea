@@ -43,6 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { readTextNow } from './files.mjs';
 import { laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { packageTexts } from './package-texts.mjs';
+import { folderTexts } from './folder-texts.mjs';
 import { pliceaSources } from './plicea-sources.mjs';
 import { sideEntry } from './tool-package.mjs';
 import { diskPartsOf, needsIn, statementOf, versionOf } from './tool-needs.mjs';
@@ -350,6 +351,7 @@ export function toolSources(root = process.cwd()) {
     setup(on) {
       /* the texts of a package that the worker of a tool holds, read where the program of a test runs */
       packageTexts({ root, later: true }).setup(on);
+      folderTexts({ later: true }).setup(on);
       /* what the Tool builder's worker holds of Plicea, read then as well */
       pliceaSources({ root, later: true }).setup(on);
       on.onResolve({ filter: /^plicea:/ }, args => {

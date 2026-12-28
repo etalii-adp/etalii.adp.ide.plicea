@@ -44,6 +44,10 @@ const FORM_GOES_BY = new Set([
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */
 function formMay(file, named) {
   if (!named.startsWith('.')) {
+    /* the texts of a tool's own templates for the New Project wizard, which the build puts in it (folder-texts.mjs) */
+    if (named === 'folder-texts:./templates') {
+      return file.endsWith('/disk/wizard.ts');
+    }
     return FORM.test(named) || (file === HTML_READER + '.ts' && named === HTML_PARSER);
   }
   const reached = reachedBy(file, named).replace(/\.ts$/, '');

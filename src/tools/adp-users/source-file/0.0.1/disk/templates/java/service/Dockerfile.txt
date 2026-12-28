@@ -1,0 +1,12 @@
+# Build from this folder: docker build -t tasks-service .
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /source
+COPY . .
+RUN mvn --batch-mode package
+
+FROM eclipse-temurin:21-jre
+COPY --from=build /source/tasks-service/target/tasks-service.jar /tasks-service.jar
+ENV PORT=8080
+EXPOSE 8080
+USER nobody
+ENTRYPOINT ["java", "-jar", "/tasks-service.jar"]

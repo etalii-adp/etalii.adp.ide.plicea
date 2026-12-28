@@ -1,0 +1,33 @@
+import { type SubmitEvent, useState } from 'react';
+
+interface Props {
+  /* says whether the task was added */
+  onAdd: (title: string, due: string) => Promise<boolean>;
+}
+
+export function NewTask({ onAdd }: Props) {
+  const [title, setTitle] = useState('');
+  const [due, setDue] = useState('');
+
+  const add = async (event: SubmitEvent) => {
+    event.preventDefault();
+    if (await onAdd(title, due)) {
+      setTitle('');
+      setDue('');
+    }
+  };
+
+  return (
+    <form className="new-task" onSubmit={event => void add(event)}>
+      <label>
+        What has to be done
+        <input value={title} onChange={event => setTitle(event.target.value)} />
+      </label>
+      <label>
+        By
+        <input type="date" value={due} onChange={event => setDue(event.target.value)} />
+      </label>
+      <button type="submit">Add</button>
+    </form>
+  );
+}

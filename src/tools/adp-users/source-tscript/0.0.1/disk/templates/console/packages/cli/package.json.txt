@@ -1,0 +1,17 @@
+{
+  "name": "@task-tool/cli",
+  "version": "0.1.0",
+  "description": "The commands of the task tool.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "task-tool": "./src/main.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@task-tool/core": "*"
+  }
+}

@@ -1,0 +1,10 @@
+# Build from the folder of the workspace: docker build -f packages/service/Dockerfile -t tasks-service .
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json package-lock.json* ./
+COPY packages packages
+RUN npm install --omit=dev
+ENV PORT=8080
+EXPOSE 8080
+USER node
+CMD ["node", "packages/service/src/main.ts"]

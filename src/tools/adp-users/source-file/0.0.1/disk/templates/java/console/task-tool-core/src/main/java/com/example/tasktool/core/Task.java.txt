@@ -1,0 +1,6 @@
+package com.example.tasktool.core;
+
+import java.time.LocalDate;
+
+/** Something that has to be done, perhaps by a day. */
+public record Task(int id, String title, LocalDate due, boolean done) {}

@@ -51,6 +51,9 @@ declare module 'node:assert/strict' {
 }
 declare module 'plicea:*';
 declare module 'package-texts:*';
+declare module 'folder-texts:*' {
+  export const texts: Readonly<Record<string, string>>;
+}
 `;
 
 /* the syntax of the files of Plicea and of the language, which do not change while the worker runs */

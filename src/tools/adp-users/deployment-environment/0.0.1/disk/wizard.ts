@@ -2,6 +2,20 @@
    the Delivery area. */
 import type { WizardPart } from '../../../../../core/platform/kind';
 
+const environment = (address: string, copies: string, approval: boolean, keeps: string): object => ({
+  sections: [
+    [
+      'Environment',
+      [
+        ['Address', 'mono', address],
+        ['Copies of the service', 'num', copies],
+        ['Data', 'text', keeps],
+      ],
+    ],
+    ['Release', [['Approval needed', 'tog', approval]]],
+  ],
+});
+
 export const wizard = {
   options: [
     {
@@ -12,7 +26,7 @@ export const wizard = {
       at: 2,
     },
   ],
-  recipes: ({ all, item, group }) => [
+  recipes: ({ all, begun, group }) => [
     {
       id: 'delivery-environments',
       name: 'Environments',
@@ -24,7 +38,23 @@ export const wizard = {
         group(
           'Environments',
           ['environment'],
-          [item('Development', 'environment'), item('Staging', 'environment'), item('Production', 'environment')],
+          [
+            begun(
+              'Development',
+              'environment',
+              environment('http://localhost', '1', false, 'Three samples, on your own computer'),
+            ),
+            begun(
+              'Staging',
+              'environment',
+              environment('https://staging.example.com', '1', false, 'Made up, and as much as in production'),
+            ),
+            begun(
+              'Production',
+              'environment',
+              environment('https://www.example.com', '2', true, 'Real, with a backup every night'),
+            ),
+          ],
         ),
       ],
       at: 56,

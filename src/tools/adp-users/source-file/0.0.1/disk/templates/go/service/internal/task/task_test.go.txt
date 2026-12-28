@@ -1,0 +1,37 @@
+package task
+
+import (
+	"errors"
+	"testing"
+)
+
+func TestATaskNeedsATitle(t *testing.T) {
+	for _, title := range []string{"", "   "} {
+		if _, err := New(title, nil); !errors.Is(err, ErrNoTitle) {
+			t.Errorf("New(%q) gives %v", title, err)
+		}
+	}
+}
+
+func TestATaskIsFinishedOnce(t *testing.T) {
+	task, err := New("Call the plumber", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done, err := task.Finish()
+	if err != nil || !done.Done {
+		t.Fatalf("Finish gives %v, %v", done, err)
+	}
+	if _, err := done.Finish(); !errors.Is(err, ErrAlreadyDone) {
+		t.Errorf("a second Finish gives %v", err)
+	}
+}
+
+func TestWhatIsStillToBeDoneComesFirstByItsDay(t *testing.T) {
+	late := Day("2020-01-01")
+	tasks := []Task{{Title: "done", Done: true}, {Title: "some day"}, {Title: "late", Due: &late}}
+	Sort(tasks)
+	if tasks[0].Title != "late" || tasks[1].Title != "some day" || tasks[2].Title != "done" {
+		t.Errorf("the order is %v", tasks)
+	}
+}

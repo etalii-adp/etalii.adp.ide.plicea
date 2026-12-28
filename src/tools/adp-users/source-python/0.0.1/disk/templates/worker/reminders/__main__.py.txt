@@ -1,0 +1,44 @@
+"""A worker beside the Tasks service.
+
+It asks the service every ten seconds which tasks are late, and reminds of each once a day. TASKS_URL is where the service
+is, MESSAGING_URL where it hears what happened to a task.
+"""
+
+import json
+import os
+import time
+from datetime import UTC, datetime
+from urllib.request import urlopen
+
+from .late import Task, late_of
+from .messages import listen
+
+
+def tasks_of(service: str) -> list[Task]:
+    with urlopen(f"{service}/api/tasks", timeout=10) as answer:
+        return [Task(**one) for one in json.load(answer)]
+
+
+def main() -> None:
+    service = os.environ.get("TASKS_URL", "http://localhost:{{api}}")
+    print(f"Reminding of the late tasks of {service}", flush=True)
+    listen(os.environ.get("MESSAGING_URL"), lambda kind, task: print(f"{kind}: {task.title}", flush=True))
+    reminded: set[tuple[str, str]] = set()
+    while True:
+        today = datetime.now(UTC).date().isoformat()
+        try:
+            for task in late_of(tasks_of(service), today):
+                if (task.id, today) not in reminded:
+                    reminded.add((task.id, today))
+                    # send a mail where this writes a line
+                    print(f"Late since {task.due}: {task.title}", flush=True)
+        except OSError as error:
+            print(f"The Tasks service does not answer: {error}", flush=True)
+        time.sleep(10)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

@@ -1,0 +1,26 @@
+import { useColorScheme } from 'react-native';
+
+const light = {
+  background: '#f4f6f8',
+  surface: '#ffffff',
+  text: '#16191d',
+  quiet: '#5b6470',
+  line: '#d9dde3',
+  accent: '#1f6feb',
+  onAccent: '#ffffff',
+  late: '#b42318',
+};
+
+const dark: typeof light = {
+  background: '#16191d',
+  surface: '#20242a',
+  text: '#f4f6f8',
+  quiet: '#a3adba',
+  line: '#3a4048',
+  accent: '#6ea8fe',
+  onAccent: '#10151c',
+  late: '#ff9b8f',
+};
+
+/* The colours of the device's appearance. */
+export const useTheme = (): typeof light => (useColorScheme() === 'dark' ? dark : light);

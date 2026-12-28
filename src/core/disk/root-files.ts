@@ -17,7 +17,11 @@ export const SETTINGS_ATTRIBUTES: readonly string[] = ['text', 'eol=lf', 'merge=
    it. */
 export const ADP_PATTERN = '*' + SETTINGS_FILE;
 
-export const newIgnoreFile = (): string => IGNORED.map(name => name + '\n').join('');
+/** The .gitignore of a new project; built are the patterns of what the builds of its code leave behind. */
+export const newIgnoreFile = (built: readonly string[] = []): string =>
+  [...IGNORED, ...(built.length ? ['', '# what the builds of the code leave behind', ...built] : [])]
+    .map(line => line + '\n')
+    .join('');
 export const newAttributesFile = (): string => `${ADP_PATTERN} ${SETTINGS_ATTRIBUTES.join(' ')}\n`;
 
 /* The lines of such a file, without the space and the CR around them. A line that is commented out begins with its

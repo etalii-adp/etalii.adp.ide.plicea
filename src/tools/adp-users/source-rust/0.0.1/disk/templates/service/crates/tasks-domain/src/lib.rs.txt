@@ -1,0 +1,97 @@
+//! What a task is, and the rules it keeps.
+
+use std::fmt;
+
+use chrono::NaiveDate;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+const LONGEST_TITLE: usize = 200;
+
+/// Something that has to be done, perhaps by a day.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Task {
+    pub id: Uuid,
+    pub title: String,
+    pub due: Option<NaiveDate>,
+    pub done: bool,
+}
+
+/// What a task refuses.
+#[derive(Debug, PartialEq)]
+pub enum Refused {
+    NoTitle,
+    LongTitle,
+    AlreadyDone,
+}
+
+impl fmt::Display for Refused {
+    fn fmt(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NoTitle => write!(to, "A task needs a title."),
+            Self::LongTitle => write!(to, "A title has at most {LONGEST_TITLE} characters."),
+            Self::AlreadyDone => write!(to, "This task is done already."),
+        }
+    }
+}
+
+impl std::error::Error for Refused {}
+
+impl Task {
+    /// A new task, which is not done yet. It needs a title.
+    pub fn new(title: &str, due: Option<NaiveDate>) -> Result<Self, Refused> {
+        let title = title.trim();
+        if title.is_empty() {
+            return Err(Refused::NoTitle);
+        }
+        if title.chars().count() > LONGEST_TITLE {
+            return Err(Refused::LongTitle);
+        }
+        Ok(Self { id: Uuid::new_v4(), title: title.to_owned(), due, done: false })
+    }
+
+    /// The same task, done. A task is finished once.
+    pub fn finish(self) -> Result<Self, Refused> {
+        if self.done {
+            return Err(Refused::AlreadyDone);
+        }
+        Ok(Self { done: true, ..self })
+    }
+}
+
+/// Puts what is still to be done first, by its day.
+pub fn in_order(mut tasks: Vec<Task>) -> Vec<Task> {
+    tasks.sort_by_cached_key(|task| (task.done, task.due.unwrap_or(NaiveDate::MAX), task.title.clone()));
+    tasks
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_task_needs_a_title() {
+        assert_eq!(Task::new("", None), Err(Refused::NoTitle));
+        assert_eq!(Task::new("   ", None), Err(Refused::NoTitle));
+    }
+
+    #[test]
+    fn a_task_is_finished_once() -> Result<(), Refused> {
+        let done = Task::new("Call the plumber", None)?.finish()?;
+        assert!(done.done);
+        assert_eq!(done.finish(), Err(Refused::AlreadyDone));
+        Ok(())
+    }
+
+    #[test]
+    fn what_is_still_to_be_done_comes_first_by_its_day() -> Result<(), Refused> {
+        let tasks = in_order(vec![
+            Task::new("done", None)?.finish()?,
+            Task::new("some day", None)?,
+            Task::new("late", NaiveDate::from_ymd_opt(2020, 1, 1))?,
+        ]);
+        let titles: Vec<_> = tasks.iter().map(|task| task.title.as_str()).collect();
+        assert_eq!(titles, ["late", "some day", "done"]);
+        Ok(())
+    }
+}

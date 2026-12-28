@@ -1,0 +1,38 @@
+/* What the page knows of a task, and how it asks the Tasks service. */
+export interface Task {
+  id: string;
+  title: string;
+  /* the day it is due, as 2030-05-01 */
+  due: string | null;
+  done: boolean;
+}
+
+/* Asks the service, and throws what it says where it refuses. */
+async function ask(method: string, path = '', body?: object): Promise<Response> {
+  let answer: Response;
+  try {
+    answer = await fetch(`/api/tasks${path}`, {
+      method,
+      ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
+    });
+  } catch {
+    throw new Error('The Tasks service does not answer. Is it running?');
+  }
+  if (!answer.ok) {
+    const said = (await answer.json().catch(() => ({}))) as { error?: string };
+    throw new Error(said.error ?? 'The Tasks service does not answer. Is it running?');
+  }
+  return answer;
+}
+
+export const listTasks = async (): Promise<Task[]> => (await ask('GET')).json();
+export const addTask = (title: string, due: string): Promise<unknown> => ask('POST', '', { title, due: due || null });
+export const finishTask = (id: string): Promise<unknown> => ask('POST', `/${id}/finish`);
+export const removeTask = (id: string): Promise<unknown> => ask('DELETE', `/${id}`);
+
+/* A task is late once its day has passed and it is not done. */
+export const isLate = (task: Task, today = new Date().toLocaleDateString('sv')): boolean =>
+  !task.done && task.due !== null && task.due < today;
+
+export const dayInWords = (day: string): string =>
+  new Date(`${day}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });

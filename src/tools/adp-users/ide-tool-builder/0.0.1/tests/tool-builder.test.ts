@@ -145,6 +145,14 @@ test('a tool Plicea comes with is copied as one of its own, and as a new version
   assert.deepEqual((await next.make<BuiltSaid>('build')).findings, []);
 });
 
+test('a tool with templates for the New Project wizard is copied with them, and its package holds their texts', async () => {
+  const copy = projectOf(newDocument('Depot'));
+  await copy.make('copy_tool', { tool: 'platform-data-store', as: 'derived' });
+  assert.ok([...copy.files.keys()].some(path => path.endsWith('/disk/templates/postgres/compose.yaml.txt')));
+  assert.deepEqual((await copy.make<BuiltSaid>('load')).findings, []);
+  assert.match(copy.loaded?.['service.js'] ?? '', /exports\.texts = \{[^\n]*"postgres\/compose\.yaml":"/);
+});
+
 test('a tool is made with another one that is built in the project', async () => {
   const project = projectOf({
     ...made('User of it', 'designer', ending('.user.yaml')),

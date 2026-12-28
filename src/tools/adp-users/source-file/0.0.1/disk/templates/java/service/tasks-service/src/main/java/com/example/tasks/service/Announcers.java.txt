@@ -1,0 +1,100 @@
+package com.example.tasks.service;
+
+{{#kafka|rabbitmq}}
+import com.example.tasks.domain.Task;
+{{/}}
+{{#rabbitmq}}
+import com.rabbitmq.client.BuiltinExchangeType;
+import com.rabbitmq.client.Channel;
+import com.rabbitmq.client.ConnectionFactory;
+import java.io.IOException;
+{{/}}
+{{#kafka|rabbitmq}}
+import java.util.Map;
+{{/}}
+{{#kafka}}
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.serialization.ByteArraySerializer;
+import org.apache.kafka.common.serialization.StringSerializer;
+{{/}}
+import tools.jackson.databind.json.JsonMapper;
+
+/** The ways to tell what happened to a task. */
+final class Announcers {
+    private Announcers() {}
+
+    /** Chooses one, by the address of the messaging (MESSAGING_URL); without it, nobody is told. */
+    static Announcer at(String address, JsonMapper json) {
+        if (address.isEmpty()) {
+            return (happened, task) -> {};
+        }
+{{#kafka}}
+        if (address.startsWith("kafka://")) {
+            return new ToKafka(address.substring("kafka://".length()), json);
+        }
+{{/}}
+{{#rabbitmq}}
+        if (address.startsWith("amqp")) {
+            return new ToRabbit(address, json);
+        }
+{{/}}
+        throw new IllegalArgumentException("MESSAGING_URL names messaging this service cannot use.");
+    }
+{{#kafka|rabbitmq}}
+
+    private static byte[] message(JsonMapper json, String happened, Task task) {
+        return json.writeValueAsBytes(Map.of("type", happened, "task", task));
+    }
+{{/}}
+{{#kafka}}
+
+    /** Writes what happened to the topic "tasks" of Kafka, in order for each task. */
+    private static final class ToKafka implements Announcer {
+        private final KafkaProducer<String, byte[]> producer;
+        private final JsonMapper json;
+
+        ToKafka(String servers, JsonMapper json) {
+            this.json = json;
+            Map<String, Object> settings = Map.of(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, servers);
+            producer = new KafkaProducer<>(settings, new StringSerializer(), new ByteArraySerializer());
+        }
+
+        @Override
+        public void say(String happened, Task task) {
+            producer.send(new ProducerRecord<>("tasks", task.id().toString(), message(json, happened, task)));
+            producer.flush();
+        }
+    }
+{{/}}
+{{#rabbitmq}}
+
+    /** Sends what happened to the exchange "tasks" of RabbitMQ, which hands every queue bound to it a copy. */
+    private static final class ToRabbit implements Announcer {
+        private final Channel channel;
+        private final JsonMapper json;
+
+        ToRabbit(String address, JsonMapper json) {
+            this.json = json;
+            try {
+                var factory = new ConnectionFactory();
+                factory.setUri(address);
+                channel = factory.newConnection("tasks").createChannel();
+                channel.exchangeDeclare("tasks", BuiltinExchangeType.FANOUT, true);
+            } catch (Exception refused) {
+                throw new IllegalStateException("RabbitMQ does not answer at MESSAGING_URL.", refused);
+            }
+        }
+
+        @Override
+        public synchronized void say(String happened, Task task) {
+            try {
+                channel.basicPublish("tasks", "", null, message(json, happened, task));
+            } catch (IOException gone) {
+                throw new IllegalStateException("RabbitMQ does not answer.", gone);
+            }
+        }
+    }
+{{/}}
+}

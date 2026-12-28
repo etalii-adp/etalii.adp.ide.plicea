@@ -1,0 +1,91 @@
+package com.example.tasks
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import com.example.tasks.core.Task
+
+@Composable
+fun TasksScreen(model: TasksViewModel) {
+    Scaffold { inside ->
+        LazyColumn(
+            Modifier.padding(inside),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item { Text("Tasks", style = MaterialTheme.typography.headlineLarge) }
+            item { NewTask(model) }
+            if (model.tasks.isEmpty()) {
+                item { Text("Nothing to do.") }
+            }
+            items(model.tasks, key = Task::id) { task ->
+                TaskRow(task, onFinish = { model.finish(task) }, onRemove = { model.remove(task) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewTask(model: TasksViewModel) {
+    OutlinedTextField(
+        value = model.title,
+        onValueChange = { model.title = it },
+        label = { Text("What has to be done") },
+        isError = model.problem != null,
+        supportingText = model.problem?.let { problem -> { Text(problem) } },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = model.due,
+            onValueChange = { model.due = it },
+            label = { Text("By, as 2030-05-01") },
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        Button(onClick = model::add) { Text("Add") }
+    }
+}
+
+@Composable
+private fun TaskRow(task: Task, onFinish: () -> Unit, onRemove: () -> Unit) {
+    Card {
+        ListItem(
+            headlineContent = {
+                Text(task.title, textDecoration = if (task.done) TextDecoration.LineThrough else null)
+            },
+            supportingContent = task.due?.let { due ->
+                {
+                    val colors = MaterialTheme.colorScheme
+                    Text("by $due", color = if (task.isLate()) colors.error else colors.onSurfaceVariant)
+                }
+            },
+            trailingContent = {
+                Row {
+                    if (!task.done) {
+                        TextButton(onClick = onFinish) { Text("Done") }
+                    }
+                    TextButton(onClick = onRemove) { Text("Remove") }
+                }
+            },
+        )
+    }
+}

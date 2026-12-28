@@ -1,6 +1,8 @@
 /* What a platform service brings to the New Project wizard: where a solution runs, and the services of each way of
    hosting it, the managed services of its stores and messaging and an identity provider, in the Platform area. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { present } from '../../../../../core/platform/present';
+import { texts } from 'folder-texts:./templates';
 
 const HOSTING = [
   ['paas', 'Platform as a service', 'Managed hosting, databases and secrets'],
@@ -19,10 +21,47 @@ const MANAGED = [
   ['bus', 'Message bus namespace'],
 ] as const;
 
+/* what each service is for, and where it is first decided how large it is */
+const FOR: Readonly<Record<string, readonly [purpose: string, size: string]>> = {
+  'Application hosting': ['Runs the service from its container image', 'Two small instances'],
+  'Secrets vault': ['Keeps DATABASE_URL and MESSAGING_URL, so that no file does', 'Standard'],
+  Monitoring: ['Gathers logs, and warns when /health does not answer', 'Thirty days of logs'],
+  'Managed PostgreSQL': ['Keeps the tasks', 'Two cores, 32 GB'],
+  'Managed SQL Server': ['Keeps the tasks', 'Two cores, 32 GB'],
+  'Managed MongoDB': ['Keeps the tasks', 'Two cores, 32 GB'],
+  'Managed Redis': ['Keeps answers that are slow to make', '1 GB'],
+  'Storage account': ['Keeps files that belong to a task', 'Standard, in two places'],
+  'Managed Kafka': ['Carries what happened to a task, on the topic tasks', 'Basic, three partitions'],
+  'Managed RabbitMQ': ['Carries what happened to a task, on the exchange tasks', 'Three small nodes'],
+  'Message bus namespace': ['Carries what happened to a task, on the topic tasks', 'Standard'],
+  'Container cluster': ['Runs the images of the services', 'Three small nodes'],
+  'Container registry': ['Keeps the images the build makes', 'Basic'],
+  Ingress: ['Sends /api on to the service', 'One address'],
+  'Function app': ['Runs a function for each endpoint, only when it is asked', 'Paid by use'],
+  'API management': ['The front door of the functions: keys, limits and versions', 'Paid by use'],
+  'Application server': ['Runs the service from its container image', 'Two cores, 4 GB'],
+  'Reverse proxy': ['Takes in what comes from outside, and keeps the certificates', 'One core, 1 GB'],
+  'Identity provider': ['Says who signs in. The service asks nobody to sign in yet', 'By the number of people'],
+};
+const settings = (name: string): object => {
+  const [purpose, size] = present(FOR[name], name);
+  return {
+    sections: [
+      [
+        'Service',
+        [
+          ['For', 'text', purpose],
+          ['Size to start with', 'text', size],
+        ],
+      ],
+    ],
+  };
+};
+
 export const wizard = {
   options: HOSTING.map(([id, label, about], at) => ({ question: 'hosting', id, label, about, at })),
-  recipes: ({ backed, askedOf, item }) => {
-    const service = (...names: string[]) => names.map(name => item(name, 'platformservice'));
+  recipes: ({ backed, askedOf, begun, template }) => {
+    const service = (...names: string[]) => names.map(name => begun(name, 'platformservice', settings(name)));
     return [
       {
         id: 'host-paas',
@@ -50,8 +89,11 @@ export const wizard = {
         area: 'Platform',
         sizes: backed,
         needs: ['kubernetes'],
-        about: 'A cluster, the registry its images come from, and the way in.',
-        elements: service('Container cluster', 'Container registry', 'Ingress'),
+        about: 'A cluster, the registry its images come from, the way in, and the manifests of the service.',
+        elements: [
+          ...service('Container cluster', 'Container registry', 'Ingress'),
+          template(texts, { from: 'kubernetes', name: 'Manifests', folder: 'manifests' }),
+        ],
         at: 48,
       },
       {

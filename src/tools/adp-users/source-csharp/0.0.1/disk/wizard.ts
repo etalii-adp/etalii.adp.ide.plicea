@@ -2,12 +2,16 @@
    are of. */
 import type { WizardPart } from '../../../../../core/platform/kind';
 import { nth } from '../../../../../core/platform/present';
+import { texts } from 'folder-texts:./templates';
 
 const pascal = (words: string): string =>
   words
     .split(' ')
     .map(word => nth(word, 0).toUpperCase() + word.slice(1))
     .join('');
+
+/* what its builds leave behind */
+const BUILT = ['bin/', 'obj/', '.vs/', '*.user'];
 
 export const wizard = {
   languages: [
@@ -21,6 +25,31 @@ export const wizard = {
       file: 'csharp',
       main: 'Program.cs',
       named: word => pascal(word) + '.cs',
+      port: 5081,
+      texts,
+      templates: {
+        console: {
+          from: 'console',
+          name: 'C# task tool',
+          folder: 'TaskTool',
+          ignores: BUILT,
+          tools: { 'TaskTool.Tests': ['adp/code-net-tests-xunit'] },
+        },
+        service: {
+          from: 'service',
+          name: 'Tasks',
+          folder: 'Tasks',
+          ignores: BUILT,
+          tools: { 'Tasks.Tests': ['adp/code-net-tests-xunit'] },
+        },
+        worker: {
+          from: 'worker',
+          name: 'Reminders',
+          folder: 'Reminders',
+          ignores: BUILT,
+          tools: { 'Reminders.Tests': ['adp/code-net-tests-xunit'] },
+        },
+      },
       at: 0,
     },
   ],

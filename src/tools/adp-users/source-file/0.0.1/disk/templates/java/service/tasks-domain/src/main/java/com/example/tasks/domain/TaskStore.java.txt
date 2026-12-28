@@ -1,0 +1,22 @@
+package com.example.tasks.domain;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Where the tasks are kept. It has its database ready once it is made. */
+public interface TaskStore {
+    /** What it is called where the service says how it is. */
+    String name();
+
+    /** Every task: first what is still to be done, by its day. */
+    List<Task> list();
+
+    Optional<Task> find(UUID id);
+
+    /** Keeps a new task, or the changes of one that is there. */
+    void save(Task task);
+
+    /** Whether there was such a task to remove. */
+    boolean remove(UUID id);
+}

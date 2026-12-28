@@ -1,0 +1,44 @@
+"""The tasks, and the rules they keep."""
+
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+
+
+class TaskRefused(Exception):
+    """What was asked cannot be done; the message says why."""
+
+
+@dataclass(frozen=True)
+class Task:
+    """Something that has to be done, perhaps by a day (2030-05-01)."""
+
+    id: int
+    title: str
+    due: str | None = None
+    done: bool = False
+
+
+class TaskList:
+    def __init__(self, tasks: Iterable[Task] = ()) -> None:
+        self._tasks = {task.id: task for task in tasks}
+
+    @property
+    def all(self) -> list[Task]:
+        """What is still to be done comes first, by its day."""
+        return sorted(self._tasks.values(), key=lambda task: (task.done, task.due or "9999", task.id))
+
+    def add(self, title: str, due: str | None = None) -> Task:
+        if not title.strip():
+            raise TaskRefused("A task needs a title.")
+        task = Task(max(self._tasks, default=0) + 1, title.strip(), due)
+        self._tasks[task.id] = task
+        return task
+
+    def finish(self, id: int) -> Task:
+        task = self._tasks.get(id)
+        if task is None:
+            raise TaskRefused(f"There is no task {id}.")
+        if task.done:
+            raise TaskRefused(f"Task {id} is done already.")
+        self._tasks[id] = replace(task, done=True)
+        return self._tasks[id]

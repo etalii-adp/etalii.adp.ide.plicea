@@ -1,0 +1,43 @@
+[package]
+name = "tasks-service"
+description = "Answers for the tasks over HTTP, and keeps them"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+axum = "0.8"
+chrono.workspace = true
+{{#mongodb}}
+futures-util = "0.3"
+{{/}}
+{{#rabbitmq}}
+lapin = "4"
+{{/}}
+{{#mongodb}}
+mongodb = "3"
+{{/}}
+{{#kafka}}
+rskafka = "0.6"
+{{/}}
+serde.workspace = true
+serde_json = "1"
+tasks-domain.workspace = true
+{{#sqlserver}}
+tiberius = { version = "0.13", default-features = false, features = ["chrono", "tds73"] }
+{{/}}
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+{{#postgres}}
+tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-uuid-1"] }
+{{/}}
+{{#sqlserver}}
+tokio-util = { version = "0.7", features = ["compat"] }
+{{/}}
+tower-http = { version = "0.7", features = ["cors"] }
+uuid.workspace = true
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = "0.5"

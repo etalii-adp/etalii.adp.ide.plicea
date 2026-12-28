@@ -1,0 +1,12 @@
+# Architecture
+
+One tool in two parts, so that what it knows can be tested without a command line.
+
+| Part | Knows | Does not know |
+| --- | --- | --- |
+| The core | What a task is, its rules, and the file the list is kept in. | How somebody asks for it. |
+| The commands | What somebody types, what is printed, and the code the tool ends with. | How a task is kept. |
+
+A command reads the file, changes the list and writes the file again. What the core refuses, the command prints as one line on the error output, and the tool ends with a code other than 0, so that a script notices.
+
+When you add something, ask first which of the two has to know it.

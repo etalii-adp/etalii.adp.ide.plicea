@@ -15,6 +15,8 @@ const NAME = 'plicea:sources';
 /* a file larger than this is a table of data nobody writes a tool against */
 const LARGEST = 200_000;
 const KEPT = /\.(?:tsx?|css|json|md)$/;
+/* and the templates of a tool, which its disk/wizard.ts takes in as texts (folder-texts.mjs) */
+const TEMPLATE = /\/disk\/templates\/.*\.txt$/;
 /* the pages that say how a tool is made and what it reaches */
 const PAGES = ['tools', 'system-tools', 'kinds', 'architecture', 'project-format'];
 /* the packages of npm whose declarations are held beside those Plicea lends (tool-modules.mjs), because the declarations
@@ -49,7 +51,7 @@ function walk(root, folder, take, kept = KEPT) {
       if (entry.name !== 'tests' && entry.name !== 'node_modules') {
         walk(root, path, take, kept);
       }
-    } else if (kept.test(entry.name)) {
+    } else if (kept.test(entry.name) || TEMPLATE.test(path)) {
       take(path);
     }
   }

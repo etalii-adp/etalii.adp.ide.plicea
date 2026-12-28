@@ -1,0 +1,51 @@
+import Foundation
+import Observation
+import TasksCore
+
+/// What the screen of the tasks shows, and what its buttons do.
+@MainActor
+@Observable
+final class TasksModel {
+    private(set) var tasks: [TaskItem] = []
+    private(set) var problem: String?
+    var title = ""
+    var hasDay = false
+    var due = Date.now
+
+    private let client: TasksClient
+
+    init(client: TasksClient) {
+        self.client = client
+    }
+
+    func refresh() async {
+        await run {}
+    }
+
+    func add() async {
+        await run {
+            try await client.add(title: title, due: hasDay ? day(of: due) : nil)
+            title = ""
+            hasDay = false
+        }
+    }
+
+    func finish(_ task: TaskItem) async {
+        await run { try await client.finish(task) }
+    }
+
+    func remove(_ task: TaskItem) async {
+        await run { try await client.remove(task) }
+    }
+
+    /// Does something, and shows the tasks as they are then.
+    private func run(_ does: () async throws -> Void) async {
+        do {
+            try await does()
+            tasks = try await client.list()
+            problem = nil
+        } catch {
+            problem = error.localizedDescription
+        }
+    }
+}

@@ -1,0 +1,14 @@
+import { expect, test } from 'vitest';
+import { isLate } from './tasks';
+
+const task = { id: '1', title: 'Call the plumber', due: '2026-05-01', done: false };
+
+test('a task is late once its day has passed', () => {
+  expect(isLate(task, '2026-05-01')).toBe(false);
+  expect(isLate(task, '2026-05-02')).toBe(true);
+});
+
+test('what is done or has no day is never late', () => {
+  expect(isLate({ ...task, done: true }, '2026-05-02')).toBe(false);
+  expect(isLate({ ...task, due: null }, '2026-05-02')).toBe(false);
+});

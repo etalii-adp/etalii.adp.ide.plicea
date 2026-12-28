@@ -12,7 +12,7 @@ export const wizard = {
       at: 5,
     },
   ],
-  recipes: ({ backed, item, group }) => [
+  recipes: ({ backed, begun, group }) => [
     {
       id: 'data-lakehouse',
       name: 'Data lakehouse',
@@ -22,7 +22,25 @@ export const wizard = {
       about: 'Data that comes in from sources, through pipelines, into tables for analysis.',
       elements: [
         group('Sources', ['source']),
-        group('Pipelines', ['pipeline'], [item('First ingestion', 'pipeline')]),
+        group(
+          'Pipelines',
+          ['pipeline'],
+          [
+            begun('First ingestion', 'pipeline', {
+              nodes: [
+                { n: 'Read the tasks', t: 'Source', x: 0, y: 0 },
+                { n: 'Check their fields', t: 'Validate', x: 1, y: 0 },
+                { n: 'Work out which were late', t: 'Transform', x: 2, y: 0 },
+                { n: 'Write the table', t: 'Sink', x: 3, y: 0 },
+              ],
+              edges: [
+                [0, 1],
+                [1, 2],
+                [2, 3],
+              ],
+            }),
+          ],
+        ),
         group('Tables', ['schema']),
       ],
       at: 33,

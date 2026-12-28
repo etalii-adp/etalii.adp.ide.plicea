@@ -1,0 +1,98 @@
+{{#kafka|rabbitmq}}
+using System.Text.Json;
+{{/}}
+{{#kafka}}
+using Confluent.Kafka;
+{{/}}
+{{#rabbitmq}}
+using RabbitMQ.Client;
+{{/}}
+using Tasks.Domain;
+
+namespace Tasks.Api;
+
+/// <summary>Tells the other parts of the solution what happened to a task.</summary>
+public interface IAnnouncer
+{
+    Task SayAsync(string happened, TaskItem task, CancellationToken cancel);
+}
+
+/// <summary>Chooses how that is told, by the address of the messaging (MESSAGING_URL).</summary>
+public static class Announcers
+{
+    public static IAnnouncer From(string? address) => address switch
+    {
+        null or "" => new SilentAnnouncer(),
+{{#rabbitmq}}
+        _ when address.StartsWith("amqp", StringComparison.OrdinalIgnoreCase) => new RabbitAnnouncer(address),
+{{/}}
+{{#kafka}}
+        _ when address.StartsWith("kafka://", StringComparison.OrdinalIgnoreCase) => new KafkaAnnouncer(address),
+{{/}}
+        _ => throw new InvalidOperationException("MESSAGING_URL names messaging this service cannot use."),
+    };
+}
+
+/// <summary>Tells nobody, where there is no messaging.</summary>
+public sealed class SilentAnnouncer : IAnnouncer
+{
+    public Task SayAsync(string happened, TaskItem task, CancellationToken cancel) => Task.CompletedTask;
+}
+{{#kafka}}
+
+/// <summary>Writes what happened to the topic "tasks" of Kafka, in order for each task.</summary>
+public sealed class KafkaAnnouncer(string address) : IAnnouncer, IDisposable
+{
+    private readonly IProducer<string, string> _producer = new ProducerBuilder<string, string>(
+        new ProducerConfig { BootstrapServers = address["kafka://".Length..] }).Build();
+
+    public Task SayAsync(string happened, TaskItem task, CancellationToken cancel) =>
+        _producer.ProduceAsync("tasks", new Message<string, string>
+        {
+            Key = task.Id.ToString(),
+            Value = JsonSerializer.Serialize(new { type = happened, task }, JsonSerializerOptions.Web),
+        }, cancel);
+
+    public void Dispose() => _producer.Dispose();
+}
+{{/}}
+{{#rabbitmq}}
+
+/// <summary>Sends what happened to the exchange "tasks" of RabbitMQ, which hands every queue bound to it a copy.</summary>
+public sealed class RabbitAnnouncer(string address) : IAnnouncer, IAsyncDisposable
+{
+    private readonly SemaphoreSlim _one = new(1);
+    private IConnection? _connection;
+    private IChannel? _channel;
+
+    public async Task SayAsync(string happened, TaskItem task, CancellationToken cancel)
+    {
+        /* a channel is used by one at a time */
+        await _one.WaitAsync(cancel);
+        try
+        {
+            _connection ??= await new ConnectionFactory { Uri = new Uri(address) }.CreateConnectionAsync(cancel);
+            if (_channel is null)
+            {
+                _channel = await _connection.CreateChannelAsync(cancellationToken: cancel);
+                await _channel.ExchangeDeclareAsync("tasks", "fanout", durable: true, cancellationToken: cancel);
+            }
+            var body = JsonSerializer.SerializeToUtf8Bytes(new { type = happened, task }, JsonSerializerOptions.Web);
+            await _channel.BasicPublishAsync("tasks", "", body, cancel);
+        }
+        finally
+        {
+            _one.Release();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_connection is not null)
+        {
+            await _connection.DisposeAsync();
+        }
+        _one.Dispose();
+    }
+}
+{{/}}

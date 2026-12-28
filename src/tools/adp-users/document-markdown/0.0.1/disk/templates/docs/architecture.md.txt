@@ -1,0 +1,61 @@
+# Architecture
+
+The solution keeps tasks. It is small, but its parts are apart as they are in a large one, so that each can grow by itself.
+
+## Its parts
+
+| Part | Does | Asks |
+| --- | --- | --- |
+{{#react|angular|vue|blazor|served}}
+| The web client | Shows the tasks in a browser, and lets somebody add, finish and remove one. | The service, over HTTP |
+{{/}}
+{{#reactnative|flutter|maui|swift|kotlin}}
+| The mobile app | Does the same on a phone. | The service, over HTTP |
+{{/}}
+{{#postgres|sqlserver|mongodb}}
+| The service | Has the API and the rules: a task needs a title, and is finished only once. | The database |
+{{/}}
+{{^postgres|sqlserver|mongodb}}
+| The service | Has the API and the rules: a task needs a title, and is finished only once. | Nobody: it keeps the tasks in memory |
+{{/}}
+{{#postgres}}
+| PostgreSQL | Keeps the tasks. | |
+{{/}}
+{{#sqlserver}}
+| SQL Server | Keeps the tasks. | |
+{{/}}
+{{#mongodb}}
+| MongoDB | Keeps the tasks. | |
+{{/}}
+{{#redis}}
+| Redis | Is there for answers that are slow to make. The service does not use it yet. | |
+{{/}}
+{{#blob}}
+| Object storage | Is there for the files of a task. The service does not use it yet. | |
+{{/}}
+{{#kafka}}
+| Kafka | Carries what happened to a task to whoever wants to know. | |
+{{/}}
+{{#rabbitmq}}
+| RabbitMQ | Carries what happened to a task to whoever wants to know. | |
+{{/}}
+
+## Inside the service
+
+The rules are in a project of their own, which knows nothing of HTTP and nothing of a database. The API asks it, and a store keeps what it says. That is why the tests of the rules need nothing to run, and why another database is a change in one file.
+
+Without an address of a database, the store is the memory of the service. That is enough to try something, and is gone when it stops.
+
+## The API
+
+| Request | Does | Answers |
+| --- | --- | --- |
+| `GET /health` | Says whether the service is there, and where it keeps the tasks. | 200 |
+| `GET /api/tasks` | Gives every task. | 200 |
+| `POST /api/tasks` | Adds one, with a `title` and maybe a `due` day. | 201, or 400 with why not |
+| `POST /api/tasks/{id}/finish` | Finishes one. | 200, 404 when nobody knows it, 409 when it was done already |
+| `DELETE /api/tasks/{id}` | Removes one. | 204, or 404 |
+
+## What is not there yet
+
+Nobody has to sign in, so do not put it on the internet as it is. Decide who may see whose tasks first; that changes the rules, the table and the API.

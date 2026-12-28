@@ -1,0 +1,56 @@
+import { Component, signal } from '@angular/core';
+import { NewTask } from './new-task';
+import { TaskList } from './task-list';
+import { type Task, addTask, finishTask, listTasks, removeTask } from './tasks';
+
+@Component({
+  selector: 'app-root',
+  imports: [NewTask, TaskList],
+  template: `
+    <main>
+      <h1>Tasks</h1>
+      <app-new-task [(title)]="title" [(due)]="due" (add)="add()" />
+      @if (problem()) {
+        <p class="problem" role="alert">{{ problem() }}</p>
+      }
+      <app-task-list [tasks]="tasks()" (finish)="finish($event)" (remove)="remove($event)" />
+    </main>
+  `,
+})
+export class App {
+  protected readonly tasks = signal<Task[]>([]);
+  protected readonly problem = signal('');
+  protected readonly title = signal('');
+  protected readonly due = signal('');
+
+  constructor() {
+    void this.run();
+  }
+
+  protected add(): void {
+    void this.run(async () => {
+      await addTask(this.title(), this.due());
+      this.title.set('');
+      this.due.set('');
+    });
+  }
+
+  protected finish(task: Task): void {
+    void this.run(() => finishTask(task.id));
+  }
+
+  protected remove(task: Task): void {
+    void this.run(() => removeTask(task.id));
+  }
+
+  /* does something, and shows the tasks as they are then */
+  private async run(does?: () => Promise<unknown>): Promise<void> {
+    try {
+      await does?.();
+      this.tasks.set(await listTasks());
+      this.problem.set('');
+    } catch (error) {
+      this.problem.set(error instanceof Error ? error.message : String(error));
+    }
+  }
+}

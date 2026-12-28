@@ -1,0 +1,10 @@
+{
+  "TasksUrl": "http://localhost:{{api}}",
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning",
+      "System.Net.Http": "Warning"
+    }
+  }
+}

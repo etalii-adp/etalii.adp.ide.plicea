@@ -310,7 +310,7 @@ test('a made project is composed further as any other, and Undo leaves it what i
   const root = project.solution.root;
   assert.deepEqual(names(root), ['Applications', 'Project brief']);
   const app = nth(present(child(root, 'Applications').children, "child(root, 'Applications').children"), 0);
-  assert.equal(app.kind, 'netproj');
+  assert.equal(app.kind, 'netsln');
   /* the area takes more of what the recipe put there, and the root takes another area */
   const second = await project.solution.add(child(root, 'Applications'), 'netproj');
   assert.equal(second.item.parent, child(root, 'Applications'));
@@ -343,7 +343,7 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
   });
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), ['Applications', 'Project brief']);
-  assert.equal(nth(present(child(project.solution.root, 'Applications').children, 'its children'), 0).kind, 'pyproj');
+  assert.equal(nth(present(child(project.solution.root, 'Applications').children, 'its children'), 0).kind, 'pysln');
 
   const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
   const none = await opened(storage, bare.id);

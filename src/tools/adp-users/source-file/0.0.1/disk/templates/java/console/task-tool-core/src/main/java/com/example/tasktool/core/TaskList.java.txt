@@ -1,0 +1,47 @@
+package com.example.tasktool.core;
+
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.TreeMap;
+
+/** The tasks, and the rules they keep. */
+public class TaskList {
+    private static final Comparator<Task> ORDER = Comparator.comparing(Task::done)
+            .thenComparing(Task::due, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(Task::id);
+
+    private final TreeMap<Integer, Task> tasks = new TreeMap<>();
+
+    public TaskList(Collection<Task> tasks) {
+        tasks.forEach(task -> this.tasks.put(task.id(), task));
+    }
+
+    /** What is still to be done comes first, by its day. */
+    public List<Task> inOrder() {
+        return tasks.values().stream().sorted(ORDER).toList();
+    }
+
+    public Task add(String title, LocalDate due) {
+        if (title.isBlank()) {
+            throw new IllegalArgumentException("A task needs a title.");
+        }
+        var task = new Task(tasks.isEmpty() ? 1 : tasks.lastKey() + 1, title.strip(), due, false);
+        tasks.put(task.id(), task);
+        return task;
+    }
+
+    public Task finish(int id) {
+        var task = tasks.get(id);
+        if (task == null) {
+            throw new IllegalArgumentException("There is no task " + id + ".");
+        }
+        if (task.done()) {
+            throw new IllegalArgumentException("Task " + id + " is done already.");
+        }
+        var done = new Task(id, task.title(), task.due(), true);
+        tasks.put(id, done);
+        return done;
+    }
+}

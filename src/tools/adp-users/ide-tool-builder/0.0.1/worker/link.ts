@@ -3,7 +3,7 @@
    (scripts/tool-modules.mjs, scripts/tool-package.mjs). What cannot be there when the tool runs is a finding. */
 import type { CodeFinding } from '../model/work';
 import { type TypeScript, importsIn, lineAt } from './compiler';
-import { type Plicea, type Tree, faceOf, lentName, toolAt } from './plicea';
+import { type Plicea, type Tree, faceOf, holdsTexts, lentName, toolAt } from './plicea';
 
 export type Side = 'client' | 'service' | 'worker';
 
@@ -37,6 +37,8 @@ const FACES = {
   worker: [],
 } as const satisfies Record<Side, readonly string[]>;
 export const WORK = 'worker/worker.ts';
+/* an import of the texts of a folder, as the templates of a disk/wizard.ts */
+const FOLDER_TEXTS = 'folder-texts:';
 
 /** What a side exports, as pairs of its name and the module with the name in it. */
 export interface Exported {
@@ -119,7 +121,7 @@ class Linker {
     const leads = new Map<string, Leads>();
     this.files.set(path, leads);
     const text = this.tree.text(path) ?? '';
-    if (path.endsWith('.json')) {
+    if (path.endsWith('.json') || holdsTexts(path)) {
       return;
     }
     if (path.endsWith('.tsx')) {
@@ -154,6 +156,17 @@ class Linker {
       names.forEach(one => has.add(one));
       this.imports.set(name, has);
     };
+    if (module.startsWith(FOLDER_TEXTS)) {
+      const folder = module.slice(FOLDER_TEXTS.length);
+      const texts = this.tree.textsReached(path, folder);
+      if (texts) {
+        leads.set(module, { file: texts });
+        this.visit(texts);
+      } else {
+        refuse(`There is no folder ${folder}.`);
+      }
+      return;
+    }
     if (!module.startsWith('.')) {
       const refused = this.packageRefused(module);
       if (refused) {

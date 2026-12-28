@@ -1,0 +1,16 @@
+package com.example.reminders;
+
+import java.time.LocalDate;
+import java.util.List;
+
+/** Which tasks are late. */
+final class LateTasks {
+    private LateTasks() {}
+
+    /** The tasks that are past their day and not done. */
+    static List<Task> of(List<Task> tasks, LocalDate today) {
+        return tasks.stream()
+                .filter(task -> !task.done() && task.due() != null && task.due().isBefore(today))
+                .toList();
+    }
+}

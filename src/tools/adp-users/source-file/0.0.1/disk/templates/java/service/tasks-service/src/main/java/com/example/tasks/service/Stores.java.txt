@@ -1,0 +1,214 @@
+package com.example.tasks.service;
+
+import com.example.tasks.domain.Task;
+import com.example.tasks.domain.TaskStore;
+{{#mongodb}}
+import com.mongodb.ConnectionString;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.ReplaceOptions;
+{{/}}
+{{#postgres|sqlserver}}
+import com.zaxxer.hikari.HikariDataSource;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+{{/}}
+{{#mongodb|postgres|sqlserver}}
+import java.time.LocalDate;
+{{/}}
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+{{#mongodb}}
+import java.util.stream.StreamSupport;
+import org.bson.Document;
+{{/}}
+{{#postgres|sqlserver}}
+import org.springframework.jdbc.core.simple.JdbcClient;
+{{/}}
+
+/** The stores of the tasks: in memory, and in the database that was chosen. */
+final class Stores {
+    private Stores() {}
+
+    /** Chooses where the tasks are kept, by the address of the database (DATABASE_URL). */
+    static TaskStore at(String address) {
+        if (address.isEmpty()) {
+            return new InMemory();
+        }
+{{#postgres}}
+        if (address.startsWith("jdbc:postgresql:")) {
+            return new InTable("PostgreSQL", address, """
+                    CREATE TABLE IF NOT EXISTS tasks (
+                        id uuid PRIMARY KEY,
+                        title varchar(200) NOT NULL,
+                        due date,
+                        done boolean NOT NULL DEFAULT false
+                    )""");
+        }
+{{/}}
+{{#sqlserver}}
+        if (address.startsWith("jdbc:sqlserver:")) {
+            return new InTable("SQL Server", address, """
+                    IF OBJECT_ID('tasks') IS NULL
+                        CREATE TABLE tasks (
+                            id uniqueidentifier PRIMARY KEY,
+                            title nvarchar(200) NOT NULL,
+                            due date,
+                            done bit NOT NULL DEFAULT 0
+                        )""");
+        }
+{{/}}
+{{#mongodb}}
+        if (address.startsWith("mongodb")) {
+            return new InCollection(address);
+        }
+{{/}}
+        throw new IllegalArgumentException("DATABASE_URL names a database this service has no store for.");
+    }
+
+    /** Keeps the tasks as long as the service runs. */
+    private static final class InMemory implements TaskStore {
+        private final Map<UUID, Task> tasks = new ConcurrentHashMap<>();
+
+        @Override
+        public String name() {
+            return "memory";
+        }
+
+        @Override
+        public List<Task> list() {
+            return tasks.values().stream().sorted(Task.ORDER).toList();
+        }
+
+        @Override
+        public Optional<Task> find(UUID id) {
+            return Optional.ofNullable(tasks.get(id));
+        }
+
+        @Override
+        public void save(Task task) {
+            tasks.put(task.id(), task);
+        }
+
+        @Override
+        public boolean remove(UUID id) {
+            return tasks.remove(id) != null;
+        }
+    }
+{{#postgres|sqlserver}}
+
+    /** Keeps the tasks in a table of a relational database. */
+    private static final class InTable implements TaskStore {
+        private final String name;
+        private final JdbcClient database;
+
+        InTable(String name, String address, String creates) {
+            this.name = name;
+            var connections = new HikariDataSource();
+            connections.setJdbcUrl(address);
+            database = JdbcClient.create(connections);
+            database.sql(creates).update();
+        }
+
+        private static Task read(ResultSet row, int at) throws SQLException {
+            return new Task(UUID.fromString(row.getString("id")), row.getString("title"),
+                    row.getObject("due", LocalDate.class), row.getBoolean("done"));
+        }
+
+        @Override
+        public String name() {
+            return name;
+        }
+
+        @Override
+        public List<Task> list() {
+            return database.sql("SELECT id, title, due, done FROM tasks").query(InTable::read).stream()
+                    .sorted(Task.ORDER)
+                    .toList();
+        }
+
+        @Override
+        public Optional<Task> find(UUID id) {
+            return database.sql("SELECT id, title, due, done FROM tasks WHERE id = ?").param(id)
+                    .query(InTable::read)
+                    .optional();
+        }
+
+        @Override
+        public void save(Task task) {
+            var changed = write("UPDATE tasks SET title = ?, due = ?, done = ? WHERE id = ?", task);
+            if (changed == 0) {
+                write("INSERT INTO tasks (title, due, done, id) VALUES (?, ?, ?, ?)", task);
+            }
+        }
+
+        private int write(String statement, Task task) {
+            return database.sql(statement)
+                    .param(1, task.title())
+                    .param(2, task.due(), Types.DATE)
+                    .param(3, task.done())
+                    .param(4, task.id())
+                    .update();
+        }
+
+        @Override
+        public boolean remove(UUID id) {
+            return database.sql("DELETE FROM tasks WHERE id = ?").param(id).update() > 0;
+        }
+    }
+{{/}}
+{{#mongodb}}
+
+    /** Keeps the tasks in a collection of MongoDB. */
+    private static final class InCollection implements TaskStore {
+        private final MongoCollection<Document> tasks;
+
+        InCollection(String address) {
+            var said = new ConnectionString(address);
+            var database = said.getDatabase() == null ? "tasks" : said.getDatabase();
+            tasks = MongoClients.create(said).getDatabase(database).getCollection("tasks");
+        }
+
+        private static Task read(Document kept) {
+            var due = kept.getString("due");
+            return new Task(UUID.fromString(kept.getString("_id")), kept.getString("title"),
+                    due == null ? null : LocalDate.parse(due), kept.getBoolean("done"));
+        }
+
+        @Override
+        public String name() {
+            return "MongoDB";
+        }
+
+        @Override
+        public List<Task> list() {
+            return StreamSupport.stream(tasks.find().spliterator(), false)
+                    .map(InCollection::read)
+                    .sorted(Task.ORDER)
+                    .toList();
+        }
+
+        @Override
+        public Optional<Task> find(UUID id) {
+            return Optional.ofNullable(tasks.find(Filters.eq(id.toString())).first()).map(InCollection::read);
+        }
+
+        @Override
+        public void save(Task task) {
+            var due = task.due() == null ? null : task.due().toString();
+            var kept = new Document("title", task.title()).append("due", due).append("done", task.done());
+            tasks.replaceOne(Filters.eq(task.id().toString()), kept, new ReplaceOptions().upsert(true));
+        }
+
+        @Override
+        public boolean remove(UUID id) {
+            return tasks.deleteOne(Filters.eq(id.toString())).getDeletedCount() > 0;
+        }
+    }
+{{/}}
+}

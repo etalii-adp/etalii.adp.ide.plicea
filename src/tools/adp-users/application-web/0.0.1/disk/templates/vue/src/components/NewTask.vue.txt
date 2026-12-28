@@ -1,0 +1,19 @@
+<script setup lang="ts">
+const title = defineModel<string>('title', { required: true });
+const due = defineModel<string>('due', { required: true });
+defineEmits<{ add: [] }>();
+</script>
+
+<template>
+  <form class="new-task" @submit.prevent="$emit('add')">
+    <label>
+      What has to be done
+      <input v-model="title" />
+    </label>
+    <label>
+      By
+      <input v-model="due" type="date" />
+    </label>
+    <button type="submit">Add</button>
+  </form>
+</template>

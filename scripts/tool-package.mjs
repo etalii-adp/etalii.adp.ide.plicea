@@ -9,6 +9,7 @@
    that the package runs with the page and the service that load it. A package of npm that Plicea does not lend is
    copied in. */
 import { packageTexts } from './package-texts.mjs';
+import { folderTexts } from './folder-texts.mjs';
 import { pliceaSources } from './plicea-sources.mjs';
 import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
@@ -337,7 +338,7 @@ export async function packageTool(
       resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
       ...options,
       write: false,
-      plugins: [lend(resolve(folder), new Set(lent[side]), side, { external: true })],
+      plugins: [folderTexts({ none: true }), lend(resolve(folder), new Set(lent[side]), side, { external: true })],
     });
     imports[side] = takenIn(taking.outputFiles[0].text);
     /* A page loads what the code of a package imports only when it is first asked for as chunks of their own beside
@@ -353,7 +354,7 @@ export async function packageTool(
         ? { outdir: into, splitting: true, entryNames: '[name]', chunkNames: 'client-[hash]' }
         : { outfile: join(into, `${side}.js`) }),
       metafile: Boolean(metafiles) || split,
-      plugins: [lend(resolve(folder), new Set(lent[side]), side)],
+      plugins: [folderTexts({ none: side === 'client' }), lend(resolve(folder), new Set(lent[side]), side)],
     });
     /* what the package has code of, for the list of the open-source software Plicea is made of (open-source.mjs) */
     if (metafiles && made.metafile) {

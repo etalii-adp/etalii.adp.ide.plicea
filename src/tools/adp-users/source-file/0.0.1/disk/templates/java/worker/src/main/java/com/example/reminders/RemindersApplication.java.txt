@@ -1,0 +1,74 @@
+package com.example.reminders;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import tools.jackson.databind.json.JsonMapper;
+
+/** A worker beside the Tasks service: it asks which tasks are late, and reminds of each once a day. */
+@SpringBootApplication
+public class RemindersApplication implements CommandLineRunner {
+    private static final Logger LOG = LoggerFactory.getLogger(RemindersApplication.class);
+
+    /** What it reminded of, and on which day. */
+    private record Reminder(String task, LocalDate day) {}
+
+    private final Set<Reminder> reminded = new HashSet<>();
+    private final HttpClient http = HttpClient.newHttpClient();
+    private final JsonMapper json;
+    private final String service;
+    private final String messaging;
+
+    RemindersApplication(JsonMapper json, @Value("${reminders.service}") String service,
+            @Value("${reminders.messaging}") String messaging) {
+        this.json = json;
+        this.service = service;
+        this.messaging = messaging;
+    }
+
+    public static void main(String[] args) {
+        SpringApplication.run(RemindersApplication.class, args);
+    }
+
+    @Override
+    public void run(String... args) throws Exception {
+        LOG.info("Reminding of the late tasks of {}", service);
+        Messages.listen(messaging, json, message -> LOG.info("{}: {}", message.type(), message.task().title()));
+        while (true) {
+            try {
+                remind(LocalDate.now(Clock.systemUTC()));
+            } catch (IOException silent) {
+                LOG.warn("The Tasks service does not answer: {}", silent.toString());
+            }
+            Thread.sleep(Duration.ofSeconds(10));
+        }
+    }
+
+    private void remind(LocalDate today) throws IOException, InterruptedException {
+        for (var task : LateTasks.of(tasks(), today)) {
+            if (reminded.add(new Reminder(task.id(), today))) {
+                // send a mail where this writes a line
+                LOG.info("Late since {}: {}", task.due(), task.title());
+            }
+        }
+    }
+
+    private List<Task> tasks() throws IOException, InterruptedException {
+        var asked = HttpRequest.newBuilder(URI.create(service + "/api/tasks")).timeout(Duration.ofSeconds(10)).build();
+        return List.of(json.readValue(http.send(asked, BodyHandlers.ofString()).body(), Task[].class));
+    }
+}

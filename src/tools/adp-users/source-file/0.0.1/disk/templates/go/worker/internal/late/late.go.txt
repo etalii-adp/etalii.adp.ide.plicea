@@ -1,0 +1,21 @@
+// Package late says which tasks are late.
+package late
+
+// Task is a task as the Tasks service says it; its day is written as 2030-05-01.
+type Task struct {
+	ID    string  `json:"id"`
+	Title string  `json:"title"`
+	Due   *string `json:"due"`
+	Done  bool    `json:"done"`
+}
+
+// Of gives the tasks that are past their day and not done.
+func Of(tasks []Task, today string) []Task {
+	var late []Task
+	for _, task := range tasks {
+		if !task.Done && task.Due != nil && *task.Due < today {
+			late = append(late, task)
+		}
+	}
+	return late
+}

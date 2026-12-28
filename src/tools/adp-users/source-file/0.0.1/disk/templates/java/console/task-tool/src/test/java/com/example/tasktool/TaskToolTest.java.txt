@@ -1,0 +1,36 @@
+package com.example.tasktool;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class TaskToolTest {
+    private final StringWriter out = new StringWriter();
+
+    private int type(String... args) {
+        return TaskTool.commandLine().setOut(new PrintWriter(out)).setErr(new PrintWriter(out)).execute(args);
+    }
+
+    @Test
+    void aTaskIsAddedListedAndFinished(@TempDir Path folder) {
+        var file = "--file=" + folder.resolve("tasks.json");
+        assertEquals(0, type("add", file, "Call", "the", "plumber", "--due", "2030-05-01"));
+        assertEquals(0, type("list", file));
+        assertTrue(out.toString().contains("[ ] Call the plumber (by 2030-05-01)"));
+        assertEquals(0, type("done", file, "1"));
+        assertTrue(out.toString().contains("[x] Call the plumber"));
+        assertEquals(1, type("done", file, "1"));
+        assertTrue(out.toString().contains("done already"));
+    }
+
+    @Test
+    void aDayThatIsNoneIsRefused() {
+        assertNotEquals(0, type("add", "Paint", "--due", "tomorrow"));
+    }
+}

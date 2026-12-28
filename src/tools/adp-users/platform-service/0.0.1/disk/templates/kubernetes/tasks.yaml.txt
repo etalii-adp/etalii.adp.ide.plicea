@@ -1,0 +1,228 @@
+{{#csharp}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-csharp
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: tasks-csharp }
+  template:
+    metadata:
+      labels: { app: tasks-csharp }
+    spec:
+      containers:
+        - name: tasks
+          image: tasks-csharp
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: tasks-database, key: url, optional: true } }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasks-csharp
+spec:
+  selector: { app: tasks-csharp }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+{{/}}
+{{#typescript}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-typescript
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: tasks-typescript }
+  template:
+    metadata:
+      labels: { app: tasks-typescript }
+    spec:
+      containers:
+        - name: tasks
+          image: tasks-typescript
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: tasks-database, key: url, optional: true } }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasks-typescript
+spec:
+  selector: { app: tasks-typescript }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+{{/}}
+{{#python}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-python
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: tasks-python }
+  template:
+    metadata:
+      labels: { app: tasks-python }
+    spec:
+      containers:
+        - name: tasks
+          image: tasks-python
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: tasks-database, key: url, optional: true } }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasks-python
+spec:
+  selector: { app: tasks-python }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+{{/}}
+{{#java}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-java
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: tasks-java }
+  template:
+    metadata:
+      labels: { app: tasks-java }
+    spec:
+      containers:
+        - name: tasks
+          image: tasks-java
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: tasks-database, key: url, optional: true } }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasks-java
+spec:
+  selector: { app: tasks-java }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+{{/}}
+{{#go}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-go
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: tasks-go }
+  template:
+    metadata:
+      labels: { app: tasks-go }
+    spec:
+      containers:
+        - name: tasks
+          image: tasks-go
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: tasks-database, key: url, optional: true } }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasks-go
+spec:
+  selector: { app: tasks-go }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+{{/}}
+{{#rust}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-rust
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: tasks-rust }
+  template:
+    metadata:
+      labels: { app: tasks-rust }
+    spec:
+      containers:
+        - name: tasks
+          image: tasks-rust
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: tasks-database, key: url, optional: true } }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasks-rust
+spec:
+  selector: { app: tasks-rust }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+{{/}}
+# the way in: /api goes to the service, through the ingress controller of the cluster
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tasks
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend: { service: { name: "tasks-{{language}}", port: { number: 80 } } }

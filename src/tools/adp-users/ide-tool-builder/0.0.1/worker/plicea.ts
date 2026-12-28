@@ -99,8 +99,25 @@ export class Tree {
     return this.folders.has(path);
   }
 
-  /** The file an import names, from the file that has it; nothing where there is none. */
-  reached(from: string, named: string): string | undefined {
+  /** The module an import of the texts of a folder leads to (folder-texts:<folder>, scripts/folder-texts.mjs), from the
+      file that has it; nothing where the folder holds none. */
+  textsReached(from: string, named: string): string | undefined {
+    const folder = this.pathOf(from, named);
+    return this.hasFolder(folder) ? folder + TEXTS : undefined;
+  }
+  /** What such a module holds: the texts by their paths from the folder, without the .txt they are kept with. */
+  textsOf(module: string): Record<string, string> {
+    const at = module.slice(0, 1 - TEXTS.length);
+    const texts: Record<string, string> = {};
+    for (const [path, text] of [...Object.entries(this.known.files), ...this.own]) {
+      if (path.startsWith(at) && path.endsWith('.txt')) {
+        texts[path.slice(at.length, -'.txt'.length)] = text;
+      }
+    }
+    return texts;
+  }
+  /** The path an import names, from the file that has it. */
+  private pathOf(from: string, named: string): string {
     const parts = parentOf(from).split('/');
     for (const part of named.split('/')) {
       if (part === '..') {
@@ -109,12 +126,21 @@ export class Tree {
         parts.push(part);
       }
     }
-    const path = parts.join('/');
+    return parts.join('/');
+  }
+  /** The file an import names, from the file that has it; nothing where there is none. */
+  reached(from: string, named: string): string | undefined {
+    const path = this.pathOf(from, named);
     return ['', '.ts', '.tsx', '/index.ts', '/index.tsx']
       .map(ending => path + ending)
       .find(one => /\.(?:tsx?|json)$/.test(one) && this.has(one));
   }
 }
+
+/* the ending of the module that holds the texts of a folder, which is no file of the tree */
+const TEXTS = '/*texts';
+/** Whether a module of a side is the texts of a folder. */
+export const holdsTexts = (path: string): boolean => path.endsWith(TEXTS);
 
 /** The name a module is lent by: its path without its ending and without the version of the tool it is of. */
 export function lentName(path: string): string {

@@ -2,7 +2,7 @@
    what a package of the tool is written as, and what its tests run. */
 import type { Compiler, TypeScript } from './compiler';
 import type { Leads, Linked } from './link';
-import type { Tree } from './plicea';
+import { type Tree, holdsTexts } from './plicea';
 
 const kept = new Map<string, { text: string; code: string; map: string }>();
 
@@ -37,8 +37,11 @@ export function emitted(ts: TypeScript, path: string, text: string): { code: str
   return made;
 }
 
-/** What a file is as a module: its code, or the value a JSON file holds. */
+/** What a file is as a module: its code, the value a JSON file holds, or the texts of a folder. */
 export const moduleText = (ts: TypeScript, tree: Tree, path: string): string => {
+  if (holdsTexts(path)) {
+    return `exports.texts = ${JSON.stringify(tree.textsOf(path))};\n`;
+  }
   const text = tree.text(path) ?? '';
   return path.endsWith('.json') ? `module.exports = ${text.trim() || 'null'};\n` : emitted(ts, path, text).code;
 };

@@ -1,0 +1,19 @@
+{
+  "name": "task-tool",
+  "version": "0.1.0",
+  "description": "A command-line tool that keeps a list of tasks in a file.",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "node --test \"packages/*/src/**/*.test.ts\"",
+    "start": "node packages/cli/src/main.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.0"
+  }
+}

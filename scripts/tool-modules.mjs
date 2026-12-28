@@ -69,7 +69,7 @@ export function resolved(from, named) {
   }
   return undefined;
 }
-/* what a file imports that is code, types left out */
+/* what a file imports that is code, types left out, and the texts of its own templates (folder-texts.mjs) */
 export function importsOf(text) {
   const named = [
     ...statementsIn(text)
@@ -77,7 +77,7 @@ export function importsOf(text) {
       .map(one => one.module),
     ...[...text.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].map(match => match[1]),
   ];
-  return named.filter(one => !/\.(css|json)$/.test(one));
+  return named.filter(one => !/\.(css|json)$/.test(one) && !one.startsWith('folder-texts:'));
 }
 /* the name a module is lent by: its path from the root without its ending, or a package's name. A file of a tool is
    named without the folder of its version (tool-needs.mjs, versionless), so that a tool asks for another's public

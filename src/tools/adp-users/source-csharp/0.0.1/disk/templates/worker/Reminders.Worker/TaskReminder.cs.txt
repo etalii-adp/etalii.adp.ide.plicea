@@ -1,0 +1,16 @@
+using System.Net.Http.Json;
+
+namespace Reminders.Worker;
+
+/// <summary>A task as the Tasks service says it.</summary>
+public sealed record TaskItem(Guid Id, string Title, DateOnly? Due, bool Done);
+
+/// <summary>Finds the tasks that are late.</summary>
+public sealed class TaskReminder(HttpClient tasks)
+{
+    public async Task<IReadOnlyList<TaskItem>> LateAsync(DateOnly today, CancellationToken cancel) =>
+        LateOf(await tasks.GetFromJsonAsync<List<TaskItem>>("/api/tasks", cancel) ?? [], today);
+
+    public static IReadOnlyList<TaskItem> LateOf(IEnumerable<TaskItem> all, DateOnly today) =>
+        [.. all.Where(task => !task.Done && task.Due < today)];
+}

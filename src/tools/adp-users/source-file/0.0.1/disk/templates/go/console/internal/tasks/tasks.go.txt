@@ -1,0 +1,88 @@
+// Package tasks holds the list of tasks, its rules, and the file it is kept in.
+package tasks
+
+import (
+	"cmp"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"slices"
+	"strings"
+)
+
+// Task is something that has to be done, perhaps by a day (2030-05-01).
+type Task struct {
+	ID    int    `json:"id"`
+	Title string `json:"title"`
+	Due   string `json:"due,omitempty"`
+	Done  bool   `json:"done"`
+}
+
+// List is the tasks, in the order they were added.
+type List []Task
+
+// Add adds a task, which needs a title.
+func (list *List) Add(title, due string) (Task, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return Task{}, errors.New("A task needs a title.")
+	}
+	last := 0
+	for _, task := range *list {
+		last = max(last, task.ID)
+	}
+	added := Task{ID: last + 1, Title: title, Due: due}
+	*list = append(*list, added)
+	return added, nil
+}
+
+// Finish finishes a task, once.
+func (list List) Finish(id int) (Task, error) {
+	at := slices.IndexFunc(list, func(task Task) bool { return task.ID == id })
+	if at < 0 {
+		return Task{}, fmt.Errorf("There is no task %d.", id)
+	}
+	if list[at].Done {
+		return Task{}, fmt.Errorf("Task %d is done already.", id)
+	}
+	list[at].Done = true
+	return list[at], nil
+}
+
+// InOrder gives what is still to be done first, by its day.
+func (list List) InOrder() List {
+	return slices.SortedFunc(slices.Values(list), func(a, b Task) int {
+		return cmp.Or(cmp.Compare(order(a), order(b)), cmp.Compare(a.ID, b.ID))
+	})
+}
+
+func order(task Task) string {
+	if task.Done {
+		return "1" + task.Due
+	}
+	return "0" + cmp.Or(task.Due, "9999")
+}
+
+// Read reads the tasks of a file. One that is not there yet holds none.
+func Read(file string) (List, error) {
+	text, err := os.ReadFile(file)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var list List
+	return list, json.Unmarshal(text, &list)
+}
+
+// Write writes the tasks to a file.
+func (list List) Write(file string) error {
+	text, err := json.MarshalIndent(list, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(file, append(text, '\n'), 0o644)
+}

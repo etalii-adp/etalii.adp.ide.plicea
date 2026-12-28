@@ -3,6 +3,9 @@
 
 import type { DiskForm, FolderForm } from './disk';
 import { typeNow } from './formerly';
+import type { WizardElement, WizardTemplate } from './wizard-element';
+
+export type { WizardElement, WizardTemplate } from './wizard-element';
 
 /* what a tool is: a diagram, a designer or an editor */
 export type ToolWord = 'Diagram' | 'Designer' | 'Editor';
@@ -198,22 +201,6 @@ export interface ToolDiscovery {
    the kind's (typeNow). */
 export const toolOf = (type: string): string => typeNow(type.replace(/@.*/, ''));
 
-/* What a tool brings to the New Project wizard (etalii.adp spec 110, FR-005), in the disk/wizard.ts of its
-   folder: the technology options it is chosen by, the languages it names projects and files in, and the recipes it
-   makes of the answers. Whatever is no tool's stays in the wizard itself: the sizes, the questions, the steps and the
-   areas with their order and icons; which kinds an area takes, each kind says itself (areas). A recipe may name
-   another tool's kinds beside its own; where that tool is not in the build, the elements of its kinds are left out of
-   the recipe. */
-export interface WizardElement {
-  name: string;
-  kind: string;
-  /* its name on disk, where that is not made from its name */
-  file?: string;
-  icon?: string;
-  /* the kinds it takes, where it is a level */
-  accepts?: string[];
-  children?: WizardElement[];
-}
 export interface WizardRecipe {
   id: string;
   name: string;
@@ -249,6 +236,11 @@ export interface WizardLanguage {
   file: string;
   main: string;
   named: (words: string) => string;
+  /* the port its service listens at, so that those of two languages run beside each other */
+  port: number;
+  /* its console application, its service with an API and its worker: projects that run as they are */
+  texts: Readonly<Record<string, string>>;
+  templates: Readonly<Record<'console' | 'service' | 'worker', WizardTemplate>>;
   /* where it stands among the languages */
   at: number;
 }
@@ -262,6 +254,8 @@ export interface WizardMaking {
   label: (optionId: string) => string;
   askedOf: (optionId: string, among: string[]) => string[];
   item: (name: string, kind: string, file?: string) => WizardElement;
+  /* an item with what is in it: the text of its file, or the document its tool reads as JSON */
+  begun: (name: string, kind: string, document: string | object) => WizardElement;
   /* a group of items of some kinds, which takes more of them */
   group: (name: string, kinds: string[], children?: WizardElement[]) => WizardElement;
   level: (name: string, kind: string, accepts: string[], children: WizardElement[]) => WizardElement;
@@ -269,8 +263,12 @@ export interface WizardMaking {
   source: (language: WizardLanguage, name: string, file?: string) => WizardElement;
   sources: (language: WizardLanguage, name: string, files?: string[]) => WizardElement;
   code: (language: WizardLanguage, name: string, kind: string, children: WizardElement[]) => WizardElement;
+  /* the element of a template and all it holds */
+  template: (texts: Readonly<Record<string, string>>, template: WizardTemplate) => WizardElement;
 }
 export interface WizardPart {
+  /* the kind of a file of a template whose ending no kind has, by its name; one tool brings it */
+  otherFile?: string;
   options?: readonly WizardOption[];
   languages?: readonly WizardLanguage[];
   recipes?: (making: WizardMaking) => WizardRecipe[];

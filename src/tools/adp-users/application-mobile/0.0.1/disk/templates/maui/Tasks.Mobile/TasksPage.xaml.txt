@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:core="clr-namespace:Tasks.Mobile.Core;assembly=Tasks.Mobile.Core"
+             x:Class="Tasks.Mobile.TasksPage"
+             x:DataType="core:TasksViewModel"
+             x:Name="Page"
+             Title="Tasks">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8" Padding="16">
+        <Entry Placeholder="What has to be done"
+               SemanticProperties.Description="What has to be done"
+               Text="{Binding NewTitle}"
+               ReturnCommand="{Binding AddCommand}" />
+        <HorizontalStackLayout Grid.Row="1" Spacing="8">
+            <CheckBox IsChecked="{Binding HasDay}" SemanticProperties.Description="It has a day" />
+            <Label Text="By" VerticalOptions="Center" />
+            <DatePicker Date="{Binding Day}" IsEnabled="{Binding HasDay}" Format="d MMMM yyyy" />
+            <Button Text="Add" Command="{Binding AddCommand}" />
+        </HorizontalStackLayout>
+        <Label Grid.Row="2" Text="{Binding Problem}" TextColor="Firebrick" />
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Tasks}" EmptyView="Nothing to do.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="core:TaskRow">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="0,8">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="{Binding Task.Title}" FontSize="16">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Task.Done}" Value="True">
+                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Text="{Binding By}" FontSize="13">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsLate}" Value="True">
+                                        <Setter Property="TextColor" Value="Firebrick" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Done" IsVisible="{Binding CanFinish}"
+                                Command="{Binding FinishCommand}" />
+                        <Button Grid.Column="2" Text="Remove" Command="{Binding RemoveCommand}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

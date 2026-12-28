@@ -1,0 +1,41 @@
+using System.Net;
+using System.Text;
+
+namespace Tasks.Web.Tests;
+
+public sealed class TasksClientTests
+{
+    /// <summary>A service that always gives the same answer.</summary>
+    private sealed class Answers(HttpStatusCode status, string json) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(status)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json"),
+            });
+    }
+
+    private static TasksClient Client(HttpStatusCode status, string json) =>
+        new(new HttpClient(new Answers(status, json)) { BaseAddress = new Uri("http://service") });
+
+    [Fact]
+    public async Task ReadsTheTasksAndSaysWhichAreLate()
+    {
+        const string json =
+            """[{"id":"0d9f3a52-7c1b-4f5e-9a43-2d3a9c1e8b11","title":"Paint","due":"2026-05-01","done":false}]""";
+        var task = Assert.Single(await Client(HttpStatusCode.OK, json).ListAsync());
+        Assert.Equal("Paint", task.Title);
+        Assert.False(task.IsLate(new DateOnly(2026, 5, 1)));
+        Assert.True(task.IsLate(new DateOnly(2026, 5, 2)));
+    }
+
+    [Fact]
+    public async Task SaysWhatTheServiceRefuses()
+    {
+        var client = Client(HttpStatusCode.BadRequest, """{"error":"A task needs a title."}""");
+        var refused = await Assert.ThrowsAsync<TasksException>(
+            () => client.AddAsync("", null));
+        Assert.Equal("A task needs a title.", refused.Message);
+    }
+}

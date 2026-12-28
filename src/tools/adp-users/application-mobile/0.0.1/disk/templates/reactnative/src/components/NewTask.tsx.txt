@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { useTheme } from '../theme';
+import { Button } from './Button';
+
+interface Props {
+  /* says whether the task was added */
+  onAdd: (title: string, due: string) => Promise<boolean>;
+}
+
+export function NewTask({ onAdd }: Props) {
+  const theme = useTheme();
+  const [title, setTitle] = useState('');
+  const [due, setDue] = useState('');
+  const input = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line }];
+
+  const add = async () => {
+    if (await onAdd(title, due)) {
+      setTitle('');
+      setDue('');
+    }
+  };
+
+  return (
+    <View style={styles.form}>
+      <TextInput
+        accessibilityLabel="What has to be done"
+        placeholder="What has to be done"
+        placeholderTextColor={theme.quiet}
+        value={title}
+        onChangeText={setTitle}
+        onSubmitEditing={() => void add()}
+        style={input}
+      />
+      <View style={styles.row}>
+        <TextInput
+          accessibilityLabel="By"
+          placeholder="By, as 2030-05-01"
+          placeholderTextColor={theme.quiet}
+          inputMode="numeric"
+          keyboardType="numbers-and-punctuation"
+          value={due}
+          onChangeText={setDue}
+          style={[input, styles.day]}
+        />
+        <Button main title="Add" onPress={() => void add()} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { gap: 8, marginBottom: 16 },
+  row: { flexDirection: 'row', gap: 8 },
+  input: { minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderRadius: 8, fontSize: 16 },
+  day: { flex: 1 },
+});

@@ -1,0 +1,7 @@
+namespace Tasks.Domain;
+
+/// <summary>What was asked breaks a rule of a task; the message says which.</summary>
+public class TaskRefused(string message) : Exception(message);
+
+/// <summary>The task was finished before.</summary>
+public sealed class TaskAlreadyDone(string message) : TaskRefused(message);

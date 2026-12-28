@@ -1,0 +1,7 @@
+name: tasks-kafka
+
+services:
+  kafka:
+    image: apache/kafka:4.1.0
+    ports:
+      - "127.0.0.1:9092:9092"

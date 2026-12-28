@@ -1,0 +1,43 @@
+import { StyleSheet, Text, View } from 'react-native';
+import { type Task, dayInWords, isLate } from '../tasks';
+import { useTheme } from '../theme';
+import { Button } from './Button';
+
+interface Props {
+  task: Task;
+  onFinish: () => void;
+  onRemove: () => void;
+}
+
+export function TaskRow({ task, onFinish, onRemove }: Props) {
+  const theme = useTheme();
+  return (
+    <View role="listitem" style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+      <View style={styles.words}>
+        <Text style={[styles.title, { color: theme.text }, task.done && [styles.done, { color: theme.quiet }]]}>
+          {task.title}
+        </Text>
+        {task.due ? (
+          <Text style={{ color: isLate(task) ? theme.late : theme.quiet }}>by {dayInWords(task.due)}</Text>
+        ) : null}
+      </View>
+      {task.done ? null : <Button title="Done" label={`Finish ${task.title}`} onPress={onFinish} />}
+      <Button title="Remove" label={`Remove ${task.title}`} onPress={onRemove} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderRadius: 12,
+  },
+  words: { flex: 1 },
+  title: { fontSize: 16 },
+  done: { textDecorationLine: 'line-through' },
+});

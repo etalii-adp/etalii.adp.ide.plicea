@@ -1,0 +1,54 @@
+package com.example.tasks.service;
+
+import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.tasks.domain.Task;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.RequestBuilder;
+import tools.jackson.databind.json.JsonMapper;
+
+/** The service as a client sees it, with the tasks in memory. */
+@SpringBootTest(properties = {"tasks.database=", "tasks.messaging="})
+@AutoConfigureMockMvc
+class TaskControllerTest {
+    @Autowired
+    private MockMvc service;
+
+    @Autowired
+    private JsonMapper json;
+
+    private static RequestBuilder add(String task) {
+        return post("/api/tasks").contentType(MediaType.APPLICATION_JSON).content(task);
+    }
+
+    @Test
+    void aTaskIsAddedFinishedAndRemoved() throws Exception {
+        var added = service.perform(add("{\"title\":\"Water the plants\",\"due\":\"2030-05-01\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        var id = json.readValue(added.getResponse().getContentAsString(), Task.class).id();
+        service.perform(get("/api/tasks")).andExpect(jsonPath("$[*].id", hasItem(id.toString())));
+        service.perform(post("/api/tasks/{id}/finish", id)).andExpect(status().isOk());
+        service.perform(post("/api/tasks/{id}/finish", id)).andExpect(status().isConflict());
+        service.perform(delete("/api/tasks/{id}", id)).andExpect(status().isNoContent());
+        service.perform(delete("/api/tasks/{id}", id)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aTaskWithoutATitleIsRefusedInWords() throws Exception {
+        service.perform(add("{\"title\":\"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"error\":\"A task needs a title.\"}"));
+    }
+}

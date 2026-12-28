@@ -1,0 +1,143 @@
+// Package api holds the endpoints of the service.
+package api
+
+import (
+	"encoding/json"
+	"errors"
+	"log"
+	"net/http"
+	"regexp"
+
+	"example.com/tasks/internal/announce"
+	"example.com/tasks/internal/store"
+	"example.com/tasks/internal/task"
+)
+
+type api struct {
+	tasks     store.Store
+	announcer announce.Announcer
+}
+
+// newTask is what a new task is made of.
+type newTask struct {
+	Title string    `json:"title"`
+	Due   *task.Day `json:"due"`
+}
+
+var errNotUnderstood = errors.New("The task is not understood")
+
+// New gives the endpoints on a store, which a page at the origin may call as well.
+func New(tasks store.Store, announcer announce.Announcer, origin string) http.Handler {
+	api := api{tasks, announcer}
+	routes := http.NewServeMux()
+	routes.HandleFunc("GET /health", api.health)
+	routes.HandleFunc("GET /api/tasks", api.list)
+	routes.HandleFunc("POST /api/tasks", api.add)
+	routes.HandleFunc("POST /api/tasks/{id}/finish", api.finish)
+	routes.HandleFunc("DELETE /api/tasks/{id}", api.remove)
+	return allow(origin, routes)
+}
+
+func (api api) health(answer http.ResponseWriter, _ *http.Request) {
+	send(answer, http.StatusOK, map[string]string{"status": "ok", "keeps": api.tasks.Name()})
+}
+
+func (api api) list(answer http.ResponseWriter, asked *http.Request) {
+	tasks, err := api.tasks.List(asked.Context())
+	reply(answer, http.StatusOK, tasks, err)
+}
+
+func (api api) add(answer http.ResponseWriter, asked *http.Request) {
+	var said newTask
+	if err := json.NewDecoder(http.MaxBytesReader(answer, asked.Body, 1<<16)).Decode(&said); err != nil {
+		reply(answer, 0, nil, errors.Join(errNotUnderstood, err))
+		return
+	}
+	one, err := task.New(said.Title, said.Due)
+	if err == nil {
+		err = api.tasks.Save(asked.Context(), one)
+	}
+	if err == nil {
+		err = api.announcer.Say(asked.Context(), announce.TaskAdded, one)
+	}
+	reply(answer, http.StatusCreated, one, err)
+}
+
+func (api api) finish(answer http.ResponseWriter, asked *http.Request) {
+	one, err := api.find(asked)
+	if err == nil {
+		one, err = one.Finish()
+	}
+	if err == nil {
+		err = api.tasks.Save(asked.Context(), one)
+	}
+	if err == nil {
+		err = api.announcer.Say(asked.Context(), announce.TaskFinished, one)
+	}
+	reply(answer, http.StatusOK, one, err)
+}
+
+func (api api) remove(answer http.ResponseWriter, asked *http.Request) {
+	one, err := api.find(asked)
+	if err == nil {
+		err = api.tasks.Remove(asked.Context(), one.ID)
+	}
+	if err != nil {
+		reply(answer, 0, nil, err)
+		return
+	}
+	answer.WriteHeader(http.StatusNoContent)
+}
+
+var anID = regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
+
+func (api api) find(asked *http.Request) (task.Task, error) {
+	id := asked.PathValue("id")
+	if !anID.MatchString(id) {
+		return task.Task{}, store.ErrNoTask
+	}
+	return api.tasks.Find(asked.Context(), id)
+}
+
+// reply answers with what was made, or with what went wrong in words.
+func reply(answer http.ResponseWriter, status int, made any, err error) {
+	switch {
+	case err == nil:
+		send(answer, status, made)
+	case errors.Is(err, store.ErrNoTask):
+		refuse(answer, http.StatusNotFound, err)
+	case errors.Is(err, task.ErrAlreadyDone):
+		refuse(answer, http.StatusConflict, err)
+	case errors.Is(err, task.ErrNoTitle), errors.Is(err, task.ErrLongTitle), errors.Is(err, errNotUnderstood):
+		refuse(answer, http.StatusBadRequest, err)
+	default:
+		log.Print(err)
+		refuse(answer, http.StatusInternalServerError, errors.New("The service could not do this."))
+	}
+}
+
+func refuse(answer http.ResponseWriter, status int, err error) {
+	send(answer, status, map[string]string{"error": err.Error()})
+}
+
+func send(answer http.ResponseWriter, status int, said any) {
+	answer.Header().Set("Content-Type", "application/json")
+	answer.WriteHeader(status)
+	if err := json.NewEncoder(answer).Encode(said); err != nil {
+		log.Print(err)
+	}
+}
+
+// allow lets a page at the origin call the service.
+func allow(origin string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(answer http.ResponseWriter, asked *http.Request) {
+		answer.Header().Set("Access-Control-Allow-Origin", origin)
+		if asked.Method == http.MethodOptions {
+			answer.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE")
+			answer.Header().Set("Access-Control-Allow-Headers", "content-type")
+			answer.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(answer, asked)
+	})
+}

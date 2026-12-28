@@ -1,0 +1,115 @@
+// Package messages hears what happened to a task, where there is messaging.
+package messages
+
+import (
+{{#kafka}}
+	"context"
+{{/}}
+{{#kafka|rabbitmq}}
+	"encoding/json"
+{{/}}
+	"errors"
+{{#kafka|rabbitmq}}
+	"log"
+	"strings"
+{{/}}
+
+	"example.com/reminders/internal/late"
+{{#rabbitmq}}
+	amqp "github.com/rabbitmq/amqp091-go"
+{{/}}
+{{#kafka}}
+	"github.com/segmentio/kafka-go"
+{{/}}
+)
+
+// Heard is what is done with a message: its kind (TaskAdded or TaskFinished) and the task.
+type Heard func(kind string, task late.Task)
+
+// Listen hands every message to heard, beside what else runs. The address is that of the messaging (MESSAGING_URL).
+func Listen(address string, heard Heard) error {
+	if address == "" {
+		return nil
+	}
+{{#kafka}}
+	if servers, found := strings.CutPrefix(address, "kafka://"); found {
+		go fromKafka(servers, heard)
+		return nil
+	}
+{{/}}
+{{#rabbitmq}}
+	if strings.HasPrefix(address, "amqp") {
+		return fromRabbit(address, heard)
+	}
+{{/}}
+	return errors.New("MESSAGING_URL names messaging this worker cannot use")
+}
+{{#kafka|rabbitmq}}
+
+func hand(body []byte, heard Heard) {
+	var message struct {
+		Type string
+		Task late.Task
+	}
+	if err := json.Unmarshal(body, &message); err != nil {
+		log.Printf("A message is not understood: %v", err)
+		return
+	}
+	heard(message.Type, message.Task)
+}
+{{/}}
+{{#kafka}}
+
+func fromKafka(servers string, heard Heard) {
+	reader := kafka.NewReader(kafka.ReaderConfig{
+		Brokers:               []string{servers},
+		GroupID:               "reminders",
+		Topic:                 "tasks",
+		StartOffset:           kafka.FirstOffset,
+		WatchPartitionChanges: true,
+	})
+	for {
+		message, err := reader.ReadMessage(context.Background())
+		if err != nil {
+			log.Printf("Kafka: %v", err)
+			return
+		}
+		hand(message.Value, heard)
+	}
+}
+{{/}}
+{{#rabbitmq}}
+
+func fromRabbit(address string, heard Heard) error {
+	connection, err := amqp.Dial(address)
+	if err != nil {
+		return err
+	}
+	channel, err := connection.Channel()
+	if err != nil {
+		return err
+	}
+	if err := channel.ExchangeDeclare("tasks", amqp.ExchangeFanout, true, false, false, false, nil); err != nil {
+		return err
+	}
+	if _, err := channel.QueueDeclare("reminders", true, false, false, false, nil); err != nil {
+		return err
+	}
+	if err := channel.QueueBind("reminders", "", "tasks", false, nil); err != nil {
+		return err
+	}
+	messages, err := channel.Consume("reminders", "", false, false, false, false, nil)
+	if err != nil {
+		return err
+	}
+	go func() {
+		for message := range messages {
+			hand(message.Body, heard)
+			if err := message.Ack(false); err != nil {
+				log.Printf("RabbitMQ: %v", err)
+			}
+		}
+	}()
+	return nil
+}
+{{/}}

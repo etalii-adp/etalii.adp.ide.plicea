@@ -1,0 +1,21 @@
+package com.example.reminders;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class LateTasksTest {
+    @Test
+    void onlyWhatIsPastItsDayAndNotDoneIsLate() {
+        var today = LocalDate.of(2026, 5, 1);
+        var late = new Task("1", "yesterday", today.minusDays(1), false);
+        var tasks = List.of(
+                late,
+                new Task("2", "today", today, false),
+                new Task("3", "yesterday and done", today.minusDays(1), true),
+                new Task("4", "some day", null, false));
+        assertEquals(List.of(late), LateTasks.of(tasks, today));
+    }
+}

@@ -1,0 +1,54 @@
+import { randomUUID } from 'node:crypto';
+
+/** Something that has to be done, perhaps by a day (2030-05-01). */
+export interface Task {
+  readonly id: string;
+  readonly title: string;
+  readonly due: string | null;
+  readonly done: boolean;
+}
+
+/** What was asked breaks a rule of a task; the message says which. */
+export class TaskRefused extends Error {}
+/** The task was finished before. */
+export class TaskAlreadyDone extends TaskRefused {}
+
+const LONGEST_TITLE = 200;
+
+const isDay = (said: unknown): said is string =>
+  typeof said === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(said) &&
+  !Number.isNaN(Date.parse(said)) &&
+  new Date(said).toISOString().startsWith(said);
+
+/** A new task, which is not done yet. It needs a title. */
+export function newTask(title: unknown, due: unknown = null): Task {
+  const said = typeof title === 'string' ? title.trim() : '';
+  if (!said) {
+    throw new TaskRefused('A task needs a title.');
+  }
+  if (said.length > LONGEST_TITLE) {
+    throw new TaskRefused(`A title has at most ${LONGEST_TITLE} characters.`);
+  }
+  if (due !== null && !isDay(due)) {
+    throw new TaskRefused('The day of a task is written as 2030-05-01.');
+  }
+  return { id: randomUUID(), title: said, due, done: false };
+}
+
+/** The same task, done. A task is finished once. */
+export function finished(task: Task): Task {
+  if (task.done) {
+    throw new TaskAlreadyDone(`"${task.title}" is done already.`);
+  }
+  return { ...task, done: true };
+}
+
+/** What is still to be done comes first, by its day. */
+export const inOrder = (tasks: Iterable<Task>): Task[] =>
+  [...tasks].sort(
+    (a, b) =>
+      Number(a.done) - Number(b.done) ||
+      (a.due ?? '9999').localeCompare(b.due ?? '9999') ||
+      a.title.localeCompare(b.title),
+  );

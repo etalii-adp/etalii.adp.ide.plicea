@@ -1,0 +1,100 @@
+//! The list of tasks, its rules, and the file it is kept in.
+
+mod file;
+
+use std::fmt;
+
+use chrono::NaiveDate;
+use serde::{Deserialize, Serialize};
+
+pub use file::{read, write};
+
+/// Something that has to be done, perhaps by a day.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Task {
+    pub id: u32,
+    pub title: String,
+    pub due: Option<NaiveDate>,
+    pub done: bool,
+}
+
+/// What cannot be done, and why.
+#[derive(Debug, PartialEq)]
+pub enum Refused {
+    NoTitle,
+    NoTask(u32),
+    AlreadyDone(u32),
+}
+
+impl fmt::Display for Refused {
+    fn fmt(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NoTitle => write!(to, "A task needs a title."),
+            Self::NoTask(id) => write!(to, "There is no task {id}."),
+            Self::AlreadyDone(id) => write!(to, "Task {id} is done already."),
+        }
+    }
+}
+
+impl std::error::Error for Refused {}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    /// What is still to be done comes first, by its day.
+    pub fn in_order(&self) -> Vec<&Task> {
+        let mut tasks: Vec<_> = self.tasks.iter().collect();
+        tasks.sort_by_key(|task| (task.done, task.due.unwrap_or(NaiveDate::MAX), task.id));
+        tasks
+    }
+
+    pub fn add(&mut self, title: &str, due: Option<NaiveDate>) -> Result<&Task, Refused> {
+        let title = title.trim();
+        if title.is_empty() {
+            return Err(Refused::NoTitle);
+        }
+        let id = self.tasks.iter().map(|task| task.id).max().unwrap_or(0) + 1;
+        Ok(self.tasks.push_mut(Task { id, title: title.to_owned(), due, done: false }))
+    }
+
+    pub fn finish(&mut self, id: u32) -> Result<&Task, Refused> {
+        let task = self.tasks.iter_mut().find(|task| task.id == id).ok_or(Refused::NoTask(id))?;
+        if task.done {
+            return Err(Refused::AlreadyDone(id));
+        }
+        task.done = true;
+        Ok(task)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_still_to_be_done_comes_first_by_its_day() -> Result<(), Refused> {
+        let mut list = TaskList::default();
+        list.add("some day", None)?;
+        list.add("soon", NaiveDate::from_ymd_opt(2030, 5, 1))?;
+        let done = list.add("done", None)?.id;
+        list.finish(done)?;
+        let titles: Vec<_> = list.in_order().iter().map(|task| task.title.as_str()).collect();
+        assert_eq!(titles, ["soon", "some day", "done"]);
+        Ok(())
+    }
+
+    #[test]
+    fn a_task_needs_a_title_and_is_finished_once() -> Result<(), Refused> {
+        let mut list = TaskList::default();
+        assert_eq!(list.add("  ", None).err(), Some(Refused::NoTitle));
+        let id = list.add("Call the plumber", None)?.id;
+        list.finish(id)?;
+        assert_eq!(list.finish(id).err(), Some(Refused::AlreadyDone(id)));
+        assert_eq!(list.finish(9).err(), Some(Refused::NoTask(9)));
+        Ok(())
+    }
+}

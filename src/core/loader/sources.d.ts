@@ -25,6 +25,11 @@ declare module 'plicea:page-tools' {
 declare module 'package-texts:*' {
   export const texts: Readonly<Record<string, string>>;
 }
+/* the texts of the files of a folder beside the module, by their paths from it without the .txt they are kept with:
+   folder-texts:<folder> (scripts/folder-texts.mjs) */
+declare module 'folder-texts:*' {
+  export const texts: Readonly<Record<string, string>>;
+}
 /* Plicea's own sources, with what it lends the code of a tool, as the worker of the Tool builder holds them
    (scripts/plicea-sources.mjs) */
 declare module 'plicea:sources' {

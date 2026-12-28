@@ -1,0 +1,103 @@
+package com.example.tasktool;
+
+import com.example.tasktool.core.Task;
+import com.example.tasktool.core.TaskFile;
+import java.io.PrintWriter;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Mixin;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
+
+/** Keeps a list of tasks from the command line. */
+@Command(name = "task-tool", description = "Keeps a list of tasks.", mixinStandardHelpOptions = true,
+        version = "0.1.0", synopsisSubcommandLabel = "COMMAND",
+        subcommands = {TaskTool.Add.class, TaskTool.Show.class, TaskTool.Done.class})
+public final class TaskTool {
+    public static void main(String[] args) {
+        System.exit(commandLine().execute(args.length == 0 ? new String[] {"--help"} : args));
+    }
+
+    /** The tool; what is refused is said in one line, and it ends with 1. */
+    static CommandLine commandLine() {
+        return new CommandLine(new TaskTool()).setExecutionExceptionHandler((refused, command, parsed) -> {
+            command.getErr().println(refused.getMessage());
+            return 1;
+        });
+    }
+
+    /** What every command has: the file of the tasks, and where it writes what it did. */
+    static final class Shared {
+        @Option(names = "--file", defaultValue = "tasks.json", description = "The file of the tasks (${DEFAULT-VALUE}).")
+        private Path file;
+
+        @Spec(Spec.Target.MIXEE)
+        private CommandSpec command;
+
+        private PrintWriter out() {
+            return command.commandLine().getOut();
+        }
+
+        private static String line(Task task) {
+            var by = task.due() == null ? "" : " (by " + task.due() + ")";
+            return "%3d [%s] %s%s".formatted(task.id(), task.done() ? "x" : " ", task.title(), by);
+        }
+    }
+
+    @Command(name = "add", description = "Adds a task.")
+    static final class Add implements Runnable {
+        @Mixin
+        private Shared shared;
+
+        @Parameters(arity = "1..*", paramLabel = "TITLE")
+        private List<String> title;
+
+        @Option(names = "--due", paramLabel = "yyyy-mm-dd", description = "The day it is due.")
+        private LocalDate due;
+
+        @Override
+        public void run() {
+            var tasks = TaskFile.read(shared.file);
+            var added = tasks.add(String.join(" ", title), due);
+            TaskFile.write(shared.file, tasks);
+            shared.out().println("Added " + Shared.line(added));
+        }
+    }
+
+    @Command(name = "list", description = "Shows the tasks.")
+    static final class Show implements Runnable {
+        @Mixin
+        private Shared shared;
+
+        @Override
+        public void run() {
+            var tasks = TaskFile.read(shared.file).inOrder();
+            if (tasks.isEmpty()) {
+                shared.out().println("Nothing to do. Add a task with: add <title>");
+            }
+            tasks.forEach(task -> shared.out().println(Shared.line(task)));
+        }
+    }
+
+    @Command(name = "done", description = "Finishes a task.")
+    static final class Done implements Runnable {
+        @Mixin
+        private Shared shared;
+
+        @Parameters(paramLabel = "NUMBER")
+        private int number;
+
+        @Override
+        public void run() {
+            var tasks = TaskFile.read(shared.file);
+            var finished = tasks.finish(number);
+            TaskFile.write(shared.file, tasks);
+            shared.out().println("Finished " + Shared.line(finished));
+        }
+    }
+}

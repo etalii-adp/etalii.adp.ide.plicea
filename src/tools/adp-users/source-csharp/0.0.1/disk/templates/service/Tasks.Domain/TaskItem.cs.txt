@@ -1,0 +1,28 @@
+namespace Tasks.Domain;
+
+/// <summary>Something that has to be done, perhaps by a day.</summary>
+public sealed record TaskItem(Guid Id, string Title, DateOnly? Due, bool Done)
+{
+    public const int LongestTitle = 200;
+
+    /// <summary>A new task, which is not done yet. It needs a title.</summary>
+    public static TaskItem Create(string? title, DateOnly? due)
+    {
+        var said = title?.Trim() ?? "";
+        if (said.Length == 0)
+        {
+            throw new TaskRefused("A task needs a title.");
+        }
+        if (said.Length > LongestTitle)
+        {
+            throw new TaskRefused($"A title has at most {LongestTitle} characters.");
+        }
+        return new TaskItem(Guid.NewGuid(), said, due, Done: false);
+    }
+
+    /// <summary>The same task, done. A task is finished once.</summary>
+    public TaskItem Finish() =>
+        Done ? throw new TaskAlreadyDone($"\"{Title}\" is done already.") : this with { Done = true };
+
+    public bool IsLate(DateOnly today) => !Done && Due < today;
+}

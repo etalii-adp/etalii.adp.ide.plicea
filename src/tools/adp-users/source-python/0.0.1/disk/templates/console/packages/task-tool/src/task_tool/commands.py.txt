@@ -1,0 +1,65 @@
+"""The commands of the tool. Each writes what it did, and what it ends with is 0 where that went well."""
+
+import argparse
+import sys
+from collections.abc import Sequence
+from datetime import date
+from pathlib import Path
+
+from task_tool_core import Task, TaskRefused, read_tasks, write_tasks
+
+
+def line(task: Task) -> str:
+    by = f" (by {task.due})" if task.due else ""
+    return f"{task.id:>3} [{'x' if task.done else ' '}] {task.title}{by}"
+
+
+def add(asked: argparse.Namespace) -> None:
+    tasks = read_tasks(asked.file)
+    added = tasks.add(" ".join(asked.title), asked.due.isoformat() if asked.due else None)
+    write_tasks(asked.file, tasks)
+    print(f"Added {line(added)}")
+
+
+def show(asked: argparse.Namespace) -> None:
+    tasks = read_tasks(asked.file).all
+    print("\n".join(line(task) for task in tasks) or "Nothing to do. Add a task with: add <title>")
+
+
+def finish(asked: argparse.Namespace) -> None:
+    tasks = read_tasks(asked.file)
+    finished = tasks.finish(asked.number)
+    write_tasks(asked.file, tasks)
+    print(f"Finished {line(finished)}")
+
+
+def parser() -> argparse.ArgumentParser:
+    shared = argparse.ArgumentParser(add_help=False)
+    shared.add_argument("--file", type=Path, default=Path("tasks.json"), help="the file of the tasks (tasks.json)")
+    all_of_it = argparse.ArgumentParser(prog="task-tool", description="Keeps a list of tasks.")
+    commands = all_of_it.add_subparsers(required=False)
+
+    adding = commands.add_parser("add", parents=[shared], help="adds a task")
+    adding.add_argument("title", nargs="+")
+    adding.add_argument("--due", type=date.fromisoformat, metavar="yyyy-mm-dd", help="the day it is due")
+    adding.set_defaults(run=add)
+
+    commands.add_parser("list", parents=[shared], help="shows the tasks").set_defaults(run=show)
+
+    finishing = commands.add_parser("done", parents=[shared], help="finishes a task")
+    finishing.add_argument("number", type=int)
+    finishing.set_defaults(run=finish)
+    return all_of_it
+
+
+def main(args: Sequence[str] | None = None) -> int:
+    asked = parser().parse_args(args)
+    if "run" not in asked:
+        parser().print_help()
+        return 0
+    try:
+        asked.run(asked)
+        return 0
+    except TaskRefused as refused:
+        print(refused, file=sys.stderr)
+        return 1

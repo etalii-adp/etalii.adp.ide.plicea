@@ -1,0 +1,100 @@
+//! Hears what happened to a task, where there is messaging (MESSAGING_URL).
+
+use crate::late::Task;
+
+pub type Problem = Box<dyn std::error::Error + Send + Sync>;
+{{#kafka|rabbitmq}}
+
+#[derive(serde::Deserialize)]
+struct Message {
+    #[serde(rename = "type")]
+    kind: String,
+    task: Task,
+}
+
+fn hand(body: &[u8], heard: &impl Fn(&str, Task)) {
+    match serde_json::from_slice::<Message>(body) {
+        Ok(message) => heard(&message.kind, message.task),
+        Err(error) => eprintln!("A message is not understood: {error}"),
+    }
+}
+{{/}}
+
+/// Hands every message to heard, with its kind (TaskAdded or TaskFinished), in a thread of its own.
+{{#kafka|rabbitmq}}
+pub fn listen(address: Option<String>, heard: impl Fn(&str, Task) + Send + Sync + 'static) -> Result<(), Problem> {
+    let Some(address) = address else {
+        return Ok(());
+    };
+    let runtime = tokio::runtime::Runtime::new()?;
+{{/}}
+{{^kafka|rabbitmq}}
+pub fn listen(address: Option<String>, _heard: impl Fn(&str, Task) + Send + Sync + 'static) -> Result<(), Problem> {
+    let Some(address) = address else {
+        return Ok(());
+    };
+{{/}}
+{{#kafka}}
+    if let Some(servers) = address.strip_prefix("kafka://").map(str::to_owned) {
+        std::thread::spawn(move || {
+            if let Err(error) = runtime.block_on(from_kafka(servers, heard)) {
+                eprintln!("Kafka: {error}");
+            }
+        });
+        return Ok(());
+    }
+{{/}}
+{{#rabbitmq}}
+    if address.starts_with("amqp") {
+        std::thread::spawn(move || {
+            if let Err(error) = runtime.block_on(from_rabbit(address, heard)) {
+                eprintln!("RabbitMQ: {error}");
+            }
+        });
+        return Ok(());
+    }
+{{/}}
+    Err(format!("MESSAGING_URL is {address}, messaging this worker cannot use").into())
+}
+{{#kafka}}
+
+/// Reads the topic "tasks" from where it is now: this client keeps no place of its own in a topic.
+async fn from_kafka(servers: String, heard: impl Fn(&str, Task)) -> Result<(), Problem> {
+    use rskafka::client::ClientBuilder;
+    use rskafka::client::partition::{OffsetAt, UnknownTopicHandling};
+
+    let client = ClientBuilder::new(vec![servers]).build().await?;
+    let tasks = client.partition_client("tasks", 0, UnknownTopicHandling::Retry).await?;
+    let mut next = tasks.get_offset(OffsetAt::Latest).await?;
+    loop {
+        let (records, _) = tasks.fetch_records(next, 1..1_000_000, 1_000).await?;
+        for record in records {
+            next = record.offset + 1;
+            hand(&record.record.value.unwrap_or_default(), &heard);
+        }
+    }
+}
+{{/}}
+{{#rabbitmq}}
+
+async fn from_rabbit(address: String, heard: impl Fn(&str, Task)) -> Result<(), Problem> {
+    use futures_util::StreamExt;
+    use lapin::options::{ExchangeDeclareOptions, QueueDeclareOptions};
+
+    let connection = lapin::Connection::connect(&address, lapin::ConnectionProperties::default()).await?;
+    let channel = connection.create_channel().await?;
+    let lasting = ExchangeDeclareOptions { durable: true, ..Default::default() };
+    channel.exchange_declare("tasks".into(), lapin::ExchangeKind::Fanout, lasting, Default::default()).await?;
+    let kept = QueueDeclareOptions { durable: true, ..Default::default() };
+    channel.queue_declare("reminders".into(), kept, Default::default()).await?;
+    channel.queue_bind("reminders".into(), "tasks".into(), "".into(), Default::default(), Default::default()).await?;
+    let mut messages =
+        channel.basic_consume("reminders".into(), "".into(), Default::default(), Default::default()).await?;
+    while let Some(message) = messages.next().await {
+        let message = message?;
+        hand(&message.data, &heard);
+        message.ack(Default::default()).await?;
+    }
+    Ok(())
+}
+{{/}}

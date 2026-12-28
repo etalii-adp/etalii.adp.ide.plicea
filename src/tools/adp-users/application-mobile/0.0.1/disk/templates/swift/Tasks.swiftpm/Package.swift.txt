@@ -1,0 +1,27 @@
+// swift-tools-version: 6.0
+import AppleProductTypes
+import PackageDescription
+
+let package = Package(
+    name: "Tasks",
+    platforms: [.iOS("17.0")],
+    products: [
+        .iOSApplication(
+            name: "Tasks",
+            targets: ["TasksApp"],
+            bundleIdentifier: "com.example.tasks",
+            displayVersion: "0.1",
+            bundleVersion: "1",
+            appIcon: .placeholder(icon: .checkmark),
+            accentColor: .presetColor(.blue),
+            supportedDeviceFamilies: [.pad, .phone],
+            supportedInterfaceOrientations: [.portrait, .landscapeLeft, .landscapeRight],
+            additionalInfoPlistContentFilePath: "Info.plist"
+        ),
+    ],
+    targets: [
+        .executableTarget(name: "TasksApp", dependencies: ["TasksCore"], path: "TasksApp"),
+        .target(name: "TasksCore", path: "TasksCore"),
+        .testTarget(name: "TasksCoreTests", dependencies: ["TasksCore"], path: "TasksCoreTests"),
+    ]
+)

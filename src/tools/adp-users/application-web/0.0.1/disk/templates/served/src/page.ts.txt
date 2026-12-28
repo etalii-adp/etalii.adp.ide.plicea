@@ -1,0 +1,50 @@
+/* The page of the tasks, as HTML. */
+import { type Task, isLate } from './tasks.ts';
+
+/* what was typed in the form of a new task, which is shown again where it was refused */
+export interface Asked {
+  title: string;
+  due: string;
+}
+
+const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escaped = (text: string): string => text.replace(/[&<>"']/g, char => ESCAPES[char] ?? char);
+
+const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const button = (address: string, task: Task, label: string, words: string): string => `
+          <form method="post" action="${address}">
+            <input type="hidden" name="id" value="${escaped(task.id)}">
+            <button aria-label="${words} ${escaped(task.title)}">${label}</button>
+          </form>`;
+
+const row = (task: Task): string => `
+        <li class="${task.done ? 'done' : isLate(task) ? 'late' : ''}">
+          <span class="title">${escaped(task.title)}</span>
+          ${task.due ? `<span class="due">by ${DAY.format(new Date(task.due))}</span>` : ''}
+          ${task.done ? '' : button('/finish', task, 'Done', 'Finish')}
+          ${button('/remove', task, 'Remove', 'Remove')}
+        </li>`;
+
+export const pageOf = (tasks: readonly Task[], asked: Asked, problem: string): string => `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tasks</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main>
+      <h1>Tasks</h1>
+      <form class="new-task" method="post" action="/add">
+        <label>What has to be done <input name="title" value="${escaped(asked.title)}"></label>
+        <label>By <input name="due" type="date" value="${escaped(asked.due)}"></label>
+        <button>Add</button>
+      </form>
+      ${problem ? `<p class="problem" role="alert">${escaped(problem)}</p>` : ''}
+      ${tasks.length ? `<ul class="tasks">${tasks.map(row).join('')}</ul>` : '<p>Nothing to do.</p>'}
+    </main>
+  </body>
+</html>
+`;

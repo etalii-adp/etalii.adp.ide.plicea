@@ -3,7 +3,9 @@
    expanded and every document read. Whatever the program, the storage or a page logs as an error is collected, and so is a warning (a kind that is asked for and not in the build is left out with one); the
    run fails with those, so a tool that is taken away and still asked for somewhere shows here rather than in use. */
 import '../unit/tools-given';
-import { exampleServer } from '../unit/example-server';
+import { existsSync } from 'node:fs';
+import { readFile, rename, writeFile } from 'node:fs/promises';
+import { exampleArchive, exampleServer } from '../unit/example-server';
 import { logsTo, type LogRecord } from '../../src/core/log';
 import type { Item } from '../../src/core/storage';
 import type { Storage } from '../../src/core/storage';
@@ -58,7 +60,20 @@ async function walk(storage: Storage, projectId: string, what: string): Promise<
   return read;
 }
 
-const server = await exampleServer();
+/* The archive of the examples knows no tool, so removable.mjs has it made once for every tool it takes away, in the
+   file EXAMPLES_ARCHIVE names: whoever finds none makes it, whole before it has that name, as several run at once. */
+async function sharedArchive(file: string): Promise<Uint8Array> {
+  if (existsSync(file)) {
+    return new Uint8Array(await readFile(file));
+  }
+  const archive = await exampleArchive();
+  await writeFile(`${file}.${process.pid}`, archive);
+  await rename(`${file}.${process.pid}`, file);
+  return archive;
+}
+const shared = process.env.EXAMPLES_ARCHIVE;
+
+const server = await exampleServer('examples', shared ? { archive: () => sharedArchive(shared) } : {});
 let made = 0;
 let items = 0;
 try {

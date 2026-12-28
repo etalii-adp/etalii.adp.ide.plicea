@@ -1,0 +1,54 @@
+using System.Net;
+using System.Text;
+using Tasks.Mobile.Core;
+
+namespace Tasks.Mobile.Tests;
+
+public sealed class TasksViewModelTests
+{
+    /// <summary>A service that keeps one task, and refuses one without a title.</summary>
+    private sealed class Service : HttpMessageHandler
+    {
+        private bool _done;
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var asked = request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
+            _done |= request.RequestUri!.AbsolutePath.EndsWith("/finish", StringComparison.Ordinal);
+            return asked.Contains("\"title\":\"\"", StringComparison.Ordinal)
+                ? Json(HttpStatusCode.BadRequest, """{"error":"A task needs a title."}""")
+                : Json(HttpStatusCode.OK, $$"""
+                    [{"id":"0d9f3a52-7c1b-4f5e-9a43-2d3a9c1e8b11","title":"Paint","due":"2020-05-01","done":{{(_done ? "true" : "false")}}}]
+                    """);
+        }
+
+        private static HttpResponseMessage Json(HttpStatusCode status, string json) =>
+            new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+    }
+
+    private readonly TasksViewModel _tasks =
+        new(new TasksClient(new HttpClient(new Service()) { BaseAddress = new Uri("http://service") }));
+
+    [Fact]
+    public async Task FinishesATaskThatIsLate()
+    {
+        await _tasks.RefreshCommand.ExecuteAsync(null);
+        var late = Assert.Single(_tasks.Tasks);
+        Assert.True(late.IsLate);
+
+        await late.FinishCommand.ExecuteAsync(null);
+        var done = Assert.Single(_tasks.Tasks);
+        Assert.False(done.CanFinish);
+        Assert.False(done.IsLate);
+    }
+
+    [Fact]
+    public async Task SaysWhatTheServiceRefusesAndKeepsWhatWasTyped()
+    {
+        _tasks.HasDay = true;
+        await _tasks.AddCommand.ExecuteAsync(null);
+        Assert.Equal("A task needs a title.", _tasks.Problem);
+        Assert.True(_tasks.HasDay);
+    }
+}

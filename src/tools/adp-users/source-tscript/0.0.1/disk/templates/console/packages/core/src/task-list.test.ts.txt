@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { TaskList, TaskRefused } from './task-list.ts';
+
+test('what is still to be done comes first, by its day', () => {
+  const tasks = new TaskList();
+  tasks.add('some day');
+  tasks.add('soon', '2030-05-01');
+  tasks.finish(tasks.add('done').id);
+  assert.deepEqual(
+    tasks.all.map(task => task.title),
+    ['soon', 'some day', 'done'],
+  );
+});
+
+test('a task needs a title, and is finished once', () => {
+  const tasks = new TaskList();
+  assert.throws(() => tasks.add('  '), TaskRefused);
+  tasks.finish(tasks.add('Call the plumber').id);
+  assert.throws(() => tasks.finish(1), /done already/);
+  assert.throws(() => tasks.finish(9), /no task 9/);
+});

@@ -1,0 +1,72 @@
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { NewTask } from './src/components/NewTask';
+import { TaskRow } from './src/components/TaskRow';
+import { type Task, addTask, finishTask, listTasks, removeTask } from './src/tasks';
+import { useTheme } from './src/theme';
+
+export function App() {
+  const theme = useTheme();
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  /* does something, and shows the tasks as they are then; it says whether that went well */
+  const run = useCallback(async (does?: () => Promise<unknown>): Promise<boolean> => {
+    setBusy(true);
+    try {
+      await does?.();
+      setTasks(await listTasks());
+      setProblem('');
+      return true;
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : String(error));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void run();
+  }, [run]);
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={[styles.screen, { backgroundColor: theme.background }]}>
+        <Text role="heading" style={[styles.title, { color: theme.text }]}>
+          Tasks
+        </Text>
+        <NewTask onAdd={(title, due) => run(() => addTask(title, due))} />
+        {problem ? (
+          <Text role="alert" style={[styles.problem, { color: theme.late }]}>
+            {problem}
+          </Text>
+        ) : null}
+        <FlatList
+          data={tasks}
+          keyExtractor={task => task.id}
+          renderItem={({ item }) => (
+            <TaskRow
+              task={item}
+              onFinish={() => void run(() => finishTask(item.id))}
+              onRemove={() => void run(() => removeTask(item.id))}
+            />
+          )}
+          ListEmptyComponent={<Text style={{ color: theme.quiet }}>Nothing to do.</Text>}
+          refreshing={busy}
+          onRefresh={() => void run()}
+        />
+        <StatusBar style="auto" />
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingHorizontal: 16 },
+  title: { fontSize: 32, fontWeight: '700', marginVertical: 16 },
+  problem: { marginBottom: 12 },
+});

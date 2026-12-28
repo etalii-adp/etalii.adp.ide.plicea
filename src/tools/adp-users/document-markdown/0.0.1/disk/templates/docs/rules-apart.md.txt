@@ -1,0 +1,20 @@
+# The rules are apart from HTTP and the database
+
+- **Status**: accepted
+- **What it is about**: where the code goes that says what a task may be.
+
+## Why it came up
+
+A rule in an endpoint can only be tested by calling the endpoint, and is forgotten by the next endpoint. A rule in the database is seen only when it refuses.
+
+## What was decided
+
+What a task is and what may happen to it is in a project of its own, which refers to nothing else of the solution. The endpoints and the stores refer to it, and never the other way round.
+
+## What follows
+
+- A test of a rule runs in milliseconds and needs no database.
+- Another database or another way in changes no rule.
+- A little code turns a task into a row and into JSON, in the store and in the API.
+
+Write the next decision like this one: why it came up, what was decided, and what follows, also what is worse because of it.

@@ -1,0 +1,27 @@
+"""Where the tasks are kept."""
+
+from typing import Protocol
+from uuid import UUID
+
+from .task import Task
+
+
+class TaskStore(Protocol):
+    """What a store of tasks does. It has its database ready once it is made."""
+
+    name: str
+    """What it is called where the service says how it is."""
+
+    def list(self) -> list[Task]:
+        """Every task: first what is still to be done, by its day."""
+        ...
+
+    def find(self, id: UUID) -> Task | None: ...
+
+    def save(self, task: Task) -> None:
+        """Keeps a new task, or the changes of one that is there."""
+        ...
+
+    def remove(self, id: UUID) -> bool:
+        """Whether there was such a task to remove."""
+        ...

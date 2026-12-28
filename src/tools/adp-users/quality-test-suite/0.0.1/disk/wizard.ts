@@ -1,6 +1,12 @@
 /* What a suite of tests brings to the New Project wizard: automated tests and tests end to end, in the Quality area. */
 import type { WizardPart } from '../../../../../core/platform/kind';
 
+/* a suite with what it tries; nobody has run it yet */
+const suite = (...cases: string[]): object => ({
+  rows: cases.map(name => [name, 'Not run', 'QA']),
+  lastRun: 'not run yet',
+});
+
 export const wizard = {
   options: [
     {
@@ -11,7 +17,7 @@ export const wizard = {
       at: 0,
     },
   ],
-  recipes: ({ all, item, group }) => [
+  recipes: ({ all, begun, group }) => [
     {
       id: 'quality-tests',
       name: 'Automated tests',
@@ -20,7 +26,22 @@ export const wizard = {
       needs: ['tests'],
       about: 'Suites of tests that run with every change.',
       elements: [
-        group('Tests', ['testsuite'], [item('Unit tests', 'testsuite'), item('Integration tests', 'testsuite')]),
+        group(
+          'Tests',
+          ['testsuite'],
+          [
+            begun(
+              'Unit tests',
+              'testsuite',
+              suite('A task needs a title', 'A task is late once its day has passed', 'A task is finished only once'),
+            ),
+            begun(
+              'Integration tests',
+              'testsuite',
+              suite('A task that is added is there after a restart', 'What nobody knows is answered as not found'),
+            ),
+          ],
+        ),
       ],
       at: 57,
     },
@@ -31,7 +52,23 @@ export const wizard = {
       sizes: ['web', 'mobile', 'distributed', 'platform'],
       needs: ['tests'],
       about: 'Tests that use the solution as a person does.',
-      elements: [group('Tests', ['testsuite'], [item('End-to-end tests', 'testsuite')])],
+      elements: [
+        group(
+          'Tests',
+          ['testsuite'],
+          [
+            begun(
+              'End-to-end tests',
+              'testsuite',
+              suite(
+                'Somebody adds a task and sees it',
+                'Somebody finishes a task',
+                'Somebody reads why a task is refused',
+              ),
+            ),
+          ],
+        ),
+      ],
       at: 58,
     },
   ],

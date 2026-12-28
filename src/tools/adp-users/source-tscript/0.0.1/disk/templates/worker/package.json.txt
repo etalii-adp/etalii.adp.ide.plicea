@@ -1,0 +1,31 @@
+{
+  "name": "reminders",
+  "version": "0.1.0",
+  "description": "A worker that reminds of the tasks that are late.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "start": "node src/main.ts"
+  },
+{{#kafka|rabbitmq}}
+  "dependencies": {
+{{/}}
+{{#rabbitmq}}
+    "amqplib": "^0.10.0"{{,}}
+{{/}}
+{{#kafka}}
+    "kafkajs": "^2.2.0"
+{{/}}
+{{#kafka|rabbitmq}}
+  },
+{{/}}
+  "devDependencies": {
+{{#rabbitmq}}
+    "@types/amqplib": "^0.10.0",
+{{/}}
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.0"
+  }
+}

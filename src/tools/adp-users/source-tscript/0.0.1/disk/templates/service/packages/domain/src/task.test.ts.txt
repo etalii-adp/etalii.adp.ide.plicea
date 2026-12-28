@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { finished, inOrder, newTask, TaskAlreadyDone, TaskRefused } from './task.ts';
+
+test('a task needs a title, and a day that is one', () => {
+  assert.throws(() => newTask('   '), TaskRefused);
+  assert.throws(() => newTask(undefined), TaskRefused);
+  assert.throws(() => newTask('Call the plumber', '2030-02-31'), TaskRefused);
+  assert.equal(newTask(' Call the plumber ', '2030-05-01').title, 'Call the plumber');
+});
+
+test('a task is finished once', () => {
+  const done = finished(newTask('Call the plumber'));
+  assert.equal(done.done, true);
+  assert.throws(() => finished(done), TaskAlreadyDone);
+});
+
+test('what is still to be done comes first, by its day', () => {
+  const tasks = [finished(newTask('done')), newTask('some day'), newTask('late', '2020-01-01')];
+  assert.deepEqual(
+    inOrder(tasks).map(task => task.title),
+    ['late', 'some day', 'done'],
+  );
+});

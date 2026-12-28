@@ -1,0 +1,11 @@
+[package]
+name = "task-tool"
+description = "Keeps a list of tasks from the command line"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
+task-tool-core = { path = "../task-tool-core" }

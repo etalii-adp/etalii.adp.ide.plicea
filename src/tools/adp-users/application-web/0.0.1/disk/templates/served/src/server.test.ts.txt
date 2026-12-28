@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import type { AddressInfo } from 'node:net';
+import { test } from 'node:test';
+import { siteOf } from './server.ts';
+import { type Task, type Tasks, isLate } from './tasks.ts';
+
+const task: Task = { id: '1', title: 'Fix <b>it</b>', due: '2026-05-01', done: false };
+
+/* the site on tasks that are kept here, and what it answers */
+async function visit(tasks: Partial<Tasks>, path: string, form?: Record<string, string>) {
+  const site = siteOf({
+    list: async () => [task],
+    add: async () => undefined,
+    finish: async () => undefined,
+    remove: async () => undefined,
+    ...tasks,
+  }).listen(0);
+  await once(site, 'listening');
+  try {
+    const { port } = site.address() as AddressInfo;
+    const answer = await fetch(`http://localhost:${port}${path}`, {
+      redirect: 'manual',
+      ...(form ? { method: 'POST', body: new URLSearchParams(form) } : {}),
+    });
+    return { status: answer.status, html: await answer.text() };
+  } finally {
+    site.close();
+  }
+}
+
+test('the page shows the tasks, and never as HTML of their own', async () => {
+  const { status, html } = await visit({}, '/');
+  assert.equal(status, 200);
+  assert.match(html, /Fix &lt;b&gt;it&lt;\/b&gt;/);
+});
+
+test('a form sends the visitor back to the page', async () => {
+  const added: string[] = [];
+  const add = async (title: string) => void added.push(title);
+  assert.equal((await visit({ add }, '/add', { title: 'Paint', due: '' })).status, 303);
+  assert.deepEqual(added, ['Paint']);
+});
+
+test('what the service refuses is said, with what was typed still there', async () => {
+  const add = async () => {
+    throw new Error('A task needs a title.');
+  };
+  const { html } = await visit({ add }, '/add', { title: '', due: '2030-05-01' });
+  assert.match(html, /role="alert">A task needs a title\./);
+  assert.match(html, /value="2030-05-01"/);
+});
+
+test('a task is late once its day has passed and it is not done', () => {
+  assert.equal(isLate(task, '2026-05-01'), false);
+  assert.equal(isLate(task, '2026-05-02'), true);
+  assert.equal(isLate({ ...task, done: true }, '2026-05-02'), false);
+});

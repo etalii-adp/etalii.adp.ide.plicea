@@ -1,0 +1,223 @@
+package store
+{{#postgres|sqlserver|mongodb}}
+
+import (
+	"context"
+{{/}}
+{{#postgres|sqlserver}}
+	"database/sql"
+{{/}}
+{{#postgres|sqlserver|mongodb}}
+	"errors"
+{{/}}
+{{#sqlserver}}
+	"strings"
+{{/}}
+{{#postgres|sqlserver}}
+	"time"
+{{/}}
+{{#postgres|sqlserver|mongodb}}
+
+	"example.com/tasks/internal/task"
+{{/}}
+{{#postgres}}
+	_ "github.com/jackc/pgx/v5/stdlib"
+{{/}}
+{{#sqlserver}}
+	_ "github.com/microsoft/go-mssqldb"
+{{/}}
+{{#mongodb}}
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+{{/}}
+{{#postgres|sqlserver|mongodb}}
+)
+{{/}}
+{{#postgres|sqlserver}}
+
+// table keeps the tasks in a table of a relational database.
+type table struct {
+	name     string
+	database *sql.DB
+	// says writes a statement, with its values as $1, $2 and so on, the way of the database
+	says func(statement string) string
+}
+
+func newTable(ctx context.Context, kept *table, creates string) (*table, error) {
+	_, err := kept.database.ExecContext(ctx, creates)
+	return kept, err
+}
+{{/}}
+{{#postgres}}
+
+func newPostgres(ctx context.Context, address string) (*table, error) {
+	database, err := sql.Open("pgx", address)
+	if err != nil {
+		return nil, err
+	}
+	same := func(statement string) string { return statement }
+	return newTable(ctx, &table{"PostgreSQL", database, same}, `
+		CREATE TABLE IF NOT EXISTS tasks (
+			id uuid PRIMARY KEY,
+			title varchar(200) NOT NULL,
+			due date,
+			done boolean NOT NULL DEFAULT false
+		)`)
+}
+{{/}}
+{{#sqlserver}}
+
+func newSQLServer(ctx context.Context, address string) (*table, error) {
+	database, err := sql.Open("sqlserver", address)
+	if err != nil {
+		return nil, err
+	}
+	named := func(statement string) string { return strings.ReplaceAll(statement, "$", "@p") }
+	return newTable(ctx, &table{"SQL Server", database, named}, `
+		IF OBJECT_ID('tasks') IS NULL
+			CREATE TABLE tasks (
+				id uniqueidentifier PRIMARY KEY,
+				title nvarchar(200) NOT NULL,
+				due date,
+				done bit NOT NULL DEFAULT 0
+			)`)
+}
+{{/}}
+{{#postgres|sqlserver}}
+
+const selects = "SELECT LOWER(CAST(id AS char(36))), title, due, done FROM tasks"
+
+func read(row interface{ Scan(...any) error }) (task.Task, error) {
+	var one task.Task
+	var due *time.Time
+	err := row.Scan(&one.ID, &one.Title, &due, &one.Done)
+	if due != nil {
+		day := task.DayOf(*due)
+		one.Due = &day
+	}
+	return one, err
+}
+
+func (kept *table) Name() string { return kept.name }
+
+func (kept *table) List(ctx context.Context) ([]task.Task, error) {
+	rows, err := kept.database.QueryContext(ctx, selects)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	tasks := []task.Task{}
+	for rows.Next() {
+		one, err := read(rows)
+		if err != nil {
+			return nil, err
+		}
+		tasks = append(tasks, one)
+	}
+	task.Sort(tasks)
+	return tasks, rows.Err()
+}
+
+func (kept *table) Find(ctx context.Context, id string) (task.Task, error) {
+	one, err := read(kept.database.QueryRowContext(ctx, kept.says(selects+" WHERE id = $1"), id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return one, ErrNoTask
+	}
+	return one, err
+}
+
+func (kept *table) Save(ctx context.Context, one task.Task) error {
+	var due any
+	if one.Due != nil {
+		due = string(*one.Due)
+	}
+	changed, err := kept.changes(ctx, "UPDATE tasks SET title = $2, due = $3, done = $4 WHERE id = $1",
+		one.ID, one.Title, due, one.Done)
+	if err == nil && !changed {
+		_, err = kept.changes(ctx, "INSERT INTO tasks (id, title, due, done) VALUES ($1, $2, $3, $4)",
+			one.ID, one.Title, due, one.Done)
+	}
+	return err
+}
+
+func (kept *table) Remove(ctx context.Context, id string) error {
+	changed, err := kept.changes(ctx, "DELETE FROM tasks WHERE id = $1", id)
+	if err == nil && !changed {
+		return ErrNoTask
+	}
+	return err
+}
+
+// changes tells whether the statement changed a row.
+func (kept *table) changes(ctx context.Context, statement string, values ...any) (bool, error) {
+	result, err := kept.database.ExecContext(ctx, kept.says(statement), values...)
+	if err != nil {
+		return false, err
+	}
+	rows, err := result.RowsAffected()
+	return rows > 0, err
+}
+{{/}}
+{{#mongodb}}
+
+// collection keeps the tasks in a collection of MongoDB.
+type collection struct{ tasks *mongo.Collection }
+
+type document struct {
+	ID    string    `bson:"_id"`
+	Title string    `bson:"title"`
+	Due   *task.Day `bson:"due"`
+	Done  bool      `bson:"done"`
+}
+
+func newMongo(address string) (*collection, error) {
+	client, err := mongo.Connect(options.Client().ApplyURI(address))
+	if err != nil {
+		return nil, err
+	}
+	return &collection{client.Database("tasks").Collection("tasks")}, nil
+}
+
+func (*collection) Name() string { return "MongoDB" }
+
+func (kept *collection) List(ctx context.Context) ([]task.Task, error) {
+	found, err := kept.tasks.Find(ctx, bson.D{})
+	if err != nil {
+		return nil, err
+	}
+	var documents []document
+	if err := found.All(ctx, &documents); err != nil {
+		return nil, err
+	}
+	tasks := make([]task.Task, len(documents))
+	for at, one := range documents {
+		tasks[at] = task.Task(one)
+	}
+	task.Sort(tasks)
+	return tasks, nil
+}
+
+func (kept *collection) Find(ctx context.Context, id string) (task.Task, error) {
+	var one document
+	err := kept.tasks.FindOne(ctx, bson.D{{Key: "_id", Value: id}}).Decode(&one)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return task.Task{}, ErrNoTask
+	}
+	return task.Task(one), err
+}
+
+func (kept *collection) Save(ctx context.Context, one task.Task) error {
+	same := bson.D{{Key: "_id", Value: one.ID}}
+	_, err := kept.tasks.ReplaceOne(ctx, same, document(one), options.Replace().SetUpsert(true))
+	return err
+}
+
+func (kept *collection) Remove(ctx context.Context, id string) error {
+	result, err := kept.tasks.DeleteOne(ctx, bson.D{{Key: "_id", Value: id}})
+	if err == nil && result.DeletedCount == 0 {
+		return ErrNoTask
+	}
+	return err
+}
+{{/}}

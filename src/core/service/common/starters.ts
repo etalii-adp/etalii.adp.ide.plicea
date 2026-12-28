@@ -33,13 +33,14 @@ export const starterOf = (kind: string, name: string, empty = false): string | u
   }
   const starter = present(STARTERS()[kind], 'STARTERS()[kind]');
   const started = empty ? starter.newEmptyFile(name) : starter.newExampleFile(name);
-  return OWN_ADP().has(kind)
-    ? writeDocument(
-        { header: [], id: '', name, kind: present(OWN_ADP().get(kind), 'OWN_ADP().get(kind)') },
-        started as AdpDocument,
-      )
-    : textOf(started);
+  return begunAs(kind, name, textOf(started));
 };
+/** The text a new item starts with, from a text or a document as JSON: that of an .adp of its own, where its kind is kept
+    as one, which says what the item is. */
+export function begunAs(kind: string, name: string, text: string): string {
+  const type = OWN_ADP().get(kind);
+  return type ? writeDocument({ header: [], id: '', name, kind: type }, JSON.parse(text) as AdpDocument) : text;
+}
 
 /** What the folder of a new item of a kind that is a level starts with, where its tool says it. */
 export function newFolderOf(kind: string, name: string, empty = false): NewFolder | undefined {

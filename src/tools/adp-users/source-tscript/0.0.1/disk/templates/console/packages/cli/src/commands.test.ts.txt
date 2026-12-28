@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, test } from 'node:test';
+import { run } from './commands.ts';
+
+const folder = mkdtempSync(join(tmpdir(), 'task-tool-'));
+after(() => rmSync(folder, { recursive: true }));
+
+function tool(...args: string[]): { code: number; said: string; warned: string } {
+  const said: string[] = [];
+  const warned: string[] = [];
+  const code = run(
+    [...args, '--file', join(folder, 'tasks.json')],
+    one => said.push(one),
+    one => warned.push(one),
+  );
+  return { code, said: said.join('\n'), warned: warned.join('\n') };
+}
+
+test('a task is added, listed and finished', () => {
+  assert.equal(tool('add', 'Call', 'the', 'plumber', '--due', '2030-05-01').code, 0);
+  assert.match(tool('list').said, /\[ \] Call the plumber \(by 2030-05-01\)/);
+  assert.equal(tool('done', '1').code, 0);
+  assert.match(tool('list').said, /\[x\] Call the plumber/);
+});
+
+test('what cannot be done is refused in words', () => {
+  for (const args of [['add'], ['done', '9'], ['add', 'Paint', '--due', 'tomorrow'], ['dance'], ['list', '--loud']]) {
+    const { code, warned } = tool(...args);
+    assert.equal(code, 1, args.join(' '));
+    assert.ok(warned, args.join(' '));
+  }
+});

@@ -1,0 +1,21 @@
+from pathlib import Path
+
+import pytest
+from task_tool.commands import main
+
+
+def test_a_task_is_added_listed_and_finished(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    file = ["--file", str(tmp_path / "tasks.json")]
+    assert main(["add", "Call", "the", "plumber", "--due", "2030-05-01", *file]) == 0
+    assert main(["list", *file]) == 0
+    assert "[ ] Call the plumber (by 2030-05-01)" in capsys.readouterr().out
+    assert main(["done", "1", *file]) == 0
+    assert "[x] Call the plumber" in capsys.readouterr().out
+    assert main(["done", "1", *file]) == 1
+    assert "done already" in capsys.readouterr().err
+
+
+def test_a_day_that_is_none_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        main(["add", "Paint", "--due", "tomorrow"])
+    assert "tomorrow" in capsys.readouterr().err

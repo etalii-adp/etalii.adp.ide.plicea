@@ -1,0 +1,109 @@
+//! Tells the other parts of the solution what happened to a task.
+
+{{#kafka}}
+use std::collections::BTreeMap;
+{{/}}
+use std::sync::Arc;
+
+use anyhow::{Result, bail};
+use async_trait::async_trait;
+{{#kafka}}
+use rskafka::client::ClientBuilder;
+use rskafka::client::partition::{Compression, PartitionClient, UnknownTopicHandling};
+use rskafka::record::Record;
+{{/}}
+use tasks_domain::Task;
+
+#[async_trait]
+pub trait Announcer: Send + Sync {
+    /// Tells that a task was added (TaskAdded) or finished (TaskFinished).
+    async fn say(&self, happened: &str, task: &Task) -> Result<()>;
+}
+
+/// Chooses how that is told, by the address of the messaging (MESSAGING_URL).
+pub async fn at(address: Option<&str>) -> Result<Arc<dyn Announcer>> {
+    let Some(address) = address else {
+        return Ok(Arc::new(Silent));
+    };
+{{#kafka}}
+    if let Some(servers) = address.strip_prefix("kafka://") {
+        return Ok(Arc::new(Kafka::at(servers).await?));
+    }
+{{/}}
+{{#rabbitmq}}
+    if address.starts_with("amqp") {
+        return Ok(Arc::new(Rabbit { address: address.to_owned() }));
+    }
+{{/}}
+    bail!("MESSAGING_URL is {address}, messaging this service cannot use")
+}
+
+/// Tells nobody, where there is no messaging.
+struct Silent;
+
+#[async_trait]
+impl Announcer for Silent {
+    async fn say(&self, _happened: &str, _task: &Task) -> Result<()> {
+        Ok(())
+    }
+}
+{{#kafka|rabbitmq}}
+
+fn message(happened: &str, task: &Task) -> Result<Vec<u8>> {
+    Ok(serde_json::to_vec(&serde_json::json!({ "type": happened, "task": task }))?)
+}
+{{/}}
+{{#kafka}}
+
+/// Writes what happened to the topic "tasks" of Kafka.
+struct Kafka {
+    tasks: PartitionClient,
+}
+
+impl Kafka {
+    async fn at(servers: &str) -> Result<Self> {
+        let client = ClientBuilder::new(vec![servers.to_owned()]).build().await?;
+        if !client.list_topics().await?.iter().any(|topic| topic.name == "tasks") {
+            client.controller_client()?.create_topic("tasks", 1, 1, 5_000).await?;
+        }
+        Ok(Self { tasks: client.partition_client("tasks", 0, UnknownTopicHandling::Retry).await? })
+    }
+}
+
+#[async_trait]
+impl Announcer for Kafka {
+    async fn say(&self, happened: &str, task: &Task) -> Result<()> {
+        let record = Record {
+            key: Some(task.id.to_string().into_bytes()),
+            value: Some(message(happened, task)?),
+            headers: BTreeMap::new(),
+            timestamp: chrono::Utc::now(),
+        };
+        self.tasks.produce(vec![record], Compression::NoCompression).await?;
+        Ok(())
+    }
+}
+{{/}}
+{{#rabbitmq}}
+
+/// Sends what happened to the exchange "tasks" of RabbitMQ, which hands every queue bound to it a copy.
+struct Rabbit {
+    address: String,
+}
+
+#[async_trait]
+impl Announcer for Rabbit {
+    async fn say(&self, happened: &str, task: &Task) -> Result<()> {
+        // a connection for each message, which is simple; keep one open where there are many
+        let connection = lapin::Connection::connect(&self.address, lapin::ConnectionProperties::default()).await?;
+        let channel = connection.create_channel().await?;
+        let lasting = lapin::options::ExchangeDeclareOptions { durable: true, ..Default::default() };
+        channel.exchange_declare("tasks".into(), lapin::ExchangeKind::Fanout, lasting, Default::default()).await?;
+        channel
+            .basic_publish("tasks".into(), "".into(), Default::default(), &message(happened, task)?, Default::default())
+            .await?;
+        connection.close(200, "".into()).await?;
+        Ok(())
+    }
+}
+{{/}}

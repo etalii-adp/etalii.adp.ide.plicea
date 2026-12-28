@@ -1,0 +1,34 @@
+import { lateOf, type Task } from './late.ts';
+import { listen } from './messages.ts';
+
+/* A worker beside the Tasks service: it asks the service every ten seconds which tasks are late, and reminds of each once
+   a day. TASKS_URL is where the service is, MESSAGING_URL where it hears what happened to a task. */
+const service = process.env.TASKS_URL ?? 'http://localhost:{{api}}';
+const reminded = new Set<string>();
+
+async function remind(): Promise<void> {
+  try {
+    const answer = await fetch(`${service}/api/tasks`);
+    if (!answer.ok) {
+      throw new Error(`it answered ${answer.status}`);
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    for (const task of lateOf((await answer.json()) as Task[], today)) {
+      const once = `${task.id} ${today}`;
+      if (!reminded.has(once)) {
+        reminded.add(once);
+        /* send a mail where this writes a line */
+        console.log(`Late since ${task.due}: ${task.title}`);
+      }
+    }
+  } catch (error) {
+    console.warn(`The Tasks service does not answer: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+console.log(`Reminding of the late tasks of ${service}`);
+await listen(process.env.MESSAGING_URL, message => {
+  console.log(`${message.type}: ${message.task.title}`);
+});
+await remind();
+setInterval(() => void remind(), 10_000);

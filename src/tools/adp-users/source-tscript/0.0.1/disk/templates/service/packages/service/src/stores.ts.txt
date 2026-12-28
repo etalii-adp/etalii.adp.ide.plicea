@@ -1,0 +1,169 @@
+import { inOrder, type Task, type TaskStore } from '@tasks/domain';
+
+/** Chooses where the tasks are kept, by the address of the database (DATABASE_URL). */
+export async function storeAt(address: string | undefined): Promise<TaskStore> {
+  if (!address) {
+    return new MemoryTaskStore();
+  }
+{{#postgres}}
+  if (address.startsWith('postgres')) {
+    const { Pool, types } = (await import('pg')).default;
+    /* a day is a day, not a moment in some time zone */
+    types.setTypeParser(types.builtins.DATE, day => day);
+    return new PostgresTaskStore(new Pool({ connectionString: address }));
+  }
+{{/}}
+{{#sqlserver}}
+  if (address.startsWith('sqlserver:')) {
+    const { connect } = (await import('mssql')).default;
+    const at = new URL(address);
+    return new SqlServerTaskStore(
+      await connect({
+        server: at.hostname,
+        port: Number(at.port || 1433),
+        database: at.pathname.slice(1),
+        user: decodeURIComponent(at.username),
+        password: decodeURIComponent(at.password),
+        /* the certificate of a database on your own computer is signed by nobody */
+        options: { trustServerCertificate: at.hostname === 'localhost' },
+      }),
+    );
+  }
+{{/}}
+{{#mongodb}}
+  if (address.startsWith('mongodb')) {
+    const { MongoClient } = await import('mongodb');
+    const client = await new MongoClient(address).connect();
+    return new MongoTaskStore(client.db().collection('tasks'));
+  }
+{{/}}
+  throw new Error('DATABASE_URL names a database this service has no store for.');
+}
+
+/** Keeps the tasks as long as the service runs. */
+class MemoryTaskStore implements TaskStore {
+  readonly name = 'memory';
+  readonly #tasks = new Map<string, Task>();
+
+  async prepare(): Promise<void> {}
+  async list(): Promise<Task[]> {
+    return inOrder(this.#tasks.values());
+  }
+  async find(id: string): Promise<Task | undefined> {
+    return this.#tasks.get(id);
+  }
+  async save(task: Task): Promise<void> {
+    this.#tasks.set(task.id, task);
+  }
+  async remove(id: string): Promise<boolean> {
+    return this.#tasks.delete(id);
+  }
+}
+{{#postgres}}
+
+/** Keeps the tasks in a table of PostgreSQL. */
+class PostgresTaskStore implements TaskStore {
+  readonly name = 'PostgreSQL';
+  readonly #database: import('pg').Pool;
+
+  constructor(database: import('pg').Pool) {
+    this.#database = database;
+  }
+  async prepare(): Promise<void> {
+    await this.#database.query(`
+      CREATE TABLE IF NOT EXISTS tasks (
+        id uuid PRIMARY KEY,
+        title varchar(200) NOT NULL,
+        due date,
+        done boolean NOT NULL DEFAULT false
+      )`);
+  }
+  async list(): Promise<Task[]> {
+    return inOrder((await this.#database.query<Task>('SELECT id, title, due, done FROM tasks')).rows);
+  }
+  async find(id: string): Promise<Task | undefined> {
+    return (await this.#database.query<Task>('SELECT id, title, due, done FROM tasks WHERE id = $1', [id])).rows[0];
+  }
+  async save(task: Task): Promise<void> {
+    await this.#database.query(
+      `INSERT INTO tasks (id, title, due, done) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (id) DO UPDATE SET title = excluded.title, due = excluded.due, done = excluded.done`,
+      [task.id, task.title, task.due, task.done],
+    );
+  }
+  async remove(id: string): Promise<boolean> {
+    return ((await this.#database.query('DELETE FROM tasks WHERE id = $1', [id])).rowCount ?? 0) > 0;
+  }
+}
+{{/}}
+{{#sqlserver}}
+
+/** Keeps the tasks in a table of SQL Server. */
+class SqlServerTaskStore implements TaskStore {
+  readonly name = 'SQL Server';
+  readonly #database: import('mssql').ConnectionPool;
+
+  constructor(database: import('mssql').ConnectionPool) {
+    this.#database = database;
+  }
+  async prepare(): Promise<void> {
+    await this.#database.query`
+      IF OBJECT_ID('tasks') IS NULL
+        CREATE TABLE tasks (
+          id uniqueidentifier PRIMARY KEY,
+          title nvarchar(200) NOT NULL,
+          due date,
+          done bit NOT NULL DEFAULT 0
+        )`;
+  }
+  async list(): Promise<Task[]> {
+    const { recordset } = await this.#database.query<Task>`
+      SELECT LOWER(CONVERT(char(36), id)) AS id, title, CONVERT(char(10), due, 23) AS due, done FROM tasks`;
+    return inOrder(recordset);
+  }
+  async find(id: string): Promise<Task | undefined> {
+    const { recordset } = await this.#database.query<Task>`
+      SELECT LOWER(CONVERT(char(36), id)) AS id, title, CONVERT(char(10), due, 23) AS due, done
+      FROM tasks WHERE id = ${id}`;
+    return recordset[0];
+  }
+  async save({ id, title, due, done }: Task): Promise<void> {
+    await this.#database.query`
+      UPDATE tasks SET title = ${title}, due = ${due}, done = ${done} WHERE id = ${id};
+      IF @@ROWCOUNT = 0
+        INSERT INTO tasks (id, title, due, done) VALUES (${id}, ${title}, ${due}, ${done});`;
+  }
+  async remove(id: string): Promise<boolean> {
+    return ((await this.#database.query`DELETE FROM tasks WHERE id = ${id}`).rowsAffected[0] ?? 0) > 0;
+  }
+}
+{{/}}
+{{#mongodb}}
+
+/* a task as a document: its id is the document's */
+type Kept = Omit<Task, 'id'> & { _id: string };
+
+/** Keeps the tasks in a collection of MongoDB. */
+class MongoTaskStore implements TaskStore {
+  readonly name = 'MongoDB';
+  readonly #tasks: import('mongodb').Collection<Kept>;
+
+  constructor(tasks: import('mongodb').Collection<Kept>) {
+    this.#tasks = tasks;
+  }
+  async prepare(): Promise<void> {}
+  async list(): Promise<Task[]> {
+    return inOrder((await this.#tasks.find().toArray()).map(({ _id, title, due, done }) => ({ id: _id, title, due, done })));
+  }
+  async find(id: string): Promise<Task | undefined> {
+    const kept = await this.#tasks.findOne({ _id: id });
+    return kept ? { id, title: kept.title, due: kept.due, done: kept.done } : undefined;
+  }
+  async save({ id, ...rest }: Task): Promise<void> {
+    await this.#tasks.replaceOne({ _id: id }, rest, { upsert: true });
+  }
+  async remove(id: string): Promise<boolean> {
+    return (await this.#tasks.deleteOne({ _id: id })).deletedCount > 0;
+  }
+}
+{{/}}

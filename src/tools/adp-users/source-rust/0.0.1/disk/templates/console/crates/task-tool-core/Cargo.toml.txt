@@ -1,0 +1,11 @@
+[package]
+name = "task-tool-core"
+description = "The list of tasks, its rules, and the file it is kept in"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

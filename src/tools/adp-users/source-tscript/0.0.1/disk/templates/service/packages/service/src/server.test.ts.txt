@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import type { AddressInfo } from 'node:net';
+import { after, test } from 'node:test';
+import type { Task } from '@tasks/domain';
+import { announcerAt } from './announcer.ts';
+import { serverOf } from './server.ts';
+import { storeAt } from './stores.ts';
+
+/* the service as a client sees it, with the tasks in memory */
+const server = serverOf(await storeAt(undefined), await announcerAt(undefined), '*').listen(0);
+after(() => server.close());
+const api = `http://localhost:${(server.address() as AddressInfo).port}/api/tasks`;
+const post = (address: string, body?: unknown): Promise<Response> =>
+  fetch(address, { method: 'POST', body: body === undefined ? null : JSON.stringify(body) });
+
+test('a task is added, finished and removed', async () => {
+  const added = await post(api, { title: 'Water the plants', due: '2030-05-01' });
+  assert.equal(added.status, 201);
+  const task = (await added.json()) as Task;
+  assert.deepEqual(await (await fetch(api)).json(), [task]);
+  assert.equal((await post(`${api}/${task.id}/finish`)).status, 200);
+  assert.equal((await post(`${api}/${task.id}/finish`)).status, 409);
+  assert.equal((await fetch(`${api}/${task.id}`, { method: 'DELETE' })).status, 204);
+  assert.equal((await fetch(`${api}/${task.id}`, { method: 'DELETE' })).status, 404);
+});
+
+test('a task without a title is refused in words', async () => {
+  const refused = await post(api, { title: '' });
+  assert.equal(refused.status, 400);
+  assert.deepEqual(await refused.json(), { error: 'A task needs a title.' });
+});

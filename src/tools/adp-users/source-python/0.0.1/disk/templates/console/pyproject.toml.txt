@@ -1,0 +1,14 @@
+# The workspace of the task tool: a library with the list of tasks, and the commands on it.
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "task-tool", "task-tool-core"]
+
+[tool.uv.sources]
+task-tool = { workspace = true }
+task-tool-core = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages"]
+addopts = "--import-mode=importlib"

@@ -1,0 +1,43 @@
+import { useCallback, useEffect, useState } from 'react';
+import { NewTask } from './components/NewTask';
+import { TaskList } from './components/TaskList';
+import { type Task, addTask, finishTask, listTasks, removeTask } from './tasks';
+
+export function App() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [problem, setProblem] = useState('');
+
+  /* does something, and shows the tasks as they are then; it says whether that went well */
+  const run = useCallback(async (does?: () => Promise<unknown>): Promise<boolean> => {
+    try {
+      await does?.();
+      setTasks(await listTasks());
+      setProblem('');
+      return true;
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : String(error));
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    void run();
+  }, [run]);
+
+  return (
+    <main>
+      <h1>Tasks</h1>
+      <NewTask onAdd={(title, due) => run(() => addTask(title, due))} />
+      {problem && (
+        <p className="problem" role="alert">
+          {problem}
+        </p>
+      )}
+      <TaskList
+        tasks={tasks}
+        onFinish={task => void run(() => finishTask(task.id))}
+        onRemove={task => void run(() => removeTask(task.id))}
+      />
+    </main>
+  );
+}

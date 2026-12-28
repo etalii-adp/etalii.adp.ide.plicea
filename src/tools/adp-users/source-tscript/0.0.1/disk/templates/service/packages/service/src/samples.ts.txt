@@ -1,0 +1,13 @@
+import { finished, newTask, type TaskStore } from '@tasks/domain';
+
+const day = (fromToday: number): string => new Date(Date.now() + fromToday * 86_400_000).toISOString().slice(0, 10);
+
+/** A few tasks to look at the first time. Remove this module once you have your own. */
+export async function addSamples(store: TaskStore): Promise<void> {
+  if ((await store.list()).length) {
+    return;
+  }
+  await store.save(newTask('Send the offer to the new customer', day(1)));
+  await store.save(newTask('Pay the invoice of the printer', day(-1)));
+  await store.save(finished(newTask('Book the room for the team day')));
+}

@@ -1,0 +1,47 @@
+package com.example.tasks.core
+
+import com.sun.net.httpserver.HttpServer
+import java.net.InetSocketAddress
+import java.time.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+
+class TasksClientTest {
+    /** Asks a service that always gives the same answer. */
+    private fun <T> asking(status: Int, json: String, does: suspend (TasksClient) -> T): T {
+        val server = HttpServer.create(InetSocketAddress("localhost", 0), 0)
+        server.createContext("/") { exchange ->
+            exchange.requestBody.readBytes()
+            val answer = json.toByteArray()
+            exchange.sendResponseHeaders(status, answer.size.toLong())
+            exchange.responseBody.use { it.write(answer) }
+        }
+        server.start()
+        try {
+            return runBlocking { does(TasksClient("http://localhost:${server.address.port}")) }
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
+    fun readsTheTasksAndSaysWhichAreLate() {
+        val json = """[{"id":"1","title":"Paint","due":"2026-05-01","done":false}]"""
+        val task = asking(200, json) { it.list() }.single()
+        assertEquals("Paint", task.title)
+        assertFalse(task.isLate(LocalDate.of(2026, 5, 1)))
+        assertTrue(task.isLate(LocalDate.of(2026, 5, 2)))
+    }
+
+    @Test
+    fun saysWhatTheServiceRefuses() {
+        val refused = assertFailsWith<TasksProblem> {
+            asking(400, """{"error":"A task needs a title."}""") { it.add("", null) }
+        }
+        assertEquals("A task needs a title.", refused.message)
+    }
+}

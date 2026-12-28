@@ -1,0 +1,21 @@
+using Tasks.Mobile.Core;
+
+namespace Tasks.Mobile;
+
+public static class MauiProgram
+{
+    /* where the Tasks service is; an Android emulator calls the computer it runs on 10.0.2.2 */
+    private static string Service =>
+        DeviceInfo.Platform == DevicePlatform.Android ? "http://10.0.2.2:{{api}}" : "http://localhost:{{api}}";
+
+    public static MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder();
+        builder.UseMauiApp<App>();
+        builder.Services.AddSingleton(new HttpClient { BaseAddress = new Uri(Service) });
+        builder.Services.AddSingleton<TasksClient>();
+        builder.Services.AddSingleton<TasksViewModel>();
+        builder.Services.AddSingleton<TasksPage>();
+        return builder.Build();
+    }
+}

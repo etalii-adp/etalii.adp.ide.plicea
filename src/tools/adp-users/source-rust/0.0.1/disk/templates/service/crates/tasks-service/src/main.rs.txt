@@ -1,0 +1,39 @@
+//! The Tasks service. Its settings come from the environment, or from a file that is named after it: PORT is where it
+//! listens, DATABASE_URL where the tasks are kept (in memory without it), MESSAGING_URL where it tells what happened to
+//! a task (nowhere without it), and CORS_ORIGIN the page that may call it from a browser at another address.
+
+mod announcer;
+mod api;
+mod database;
+mod samples;
+mod store;
+
+use std::collections::HashMap;
+
+struct Settings(HashMap<String, String>);
+
+impl Settings {
+    fn read() -> anyhow::Result<Self> {
+        let text = std::env::args().nth(1).map(std::fs::read_to_string).transpose()?.unwrap_or_default();
+        let lines = text.lines().filter(|line| !line.starts_with('#')).filter_map(|line| line.split_once('='));
+        Ok(Self(lines.map(|(name, value)| (name.to_owned(), value.to_owned())).chain(std::env::vars()).collect()))
+    }
+
+    fn get(&self, name: &str) -> Option<&str> {
+        self.0.get(name).map(String::as_str).filter(|value| !value.is_empty())
+    }
+}
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    let settings = Settings::read()?;
+    let store = store::at(settings.get("DATABASE_URL")).await?;
+    samples::add(store.as_ref()).await?;
+    let announcer = announcer::at(settings.get("MESSAGING_URL")).await?;
+    let port = settings.get("PORT").unwrap_or("{{port-rust}}");
+    println!("Tasks at http://localhost:{port}/api/tasks, kept in {}", store.name());
+    let routes = api::routes(store, announcer, settings.get("CORS_ORIGIN").unwrap_or("http://localhost:8081"))?;
+    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await?;
+    axum::serve(listener, routes).await?;
+    Ok(())
+}

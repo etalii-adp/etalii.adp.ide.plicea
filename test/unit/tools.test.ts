@@ -366,8 +366,9 @@ const strays = (folder: string, inside: string, known: readonly string[]): strin
    service/ how a collaboration shares it, what the example data asks of it, how it holds items of its own and what it
    offers the agent */
 const CAPABILITIES: Record<string, string[]> = {
-  /* grammar.ts: the Lark grammar its file is read by, where it has one */
-  disk: ['starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts', 'grammar.ts'],
+  /* grammar.ts: the Lark grammar its file is read by, where it has one; templates/: the files its recipes of the New
+     Project wizard start with, which wizard.ts takes in as texts (folder-texts:) */
+  disk: ['starter.ts', 'disk.ts', 'values.ts', 'html.ts', 'wizard.ts', 'grammar.ts', 'templates'],
   collaborate: ['collaborate.ts', 'nodes.ts', 'objects.ts'],
   /* what the tool says of itself to the service (src/core/platform/service/statement.ts) */
   'service.ts': [],

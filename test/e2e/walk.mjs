@@ -868,9 +868,12 @@ export async function walk(page, base, { backend, through, refused = [], rested 
       await page.fill('#lg-email', 'sam.rivera@example.com');
       await page.fill('#lg-pw', '42!');
       await page.locator('#loginForm [type=submit]').click();
-      await page.waitForURL(/\/(projects|ide)\//);
-      await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
-      await settle();
+      /* the page it leads to asks for all it shows, as every page that was just opened: it is given the time of a page */
+      await page.waitForURL(/\/(projects|ide)\//, { timeout: PAGE_MS });
+      await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, {
+        timeout: PAGE_MS,
+      });
+      await settle(PAGE_MS);
       if (!/\/(projects|ide)\//.test(page.url())) {
         throw new Error('the page that signing in led to is signed out');
       }

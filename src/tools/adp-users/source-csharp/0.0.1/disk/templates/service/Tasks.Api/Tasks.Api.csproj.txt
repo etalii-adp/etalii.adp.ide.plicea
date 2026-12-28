@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tasks.Domain\Tasks.Domain.csproj" />
+  </ItemGroup>
+{{#postgres|sqlserver|mongodb|kafka|rabbitmq}}
+
+  <ItemGroup>
+{{/}}
+{{#kafka}}
+    <PackageReference Include="Confluent.Kafka" Version="2.*" />
+{{/}}
+{{#mongodb}}
+    <PackageReference Include="MongoDB.Driver" Version="3.*" />
+{{/}}
+{{#sqlserver}}
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.*" />
+{{/}}
+{{#postgres}}
+    <PackageReference Include="Npgsql" Version="10.*" />
+{{/}}
+{{#rabbitmq}}
+    <PackageReference Include="RabbitMQ.Client" Version="7.*" />
+{{/}}
+{{#postgres|sqlserver|mongodb|kafka|rabbitmq}}
+  </ItemGroup>
+{{/}}
+
+</Project>

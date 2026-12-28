@@ -1,0 +1,48 @@
+package com.example.tasks
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.tasks.core.Task
+import com.example.tasks.core.TasksClient
+import com.example.tasks.core.TasksProblem
+import kotlinx.coroutines.launch
+
+/** What the screen of the tasks shows, and what its buttons do. */
+class TasksViewModel(private val client: TasksClient) : ViewModel() {
+    var tasks by mutableStateOf(emptyList<Task>())
+        private set
+    var problem by mutableStateOf<String?>(null)
+        private set
+    var title by mutableStateOf("")
+    var due by mutableStateOf("")
+
+    init {
+        run {}
+    }
+
+    fun add() = run {
+        client.add(title, due.ifBlank { null })
+        title = ""
+        due = ""
+    }
+
+    fun finish(task: Task) = run { client.finish(task.id) }
+
+    fun remove(task: Task) = run { client.remove(task.id) }
+
+    /** Does something, and shows the tasks as they are then. */
+    private fun run(does: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                does()
+                tasks = client.list()
+                problem = null
+            } catch (refused: TasksProblem) {
+                problem = refused.message
+            }
+        }
+    }
+}

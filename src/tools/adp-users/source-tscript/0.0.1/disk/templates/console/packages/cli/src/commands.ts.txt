@@ -1,0 +1,79 @@
+import { parseArgs } from 'node:util';
+import { readTasks, TaskRefused, writeTasks, type Task, type TaskList } from '@task-tool/core';
+
+const HELP = `Keeps a list of tasks.
+
+  add <title> [--due yyyy-mm-dd]   adds a task
+  list                             shows the tasks
+  done <number>                    finishes a task
+  help                             shows this
+
+  --file <path>                    the file of the tasks (tasks.json)`;
+
+type Say = (line: string) => void;
+interface Asked {
+  readonly words: readonly string[];
+  readonly due: string | undefined;
+  readonly say: Say;
+  readonly keep: () => void;
+}
+
+const line = ({ id, title, due, done }: Task): string =>
+  `${String(id).padStart(3)} [${done ? 'x' : ' '}] ${title}${due ? ` (by ${due})` : ''}`;
+
+function dayOf(said: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(said) || Number.isNaN(Date.parse(said))) {
+    throw new TaskRefused(`${said} is no day like 2030-05-01.`);
+  }
+  return said;
+}
+
+/* the commands, by name */
+const COMMANDS: Record<string, (tasks: TaskList, asked: Asked) => void> = {
+  add(tasks, { words, due, say, keep }) {
+    const added = tasks.add(words.join(' '), due === undefined ? null : dayOf(due));
+    keep();
+    say(`Added ${line(added)}`);
+  },
+  list(tasks, { say }) {
+    const { all } = tasks;
+    say(all.length ? all.map(line).join('\n') : 'Nothing to do. Add a task with: add <title>');
+  },
+  done(tasks, { words, say, keep }) {
+    const id = Number(words[0]);
+    if (!Number.isInteger(id)) {
+      throw new TaskRefused('Say the number of the task, as list shows it.');
+    }
+    const finished = tasks.finish(id);
+    keep();
+    say(`Finished ${line(finished)}`);
+  },
+  help(_tasks, { say }) {
+    say(HELP);
+  },
+};
+
+/** Runs a command and says what it did; what it ends with is 0 where that went well. */
+export function run(args: string[], say: Say, warn: Say): number {
+  try {
+    const { values, positionals } = parseArgs({
+      args,
+      allowPositionals: true,
+      options: { due: { type: 'string' }, file: { type: 'string', default: 'tasks.json' } },
+    });
+    const [name = 'help', ...words] = positionals;
+    const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
+    if (!command) {
+      throw new TaskRefused(`There is no command ${name}. Try: help`);
+    }
+    const tasks = readTasks(values.file);
+    command(tasks, { words, due: values.due, say, keep: () => writeTasks(values.file, tasks) });
+    return 0;
+  } catch (error) {
+    if (error instanceof TaskRefused || (error instanceof TypeError && 'code' in error)) {
+      warn(error.message);
+      return 1;
+    }
+    throw error;
+  }
+}

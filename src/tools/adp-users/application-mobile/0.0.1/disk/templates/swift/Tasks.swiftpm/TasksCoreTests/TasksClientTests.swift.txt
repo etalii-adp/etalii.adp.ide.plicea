@@ -1,0 +1,32 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+import Testing
+@testable import TasksCore
+
+/// The client of a service that always gives the same answer.
+private func client(status: Int, json: String) throws -> TasksClient {
+    let service = try #require(URL(string: "http://service"))
+    return TasksClient(service: service) { request in
+        let url = try #require(request.url)
+        let answer = try #require(HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil))
+        return (Data(json.utf8), answer)
+    }
+}
+
+@Test func readsTheTasksAndSaysWhichAreLate() async throws {
+    let json = #"[{"id":"0d9f3a52-7c1b-4f5e-9a43-2d3a9c1e8b11","title":"Paint","due":"2026-05-01","done":false}]"#
+    let tasks = try await client(status: 200, json: json).list()
+    let task = try #require(tasks.first)
+    #expect(task.title == "Paint")
+    #expect(!task.isLate(today: "2026-05-01"))
+    #expect(task.isLate(today: "2026-05-02"))
+}
+
+@Test func saysWhatTheServiceRefuses() async throws {
+    let client = try client(status: 400, json: #"{"error":"A task needs a title."}"#)
+    await #expect(throws: TasksProblem("A task needs a title.")) {
+        try await client.add(title: "", due: nil)
+    }
+}

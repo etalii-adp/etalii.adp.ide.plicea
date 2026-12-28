@@ -1,0 +1,36 @@
+//! A worker beside the Tasks service. It asks the service every ten seconds which tasks are late, and reminds of each
+//! once a day. TASKS_URL is where the service is, MESSAGING_URL where it hears what happened to a task.
+
+mod late;
+mod messages;
+
+use std::collections::HashSet;
+use std::time::Duration;
+
+use late::Task;
+
+fn tasks_of(service: &str) -> Result<Vec<Task>, ureq::Error> {
+    ureq::get(format!("{service}/api/tasks")).call()?.body_mut().read_json()
+}
+
+fn main() -> Result<(), messages::Problem> {
+    let service = std::env::var("TASKS_URL").unwrap_or_else(|_| "http://localhost:{{api}}".to_owned());
+    println!("Reminding of the late tasks of {service}");
+    messages::listen(std::env::var("MESSAGING_URL").ok(), |kind, task| println!("{kind}: {}", task.title))?;
+    let mut reminded = HashSet::new();
+    loop {
+        let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+        match tasks_of(&service) {
+            Ok(tasks) => {
+                for (due, task) in late::of(&tasks, &today) {
+                    if reminded.insert((task.id.clone(), today.clone())) {
+                        // send a mail where this writes a line
+                        println!("Late since {due}: {}", task.title);
+                    }
+                }
+            }
+            Err(error) => println!("The Tasks service does not answer: {error}"),
+        }
+        std::thread::sleep(Duration::from_secs(10));
+    }
+}

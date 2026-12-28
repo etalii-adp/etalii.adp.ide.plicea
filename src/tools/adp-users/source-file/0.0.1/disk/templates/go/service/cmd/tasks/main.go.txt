@@ -1,0 +1,79 @@
+// The Tasks service. Its settings come from the environment: PORT is where it listens, DATABASE_URL where the tasks are
+// kept (in memory without it), MESSAGING_URL where it tells what happened to a task (nowhere without it), and
+// CORS_ORIGIN the page that may call it from a browser at another address.
+package main
+
+import (
+	"context"
+	"flag"
+	"log"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+
+	"example.com/tasks/internal/announce"
+	"example.com/tasks/internal/api"
+	"example.com/tasks/internal/store"
+)
+
+func main() {
+	file := flag.String("env", "", "a file with settings, each on a line as NAME=value")
+	flag.Parse()
+	if err := run(*file); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run(file string) error {
+	if err := readSettings(file); err != nil {
+		return err
+	}
+	ctx := context.Background()
+	tasks, err := store.At(ctx, os.Getenv("DATABASE_URL"))
+	if err != nil {
+		return err
+	}
+	if err := addSamples(ctx, tasks); err != nil {
+		return err
+	}
+	announcer, err := announce.At(os.Getenv("MESSAGING_URL"))
+	if err != nil {
+		return err
+	}
+	port := setting("PORT", "{{port-go}}")
+	log.Printf("Tasks at http://localhost:%s/api/tasks, kept in %s", port, tasks.Name())
+	server := http.Server{
+		Addr:              ":" + port,
+		Handler:           api.New(tasks, announcer, setting("CORS_ORIGIN", "http://localhost:8081")),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	return server.ListenAndServe()
+}
+
+func setting(name, otherwise string) string {
+	if value := os.Getenv(name); value != "" {
+		return value
+	}
+	return otherwise
+}
+
+// readSettings puts the settings of a file in the environment, where they are not there already.
+func readSettings(file string) error {
+	if file == "" {
+		return nil
+	}
+	text, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	for line := range strings.Lines(string(text)) {
+		name, value, found := strings.Cut(strings.TrimSpace(line), "=")
+		if found && !strings.HasPrefix(name, "#") && os.Getenv(name) == "" {
+			if err := os.Setenv(name, value); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}

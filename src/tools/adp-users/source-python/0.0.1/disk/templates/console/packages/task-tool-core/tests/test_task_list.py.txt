@@ -1,0 +1,19 @@
+import pytest
+from task_tool_core import TaskList, TaskRefused
+
+
+def test_what_is_still_to_be_done_comes_first_by_its_day() -> None:
+    tasks = TaskList()
+    tasks.add("some day")
+    tasks.add("soon", "2030-05-01")
+    tasks.finish(tasks.add("done").id)
+    assert [task.title for task in tasks.all] == ["soon", "some day", "done"]
+
+
+def test_a_task_needs_a_title_and_is_finished_once() -> None:
+    tasks = TaskList()
+    with pytest.raises(TaskRefused):
+        tasks.add("  ")
+    tasks.finish(tasks.add("Call the plumber").id)
+    with pytest.raises(TaskRefused, match="done already"):
+        tasks.finish(1)

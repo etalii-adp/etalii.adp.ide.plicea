@@ -1,0 +1,22 @@
+[package]
+name = "reminders"
+version = "0.1.0"
+description = "A worker that reminds of the tasks that are late"
+edition = "2024"
+publish = false
+
+[dependencies]
+chrono = "0.4"
+{{#rabbitmq}}
+futures-util = "0.3"
+lapin = "4"
+{{/}}
+{{#kafka}}
+rskafka = "0.6"
+{{/}}
+serde = { version = "1", features = ["derive"] }
+{{#kafka|rabbitmq}}
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
+{{/}}
+ureq = { version = "3", features = ["json"] }

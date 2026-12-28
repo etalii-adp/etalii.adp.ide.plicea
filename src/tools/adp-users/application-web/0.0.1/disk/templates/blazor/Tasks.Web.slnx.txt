@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Tasks.Web/Tasks.Web.csproj" />
+  <Project Path="Tasks.Web.Tests/Tasks.Web.Tests.csproj" />
+</Solution>

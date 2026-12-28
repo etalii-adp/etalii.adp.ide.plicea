@@ -1,0 +1,25 @@
+module example.com/tasks
+
+go 1.25
+
+{{#mongodb|kafka|rabbitmq|postgres|sqlserver}}
+require (
+{{/}}
+{{#postgres}}
+	github.com/jackc/pgx/v5 v5.14.1
+{{/}}
+{{#sqlserver}}
+	github.com/microsoft/go-mssqldb v1.12.0
+{{/}}
+{{#rabbitmq}}
+	github.com/rabbitmq/amqp091-go v1.17.0
+{{/}}
+{{#kafka}}
+	github.com/segmentio/kafka-go v0.4.51
+{{/}}
+{{#mongodb}}
+	go.mongodb.org/mongo-driver/v2 v2.11.0
+{{/}}
+{{#mongodb|kafka|rabbitmq|postgres|sqlserver}}
+)
+{{/}}

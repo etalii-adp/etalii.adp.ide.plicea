@@ -1,0 +1,14 @@
+"""A few tasks to look at the first time. Remove this module once you have your own."""
+
+from datetime import date, timedelta
+
+from tasks_domain import Task, TaskStore
+
+
+def add_samples(store: TaskStore) -> None:
+    if store.list():
+        return
+    today = date.today()
+    store.save(Task.create("Send the offer to the new customer", today + timedelta(days=1)))
+    store.save(Task.create("Pay the invoice of the printer", today - timedelta(days=1)))
+    store.save(Task.create("Book the room for the team day").finish())

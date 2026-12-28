@@ -1,0 +1,147 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:tasks_client/tasks_client.dart';
+
+/// The tasks, with a form for a new one.
+class TasksScreen extends StatefulWidget {
+  const TasksScreen({super.key, required this.client});
+
+  final TasksClient client;
+
+  @override
+  State<TasksScreen> createState() => _TasksScreenState();
+}
+
+class _TasksScreenState extends State<TasksScreen> {
+  final _title = TextEditingController();
+  List<Task> _tasks = const [];
+  DateTime? _due;
+  String? _problem;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() => _run(() async {});
+
+  Future<void> _add() => _run(() async {
+    await widget.client.add(_title.text, _due);
+    _title.clear();
+    _due = null;
+  });
+
+  /// Does something, and shows the tasks as they are then.
+  Future<void> _run(Future<void> Function() does) async {
+    String? problem;
+    var tasks = _tasks;
+    try {
+      await does();
+      tasks = await widget.client.list();
+    } on TasksProblem catch (error) {
+      problem = error.message;
+    }
+    if (mounted) {
+      setState(() {
+        _tasks = tasks;
+        _problem = problem;
+      });
+    }
+  }
+
+  Future<void> _pickDay() async {
+    final today = DateTime.now();
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _due ?? today,
+      firstDate: today,
+      lastDate: DateTime(today.year + 10),
+    );
+    if (day != null && mounted) {
+      setState(() => _due = day);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tasks')),
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextField(
+              controller: _title,
+              decoration: InputDecoration(
+                labelText: 'What has to be done',
+                border: const OutlineInputBorder(),
+                errorText: _problem,
+                errorMaxLines: 3,
+              ),
+              onSubmitted: (_) => _add(),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: _pickDay,
+                  icon: const Icon(Icons.event),
+                  label: Text(_due == null ? 'By' : 'By ${dayOf(_due!)}'),
+                ),
+                const Spacer(),
+                FilledButton(onPressed: _add, child: const Text('Add')),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (_tasks.isEmpty) const Text('Nothing to do.'),
+            for (final task in _tasks)
+              Card(
+                key: ValueKey(task.id),
+                child: ListTile(
+                  leading: IconButton(
+                    tooltip: 'Finish ${task.title}',
+                    onPressed: task.done
+                        ? null
+                        : () => _run(() => widget.client.finish(task.id)),
+                    icon: Icon(
+                      task.done ? Icons.check_circle : Icons.circle_outlined,
+                    ),
+                  ),
+                  title: Text(
+                    task.title,
+                    style: task.done
+                        ? TextStyle(
+                            color: colors.outline,
+                            decoration: TextDecoration.lineThrough,
+                          )
+                        : null,
+                  ),
+                  subtitle: task.due == null
+                      ? null
+                      : Text(
+                          'by ${dayOf(task.due!)}',
+                          style: task.isLate(DateTime.now())
+                              ? TextStyle(color: colors.error)
+                              : null,
+                        ),
+                  trailing: IconButton(
+                    tooltip: 'Remove ${task.title}',
+                    onPressed: () => _run(() => widget.client.remove(task.id)),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

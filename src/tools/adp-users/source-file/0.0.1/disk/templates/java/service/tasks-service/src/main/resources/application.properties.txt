@@ -1,0 +1,7 @@
+# Where it listens, where the tasks are kept (in memory without an address), where it tells what happened to a task
+# (nowhere without an address), and the page that may call it from a browser at another address.
+server.port=${PORT:{{port-java}}}
+tasks.database=${DATABASE_URL:}
+tasks.messaging=${MESSAGING_URL:}
+tasks.origin=${CORS_ORIGIN:http://localhost:8081}
+spring.main.banner-mode=off

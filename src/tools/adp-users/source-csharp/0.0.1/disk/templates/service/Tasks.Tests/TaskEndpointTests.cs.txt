@@ -1,0 +1,30 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Tasks.Domain;
+
+namespace Tasks.Tests;
+
+/// <summary>The service as a client sees it, started in the test with the tasks in memory.</summary>
+public class TaskEndpointTests(WebApplicationFactory<Program> service) : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly HttpClient _client = service.CreateClient();
+
+    [Fact]
+    public async Task ATaskIsAddedFinishedAndRemoved()
+    {
+        var added = await _client.PostAsJsonAsync("/api/tasks", new { title = "Water the plants", due = "2030-05-01" });
+        Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+        var task = await added.Content.ReadFromJsonAsync<TaskItem>();
+        Assert.Contains(await _client.GetFromJsonAsync<List<TaskItem>>("/api/tasks") ?? [], one => one == task);
+
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsync($"/api/tasks/{task!.Id}/finish", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.PostAsync($"/api/tasks/{task.Id}/finish", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.DeleteAsync($"/api/tasks/{task.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.DeleteAsync($"/api/tasks/{task.Id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task ATaskWithoutATitleIsRefused() => Assert.Equal(
+        HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/tasks", new { title = "" })).StatusCode);
+}

@@ -1,0 +1,36 @@
+import { Component, input, output } from '@angular/core';
+import { type Task, dayInWords, isLate } from './tasks';
+
+@Component({
+  selector: 'app-task-list',
+  template: `
+    @if (tasks().length) {
+      <ul class="tasks">
+        @for (task of tasks(); track task.id) {
+          <li [class.done]="task.done" [class.late]="isLate(task)">
+            <span class="title">{{ task.title }}</span>
+            @if (task.due) {
+              <span class="due">by {{ dayInWords(task.due) }}</span>
+            }
+            @if (!task.done) {
+              <button type="button" [attr.aria-label]="'Finish ' + task.title" (click)="finish.emit(task)">Done</button>
+            }
+            <button type="button" [attr.aria-label]="'Remove ' + task.title" (click)="remove.emit(task)">Remove</button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>Nothing to do.</p>
+    }
+  `,
+})
+export class TaskList {
+  readonly tasks = input.required<readonly Task[]>();
+  readonly finish = output<Task>();
+  readonly remove = output<Task>();
+
+  protected readonly dayInWords = dayInWords;
+  protected isLate(task: Task): boolean {
+    return isLate(task);
+  }
+}

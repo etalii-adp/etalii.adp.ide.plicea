@@ -1,0 +1,25 @@
+using Tasks.Api;
+using Tasks.Domain;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton(Stores.From(builder.Configuration["DATABASE_URL"]));
+builder.Services.AddSingleton(Announcers.From(builder.Configuration["MESSAGING_URL"]));
+/* the pages that may call this service from a browser at another address */
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(builder.Configuration["CORS_ORIGIN"] ?? "http://localhost:8081")
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
+var app = builder.Build();
+app.UseCors();
+app.MapTasks();
+
+var store = app.Services.GetRequiredService<ITaskStore>();
+await store.PrepareAsync(app.Lifetime.ApplicationStopping);
+await Samples.AddWhereEmptyAsync(store, app.Lifetime.ApplicationStopping);
+app.Logger.LogInformation("The tasks are kept in {Store}", store.Name);
+
+await app.RunAsync();
+
+/// <summary>Named so that the tests can start the service.</summary>
+public partial class Program;
