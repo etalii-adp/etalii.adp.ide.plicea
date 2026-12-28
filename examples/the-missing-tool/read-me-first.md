@@ -14,6 +14,7 @@ A puzzle cube has 43,252,003,274,489,856,000 positions, and one of them is right
 - Open "Rubics Cube solver" and press **Load**. From then on the New menu of every folder has a Rubics Cube solver. Show "Cubes" as File System, right-click `first-cube.rubics` and choose **Add as Rubics Cube solver**: now it opens as a cube instead of as text.
 - Open the cube and press **Solve**, or play one phase or one step from the list at the right. Every step says what you see, which turns to make and why they work. The slider sets the speed, and Stop stops after the turn.
 - Drag a layer to turn it, and drag beside the cube to look around it. Undo takes a turn back.
+- Look at the same cube in two other ways, with the buttons above it: unfolded, with its six faces beside each other, and as a graph, in which every layer is a circle and every sticker sits where two circles cross. Both turn along with the cube, and a layer turns when you drag one of its stickers.
 - Choose **Text**, and type a turn between the quotes of `turns`, such as `R U R' U'`.
 - Press **Run Tests** in the Tool builder. One of them scrambles two hundred cubes and checks the solution of each, stage after stage.
 - Change something of the tool, such as a sentence in `model/solver/first-layer.ts`, and press **Load Again**.
@@ -25,7 +26,7 @@ There is no established file format for a cube, so the tool has its own, `.rubic
 
 ## What it needs
 
-Loading the tool and running its tests needs Plicea on a computer of your own, and a project you trust, since a tool runs with your rights. The online version shows the page of the tool, its code, the mind map and the three other documents, and `first-cube.rubics` as text. Somebody who joins a cube you share needs the tool as well.
+Loading the tool and running its tests needs Plicea on a computer of your own, and a project you trust, since a tool runs with your rights. The online version shows the page of the tool, its code, the mind map and the three other documents, and `first-cube.rubics` as text. Somebody who joins a cube you share is asked whether to use your tool.
 
 ## How it was made
 

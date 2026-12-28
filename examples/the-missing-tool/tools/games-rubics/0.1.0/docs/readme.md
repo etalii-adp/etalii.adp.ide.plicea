@@ -10,6 +10,7 @@ Shows a cube in 3D, scrambles it and solves it step by step, and explains every 
 - **Read** beside the cube what you see at each step, which turns are made and why they work. The steps stand under the phase they belong to: the first layer, the middle layer and the last layer.
 - **Change the speed** with the slider, also while the cube turns.
 - **Unfold** the cube to see all six faces at once. Turned while it lies open, the stickers slide over it to their new places.
+- **Show it as a graph**: every layer is a circle, and every sticker lies where the circles of its two layers cross. Drag a sticker along one of its circles, or the circle itself, to turn that layer. The letters are those of the turns, and the cube turns with it, small, beside the graph.
 - **Copy a real cube**: click a sticker and give it its color in the Properties.
 
 ## How it is solved
