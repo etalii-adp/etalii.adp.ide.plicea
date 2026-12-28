@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "czgpb31tqpc7wpbmy4assr8bp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4458587,
+          51.4600814
+        ]
+      },
+      "properties": {
+        "name": "Terminal 4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "287hdsrrmkcposfo9lhpv1l50",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4830334,
+          51.471391
+        ]
+      },
+      "properties": {
+        "name": "Terminal 5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eq019rmu5caw20ieqzh5sgxrk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4469502,
+          51.4712521
+        ]
+      },
+      "properties": {
+        "name": "Terminal 2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3jw1o9voojpqc7psv5wvq8jf8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4607524,
+          51.4710362
+        ]
+      },
+      "properties": {
+        "name": "Terminal 3"
+      }
+    }
+  ]
+}

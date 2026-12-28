@@ -374,7 +374,13 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Future generations',
       'Litter in Deventer',
       'Shared wheels',
+      'Still stuck',
+      'Everyone is right',
+      'One substation',
       'The red curtain',
+      'Do not touch',
+      'Just one wall',
+      'Busy doing nothing',
     ],
     'the examples offered',
   );

@@ -7,6 +7,8 @@ import { PROJECT } from '../document';
 import {
   AI_ACT,
   AI_WAVE,
+  EVERYONE_IS_RIGHT,
+  BUSY,
   everyPart,
   examples,
   FIELD_SERVICE,
@@ -18,13 +20,15 @@ import {
   read,
   RED_CURTAIN,
   SHARED_WHEELS,
+  ONE_SUBSTATION,
+  ONE_WALL,
   typeOf,
 } from '../../../../../../test/support/for-tools';
 import { present } from '../../../../../core/platform/present';
 
 /* the knowledge tables of the examples: three in the project that opens, five in the knowledge management example
-   four in the field service app and fifteen in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
-test('the examples hold their twenty-seven knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
+   four in the field service app and twenty-one in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
+test('the examples hold their thirty-three knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
   const tables: Array<[string, string, string]> = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
@@ -52,7 +56,13 @@ test('the examples hold their twenty-seven knowledge tables, each an element of 
     [LITTER, 'litter/what-may-cause-it.adp', 'What may cause it'],
     [LITTER, 'litter/what-was-tried.adp', 'What was tried'],
     [SHARED_WHEELS, 'design/who-asks-what.adp', 'Who asks what'],
+    [EVERYONE_IS_RIGHT, 'housing/is-it-true.adp', 'Is it true'],
+    [EVERYONE_IS_RIGHT, 'housing/who-can-live-with-what.adp', 'Who can live with what'],
+    [ONE_SUBSTATION, 'north-hyde/who-lost-the-power.adp', 'Who lost the power'],
+    [ONE_SUBSTATION, 'north-hyde/who-knew-what.adp', 'Who knew what'],
     [RED_CURTAIN, 'understanding/why-is-this-file-here.adp', 'Why is this file here'],
+    [ONE_WALL, 'one-wall/does-it-still-hold.adp', 'Does it still hold'],
+    [BUSY, 'thinking/what-github-wrote-down.adp', 'What GitHub wrote down'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)
