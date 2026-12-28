@@ -406,7 +406,7 @@ await test('cannot read: a map whose file is not what its tool reads says so in 
   }
 });
 
-await test('a mind map of a clone opens as the mind map and a Wardley map as text, a branch that is renamed, added, given a note and removed is that change in its file, Undo takes it back, and it is there when the program is started again', async ({
+await test('a mind map of a clone opens as the mind map and a Wardley map as the map, a branch that is renamed, added, given a note and removed is that change in its file, Undo takes it back, and it is there when the program is started again', async ({
   another,
   errors,
 }) => {
@@ -487,10 +487,22 @@ await test('a mind map of a clone opens as the mind map and a Wardley map as tex
     await onDisk(clone, MIND, now => !now.includes('"text": "Use the cars"'), SOON);
     equal(status(clone), [` M ${MIND}`], 'what git says changed after a branch was removed');
 
-    /* a Wardley map is not part of this: it opens as text */
+    /* a Wardley map is drawn, and a component that is renamed is that change in its file */
     await expand(page, 'Decide');
-    await row(page, 'Charging value chain').click();
-    await page.locator('#doc .code', { hasText: '"components"' }).waitFor();
+    await openTool(page, 'Charging value chain');
+    await page.locator('#doc .km-wardley [data-el="2"]', { hasText: 'Smart charging app' }).click();
+    await properties(page);
+    await typeIn(page, 'Name', 'Charging app');
+    const WARDLEY = 'decide/charging-value-chain.owm';
+    await onDisk(clone, WARDLEY, now => now.includes('"name": "Charging app"'), SOON);
+    equal(
+      changedLines(clone, WARDLEY),
+      ['-      "name": "Smart charging app",', '+      "name": "Charging app",'],
+      'what a component that was renamed changed',
+    );
+    await page.locator('#doc .km-wardley').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, WARDLEY, now => now.includes('"name": "Smart charging app"'), SOON);
 
     /* the program is stopped and started again: a page that is opened then shows the map as it was left */
     const { home, port } = program;

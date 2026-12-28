@@ -53,14 +53,16 @@ const laidOut = (kind: ToolKind, document: unknown, was: string): string =>
   formOf(kind)?.write(document as AdpDocument, was) ?? JSON.stringify(document, null, 2) + '\n';
 
 /* A kind that is an .adp of its own may say what its tool reads too, where its tool does not read everything the form
-   on disk reads (as a drawing whose file holds every type of object while its tool draws them one after the other). */
-test('every kind whose tool reads real files that are JSON or YAML says what its tool reads, and only an .adp of its own besides', () => {
+   on disk reads (as a drawing whose file holds every type of object while its tool draws them one after the other), and
+   so may one kept in a file of its folder, as a knowledge graph. */
+test('every kind whose tool reads real files that are JSON or YAML says what its tool reads, and only an .adp of its own or the files of a folder besides', () => {
   const real = new Set(REAL.map(kind => kind.name));
   for (const kind of real) {
     assert.ok(Object.hasOwn(READS, kind), kind);
   }
   for (const name of Object.keys(READS).filter(name => !real.has(name))) {
-    assert.equal(KINDS.find(kind => kind.name === name)?.stored, SETTINGS_FILE, name);
+    const stored = KINDS.find(kind => kind.name === name)?.stored;
+    assert.ok(stored === SETTINGS_FILE || Array.isArray(stored), name);
   }
 });
 
@@ -78,8 +80,8 @@ test('every file of the examples that such a tool reads is read by it, and is la
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
      two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the tool that is made with the Tool builder, the story of a scene, the two project structures of the Atlas Grid and those of its outages and its meters, the five of its service checks, the nine of
-     the Field Service App, and the fifty of the projects of the videos */
-  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 93);
+     the Field Service App, the Wardley maps, technology radars, hype cycle graphs, graph views and graph queries, and the fifty of the projects of the videos */
+  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 107);
 });
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {

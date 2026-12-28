@@ -10,7 +10,7 @@ export const kind = {
   stored: '.gview',
   tool: 'graphview',
   word: 'Diagram',
-  shownFromText: true,
+  files: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

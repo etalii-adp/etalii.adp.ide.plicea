@@ -8,6 +8,7 @@ An editor for a JSON file, highlighted, with numbered lines.
 
 - Read and change JSON with its highlighting.
 - With the JSON language tool, what is wrong is underlined as you type, and a file that names its schema in `$schema` is held to it.
+- Work on it together with others through Collaborate, and let the agent read and change it.
 - Add a file that is already in a folder as an element with **Add as JSON file** in its context menu.
 
 ## How it is kept

@@ -11,6 +11,7 @@ export const kind = {
   stored: '.ghg',
   tool: 'hypegraph',
   word: 'Diagram',
+  files: true,
   areas: ['Knowledge management'],
   offer: {
     id: 'hypegraph',
