@@ -7,7 +7,7 @@
    holds the document alone, because its level says what it is.
 
    What was kept as JSON before is read as well, because JSON is YAML. Nothing here reads a disk. */
-import { perhaps } from '../platform/present';
+import { nth, perhaps } from '../platform/present';
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import type { DiskForm, TextForm } from '../platform/disk';
 import { IDENTITY, identityLines, identityOf } from './identity';
@@ -95,7 +95,7 @@ function heldIn(source: string, identified: boolean): Held {
   }
   const parsed = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
   if (parsed.errors.length) {
-    throw new Unreadable(`It is not YAML: ${parsed.errors[0].message.split('\n')[0]}`);
+    throw new Unreadable(`It is not YAML: ${nth(parsed.errors, 0).message.split('\n')[0]}`);
   }
   if (!isMap(parsed.contents)) {
     throw new Unreadable('It is not a document: it holds no key with a value.');

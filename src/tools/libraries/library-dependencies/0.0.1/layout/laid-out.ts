@@ -33,6 +33,7 @@ import {
   serviceOf,
   wholeOf,
 } from './order';
+import { nth } from '../../../../../core/platform/present';
 
 /** The diagram of a program on a level, with every composition of it in one picture: what shows of it by the choices of a
     person is up to the view, so that nothing moves when they choose. With only, a choice of its switches, the picture has
@@ -78,7 +79,7 @@ export function laidOut(analysis: Analysis, level: Level, places: readonly Place
         2 * SIZES.inside;
     } else {
       unit.width = inner;
-      unit.height = heightOf(level, theirs[0], capsAt(level, theirs[0]).length);
+      unit.height = heightOf(level, nth(theirs, 0), capsAt(level, nth(theirs, 0)).length);
     }
     units.push(unit);
     ids.forEach(one => unitOf.set(one, unit));
@@ -132,7 +133,7 @@ export function laidOut(analysis: Analysis, level: Level, places: readonly Place
     routes.set(line, way);
     const stops = [from, ...way, to];
     stops.slice(1).forEach((stop, at) => {
-      edges.push({ from: stops[at], to: stop, out: at ? 0 : out, in: stop === to ? into : 0 });
+      edges.push({ from: nth(stops, at), to: stop, out: at ? 0 : out, in: stop === to ? into : 0 });
     });
   }
   order(columns, edges);
@@ -146,9 +147,9 @@ export function laidOut(analysis: Analysis, level: Level, places: readonly Place
     }
     const stops = [from.y + outOf(line, within, level), ...way.map(slot => slot.y), to.y + inOf(line, within)];
     stops.slice(1).forEach((y, at) => {
-      const gap = tracks[line.from.rank + at];
+      const gap = nth(tracks, line.from.rank + at);
       const held = gap.get(line.id) ?? { from: [], to: y };
-      held.from.push(stops[at]);
+      held.from.push(nth(stops, at));
       gap.set(line.id, held);
     });
   }
@@ -165,7 +166,7 @@ export function laidOut(analysis: Analysis, level: Level, places: readonly Place
     }
     x += width;
     gapAt.push(x + CLEAR);
-    x += 2 * CLEAR + Math.max(1, trackAt[at].size) * TRACK;
+    x += 2 * CLEAR + Math.max(1, nth(trackAt, at).size) * TRACK;
   });
   const top = Math.min(0, ...columns.flat().map(slot => slot.y));
   for (const slot of columns.flat()) {
@@ -194,7 +195,7 @@ export function laidOut(analysis: Analysis, level: Level, places: readonly Place
     const turns = way
       ? [...way.map(slot => Math.round(slot.y)), end.y].map((y, at): Turn => {
           const gap = line.from.rank + at;
-          return { x: Math.round(gapAt[gap] + (trackAt[gap].get(line.id) ?? 0) * TRACK), y };
+          return { x: Math.round(nth(gapAt, gap) + (nth(trackAt, gap).get(line.id) ?? 0) * TRACK), y };
         })
       : [];
     const d = rounded(along(start, end, turns, backOf(line.from, line.to)));
@@ -302,7 +303,7 @@ function linesOf(links: readonly Link[], unitOf: ReadonlyMap<string, Unit>, leve
     }
     /* a row of a class leads once to each unit; on the level of the interfaces the rows are not told apart */
     const row = level === 'interfaces' ? 0 : link.row;
-    const card = level === 'interfaces' ? from.cards[0].id : link.from;
+    const card = level === 'interfaces' ? nth(from.cards, 0).id : link.from;
     const id = `${rowOf(card, row)}>${to.id}|${level === 'classes' ? '' : serviceOf(link)}`;
     const held = lines.get(id);
     if (held) {
@@ -334,7 +335,7 @@ function inOf(line: Wanted, within: ReadonlyMap<string, Inside>): number {
   if (line.target) {
     return (within.get(line.target)?.y ?? 0) + SIZES.head / 2;
   }
-  const inside = within.get(line.to.cards[0].id);
+  const inside = within.get(nth(line.to.cards, 0).id);
   return (
     inside?.caps.get(line.service) ?? [...(inside?.caps.values() ?? [])][0] ?? Math.min(SIZES.head, line.to.height) / 2
   );

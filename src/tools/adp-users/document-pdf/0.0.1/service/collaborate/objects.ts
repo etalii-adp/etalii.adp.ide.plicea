@@ -4,6 +4,7 @@
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import type { Lines, Shared, SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { PASSAGE_KINDS, type Passage, type PdfDocument } from '../../document';
+import { nth } from '../../../../../../core/platform/present';
 
 /* the document itself, and a passage (`p.` and its id) with the number of its place in the list */
 export type PdfObject =
@@ -111,14 +112,19 @@ export function pdfSharedOf(ordersOf: SharingKit['ordersOf'], doc: PdfDocument, 
   return {
     objects: [
       { id: 'd', t: 'd', pdf: doc.pdf },
-      ...passages.map((passage, at): PdfObject => ({ id: ids[at], t: 'p', order: orders[at], ...membersOf(passage) })),
+      ...passages.map((passage, at): PdfObject => ({
+        id: nth(ids, at),
+        t: 'p',
+        order: nth(orders, at),
+        ...membersOf(passage),
+      })),
     ],
   };
 }
 
 /* whether a document is to be written once before it is shared: one with a passage that has no id it can be shared by */
 export const pdfNeedsIds = (doc: PdfDocument): boolean =>
-  withIds(doc.passages).some((passage, at) => passage.id !== doc.passages[at].id);
+  withIds(doc.passages).some((passage, at) => passage.id !== nth(doc.passages, at).id);
 
 export const isPdfDocument = (value: unknown): value is PdfDocument =>
   typeof value === 'object' &&

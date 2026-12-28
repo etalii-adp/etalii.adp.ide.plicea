@@ -4,7 +4,7 @@ import { own, settle, state, update } from './state';
 import type { Item, ViewMode } from './types';
 import { crumbsOf, fileOf, inside, shownChildren } from './model/shown-items';
 import { byId, inOrder, linkOf, lockedWhy, ownerOf, path, rootItem } from './model';
-import { present, nonEmpty, nonZero } from '../../../platform/present';
+import { nonEmpty, nonZero, present } from '../../../platform/present';
 import { $, $maybe, raise, redraw } from '../dom';
 import { act, inTurn, openedProject, pageStorage, refused } from './storage';
 import { openDoc, pick, reveal } from './open';
@@ -178,7 +178,7 @@ export async function remove(item: Item): Promise<void> {
 export function iconPick(item: Item, atX: number, atY: number): void {
   closePopup();
   const { general, byDomain, all: groups, count } = pageStorage().catalogue.icons;
-  const current = nonEmpty(item.icon) ?? KINDS[item.kind].icon;
+  const current = nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon;
   const all = groups.flatMap(group => group[1]);
   const nameOf = (i: string) => (all.find(choice => choice.name === i) ?? { label: i }).label;
   /* what was searched for, the category or domain the search is kept to, and the icon the pointer is over, by its
@@ -207,7 +207,12 @@ export function iconPick(item: Item, atX: number, atY: number): void {
     if (chosen === iconColour(item)) {
       return;
     }
-    void act(openedProject().solution.setColour(item, chosen === KINDS[item.kind].colour ? '' : chosen));
+    void act(
+      openedProject().solution.setColour(
+        item,
+        chosen === present(KINDS[item.kind], 'KINDS[item.kind]').colour ? '' : chosen,
+      ),
+    );
   };
   /* another search starts at the top of what it finds */
   const searched = (): void => {
@@ -226,7 +231,7 @@ export function iconPick(item: Item, atX: number, atY: number): void {
       current,
       colours: iconColours(),
       colour: iconColour(item),
-      ofKind: KINDS[item.kind].colour,
+      ofKind: present(KINDS[item.kind], 'KINDS[item.kind]').colour,
       query,
       only,
       note: over ?? 'Current: ' + nameOf(current),

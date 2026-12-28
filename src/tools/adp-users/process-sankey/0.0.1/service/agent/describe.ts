@@ -4,7 +4,7 @@ import { namedIn, numberArg, textArg } from '../../../../../../core/platform/ser
 import { COLOURS, flowColourOf, formatted, isColour, labelOf, nodeFormat, nodeOf } from '../../client/operations';
 import { drop } from '../../../../../../core/platform/drop';
 import { laidOut } from '../../client/layout';
-import { present } from '../../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../../core/platform/present';
 import { findingsOf } from '../../client/thickness-and-findings';
 import { fieldsOf } from '../../../../../../core/platform/fields';
 
@@ -66,7 +66,7 @@ export function flowNamed(doc: Doc, args: Args): number {
   if (!from || !to) {
     throw new Error('Name a flow by its id (flow), or by its two nodes (from and to).');
   }
-  const [one, other] = [doc.nodes[nodeNamed(doc, from)].id, doc.nodes[nodeNamed(doc, to)].id];
+  const [one, other] = [nth(doc.nodes, nodeNamed(doc, from)).id, nth(doc.nodes, nodeNamed(doc, to)).id];
   const at = doc.flows.findIndex(flow => flow.from === one && flow.to === other);
   if (at < 0) {
     throw new Error(`No flow goes from "${nameOf(doc, one)}" to "${nameOf(doc, other)}".`);
@@ -121,7 +121,7 @@ export function describe(doc: Doc): string {
   laid.columns.forEach((places, column) => {
     lines.push(`Column ${column + 1}:`);
     for (const at of places) {
-      const node = doc.nodes[at];
+      const node = nth(doc.nodes, at);
       const bits = [
         `id ${node.id}`,
         formatted(nodeFormat(doc, node), present(laid.byNode.get(at), 'laid.byNode.get(at)').value),
@@ -228,10 +228,10 @@ export function placeInColumn(doc: Doc, at: number, place: number): void {
   if (!bar) {
     throw new Error(`"${labelOf(doc.nodes[at])}" is not drawn, so it has no place in a column.`);
   }
-  const others = laid.columns[bar.column].filter(one => one !== at);
+  const others = nth(laid.columns, bar.column).filter(one => one !== at);
   const before = others[Math.max(0, Math.min(place, others.length))];
   const last = others[others.length - 1];
-  const [node] = doc.nodes.splice(at, 1);
+  const [node] = leading(doc.nodes.splice(at, 1), 1);
   const shifted = (one: number): number => (one > at ? one - 1 : one);
   const to = before !== undefined ? shifted(before) : last !== undefined ? shifted(last) + 1 : at;
   doc.nodes.splice(to, 0, node);

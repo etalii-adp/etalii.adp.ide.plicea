@@ -154,7 +154,7 @@ export interface ToolServiceHost {
       all of it back (etalii.adp spec 126, FR-017). Refused, with nothing written, where one of them is not there, is
       no text or cannot be changed, as a file a link brings at a fixed version or one that is read-only on disk. A
       text that is the file as it is writes nothing. There wherever a page or the agent makes the call */
-  readonly rewrite?: (label: string, texts: Readonly<Record<string, string>>) => Promise<void>;
+  readonly rewrite?: ((label: string, texts: Readonly<Record<string, string>>) => Promise<void>) | undefined;
   /** Makes files of the project with these texts, each at its address from the project's root, as rewrite writes those
       that are there. Refused, with nothing written, where one of them is there already or its folder is not */
   readonly create?: (label: string, texts: Readonly<Record<string, string>>) => Promise<void>;
@@ -197,7 +197,7 @@ export interface ToolRunIn {
   readonly root: string;
   readonly cwd?: string;
   readonly env?: Readonly<Record<string, string>>;
-  readonly path?: readonly string[];
+  readonly path?: readonly string[] | undefined;
 }
 /** ide-io's faces, as a call reaches them without importing what only a program on a computer has. */
 export interface ToolCallIo {
@@ -256,7 +256,7 @@ export interface HttpAsked {
   readonly method: string;
   /** the headers as they are sent, a name more than once where it is there more than once */
   readonly headers: ReadonlyArray<readonly [string, string]>;
-  readonly body?: Uint8Array;
+  readonly body?: Uint8Array | undefined;
   readonly timeoutMs: number;
   /** the most bytes of the body that are read; what is longer is cut off there */
   readonly most: number;

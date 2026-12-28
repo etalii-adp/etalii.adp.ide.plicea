@@ -45,6 +45,7 @@ import {
   turn,
 } from './operations';
 import { across, laidOut } from './layout';
+import { nth } from '../../../../../core/platform/present';
 
 /* what Dependencies shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useDependencies({
@@ -365,7 +366,7 @@ export function useDependencies({
     event.preventDefault();
     /* the keys of the graph are heard from here on */
     surface.closest<HTMLElement>('.surf')?.focus({ preventScroll: true });
-    const box = boxes[at];
+    const box = nth(boxes, at);
     const anchor = { x: right ? box.x + BOX.width : box.x, y: box.y + BOX.height / 2 };
     let moved = false;
     follow(event, event.currentTarget as HTMLElement, {
@@ -427,7 +428,7 @@ export function useDependencies({
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
     const element = elementOfId(doc, id);
     if (element?.startsWith('n.')) {
-      const box = boxes[Number(element.slice(2))];
+      const box = nth(boxes, Number(element.slice(2)));
       return { x: box.x, y: box.y, width: BOX.width, height: BOX.height };
     }
     const curve = element ? curves[Number(element.slice(2))] : null;

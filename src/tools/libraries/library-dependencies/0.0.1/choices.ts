@@ -6,7 +6,7 @@ import type { Analysis, Chosen, Given, Registration, Root, Switch, Take, TypeRea
 import type { ProgramSeen } from './program';
 import { Run, type Words } from './follow/run';
 import { type Fact, MOST, PROGRAM, wayOf } from './choices/way-of';
-import { present } from '../../../../core/platform/present';
+import { leading, nth, present } from '../../../../core/platform/present';
 
 /* ---- together ------------------------------------------------------------------------------------------------------- */
 
@@ -22,12 +22,14 @@ function conditionsOf(
     return [];
   }
   const valuesOf = (of: Switch, at: readonly number[]): string[] =>
-    of.values.map(one => one.id).filter(value => at.some(one => picks[one][of.id] === value));
+    of.values.map(one => one.id).filter(value => at.some(one => nth(picks, one)[of.id] === value));
   const told = switches.flatMap((one): Chosen[] => {
     const values = valuesOf(one, inside);
     return values.length === valuesOf(one, within).length ? [] : [{ switch: one.id, values }];
   });
-  const covered = within.filter(at => told.every(one => one.values.includes(picks[at][one.switch])));
+  const covered = within.filter(at =>
+    told.every(one => one.values.includes(present(nth(picks, at)[one.switch], 'picks[at][one.switch]'))),
+  );
   if (covered.length === inside.length) {
     return [told];
   }
@@ -37,7 +39,7 @@ function conditionsOf(
   }
   const ways = new Map<string, { values: string[]; way: Chosen[] }>();
   for (const value of valuesOf(split, within)) {
-    const at = within.filter(one => picks[one][split.id] === value);
+    const at = within.filter(one => nth(picks, one)[split.id] === value);
     for (const way of conditionsOf(
       so,
       at,
@@ -70,7 +72,7 @@ export function analysisBy(seen: ProgramSeen, words: Words, only?: (file: string
       const held = switches.findIndex(each => ids.get(one.code) === each.id);
       const values = one.valid.map(value => ({ id: value, label: one.values.get(value) ?? value }));
       if (held >= 0) {
-        const there = switches[held];
+        const there = nth(switches, held);
         const more = values.filter(value => !there.values.some(each => each.id === value.id));
         switches[held] = { ...there, values: [...there.values, ...more] };
       } else {
@@ -93,7 +95,7 @@ export function analysisBy(seen: ProgramSeen, words: Words, only?: (file: string
   const notes = seen.notes.map(one => ({ ...one }));
   let shownOf: Switch[] = [...begins, ...switches];
   while (shownOf.length > 1 && shownOf.reduce((count, one) => count * one.values.length, 1) > MOST) {
-    const [last] = shownOf.slice(-1);
+    const [last] = leading(shownOf.slice(-1), 1);
     notes.push({
       message: `The program makes more choices than are shown together: ${last.label} is left out`,
       ...(last.file === undefined ? {} : { file: last.file }),
@@ -156,10 +158,10 @@ export function analysisBy(seen: ProgramSeen, words: Words, only?: (file: string
       }));
       const held = gives.get(of) ?? {};
       const ways: Array<NonNullable<Given['ways']>[number]> = [
-        ...(name in held ? (held[name].ways ?? [held[name]]) : []),
+        ...(name in held ? (present(held[name], 'held[name]').ways ?? [present(held[name], 'held[name]')]) : []),
         ...own,
       ];
-      gives.set(of, { ...held, [name]: ways.length === 1 && !ways[0].when ? given : { ways } });
+      gives.set(of, { ...held, [name]: ways.length === 1 && !nth(ways, 0).when ? given : { ways } });
     }
   }
   const registrations = all.flatMap(({ fact, at }): Registration[] => {

@@ -138,7 +138,7 @@ export class IdentityStore {
     this.workspace = i.workspace;
     this.signedIn = i.signedIn;
     this.providers = i.providers;
-    this.ways = i.ways.map(way => WAYS[way]).filter(Boolean);
+    this.ways = i.ways.flatMap(way => WAYS[way] ?? []);
     this.accounts = i.accounts;
     this.fixedWorkspace = i.fixedWorkspace;
     this.inBrowser = i.inBrowser;

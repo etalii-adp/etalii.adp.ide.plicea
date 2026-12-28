@@ -200,7 +200,7 @@ function usedOf(text: string, called: string, typed: string): Offered[] {
   const name = called.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
   const used = new Set(
     [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}_.])${name}\\.([\\p{L}_][\\p{L}\\p{N}_]*)`, 'giu'))].map(
-      one => one[1],
+      one => one[1] ?? '',
     ),
   );
   used.delete(typed);

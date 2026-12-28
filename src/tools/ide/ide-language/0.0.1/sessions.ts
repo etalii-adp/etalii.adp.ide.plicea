@@ -73,11 +73,11 @@ export interface Session {
   readonly at: string;
   host: Kept;
   state: LanguageState;
-  why?: string;
-  version?: string;
-  pid?: number;
-  client?: LspClient;
-  stop?: () => void;
+  why?: string | undefined;
+  version?: string | undefined;
+  pid?: number | undefined;
+  client?: LspClient | undefined;
+  stop?: (() => void) | undefined;
   offers: readonly LanguageOffer[];
   /* whether it tells what it finds itself, or is asked for it */
   pulls: boolean;
@@ -88,7 +88,7 @@ export interface Session {
   readonly pulled: Map<string, Map<string, readonly Diagnostic[]>>;
   /* the files it was told are open, by their address, with the page's count of the text, the count it was told and
      the text it was told last */
-  readonly open: Map<string, { version: number; text: string; told: number; toldText?: string }>;
+  readonly open: Map<string, { version: number; text: string; told: number; toldText?: string | undefined }>;
   readonly marks: Map<string, readonly LanguageMark[]>;
   /* what it found in a file as it said it itself, which it is handed back where it is asked how to put it right */
   readonly raw: Map<string, readonly Diagnostic[]>;
@@ -96,19 +96,19 @@ export interface Session {
   pieces: boolean;
   /* what it tells once it read the project, where it does: what it finds before is of a project it does not know yet,
      so it is not asked until then */
-  until?: string;
-  ununtil?: () => void;
+  until?: string | undefined;
+  ununtil?: (() => void) | undefined;
   /* the wait after a change of one file, before the other open files are asked again */
-  others?: ReturnType<typeof setTimeout>;
+  others?: ReturnType<typeof setTimeout> | undefined;
   /* who waits to hear what it found in a file, by the file's address */
   readonly looks: Map<string, () => void>;
   /* when it was started again after ending by itself */
   restarts: number[];
-  starting?: Promise<void>;
+  starting?: Promise<void> | undefined;
   /* it was asked to end: its end is no failure */
   ending: boolean;
   unidle?: () => void;
-  unfollow?: () => void;
+  unfollow?: (() => void) | undefined;
   /* what its program wrote to its errors last */
   heard: string[];
   idleMs: number;

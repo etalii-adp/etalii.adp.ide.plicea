@@ -148,7 +148,7 @@ export class Wire implements Backend {
     this.waiting.clear();
   }
 
-  private envelope(kind: MessageInitShape<typeof EnvelopeSchema>['kind']): Uint8Array {
+  private envelope(kind: NonNullable<MessageInitShape<typeof EnvelopeSchema>['kind']>): Uint8Array {
     return toBinary(EnvelopeSchema, create(EnvelopeSchema, { kind }));
   }
 

@@ -14,6 +14,7 @@ import {
 import { NAMED, inRoot, pathsOf, pathOf } from './context';
 import type { GitContext } from './steps';
 import { conflictedIn, inTurn, type Call, type Opened } from './host';
+import { leading } from '../../../../../core/platform/present';
 
 /* Has the server answer the calls of git about conflicts: which files are in conflict, their sides, and how each is
    settled. */
@@ -48,7 +49,7 @@ export function serveConflicts(context: GitContext): void {
       const opened = await project(request, call);
       await own(opened, request.root);
       const state = await now(opened);
-      const [path] = await inConflict(opened, state, [request.file]);
+      const [path] = leading(await inConflict(opened, state, [request.file]), 1);
       const read = await byGit(() => conflictOf(opened.git.repository, inRoot(opened, path), state.operation));
       /* where one of them is not shown as text, none is */
       const notText = read.yours.notText || read.base.notText || read.theirs.notText || read.result.notText;
@@ -77,7 +78,7 @@ export function serveConflicts(context: GitContext): void {
     await own(opened, request.root);
     return inTurn(opened, async () => {
       const state = await now(opened);
-      const [path] = await inConflict(opened, state, [request.file]);
+      const [path] = leading(await inConflict(opened, state, [request.file]), 1);
       await byGit(() => resolve(opened.git.repository, inRoot(opened, path), request.text));
       await resolved(opened, [path], call);
       return { message: `Resolved ${path}` };

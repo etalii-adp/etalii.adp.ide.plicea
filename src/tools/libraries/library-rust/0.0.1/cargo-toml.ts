@@ -144,12 +144,12 @@ const placeOf = (place: CargoPlace): string[] =>
   place === 'workspace' ? ['workspace', 'dependencies'] : [TABLES[place]];
 /** What is set of a dependency; what is left out stays as it is. A source replaces the one it had. */
 export interface DependencyChange {
-  readonly version?: string;
-  readonly path?: string;
-  readonly git?: string;
-  readonly inherited?: boolean;
-  readonly features?: readonly string[];
-  readonly optional?: boolean;
+  readonly version?: string | undefined;
+  readonly path?: string | undefined;
+  readonly git?: string | undefined;
+  readonly inherited?: boolean | undefined;
+  readonly features?: readonly string[] | undefined;
+  readonly optional?: boolean | undefined;
 }
 /* the keys of a dependency a change sets, as TOML writes their values, and those it takes away */
 function keysOf(change: DependencyChange): { set: Array<[string, string]>; gone: string[] } {

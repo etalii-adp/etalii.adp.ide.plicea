@@ -1,7 +1,7 @@
 /* The templates of the New Project wizard: what a file says for what was chosen, which element each file is, and that a
    project of every kind of software has code, with nothing of the template left in it. Whether that code runs is not
    seen here (docs/tools.md, What a new project of software starts with). */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -63,13 +63,15 @@ test('a folder with the file of a project is that project, and a file is what it
     { from: 'one', name: 'One', folder: 'One', tools: { App: ['adp/some-tool'] } },
   );
   assert.deepEqual([made.name, made.kind, made.file, made.text], ['One', 'netsln', 'One', 'sln']);
-  const [app, notes] = present(made.children, 'its children');
+  const children = present(made.children, 'its children');
+  const app = nth(children, 0);
+  const notes = nth(children, 1);
   assert.deepEqual([app.kind, app.text, app.tools], ['netproj', 'proj', ['adp/some-tool']]);
   assert.deepEqual(
     app.children?.map(child => [child.name, child.kind, child.text]),
     [['Program.cs', 'csharp', 'code']],
   );
-  assert.deepEqual([notes.kind, notes.children?.[0].kind], ['group', 'srcfile']);
+  assert.deepEqual([notes.kind, notes.children?.[0]?.kind], ['group', 'srcfile']);
   assert.throws(
     () => elementsOf(userTools().kinds, 'srcfile', {}, { from: 'none', name: 'None', folder: 'none' }),
     /No template is called none/,

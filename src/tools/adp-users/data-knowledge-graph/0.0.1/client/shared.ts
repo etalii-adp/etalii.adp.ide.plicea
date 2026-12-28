@@ -111,7 +111,9 @@ export function nodeSheet(
               add: to =>
                 void change(doc => {
                   const [relation, other] = to.split('>');
-                  doc.edges.push([id, relation, other]);
+                  if (relation && other) {
+                    doc.edges.push([id, relation, other]);
+                  }
                 }),
               remove: to =>
                 void change(doc => {

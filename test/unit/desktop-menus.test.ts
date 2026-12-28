@@ -6,6 +6,7 @@ import type { MenuEntry, MenuItem } from '../../src/core/client/common/popups';
 import { inApp, withApp } from '../../src/core/client/common/ide/app';
 import { says, type Portal } from '../../src/core/client/common/ide/portal';
 import { standIn } from '../support/stand-in';
+import { present } from '../../src/core/platform/present';
 
 const shell = (): Record<string, MenuEntry[]> => ({
   File: [{ label: 'New Item' }, { label: 'Open Project' }, '-', { label: 'Close Project' }],
@@ -36,7 +37,7 @@ test('in the app the IDE’s menus have the app’s commands, each where the she
   inTheApp();
   says(standIn<Portal>());
   const menus = withApp(shell());
-  assert.deepEqual(labels(menus.File), [
+  assert.deepEqual(labels(present(menus.File, 'menus.File')), [
     'New Item',
     'Open Project',
     'Open Folder',
@@ -49,8 +50,8 @@ test('in the app the IDE’s menus have the app’s commands, each where the she
     '-',
     'Exit',
   ]);
-  assert.deepEqual(labels(menus.View), ['Full Screen', '-', 'Reload Page', 'Developer Tools']);
-  assert.deepEqual(labels(menus.Help), [
+  assert.deepEqual(labels(present(menus.View, 'menus.View')), ['Full Screen', '-', 'Reload Page', 'Developer Tools']);
+  assert.deepEqual(labels(present(menus.Help, 'menus.Help')), [
     'Start Code and Addresses',
     'Program Output',
     '-',
@@ -60,14 +61,14 @@ test('in the app the IDE’s menus have the app’s commands, each where the she
     '-',
     'Source and Issues',
   ]);
-  (menus.File[2] as MenuItem).action?.();
+  (present(menus.File, 'menus.File')[2] as MenuItem).action?.();
   assert.deepEqual(ran, ['openFolder']);
 });
 
 test('the administration portal has its own Open User Portal, and no entry that opens itself', () => {
   inTheApp();
   says(standIn<Portal>({ administration: {} }));
-  const file = labels(withApp(shell()).File);
+  const file = labels(present(withApp(shell()).File, 'withApp(shell()).File'));
   assert.ok(!file.includes('Open Administration Portal'));
   assert.ok(file.includes('Open Folder') && file.includes('Exit'));
 });

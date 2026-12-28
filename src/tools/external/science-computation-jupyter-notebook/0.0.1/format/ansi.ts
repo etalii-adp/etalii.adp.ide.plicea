@@ -1,6 +1,7 @@
 /* Where the ANSI codes of a terminal are in a text (etalii.adp spec 123, FR-024). The characters that begin and end a
    code are looked for as text, so the expressions here hold no control characters. */
 
+import { nth } from '../../../../../core/platform/present';
 export interface AnsiCode {
   readonly from: number;
   readonly to: number;
@@ -40,7 +41,7 @@ export function ansiCodesOf(text: string): AnsiCode[] {
       const found = AFTER_ESCAPE.exec(text);
       if (found) {
         next += found[0].length;
-        codes.push({ from, to: next, look: found[1] });
+        codes.push({ from, to: next, look: nth(found, 1) });
       }
     }
     from = text.indexOf(ESCAPE, next);

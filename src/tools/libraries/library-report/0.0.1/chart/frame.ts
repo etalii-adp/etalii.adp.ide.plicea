@@ -3,6 +3,7 @@ import type { ChartData, ChartLine, ChartPoint } from './data';
 import { linesIn, shortened, textWidth } from '../layout/text';
 import { formatted } from '../model/values';
 import { isFull, isStacked, kindSaid, plainOf } from './kinds';
+import { nonZero } from '../../../../../core/platform/present';
 
 export interface Shape {
   readonly tag: 'rect' | 'path' | 'circle' | 'line' | 'text';
@@ -232,7 +233,7 @@ export function stacked(data: ChartData): Map<ChartLine, Array<readonly [from: n
           if (said === undefined) {
             return undefined;
           }
-          const value = isFull(one.kind) ? said / (totals[at] || 1) : said;
+          const value = isFull(one.kind) ? said / (nonZero(totals[at]) ?? 1) : said;
           const side = value < 0 ? down : up;
           const from = side[at] ?? 0;
           side[at] = from + value;

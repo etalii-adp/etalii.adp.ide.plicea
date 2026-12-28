@@ -65,7 +65,7 @@ export interface UserRow {
   name: string;
   email: string;
   /* 'active' or 'locked'; without it the table has no column for it: users that were deleted have no state */
-  state?: string;
+  state?: string | undefined;
   canSignIn: boolean;
   created: string;
   lastSignIn: string;

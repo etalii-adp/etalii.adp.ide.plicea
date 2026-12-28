@@ -2,6 +2,7 @@
 import type { HypeGraphDocument } from '../document';
 import type { Choice, DeepReadonly, PropGroup, Sheets } from '../../../../../core/client/common/tool/kit';
 import { isMonth, monthOf } from './months';
+import { nth } from '../../../../../core/platform/present';
 
 export type Trend = HypeGraphDocument['trends'][number];
 
@@ -21,7 +22,7 @@ export const influences = (
   const to = doc.influences.filter(influence => influence[from] === at).map(influence => influence.to);
   const by = doc.influences.filter(influence => from === 'trend' && influence.to === at);
   const named = (list: readonly number[]): Choice[] =>
-    list.filter(other => doc.trends[other]).map(other => [String(other), doc.trends[other].name]);
+    list.filter(other => doc.trends[other]).map(other => [String(other), nth(doc.trends, other).name]);
   const others = doc.trends.map((_, other) => other).filter(other => !(from === 'trend' && other === at));
   return [
     'Influences',
@@ -95,7 +96,7 @@ export function phasesOf(trend: DeepReadonly<Trend>): Phase[] {
     const even = start + ((stop - start) * (i + 1)) / count;
     const to =
       i === count - 1 ? stop : Math.min(stop, Math.max(from, given && isMonth(given) ? monthOf(given) + 1 : even));
-    const phase = { name: PHASES[i][0], colour: PHASES[i][1], from, to };
+    const phase = { name: nth(PHASES, i)[0], colour: nth(PHASES, i)[1], from, to };
     from = to;
     return phase;
   });

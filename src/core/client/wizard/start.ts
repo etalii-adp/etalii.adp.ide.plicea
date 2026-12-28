@@ -42,7 +42,7 @@ import { SOFTWARE } from '../../platform/kind';
 import { NoRecipes, Questions, Recipes } from './recipes.tsx';
 import { Naming } from './naming.tsx';
 import { Left, Named, Summary, Wizard } from './wizard-steps.tsx';
-import { present, nonEmpty } from '../../platform/present';
+import { nonEmpty, nth, present } from '../../platform/present';
 import { go, pageReady } from '../common/nav';
 import { reason } from '../common/reason';
 import { FIRST, type Proposal, proposalsOf, proposalsOfAnswers, questionsOf } from './wizard-guide';
@@ -493,7 +493,7 @@ export async function start(): Promise<void> {
 
   /* the wizard as it is now */
   function view(): ComponentChild {
-    const at = STEPS[step];
+    const at = nth(STEPS, step);
     return h(Wizard, {
       labels: STEPS.map(step => step.label),
       step,
@@ -585,7 +585,7 @@ export async function start(): Promise<void> {
     );
   }
   function render(focus = true): void {
-    const at = STEPS[step];
+    const at = nth(STEPS, step);
     reached = Math.max(reached, step);
     askSoon();
     /* what was typed to find something is of the step it was typed on, and so is what was said to be left out */
@@ -759,7 +759,7 @@ export async function start(): Promise<void> {
     }
     return {
       what: nonEmpty(was?.name.trim()) ?? 'A project without a name',
-      where: `${of} · left at ${STEPS[waiting?.step ?? 0].label}, ${when}`,
+      where: `${of} · left at ${nth(STEPS, waiting?.step ?? 0).label}, ${when}`,
     };
   }
   /* the choices of the last project of this kind, or the usual ones again */

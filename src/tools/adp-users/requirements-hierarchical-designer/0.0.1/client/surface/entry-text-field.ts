@@ -19,7 +19,7 @@ export interface EntryTextFieldProps {
   /** Drops the text: Escape. */
   onCancel: () => void;
   /** What `#` offers to refer to (FR-017); absent where the text holds no references. */
-  references?: readonly SurfaceNode[];
+  references?: readonly SurfaceNode[] | undefined;
 }
 
 /* what EntryTextField is drawn with (useEntryTextField) */

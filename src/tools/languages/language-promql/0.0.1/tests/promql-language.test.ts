@@ -16,6 +16,7 @@ import {
 } from '../../../../libraries/library-language-query/0.0.1/tests/support';
 import { said, tool as service } from '../service/service';
 import { named, runsOn } from '../tool';
+import { nth } from '../../../../../core/platform/present';
 
 let work: AskWork;
 let ask: Asking;
@@ -69,7 +70,7 @@ test('the agent is told what is wrong in a file nobody has open', async () => {
   const host = hostWith(root, said.builtIn?.tool ?? '', work, heard(), {});
   const { marks } = await caller(service, host)<Parameters<typeof foundSaid>[0]>('findings', { path: 'wrong.promql' });
   assert.equal(marks.length, 1);
-  assert.match(marks[0].message, /expected type matrix/);
+  assert.match(nth(marks, 0).message, /expected type matrix/);
 });
 
 test('what it does not know is refused', async () => {

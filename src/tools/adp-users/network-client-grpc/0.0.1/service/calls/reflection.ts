@@ -7,6 +7,7 @@ import { FileDescriptorProtoSchema, type FileDescriptorProto } from '@bufbuild/p
 import type { ToolCallIo } from '../../../../../../core/platform/service/tool-service';
 import { methodIn, OWN_FILES, read, registryOf, registryOfText, written } from '../../model/methods';
 import { called, type Place } from './call';
+import { nth } from '../../../../../../core/platform/present';
 
 const PROTO = (version: string): string => `syntax = "proto3";
 package grpc.reflection.${version};
@@ -59,7 +60,7 @@ async function ask(io: ToolCallIo, place: Place, asked: Asked, version: { now?: 
       );
     }
     version.now = one;
-    return JSON.parse(read(method.output, answer.messages[0], registry)) as Response;
+    return JSON.parse(read(method.output, nth(answer.messages, 0), registry)) as Response;
   }
   throw new Error(`${place.address} ${NONE}`);
 }

@@ -145,7 +145,7 @@ export function addFigure(doc: Doc, at: Point, name: string, label?: string): st
 export const addNote = (
   doc: Doc,
   at: Point,
-  made: { text?: string; of?: string; colour?: string; author?: string; addedAt?: Date } = {},
+  made: { text?: string; of?: string | undefined; colour?: string | undefined; author?: string; addedAt?: Date } = {},
 ): string =>
   put(doc, at, {
     is: 'note',
@@ -253,7 +253,7 @@ export function relabel(doc: Doc, id: string, text: string): void {
 /* an end of an arrow: the element it is at, and the anchor of it where one was chosen */
 export interface End {
   readonly id: string;
-  readonly anchor?: string;
+  readonly anchor?: string | undefined;
 }
 /* the anchors of an element, by their ids: a note has its four sides */
 export const anchorIds = (one: DeepReadonly<StructureElement>): readonly string[] =>

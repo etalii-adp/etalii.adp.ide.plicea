@@ -12,6 +12,7 @@ import type {
 } from '../../../../core/platform/service/tool-service';
 import type { ToolFound } from '../../../../core/platform/service/tool-call';
 import { named, tool as declared } from './tool';
+import { nonEmpty } from '../../../../core/platform/present';
 
 export const SETTING = {
   program: 'program',
@@ -76,7 +77,7 @@ export const found: Readonly<Record<string, ToolFound>> = {
       throw new Error(
         cargo.command === 'cargo' && !(await cargo.io.locate('cargo'))
           ? 'cargo is not on the PATH: install Rust, or name where it is here.'
-          : `cargo does not say its version: ${(ran.err || ran.out).trim().split(/\r?\n/)[0] || `it ended with exit code ${ran.code}`}`,
+          : `cargo does not say its version: ${nonEmpty((nonEmpty(ran.err) ?? ran.out).trim().split(/\r?\n/)[0]) ?? `it ended with exit code ${ran.code}`}`,
       );
     }
     const at = cargo.command === 'cargo' ? await cargo.io.locate('cargo') : cargo.command;

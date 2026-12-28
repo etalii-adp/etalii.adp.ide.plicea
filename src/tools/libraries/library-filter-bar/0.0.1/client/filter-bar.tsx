@@ -147,7 +147,7 @@ export const Conditions = ({
   at: string;
   match: 'all' | 'any';
   setMatch: (to: 'all' | 'any') => void;
-  remove?: () => void;
+  remove?: (() => void) | undefined;
   adds: ComponentChildren;
   children: ComponentChildren;
 }): VNode => (

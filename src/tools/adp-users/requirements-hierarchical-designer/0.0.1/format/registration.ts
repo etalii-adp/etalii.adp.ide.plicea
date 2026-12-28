@@ -4,6 +4,7 @@
    filters and the widths of the columns of items. A block is absent or complete, and one the designer does not know
    is kept as written. Nothing here knows a page, a disk or Plicea. */
 import { linesOf, lowerAscii, ORIGIN } from './body';
+import { nth } from '../../../../../core/platform/present';
 
 export const COLOURS = [
   'default',
@@ -83,7 +84,7 @@ export function readRegistration(text: string | undefined): Registration {
   for (const { text: line } of lines.slice(1)) {
     const header = /^([A-Za-z][\w-]*):[ \t]*$/.exec(line);
     if (header) {
-      block = { name: header[1], entries: [] };
+      block = { name: nth(header, 1), entries: [] };
       registration.blocks.push(block);
       continue;
     }

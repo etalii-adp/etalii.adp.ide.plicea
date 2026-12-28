@@ -20,7 +20,7 @@ import { checkPage } from './page';
 
 /* what the checks ask of the project the elements are in (project.ts) */
 interface CheckedProject {
-  readonly settles?: Settles;
+  readonly settles?: Settles | undefined;
   readonly heldAt: Whole;
   kind: (node: Node) => Kind | undefined;
   kindNamed: (name: string) => Kind | undefined;

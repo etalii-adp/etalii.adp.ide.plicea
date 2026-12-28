@@ -18,6 +18,7 @@ import { type Path, type Plain, type PlainMap, Refused, isPlainMap, nodeAt, pars
 import { insertAt, moveEntry, removeAt, renameKey, setAt, setList } from './set-at';
 import { isSeq } from 'yaml';
 import { waitsFor } from './check-job';
+import { nth } from '../../../../../../core/platform/present';
 
 export type JobField = 'name' | 'runs-on' | 'if' | 'environment' | 'timeout-minutes' | 'uses';
 export const setJob = (text: string, id: string, field: JobField, value: string): Edited =>
@@ -36,7 +37,7 @@ export const setJob = (text: string, id: string, field: JobField, value: string)
             .split(',')
             .map(one => one.trim())
             .filter(Boolean);
-      return { text: setAt(text, ['jobs', id, field], labels.length === 1 ? labels[0] : labels), element };
+      return { text: setAt(text, ['jobs', id, field], labels.length === 1 ? nth(labels, 0) : labels), element };
     }
     if (field === 'uses' && !said) {
       throw new Refused('This job calls a workflow, so it needs one to call.');
@@ -105,7 +106,7 @@ function withNeeds(text: string, id: string, needs: readonly string[]): string {
   if (needs.length && isSeq(list) && !list.flow) {
     return setList(text, path, needs);
   }
-  return needs.length ? setAt(text, path, needs.length === 1 ? needs[0] : [...needs]) : removeAt(text, path);
+  return needs.length ? setAt(text, path, needs.length === 1 ? nth(needs, 0) : [...needs]) : removeAt(text, path);
 }
 
 /** Why a job cannot wait for another, or nothing where it can. */

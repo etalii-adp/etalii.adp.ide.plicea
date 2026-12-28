@@ -7,7 +7,7 @@ import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { page } from './reach';
 import type { Picked } from '../../../ide-links/0.0.1/client/public';
 import type { Talk, Listing, About, AgentActions } from './window-shared';
-import { present, nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 
 /* where a question is asked: the names above it, which give way first where there is no room, and its own name */
 const Where = ({ path }: { path: readonly string[] }): VNode =>
@@ -31,7 +31,8 @@ const Chip = ({ item, open }: { item: Item; open: (itemId: string) => void }): V
     }}
   >
     {ico(
-      nonEmpty(item.icon) ?? present(page(), 'page()').kinds.of[item.kind].icon,
+      nonEmpty(item.icon) ??
+        present(present(page(), 'page()').kinds.of[item.kind], "present(page(), 'page()').kinds.of[item.kind]").icon,
       'c-' + present(page(), 'page()').kinds.colour(item),
     )}
     <span>{item.name}</span>
@@ -131,7 +132,7 @@ const Conversations = ({ listing: { found, open, none }, on }: { listing: Listin
     <>
       {found.map((conversation, i) => (
         <>
-          {(i ? found[i - 1].day : '') !== conversation.day ? <div class="ag-day">{conversation.day}</div> : ''}
+          {(i ? nth(found, i - 1).day : '') !== conversation.day ? <div class="ag-day">{conversation.day}</div> : ''}
           {/* the right button on a conversation gives the same menu as its button */}
           <div
             class={'ag-row' + (conversation.id === open ? ' on' : '')}
@@ -223,7 +224,13 @@ export const Agent = ({
           ''
         ) : about.whole ? (
           <span class="ag-on">
-            {ico(nonEmpty(about.item.icon) ?? present(page(), 'page()').kinds.of[about.item.kind].icon)}
+            {ico(
+              nonEmpty(about.item.icon) ??
+                present(
+                  present(page(), 'page()').kinds.of[about.item.kind],
+                  "present(page(), 'page()').kinds.of[about.item.kind]",
+                ).icon,
+            )}
             <span>About the whole project</span>
           </span>
         ) : (
@@ -242,7 +249,11 @@ export const Agent = ({
             {ico(
               about.selected && about.icon
                 ? about.icon
-                : (nonEmpty(about.item.icon) ?? present(page(), 'page()').kinds.of[about.item.kind].icon),
+                : (nonEmpty(about.item.icon) ??
+                    present(
+                      present(page(), 'page()').kinds.of[about.item.kind],
+                      "present(page(), 'page()').kinds.of[about.item.kind]",
+                    ).icon),
             )}
             {about.selected ? <Where path={about.path} /> : <span>About the whole project</span>}
           </button>

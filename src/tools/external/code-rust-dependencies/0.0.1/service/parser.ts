@@ -11,6 +11,7 @@ import type {
   Step,
   TypeSaid,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
+import { nth } from '../../../../../core/platform/present';
 
 /* a name of a module: the path it leads to, or every name of that path */
 export interface Use {
@@ -207,7 +208,7 @@ export function calledOf(of: Expr & { is: 'member' }, args: readonly Expr[]): Ex
   if (of.name === 'any' && first?.is === 'function' && first.of.params.length === 1) {
     const [last] = first.of.body.slice(-1);
     const so = last?.is === 'give' ? last.of : undefined;
-    const isIt = (one: Expr): boolean => one.is === 'name' && one.name === first.of.params[0].name;
+    const isIt = (one: Expr): boolean => one.is === 'name' && one.name === nth(first.of.params, 0).name;
     if (so?.is === 'same' && (isIt(so.left) || isIt(so.right))) {
       return { is: 'among', left: isIt(so.left) ? so.right : so.left, right: of.of };
     }

@@ -47,9 +47,9 @@ export interface DrawnLayer {
   colour: string;
   labels: boolean;
   features: readonly Feature[];
-  faded?: ReadonlySet<string>;
+  faded?: ReadonlySet<string> | undefined;
   /* the id another document names a feature by, as a linked item (data-item), where it has one */
-  item?: (feature: Feature) => string | undefined;
+  item?: ((feature: Feature) => string | undefined) | undefined;
 }
 
 /* What a map that changes its features is told: the way of the Toolbox that is chosen, whether the features of a layer
@@ -58,14 +58,14 @@ export interface DrawnLayer {
 export interface MapEdit {
   way: string;
   /* the fewest places what is drawn takes, where it is more than a line or an area takes (a tactical graphic) */
-  least?: number;
+  least?: number | undefined;
   /* the most places it takes, where it takes a fixed number: it is drawn once it has them */
-  most?: number;
+  most?: number | undefined;
   /* what the places drawn so far and the pointer's are drawn as, at a zoom of the map: a tactical graphic as it will be,
      so that it is seen taking shape while it is drawn */
-  preview?: (places: readonly Position[], zoom: number) => Promise<readonly FigurePart[]>;
+  preview?: ((places: readonly Position[], zoom: number) => Promise<readonly FigurePart[]>) | undefined;
   /* what the places of what is drawn are, in the order they are clicked, said over the map while it is drawn */
-  guide?: string;
+  guide?: string | undefined;
   can: (layer: string) => boolean;
   draw: (geometry: Geometry) => void;
   reshape: (element: string, geometry: Geometry) => void;
@@ -190,9 +190,9 @@ export interface DrawnMapPlane {
     state: string;
     is: {
       'data-el': string;
-      'data-item'?: string;
+      'data-item'?: string | undefined;
       onClick: (event: MouseEvent) => void;
-      onPointerDown?: (event: PointerEvent) => void;
+      onPointerDown?: ((event: PointerEvent) => void) | undefined;
     };
   };
   ids: string[];

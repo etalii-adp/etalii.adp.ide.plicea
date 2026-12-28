@@ -1,7 +1,7 @@
 /* The Markdown of a note, read line by line: what a note needs of it, and no more. A line is plain text, a bullet, a
    numbered item, a checkbox or a heading, at an indentation; within a line, text can be bold, italic, underlined,
    struck through or code. Reading it changes nothing: markdown.tsx draws what is read here. */
-import { present } from '../../../../platform/present';
+import { nth, present } from '../../../../platform/present';
 
 export interface Span {
   readonly text: string;
@@ -67,7 +67,7 @@ const KEPT = '*_~`<\\';
 const FIRST = 0xe000;
 const aside = (text: string): string =>
   text.replace(ESCAPED, (_all, character: string) => String.fromCharCode(FIRST + KEPT.indexOf(character)));
-const back = (text: string): string => text.replace(/[-]/g, character => KEPT[character.charCodeAt(0) - FIRST]);
+const back = (text: string): string => text.replace(/[-]/g, character => nth(KEPT, character.charCodeAt(0) - FIRST));
 
 function spansOf(text: string, style: Style, into: Span[]): void {
   while (text) {
@@ -87,9 +87,9 @@ function spansOf(text: string, style: Style, into: Span[]): void {
       into.push({ ...style, text: back(text.slice(0, found.index)) });
     }
     if (as === 'code') {
-      into.push({ ...style, code: true, text: back(found[1]) });
+      into.push({ ...style, code: true, text: back(nth(found, 1)) });
     } else {
-      spansOf(found[1], as === 'both' ? { ...style, bold: true, italic: true } : { ...style, [as]: true }, into);
+      spansOf(nth(found, 1), as === 'both' ? { ...style, bold: true, italic: true } : { ...style, [as]: true }, into);
     }
     text = text.slice(found.index + found[0].length);
   }
@@ -116,20 +116,25 @@ export function read(markdown: string): Line[] {
       }
       const match = MARKER.exec(line);
       if (match) {
-        const indent = stepsOf(match[1]);
+        const indent = stepsOf(nth(match, 1));
         const spans = inline(line.slice(match[0].length));
         if (match[2]) {
           return { kind: 'check', indent, checked: match[3] !== ' ', box: boxes++, spans };
         }
         return match[4]
           ? { kind: 'bullet', indent, spans }
-          : { kind: 'number', indent, number: match[5] + match[6], spans };
+          : { kind: 'number', indent, number: nth(match, 5) + nth(match, 6), spans };
       }
       const lead = present(/^[ \t]*/.exec(line), '/^[ \\t]*/.exec(line)')[0];
       const rest = line.slice(lead.length);
       const heading = /^(#{1,3}) +(?! )(.*)$/.exec(rest);
       return heading
-        ? { kind: 'heading', indent: stepsOf(lead), level: heading[1].length as 1 | 2 | 3, spans: inline(heading[2]) }
+        ? {
+            kind: 'heading',
+            indent: stepsOf(lead),
+            level: nth(heading, 1).length as 1 | 2 | 3,
+            spans: inline(nth(heading, 2)),
+          }
         : { kind: 'text', indent: stepsOf(lead), spans: inline(rest) };
     });
 }
@@ -144,7 +149,7 @@ export function tick(markdown: string, box: number, checked: boolean): string {
       if (!match?.[2] || at++ !== box) {
         return line;
       }
-      const bracket = match[1].length + 2;
+      const bracket = nth(match, 1).length + 2;
       return line.slice(0, bracket + 1) + (checked ? 'x' : ' ') + line.slice(bracket + 2);
     })
     .join('\n');

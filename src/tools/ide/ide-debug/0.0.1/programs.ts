@@ -24,7 +24,7 @@ export interface TestedFor extends BuiltFor {
       readonly name: string;
       readonly outcome: string;
       readonly message?: string;
-      readonly stack?: string;
+      readonly stack?: string | undefined;
     }>;
     readonly passed: number;
     readonly failed: number;
@@ -159,7 +159,7 @@ export function testsSaid(all: readonly TestsIn[], what: string, { about }: Test
 
 /** What a program the agent ran came to: how it ended, or that it was stopped when its time was up, and what it wrote. */
 export interface RanFor {
-  readonly code?: number;
+  readonly code?: number | undefined;
   readonly stopped: boolean;
   readonly output: string;
 }

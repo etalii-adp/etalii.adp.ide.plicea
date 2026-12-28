@@ -4,6 +4,7 @@
    A file that names no kind, or one no tool here has, is held to nothing and gets no help: some tools keep a file of
    another form under the same ending. Nothing here reads a file or a disk. */
 import type { DataSchemas } from '../../../libraries/library-language-data/0.0.1/public';
+import { nth } from '../../../../core/platform/present';
 
 /* the type of a kind without its version, as adp/knowledge-timeline */
 const toolOf = (kind: string): string => {
@@ -18,7 +19,7 @@ export function kindNamed(text: string): string | undefined {
     if (!line.startsWith('kind:')) {
       continue;
     }
-    const said = line.slice('kind:'.length).split(' #')[0].trim();
+    const said = nth(line.slice('kind:'.length).split(' #'), 0).trim();
     const bare = (said.startsWith('"') && said.endsWith('"')) || (said.startsWith("'") && said.endsWith("'"));
     const kind = bare ? said.slice(1, -1) : said;
     return kind || undefined;

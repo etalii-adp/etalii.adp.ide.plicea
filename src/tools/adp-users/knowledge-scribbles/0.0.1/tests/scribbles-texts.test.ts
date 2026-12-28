@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ALIGNS, FONTS, WEIGHTS } from '../document';
 import { memoBack, WEIGHT_VALUES, writtenAs } from '../client/objects';
+import { nth } from '../../../../../core/platform/present';
 
 const FOLDER = 'src/tools/adp-users/knowledge-scribbles/0.0.1/client';
 const view = readFileSync(`${FOLDER}/view.css`, 'utf8');
@@ -77,7 +78,7 @@ test('every font is a list of fonts that ends in a family every browser has, and
     assert.ok(list, `the rule of the font ${font} names no fonts`);
     const fonts = list.split(',').map(name => name.trim());
     assert.ok(fonts.length >= 3, `the font ${font} is a list of ${fonts.length}`);
-    assert.ok(GENERIC.includes(fonts[fonts.length - 1]), `the fonts of ${font} end in ${fonts[fonts.length - 1]}`);
+    assert.ok(GENERIC.includes(nth(fonts, fonts.length - 1)), `the fonts of ${font} end in ${fonts[fonts.length - 1]}`);
   }
   /* the hand font ends in the family of written letters, and the mono font in the one whose letters are as wide */
   assert.match(ruleOf(".sc-text[data-font='hand']"), /cursive;$/);

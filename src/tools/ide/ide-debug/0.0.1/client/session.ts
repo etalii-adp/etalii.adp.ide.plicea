@@ -25,18 +25,18 @@ import { present } from '../../../../../core/platform/present';
 /** A scope of the frame that is chosen, with its variables once they were read. */
 export interface ShownScope {
   readonly scope: DebugScope;
-  readonly variables?: readonly DebugVariable[];
+  readonly variables?: readonly DebugVariable[] | undefined;
 }
 /** What the Debug tool window shows. */
 export interface Debugged {
   readonly name: string;
   readonly state: 'starting' | 'running' | 'stopped' | 'ended';
   /* why it stopped, as the debugger says it (breakpoint, step, pause, exception) */
-  readonly reason?: string;
+  readonly reason?: string | undefined;
   readonly thread?: number;
   readonly threads: readonly DebugThread[];
   readonly frames: readonly DebugFrame[];
-  readonly frame?: number;
+  readonly frame?: number | undefined;
   readonly scopes: readonly ShownScope[];
   /* the variables of the variables that were opened, by their reference */
   readonly opened: ReadonlyMap<number, readonly DebugVariable[]>;

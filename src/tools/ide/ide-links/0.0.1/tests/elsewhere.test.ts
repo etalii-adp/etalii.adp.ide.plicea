@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LinkableDocument } from '../../../../../core/client/common/tool/kit';
 import { elsewhere, LISTED, pathOf, whyNotWith } from '../client/elsewhere';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const document = (itemId: string, path: string[], items: Array<{ key: string; id?: string; name: string }>) =>
@@ -47,7 +47,7 @@ test('an item without an id, one no other document holds, and one that is not th
   assert.deepEqual(elsewhere(DOCUMENTS, 'c', 'x').documents, []);
   assert.deepEqual(elsewhere(DOCUMENTS, 'a', 'none').documents, []);
   assert.deepEqual(elsewhere(DOCUMENTS, 'gone', 'k1').documents, []);
-  assert.equal(pathOf(DOCUMENTS[2]), '');
+  assert.equal(pathOf(nth(DOCUMENTS, 2)), '');
   assert.equal(LISTED, 7);
 });
 

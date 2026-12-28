@@ -26,6 +26,7 @@ import {
 import { packed, radiusOf } from '../model/layout';
 import { Scene } from '../model/scene-class';
 import { saidOf, touchedIn, type Summary } from '../service/calls/calls';
+import { leading, nth } from '../../../../../core/platform/present';
 
 const START = Date.UTC(2026, 0, 1) / 1000;
 const made = (at: number, author: string, files: Commit['files'], hash = String(at)): Commit => ({
@@ -66,7 +67,7 @@ test('the course of a history finds the commit a moment starts at, and says how 
   }
   const bars = busyness(course, 10);
   assert.equal(Math.max(...bars), 1);
-  assert.ok(bars[0] > bars[9], 'the first days were the busiest');
+  assert.ok(nth(bars, 0) > nth(bars, 9), 'the first days were the busiest');
   /* no commit and a single one are histories as well */
   assert.equal(courseOf('', []).total, 0);
   assert.equal(indexAt(courseOf('x', [{ hash: 'x', at: START }]), START), 1);
@@ -97,15 +98,15 @@ test('a larger file is a larger disc, and the files of a folder are packed besid
     [...radii].sort((a, b) => a - b),
     radii,
   );
-  assert.ok(radii[0] > 0 && radii[4] > radii[1] * 3);
-  const many = Array.from({ length: 120 }, (_, at) => radii[at % 5]).sort((a, b) => b - a);
+  assert.ok(nth(radii, 0) > 0 && nth(radii, 4) > nth(radii, 1) * 3);
+  const many = Array.from({ length: 120 }, (_, at) => nth(radii, at % 5)).sort((a, b) => b - a);
   const { places, room } = packed(many);
   for (let one = 0; one < many.length; one++) {
-    const [x, y] = places[one];
-    assert.ok(Math.hypot(x, y) + many[one] <= room + 0.01, `file ${one} is outside the room of its folder`);
+    const [x, y] = nth(places, one);
+    assert.ok(Math.hypot(x, y) + nth(many, one) <= room + 0.01, `file ${one} is outside the room of its folder`);
     for (let other = one + 1; other < many.length; other++) {
-      const far = Math.hypot(x - places[other][0], y - places[other][1]);
-      assert.ok(far >= many[one] + many[other] - 0.01, `file ${one} is over file ${other}`);
+      const far = Math.hypot(x - nth(places, other)[0], y - nth(places, other)[1]);
+      assert.ok(far >= nth(many, one) + nth(many, other) - 0.01, `file ${one} is over file ${other}`);
     }
   }
   assert.equal(typeOfFile('src/Main.TS'), '.ts');
@@ -209,8 +210,8 @@ test('a repository of very many folders comes to rest without shaking', () => {
   for (; scene.moving && frames < 600; frames++) {
     scene.step(1 / 60, false);
     were = folders.map(({ x, y }, at) => {
-      const [dx, dy] = [x - were[at].x, y - were[at].y];
-      if (Math.hypot(dx, dy) > 1 && dx * were[at].dx + dy * were[at].dy < 0) {
+      const [dx, dy] = [x - nth(were, at).x, y - nth(were, at).y];
+      if (Math.hypot(dx, dy) > 1 && dx * nth(were, at).dx + dy * nth(were, at).dy < 0) {
         turned++;
       }
       return { x, y, dx, dy };
@@ -252,7 +253,10 @@ test('the service tells the history of a repository the tool was added to, and n
     const course = await project.tools.call<Course>(root, 'history', {});
     assert.equal(course.total, 2);
     assert.equal(course.head, git('rev-parse', 'HEAD').trim());
-    const [first, second] = await project.tools.call<Commit[]>(root, 'historyCommits', { from: 0, count: 400 });
+    const [first, second] = leading(
+      await project.tools.call<Commit[]>(root, 'historyCommits', { from: 0, count: 400 }),
+      2,
+    );
     assert.deepEqual(
       first.files.map(file => [file.path, file.change, file.path === '.adp' ? 0 : file.size]),
       [

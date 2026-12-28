@@ -10,7 +10,7 @@ import { semitones } from '../format/pitch';
 import { DRUMS } from '../format/drums';
 
 const stavesOf = (group: StaffGroup, named?: string, midi?: string, transpose = 0, piano?: StaffGroup): Played[] =>
-  group.children.flatMap(child =>
+  group.children.flatMap((child): Played[] =>
     child.type === 'group'
       ? stavesOf(
           child,
@@ -241,7 +241,7 @@ export function tonesOf(
                     event.value ?? '',
                     present(event.notes, 'event.notes')[1]?.pitch,
                   ).map((pitch): { pitch: number; tie: boolean; drum?: number } => ({ pitch, tie: false }))
-                : (event.notes ?? []).map((note): { pitch: number; tie: boolean; drum?: number } => ({
+                : (event.notes ?? []).map((note): { pitch: number; tie: boolean; drum?: number | undefined } => ({
                     pitch: semitones(note.pitch) + (note.drum ? 0 : played.transpose),
                     tie: !!note.tie,
                     drum: note.drum ? DRUMS.get(note.drum)?.key : undefined,

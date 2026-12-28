@@ -8,6 +8,7 @@ import { commitsStay, visitsClone } from './reach';
 import { PLICEA_REPOSITORY } from '../../../../../core/storage/remotes';
 import { ManageRemotes } from './remotes.tsx';
 import { act, project, storage } from './reach';
+import { nth } from '../../../../../core/platform/present';
 
 /* the hosting services the quick set-up offers, read once: none where the storage has no list of them */
 let hosting: readonly HostingServiceInfo[] | null = null;
@@ -99,7 +100,7 @@ export function noRemoteWarning(): string {
   if (nowhere.length > 1) {
     return `${nowhere.length} repositories have no remote: their commits stay ${commitsStay()}`;
   }
-  return nowhere[0].id
-    ? `No remote for ${nowhere[0].name}: its commits stay ${commitsStay()}`
+  return nth(nowhere, 0).id
+    ? `No remote for ${nth(nowhere, 0).name}: its commits stay ${commitsStay()}`
     : `No remote: commits stay ${commitsStay()}`;
 }

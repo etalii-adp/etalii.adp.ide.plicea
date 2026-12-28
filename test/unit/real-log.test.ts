@@ -2,7 +2,7 @@
    a time with its graph, a commit by itself, cherry-pick, revert and reset, and a file's difference, history and
    the commit of each of its lines. Each test makes a repository, and git in a terminal says what happened to it. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -200,7 +200,7 @@ test('the log of several repositories is one list, the newest commit first which
   const long = Array.from({ length: 6000 }, (_, nth) =>
     one('e' + String(nth).padStart(7, '0'), 10_000 - nth, [], 'Robin'),
   );
-  long[5500] = { ...long[5500], author: 'Ann' };
+  long[5500] = { ...nth(long, 5500), author: 'Ann' };
   const short = [one('f900', 9000), one('f600', 6000), one('f200', 200, [], 'Robin'), one('f100', 100)];
   const far = (): Reader[] => [root('long', long), root('short', short)];
   asked.length = 0;
@@ -208,7 +208,7 @@ test('the log of several repositories is one list, the newest commit first which
   assert.deepEqual([before, on], [['1.f900 0 []', '1.f600 0 []'], 'r5000,3']);
   assert.equal(asked.filter(what => what.startsWith('long')).length, 10);
   assert.deepEqual(await part(far(), { author: 'ann', limit: 10, after: on }), [
-    [`0.${long[5500].hash} 0 []`, '1.f100 0 []'],
+    [`0.${nth(long, 5500).hash} 0 []`, '1.f100 0 []'],
     '',
   ]);
   assert.deepEqual(await part([root('long', long), root('short', short.slice(2))], { author: 'ann', limit: 10 }), [
@@ -325,7 +325,11 @@ test('the log is read a part at a time with its graph, and is kept to a branch, 
       const below = whole.commits.findIndex(other => other.fullHash.startsWith(parent));
       assert.ok(below > row, `${commit.message} is before its parent`);
       for (let between = row + 1; between < below; between++) {
-        assert.notEqual(whole.commits[between].lane, commit.parentLanes[which], `a line through ${commit.message}`);
+        assert.notEqual(
+          nth(whole.commits, between).lane,
+          commit.parentLanes[which],
+          `a line through ${commit.message}`,
+        );
       }
     }
   }
@@ -437,7 +441,7 @@ test('the log of a repository has a merge that changed nothing more, which the l
     [...head.commits, ...rest.commits].map(commit => [commit.lane, ...commit.parentLanes]),
     log.commits.map(commit => [commit.lane, ...commit.parentLanes]),
   );
-  const merge = await call(Git.method.readCommit, { projectId, hash: log.commits[3].hash });
+  const merge = await call(Git.method.readCommit, { projectId, hash: nth(log.commits, 3).hash });
   assert.deepEqual(
     [present(merge.commit, 'merge.commit').parents.length, merge.files.map(file => file.path)],
     [2, ['docs/guide.md']],
@@ -528,12 +532,18 @@ test('a commit is read with its whole message, the files it changed and the bran
     log.commits.map(commit => commit.message),
     ['Inside and out', 'As it was written'],
   );
-  const both = await within.call(Git.method.readCommit, { projectId: within.projectId, hash: log.commits[0].hash });
+  const both = await within.call(Git.method.readCommit, {
+    projectId: within.projectId,
+    hash: nth(log.commits, 0).hash,
+  });
   assert.deepEqual(
     both.files.map(file => file.path),
     ['notes.md'],
   );
-  const whole = await within.call(Git.method.readCommit, { projectId: within.projectId, hash: log.commits[1].hash });
+  const whole = await within.call(Git.method.readCommit, {
+    projectId: within.projectId,
+    hash: nth(log.commits, 1).hash,
+  });
   assert.deepEqual([whole.files.length, whole.files.some(file => file.path.includes('outside'))], [7, false]);
   within.close();
 });
@@ -593,7 +603,7 @@ test('a commit is cherry-picked and reverted with the changes set aside, stops a
   const no = await refused(call(Git.method.cherryPick, { projectId, hash: merged }));
   assert.deepEqual([no.code, no.message.includes('is a merge but no -m option was given')], ['git', true]);
   assert.deepEqual([head(), await file('docs/plain/loose.txt'), (await changes()).length], [top, 'mine\n', 1]);
-  assert.equal((await read()).roots[0].operation, Operation.UNSPECIFIED);
+  assert.equal(nth((await read()).roots, 0).operation, Operation.UNSPECIFIED);
   assert.equal((await refused(call(Git.method.revert, { projectId, hash: 'HEAD' }))).code, 'invalid');
 
   /* both changed the same line: the cherry-pick stops, says where, and the repository is in the middle of it */
@@ -604,7 +614,7 @@ test('a commit is cherry-picked and reverted with the changes set aside, stops a
       `^Cherry-picking ${short(notes)} stopped at a conflict in 1 file\\. Resolve it and continue the cherry-pick\\. Your uncommitted changes are on the shelf as "Uncommitted changes before Cherry-Pick at .* \\[Changes\\]", and come back with "Unshelve"\\.$`,
     ),
   );
-  assert.equal((await read()).roots[0].operation, Operation.CHERRY_PICK);
+  assert.equal(nth((await read()).roots, 0).operation, Operation.CHERRY_PICK);
   for (const asked of [
     call(Git.method.cherryPick, { projectId, hash: guide }),
     call(Git.method.revert, { projectId, hash: picked }),
@@ -618,7 +628,7 @@ test('a commit is cherry-picked and reverted with the changes set aside, stops a
   /* a commit whose change is here already: git's own words, and the cherry-pick is to be concluded or aborted */
   const again = await call(Git.method.cherryPick, { projectId, hash: top });
   assert.match(again.message, new RegExp(`^Cherry-picking ${short(top)} stopped: .*on the shelf as "`, 's'));
-  assert.equal((await read()).roots[0].operation, Operation.CHERRY_PICK);
+  assert.equal(nth((await read()).roots, 0).operation, Operation.CHERRY_PICK);
   git('cherry-pick', '--abort');
   await write(repository, { 'docs/plain/loose.txt': 'mine\n', 'docs/untracked.txt': 'new\n' });
 

@@ -53,7 +53,7 @@ import type { LinkGroup, LinkRow } from './dialog-shared';
 import { LISTED, SEP, elsewhere, pathOf, whyNotWith } from './elsewhere';
 import { h } from 'preact';
 import { LinkPicker, Mount } from './dialog.tsx';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 let reach: PageReach | undefined;
 export const reachOf = (given: PageReach): void => void (reach = given);
@@ -416,7 +416,7 @@ export async function go(item: Item, key: string, from: HTMLElement): Promise<vo
   }
   const found = elsewhere(await linkables(page), item.id, key);
   if (found.documents.length === 1) {
-    void openDocument(found.documents[0].itemId, found.item?.id);
+    void openDocument(nth(found.documents, 0).itemId, found.item?.id);
   } else if (found.documents.length > LISTED) {
     openList(found);
   } else if (found.documents.length && from.isConnected) {

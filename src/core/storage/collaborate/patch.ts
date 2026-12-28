@@ -8,6 +8,7 @@ import type { Patch } from './protocol';
 import type { Lines, Shared, SharedForm, SharedObject } from '../../platform/service/sharing';
 import { drop } from '../../platform/drop';
 import { fieldsOf, knownAs } from '../../platform/fields';
+import { nth } from '../../platform/present';
 
 export interface Change<O extends SharedObject = SharedObject> {
   set: O[];
@@ -334,13 +335,13 @@ export class Steps {
   undo(participant: string, document: Shared): Taken {
     const steps = this.list(participant);
     let at = steps.length - 1;
-    while (at >= 0 && steps[at].undone) {
+    while (at >= 0 && nth(steps, at).undone) {
       at--;
     }
     if (at < 0) {
       return { refused: 'There is nothing to undo.' };
     }
-    const step = steps[at];
+    const step = nth(steps, at);
     const change = reversal(document, step.after, step.before, this.gone, this.lines);
     if ('refused' in change) {
       steps.splice(at, 1);
@@ -360,7 +361,7 @@ export class Steps {
     if (at < 0) {
       return { refused: 'There is nothing to redo.' };
     }
-    const step = steps[at];
+    const step = nth(steps, at);
     const change = reversal(document, step.before, step.after, this.gone, this.lines);
     if ('refused' in change) {
       steps.splice(at);

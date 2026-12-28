@@ -2,7 +2,7 @@
    service on the examples: the option that brings the nine tools of knowledge management with a document each, and the
    knowledge management example a project is made of as a copy. That a copy is its example's files under a name of
    its own is real-create.test.ts's, and that the worker's file system keeps one is worker-examples.test.ts's. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { asText } from '../../src/core/platform/as-text';
 import { after, test } from 'node:test';
@@ -129,7 +129,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
       present(area.children, 'area.children').find(child => child.name === name),
       'the one asked of area.children',
     );
-    assert.ok(storage.catalogue.kinds[kind].tool, `${kind} has no tool`);
+    assert.ok(present(storage.catalogue.kinds[kind], 'storage.catalogue.kinds[kind]').tool, `${kind} has no tool`);
     const doc = await read(project, item);
     /* a document that is a text holds a heading, and every other one a list */
     const held =
@@ -138,7 +138,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
     assert.deepEqual(links(doc), [], `${name} starts with a link to an item that is not there`);
   }
   /* a starter is about the item it is in */
-  const mind = await read(project, present(area.children, 'area.children')[0]);
+  const mind = await read(project, nth(present(area.children, 'area.children'), 0));
   assert.equal(present(mind, 'mind').root.text, 'Mind map');
   assert.ok(present(mind, 'mind').root.children.length >= 3);
   /* the arrows and the edges of a starter are between elements that are there */
@@ -181,7 +181,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
   }
   /* a table starts with a title, a row for each id, views, and relations to rows that are there */
   const table = await started('knowledgetable');
-  assert.equal(present(table, 'table').properties[0].title, true);
+  assert.equal(nth(present(table, 'table').properties, 0).title, true);
   assert.ok(present(table, 'table').views.length >= 2);
   const rows = new Set(present(table, 'table').rows.map(row => row.id));
   assert.equal(rows.size, present(table, 'table').rows.length);
@@ -224,8 +224,8 @@ test('the wizard offers the project that opens, the knowledge management example
     assert.ok(one.branch);
     assert.doesNotMatch(one.summary, /\{\{/);
   }
-  assert.match(storage.catalogue.examples[0].summary, /^Platform · 15 areas, \d+ items/);
-  assert.equal(storage.catalogue.examples[0].branch, opens.branch);
+  assert.match(nth(storage.catalogue.examples, 0).summary, /^Platform · 15 areas, \d+ items/);
+  assert.equal(nth(storage.catalogue.examples, 0).branch, opens.branch);
 });
 
 test('a copy of the knowledge management example has its nine tools in four areas, each with a document, and their links tie them all together; its drawing is beside them', async () => {
@@ -233,7 +233,7 @@ test('a copy of the knowledge management example has its nine tools in four area
   const made = await storage.projects.create(copy('Charging Copy', 'knowledge'));
   assert.equal(made.branch, 'main');
   /* what a project is about is the example's to say: the program says nothing of a project's files */
-  assert.match(storage.catalogue.examples[1].summary, /^Knowledge management · 15 items in 4 areas$/);
+  assert.match(nth(storage.catalogue.examples, 1).summary, /^Knowledge management · 15 items in 4 areas$/);
   const project = await opened(storage, made.id);
   const root = project.solution.root;
   assert.equal(root.name, 'Charging Copy');
@@ -261,7 +261,7 @@ test('a copy of the knowledge management example has its nine tools in four area
   assert.deepEqual([...new Set(tools.map(tool => tool.kind))].sort(), EXAMPLE_TOOLS.map(tool => tool[2]).sort());
   /* what is known is in the tables of the first area, and every other tool is there once */
   assert.deepEqual(
-    present(present(root.children, 'root.children')[0].children, 'root.children[0].children').map(table => [
+    present(nth(present(root.children, 'root.children'), 0).children, 'root.children[0].children').map(table => [
       table.name,
       table.kind,
     ]),
@@ -306,7 +306,7 @@ test('a copy of the knowledge management example has its nine tools in four area
     );
   }
   /* from any tool every other one is reached along the links, in whatever direction */
-  const reached = new Set([tools[0].id]);
+  const reached = new Set([nth(tools, 0).id]);
   for (let grew = true; grew;) {
     grew = false;
     for (const [from, to] of leads) {
@@ -322,24 +322,19 @@ test('a copy of the knowledge management example has its nine tools in four area
   /* a relation of a table names rows that are there, of the table it says: its own, or that of another item; one to
      the items of the project names what the links above reach */
   let related = 0;
-  for (const tool of present(present(root.children, 'root.children')[0].children, 'root.children[0].children')) {
+  for (const tool of present(nth(present(root.children, 'root.children'), 0).children, 'root.children[0].children')) {
     const table = present(await read(project, tool), '(await read(project, tool))');
     assert.ok(table.views.length >= 2, `${tool.name} has one view only`);
     for (const property of table.properties.filter(one => one.type === 'relation' && one.target !== 'project')) {
       const target = property.target ? ids.get(property.target) : tool;
       assert.equal(target?.kind, 'knowledgetable', `${property.name} of ${tool.name} names rows of no table`);
       const there = new Set(
-        present(await read(project, present(target, 'target')), '(await read(project, target))').rows.map(
-          row => row.id,
-        ),
+        present(await read(project, target), '(await read(project, target))').rows.map(row => row.id),
       );
       for (const row of table.rows) {
         for (const cell of row.cells ?? []) {
           for (const one of cell.property === property.id ? (cell.rows ?? []) : []) {
-            assert.ok(
-              there.has(one.row),
-              `${tool.name} relates to ${one.row}, which is no row of ${present(target, 'target').name}`,
-            );
+            assert.ok(there.has(one.row), `${tool.name} relates to ${one.row}, which is no row of ${target.name}`);
             related++;
           }
         }
@@ -348,7 +343,7 @@ test('a copy of the knowledge management example has its nine tools in four area
   }
   assert.ok(related >= 20, `the tables relate to ${related} rows only`);
   /* the document that says how to read the project (a copy is a repository of its own, without the example's history) */
-  const text = await read(project, present(root.children, 'root.children')[4]);
+  const text = await read(project, nth(present(root.children, 'root.children'), 4));
   assert.match(asText(text), /Smart charging/i);
 });
 

@@ -10,7 +10,7 @@ import { agent } from '../service/agent/agent';
 import { setRoute } from '../client/operations';
 import { laidOut, routedLine } from '../client/layout';
 import type { CascadingDocument } from '../document';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const IDENTITY = { header: [], id: 'g1', name: 'Grid', kind: 'adp/knowledge-cascading-dependency-graph@0.0.1' };
 const graph = (): CascadingDocument => ({
@@ -37,7 +37,7 @@ test('a route is kept in the file, straight as none, and one that is no route is
   assert.ok(!('error' in read));
   assert.deepEqual(read.graph, graph());
   const straight = readCascading(text.replace('route: curve', 'route: straight'));
-  assert.ok(!('error' in straight) && straight.graph.dependencies[0].route === undefined);
+  assert.ok(!('error' in straight) && nth(straight.graph.dependencies, 0).route === undefined);
   const wrong = readCascading(text.replace('route: curve', 'route: wavy'));
   assert.ok('error' in wrong);
   assert.match(wrong.error, /^Line \d+: Its route is "wavy", and is straight, curve, angled, rounded\.$/);
@@ -65,7 +65,7 @@ test('the route of several dependencies changes at once, straight taking it away
     ['angled', 'angled'],
   );
   setRoute(doc, [0], 'straight');
-  assert.ok(!('route' in doc.dependencies[0]));
+  assert.ok(!('route' in nth(doc.dependencies, 0)));
 });
 
 test('the agent draws dependencies along a route, all or by id, and refuses a route it does not know', () => {
@@ -82,7 +82,7 @@ test('the agent draws dependencies along a route, all or by id, and refuses a ro
   );
   assert.match(all.said, /lines of 2 dependencies are drawn rounded/);
   const one = run('route_dependencies', { route: 'straight', dependencies: ['d1'] });
-  assert.equal(present(one.document, 'one.document').graph.dependencies[0].route, undefined);
+  assert.equal(nth(present(one.document, 'one.document').graph.dependencies, 0).route, undefined);
   assert.throws(
     () => run('route_dependencies', { route: 'wavy', all: true }),
     /one of straight, curve, angled, rounded/,
@@ -96,10 +96,13 @@ test('the agent draws dependencies along a route, all or by id, and refuses a ro
       "agent.functions.find(fn => fn.name === 'add_dependency')",
     ).run(bare, args);
   assert.equal(
-    present(
-      adds({ from: 'a', to: 'b', route: 'angled' }).document,
-      "adds({ from: 'a', to: 'b', route: 'angled' }).document",
-    ).graph.dependencies[0].route,
+    nth(
+      present(
+        adds({ from: 'a', to: 'b', route: 'angled' }).document,
+        "adds({ from: 'a', to: 'b', route: 'angled' }).document",
+      ).graph.dependencies,
+      0,
+    ).route,
     'angled',
   );
   assert.throws(() => adds({ from: 'b', to: 'a', route: 3 }), /route is a text/);

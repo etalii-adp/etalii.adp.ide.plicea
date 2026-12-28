@@ -15,13 +15,14 @@ import { type Attributes, COMPONENTS, type TextLook, java, placed, textMarkup, w
 import { MAIN } from './data';
 import { newUuid } from '../disk/values';
 import { typeFor } from './charts';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* ---- charts ------------------------------------------------------------------------------------------------------------ */
 
 /** The expressions of a series, by the element each stands in, in the order the schema has them. */
 export function seriesJava(form: DataForm, chart: ChartSaid, at: number): Array<[name: string, java: string]> {
   const one = chart.series[at];
-  const name = chart.group || one?.name || `Series ${at + 1}`;
+  const name = nonEmpty(chart.group) ?? nonEmpty(one?.name) ?? `Series ${at + 1}`;
   const category = written(chart.category);
   return [
     ...(form.name ? [[form.name, written(name)] as [string, string]] : []),

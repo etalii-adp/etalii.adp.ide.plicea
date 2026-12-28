@@ -17,7 +17,7 @@ interface Shown {
   version: number;
   /* the count of the text the service was told, 0 before it was told any */
   told: number;
-  timer?: ReturnType<typeof setTimeout>;
+  timer?: ReturnType<typeof setTimeout> | undefined;
   seen: number;
 }
 export const shown = new Map<string, Shown>();

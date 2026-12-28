@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { companionOf, headOf, projectOf, resolved, rootOf, stageOf } from '../client/project';
 import { readTasks } from '../client/tasks';
 import { newExampleFile } from '../disk/starter';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 const PATHS = [
   'README.md',
@@ -48,7 +49,7 @@ test('the features, their groups and their documents are read from the paths', (
       ['specs/host/003-moved', '003', 'moved', 'host'],
     ],
   );
-  const second = project.features[1];
+  const second = nth(project.features, 1);
   assert.deepEqual(
     second.documents.map(one => [one.tab, one.name]),
     [
@@ -77,7 +78,7 @@ test('a project in a folder of the level is read from there', () => {
 });
 
 test('the stage follows from the documents and the ticks', () => {
-  const [first, second] = projectOf(PATHS, '').features;
+  const [first, second] = leading(projectOf(PATHS, '').features, 2);
   assert.equal(stageOf(first, undefined), 'specified');
   assert.equal(stageOf({ ...first, plan: 'p' }, undefined), 'planned');
   assert.equal(stageOf(second, readTasks('- [ ] T001 a\n- [ ] T002 b\n')), 'tasks');

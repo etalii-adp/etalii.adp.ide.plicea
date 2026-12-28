@@ -1,5 +1,5 @@
 /* Arranges the elements of a timeline in its rows, and finds what is wrong with it. */
-import { present, nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 import type { TimelineDocument, TimelineElement } from '../document';
 import { type ReadonlyDoc, beginOf, connectionKey, elementKey, finishOf, placeOfId, shownLabel } from './operations';
 import { DAY, dateText, hasClock, readTime, today } from './times';
@@ -49,7 +49,8 @@ function packed(
         .filter(id => rows.has(id))
         .map(id => present(rows.get(id), 'rows.get(id)')),
     );
-    const fits = (row: number): boolean => !((row < freeFrom.length && freeFrom[row] > item.from) || shunned.has(row));
+    const fits = (row: number): boolean =>
+      !((row < freeFrom.length && nth(freeFrom, row) > item.from) || shunned.has(row));
     const placed = present(linked.get(item.id), 'linked .get(item.id)')
       .filter(id => rows.has(id))
       .map(id => present(rows.get(id), 'rows.get(id)'));
@@ -65,10 +66,13 @@ function packed(
         row++;
       }
     } else if (!placed.length) {
-      row = free[0];
+      row = nth(free, 0);
     } else {
       const wanted = placed.reduce((sum, value) => sum + value, 0) / placed.length;
-      row = [...free].sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted) || a - b)[0];
+      row = nth(
+        [...free].sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted) || a - b),
+        0,
+      );
     }
     while (freeFrom.length <= row) {
       freeFrom.push(-Infinity);
@@ -88,7 +92,8 @@ function packed(
   const length = (): number =>
     pairs.reduce(
       (sum, [from, to]) =>
-        sum + Math.abs(at[present(rows.get(from), 'rows.get(from)')] - at[present(rows.get(to), 'rows.get(to)')]),
+        sum +
+        Math.abs(nth(at, present(rows.get(from), 'rows.get(from)')) - nth(at, present(rows.get(to), 'rows.get(to)'))),
       0,
     );
   let best = length();
@@ -97,20 +102,20 @@ function packed(
     for (let position = 0; position + 1 < at.length; position++) {
       const upper = at.indexOf(position);
       const lower = at.indexOf(position + 1);
-      [at[upper], at[lower]] = [at[lower], at[upper]];
+      [at[upper], at[lower]] = [nth(at, lower), nth(at, upper)];
       const swapped = length();
       if (swapped < best - 1e-9) {
         best = swapped;
         kept = true;
       } else {
-        [at[upper], at[lower]] = [at[lower], at[upper]];
+        [at[upper], at[lower]] = [nth(at, lower), nth(at, upper)];
       }
     }
     if (!kept) {
       break;
     }
   }
-  return new Map([...rows].map(([id, row]) => [id, at[row]]));
+  return new Map([...rows].map(([id, row]) => [id, nth(at, row)]));
 }
 
 /* why a timeline cannot be arranged */

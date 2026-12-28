@@ -16,6 +16,7 @@ import { type Among, amongOf, anchorUnder } from '../geometry';
 import { drop } from '../../../../../../core/platform/drop';
 import { type Box, tenth } from '../geometry/traced';
 import { knownAs } from '../../../../../../core/platform/fields';
+import { nth } from '../../../../../../core/platform/present';
 
 /* A drawing with its named objects as by makes them. The objects by leaves are the objects they were, and where it
    leaves all of them the drawing is the one that was handed. */
@@ -213,7 +214,7 @@ export function addLine(
     return { doc, ids: [] };
   }
   const ends = [endOf(from, among), endOf(to, among)];
-  if (ends[0].x === ends[1].x && ends[0].y === ends[1].y) {
+  if (nth(ends, 0).x === nth(ends, 1).x && nth(ends, 0).y === nth(ends, 1).y) {
     return { doc, ids: [] };
   }
   const { route, begin, end, dash, size, colour } = allowed(look);
@@ -222,8 +223,8 @@ export function addLine(
     type: 'line',
     order: orderOf(doc, false),
     route,
-    from: ends[0],
-    to: ends[1],
+    from: nth(ends, 0),
+    to: nth(ends, 1),
     begin,
     end,
     size,

@@ -25,8 +25,8 @@ export interface KindOnDisk {
 export interface Listed {
   name: string;
   folder: boolean;
-  own?: Read<Settings>;
-  document?: { identity: DocumentIdentity } | { error: string };
+  own?: Read<Settings> | undefined;
+  document?: { identity: DocumentIdentity } | { error: string } | undefined;
 }
 /* an element of a level as its files give it */
 export interface Found {
@@ -34,13 +34,13 @@ export interface Found {
   name: string;
   /* its kind as its .adp names it, with its version; empty when nothing says it */
   kind: string;
-  icon?: string;
+  icon?: string | undefined;
   /* the colour its icon is drawn in, where that is not the colour of its kind */
-  colour?: string;
+  colour?: string | undefined;
   /* the keys its kind lets its entry carry (entry-keys.ts), for a file entered with its name and kind */
-  keys?: Record<string, string>;
+  keys?: Record<string, string> | undefined;
   /* the tools added to a file entered with its name and kind; a folder's are in its own settings */
-  tools?: string[];
+  tools?: string[] | undefined;
   /* its name on disk, in the level's folder */
   disk: string;
   folder: boolean;

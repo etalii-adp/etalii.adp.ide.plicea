@@ -2,7 +2,7 @@
    that is made gets its folder; what a user's .adp says of the name, the email and the state is the account's at once;
    a locked account is refused in words and its sign-ins end; what does not fit is said; and what the computer had
    before the set-up is taken in. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -230,7 +230,7 @@ test('at the set-up what the computer had is taken in: every account a folder, i
     [repository.identity.name, repository.identity.kind, repository.repository],
     ['web shop', 'adp/admin-repository@0.0.1', { outside: shop, added: NOW }],
   );
-  assert.equal(repository.identity.id, listed.settings.children[0].id);
+  assert.equal(repository.identity.id, nth(listed.settings.children, 0).id);
   /* the list of projects is where it was, and it is all one commit of the administrator's with nothing left over */
   assert.ok(existsSync(join(folders.data, 'accounts', dana.id, 'projects.yaml')));
   assert.equal(git(root, 'log', '--format=%an|%s'), 'ada|Set up the data folder');

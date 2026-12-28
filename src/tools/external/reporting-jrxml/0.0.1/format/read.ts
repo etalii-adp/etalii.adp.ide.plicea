@@ -159,7 +159,9 @@ export function chartIn(element: XmlElement): ChartSaid {
         }
       }
       return {
-        name: group ? `Series ${at + 1}` : names[at] || (dial || kind === 'pie' ? 'Value' : `Series ${at + 1}`),
+        name: group
+          ? `Series ${at + 1}`
+          : (nonEmpty(names[at]) ?? (dial || kind === 'pie' ? 'Value' : `Series ${at + 1}`)),
         values,
       };
     }),

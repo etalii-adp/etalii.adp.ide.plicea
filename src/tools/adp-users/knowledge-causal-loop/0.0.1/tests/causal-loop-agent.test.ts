@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { CausalLoopDocument } from '../document';
 import { deltasOf, deltaText } from '../client/scenario-deltas';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const run = (doc: CausalLoopDocument, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -86,8 +86,8 @@ test('a document is read from its file and written as the tool writes it', () =>
 
 test("the agent says what is better for a variable, and an arrow is flipped or a loop's mark moved", () => {
   const inspected = run(START, 'set_inspection', { variable: 'demand', inspection: 'full' });
-  assert.equal(present(inspected.document, 'inspected.document').variables[0].inspect, 'full');
-  assert.equal(present(inspected.document, 'inspected.document').variables[1].inspect, undefined);
+  assert.equal(nth(present(inspected.document, 'inspected.document').variables, 0).inspect, 'full');
+  assert.equal(nth(present(inspected.document, 'inspected.document').variables, 1).inspect, undefined);
   assert.match(
     agent.describe(present(inspected.document, 'inspected.document')),
     /- "Demand" at x 0, y 0, what is better for it: full is better/,
@@ -96,11 +96,11 @@ test("the agent says what is better for a variable, and an arrow is flipped or a
     variable: 'Demand',
     inspection: 'neutral',
   });
-  assert.equal(present(neutral.document, 'neutral.document').variables[0].inspect, undefined);
+  assert.equal(nth(present(neutral.document, 'neutral.document').variables, 0).inspect, undefined);
   assert.throws(() => run(START, 'set_inspection', { variable: 'Demand', inspection: 'high' }), /"neutral", "full"/);
 
   const flipped = run(START, 'set_arrow', { from: 'Demand', to: 'Revenue', sign: '+', flipped: true });
-  assert.equal(present(flipped.document, 'flipped.document').links[0].flipped, true);
+  assert.equal(nth(present(flipped.document, 'flipped.document').links, 0).flipped, true);
   assert.match(flipped.said, /curve flipped/);
   const unflipped = run(present(flipped.document, 'flipped.document'), 'set_arrow', {
     from: 'Demand',
@@ -108,7 +108,7 @@ test("the agent says what is better for a variable, and an arrow is flipped or a
     sign: '+',
     flipped: false,
   });
-  assert.equal(present(unflipped.document, 'unflipped.document').links[0].flipped, undefined);
+  assert.equal(nth(present(unflipped.document, 'unflipped.document').links, 0).flipped, undefined);
 
   const two = present(
     run(START, 'set_arrow', { from: 'Revenue', to: 'Demand', sign: '-' }).document,
@@ -117,7 +117,10 @@ test("the agent says what is better for a variable, and an arrow is flipped or a
   const marked = run(two, 'mark_loop', { name: 'Growth', variables: ['Demand', 'Revenue'] });
   const moved = run(present(marked.document, 'marked.document'), 'change_loop', { loop: 'Growth', x: 120, y: 60 });
   assert.deepEqual(
-    [present(moved.document, 'moved.document').loops[0].x, present(moved.document, 'moved.document').loops[0].y],
+    [
+      nth(present(moved.document, 'moved.document').loops, 0).x,
+      nth(present(moved.document, 'moved.document').loops, 0).y,
+    ],
     [120, 60],
   );
   assert.throws(
@@ -125,19 +128,19 @@ test("the agent says what is better for a variable, and an arrow is flipped or a
     /x and y go together/,
   );
   const uncycled = run(present(marked.document, 'marked.document'), 'change_loop', { loop: 'Growth', variables: [] });
-  assert.equal(present(uncycled.document, 'uncycled.document').loops[0].members, undefined);
+  assert.equal(nth(present(uncycled.document, 'uncycled.document').loops, 0).members, undefined);
   const recycled = run(present(uncycled.document, 'uncycled.document'), 'change_loop', {
     loop: 'Growth',
     variables: ['Revenue', 'Demand'],
   });
-  assert.equal(present(recycled.document, 'recycled.document').loops[0].members?.length, 2);
+  assert.equal(nth(present(recycled.document, 'recycled.document').loops, 0).members?.length, 2);
   assert.throws(() => run(START, 'change_loop', { loop: 'Growth', variables: ['Demand'] }), /No loop|two variables/);
 });
 
 test('the agent sets the pressures and the scenarios that overwrite them, as the property grid does', () => {
   /* the pressure of an originating variable, where None is selected, is the diagram's own value, kept to 0.05 */
   const pressed = run(START, 'set_pressure', { variable: 'Demand', pressure: 0.62 });
-  assert.equal(present(pressed.document, 'pressed.document').variables[0].pressure, 0.6);
+  assert.equal(nth(present(pressed.document, 'pressed.document').variables, 0).pressure, 0.6);
   assert.match(pressed.said, /Set the pressure of "Demand" to 0.6\./);
   assert.match(agent.describe(present(pressed.document, 'pressed.document')), /- "Demand": 0.6/);
   assert.throws(() => run(START, 'set_pressure', { variable: 'Demand', pressure: 1.5 }), /from 0 to 1/);
@@ -147,32 +150,44 @@ test('the agent sets the pressures and the scenarios that overwrite them, as the
   const chosen = run(present(added.document, 'added.document'), 'select_scenario', { scenario: 'calm' });
   assert.equal(
     present(chosen.document, 'chosen.document').scenario,
-    present(
-      present(chosen.document, 'chosen.document').scenarios,
-      "present(chosen.document, 'chosen.document').scenarios",
-    )[0].id,
+    nth(
+      present(
+        present(chosen.document, 'chosen.document').scenarios,
+        "present(chosen.document, 'chosen.document').scenarios",
+      ),
+      0,
+    ).id,
   );
   assert.match(agent.describe(present(chosen.document, 'chosen.document')), /Scenarios \(1\); "Calm" is selected/);
 
   const over = run(present(chosen.document, 'chosen.document'), 'set_pressure', { variable: 'Demand', pressure: 0.2 });
-  assert.equal(present(over.document, 'over.document').variables[0].pressure, 0.6, "the diagram's own value stays");
+  assert.equal(
+    nth(present(over.document, 'over.document').variables, 0).pressure,
+    0.6,
+    "the diagram's own value stays",
+  );
   const entry = present(
-    present(present(over.document, 'over.document').scenarios, "present(over.document, 'over.document').scenarios")[0]
-      .values,
+    nth(
+      present(present(over.document, 'over.document').scenarios, "present(over.document, 'over.document').scenarios"),
+      0,
+    ).values,
     "present(present(over.document, 'over.document').scenarios...",
-  ).find(one => one.variable === present(over.document, 'over.document').variables[0].id);
+  ).find(one => one.variable === nth(present(over.document, 'over.document').variables, 0).id);
   assert.equal(entry?.pressure, 0.2);
   assert.match(over.said, /Set the pressure of "Demand" to 0.2, in scenario "Calm"/);
 
   /* the impact of a variable in the scenario that is selected */
   const impacted = run(present(over.document, 'over.document'), 'set_impact', { variable: 'Revenue', impact: -3 });
   const factor = present(
-    present(
-      present(impacted.document, 'impacted.document').scenarios,
-      "present(impacted.document, 'impacted.document').scenarios",
-    )[0].values,
+    nth(
+      present(
+        present(impacted.document, 'impacted.document').scenarios,
+        "present(impacted.document, 'impacted.document').scenarios",
+      ),
+      0,
+    ).values,
     "present(present(impacted.document, 'impacted.document').s...",
-  ).find(one => one.variable === present(impacted.document, 'impacted.document').variables[1].id);
+  ).find(one => one.variable === nth(present(impacted.document, 'impacted.document').variables, 1).id);
   assert.equal(factor?.impact, -3);
   assert.match(impacted.said, /Set the impact of "Revenue" in "Calm" to -3x\./);
   assert.throws(() => run(START, 'set_impact', { variable: 'Demand', impact: 2 }), /No scenario is selected/);
@@ -187,7 +202,7 @@ test('the agent sets the pressures and the scenarios that overwrite them, as the
 
   /* the Properties list the variations a scenario makes rather than count them; an overwrite that says nothing is none */
   const listed = (doc: CausalLoopDocument) =>
-    deltasOf(doc, present(doc.scenarios, 'doc.scenarios')[0]).map(delta => `${delta.of}: ${deltaText(delta)}`);
+    deltasOf(doc, nth(present(doc.scenarios, 'doc.scenarios'), 0)).map(delta => `${delta.of}: ${deltaText(delta)}`);
   assert.deepEqual(listed(present(impacted.document, 'impacted.document')), [
     'Demand: pressure 0.2',
     'Revenue: impact -3x',
@@ -201,10 +216,13 @@ test('the agent sets the pressures and the scenarios that overwrite them, as the
     name: 'Stress',
   });
   assert.equal(
-    present(
-      present(renamed.document, 'renamed.document').scenarios,
-      "present(renamed.document, 'renamed.document').scenarios",
-    )[0].name,
+    nth(
+      present(
+        present(renamed.document, 'renamed.document').scenarios,
+        "present(renamed.document, 'renamed.document').scenarios",
+      ),
+      0,
+    ).name,
     'Stress',
   );
   const removed = run(present(renamed.document, 'renamed.document'), 'remove_scenario', { scenario: 'Stress' });

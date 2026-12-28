@@ -7,11 +7,11 @@ export interface SignPitch {
   readonly step: number;
   readonly octave: number;
   /* the accidental drawn before it, where one is: in whole tones, as 0.5 is a sharp and -1 a double flat */
-  readonly accidental?: number;
+  readonly accidental?: number | undefined;
   /* an accidental in brackets, as a reminder */
-  readonly cautionary?: boolean;
+  readonly cautionary?: boolean | undefined;
   /* a head other than the round one: a cross, as cymbals and hi-hats have */
-  readonly head?: 'cross';
+  readonly head?: 'cross' | undefined;
 }
 
 export type Clef =
@@ -69,8 +69,8 @@ export type SpanSign =
   | {
       readonly kind: 'tie' | 'slur' | 'phrasingSlur';
       readonly from: string;
-      readonly to?: string;
-      readonly above?: boolean;
+      readonly to?: string | undefined;
+      readonly above?: boolean | undefined;
     }
   | {
       readonly kind: 'tuplet';
@@ -86,10 +86,10 @@ export type BarLine = 'single' | 'double' | 'end' | 'repeatBegin' | 'repeatEnd' 
 /* a change of clef, key or time inside the system, before the sign at x */
 export interface ChangeSign {
   readonly x: number;
-  readonly clef?: Clef;
+  readonly clef?: Clef | undefined;
   /* a key as fifths: 2 is two sharps, -3 three flats */
-  readonly key?: number;
-  readonly time?: string;
+  readonly key?: number | undefined;
+  readonly time?: string | undefined;
 }
 
 export interface StaffSign {
@@ -101,10 +101,10 @@ export interface StaffSign {
   readonly lines?: number;
   /* what it starts with, at its left */
   readonly clef?: Clef;
-  readonly key?: number;
-  readonly time?: string;
+  readonly key?: number | undefined;
+  readonly time?: string | undefined;
   /* the name at its left */
-  readonly name?: string;
+  readonly name?: string | undefined;
   /* the bar lines after the start, by their x */
   readonly bars: ReadonlyArray<{ readonly x: number; readonly line: BarLine; readonly number?: number }>;
   readonly changes?: readonly ChangeSign[];
@@ -126,7 +126,7 @@ export interface SystemSign {
     readonly kind: 'brace' | 'bracket' | 'line';
     readonly from: number;
     readonly to: number;
-    readonly name?: string;
+    readonly name?: string | undefined;
   }>;
   /* the number of the first bar, written above it */
   readonly firstBar?: number;

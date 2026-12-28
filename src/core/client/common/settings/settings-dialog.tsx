@@ -24,7 +24,7 @@ export const SettingRowShown = (props: {
   /* whether why it cannot be set here is said by the warning beside its tool's name instead of under the row */
   quiet?: boolean;
   /* finds the tools with a word of a tool's row, where the row shows what it is found by */
-  seek?: (word: string) => void;
+  seek?: ((word: string) => void) | undefined;
 }): VNode => {
   const {
     row,

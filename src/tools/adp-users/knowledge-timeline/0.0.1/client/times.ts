@@ -3,6 +3,7 @@
    the time zone of the computer. A text with a T in it carries a time of day, one without is a date, and a value the
    tool writes back keeps the form of the one it replaces. Nothing here draws. */
 
+import { leading, nth } from '../../../../../core/platform/present';
 export const DAY = 86_400_000;
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june'];
@@ -29,11 +30,11 @@ const FORMS: ReadonlyArray<[RegExp, (parts: readonly string[]) => [number, numbe
   [new RegExp(`^(\\d{4})-(\\d{1,2})${CLOCK}$`, 'i'), ([y, m]) => [Number(y), Number(m), 1]],
   [
     new RegExp(`^(\\d{1,2})\\s+([a-z]+\\.?)\\s+(\\d{4})${CLOCK}$`, 'i'),
-    ([d, m, y]) => [Number(y), monthNamed(m), Number(d)],
+    ([d, m = '', y]) => [Number(y), monthNamed(m), Number(d)],
   ],
   [
     new RegExp(`^([a-z]+\\.?)\\s+(\\d{1,2}),?\\s+(\\d{4})${CLOCK}$`, 'i'),
-    ([m, d, y]) => [Number(y), monthNamed(m), Number(d)],
+    ([m = '', d, y]) => [Number(y), monthNamed(m), Number(d)],
   ],
 ];
 
@@ -45,7 +46,7 @@ export function readTime(text: string | undefined): number | undefined {
   }
   let rest = text.trim();
   const weekday = /^([a-z]+\.?),?\s+(?=\S)/i.exec(rest);
-  const day = weekday ? named(WEEKDAYS, weekday[1]) : undefined;
+  const day = weekday ? named(WEEKDAYS, nth(weekday, 1)) : undefined;
   if (weekday && day !== undefined) {
     rest = rest.slice(weekday[0].length);
   }
@@ -55,7 +56,10 @@ export function readTime(text: string | undefined): number | undefined {
       continue;
     }
     const [year, month, dayOfMonth] = date(parts.slice(1, 4));
-    const [hour, minute, second] = parts.slice(4, 7).map(part => Number(part || 0));
+    const [hour, minute, second] = leading(
+      parts.slice(4, 7).map(part => Number(part || 0)),
+      3,
+    );
     if (month === undefined) {
       return undefined;
     }
@@ -120,7 +124,7 @@ export function timeName(text: string | undefined): string {
   const day = `${at.getUTCDate()} ${SHORT[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
   return hasClock(text) ? `${day}, ${two(at.getUTCHours())}:${two(at.getUTCMinutes())}` : day;
 }
-export const monthShort = (month: number): string => SHORT[month];
+export const monthShort = (month: number): string => nth(SHORT, month);
 
 /* how long an element lasts, in words: a moment, or its days, weeks or months */
 export function lasting(begin: string, end: string | undefined): string {

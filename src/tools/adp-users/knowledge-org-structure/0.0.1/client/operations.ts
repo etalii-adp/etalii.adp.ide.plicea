@@ -7,7 +7,7 @@
 import type { LineKind, OrgDocument, OrgUnit, UnitKind, UnitSort } from '../document';
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { leading, nonEmpty, nth } from '../../../../../core/platform/present';
 import { namesIn } from '../../../../../core/platform/fields';
 
 export type Doc = OrgDocument;
@@ -101,7 +101,7 @@ export function treeOf(doc: Read): Tree {
     while (at >= 0 && state[at] === 0) {
       state[at] = 1;
       path.push(at);
-      at = parent[at];
+      at = nth(parent, at);
     }
     if (at >= 0 && state[at] === 1) {
       loops.push(path.slice(path.indexOf(at)));
@@ -115,7 +115,7 @@ export function treeOf(doc: Read): Tree {
   }
   const children = doc.units.map((): number[] => []);
   const tops: number[] = [];
-  parent.forEach((up, at) => (up < 0 ? tops : children[up]).push(at));
+  parent.forEach((up, at) => (up < 0 ? tops : nth(children, up)).push(at));
   return { parent, children, tops, loops };
 }
 /* the unit a unit belongs to as it is drawn; -1 at the top */
@@ -140,7 +140,7 @@ export function under(doc: Read, at: number, tree = treeOf(doc)): number[] {
 /* the units it belongs to, from the one above it to the top */
 export function above(doc: Read, at: number, tree = treeOf(doc)): number[] {
   const found: number[] = [];
-  for (let up = tree.parent[at] ?? -1; up >= 0; up = tree.parent[up]) {
+  for (let up = tree.parent[at] ?? -1; up >= 0; up = nth(tree.parent, up)) {
     found.push(up);
   }
   return found;
@@ -167,7 +167,7 @@ export function addUnit(doc: Doc, type: UnitKind, parent?: string, name?: string
   }
   const at = unitOf(doc, parent);
   if (at >= 0) {
-    delete doc.units[at].folded;
+    delete nth(doc.units, at).folded;
   }
   return `u.${doc.units.push(unit) - 1}`;
 }
@@ -186,7 +186,7 @@ export function addBeside(doc: Doc, at: number, type?: UnitKind): string {
     return addUnit(doc, type ?? 'organization');
   }
   const parent = parentOf(doc, at);
-  return addUnit(doc, type ?? typeOf(unit.type), parent >= 0 ? doc.units[parent].id : undefined, undefined, at);
+  return addUnit(doc, type ?? typeOf(unit.type), parent >= 0 ? nth(doc.units, parent).id : undefined, undefined, at);
 }
 
 /* Why a unit cannot belong to another (to the top where there is none); nothing where it can. */
@@ -214,7 +214,7 @@ export function moveUnder(doc: Doc, at: number, parent: number | undefined): str
   if (whyNotUnder(doc, at, parent)) {
     return '';
   }
-  const [unit] = doc.units.splice(at, 1);
+  const [unit] = leading(doc.units.splice(at, 1), 1);
   const into = parent !== undefined && parent >= 0 ? doc.units[parent > at ? parent - 1 : parent] : undefined;
   if (into) {
     unit.parent = into.id;
@@ -233,7 +233,7 @@ export function moveAmong(doc: Doc, at: number, step: -1 | 1): string {
   if (place < 0 || other === undefined) {
     return `u.${at}`;
   }
-  const [unit] = doc.units.splice(at, 1);
+  const [unit] = leading(doc.units.splice(at, 1), 1);
   /* before the other where it goes earlier, after it where it goes later; the other's place moved where it was after */
   const otherNow = other > at ? other - 1 : other;
   const to = step < 0 ? otherNow : otherNow + 1;
@@ -273,14 +273,14 @@ export function removeUnit(doc: Doc, at: number, kept = false): void {
   if (kept) {
     for (const child of childrenOf(doc, at)) {
       if (unit.parent !== undefined && unitOf(doc, unit.parent) >= 0) {
-        doc.units[child].parent = unit.parent;
+        nth(doc.units, child).parent = unit.parent;
       } else {
-        delete doc.units[child].parent;
+        delete nth(doc.units, child).parent;
       }
     }
   }
   const going = new Set([at, ...(kept ? [] : under(doc, at))]);
-  const ids = new Set([...going].map(place => doc.units[place].id));
+  const ids = new Set([...going].map(place => nth(doc.units, place).id));
   doc.units = doc.units.filter((_, place) => !going.has(place));
   doc.lines = doc.lines.filter(line => !ids.has(line.from) && !ids.has(line.to));
 }

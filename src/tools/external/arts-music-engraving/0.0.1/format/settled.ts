@@ -175,8 +175,8 @@ export const samePitch = (a: Pitch, b: Pitch): boolean =>
 /* what an edit means each event to be once it is made: its pitches, and its duration where it changes */
 export interface Meant {
   pitches?: readonly Pitch[];
-  log?: number;
-  dots?: number;
+  log?: number | undefined;
+  dots?: number | undefined;
 }
 
 /* how an edit changes the order of the events as they are written: those it takes away, by their place before it,

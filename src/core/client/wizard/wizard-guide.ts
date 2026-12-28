@@ -3,6 +3,7 @@
    made of what the tools say of themselves, their names, their sentences and their keywords, and of nothing else: here,
    on the person's own device, with no network and no model, so the same words always give the same answer. Nothing
    here names a tool, draws or keeps anything: the description is an argument, and is gone when the function returns. */
+import { nth } from '../../platform/present';
 
 /* what is read of a tool, and of a choice of the detailed way */
 export interface GuideTool {
@@ -120,7 +121,7 @@ export function proposalsOf(
     /* the places of the typed words that fit, and what they count for; a typed word counts once, for the most */
     const counted = new Map<number, number>();
     const count = (place: number, weight: number): void => {
-      counted.set(place, Math.max(counted.get(place) ?? 0, weight * rare(stems[place])));
+      counted.set(place, Math.max(counted.get(place) ?? 0, weight * rare(nth(stems, place))));
     };
     let named = false;
     for (const keyword of one.keywords) {
@@ -148,7 +149,7 @@ export function proposalsOf(
     const places = [...counted.keys()].sort((a, b) => a - b);
     found.push({
       tool: one.tool.id,
-      reasons: [...new Set(places.map(place => typed[place]))],
+      reasons: [...new Set(places.map(place => nth(typed, place)))],
       fit: [...counted.values()].reduce((sum, weight) => sum + weight, 0),
       here: one.tool.here,
       at,
@@ -157,11 +158,11 @@ export function proposalsOf(
   for (const [at, choice] of choices.entries()) {
     /* the words of its name that say something: "on" in a name is none */
     const name = new Set(stemsOf(choice.label));
-    const places = [...stems.keys()].filter(place => name.has(stems[place]));
+    const places = [...stems.keys()].filter(place => name.has(nth(stems, place)));
     if (places.length) {
       found.push({
         choice: choice.id,
-        reasons: [...new Set(places.map(place => typed[place]))],
+        reasons: [...new Set(places.map(place => nth(typed, place)))],
         fit: CHOICE * new Set(places.map(place => stems[place])).size,
         here: true,
         at: tools.length + at,

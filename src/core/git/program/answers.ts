@@ -17,6 +17,7 @@ import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { GitRefused, type GitRow, ROWS, type Ran, type RowValues, runGit, tracked } from './run';
 import { parseRefs, parseRemotes, parseStatus } from './answers/parse-status';
 import { namesIn } from '../../platform/fields';
+import { leading, nth, present } from '../../platform/present';
 
 export { git } from '../port';
 
@@ -25,12 +26,11 @@ export { git } from '../port';
 export function parseCommits(out: string): CommitRead[] {
   const commits: CommitRead[] = [];
   for (const record of out.split('\0')) {
-    const [hash, short, parents, author, email, at, committer, committed, ...message] = record
-      .replace(/^\n+/, '')
-      .split('\x1f');
-    if (!hash || short === undefined) {
+    const fields = record.replace(/^\n+/, '').split('\x1f');
+    if (!fields[0] || fields.length < 6) {
       continue;
     }
+    const [hash, short, parents, author, email, at, committer, committed, ...message] = leading(fields, 6);
     commits.push({
       hash,
       short,
@@ -66,19 +66,19 @@ export function parseChanges(out: string): ChangesRead[] {
   const read: ChangesRead[] = [];
   const parts = out.split('\0');
   for (let at = 0; at < parts.length; at++) {
-    const part = parts[at].trimStart();
+    const part = nth(parts, at).trimStart();
     if (part.startsWith(CHANGES_START)) {
-      const [hash, author, ...subject] = part.slice(1).split('\x1f');
+      const [hash, author, ...subject] = leading(part.slice(1).split('\x1f'), 2);
       read.push({ hash, author, subject: subject.join('\x1f').trimEnd(), files: [] });
     } else if (part.startsWith(':')) {
       /* :mode mode object object letter, and the path as the next part */
-      const [before, after, , blob, letter] = part.slice(1).split(' ');
+      const [before, after, , blob, letter] = leading(part.slice(1).split(' '), 5);
       const path = parts[++at];
       const gone = letter.startsWith('D');
       if (path && (gone ? before : after) !== SUBMODULE) {
         read[read.length - 1]?.files.push({
           path,
-          state: STATES[letter[0]] ?? ChangeState.MODIFIED,
+          state: STATES[letter.slice(0, 1)] ?? ChangeState.MODIFIED,
           blob: gone ? '' : blob,
         });
       }
@@ -92,7 +92,7 @@ export function parseTree(out: string): TreeFileRead[] {
   for (const entry of out.split('\0')) {
     const tab = entry.indexOf('\t');
     const [, type, blob] = entry.slice(0, Math.max(tab, 0)).split(' ');
-    if (type === 'blob') {
+    if (type === 'blob' && blob) {
       files.push({ path: entry.slice(tab + 1), blob });
     }
   }
@@ -114,9 +114,9 @@ export function parseBlame(out: string): LineRead[] {
     }
     const named = /^([0-9a-f]{40,64}) \d+ \d+(?: \d+)?$/.exec(line);
     if (named) {
-      now = commits.get(named[1]);
+      now = commits.get(nth(named, 1));
       if (!now) {
-        commits.set(named[1], (now = { hash: named[1], author: '', at: '', message: '' }));
+        commits.set(nth(named, 1), (now = { hash: nth(named, 1), author: '', at: '', message: '' }));
       }
       continue;
     }
@@ -142,9 +142,9 @@ export function parseIgnored(out: string): string[] {
   const ignored: string[] = [];
   const parts = out.split('\0');
   for (let at = 0; at < parts.length; at++) {
-    if (parts[at].startsWith('! ')) {
-      ignored.push(parts[at].slice(2));
-    } else if (parts[at].startsWith('2 ')) {
+    if (nth(parts, at).startsWith('! ')) {
+      ignored.push(nth(parts, at).slice(2));
+    } else if (nth(parts, at).startsWith('2 ')) {
       at++;
     }
   }
@@ -163,15 +163,19 @@ export function parseFiles(out: string): FileRead[] {
   const files: FileRead[] = [];
   const parts = out.split('\0');
   for (let at = 0; at + 1 < parts.length; at++) {
-    const letter = parts[at][0];
+    const letter = nth(parts, at)[0];
     if (!letter) {
       continue;
     }
     if (letter === 'R' || letter === 'C') {
       const previous = parts[++at];
-      files.push({ path: parts[++at], state: STATES[letter], ...(letter === 'R' ? { previous } : {}) });
+      files.push({
+        path: nth(parts, ++at),
+        state: present(STATES[letter], 'STATES[letter]'),
+        ...(letter === 'R' ? { previous } : {}),
+      });
     } else {
-      files.push({ path: parts[++at], state: STATES[letter] ?? ChangeState.MODIFIED });
+      files.push({ path: nth(parts, ++at), state: STATES[letter] ?? ChangeState.MODIFIED });
     }
   }
   return files;
@@ -180,7 +184,7 @@ export function parseFiles(out: string): FileRead[] {
 /* ---- every question, by its row ---------------------------------------------------------------------------------- */
 
 /* the first line of what git wrote */
-const line = (out: string): string => out.split('\n')[0].trim();
+const line = (out: string): string => nth(out.split('\n'), 0).trim();
 const lines = (out: string): string[] => out.split('\n').filter(Boolean);
 const nothing = (): void => undefined;
 const commits = (ran: Ran): CommitRead[] => parseCommits(ran.out);
@@ -209,15 +213,15 @@ const READ: { [N in GitRow]: (ran: Ran) => AnswerOf<N> } = {
   lastCommit: ran => {
     const last = ran.out.trim().split('\x1f');
     return last.length === 5
-      ? { hash: last[0], short: last[1], author: last[2], date: last[3], subject: last[4] }
+      ? { hash: nth(last, 0), short: nth(last, 1), author: nth(last, 2), date: nth(last, 3), subject: nth(last, 4) }
       : null;
   },
   aheadBehind: ran => {
-    const [ahead, behind] = line(ran.out).split(/\s+/).map(Number);
+    const [ahead, behind] = leading(line(ran.out).split(/\s+/).map(Number), 2);
     return { ahead, behind };
   },
   where: ran => {
-    const [top, own, common] = ran.out.split('\n');
+    const [top, own, common] = leading(ran.out.split('\n'), 3);
     return { top, own, common };
   },
   status: ran => ({ ...parseStatus(ran.out), ignored: parseIgnored(ran.out) }),
@@ -238,7 +242,7 @@ const READ: { [N in GitRow]: (ran: Ran) => AnswerOf<N> } = {
   containing: ran =>
     ran.out.split('\n').flatMap(name => {
       const found = /^refs\/(?:heads|remotes)\/(.+)$/.exec(name.trim());
-      return found && !found[1].endsWith('/HEAD') ? [found[1]] : [];
+      return found && !nth(found, 1).endsWith('/HEAD') ? [nth(found, 1)] : [];
     }),
   show: ran => {
     /* the commit ends with a NUL, and the files it names follow */

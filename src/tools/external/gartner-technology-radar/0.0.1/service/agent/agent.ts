@@ -18,6 +18,7 @@ import { PHASES, phaseOf, PLATEAUS } from '../../client/operations';
 import { form } from '../../disk/disk';
 import type { HypeCycleDocument, HypeTrend, Plateau } from '../../document';
 import { meta } from './meta';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 type Doc = HypeCycleDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -139,7 +140,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = placeOf(doc, textArg(args, 'trend'));
-      const trend = doc.trends[at];
+      const trend = nth(doc.trends, at);
       const name = textArg(args, 'name', true);
       if (name) {
         free(doc, name, at);
@@ -151,7 +152,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn('remove_trend', 'Takes a trend off the radar.', { trend: TREND }, ['trend'], (before, args) => {
     const doc = copyOf(before);
-    const [gone] = doc.trends.splice(placeOf(doc, textArg(args, 'trend')), 1);
+    const [gone] = leading(doc.trends.splice(placeOf(doc, textArg(args, 'trend')), 1), 1);
     return { document: doc, said: `Removed "${gone.name}".`, label: `Remove ${gone.name}` };
   }),
 ];

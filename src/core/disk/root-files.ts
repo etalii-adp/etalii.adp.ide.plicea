@@ -43,7 +43,7 @@ export function rootWarnings(ignore: string | undefined, attributes: string | un
   const givenBy = (...patterns: string[]): string[] =>
     lines(attributes ?? '')
       .map(line => line.split(/\s+/))
-      .filter(([pattern]) => patterns.includes(pattern))
+      .filter(([pattern]) => pattern !== undefined && patterns.includes(pattern))
       .flatMap(([, ...rest]) => rest);
   const lackingOf = (given: string[]): string[] => SETTINGS_ATTRIBUTES.filter(attribute => !given.includes(attribute));
   const lacking = lackingOf(givenBy(SETTINGS_FILE, ADP_PATTERN));

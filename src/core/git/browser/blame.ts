@@ -8,7 +8,7 @@ import { linesWere } from '../diff/lines';
 import { refuse, short, type Answering, type Commit } from './repository';
 import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
-import { present } from '../../platform/present';
+import { leading, nth, present } from '../../platform/present';
 
 /* the lines of a commit's text that are still to be given a commit: where each is in the text that was asked for */
 interface Pending {
@@ -49,7 +49,7 @@ export function blame(r: Repository): Answering {
               hash: commit.oid,
               author: commit.author.name,
               at: new Date(commit.author.timestamp * 1000).toISOString(),
-              message: commit.message.split('\n', 1)[0],
+              message: nth(commit.message.split('\n', 1), 0),
             }),
           );
         }
@@ -61,10 +61,13 @@ export function blame(r: Repository): Answering {
       waiting.set(start, { lines, to: lines.map((_, at) => at) });
       commits.set(start, await commitOf(dir, start, shallow));
       while (waiting.size) {
-        const [oid] = [...waiting.keys()].sort(
-          (a, b) =>
-            present(commits.get(b), 'commits.get(b)').committer.timestamp -
-            present(commits.get(a), 'commits.get(a)').committer.timestamp,
+        const [oid] = leading(
+          [...waiting.keys()].sort(
+            (a, b) =>
+              present(commits.get(b), 'commits.get(b)').committer.timestamp -
+              present(commits.get(a), 'commits.get(a)').committer.timestamp,
+          ),
+          1,
         );
         const pending = present(waiting.get(oid), 'waiting.get(oid)');
         waiting.delete(oid);

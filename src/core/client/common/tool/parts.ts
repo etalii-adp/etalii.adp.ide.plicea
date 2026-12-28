@@ -190,7 +190,13 @@ export const numbered = (
   value: string,
   set: (value: string) => void,
   locked: boolean,
-  bounds: { min?: number; max?: number; step?: number; hint?: string; unit?: string } = {},
+  bounds: {
+    min?: number | undefined;
+    max?: number | undefined;
+    step?: number | undefined;
+    hint?: string;
+    unit?: string | undefined;
+  } = {},
 ): PropField => ({ field: value, set, lock: locked, input: 'number', ...bounds });
 /* a number between two bounds, dragged with a slider and told once it is let go */
 export const slid = (
@@ -200,7 +206,7 @@ export const slid = (
   step: number,
   set: (value: number) => void,
   locked: boolean,
-  said: { unit?: string; unset?: boolean } = {},
+  said: { unit?: string | undefined; unset?: boolean } = {},
 ): PropSlider => ({ slider: { value, min, max, step, set, ...said }, lock: locked });
 /* the rows that take a part of a tool away, by what it is called; none where nothing can be changed */
 export const removes = (what: string, run: () => void, locked: boolean): PropGroup | Falsy =>

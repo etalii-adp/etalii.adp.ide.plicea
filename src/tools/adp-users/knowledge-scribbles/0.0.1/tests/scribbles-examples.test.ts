@@ -13,7 +13,7 @@ import { DASHES, DEFAULTS, FONTS, LINE_ENDS, PENS, ROUTES, TEXT_FORMS } from '..
 import { PRIMITIVE_GROUPS, primitiveOf } from '../client/primitives';
 import { reads } from '../client/reads';
 import { exampleServer, opened } from '../../../../../../test/support/for-tools';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, present } from '../../../../../core/platform/present';
 
 /* the four documents: the example each is of, its level, its file and what it is called */
 const DRAWINGS = [
@@ -181,7 +181,7 @@ test('no example drawing says of itself that it is an example, and each says wha
       .filter(Boolean)
       .join('\n');
     assert.ok(!/\b(example|sample|mock-?up|demo|lorem|placeholder|showcase)\b/i.test(said), `${name} says: ${said}`);
-    assert.match(said, about[file], `${name} says nothing of its project`);
+    assert.match(said, present(about[file], 'about[file]'), `${name} says nothing of its project`);
   }
 });
 

@@ -27,6 +27,7 @@ import { namedFunctionTools } from '../../tool-functions';
 import { DOWNLOAD_CHECK_SAID, downloadCheckTool } from '../downloads';
 import { HIERARCHY_ABOUT } from '../hierarchy';
 import type { Conversation } from '../../../../storage/gen/adp/storage/v1/agent_pb';
+import { stated } from '../../../../platform/fields';
 
 /* what calling a function does, in a sentence of its description */
 const EFFECT_SAID: Record<AgentEffectKind, string> = {
@@ -264,7 +265,7 @@ export async function agentTools(
       ...(webFetch ? [downloadCheckTool()] : []),
     ].map((one): AgentTool => ({
       ...one,
-      description: toldOf(one.description, { effect: one.effect }),
+      description: toldOf(one.description, stated({ effect: one.effect })),
     })),
     ...own,
     ...called,

@@ -140,7 +140,7 @@ export interface OptionLineProps {
   raise: (gesture: TableGesture) => void;
   deleteQuestion: (option: TableOption, uses: number) => string;
   /** Where it stands while an option is dragged. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** Whether it is the option being dragged. */
   dragging: boolean;
 }

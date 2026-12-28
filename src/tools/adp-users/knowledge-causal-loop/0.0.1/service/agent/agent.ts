@@ -6,7 +6,7 @@ import type { AgentForm, AgentFunction } from '../../../../../../core/platform/s
 import { type Doc, copyOf, describe, fn, inScenario, newId, scenarioAt, text } from './describe';
 import { changing } from './changing';
 import { addScenario, removeScenario, renameScenario, selectScenario } from '../../client/scenario-edits';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { form } from '../../disk/disk';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
@@ -41,7 +41,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = scenarioAt(doc, text(args, 'scenario'));
-      const scenario = present(doc.scenarios, 'doc.scenarios')[at];
+      const scenario = nth(present(doc.scenarios, 'doc.scenarios'), at);
       const id = (scenario.id ??= newId());
       const was = scenario.name;
       renameScenario(doc, id, text(args, 'name'));
@@ -60,7 +60,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = scenarioAt(doc, text(args, 'scenario'));
-      const scenario = present(doc.scenarios, 'doc.scenarios')[at];
+      const scenario = nth(present(doc.scenarios, 'doc.scenarios'), at);
       const id = (scenario.id ??= newId());
       removeScenario(doc, id);
       return {
@@ -92,7 +92,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         };
       }
       const at = scenarioAt(doc, named);
-      const scenario = present(doc.scenarios, 'doc.scenarios')[at];
+      const scenario = nth(present(doc.scenarios, 'doc.scenarios'), at);
       selectScenario(doc, (scenario.id ??= newId()));
       return {
         document: doc,

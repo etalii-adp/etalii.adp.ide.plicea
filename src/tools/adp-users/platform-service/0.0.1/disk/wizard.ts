@@ -1,6 +1,7 @@
 /* What a platform service brings to the New Project wizard: where a solution runs, and the services of each way of
    hosting it, the managed services of its stores and messaging and an identity provider, in the Platform area. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { present } from '../../../../../core/platform/present';
 import { texts } from 'folder-texts:./templates';
 
 const HOSTING = [
@@ -42,17 +43,20 @@ const FOR: Readonly<Record<string, readonly [purpose: string, size: string]>> = 
   'Reverse proxy': ['Takes in what comes from outside, and keeps the certificates', 'One core, 1 GB'],
   'Identity provider': ['Says who signs in. The service asks nobody to sign in yet', 'By the number of people'],
 };
-const settings = (name: string): object => ({
-  sections: [
-    [
-      'Service',
+const settings = (name: string): object => {
+  const [purpose, size] = present(FOR[name], name);
+  return {
+    sections: [
       [
-        ['For', 'text', FOR[name][0]],
-        ['Size to start with', 'text', FOR[name][1]],
+        'Service',
+        [
+          ['For', 'text', purpose],
+          ['Size to start with', 'text', size],
+        ],
       ],
     ],
-  ],
-});
+  };
+};
 
 export const wizard = {
   options: HOSTING.map(([id, label, about], at) => ({ question: 'hosting', id, label, about, at })),

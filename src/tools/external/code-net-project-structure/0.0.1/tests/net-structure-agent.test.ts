@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { userTools } from '../../../../../core/loader/set';
 import type { StructureDocument } from '../../../../libraries/library-project-structure/0.0.1/public';
 import { agent } from '../service/service';
+import { nth, present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
 const SOURCES: Readonly<Record<string, string>> = {
@@ -27,7 +28,7 @@ async function run(doc: StructureDocument, name: string, args: Record<string, un
   const done = one.run(doc, args, { prepared });
   assert.deepEqual(doc, before, `${name} changed the document it was given`);
   if (done.document) {
-    assert.equal(READS.netstructure(done.document), undefined);
+    assert.equal(present(READS.netstructure, 'READS.netstructure')(done.document), undefined);
   }
   return { said: done.said, doc: done.document ?? doc };
 }
@@ -70,17 +71,17 @@ test('elements are linked at the roles of a pattern, and a relation is changed a
     ],
   });
   assert.equal(doc.relations.length, 1);
-  assert.equal(doc.relations[0].toAnchor, 'strategy-1');
+  assert.equal(nth(doc.relations, 0).toAnchor, 'strategy-1');
   assert.match(said, /Drew 1 relation\./);
   assert.match(agent.describe(doc), /- "Resistive" to "ILossModel" \(at strategy-1\), "implements"/);
   const changed = await run(doc, 'change_relation', { from: 'Resistive', to: 'ILossModel', label: '', to_anchor: '' });
-  assert.deepEqual(Object.keys(changed.doc.relations[0]).sort(), ['from', 'id', 'to']);
+  assert.deepEqual(Object.keys(nth(changed.doc.relations, 0)).sort(), ['from', 'id', 'to']);
   await assert.rejects(
     run(doc, 'change_relation', { from: 'Resistive', to: 'ILossModel', to_anchor: 'x' }),
     /no anchor/,
   );
-  await assert.rejects(run(doc, 'change_relation', { relation: doc.relations[0].id }), /Say what to change/);
-  assert.equal((await run(doc, 'remove_relation', { relation: doc.relations[0].id })).doc.relations.length, 0);
+  await assert.rejects(run(doc, 'change_relation', { relation: nth(doc.relations, 0).id }), /Say what to change/);
+  assert.equal((await run(doc, 'remove_relation', { relation: nth(doc.relations, 0).id })).doc.relations.length, 0);
   assert.equal((await run(doc, 'remove_elements', { elements: ['ILossModel'] })).doc.relations.length, 0);
 });
 
@@ -97,7 +98,8 @@ test('shapes, patterns and notes are added and changed, each only as it can be',
   await assert.rejects(run(noted, 'add_note', {}), /either text or document/);
   await assert.rejects(run(noted, 'add_note', { document: 'notes.md' }), /no id/);
   const typed = (await run(noted, 'change_element', { element: 'ILossModel', as_source: true, x: 5 })).doc;
-  assert.ok(typed.elements[1].is === 'type' && typed.elements[1].figure === undefined && typed.elements[1].x === 5);
+  const [, second] = typed.elements;
+  assert.ok(second?.is === 'type' && second.figure === undefined && second.x === 5);
   assert.match((await run(noted, 'change_element', { element: 'Too hot?', label: 'Cold?' })).said, /says "Cold\?"/);
   await assert.rejects(run(noted, 'change_element', { element: 'Feeder', label: 'Other' }), /what its source calls it/);
   await assert.rejects(run(noted, 'change_element', { element: 'Feeder', text: 'Other' }), /Only a note/);
@@ -107,10 +109,10 @@ test('shapes, patterns and notes are added and changed, each only as it can be',
 test('a type that moved to another file is pointed at it, and keeps its place', async () => {
   const { doc } = await start();
   const old: StructureDocument = structuredClone(doc);
-  const feeder = old.elements[0];
+  const feeder = nth(old.elements, 0);
   assert.ok(feeder.is === 'type');
   feeder.file = 'Old.cs';
-  const moved = (await run(old, 'change_type_file', { element: 'Feeder', file: 'Feeder.cs' })).doc.elements[0];
+  const moved = nth((await run(old, 'change_type_file', { element: 'Feeder', file: 'Feeder.cs' })).doc.elements, 0);
   assert.ok(moved.is === 'type');
   assert.deepEqual([moved.file, moved.x], ['Feeder.cs', feeder.x]);
   await assert.rejects(

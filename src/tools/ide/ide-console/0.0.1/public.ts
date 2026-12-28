@@ -58,8 +58,8 @@ interface Held {
   /* the lines written in all, and how many of them the pages were told */
   written: number;
   told: number;
-  timer?: ReturnType<typeof setTimeout>;
-  stop?: () => void;
+  timer?: ReturnType<typeof setTimeout> | undefined;
+  stop?: (() => void) | undefined;
   readonly push: ToolServiceHost['push'];
 }
 const held = new Map<string, Held>();

@@ -91,9 +91,9 @@ export interface Building {
   readonly install: Button;
   readonly build: Button;
   /* stops what runs; none where nothing does */
-  readonly stop?: () => void;
+  readonly stop?: (() => void) | undefined;
   /* how the last installation or build went, or that one runs; none before the first */
-  readonly said?: Said;
+  readonly said?: Said | undefined;
   /* shows what it wrote, in the Console tool window */
   output: () => void;
 }

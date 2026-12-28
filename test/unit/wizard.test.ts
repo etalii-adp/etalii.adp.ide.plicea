@@ -1,6 +1,6 @@
 /* The New Project wizard: what it asks, that its sizes, questions and recipes fit each other and the catalogue, and the
    project that is made of the answers. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -119,8 +119,8 @@ test('the sizes go from a console application up to a solution on a platform, an
       catalogue.questionsFor('web').some(q => q.id === 'web'),
   );
   assert.ok(
-    catalogue.recipesFor('console', catalogue.sizes[0].suggests).length <
-      catalogue.recipesFor('platform', catalogue.sizes[5].suggests).length,
+    catalogue.recipesFor('console', nth(catalogue.sizes, 0).suggests).length <
+      catalogue.recipesFor('platform', nth(catalogue.sizes, 5).suggests).length,
   );
   assert.deepEqual(
     catalogue.questionsFor('no-such-size').map(q => q.id),
@@ -199,14 +199,14 @@ test('every option brings a recipe, and every recipe is made of what the catalog
     assert.equal(e.children.length, was.children?.length ?? 0);
     e.children.forEach((c, i) => {
       fits(c, takes, `${of} › ${e.name}`);
-      walk(c, present(was.children, 'was.children')[i], `${of} › ${e.name}`);
+      walk(c, nth(present(was.children, 'was.children'), i), `${of} › ${e.name}`);
     });
   };
   for (const r of wizard) {
     assert.equal(r.count, JSON.stringify(r.elements).split('"name"').length - 1, `${r.id} counts its elements`);
     r.elements.forEach((e, i) => {
       fits(e, undefined, r.id);
-      walk(e, present(present(raw.get(r.id), 'raw.get(r.id)').elements, 'raw.get(r.id).elements')[i], r.id);
+      walk(e, nth(present(present(raw.get(r.id), 'raw.get(r.id)').elements, 'raw.get(r.id).elements'), i), r.id);
     });
   }
 });
@@ -223,7 +223,7 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   assert.match(made.path, /\/harbour-logistics$/);
   assert.equal(made.branch, 'main');
   assert.equal(storage.projects.list.length, before + 1);
-  assert.equal(storage.projects.list[0].id, made.id, 'it is the first of the list');
+  assert.equal(nth(storage.projects.list, 0).id, made.id, 'it is the first of the list');
   assert.equal(storage.projects.lastOpenedId, made.id);
 
   const project = await opened(storage, made.id);
@@ -309,7 +309,7 @@ test('a made project is composed further as any other, and Undo leaves it what i
   const project = await opened(storage, made.id);
   const root = project.solution.root;
   assert.deepEqual(names(root), ['Applications', 'Project brief']);
-  const app = present(child(root, 'Applications').children, "child(root, 'Applications').children")[0];
+  const app = nth(present(child(root, 'Applications').children, "child(root, 'Applications').children"), 0);
   assert.equal(app.kind, 'netsln');
   /* the area takes more of what the recipe put there, and the root takes another area */
   const second = await project.solution.add(child(root, 'Applications'), 'netproj');
@@ -323,7 +323,7 @@ test('a made project is composed further as any other, and Undo leaves it what i
   await until(() => names(root).length === 2, 'the area was not taken back');
   assert.deepEqual(names(root), ['Applications', 'Project brief']);
   await project.history.redo();
-  assert.equal(storage.projects.list[0].name, 'Ledger');
+  assert.equal(nth(storage.projects.list, 0).name, 'Ledger');
   /* the agent answers about it from what is there */
   const id = await project.agent.ask('What is in this project?');
   await until(
@@ -343,14 +343,14 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
   });
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), ['Applications', 'Project brief']);
-  assert.equal(present(child(project.solution.root, 'Applications').children, 'its children')[0].kind, 'pysln');
+  assert.equal(nth(present(child(project.solution.root, 'Applications').children, 'its children'), 0).kind, 'pysln');
 
   const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
   const none = await opened(storage, bare.id);
   assert.deepEqual(names(none.solution.root), ['Project brief']);
   assert.match(
     present(
-      await read<string>(none, present(none.solution.root.children, 'none.solution.root.children')[0]),
+      await read<string>(none, nth(present(none.solution.root.children, 'none.solution.root.children'), 0)),
       'the value',
     ),
     /No recipe was chosen, so the hierarchy starts empty\./,
@@ -368,7 +368,7 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
 test('a project without a name, with a name that is taken or cannot be a folder, or of no kind is refused in words', async () => {
   const { storage } = await page();
   const count = storage.projects.list.length;
-  const taken = storage.projects.list[0].name;
+  const taken = nth(storage.projects.list, 0).name;
   const ask = (name: string, sizeId = 'web') =>
     refused(storage.projects.create({ name, sizeId, optionIds: [], recipeIds: [] }));
   assert.deepEqual([(await ask('   ')).code, (await ask('   ')).message], ['invalid', 'A project needs a name.']);
@@ -388,12 +388,17 @@ test('the wizard is handed every field and tool as the tools say them: none with
   const kinds = userTools().kinds;
   /* every kind whose tool says what it is for, of a purpose that is a field, is a tool of the wizard, and no other */
   const expected = kinds
-    .filter(kind => Object.hasOwn(said, kind.called) && fieldOf(said[kind.called].purpose) && kind.stored !== '@')
+    .filter(
+      kind =>
+        Object.hasOwn(said, kind.called) &&
+        fieldOf(present(said[kind.called], 'said[kind.called]').purpose) &&
+        kind.stored !== '@',
+    )
     .map(kind => kind.called);
   assert.deepEqual(TOOLS.map(tool => tool.id).sort(), [...new Set(expected)].sort());
   assert.ok(TOOLS.length > 60, `${TOOLS.length} tools are few`);
   for (const tool of TOOLS) {
-    const discovery = said[present(tool.id, 'tool.id')];
+    const discovery = present(said[present(tool.id, 'tool.id')], "said[present(tool.id, 'tool.id')]");
     assert.notEqual(discovery.purpose, 'parts', `${tool.id} is a library`);
     assert.notEqual(discovery.purpose, 'together', `${tool.id} is no field's`);
     assert.equal(tool.field, fieldOf(discovery.purpose));
@@ -483,11 +488,11 @@ test('a project that is no software is made of the tools that were kept, each as
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), [...areasMade, 'Project brief']);
   assert.ok(areasMade.length >= 1);
-  const area = child(project.solution.root, areaOf(kept[0]));
-  const first = present(area.children, 'area.children')[0];
-  assert.equal(first.kind, kept[0].kind);
+  const area = child(project.solution.root, areaOf(nth(kept, 0)));
+  const first = nth(present(area.children, 'area.children'), 0);
+  assert.equal(first.kind, nth(kept, 0).kind);
   /* it starts with what New starts an item of its kind with */
-  const fresh = await project.solution.add(area, present(kept[0].kind, 'kept[0].kind'));
+  const fresh = await project.solution.add(area, present(nth(kept, 0).kind, 'kept[0].kind'));
   assert.equal(typeof (await read<unknown>(project, first)), typeof (await read<unknown>(project, fresh.item)));
   assert.ok(
     present(await read<string>(project, child(project.solution.root, 'Project brief')), 'the value').includes(
@@ -541,7 +546,7 @@ test('another window hears of the project in its list, and is not told to draw e
   const made = await mine.storage.projects.create({ name: 'Shared', ...web, recipeIds: all(mine.storage, web) });
   await soon(200);
   assert.equal(other.storage.projects.list.length, count + 1);
-  assert.equal(other.storage.projects.list[0].id, made.id);
+  assert.equal(nth(other.storage.projects.list, 0).id, made.id);
   assert.equal(other.listed(), 1);
   /* and it opens there, with the same hierarchy */
   const theirs = await opened(other.storage, made.id);

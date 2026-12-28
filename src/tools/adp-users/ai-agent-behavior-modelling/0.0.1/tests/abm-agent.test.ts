@@ -12,7 +12,7 @@ import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';
 import { userTools } from '../../../../../core/loader/set';
 import { BUG_FIXER, OUTAGE_TRIAGE } from './abm-example';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
@@ -197,7 +197,7 @@ test('the agent arranges the diagram, which changes the registration beside the 
     'arrange_diagram',
   );
   assert.equal(agent.beside?.('triage.behavior.md'), 'triage.behavior.adp');
-  const node = readBehavior(OUTAGE_TRIAGE).nodes[1];
+  const node = nth(readBehavior(OUTAGE_TRIAGE).nodes, 1);
   const registration = writeRegistration(readRegistration(undefined), new Map([[node.id, { x: 10, y: 400 }]]));
   const done = one.run(OUTAGE_TRIAGE, {}, { file: 'triage.behavior.md', beside: registration });
   assert.equal(done.document, undefined);

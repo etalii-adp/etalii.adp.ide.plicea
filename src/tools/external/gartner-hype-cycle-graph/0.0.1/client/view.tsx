@@ -19,7 +19,7 @@ import { Ruler } from './ruler.tsx';
 import { viewWith, GRID } from './view-with';
 import { PHASES, phasesOf } from './influences';
 import { bent, useHypeGraph } from './view';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
   const shown = useHypeGraph(props);
@@ -150,7 +150,7 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
                 const last = from ? present(phasesOf(from).at(-1), 'phasesOf(from).at(-1)') : undefined;
                 const row = from ? from.row : present(trigger, 'trigger').row;
                 const down = to.row >= row;
-                const peak = phases[influence.to][0];
+                const peak = present(nth(phases, influence.to)[0], 'phases[influence.to][0]');
                 return (
                   <path
                     key={i}
@@ -184,7 +184,7 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
                     title={`${trend.name}: ${monthName(trend.start)} to ${monthName(trend.stop)}${trend.description ? `\n${trend.description}` : ''}`}
                     aria-label={trend.name}
                   >
-                    {phases[i].map(phase => (
+                    {nth(phases, i).map(phase => (
                       <i
                         class={'c-' + phase.colour}
                         data-phase={phase.name}

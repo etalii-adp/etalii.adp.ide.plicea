@@ -9,6 +9,7 @@ import { APPLY, PLACEHOLDER, tableRows, type Item, type Row } from '../items-of'
 import { pathKey, type Path } from '../formula';
 import { FOLD } from '../sheet';
 import { readXml, type XmlNode } from '../xml';
+import { present } from '../../../../../core/platform/present';
 
 /* what the drawing marks besides the formula itself */
 export interface Marks {
@@ -103,7 +104,7 @@ export function itemNode(item: Item, path: Path, at: number, marks: Marks): VNod
       return el('msqrt', attributes, rowNodes(slots[0] ?? [], inside(0), marks));
     default:
       return el(
-        TAGS[item.shape],
+        present(TAGS[item.shape], 'TAGS[item.shape]'),
         attributes,
         slots.map((slot, s) => slotNode(slot, inside(s), marks)),
       );
@@ -199,7 +200,7 @@ export interface FormulaProps {
   readonly from?: number;
   readonly to?: number;
   readonly marks?: Marks;
-  readonly display?: boolean;
+  readonly display?: boolean | undefined;
   readonly class?: string;
 }
 /** A formula, or a part of its top row, as one math element. */

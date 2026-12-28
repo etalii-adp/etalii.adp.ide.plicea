@@ -67,7 +67,7 @@ import { textOrder } from '../../platform/order';
 import type { Read } from '../../disk/pairs-of';
 import { settingsFindings } from './settings-checks';
 import { type DocumentRead, readDocument } from '../../loader/documents';
-import { present } from '../../platform/present';
+import { nth, present } from '../../platform/present';
 import { takenBy } from '../../disk/project';
 import { shortGuidOf } from '../../storage/ids';
 import type { Stats } from 'node:fs';
@@ -101,7 +101,7 @@ export class DiskProject {
   /* what the root folder's own files lack, in words */
   private lacking: string[] = [];
   /* the root's .gitignore and .gitattributes as they were last read */
-  private rootFiles: { ignore?: string; attributes?: string } = {};
+  private rootFiles: { ignore?: string | undefined; attributes?: string | undefined } = {};
   /* what happened to the project's files that the person did not do, in words: a change that was taken back */
   readonly notices: string[] = [];
   private queue: Promise<unknown> = Promise.resolve();
@@ -130,9 +130,9 @@ export class DiskProject {
   readonly folder: string;
   readonly where: Where;
   /* what follows a link; a project that was given none shows a link as itself, with nothing under it */
-  private readonly links?: Links;
+  private readonly links?: Links | undefined;
   /* how long a change takes to settle, for a file that is being written (filled.ts) */
-  readonly settles?: Settles;
+  readonly settles?: Settles | undefined;
   /* what a project that is no solution of the user portal is: the data folder of the administration portal */
   readonly as: ProjectForm;
 
@@ -306,7 +306,7 @@ export class DiskProject {
     link: KeptLink | undefined,
     via: Node | undefined,
     update = false,
-  ): Promise<{ followed: Followed & { before: string }; settings: Settings; called?: string }> {
+  ): Promise<{ followed: Followed & { before: string }; settings: Settings; called?: string | undefined }> {
     if (!this.links) {
       throw new NotFollowed('Nothing here follows a link.');
     }
@@ -919,7 +919,7 @@ export class DiskProject {
      file it is about. */
   warnings(): Warning[] {
     return [
-      ...this.lacking.map(message => ({ message, path: message.split(' ')[0] })),
+      ...this.lacking.map(message => ({ message, path: nth(message.split(' '), 0) })),
       ...this.checks.findings.warnings(id => this.byId.has(id)),
     ];
   }
@@ -1047,11 +1047,10 @@ export class DiskProject {
       ...nodes.flatMap(node => node.linked?.error ?? []),
       ...this.twice(nodes),
     ];
-    return found.map(error =>
-      error.code === 'unreadable-settings' && this.conflicted.has(error.paths[0])
-        ? conflictError(error.paths[0], error.itemId)
-        : error,
-    );
+    return found.map(error => {
+      const [path] = error.code === 'unreadable-settings' ? error.paths : [];
+      return path !== undefined && this.conflicted.has(path) ? conflictError(path, error.itemId) : error;
+    });
   }
 
   /* ---- reading again --------------------------------------------------------------------------------------------- */

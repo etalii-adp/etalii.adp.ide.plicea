@@ -1,6 +1,7 @@
 /* What a web application brings to the New Project wizard: the technologies of a web front end, and a web client of
    each, in the Web area. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { present } from '../../../../../core/platform/present';
 import { texts } from 'folder-texts:./templates';
 
 const WEB = [
@@ -21,7 +22,10 @@ const SHARED = {
 const whole = (id: keyof typeof SHARED): Record<string, string> => ({
   ...texts,
   ...Object.fromEntries(
-    Object.entries(SHARED[id]).map(([file, folder]) => [`${id}/${folder}${file}`, texts[`shared/${file}`]]),
+    Object.entries(SHARED[id]).map(([file, folder]) => [
+      `${id}/${folder}${file}`,
+      present(texts[`shared/${file}`], file),
+    ]),
   ),
 });
 const NODE = {

@@ -56,6 +56,7 @@ import { addLine, setLook, sharedLook } from '../operations/looks-and-lines';
 import { primitiveOf } from '../primitives';
 import { lookRows } from './look-rows';
 import { measure } from '../objects';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 /* What adds an entry of the Toolbox to the drawing that shows, as it is drawn now: a shape of the primitive, with its
    middle where it was let go, or in the middle of what is in sight where it was added by a double click or by Enter,
@@ -199,7 +200,7 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
           return null;
         }
         const shared = sharedLook(doc, ids);
-        const [one] = objects;
+        const [one] = leading(objects, 1);
         const stroke = objects.length === 1 && one.type === 'stroke' ? (one.pen ?? DEFAULTS.pen) : undefined;
         /* a shape alone is called by its primitive */
         const shape = objects.length === 1 && one.type === 'shape' ? primitiveOf(one.primitive)?.name : undefined;
@@ -222,7 +223,7 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
           subtitle: stroke
             ? wayName(stroke)
             : line
-              ? ATTACHED[tied]
+              ? nth(ATTACHED, tied)
               : (shape ?? (objects.length === 1 ? 'Selected' : 'Selected together')),
           groups: [
             [

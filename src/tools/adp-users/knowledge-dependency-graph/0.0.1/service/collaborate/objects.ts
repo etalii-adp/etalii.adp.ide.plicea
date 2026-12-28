@@ -8,6 +8,7 @@ import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/publ
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { DependencyDocument, DependencyNode, DependencyRelation } from '../../document';
 import { current, freeId, isEarlier } from '../../client/operations';
+import { nth } from '../../../../../../core/platform/present';
 
 /* a node (`n.` and its id) and a dependency (`d.` and its id), each with the number of its place in its list */
 export type DependencyObject =
@@ -160,9 +161,9 @@ export function dependencySharedOf(
   return {
     objects: [
       ...doc.elements.map((node, at): DependencyObject => ({
-        id: nodeIds[at],
+        id: nth(nodeIds, at),
         t: 'n',
-        order: nodeOrders[at],
+        order: nth(nodeOrders, at),
         label: node.label,
         x: node.x,
         row: node.row,
@@ -171,9 +172,9 @@ export function dependencySharedOf(
         ...(node.owner !== undefined ? { owner: node.owner } : {}),
       })),
       ...doc.relations.map((relation, at): DependencyObject => ({
-        id: relationIds[at],
+        id: nth(relationIds, at),
         t: 'd',
-        order: relationOrders[at],
+        order: nth(relationOrders, at),
         from: relation.from,
         to: relation.to,
         ...(relation.label !== undefined ? { label: relation.label } : {}),

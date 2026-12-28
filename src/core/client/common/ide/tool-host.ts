@@ -26,7 +26,7 @@ import { toolboxPart } from './given-parts';
 import { codeTool } from './tools/code/code-tool';
 import { edit, editSeveral, higher, openNow, picture, shownAs, unread, unreadable, waiting } from './tools/shared';
 import { editor, leads } from './tools/shared/editor';
-import { nonEmpty } from '../../../platform/present';
+import { nonEmpty, present } from '../../../platform/present';
 
 /* a face the page does not offer says so where it is asked */
 const none = (what: string): never => {
@@ -104,7 +104,7 @@ export const toolHost: ToolHost = {
     lockedWhy,
     readOnlyBy,
     unwritable,
-    kind: name => KINDS[name],
+    kind: name => present(KINDS[name], 'KINDS[name]'),
     selected: () => state.selected,
     pick,
     expand: id => {
@@ -140,7 +140,8 @@ export const toolHost: ToolHost = {
   },
   /* the icons (ide-symbols): an item's in its colour, as the page knows its kind */
   symbols: {
-    itemIcon: item => ico(nonEmpty(item.icon) ?? KINDS[item.kind].icon, 'c-' + iconColour(item)),
+    itemIcon: item =>
+      ico(nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon, 'c-' + iconColour(item)),
   },
   /* the settings (ide-settings): what holds of a tool's settings on the levels of the project */
   settings: {

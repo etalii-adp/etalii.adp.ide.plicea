@@ -14,9 +14,9 @@ import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { laidLanding, landingIn, landingOf, offsetsOf } from '../client/drawn-abm';
 import { laidOut } from '../client/opened';
 import { BUG_FIXER, RESEARCH_ASSISTANT, RESEARCH_REGISTRATION } from './abm-example';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
-const text = (edited: { text?: string; refused?: string }): string => {
+const text = (edited: { text?: string; refused?: string | undefined }): string => {
   assert.equal(edited.refused, undefined);
   return present(edited.text, 'edited.text');
 };
@@ -104,10 +104,10 @@ test('what is wrong is said in the definition’s words, at its line', () => {
     ],
   );
   assert.equal(
-    findingsOf(readBehavior(wrong))[0].message,
+    nth(findingsOf(readBehavior(wrong)), 0).message,
     '"Plain item" has no keyword, so it is read as a Do. Start it with one, such as **Do:** or **Check:**.',
   );
-  assert.equal(findingsOf(readBehavior('# Agent\n\nNothing yet.\n'))[0].severity, 'info');
+  assert.equal(nth(findingsOf(readBehavior('# Agent\n\nNothing yet.\n')), 0).severity, 'info');
 });
 
 test('the first node of a file without a Behavior section starts one', () => {
@@ -229,11 +229,11 @@ test('a node that is let go is drawn where its files draw it, whichever of the t
     const corners = arranged(before, stored);
     const row = present(before.byId.get('1'), "before.byId.get('1')").children;
     const [first, last] = [
-      present(corners.get(row[0]), 'corners.get(row[0])'),
-      present(corners.get(row[row.length - 1]), 'corners.get(last)'),
+      present(corners.get(nth(row, 0)), 'corners.get(row[0])'),
+      present(corners.get(nth(row, row.length - 1)), 'corners.get(last)'),
     ];
     /* the first of the row dropped behind the last, a little lower */
-    const drop = dropNode(source, registration, row[0], { x: last.x + 20, y: first.y + 25 });
+    const drop = dropNode(source, registration, nth(row, 0), { x: last.x + 20, y: first.y + 25 });
     const made = drop.refused === undefined ? drop : assert.fail(drop.refused);
     const landing = landingOf({ text: source, registration }, made);
     const body = present(made.body, 'drop.body');

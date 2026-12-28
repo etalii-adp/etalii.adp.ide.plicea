@@ -50,7 +50,7 @@ import type { SolutionStore } from './solution';
 import { REMOTE_LIMIT_MS } from '../backend';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules/names-and-paths';
 import { FILES_AT_ONCE } from '../changes';
-import { present } from '../../platform/present';
+import { nonEmpty, present } from '../../platform/present';
 
 /* What git says of a project: the branch, the changes and the changelists, the remotes, the log, and whether git is
    there. */
@@ -553,7 +553,7 @@ export class GitStore {
     this.last = snapshot;
     this.known = true;
     this.revision = snapshot.revision;
-    this.branch = root?.branch || root?.detached || '';
+    this.branch = nonEmpty(root?.branch) ?? nonEmpty(root?.detached) ?? '';
     this.detached = !!root && !root.branch && !!root.detached;
     this.upstream = root?.upstream ?? '';
     this.ahead = root?.ahead ?? 0;

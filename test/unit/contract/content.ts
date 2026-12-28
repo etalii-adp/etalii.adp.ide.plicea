@@ -6,6 +6,7 @@ import { Refused } from '../../../src/core/storage/backend';
 import { Content, type Document } from '../../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { History } from '../../../src/core/storage/gen/adp/storage/v1/history_pb';
 import type { Expectation, Subject } from './solution';
+import { nth } from '../../../src/core/platform/present';
 
 const refusal = async (run: Promise<unknown>): Promise<Refused> => {
   try {
@@ -54,7 +55,7 @@ export function contentContract(open: () => Promise<Subject>): Expectation[] {
         const written = await call(Content.method.writeSeveral, {
           projectId,
           label: 'Relate two queries',
-          documents: [write(await read(one.id), after[0]), write(await read(two.id), after[1])],
+          documents: [write(await read(one.id), nth(after, 0)), write(await read(two.id), nth(after, 1))],
         });
         assert.deepEqual(await texts(), after);
         /* a backend that gives a version gives the one each document has now, in the order they were asked in */
@@ -79,7 +80,7 @@ export function contentContract(open: () => Promise<Subject>): Expectation[] {
         /* a command without words of its own is called by the items it wrote */
         await call(Content.method.writeSeveral, {
           projectId,
-          documents: [write(await read(one.id), before[0]), write(await read(two.id), before[1])],
+          documents: [write(await read(one.id), nth(before, 0)), write(await read(two.id), nth(before, 1))],
         });
         assert.equal((await history()).undoLabel, `Edit ${one.name}, ${two.name}`);
         close();

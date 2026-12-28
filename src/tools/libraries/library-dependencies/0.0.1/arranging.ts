@@ -11,6 +11,7 @@ import { laidOut } from './layout/laid-out';
 import { placedIn } from './layout/order';
 import type { Laid } from './layout';
 import { pickOf } from './said';
+import { nth } from '../../../../core/platform/present';
 
 /* the most a card is moved off, either way */
 const FARTHEST = 100_000;
@@ -98,7 +99,7 @@ function unitNamed(units: readonly Unit[], name: string): Unit {
         : `The picture has no card called ${name}. read_places lists them.`,
     );
   }
-  return found[0];
+  return nth(found, 0);
 }
 
 /* the choice whose cards alone show, as the page has it: none where nothing is left out */

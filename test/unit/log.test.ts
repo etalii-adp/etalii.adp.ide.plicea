@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { aboutOf, ignored, log, logLevelOf, logsTo, type LogRecord } from '../../src/core/log';
+import { nth } from '../../src/core/platform/present';
 
 const kept = (from: Parameters<typeof logsTo>[1]): LogRecord[] => {
   const records: LogRecord[] = [];
@@ -22,8 +23,8 @@ test('a record goes where the records were said to go, from the level that is ke
       ['error', 'there', 'over it'],
     ],
   );
-  assert.equal(records[0].about, undefined);
-  const about = records[1].about as { name: string; message: string; stack: string };
+  assert.equal(nth(records, 0).about, undefined);
+  const about = nth(records, 1).about as { name: string; message: string; stack: string };
   assert.equal(about.name, 'RangeError');
   assert.equal(about.message, 'too far');
   assert.match(about.stack, /too far/);
@@ -34,9 +35,9 @@ test('an error that is let go is written down at debug, and gives nothing back',
   const answer = await Promise.reject<string>(new Error('gone')).catch(ignored('storage/link'));
   assert.equal(answer, undefined);
   assert.equal(records.length, 1);
-  assert.equal(records[0].level, 'debug');
-  assert.equal(records[0].where, 'storage/link');
-  assert.equal((records[0].about as { message: string }).message, 'gone');
+  assert.equal(nth(records, 0).level, 'debug');
+  assert.equal(nth(records, 0).where, 'storage/link');
+  assert.equal((nth(records, 0).about as { message: string }).message, 'gone');
   /* and is not written where debug is not kept */
   const quiet = kept('warn');
   await Promise.reject(new Error('gone')).catch(ignored('storage/link'));

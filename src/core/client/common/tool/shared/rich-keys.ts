@@ -8,7 +8,7 @@ import { placeOf } from './carets';
 
 /* where the caret is drawn on the page */
 function caretRect(range: Range): DOMRect | null {
-  const direct = range.getClientRects()[0] as DOMRect | undefined;
+  const direct = range.getClientRects()[0];
   if (direct) {
     return direct;
   }
@@ -21,7 +21,7 @@ function caretRect(range: Range): DOMRect | null {
     if (offset < length) {
       probe.setStart(node, offset);
       probe.setEnd(node, offset + 1);
-      const after = probe.getClientRects()[0] as DOMRect | undefined;
+      const after = probe.getClientRects()[0];
       if (after) {
         return new DOMRect(after.left, after.top, 0, after.height);
       }
@@ -148,7 +148,7 @@ export function crossed(block: HTMLElement, key: string, goal: { x: number | nul
   const rows = Array.from(cell?.closest('table')?.rows ?? []);
   const row = cell ? rows[rows.indexOf(cell.parentElement as HTMLTableRowElement) + (up ? -1 : 1)] : undefined;
   if (cell && row) {
-    const beside = row.cells[Math.min(cell.cellIndex, row.cells.length - 1)] as HTMLTableCellElement | undefined;
+    const beside = row.cells[Math.min(cell.cellIndex, row.cells.length - 1)];
     if (!beside) {
       return false;
     }
@@ -193,7 +193,7 @@ export function cellBelow(cell: HTMLTableCellElement): boolean {
   }
   const column = Array.from(row.cells).indexOf(cell);
   const rows = Array.from(table.rows);
-  let below = rows[rows.indexOf(row) + 1] as HTMLTableRowElement | undefined;
+  let below = rows[rows.indexOf(row) + 1];
   const made = !below;
   if (!below) {
     below = document.createElement('tr');
@@ -203,7 +203,7 @@ export function cellBelow(cell: HTMLTableCellElement): boolean {
       : (row.parentElement ?? table)
     ).append(below);
   }
-  const target = below.cells[Math.min(column, below.cells.length - 1)] as HTMLTableCellElement | undefined;
+  const target = below.cells[Math.min(column, below.cells.length - 1)];
   if (target) {
     const caret = document.createRange();
     caret.selectNodeContents(target);

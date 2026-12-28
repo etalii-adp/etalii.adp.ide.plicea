@@ -57,7 +57,7 @@ import {
   type Measure,
 } from '../client/geometry/erased';
 import { drawnAnew, factors, frameOf, inFrame, moved, scaledBy, touched, turnedBy } from '../client/geometry/touched';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const LIMITS = { least: 0.1, most: 8 };
@@ -180,7 +180,7 @@ test('objects lie by their order, and two that have the same by their id', () =>
     ['c', 'd', 'a', 'b'],
   );
   /* the list it was given stays as it was */
-  assert.equal(objects[0].id, 'b');
+  assert.equal(nth(objects, 0).id, 'b');
 });
 
 test('the places of a pointer are made fewer: one that lies within the tolerance of the line between the ones that are kept is left out', () => {
@@ -264,14 +264,14 @@ test('a brush is wide where it was drawn slowly and narrow where it was drawn fa
     assert.ok(width >= 0.2 && width <= 2, `${width}`);
     assert.equal(width, Math.round(width * 10) / 10);
   }
-  assert.ok(widths[3] > 1, `Slowly drawn, it is ${widths[3]} of its size.`);
-  assert.ok(widths[9] < 0.6, `Fast drawn, it is ${widths[9]} of its size.`);
+  assert.ok(nth(widths, 3) > 1, `Slowly drawn, it is ${widths[3]} of its size.`);
+  assert.ok(nth(widths, 9) < 0.6, `Fast drawn, it is ${widths[9]} of its size.`);
   /* the width does not jump from one place to the next */
   for (let i = 1; i < 10; i++) {
-    assert.ok(Math.abs(widths[i] - widths[i - 1]) <= 0.7, widths.join(','));
+    assert.ok(Math.abs(nth(widths, i) - nth(widths, i - 1)) <= 0.7, widths.join(','));
   }
   /* how fast is counted on the screen: the same places at twice the zoom are drawn twice as fast */
-  assert.ok(widthsOf(points, times, 2)[3] < widths[3]);
+  assert.ok(nth(widthsOf(points, times, 2), 3) < nth(widths, 3));
   /* a dot, and a line nobody timed, are as wide as the size */
   assert.deepEqual(widthsOf([5, 5], [0], 1), [1]);
   assert.deepEqual(widthsOf([0, 0, 10, 0, 20, 0], [], 1), [1, 1, 1]);
@@ -340,7 +340,9 @@ test('what is under a point is the stroke whose line comes within half its width
 function alongCurve(points: readonly number[]): Array<[number, number]> {
   const said = smoothPath(points);
   const numbers = (text: string): number[] => text.trim().split(/[ ,]+/).map(Number);
-  const parts = [...said.matchAll(/([MQL])([^MQL]+)/g)].map(([, letter, rest]) => [letter, numbers(rest)] as const);
+  const parts = [...said.matchAll(/([MQL])([^MQL]+)/g)].map(
+    ([, letter, rest = '']) => [letter, numbers(rest)] as const,
+  );
   const places: Array<[number, number]> = [];
   let [x, y] = [0, 0];
   for (const [letter, n] of parts) {
@@ -348,14 +350,14 @@ function alongCurve(points: readonly number[]): Array<[number, number]> {
       for (let step = 1; step <= 16; step++) {
         const t = step / 16;
         places.push([
-          (1 - t) ** 2 * x + 2 * (1 - t) * t * n[0] + t ** 2 * n[2],
-          (1 - t) ** 2 * y + 2 * (1 - t) * t * n[1] + t ** 2 * n[3],
+          (1 - t) ** 2 * x + 2 * (1 - t) * t * nth(n, 0) + t ** 2 * nth(n, 2),
+          (1 - t) ** 2 * y + 2 * (1 - t) * t * nth(n, 1) + t ** 2 * nth(n, 3),
         ]);
       }
     } else {
-      places.push([n[0], n[1]]);
+      places.push([nth(n, 0), nth(n, 1)]);
     }
-    [x, y] = [n[n.length - 2], n[n.length - 1]];
+    [x, y] = [nth(n, n.length - 2), nth(n, n.length - 1)];
   }
   return places;
 }
@@ -363,7 +365,7 @@ function alongCurve(points: readonly number[]): Array<[number, number]> {
 function offLine(x: number, y: number, line: ReadonlyArray<[number, number]>): number {
   let nearest = Infinity;
   for (let i = 0; i + 1 < line.length; i++) {
-    const [[ax, ay], [bx, by]] = [line[i], line[i + 1]];
+    const [[ax, ay], [bx, by]] = [nth(line, i), nth(line, i + 1)];
     const [dx, dy] = [bx - ax, by - ay];
     const long = dx * dx + dy * dy;
     const t = long ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / long)) : 0;
@@ -376,7 +378,7 @@ function apart(pointer: readonly number[], keptAs: readonly number[]): number {
   const [drawn, was] = [alongCurve(keptAs), alongCurve(pointer)];
   let most = 0;
   for (let i = 0; i < pointer.length; i += 2) {
-    most = Math.max(most, offLine(pointer[i], pointer[i + 1], drawn));
+    most = Math.max(most, offLine(nth(pointer, i), nth(pointer, i + 1), drawn));
   }
   for (const [x, y] of drawn) {
     most = Math.max(most, offLine(x, y, was));
@@ -395,7 +397,7 @@ test('a stroke stays as it was drawn: the curve through what is kept of it turns
   ];
   const pointer: number[] = [];
   for (let i = 0; i + 1 < corners.length; i++) {
-    const [[ax, ay], [bx, by]] = [corners[i], corners[i + 1]];
+    const [[ax = 0, ay = 0], [bx = 0, by = 0]] = [nth(corners, i), nth(corners, i + 1)];
     const steps = Math.round(Math.hypot(bx - ax, by - ay) / 2);
     for (let step = i ? 1 : 0; step <= steps; step++) {
       pointer.push(ax + ((bx - ax) * step) / steps, ay + ((by - ay) * step) / steps);
@@ -462,7 +464,7 @@ test('the widths of a brush are those of the places that are kept, and between t
   const kept = traced(pointer, 0.5, widths);
   assert.equal(kept.widths?.length, kept.points.length / 2);
   assert.equal(kept.points.length / 2, 5);
-  const [first, before, corner, after, last] = present(kept.widths, 'kept.widths');
+  const [first, before, corner, after, last] = leading(kept.widths, 5);
   assert.equal(first, 0.4);
   assert.equal(last, 1.6);
   assert.ok(Math.abs(corner - 1) < 1e-9);
@@ -1095,7 +1097,7 @@ test('a label is as large as it measures, by what the caller measures with: it i
   /* what selects works on the label as large as it measures: without a size there is nothing to click */
   assert.equal(under(once, 30, 25, 0)?.id, 'label00001');
   assert.equal(under(all, 30, 25, 0), undefined);
-  assert.deepEqual(frameOf([once[1]]), { x: 10, y: 10, width: 24, height: 20, rotation: 0 });
+  assert.deepEqual(frameOf([nth(once, 1)]), { x: 10, y: 10, width: 24, height: 20, rotation: 0 });
   assert.deepEqual(
     touched(once, { x: 20, y: 20, width: 5, height: 5 }).map(object => object.id),
     ['label00001'],

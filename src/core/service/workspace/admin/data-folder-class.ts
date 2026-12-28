@@ -246,7 +246,7 @@ export class DataFolder {
   /* the step that gives a user another name, email or state: one write of its file, or none where nothing differs */
   async planAccount(
     user: DataUser,
-    to: { name?: string; email?: string; state?: AccountLine['state'] },
+    to: { name?: string | undefined; email?: string | undefined; state?: AccountLine['state'] | undefined },
   ): Promise<Step[]> {
     const at = `${USERS_FOLDER}/${user.folder}`;
     const { settings, base } = await this.kept(at);

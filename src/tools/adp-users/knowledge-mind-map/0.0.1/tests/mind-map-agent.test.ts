@@ -7,7 +7,7 @@ import { agent } from '../service/agent/agent';
 import type { MindMapDocument, MindNode } from '../document';
 import { nodeAt } from '../client/operations';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -44,7 +44,7 @@ test('the agent reads a map as an outline, and adds nodes under any node, each w
   assert.equal(present(nodeAt(doc, 'r.1.0'), "nodeAt(doc, 'r.1.0')").colour, 'teal');
   assert.equal(present(nodeAt(doc, 'r.1.0'), "nodeAt(doc, 'r.1.0')").note, 'First');
   assert.ok(ids(doc.root), 'every node it answers has an id');
-  assert.equal(READS.mindmap(doc), undefined, 'the mind map reads what it answers');
+  assert.equal(present(READS.mindmap, 'READS.mindmap')(doc), undefined, 'the mind map reads what it answers');
   assert.equal(added.label, 'Add Plan');
   const many = present(
     run(doc, 'add_nodes', { parent: 'who', texts: ['Users', 'Support'] }).document,
@@ -89,7 +89,7 @@ test('what cannot be done is said, and nothing is changed', () => {
   assert.throws(() => run(START, 'change_node', { node: 'Who', folded: true }), /no branches to fold/);
   assert.throws(() => run(START, 'remove_node', { node: 'topic' }), /central topic stays/);
   const twice = structuredClone(START);
-  present(twice.root.children, 'twice.root.children')[2].text = 'Why';
+  nth(present(twice.root.children, 'twice.root.children'), 2).text = 'Why';
   assert.throws(() => run(twice, 'remove_node', { node: 'Why' }), /2 nodes say "Why": name one by its id/);
 });
 

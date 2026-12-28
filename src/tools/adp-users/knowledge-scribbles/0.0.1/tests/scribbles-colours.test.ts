@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PALETTE } from '../document';
 import { colourOf } from '../client/objects';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 /* the token the surface of a drawing has as its colour (.sc in src/tools/adp-users/knowledge-scribbles/0.0.1/client/tools.css) */
 const SURFACE = 'editor';
@@ -19,7 +19,8 @@ function tokensOf(css: string, selector: string): Map<string, string> {
   assert.notEqual(from, -1, `tokens.css has no rule for ${selector}`);
   const rule = css.slice(from, css.indexOf('\n}', from));
   const tokens = new Map<string, string>();
-  for (const [, name, value] of rule.matchAll(/^\s*--([a-z-]+):\s*([^;]+);/gm)) {
+  for (const found of rule.matchAll(/^\s*--([a-z-]+):\s*([^;]+);/gm)) {
+    const [, name, value] = leading(found, 3);
     tokens.set(name, value.trim());
   }
   return tokens;
@@ -45,22 +46,32 @@ function parts(value: string): [number, number, number] {
       : value,
   );
   assert.ok(long, `${value} is not a colour of three or six digits`);
-  return [long[1], long[2], long[3]].map(part => Number.parseInt(part, 16) / 255) as [number, number, number];
+  return [nth(long, 1), nth(long, 2), nth(long, 3)].map(part => Number.parseInt(part, 16) / 255) as [
+    number,
+    number,
+    number,
+  ];
 }
 /* how light a colour is, and how far two colours stand apart, as WCAG counts them */
 function lightness(value: string): number {
-  const [r, g, b] = parts(value).map(part => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+  const [r, g, b] = leading(
+    parts(value).map(part => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)),
+    3,
+  );
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 function apart(a: string, b: string): number {
-  const [more, less] = [lightness(a), lightness(b)].sort((x, y) => y - x);
+  const [more, less] = leading(
+    [lightness(a), lightness(b)].sort((x, y) => y - x),
+    2,
+  );
   return (more + 0.05) / (less + 0.05);
 }
 /* the token a colour of the palette is drawn in */
 function tokenOf(colour: string): string {
   const token = /^var\(--([a-z-]+)\)$/.exec(colourOf(colour));
   assert.ok(token, `${colour} is drawn as ${colourOf(colour)}, which is not a token`);
-  return token[1];
+  return nth(token, 1);
 }
 
 test('every colour of the palette is a token of its own that both themes have a value for', () => {

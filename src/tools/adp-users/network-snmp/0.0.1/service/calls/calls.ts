@@ -30,6 +30,7 @@ import { changesOf, inTurn, keepChanges } from './kept';
 import { deviceIn, documentOf, spoken } from './devices';
 import { appliedSaid, changesSaid } from './words';
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
+import { nth } from '../../../../../../core/platform/present';
 
 const mayChange = (device: Device): void => {
   if (!device.writes) {
@@ -238,7 +239,7 @@ async function turned(host: ToolServiceHost, id: string, back: boolean): Promise
   if (at < 0) {
     throw new Error('There is no such change.');
   }
-  const change = changes[at];
+  const change = nth(changes, at);
   if ((change.state === 'made') !== back) {
     throw new Error(back ? 'This change was taken back already.' : 'This change is made already.');
   }
@@ -258,7 +259,7 @@ async function turned(host: ToolServiceHost, id: string, back: boolean): Promise
           `${calledAs(mib, change.oid)} is ${said(now, object)} by now, and not ${said(from, object)}: something else changed it since.`,
         );
       }
-      return (await made(session, mib, device, [step])).applied[0];
+      return nth((await made(session, mib, device, [step])).applied, 0);
     },
     true,
   );

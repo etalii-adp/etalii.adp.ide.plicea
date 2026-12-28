@@ -122,21 +122,21 @@ const SETTLE_MS = 100;
    git did in a terminal shows (research R11). `told` is called when what was read differs from what was read before. */
 export class WatchedRoot implements GitRoot {
   private current?: Promise<RootRead>;
-  private running?: Promise<RootRead>;
+  private running?: Promise<RootRead> | undefined;
   /* the read that follows the one that is going on, for those who asked while it was */
-  private following?: Promise<RootRead>;
+  private following?: Promise<RootRead> | undefined;
   private telling = false;
   /* whether a difference the read that follows finds is told: who asked for it while this one went on said so */
   private tellingNext = false;
   private last?: string;
   private watched = false;
   private stopped = false;
-  private settle?: ReturnType<typeof setTimeout>;
+  private settle?: ReturnType<typeof setTimeout> | undefined;
   private readonly stops: Array<() => void> = [];
   /* how many changes the program had made of the repository when a state began to be read */
   private readonly readAt = new WeakMap<RootRead, number>();
   /* how many things the program had had git do when the read that is going on began, where it was doing none */
-  private beganAfter?: number;
+  private beganAfter?: number | undefined;
   /* what is kept from one read to the next */
   private readonly kept: Kept = {};
 
@@ -145,7 +145,7 @@ export class WatchedRoot implements GitRoot {
   readonly root: string;
   private readonly told: () => void;
   private readonly timing: GitTiming;
-  private readonly watcher?: GitWatcher;
+  private readonly watcher?: GitWatcher | undefined;
   /* where that folder is from the project's root folder: at the link that leads to it, for one of another
      repository */
   readonly at: string;

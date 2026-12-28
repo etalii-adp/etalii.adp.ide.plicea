@@ -1,9 +1,10 @@
 /* The months a hype cycle graph is drawn over: trends start and stop at one, and triggers are at one. */
+import { nonZero } from '../../../../../core/platform/present';
 
 /* A month as a number that goes up by one every month, and back as "2027-03". */
 export const monthOf = (text: string): number => {
   const [year, month] = text.split('-').map(Number);
-  return (year || 0) * 12 + (month || 1) - 1;
+  return (nonZero(year) ?? 0) * 12 + (nonZero(month) ?? 1) - 1;
 };
 export const monthText = (month: number): string =>
   `${Math.floor(month / 12)}-${String((((month % 12) + 12) % 12) + 1).padStart(2, '0')}`;

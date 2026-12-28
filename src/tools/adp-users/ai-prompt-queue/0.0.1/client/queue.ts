@@ -3,7 +3,7 @@
    line `## Prompts`, with its title and its fields, and the list after it, with its entries and its notes. A change
    writes only the lines of what changed, and every other byte of the file stays as it was (FR-009). What Copy puts on
    the clipboard is here too (section 5), so that all of it is worked out without a page. */
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 export type EntryState = 'prepared' | 'processing' | 'processed';
 export const STATES: readonly EntryState[] = ['prepared', 'processing', 'processed'];
@@ -93,10 +93,10 @@ export function readQueue(text: string): Queue {
   let next = 0;
   while (next < headEnd) {
     const i = next++;
-    const line = lines[i];
+    const line = nth(lines, i);
     const heading = TITLE.exec(line);
     if (heading && titleAt < 0) {
-      title = heading[1].trimEnd();
+      title = nth(heading, 1).trimEnd();
       titleAt = i;
       continue;
     }
@@ -105,11 +105,17 @@ export function readQueue(text: string): Queue {
       continue;
     }
     const values = [field[2] ?? ''];
-    while (next < headEnd && lines[next].startsWith('  ')) {
-      values.push(unindented(lines[next++]));
+    while (next < headEnd && nth(lines, next).startsWith('  ')) {
+      values.push(unindented(nth(lines, next++)));
     }
-    const named = FIELDS.find(one => one.toLowerCase() === field[1].trim().toLowerCase());
-    fields.push({ name: named ?? field[1], known: !!named, value: values.join('\n').trimEnd(), from: i, to: next });
+    const named = FIELDS.find(one => one.toLowerCase() === nth(field, 1).trim().toLowerCase());
+    fields.push({
+      name: named ?? nth(field, 1),
+      known: !!named,
+      value: values.join('\n').trimEnd(),
+      from: i,
+      to: next,
+    });
   }
   /* the list: each entry with the lines under it, and every other line that is not empty a note */
   const rows: Array<Entry | Note> = [];
@@ -118,18 +124,18 @@ export function readQueue(text: string): Queue {
   if (listAt >= 0) {
     let i = listAt + 1;
     while (i < lines.length) {
-      const line = lines[i];
+      const line = nth(lines, i);
       const item = ITEM.exec(line);
       if (item) {
         let to = i + 1;
-        while (to < lines.length && !ITEM.test(lines[to]) && !TOP_ITEM.test(lines[to])) {
+        while (to < lines.length && !ITEM.test(nth(lines, to)) && !TOP_ITEM.test(nth(lines, to))) {
           to++;
         }
         let end = to;
-        while (end > i + 1 && blank(lines[end - 1])) {
+        while (end > i + 1 && blank(nth(lines, end - 1))) {
           end--;
         }
-        const rest = present(REST.exec(item[2]), 'REST.exec(item[2])');
+        const rest = present(REST.exec(nth(item, 2)), 'REST.exec(item[2])');
         const done = item[1] !== ' ';
         const processing = !done && !!rest[2];
         const extra = ((done && rest[2] ? rest[2] + ' ' : '') + rest[3]).trim();
@@ -231,7 +237,7 @@ export function addedEntry(
   const lines = entryLines({ state: entry.state ?? 'prepared', type: entry.type ?? '', prompt: entry.prompt ?? '' });
   if (queue.listAt < 0) {
     const head = [...queue.lines];
-    while (head.length && blank(head[head.length - 1])) {
+    while (head.length && blank(nth(head, head.length - 1))) {
       head.pop();
     }
     const put = [...(head.length ? [''] : []), '## Prompts', '', ...lines];
@@ -243,7 +249,7 @@ export function addedEntry(
   }
   /* after the last line that is not empty: the file's empty lines at its end stay at its end */
   let at = queue.lines.length;
-  while (at > queue.listAt + 1 && blank(queue.lines[at - 1])) {
+  while (at > queue.listAt + 1 && blank(nth(queue.lines, at - 1))) {
     at--;
   }
   const put = at === queue.listAt + 1 ? ['', ...lines] : lines;
@@ -270,7 +276,7 @@ export function reordered(text: string, order: readonly number[]): string {
   const own = (one: Entry): string[] => queue.lines.slice(one.from, one.end);
   return splicedAll(
     queue,
-    queue.entries.map((slot, n) => ({ from: slot.from, to: slot.end, put: own(queue.entries[order[n]]) })),
+    queue.entries.map((slot, n) => ({ from: slot.from, to: slot.end, put: own(nth(queue.entries, nth(order, n))) })),
   );
 }
 const orderOf = (queue: Queue): number[] => queue.entries.map(entry => entry.at);
@@ -284,10 +290,10 @@ export function movedEntries(text: string, ats: readonly number[], by: -1 | 1): 
   const places = [...order.keys()];
   for (const place of by < 0 ? places : places.reverse()) {
     const next = place + by;
-    if (!moving.has(order[place]) || next < 0 || next >= order.length || moving.has(order[next])) {
+    if (!moving.has(nth(order, place)) || next < 0 || next >= order.length || moving.has(nth(order, next))) {
       continue;
     }
-    [order[place], order[next]] = [order[next], order[place]];
+    [order[place], order[next]] = [nth(order, next), nth(order, place)];
   }
   return { text: reordered(text, order), ats: order.flatMap((at, n) => (moving.has(at) ? [n] : [])) };
 }
@@ -333,22 +339,22 @@ export function changedField(text: string, name: FieldName, value: string): stri
   /* no field yet: after the title and the lines up to the first empty one after them (the legend), before the list */
   const headEnd = queue.listAt < 0 ? queue.lines.length : queue.listAt;
   let at = queue.titleAt + 1;
-  while (at < headEnd && blank(queue.lines[at])) {
+  while (at < headEnd && blank(nth(queue.lines, at))) {
     at++;
   }
-  while (at < headEnd && queue.lines[at].startsWith('<!--')) {
-    while (at < headEnd && !queue.lines[at].includes('-->')) {
+  while (at < headEnd && nth(queue.lines, at).startsWith('<!--')) {
+    while (at < headEnd && !nth(queue.lines, at).includes('-->')) {
       at++;
     }
     at++;
-    while (at < headEnd && blank(queue.lines[at])) {
+    while (at < headEnd && blank(nth(queue.lines, at))) {
       at++;
     }
   }
   if (at >= headEnd) {
     /* the header ends here: an empty line before the field where it has none, and one between it and the list */
     let end = headEnd;
-    while (end > 0 && blank(queue.lines[end - 1])) {
+    while (end > 0 && blank(nth(queue.lines, end - 1))) {
       end--;
     }
     return spliced(queue, end, headEnd, ['', ...put, ...(queue.listAt >= 0 ? [''] : [])]);
@@ -375,7 +381,7 @@ export function copiedText(queue: Queue, ats: readonly number[]): string {
     .map(at => queue.entries[at])
     .filter((entry): entry is Entry => !!entry);
   if (chosen.length === 1) {
-    return chosen[0].prompt;
+    return nth(chosen, 0).prompt;
   }
   const said = chosen.filter(entry => entry.prompt.trim());
   const preamble = fieldOf(queue, 'Preamble');

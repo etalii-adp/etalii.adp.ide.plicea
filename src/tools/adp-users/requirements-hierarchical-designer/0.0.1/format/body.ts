@@ -3,6 +3,7 @@
    requirement, and the bullets under the heading Assessments. Reading never fails on a fault at one bullet: it is a
    finding there, its lines are kept, and every other entry stays readable. Everything outside the bullets is kept
    as it is and never read. Nothing here knows a page, a disk or Plicea. */
+import { nth } from '../../../../../core/platform/present';
 
 /* the designer type a requirement document names on its first line, and that line as the designer writes it */
 export const ORIGIN = 'etalii/hierarchical-requirement';
@@ -24,7 +25,7 @@ export function linesOf(text: string): Line[] {
     if (match[0] === '') {
       break;
     }
-    lines.push({ text: match[1], eol: match[2] });
+    lines.push({ text: nth(match, 1), eol: nth(match, 2) });
     if (match[2] === '') {
       break;
     }
@@ -51,8 +52,8 @@ export interface Entry {
   title: string;
   words: Word[];
   tags: string[];
-  category?: string;
-  state?: string;
+  category?: string | undefined;
+  state?: string | undefined;
   description: string;
   /* where its bullet stands (from 0), how it is written, and the column its text starts at */
   line: number;
@@ -142,7 +143,7 @@ export const REQUIREMENT_WORD = /^(?:#[^\s#]+|category:\S+|state:\S+)$/;
 export function titleAndWords(rest: string, word: RegExp): { title: string; words: string } {
   const parts = rest.replace(BLANKS, '').split(/([ \t]+)/);
   let end = parts.length;
-  while (end > 1 && word.test(parts[end - 1])) {
+  while (end > 1 && word.test(nth(parts, end - 1))) {
     end -= 2;
   }
   return { title: parts.slice(0, end).join(''), words: parts.slice(end).join('') };
@@ -212,7 +213,7 @@ export function outline(lines: readonly Line[]): {
     const fence = FENCE.exec(line.text)?.[1];
     if (open) {
       fenced[at] = true;
-      if (fence && fence.startsWith(open[0]) && fence.length >= open.length && line.text.trim() === fence) {
+      if (fence && fence.startsWith(nth(open, 0)) && fence.length >= open.length && line.text.trim() === fence) {
         open = null;
       }
       return;
@@ -227,8 +228,8 @@ export function outline(lines: readonly Line[]): {
     if (heading) {
       headings.push({
         line: at,
-        level: heading[1].length,
-        text: heading[2].replace(BLANKS, '').replace(CLOSING, '').trim(),
+        level: nth(heading, 1).length,
+        text: nth(heading, 2).replace(BLANKS, '').replace(CLOSING, '').trim(),
       });
     }
   });

@@ -3,7 +3,7 @@ import { type Edited, Lines, linksFollow, noNode, nodeOf, placesAfter, prefixFor
 import { childrenOf, keywordOfNode, readBehavior, whyNotKind } from './body';
 import { type AbmNode, type Behavior, LINKS_LINE, columnOf, outdented } from './abm-shapes';
 import { KIND_IDS, type KindId, familyOf } from './kinds';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* takes a node away, with its notes and everything beneath it */
 export function removeNode(text: string, id: string): Edited {
@@ -64,7 +64,9 @@ export function moveNode(text: string, id: string, parentId: string | undefined,
     return refused('That node is already there.');
   }
   const target =
-    at < siblings.length ? siblings[at].line : (parent?.end ?? behavior.roots[behavior.roots.length - 1].end) + 1;
+    at < siblings.length
+      ? nth(siblings, at).line
+      : (parent?.end ?? nth(behavior.roots, behavior.roots.length - 1).end) + 1;
   /* the indentation it lands at: a sibling's other than itself, or the parent's text column */
   const neighbour = siblings.find(one => one.id !== id);
   const prefix = neighbour
@@ -75,7 +77,7 @@ export function moveNode(text: string, id: string, parentId: string | undefined,
   const delta = columnOf(prefix) - node.indent;
   const moved: string[] = [];
   for (let line = node.line; line <= node.end; line++) {
-    const written = behavior.lines[line];
+    const written = nth(behavior.lines, line);
     if (line === node.line) {
       moved.push(prefix + written.slice(prefixOf(behavior, node).length));
     } else if (!written.trim()) {
@@ -94,11 +96,11 @@ export function moveNode(text: string, id: string, parentId: string | undefined,
   }
   const places = placesAfter(behavior, (roots, find) => {
     const { list: from, at: was } = find(id);
-    const shape = from[was];
+    const shape = nth(from, was);
     const into = parent ? find(parent.id) : undefined;
-    const list = into ? into.list[into.at].kids : roots;
+    const list = into ? nth(into.list, into.at).kids : roots;
     /* where it goes, by the sibling it goes before, which is not itself */
-    const before = at < siblings.length ? siblings[at].id : undefined;
+    const before = at < siblings.length ? nth(siblings, at).id : undefined;
     from.splice(was, 1);
     const place = before ? list.findIndex(one => one.old === before) : list.length;
     list.splice(place < 0 ? list.length : place, 0, shape);

@@ -16,6 +16,7 @@ import type { Named } from './query';
 import type { Linked } from './linked';
 import type { Reach } from './rollup';
 import type { Outcome } from './operations/views-and-filters';
+import { nth } from '../../../../../core/platform/present';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -63,7 +64,7 @@ export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', '
 export const colourOf = (property: Property, id: string): string => {
   const option = property.options?.find(one => one.id === id);
   if (!option) {
-    return COLOURS[id.length % COLOURS.length];
+    return nth(COLOURS, id.length % COLOURS.length);
   }
   return option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
 };
@@ -175,10 +176,10 @@ export function dragAmong(
   const landing = (): number => {
     const place = placeOfAfter();
     if (place >= at) {
-      return boxes[place].end - boxes[at].end;
+      return nth(boxes, place).end - nth(boxes, at).end;
     }
     const next = place + 1;
-    return next === at ? 0 : boxes[next].start - boxes[at].start;
+    return next === at ? 0 : nth(boxes, next).start - nth(boxes, at).start;
   };
   follow(event, event.currentTarget as HTMLElement, {
     move(dx, dy, pointer) {
@@ -191,9 +192,9 @@ export function dragAmong(
           const box = one.getBoundingClientRect();
           return { start: startOf(box), end: endOf(box) };
         });
-        const next = boxes[at + 1] ?? boxes[at - 1];
-        const gap = at + 1 < all.length ? next.start - boxes[at].end : boxes[at].start - next.end;
-        room = boxes[at].end - boxes[at].start + Math.max(0, gap);
+        const next = boxes[at + 1] ?? nth(boxes, at - 1);
+        const gap = at + 1 < all.length ? next.start - nth(boxes, at).end : nth(boxes, at).start - next.end;
+        room = nth(boxes, at).end - nth(boxes, at).start + Math.max(0, gap);
         from = across ? pointer.clientX - dx : pointer.clientY - dy;
         if (lifts) {
           mine.classList.add('km-lifted');
@@ -208,7 +209,7 @@ export function dragAmong(
       const others = all.filter(one => one !== mine);
       const last = others
         .filter(one => {
-          const box = boxes[all.indexOf(one)];
+          const box = nth(boxes, all.indexOf(one));
           return (box.start + box.end) / 2 < point;
         })
         .pop();
@@ -218,13 +219,13 @@ export function dragAmong(
           one.classList.remove('to', 'tof', 'drag');
         });
         mine.classList.add('drag');
-        (last ?? others[0]).classList.add(last ? 'to' : 'tof');
+        (last ?? nth(others, 0)).classList.add(last ? 'to' : 'tof');
         return;
       }
       /* mine follows the pointer, kept between the first and the last; the others between its place and the one it
          lands in move aside by its size */
-      const lowest = boxes[0].start - boxes[at].start;
-      const highest = boxes[all.length - 1].end - boxes[at].end;
+      const lowest = nth(boxes, 0).start - nth(boxes, at).start;
+      const highest = nth(boxes, all.length - 1).end - nth(boxes, at).end;
       move(mine, Math.min(highest, Math.max(lowest, point - from)));
       const place = placeOfAfter();
       all.forEach((one, index) => {

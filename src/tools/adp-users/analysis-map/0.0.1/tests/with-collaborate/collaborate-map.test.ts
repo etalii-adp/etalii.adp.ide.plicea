@@ -24,6 +24,7 @@ import type { MapDocument } from '../../document';
 import { ordersOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { MAP_LINES, mapData, mapDocOf, mapNeedsIds, mapOfLine, mapSharedOf } from '../../service/collaborate/objects';
 import { standIn } from '../../../../../../../test/support/stand-in';
+import { nth } from '../../../../../../core/platform/present';
 
 const data = (): GeoDocument => ({
   type: 'FeatureCollection',
@@ -69,19 +70,19 @@ test('GeoJSON data is its features and back, each property a member of its own, 
   for (const object of shared.objects) {
     assert.deepEqual(geoOfLine(GEO_LINES.lineOf(object)), object);
   }
-  assert.equal(shared.objects[0]['p.load'], 87);
+  assert.equal(nth(shared.objects, 0)['p.load'], 87);
   /* a geometry that is no GeoJSON of the tool, and a property that is no text, number or flag, are no objects */
   assert.equal(geoOfLine('{"id":"a","t":"f","g":{"type":"Circle","coordinates":[0,0]}}'), undefined);
   assert.equal(geoOfLine('{"id":"a","t":"f","g":{"type":"Point","coordinates":[0,0]},"p.x":{}}'), undefined);
   assert.equal(geoNeedIds(data()), false);
   const twice = data();
-  twice.features[1].id = 't-1001';
+  nth(twice.features, 1).id = 't-1001';
   assert.equal(geoNeedIds(twice), true);
   assert.equal(geoNeedIds(geoDocOf(geoSharedOf(twice))), false);
   /* one property changed is the one object that changes, and Undo of it leaves another property changed since */
   const steps = new Steps(() => 'Ana', GEO_LINES);
   const renamed = data();
-  renamed.features[0].properties.name = 'North yard';
+  nth(renamed.features, 0).properties.name = 'North yard';
   const change = changeOf(shared, geoSharedOf(renamed), GEO_LINES);
   assert.deepEqual(
     change.set.map(object => object.id),
@@ -90,11 +91,11 @@ test('GeoJSON data is its features and back, each property a member of its own, 
   steps.did('ana', 'Rename', shared, change);
   const after = applied(shared, change, GEO_LINES);
   const loaded = geoDocOf(after);
-  loaded.features[0].properties.load = 91;
+  nth(loaded.features, 0).properties.load = 91;
   const now = geoSharedOf(loaded);
   const undone = steps.undo('ana', now);
   assert.ok('change' in undone);
-  const back = geoDocOf(applied(now, undone.change as never, GEO_LINES)).features[0].properties;
+  const back = nth(geoDocOf(applied(now, undone.change as never, GEO_LINES)).features, 0).properties;
   assert.deepEqual(back, { name: 'North', load: 91, open: true });
   /* what is drawn while the data is shared has an id another who draws at once does not make */
   const drawn = data();
@@ -121,7 +122,7 @@ test('a map view is its map and its layers and back, a layer without an id gets 
   assert.equal(change.set.length, 1);
   assert.deepEqual(mapDocOf(applied(shared, change, MAP_LINES)).layers, moved.layers);
   const bare = view();
-  delete bare.layers[0].id;
+  delete nth(bare.layers, 0).id;
   assert.equal(mapNeedsIds(bare), true);
   assert.equal(mapNeedsIds(mapDocOf(mapSharedOf(ordersOf, bare))), false);
   assert.deepEqual(mapData(view()), ['data000001']);
@@ -211,16 +212,16 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
   const id = addDrawn(drawn, { type: 'Point', coordinates: [5.05, 52.05] });
   ana.changed(drawn, 'Draw', shown.id);
   const blue = structuredClone(told.docs.get(map.id)) as MapDocument;
-  blue.layers[1].colour = 'blue';
+  nth(blue.layers, 1).colour = 'blue';
   ana.changed(blue, 'Change', map.id);
   await settle();
   assert.ok((docs.get(shown.id) as GeoDocument).features.some(feature => feature.id === id));
-  assert.equal((docs.get(map.id) as MapDocument).layers[1].colour, 'blue');
+  assert.equal(nth((docs.get(map.id) as MapDocument).layers, 1).colour, 'blue');
   /* her Undo of the drawing takes the point away, and leaves the layer blue */
   ana.undo(false, shown.id);
   await settle();
   assert.ok(!(docs.get(shown.id) as GeoDocument).features.some(feature => feature.id === id));
-  assert.equal((docs.get(map.id) as MapDocument).layers[1].colour, 'blue');
+  assert.equal(nth((docs.get(map.id) as MapDocument).layers, 1).colour, 'blue');
 
   /* the host adds a layer that shows the substations: Ana is sent the data with it */
   const more = structuredClone(docs.get(map.id)) as MapDocument;
@@ -231,7 +232,7 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
   });
   await settle();
   assert.ok(told.items.some(one => one.id === other.id && one.open));
-  assert.equal((told.docs.get(map.id) as MapDocument).layers[0].name, 'Substations');
+  assert.equal(nth((told.docs.get(map.id) as MapDocument).layers, 0).name, 'Substations');
   assert.ok(ana.holds(other.id));
   await hostings.stopAll();
 });

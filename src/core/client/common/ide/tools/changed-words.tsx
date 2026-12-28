@@ -2,6 +2,6 @@
 import type { VNode } from 'preact';
 import type { Piece } from '../../../../git/diff/words';
 
-export const ChangedWords = ({ text, pieces }: { text: string; pieces?: readonly Piece[] }): VNode => (
+export const ChangedWords = ({ text, pieces }: { text: string; pieces?: readonly Piece[] | undefined }): VNode => (
   <>{pieces ? pieces.map(piece => (piece.changed ? <span class="cw">{piece.text}</span> : piece.text)) : text}</>
 );

@@ -3,7 +3,7 @@
    it the paths and the texts it has. */
 import type { TaskFile } from './tasks';
 import { textOrder } from '../../../../../../core/platform/order';
-import { present } from '../../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../../core/platform/present';
 
 /* the tabs of a feature, in their order */
 export const TABS = [
@@ -32,18 +32,18 @@ export interface Feature {
   readonly folder: string;
   readonly number: string;
   readonly named: string;
-  readonly group?: string;
+  readonly group?: string | undefined;
   readonly documents: readonly Document[];
   /* the paths of its specification, plan, tasks and the Spec Kit Companion's record, where it has them */
-  readonly spec?: string;
-  readonly plan?: string;
-  readonly tasks?: string;
-  readonly companion?: string;
+  readonly spec?: string | undefined;
+  readonly plan?: string | undefined;
+  readonly tasks?: string | undefined;
+  readonly companion?: string | undefined;
 }
 export interface Project {
   /* the folder of the project from the level's folder: empty for the level's own */
   readonly root: string;
-  readonly constitution?: string;
+  readonly constitution?: string | undefined;
   /* the other Markdown documents under .specify/memory/ */
   readonly memory: readonly string[];
   readonly features: readonly Feature[];
@@ -78,7 +78,7 @@ const COMPANION = '.spec-context.json';
 /* the tab of a file of a feature, by its name inside the feature */
 function tabOf(name: string): Tab {
   if (Object.hasOwn(NAMED, name)) {
-    return NAMED[name];
+    return present(NAMED[name], 'NAMED[name]');
   }
   if (name.startsWith('contracts/')) {
     return 'Contracts';
@@ -99,7 +99,7 @@ export function projectOf(paths: readonly string[], root: string): Project {
   const others: string[] = [];
   let constitution: string | undefined;
   let specify = false;
-  const files = new Map<string, { group?: string; names: string[] }>();
+  const files = new Map<string, { group?: string | undefined; names: string[] }>();
   for (const path of paths) {
     if (!path.startsWith(under)) {
       continue;
@@ -122,8 +122,8 @@ export function projectOf(paths: readonly string[], root: string): Project {
       others.push(path);
       continue;
     }
-    const grouped = !FEATURE.test(parts[0]) && parts.length > 2 && FEATURE.test(parts[1]);
-    if (!FEATURE.test(parts[0]) && !grouped) {
+    const grouped = !FEATURE.test(nth(parts, 0)) && parts.length > 2 && FEATURE.test(nth(parts, 1));
+    if (!FEATURE.test(nth(parts, 0)) && !grouped) {
       continue;
     }
     const folder = under + 'specs/' + parts.slice(0, grouped ? 2 : 1).join('/');
@@ -132,9 +132,12 @@ export function projectOf(paths: readonly string[], root: string): Project {
     files.set(folder, held);
   }
   const features = [...files].map(([folder, { group, names }]): Feature => {
-    const [, number, named] = present(
-      FEATURE.exec(folder.slice(folder.lastIndexOf('/') + 1)),
-      "FEATURE.exec(folder.slice(folder.lastIndexOf('/') + 1))",
+    const [, number, named] = leading(
+      present(
+        FEATURE.exec(folder.slice(folder.lastIndexOf('/') + 1)),
+        "FEATURE.exec(folder.slice(folder.lastIndexOf('/') + 1))",
+      ),
+      3,
     );
     const documents: Document[] = names
       .filter(name => name !== COMPANION)
@@ -201,10 +204,10 @@ export interface SpecHead {
 export function headOf(text: string): SpecHead {
   const title = /^# (.+)$/m
     .exec(text)?.[1]
-    .replace(/^Feature Specification:\s*/, '')
+    ?.replace(/^Feature Specification:\s*/, '')
     .trim();
-  const status = /^\*\*Status\*\*:\s*(?!\s)(.+)$/m.exec(text)?.[1].trim();
-  const branch = /^\*\*Feature Branch\*\*:\s*`?([^`|\n]+?)`?(\s|$)/m.exec(text)?.[1].trim();
+  const status = /^\*\*Status\*\*:\s*(?!\s)(.+)$/m.exec(text)?.[1]?.trim();
+  const branch = /^\*\*Feature Branch\*\*:\s*`?([^`|\n]+?)`?(\s|$)/m.exec(text)?.[1]?.trim();
   return { ...(title ? { title } : {}), ...(status ? { status } : {}), ...(branch ? { branch } : {}) };
 }
 

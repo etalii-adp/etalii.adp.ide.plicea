@@ -82,7 +82,7 @@ interface Found extends ToolVersionThere {
   readonly needs?: readonly ToolNeed[];
   /* what its package holds, as a hash of its files, where it is in a folder: a package that changed at the same
      version is another, and is loaded anew */
-  readonly hash?: string;
+  readonly hash?: string | undefined;
 }
 /* what a project runs: its sets, the versions it runs, and what went wrong */
 interface Running {
@@ -95,7 +95,7 @@ interface Running {
   readonly off?: readonly string[];
   /* of those, the ones taken out of the folder of Plicea's own tools */
   readonly takenOut?: readonly string[];
-  readonly given?: GivenTools;
+  readonly given?: GivenTools | undefined;
   readonly versions: readonly RunningVersion[];
   readonly problems: readonly ToolProblem[];
 }

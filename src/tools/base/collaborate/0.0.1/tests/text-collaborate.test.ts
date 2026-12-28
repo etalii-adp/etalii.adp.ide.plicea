@@ -19,7 +19,7 @@ import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/clie
 import { HostCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { Shared } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* ---- Collaborate on a text document (spec 107, FR-036, research R6) ------------------------------------------- */
 
@@ -45,7 +45,7 @@ test('a text is its blocks, which put together are the text to the character, an
   assert.equal(textOfShared(applied(shared, change, TEXT_LINES)), '# Title\n\nFirst.\n\nNew.\n\nSecond.\n');
   /* a block less is removed */
   const less = changeOf(shared, sharedOfText('# Title\n\nSecond.\n', shared), TEXT_LINES);
-  assert.deepEqual([less.set.length, less.remove], [0, [shared.objects[1].id]]);
+  assert.deepEqual([less.set.length, less.remove], [0, [nth(shared.objects, 1).id]]);
 });
 
 test('two people typing in one block at once both keep every character they typed', () => {
@@ -89,9 +89,9 @@ test('the host merges a guest change of a block it holds otherwise by now, and c
   /* it travels as lines, with what it was changed from, and is read back so */
   const read = changeFrom(patchOf(sent, 'Typing', TEXT_LINES), TEXT_LINES);
   assert.ok(!('wrong' in read));
-  assert.equal(read.set[0].was, 'We meet on Monday.\n');
+  assert.equal(nth(read.set, 0).was, 'We meet on Monday.\n');
   const merged = mergedChange(held, read, TEXT_LINES);
-  assert.equal(merged.set[0].was, undefined);
+  assert.equal(nth(merged.set, 0).was, undefined);
   held = applied(held, merged, TEXT_LINES);
   assert.equal(textOfShared(held), '# Notes\n\nToday: We meet on Monday at ten.\n');
   assert.ok(held.objects.every(block => block.was === undefined));

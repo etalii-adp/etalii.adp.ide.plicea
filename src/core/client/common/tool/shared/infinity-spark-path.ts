@@ -5,6 +5,7 @@
 
    Everything here is in a square of 128 units with the middle at 64, 64; the component scales it to its size. Time is
    counted in steps of 50 ms, as the frames of the GIF the animation was first made as. */
+import { nth } from '../../../../platform/present';
 
 /* the steps after which the deformations come round again, the laps the spark goes in that time, and how many steps
    the line behind the spark is long */
@@ -25,9 +26,11 @@ for (let i = 0; i <= SAMPLES; i++) {
   curve.push([Math.cos(s) / d, (Math.sin(s) * Math.cos(s)) / d]);
 }
 for (let i = 0; i < SAMPLES; i++) {
-  along.push(along[i] + Math.hypot(curve[i + 1][0] - curve[i][0], curve[i + 1][1] - curve[i][1]));
+  along.push(
+    nth(along, i) + Math.hypot(nth(curve, i + 1)[0] - nth(curve, i)[0], nth(curve, i + 1)[1] - nth(curve, i)[1]),
+  );
 }
-const LENGTH = along[SAMPLES];
+const LENGTH = nth(along, SAMPLES);
 
 /* the point of the lemniscate at a part of its length, 0 to 1 */
 const onCurve = (part: number): [number, number] => {
@@ -36,14 +39,17 @@ const onCurve = (part: number): [number, number] => {
   let hi = SAMPLES;
   while (hi - lo > 1) {
     const mid = (lo + hi) >> 1;
-    if (along[mid] <= at) {
+    if (nth(along, mid) <= at) {
       lo = mid;
     } else {
       hi = mid;
     }
   }
-  const f = (at - along[lo]) / (along[lo + 1] - along[lo]);
-  return [curve[lo][0] + (curve[lo + 1][0] - curve[lo][0]) * f, curve[lo][1] + (curve[lo + 1][1] - curve[lo][1]) * f];
+  const f = (at - nth(along, lo)) / (nth(along, lo + 1) - nth(along, lo));
+  return [
+    nth(curve, lo)[0] + (nth(curve, lo + 1)[0] - nth(curve, lo)[0]) * f,
+    nth(curve, lo)[1] + (nth(curve, lo + 1)[1] - nth(curve, lo)[1]) * f,
+  ];
 };
 
 /* a few sine waves: their amplitude, frequency and phase */
@@ -77,8 +83,8 @@ export function sparkPath(seed: number): (step: number) => [number, number] {
     const weights = frequencies.map(() => 0.5 + random() * 0.5);
     const total = weights.reduce((a, b) => a + b, 0);
     return frequencies.map((frequency, i) => [
-      (amplitude * weights[i]) / total,
-      frequency * (1 + 0.13 * (Math.sqrt(PRIMES[prime++ % PRIMES.length]) % 1)),
+      (amplitude * nth(weights, i)) / total,
+      frequency * (1 + 0.13 * (Math.sqrt(nth(PRIMES, prime++ % PRIMES.length)) % 1)),
       random() * 2 * Math.PI,
     ]);
   };

@@ -6,6 +6,7 @@ import { refuse, short, NOT_HERE, NOT_AVAILABLE, type Answering } from './reposi
 import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
+import { nth } from '../../platform/present';
 
 /* How the browser's git answers the rows about merges: merge, its conflicts, and how it ends or is called off. */
 export function merges(r: Repository, w: Work): Answering {
@@ -180,7 +181,7 @@ export function merges(r: Repository, w: Work): Answering {
       if (!commit.parent.length) {
         return refuse(NOT_HERE, 1);
       }
-      const { commit: parent } = await git.readCommit({ ...at(dir), oid: commit.parent[0] });
+      const { commit: parent } = await git.readCommit({ ...at(dir), oid: nth(commit.parent, 0) });
       const me = await person(dir);
       const subject = commit.message.split('\n')[0];
       const message = `Revert "${subject}"\n\nThis reverts commit ${oid}.\n`;

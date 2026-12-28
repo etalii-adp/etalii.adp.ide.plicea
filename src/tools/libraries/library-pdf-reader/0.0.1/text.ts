@@ -6,6 +6,7 @@
 /* a piece of text as PDF.js gives it: what it says, its place and the size of its letters, in points from the top left
    of the page */
 
+import { nth } from '../../../../core/platform/present';
 export interface PdfGiven {
   readonly text: string;
   readonly x: number;
@@ -72,8 +73,11 @@ function linesOf(given: readonly PdfGiven[]): Line[] {
       for (const piece of pieces) {
         letters.set(piece.size, (letters.get(piece.size) ?? 0) + piece.text.trim().length);
       }
-      const size = [...letters].sort((a, b) => b[1] - a[1])[0][0];
-      const main = pieces.find(piece => piece.size === size && piece.text.trim()) ?? pieces[0];
+      const size = nth(
+        [...letters].sort((a, b) => b[1] - a[1]),
+        0,
+      )[0];
+      const main = pieces.find(piece => piece.size === size && piece.text.trim()) ?? nth(pieces, 0);
       lines.push({
         pieces,
         x: Math.min(...pieces.filter(piece => piece.text.trim()).map(piece => piece.x)),
@@ -124,7 +128,7 @@ function starts(lines: readonly Line[], line: Line, right: number): boolean {
     /* the next column: the paragraph goes on there where its sentence does */
     return ENDS.test(said(before)) || !/^\s*[\p{Ll}\d]/u.test(text);
   }
-  const usual = lines.length > 1 ? before.base - lines[lines.length - 2].base : 0;
+  const usual = lines.length > 1 ? before.base - nth(lines, lines.length - 2).base : 0;
   if (step > (usual > 0 ? usual * 1.25 : line.size * 1.75)) {
     return true;
   }
@@ -135,7 +139,7 @@ function starts(lines: readonly Line[], line: Line, right: number): boolean {
   if (ENDS.test(said(before))) {
     /* a first line that is set in, and a line before it that ended well before the others do */
     return (
-      (line.x > left + line.size * 0.8 && !ENTRY.test(said(lines[0]))) ||
+      (line.x > left + line.size * 0.8 && !ENTRY.test(said(nth(lines, 0)))) ||
       before.right < right - (right - before.x) * 0.25
     );
   }
@@ -172,10 +176,10 @@ export function sentencesIn(text: string): PdfRange[] {
 /* a stretch of a text without the space at its ends */
 export function trimmed(text: string, range: PdfRange): PdfRange {
   let { from, to } = range;
-  while (from < to && /\s/.test(text[from])) {
+  while (from < to && /\s/.test(nth(text, from))) {
     from++;
   }
-  while (to > from && /\s/.test(text[to - 1])) {
+  while (to > from && /\s/.test(nth(text, to - 1))) {
     to--;
   }
   return { from, to };

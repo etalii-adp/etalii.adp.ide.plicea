@@ -3,6 +3,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { LOGOS } from './logos';
 import { type RemoteSetup, FIELDS, useRepository, useKeptRemotes } from './repository';
+import { present } from '../../../../platform/present';
 
 /* Where the project's repository goes (spec 106): a hosting service with what its address needs, another address, or
    not now. The address that is written is shown and can be changed; a service's page for a new repository opens in a
@@ -34,8 +35,11 @@ export const Repository = (props: {
             {'warn' in one ? (
               ico('warning', 'c-yellow')
             ) : LOGOS[one.id] ? (
-              <svg class="i rs-logo" viewBox={LOGOS[one.id].viewBox} aria-hidden="true">
-                <path fill={LOGOS[one.id].colour} d={LOGOS[one.id].path} />
+              <svg class="i rs-logo" viewBox={present(LOGOS[one.id], 'LOGOS[one.id]').viewBox} aria-hidden="true">
+                <path
+                  fill={present(LOGOS[one.id], 'LOGOS[one.id]').colour}
+                  d={present(LOGOS[one.id], 'LOGOS[one.id]').path}
+                />
               </svg>
             ) : (
               ico('globe', 'c-muted')

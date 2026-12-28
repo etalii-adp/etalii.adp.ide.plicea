@@ -15,9 +15,9 @@ export type TextMode = 'compact' | 'expanded' | 'multiline';
 export interface MindNode {
   id?: string;
   text: string;
-  note?: string;
-  link?: string;
-  colour?: string;
+  note?: string | undefined;
+  link?: string | undefined;
+  colour?: string | undefined;
   folded?: boolean;
   mode?: TextMode;
   children?: MindNode[];

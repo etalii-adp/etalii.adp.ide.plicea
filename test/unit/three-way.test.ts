@@ -15,6 +15,7 @@ import {
   typed,
   waiting,
 } from '../../src/core/git/diff/three-way';
+import { nth } from '../../src/core/platform/present';
 
 const text = (...lines: string[]): string => lines.map(line => line + '\n').join('');
 const BASE = text('one', 'two', 'three', 'four', 'five', 'six');
@@ -58,7 +59,7 @@ test('the result starts as what both started from, a change is taken from a side
   assert.deepEqual(waiting(merge), { changes: 2, conflicts: 1 });
   assert.deepEqual(
     merge.changes.map(change => [
-      merge.chunks[change.at].kind,
+      nth(merge.chunks, change.at).kind,
       open(merge, change, 'yours'),
       open(merge, change, 'theirs'),
     ]),
@@ -77,7 +78,10 @@ test('the result starts as what both started from, a change is taken from a side
   /* yours, and then theirs under it; nothing of the conflict waits any more */
   take(merge, 0, 'yours');
   assert.equal(resultOf(merge), text('one', 'two of yours', 'three', 'five', 'six', 'seven'));
-  assert.deepEqual([open(merge, merge.changes[0], 'yours'), open(merge, merge.changes[0], 'theirs')], [false, true]);
+  assert.deepEqual(
+    [open(merge, nth(merge.changes, 0), 'yours'), open(merge, nth(merge.changes, 0), 'theirs')],
+    [false, true],
+  );
   take(merge, 0, 'theirs');
   assert.equal(resultOf(merge), text('one', 'two of yours', 'two of theirs', 'three', 'five', 'six', 'seven'));
   assert.deepEqual(waiting(merge), { changes: 0, conflicts: 0 });

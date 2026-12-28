@@ -8,6 +8,7 @@ import { newShortGuid } from '../../../../core/platform/ids';
 import { isTypeForm } from './source';
 import type { StructureDocument, StructureElement, StructureRelation } from './document';
 import { knownAs } from '../../../../core/platform/fields';
+import { nth, present } from '../../../../core/platform/present';
 
 /* an element of each sort without its id */
 type Unnamed<E> = E extends unknown ? Omit<E, 'id'> : never;
@@ -86,12 +87,12 @@ export function structureOfLine(line: string): StructureObject | undefined {
   if (!Object.hasOwn(MEMBERS, sort) || (t === 'e') === (sort === 'relation')) {
     return undefined;
   }
-  if (Object.keys(of).some(key => !MEMBERS[sort].includes(key))) {
+  if (Object.keys(of).some(key => !present(MEMBERS[sort], 'MEMBERS[sort]').includes(key))) {
     return undefined;
   }
-  for (const key of MEMBERS[sort]) {
+  for (const key of present(MEMBERS[sort], 'MEMBERS[sort]')) {
     if (of[key] === undefined) {
-      if (!OPTIONAL[sort].includes(key)) {
+      if (!present(OPTIONAL[sort], 'OPTIONAL[sort]').includes(key)) {
         return undefined;
       }
     } else if (!((PLACE as readonly string[]).includes(key) ? isNumber(of[key]) : isText(of[key]))) {
@@ -164,15 +165,15 @@ export function structureSharedOf(
   return {
     objects: [
       ...doc.elements.map(({ id: _id, ...of }, at): StructureObject => ({
-        id: elementIds[at],
+        id: nth(elementIds, at),
         t: 'e',
-        order: elementOrders[at],
+        order: nth(elementOrders, at),
         of: ordered(of.is, of) as ElementObject['of'],
       })),
       ...doc.relations.map(({ id: _id, ...of }, at): StructureObject => ({
-        id: relationIds[at],
+        id: nth(relationIds, at),
         t: 'r',
-        order: relationOrders[at],
+        order: nth(relationOrders, at),
         of: ordered('relation', of) as RelationObject['of'],
       })),
     ],

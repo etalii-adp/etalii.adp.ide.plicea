@@ -25,6 +25,7 @@ import {
 } from '../../../../../../core/platform/service/agent-kit';
 import { addFlow, addNode, labelOf, nodeOf, whyNotFlow } from '../../client/operations';
 import type { SankeyFlow } from '../../document';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
@@ -36,7 +37,7 @@ export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const name = textArg(args, 'name');
       const at = Number(addNode(doc, name).slice(2));
-      const node = doc.nodes[at];
+      const node = nth(doc.nodes, at);
       const said = [...setColumn(node, args), ...setTexts(node, args, NODE_TEXTS)];
       return {
         document: doc,
@@ -100,7 +101,7 @@ export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
               if (key && keys.has(key)) {
                 throw new Error(`the key "${key}" is an earlier node's already.`);
               }
-              const node = doc.nodes[Number(addNode(doc, name).slice(2))];
+              const node = nth(doc.nodes, Number(addNode(doc, name).slice(2)));
               setColumn(node, entry);
               setTexts(node, entry, NODE_TEXTS);
               if (key) {
@@ -117,9 +118,9 @@ export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
           throw new Error(`several nodes are called "${named}"; name one by its key or id.`);
         }
         if (found.length) {
-          return found[0].id;
+          return nth(found, 0).id;
         }
-        return doc.nodes[Number(addNode(doc, named).slice(2))].id;
+        return nth(doc.nodes, Number(addNode(doc, named).slice(2))).id;
       };
       let added = 0;
       const flows =
@@ -139,7 +140,7 @@ export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
                 if (why) {
                   throw new Error(why);
                 }
-                flow = doc.flows[Number(addFlow(doc, nodeOf(doc, from), nodeOf(doc, to), value).slice(2))];
+                flow = nth(doc.flows, Number(addFlow(doc, nodeOf(doc, from), nodeOf(doc, to), value).slice(2)));
               } catch (error) {
                 /* the nodes it would have added go with it */
                 doc.nodes.splice(start);
@@ -170,7 +171,7 @@ export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
     ['node'],
     (before, args) => {
       const doc = copyOf(before);
-      const node = doc.nodes[nodeNamed(doc, textArg(args, 'node'))];
+      const node = nth(doc.nodes, nodeNamed(doc, textArg(args, 'node')));
       const was = labelOf(node);
       const said: string[] = [];
       const name = textArg(args, 'name', true);
@@ -201,7 +202,7 @@ export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       let at = nodeNamed(doc, textArg(args, 'node'));
-      const node = doc.nodes[at];
+      const node = nth(doc.nodes, at);
       const said = setColumn(node, args);
       const place = numberArg(args, 'place', true);
       if (place !== undefined) {
@@ -226,7 +227,7 @@ export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = nodeNamed(doc, textArg(args, 'node'));
-      const [node] = doc.nodes.splice(at, 1);
+      const [node] = leading(doc.nodes.splice(at, 1), 1);
       const count = doc.flows.length;
       doc.flows = doc.flows.filter(flow => flow.from !== node.id && flow.to !== node.id);
       const gone = count - doc.flows.length;

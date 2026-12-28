@@ -10,7 +10,7 @@ import type {
 } from '../../document';
 import { newShortGuidBeside } from '../../../../../../core/platform/ids';
 import { drop } from '../../../../../../core/platform/drop';
-import { nonEmpty } from '../../../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../../../core/platform/present';
 
 /* what an operation answers: why it is refused, or the id of what it made, where it made something */
 export interface Outcome {
@@ -99,7 +99,7 @@ export function duplicateView(doc: KnowledgeTableDocument, id: string): Outcome 
     return gone();
   }
   const made = freshId(doc.views.map(one => one.id));
-  const original = doc.views[at];
+  const original = nth(doc.views, at);
   doc.views.splice(at + 1, 0, { ...structuredClone(original), id: made, name: `${original.name} copy` });
   return { made };
 }
@@ -113,7 +113,7 @@ export function deleteView(doc: KnowledgeTableDocument, id: string): Outcome {
   }
   const active = activeView(doc);
   doc.views = doc.views.filter(one => one.id !== id);
-  leaveIn(doc, active === id ? doc.views[0].id : active);
+  leaveIn(doc, active === id ? nth(doc.views, 0).id : active);
   return DONE;
 }
 /* The tab of a view is put after that of another, or first. The table stays in the view it was in. */
@@ -282,7 +282,7 @@ export function removeCondition(doc: KnowledgeTableDocument, id: string, at: rea
   if (!view || !at.length || !filterAt(view, at)) {
     return gone();
   }
-  listAt(view, at.slice(0, -1))?.splice(at[at.length - 1], 1);
+  listAt(view, at.slice(0, -1))?.splice(nth(at, at.length - 1), 1);
   tidy(view);
   return DONE;
 }

@@ -24,7 +24,7 @@ import { cut, LAST, type Answer, type Answerer } from '../agent/conversations';
 import type { Opened } from '../stores/opened';
 import type { AgentPart, Workspace } from '../stores/shared';
 import { elementAt, statusOf } from '../stores/status';
-import { present } from '../../../platform/present';
+import { nth, present } from '../../../platform/present';
 
 export interface AgentWords {
   /* how long the agent takes to answer */
@@ -162,7 +162,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
               `• ${SEVERITY_WORD[problem.severity ?? 0] ?? 'Note'}, ${name(problem.itemId ?? '')}: ${problem.message}`,
           );
         const more = shown.length > NAMED ? `\nAnd ${shown.length - NAMED} more in the Problems tool window.` : '';
-        const first = shown[0];
+        const first = nth(shown, 0);
         const lead = here.length
           ? `Validation finds ${plural(here.length, 'problem')} ${where}:`
           : `Validation finds ${found} ${where}:`;

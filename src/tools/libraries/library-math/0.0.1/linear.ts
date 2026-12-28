@@ -6,6 +6,7 @@
 import { COMMANDS, FUNCTIONS } from './symbols';
 import { type Box, type Item, type Row, box, tableRows } from './items-of';
 import { isLarge, isLimit } from './formula';
+import { nth } from '../../../../core/platform/present';
 
 /* the commands of signs, by the sign, for writing: the first name a sign has */
 const NAME_OF = new Map<string, string>();
@@ -197,7 +198,7 @@ export class Reader {
     return this.at >= this.text.length;
   }
   blank(): void {
-    while (this.at < this.text.length && /\s/.test(this.text[this.at])) {
+    while (this.at < this.text.length && /\s/.test(nth(this.text, this.at))) {
       this.at++;
     }
   }
@@ -249,13 +250,13 @@ export function withScript(base: Item, kind: 'sup' | 'sub', script: Item[]): Ite
     return { ...base, slots };
   }
   if (base.kind === 'box' && isLimit(base) && kind === 'sub') {
-    return { ...base, slots: [base.slots[0], script] };
+    return { ...base, slots: [nth(base.slots, 0), script] };
   }
   if (base.kind === 'box' && base.shape === 'sub' && kind === 'sup') {
-    return box('subsup', [base.slots[0], base.slots[1], script], { attributes: base.attributes });
+    return box('subsup', [nth(base.slots, 0), nth(base.slots, 1), script], { attributes: base.attributes });
   }
   if (base.kind === 'box' && base.shape === 'sup' && kind === 'sub') {
-    return box('subsup', [base.slots[0], script, base.slots[1]], { attributes: base.attributes });
+    return box('subsup', [nth(base.slots, 0), script, nth(base.slots, 1)], { attributes: base.attributes });
   }
   return box(kind, [[base], script]);
 }

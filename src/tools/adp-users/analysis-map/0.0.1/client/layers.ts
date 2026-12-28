@@ -50,10 +50,10 @@ export const geoItems = (host: ToolHost): readonly Item[] =>
 export interface ReadLayer {
   layer: DeepReadonly<MapLayer>;
   at: number;
-  item?: Item;
+  item?: Item | undefined;
   /* the source of its features, and its data as a collection of them */
-  source?: GeoSource;
-  data?: DeepReadonly<GeoDocument>;
+  source?: GeoSource | undefined;
+  data?: DeepReadonly<GeoDocument> | undefined;
   all: ReadonlyArray<DeepReadonly<GeoFeature>>;
   kept: ReadonlyArray<DeepReadonly<GeoFeature>>;
   wrong?: string;

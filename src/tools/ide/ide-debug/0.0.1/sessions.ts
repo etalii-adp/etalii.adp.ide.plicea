@@ -62,8 +62,8 @@ interface Session {
   readonly io: ToolCallIo;
   readonly push: (topic: string, body: unknown) => void;
   state: 'running' | 'stopped' | 'ended';
-  stopped?: { readonly thread: number; readonly reason: string; readonly text?: string };
-  code?: number;
+  stopped?: { readonly thread: number; readonly reason: string; readonly text?: string } | undefined;
+  code?: number | undefined;
   /* what the program wrote since the agent was last told */
   heard: string;
   readonly waiting: Set<() => void>;

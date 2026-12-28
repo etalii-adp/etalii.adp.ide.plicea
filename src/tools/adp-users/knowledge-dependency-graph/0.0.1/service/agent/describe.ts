@@ -3,6 +3,7 @@ import type { DependencyDocument, DependencyState } from '../../document';
 import { namedIn, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
 import { STATES, STEP, addDependency, findingsOf, nodeOf, whyNotDependency } from '../../client/operations';
 import { drop } from '../../../../../../core/platform/drop';
+import { nth } from '../../../../../../core/platform/present';
 
 export type Doc = DependencyDocument;
 export type Args = Readonly<Record<string, unknown>>;
@@ -30,7 +31,7 @@ export function dependencyNamed(doc: Doc, args: Args): number {
   if (!from || !to) {
     throw new Error('Name a dependency by its id (dependency), or by its two nodes (from and to).');
   }
-  const [one, other] = [doc.elements[nodeNamed(doc, from)].id, doc.elements[nodeNamed(doc, to)].id];
+  const [one, other] = [nth(doc.elements, nodeNamed(doc, from)).id, nth(doc.elements, nodeNamed(doc, to)).id];
   const at = doc.relations.findIndex(relation => relation.from === one && relation.to === other);
   if (at < 0) {
     throw new Error(`"${labelOf(doc, one)}" does not depend on "${labelOf(doc, other)}".`);
@@ -110,7 +111,7 @@ export const STATE = {
 
 /* sets what a node says besides its label and place, as given: an empty text takes an owner or a link away */
 export function setDetails(doc: Doc, at: number, args: Args): string[] {
-  const node = doc.elements[at];
+  const node = nth(doc.elements, at);
   const said: string[] = [];
   const state = stateArg(args);
   if (state) {
@@ -144,12 +145,14 @@ export function relate(doc: Doc, at: number, args: Args): string[] {
     for (const named of textsArg(args, key)) {
       const other = nodeNamed(doc, named);
       const [from, to] = on ? [at, other] : [other, at];
-      const why = whyNotDependency(doc, doc.elements[from].id, doc.elements[to].id);
+      const why = whyNotDependency(doc, nth(doc.elements, from).id, nth(doc.elements, to).id);
       if (why) {
         throw new Error(why);
       }
       addDependency(doc, from, to);
-      said.push(on ? `depends on "${doc.elements[other].label}"` : `"${doc.elements[other].label}" depends on it`);
+      said.push(
+        on ? `depends on "${nth(doc.elements, other).label}"` : `"${nth(doc.elements, other).label}" depends on it`,
+      );
     }
   }
   return said;

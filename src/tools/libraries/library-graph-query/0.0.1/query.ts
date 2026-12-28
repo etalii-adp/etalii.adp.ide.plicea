@@ -12,6 +12,7 @@
 import type { GraphValue } from './graph';
 import { QueryError, isTree, reader, trees, word } from './lark';
 import type { Tree } from '@etalii/lark';
+import { nth } from '../../../../core/platform/present';
 
 export { QueryError } from './lark';
 
@@ -78,8 +79,8 @@ export const WORDS =
 
 /* A node as a query draws it: the name the query knows it by, its type, and what it has to say of itself. */
 export interface NodePattern {
-  as?: string;
-  type?: string;
+  as?: string | undefined;
+  type?: string | undefined;
   has: Array<[property: string, value: GraphValue]>;
 }
 /* a relation as a query draws it: the way it leads, and the relations it may be; none for any */
@@ -158,19 +159,19 @@ const operandOf = (tree: Tree): Operand =>
 const conditionOf = (tree: Tree): Condition => {
   const parts = trees(tree);
   if (tree.data === 'all') {
-    return { all: [conditionOf(parts[0]), conditionOf(parts[1])] };
+    return { all: [conditionOf(nth(parts, 0)), conditionOf(nth(parts, 1))] };
   }
   if (tree.data === 'any') {
-    return { any: [conditionOf(parts[0]), conditionOf(parts[1])] };
+    return { any: [conditionOf(nth(parts, 0)), conditionOf(nth(parts, 1))] };
   }
   if (tree.data === 'none') {
-    return { none: conditionOf(parts[0]) };
+    return { none: conditionOf(nth(parts, 0)) };
   }
   return {
     test: tree.data as 'compare' | 'contains' | 'starts',
     sign: tree.children.map(word).find(Boolean) ?? '',
-    left: operandOf(parts[0]),
-    right: operandOf(parts[1]),
+    left: operandOf(nth(parts, 0)),
+    right: operandOf(nth(parts, 1)),
   };
 };
 const shownOf = (tree: Tree, as?: string): Shown => {
@@ -190,7 +191,7 @@ export function parse(text: string): Query {
     if (part.data === 'match') {
       query.paths = trees(part).map(pathOf);
     } else if (part.data === 'where') {
-      query.where = conditionOf(trees(part)[0]);
+      query.where = conditionOf(nth(trees(part), 0));
     } else if (part.data === 'returns') {
       query.distinct = !!word(part.children[0]);
       query.returns = trees(part).map(item => shownOf(item.children[0] as Tree, word(item.children[1])));

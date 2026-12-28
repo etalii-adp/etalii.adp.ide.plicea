@@ -12,7 +12,7 @@ import { Markdown } from '../../../../base/library-markdown/0.0.1/client/public'
    step Undo takes back, and the caret stays in the field. */
 export const Typed = (props: {
   value: string;
-  many?: boolean;
+  many?: boolean | undefined;
   commit: (to: string) => void;
   undo: (redo: boolean) => void;
   /* where the field of several lines is kept, for who puts the caret in it */
@@ -22,7 +22,7 @@ export const Typed = (props: {
   placeholder?: string;
   'aria-label'?: string;
   'data-field'?: string;
-  rows?: number;
+  rows?: number | undefined;
 }): VNode => {
   const { draft, typeIn, done, steps, value, many, field, rest } = useTyped(props);
 

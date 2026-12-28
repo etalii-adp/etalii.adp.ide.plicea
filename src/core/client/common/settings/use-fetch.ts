@@ -54,7 +54,7 @@ export interface SettingRow {
   /* what a tooltip on the row's name says, as the tools a tool depends on, one to a line */
   tip?: string;
   /* the tag of the row's tool, shown beside its name */
-  tag?: Tag;
+  tag?: Tag | undefined;
   /* what a tool's row is found by in the Structured view of Tools, which alone hands it: the row then shows it */
   foundBy?: FoundBy;
   /* what its tool is asked to say what it comes to where the program runs, with the tool's settings as the dialog holds
@@ -120,9 +120,9 @@ export interface SettingsShown {
   sections: readonly SettingsSection[];
   /* the page whose tools show in a page for each category below it, as the Tools in the Structured view, and those
      categories */
-  structured?: { readonly page: string; readonly categories: readonly ToolGroup[] };
+  structured?: { readonly page: string; readonly categories: readonly ToolGroup[] } | undefined;
   /* the category of that page that is shown, by its id; the page itself where none is, or no tool is in it any more */
-  category?: string;
+  category?: string | undefined;
 }
 
 export interface SettingsActions {

@@ -1,12 +1,13 @@
 /* What the plain source file brings to the New Project wizard: the languages that have no tool of their own, how
    their projects and files are named, and which kinds they are of. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { nth } from '../../../../../core/platform/present';
 import { texts } from 'folder-texts:./templates';
 
 const pascal = (words: string): string =>
   words
     .split(' ')
-    .map(word => word[0].toUpperCase() + word.slice(1))
+    .map(word => nth(word, 0).toUpperCase() + word.slice(1))
     .join('');
 const snake = (words: string): string => words.toLowerCase().replace(/ /g, '_');
 /* neither has a project tool of its own */

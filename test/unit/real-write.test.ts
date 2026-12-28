@@ -2,7 +2,7 @@
    on disk and only what was edited in it, is refused over a file that changed since it was read, with neither text
    lost, and is what Undo takes back. A file an error disables is not saved, unless the error is repaired in its own
    text. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import './no-git';
 import assert from 'node:assert/strict';
 import { chmod, readFile, stat, symlink, writeFile } from 'node:fs/promises';
@@ -331,10 +331,10 @@ test('Undo takes a saved file back to what it was, Redo saves it again, and neit
   /* only the last command is taken back by its name */
   const entries = (await page.wire.call(History.method.read, { projectId })).entries;
   assert.equal(
-    (await refused(page.wire.call(History.method.undo, { projectId, entryId: entries[0].id }))).code,
+    (await refused(page.wire.call(History.method.undo, { projectId, entryId: nth(entries, 0).id }))).code,
     'later-changes',
   );
-  await page.wire.call(History.method.undo, { projectId, entryId: entries[1].id });
+  await page.wire.call(History.method.undo, { projectId, entryId: nth(entries, 1).id });
   assert.equal((await onDisk('docs/guide.md')).toString(), '# Guide\n');
 });
 

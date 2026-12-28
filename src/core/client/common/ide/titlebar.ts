@@ -21,6 +21,7 @@ import { keyScope, listenKeys } from '../keys';
 import { EDITS, editEntries } from './edits';
 import { KEYS } from '../keys/default-keys';
 import { undo } from './undo';
+import { present } from '../../../platform/present';
 
 /* true while an answer of the storage takes long enough to say so */
 let waiting = false;
@@ -42,7 +43,7 @@ export function showOfTools(): void {
     h(Menus, {
       names: Object.keys(shownMenus()),
       open: (name, button) => {
-        menuAt(button, shownMenus()[name]);
+        menuAt(button, present(shownMenus()[name], 'shownMenus()[name]'));
       },
     }),
   );

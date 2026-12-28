@@ -8,6 +8,7 @@ import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/publ
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Position } from '../../../../../libraries/library-geo/0.0.1/public';
 import { LAYER_ID, newLayerId, type MapDocument, type MapLayer } from '../../document';
+import { nth } from '../../../../../../core/platform/present';
 
 /* the object that is the map itself, and a layer, whose object's id is `l.` and its own */
 export type MapObject =
@@ -159,9 +160,9 @@ export function mapSharedOf(ordersOf: SharingKit['ordersOf'], doc: MapDocument, 
     objects: [
       map,
       ...doc.layers.map((layer, at): MapObject => ({
-        id: ids[at],
+        id: nth(ids, at),
         t: 'l',
-        order: orders[at],
+        order: nth(orders, at),
         name: layer.name,
         colour: layer.colour,
         ...(layer.data !== undefined ? { data: layer.data } : {}),

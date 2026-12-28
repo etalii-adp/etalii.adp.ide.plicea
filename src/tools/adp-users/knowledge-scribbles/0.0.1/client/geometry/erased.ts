@@ -11,6 +11,7 @@ import {
   type ScribblesWords,
   WIDTH_RANGE,
 } from '../../document';
+import { nth } from '../../../../../../core/platform/present';
 
 /* the place of a handle of a frame on the surface, as the frame is turned */
 export function handleAt(frame: Frame, handle: Handle): [number, number] {
@@ -46,7 +47,7 @@ export function scaling(frame: Frame, handle: Handle, [x, y]: readonly [number, 
     const both = !frame.width ? down : !frame.height ? across : Math.max(across, down);
     [across, down] = [both, both];
   }
-  const opposite = HANDLES[(HANDLES.indexOf(handle) + 4) % 8];
+  const opposite = nth(HANDLES, (HANDLES.indexOf(handle) + 4) % 8);
   return { across, down, about: handleAt(frame, opposite), turn: frame.rotation };
 }
 
@@ -70,7 +71,7 @@ function near(
   for (const [px, py] of [
     [cx, cy],
     [dx, dy],
-  ]) {
+  ] as const) {
     const half = ux * (ax - px) + uy * (ay - py);
     const under = half * half - long * ((ax - px) ** 2 + (ay - py) ** 2 - far * far);
     if (under < 0) {
@@ -89,7 +90,7 @@ function near(
     for (const [starts, grows, least, most] of [
       [(ax - cx) * ex + (ay - cy) * ey, ux * ex + uy * ey, 0, length],
       [(ay - cy) * ex - (ax - cx) * ey, uy * ex - ux * ey, -far, far],
-    ]) {
+    ] as const) {
       if (!grows) {
         if (starts < least || starts > most) {
           [enters, leaves] = [Infinity, -Infinity];
@@ -128,11 +129,11 @@ function stretches(
   const along: Array<[number, number, number, number]> = [];
   const places: Array<[number, number]> = [];
   for (let i = 0; i + 1 < path.length; i += 2) {
-    places.push(within(stroke, path[i], path[i + 1]));
+    places.push(within(stroke, nth(path, i), nth(path, i + 1)));
   }
   const [width, height] = [stroke.width, stroke.height];
   for (let i = 0; i < Math.max(1, places.length - 1); i++) {
-    const [[cx, cy], [dx, dy]] = [places[i], places[Math.min(i + 1, places.length - 1)]];
+    const [[cx, cy], [dx, dy]] = [nth(places, i), nth(places, Math.min(i + 1, places.length - 1))];
     if (Math.max(cx, dx) < -widest || Math.min(cx, dx) > width + widest) {
       continue;
     }
@@ -148,7 +149,7 @@ function stretches(
   const last = Math.max(1, points.length / 2 - 1);
   for (let i = 0; i < last; i++) {
     const to = Math.min(i + 1, points.length / 2 - 1);
-    const part = [points[2 * i], points[2 * i + 1], points[2 * to], points[2 * to + 1]] as const;
+    const part = [nth(points, 2 * i), nth(points, 2 * i + 1), nth(points, 2 * to), nth(points, 2 * to + 1)] as const;
     const far = radius + half * Math.max(wide(i), wide(to));
     for (const drag of along) {
       const stretch = near(part, drag, far);
@@ -210,8 +211,8 @@ export function left(
     const part = where - from;
     const between = (a: number, b: number): number => a + (b - a) * part;
     return [
-      between(points[2 * from], points[2 * from + 2]),
-      between(points[2 * from + 1], points[2 * from + 3]),
+      between(nth(points, 2 * from), nth(points, 2 * from + 2)),
+      between(nth(points, 2 * from + 1), nth(points, 2 * from + 3)),
       widths ? between(widths[from] ?? 1, widths[from + 1] ?? 1) : 1,
     ];
   };
@@ -228,7 +229,7 @@ export function left(
     places.push(at(to));
     let long = 0;
     for (let i = 1; i < places.length; i++) {
-      long += Math.hypot(places[i][0] - places[i - 1][0], places[i][1] - places[i - 1][1]);
+      long += Math.hypot(nth(places, i)[0] - nth(places, i - 1)[0], nth(places, i)[1] - nth(places, i - 1)[1]);
     }
     if (long < CRUMB) {
       return;
@@ -237,13 +238,13 @@ export function left(
     const part: StrokePart = { x: box.x, y: box.y, width: box.width, height: box.height, points: [] };
     const wide: number[] = [];
     for (let i = 0; i < places.length; i++) {
-      const [x, y] = [box.points[2 * i], box.points[2 * i + 1]];
+      const [x, y] = [nth(box.points, 2 * i), nth(box.points, 2 * i + 1)];
       const before = part.points.length - 2;
       if (i && x === part.points[before] && y === part.points[before + 1]) {
         continue;
       }
       part.points.push(x, y);
-      wide.push(tenth(Math.min(WIDTH_RANGE[1], Math.max(WIDTH_RANGE[0], places[i][2]))));
+      wide.push(tenth(Math.min(WIDTH_RANGE[1], Math.max(WIDTH_RANGE[0], nth(places, i)[2]))));
     }
     if (widths) {
       part.widths = wide;

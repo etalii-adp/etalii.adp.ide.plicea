@@ -27,7 +27,7 @@ const procedures = Object.fromEntries(
 );
 
 const namesIn = (text: string, pattern: RegExp): string[] => [
-  ...new Set([...text.matchAll(pattern)].map(one => one[1])),
+  ...new Set([...text.matchAll(pattern)].map(one => one[1] ?? '')),
 ];
 /* a name that is still being typed is no name of the text yet */
 const schemaIn = (text: string): DbSchema => ({

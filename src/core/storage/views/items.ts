@@ -11,37 +11,39 @@ export interface KindInfo {
   readonly icon: string;
   readonly colour: string;
   /* its type, the media type its files name it by (adp/<tool>@<version>) */
-  readonly type?: string;
+  readonly type?: string | undefined;
   /* how an item of this kind is stored: a file suffix, the files of its folder, or '@' for inside its parent's file */
-  readonly stored?: string | readonly string[];
-  readonly tool?: ToolName;
+  readonly stored?: string | readonly string[] | undefined;
+  readonly tool?: ToolName | undefined;
   /* its tool reads and writes real files: it opens in that tool wherever its file is */
-  readonly files?: boolean;
+  readonly files?: boolean | undefined;
   /* the document its tool reads is the text of its file as it is */
-  readonly text?: boolean;
+  readonly text?: boolean | undefined;
   /* its file is no text: the document is the file's bytes, as one text in base64 */
-  readonly binary?: boolean;
+  readonly binary?: boolean | undefined;
   /* the other endings a file of it may have */
-  readonly also?: readonly string[];
+  readonly also?: readonly string[] | undefined;
   /* an item of it can be started: the Run menu lists the items of such kinds */
-  readonly runs?: boolean;
+  readonly runs?: boolean | undefined;
   /* the endings of the files whose programs its tool debugs: the code editor offers breakpoints beside their lines */
-  readonly debugs?: readonly string[];
+  readonly debugs?: readonly string[] | undefined;
   /* its tool builds, tests or runs something whose output the Console tool window shows */
-  readonly outputs?: boolean;
+  readonly outputs?: boolean | undefined;
   /* an item of it adds nothing to its folder but holds items: a plain folder of a level can be made into one */
-  readonly inherits?: boolean;
+  readonly inherits?: boolean | undefined;
   /* a plain file of a level whose name ends in its stored ending can be made an item of it, keeping the file */
-  readonly adopts?: boolean;
+  readonly adopts?: boolean | undefined;
   /* an item of it can show on its level's canvas as a note whose text is its file, in the place of its card */
-  readonly notes?: boolean;
+  readonly notes?: boolean | undefined;
   /* the keys the entry of one of its files may carry, in their order, with the values each may take where it is one
      of some (etalii.adp spec 117, FR-016) */
-  readonly entryKeys?: ReadonlyArray<{
-    readonly key: string;
-    readonly choices: readonly string[];
-    readonly title?: string;
-  }>;
+  readonly entryKeys?:
+    | ReadonlyArray<{
+        readonly key: string;
+        readonly choices: readonly string[];
+        readonly title?: string;
+      }>
+    | undefined;
 }
 
 /* modified, or added and not committed */
@@ -61,11 +63,11 @@ export interface RepoLink {
   readonly ref: string;
   readonly refs: readonly string[];
   readonly resolved: string;
-  readonly root?: string;
+  readonly root?: string | undefined;
   /** true where the folder is read as it is checked out: what is under the link is changed there */
-  readonly editable?: boolean;
+  readonly editable?: boolean | undefined;
   /** the name the files of what it leads to go by, where they are named after their folder */
-  readonly called?: string;
+  readonly called?: string | undefined;
 }
 
 export type Relation = readonly [from: Item, to: Item, label: string];
@@ -108,55 +110,55 @@ export interface Item {
   readonly kind: KindName;
   readonly parent: Item | null;
   /* for an item that holds items: the children that were read, and how many there are, read or not */
-  readonly children?: readonly Item[];
-  readonly childCount?: number;
+  readonly children?: readonly Item[] | undefined;
+  readonly childCount?: number | undefined;
   /* an icon chosen for this item, in place of the icon of its kind, and a colour chosen for its icon */
-  readonly icon?: string;
-  readonly colour?: string;
+  readonly icon?: string | undefined;
+  readonly colour?: string | undefined;
   /* the keys its kind lets the entry of its file carry, with their values (etalii.adp spec 117, FR-016) */
-  readonly entryKeys?: Readonly<Record<string, string>>;
+  readonly entryKeys?: Readonly<Record<string, string>> | undefined;
   /* the tools added to it, as the .NET XUnit Tests to a solution: each the type of a tool without a version, as
      adp/code-net-tests-xunit; the ways they add show on it alone */
-  readonly tools?: readonly string[];
+  readonly tools?: readonly string[] | undefined;
   /* made and not yet given content */
-  readonly fresh?: boolean;
+  readonly fresh?: boolean | undefined;
   /* a level: the kinds it takes, and the repository it comes from */
-  readonly accepts?: readonly KindName[];
-  readonly link?: RepoLink;
+  readonly accepts?: readonly KindName[] | undefined;
+  readonly link?: RepoLink | undefined;
   /* a level on the canvas: the flows between its children */
-  readonly flows?: ReadonlyArray<readonly [from: Item, to: Item]>;
+  readonly flows?: ReadonlyArray<readonly [from: Item, to: Item]> | undefined;
   /* an application's source: the name it has on disk where that is not made from the item's name, the files its folder
      holds beside its items, and the ones git ignores */
-  readonly file?: string;
-  readonly files?: readonly string[];
-  readonly ignoredFiles?: readonly string[];
+  readonly file?: string | undefined;
+  readonly files?: readonly string[] | undefined;
+  readonly ignoredFiles?: readonly string[] | undefined;
 
   /* from the levels: how it shows where it has a setting of its own, the layout its canvas shares, the places of the
      cards a person moved, and the notes on its canvas */
-  readonly mode?: ViewMode;
-  readonly showAll?: boolean;
-  readonly shared?: ReadonlyMap<string, Point>;
-  readonly own?: ReadonlyMap<string, Point>;
-  readonly notes?: readonly Note[];
+  readonly mode?: ViewMode | undefined;
+  readonly showAll?: boolean | undefined;
+  readonly shared?: ReadonlyMap<string, Point> | undefined;
+  readonly own?: ReadonlyMap<string, Point> | undefined;
+  readonly notes?: readonly Note[] | undefined;
 
   /* from git: whether it has changes that are not committed, and who last changed it */
-  readonly vcs?: Vcs;
-  readonly lastChange?: string;
+  readonly vcs?: Vcs | undefined;
+  readonly lastChange?: string | undefined;
 
   /* from the content of an ontology model: its relations; and for an entity type its attributes as "name: type", which
      of them are required, the model it is defined in when it is a reference, and its place in the diagram */
   readonly relations?: readonly Relation[];
   readonly attributes?: readonly string[];
   readonly required?: readonly boolean[];
-  readonly definedIn?: string;
-  readonly diagramX?: number;
-  readonly diagramY?: number;
+  readonly definedIn?: string | undefined;
+  readonly diagramX?: number | undefined;
+  readonly diagramY?: number | undefined;
 
   /* a file of the File System view that is not an item of its own, such as .adp; a folder of such files has entries. A
      page makes these itself. */
   readonly pseudo?: true;
   readonly ignored?: boolean;
-  readonly entries?: readonly Item[];
+  readonly entries?: readonly Item[] | undefined;
 }
 /* an item as the store that owns a field writes it */
 export type Writable<T> = { -readonly [K in keyof T]: T[K] };
@@ -266,7 +268,7 @@ export interface CommitDetails {
   readonly email: string;
   readonly committer: string;
   readonly at: Date;
-  readonly files: ReadonlyArray<ShelvedFile & { readonly item?: Item; readonly was: string }>;
+  readonly files: ReadonlyArray<ShelvedFile & { readonly item?: Item | undefined; readonly was: string }>;
   readonly fileCount: number;
   readonly branches: readonly string[];
 }

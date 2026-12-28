@@ -19,6 +19,7 @@ import {
 import { assembliesIn, partsIn, readSource, runtimeFor } from '../service/reader';
 import { tool } from '../tool';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { nth } from '../../../../../core/platform/present';
 
 const TOOL = 'adp/code-net-dependencies';
 const PROGRAM = `using Atlas;
@@ -252,7 +253,7 @@ test('what is wrong in the file of an item is among the problems, and follows th
     const program = await at.item('Program.cs');
     const found = () => at.errors().filter(one => one.message.includes('IClock'));
     await until('The problem', () => found().length === 1);
-    assert.equal(found()[0].item.id, program.id);
+    assert.equal(nth(found(), 0).item.id, program.id);
     await at.typed('Program.dependencies.adp', KEPT.replace(', takes: [{ name: clock, type: Atlas.IClock }]', ''));
     await until('The end of the problem', () => found().length === 0);
     await at.typed('.dependencies.adp', 'types: 3\n');

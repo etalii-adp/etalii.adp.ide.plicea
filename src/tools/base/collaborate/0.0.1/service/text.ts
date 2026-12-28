@@ -14,6 +14,7 @@ import { blocksIn, mergedText } from '../../../../ide/ide-hierarchy/0.0.1/servic
 import type { SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { nth } from '../../../../../core/platform/present';
 
 export interface TextBlock {
   id: string;
@@ -110,26 +111,26 @@ export function sharedOfText(text: string, before?: TextShared): TextShared {
   const texts = blocksIn(text);
   const old = before ? settled(before).objects : [];
   let start = 0;
-  while (start < old.length && start < texts.length && old[start].text === texts[start]) {
+  while (start < old.length && start < texts.length && nth(old, start).text === texts[start]) {
     start++;
   }
   let end = 0;
   while (
     end < old.length - start &&
     end < texts.length - start &&
-    old[old.length - 1 - end].text === texts[texts.length - 1 - end]
+    nth(old, old.length - 1 - end).text === texts[texts.length - 1 - end]
   ) {
     end++;
   }
   const objects: TextBlock[] = [];
   for (let at = 0; at < start; at++) {
-    objects.push({ ...old[at] });
+    objects.push({ ...nth(old, at) });
   }
   const between = old.slice(start, old.length - end);
   const kept = texts.slice(start, texts.length - end);
   /* the orders the new blocks come between */
-  const low = start ? old[start - 1].order : (old[0]?.order ?? 1) - 1;
-  const high = end ? old[old.length - end].order : (old.at(-1)?.order ?? 0) + 1;
+  const low = start ? nth(old, start - 1).order : (old[0]?.order ?? 1) - 1;
+  const high = end ? nth(old, old.length - end).order : (old.at(-1)?.order ?? 0) + 1;
   kept.forEach((one, at) => {
     const reused = between[at];
     if (reused) {
@@ -140,7 +141,7 @@ export function sharedOfText(text: string, before?: TextShared): TextShared {
     }
   });
   for (let at = old.length - end; at < old.length; at++) {
-    objects.push({ ...old[at] });
+    objects.push({ ...nth(old, at) });
   }
   /* the orders of a text nothing was shared of yet: one after another */
   if (!before) {

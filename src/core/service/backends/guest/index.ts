@@ -21,6 +21,7 @@ import type { Crumb } from '../../../storage/collaborate/protocol';
 import { GuestProject, type GuestServer, type Held } from './project';
 import { ALLOWED, GuestWire, HOST_ANSWERS, type HostAsked, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
 import { knownAs } from '../../../platform/fields';
+import { nth } from '../../../platform/present';
 
 export { ALLOWED, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
 export type { GuestServer } from './project';
@@ -49,7 +50,7 @@ function itemsOf(welcomed: Welcomed): Held[] {
   const { trail, identity } = welcomed;
   const ids = trail.map((_, at) => (at === trail.length - 1 ? identity.id : shortGuidOf(`shared/${at}`)));
   return trail.map((crumb, at) => ({
-    id: ids[at],
+    id: nth(ids, at),
     name: crumb.name,
     kind: crumb.kind,
     ...(crumb.icon ? { icon: crumb.icon } : {}),
@@ -133,18 +134,18 @@ export class GuestBackend extends GuestWire {
         throw new Refused('read-only', ONLY_LOOKED_AT);
       }
       const documents = several ? (asked.documents ?? []) : [asked];
-      if (documents.length !== 1 || documents[0].itemId !== this.documentId) {
+      if (documents.length !== 1 || nth(documents, 0).itemId !== this.documentId) {
         throw new Refused('read-only', ONLY_DRAWN);
       }
-      const read = this.welcomed.form.pageDoc(documents[0].text ?? '');
+      const read = this.welcomed.form.pageDoc(nth(documents, 0).text ?? '');
       if ('error' in read) {
         throw new Refused('invalid', read.error);
       }
       /* the text the page changed, which what the host changed meanwhile is not in yet */
-      const before = this.project.textBefore(this.documentId, documents[0].baseVersion);
+      const before = this.project.textBefore(this.documentId, nth(documents, 0).baseVersion);
       const from = before === undefined ? undefined : this.welcomed.form.pageDoc(before);
       /* written here as a write for the collaboration, no step of a history: the steps are the host's */
-      const answer = await this.project.write(this.documentId, documents[0].text ?? '', options);
+      const answer = await this.project.write(this.documentId, nth(documents, 0).text ?? '', options);
       this.port.changed(
         read.doc,
         (several && asked.label) || 'Change',

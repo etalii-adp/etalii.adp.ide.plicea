@@ -11,6 +11,7 @@ import { type Placed, measured } from './use-file';
 import type { VNode } from 'preact';
 import { useSheet } from './use-chooser';
 import { LinkIcon } from '../../../../ide/ide-links/0.0.1/client/public';
+import { nth } from '../../../../../core/platform/present';
 
 const placedAt = (box: PdfBox, scale: number): string =>
   `left:${(box.x * scale).toFixed(1)}px;top:${(box.y * scale).toFixed(1)}px;width:${(box.width * scale).toFixed(1)}px;height:${(box.height * scale).toFixed(1)}px`;
@@ -45,7 +46,7 @@ export const Sheet = ({
   others: readonly Collaborator[];
 }): VNode => {
   const { sheet, ink, near } = useSheet(file, number, scale);
-  const size = file.sizes[number - 1];
+  const size = nth(file.sizes, number - 1);
   return (
     <div
       class="pd-sheet"

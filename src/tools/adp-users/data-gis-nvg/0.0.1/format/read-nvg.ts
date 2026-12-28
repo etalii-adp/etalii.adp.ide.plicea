@@ -99,7 +99,7 @@ interface Open {
   content: string;
   time: { stamp?: string; begin?: string; end?: string };
   /* the child element of it being read for its time, by its name */
-  reading?: string;
+  reading?: string | undefined;
 }
 const localOf = (tag: { name: string; local?: string }): string => tag.local ?? tag.name.replace(/^.*:/, '');
 

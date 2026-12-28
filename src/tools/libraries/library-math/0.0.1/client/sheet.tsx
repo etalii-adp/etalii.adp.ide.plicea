@@ -98,9 +98,9 @@ const EditMarks = ({
 }: {
   frame: { current: HTMLElement | null };
   state: Editing;
-  commands?: readonly Command[];
+  commands?: readonly Command[] | undefined;
 }): VNode => {
-  const [boxes, setBoxes] = useState<{ caret?: Box; selection: Box[] }>({ selection: [] });
+  const [boxes, setBoxes] = useState<{ caret?: Box | undefined; selection: Box[] }>({ selection: [] });
   useLayoutEffect(() => {
     const element = frame.current;
     if (!element) {

@@ -1,6 +1,6 @@
 /* A formula as the items the editor moves over, read from its MathML. */
 import { type XmlElement, type XmlNode, elementsOf, textOf } from './xml';
-import { present } from '../../../../core/platform/present';
+import { nth, present } from '../../../../core/platform/present';
 
 /* the namespace of MathML */
 export const MATHML = 'http://www.w3.org/1998/Math/MathML';
@@ -281,7 +281,7 @@ function fenceOf(element: XmlElement, text: string): Box | undefined {
   if (children.length < 2) {
     return undefined;
   }
-  const first = children[0];
+  const first = nth(children, 0);
   const last = present(children.at(-1), 'children.at(-1)');
   const opening = first.local === 'mo' && OPENS[textOf(first).trim()] !== undefined;
   const closing = last.local === 'mo' && CLOSES.has(textOf(last).trim());

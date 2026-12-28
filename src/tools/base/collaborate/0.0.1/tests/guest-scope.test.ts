@@ -15,10 +15,11 @@ import type { SharedItem } from '../../../../ide/ide-collaboration/0.0.1/client/
 import type { TestNote, TestNoteDocument } from '../../../../../../test/support/tools/test-note/0.0.1/document';
 import { guestServer } from '../../../../../../test/support/for-tools';
 import { soon } from '../../../../../../test/support/for-tools';
-import { present } from '../../../../../core/platform/present';
+import { leading, present } from '../../../../../core/platform/present';
 
-const [ROOT, AREA, SKETCH, NOTES, PAGE, LATER] = ['root', 'area', 'sket', 'note', 'page', 'late'].map(
-  name => name + '0'.repeat(21),
+const [ROOT, AREA, SKETCH, NOTES, PAGE, LATER] = leading(
+  ['root', 'area', 'sket', 'note', 'page', 'late'].map(name => name + '0'.repeat(21)),
+  6,
 );
 const ITEMS: SharedItem[] = [
   { id: ROOT, parent: '', name: 'Atlas Platform', kind: 'solution', open: false },

@@ -20,7 +20,7 @@ const ProjectRow = ({
 }: {
   project: ProjectInfo;
   open: (id: string) => void;
-  asked?: (project: ProjectInfo, event: MouseEvent) => void;
+  asked?: ((project: ProjectInfo, event: MouseEvent) => void) | undefined;
 }): VNode => (
   <button
     class="pj-row"
@@ -110,7 +110,7 @@ export const ProjectRows = ({
   workspaces: readonly WorkspaceInfo[];
   whole: boolean;
   open: (id: string) => void;
-  asked?: (project: ProjectInfo, event: MouseEvent) => void;
+  asked?: ((project: ProjectInfo, event: MouseEvent) => void) | undefined;
   menu: (workspace: WorkspaceInfo, button: HTMLElement) => void;
 }): VNode => {
   const listed = (few: readonly ProjectInfo[]): VNode[] =>

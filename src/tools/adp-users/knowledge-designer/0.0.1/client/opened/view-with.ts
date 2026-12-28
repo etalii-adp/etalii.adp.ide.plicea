@@ -43,6 +43,7 @@ import { valueControl } from './value-control';
 import { setColumn } from '../operations/groups-and-columns';
 import { deleteProperty, optionId, renameProperty } from '../operations/properties';
 import { changePropertyType } from '../operations/property-types';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): Tool =>
@@ -145,7 +146,10 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
               if (!there || !held) {
                 return undefined;
               }
-              const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];
+              const [theirs2, mine2] = leading(
+                [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[],
+                2,
+              );
               const added = named(theirs2);
               if (added.refused || added.made !== madeRow) {
                 return undefined;
@@ -260,8 +264,8 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
           options:
             type === 'selection' || type === 'multipleSelection'
               ? [
-                  { id: 'first', name: 'First', colour: COLOURS[0] },
-                  { id: 'second', name: 'Second', colour: COLOURS[1] },
+                  { id: 'first', name: 'First', colour: nth(COLOURS, 0) },
+                  { id: 'second', name: 'Second', colour: nth(COLOURS, 1) },
                 ]
               : undefined,
         });
@@ -406,7 +410,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                                   }
                                   const id = optionId(ids);
                                   ids.push(id);
-                                  return { id, name, colour: COLOURS[i % COLOURS.length] };
+                                  return { id, name, colour: nth(COLOURS, i % COLOURS.length) };
                                 });
                               });
                             },
@@ -538,7 +542,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
         const is = (to: string): void =>
           void change(doc => {
             if (filtered) {
-              filterBy(doc, doc.views[at], filtered.id, to);
+              filterBy(doc, nth(doc.views, at), filtered.id, to);
             }
           });
         return {
@@ -551,7 +555,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
               [
                 [
                   'Name',
-                  typed(view.name, name => void change(doc => void (doc.views[at].name = name || 'View')), locked),
+                  typed(view.name, name => void change(doc => void (nth(doc.views, at).name = name || 'View')), locked),
                 ],
                 ['In', item.name],
               ],
@@ -566,7 +570,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                     [['', 'Every row'], ...doc.properties.map((property): Choice => [property.id, property.name])],
                     property =>
                       void change(doc => {
-                        filterBy(doc, doc.views[at], property, '');
+                        filterBy(doc, nth(doc.views, at), property, '');
                       }),
                     locked,
                   ),
@@ -608,7 +612,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                     [['', 'Nothing'], ...doc.properties.map((property): Choice => [property.id, property.name])],
                     property =>
                       void change(doc => {
-                        const found = doc.views[at];
+                        const found = nth(doc.views, at);
                         const descending = found.sorts?.[0]?.direction === 'descending';
                         sortBy(found, property ? { property, descending } : undefined);
                       }),
@@ -625,7 +629,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                           lock: locked,
                           set: on =>
                             void change(doc => {
-                              sortBy(doc.views[at], { property: sorted.property, descending: !!on });
+                              sortBy(nth(doc.views, at), { property: sorted.property, descending: !!on });
                             }),
                         },
                       ] as PropRow,

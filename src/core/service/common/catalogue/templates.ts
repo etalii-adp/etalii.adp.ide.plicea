@@ -9,11 +9,12 @@
    line that closes what it is in: JSON takes none there. {{word}} is one of the words below. */
 import type { ToolKind, WizardElement, WizardLanguage, WizardTemplate } from '../../../platform/kind';
 import { GROUP } from '../../../loader/system';
+import { nth } from '../../../platform/present';
 
 /* what a word stands for: the service of each language is reached at the port of that language, and the one a client asks
    is that of the first language that was chosen */
 type Ported = Pick<WizardLanguage, 'id' | 'port'>;
-function wordsOf(chosen: ReadonlySet<string>, languages: readonly Ported[]): Record<string, string> {
+function wordsOf(chosen: ReadonlySet<string>, languages: readonly Ported[]): Partial<Record<string, string>> {
   const first = languages.find(language => chosen.has(language.id)) ?? languages.at(0);
   return {
     ...(first ? { language: first.id, api: String(first.port) } : {}),
@@ -32,12 +33,19 @@ export function filled(text: string, chosen: ReadonlySet<string>, languages: rea
   for (const line of text.split('\n')) {
     const starts = STARTS.exec(line);
     if (starts) {
-      shown = starts[2].split('|').some(option => chosen.has(option)) === (starts[1] === '#');
+      shown =
+        nth(starts, 2)
+          .split('|')
+          .some(option => chosen.has(option)) ===
+        (starts[1] === '#');
     } else if (ENDS.test(line)) {
       shown = true;
     } else if (shown) {
       lines.push(
-        line.replace(/\{\{([\w-]+)\}\}/g, (all, word: string) => (Object.hasOwn(words, word) ? words[word] : all)),
+        line.replace(
+          /\{\{([\w-]+)\}\}/g,
+          (all, word: string) => (Object.hasOwn(words, word) ? words[word] : undefined) ?? all,
+        ),
       );
     }
   }
@@ -111,7 +119,7 @@ export function elementsOf(
     const kind = said ?? found?.kind ?? GROUP;
     const document = found && kind !== GROUP ? held.find(([path]) => path === found.document) : undefined;
     const children = [
-      ...[...new Set(inside.filter(([path]) => path.includes('/')).map(([path]) => path.split('/')[0]))].map(one =>
+      ...[...new Set(inside.filter(([path]) => path.includes('/')).map(([path]) => nth(path.split('/'), 0)))].map(one =>
         folder(`${at}${one}/`, one, one),
       ),
       ...held

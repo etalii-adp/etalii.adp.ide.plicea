@@ -492,7 +492,7 @@ test('the schema of the tool allows the files the reader reads, and refuses the 
     ['every key of every type', FULL],
     ['objects and ends with ids of 25 characters', FULL.replace(/a00000000\d/g, id => id.padStart(25, '0'))],
     ['a document without objects', HEAD],
-  ]) {
+  ] as const) {
     read(source);
     assert.ok(allows(parse(source)), `${name}: ${said()}`);
   }

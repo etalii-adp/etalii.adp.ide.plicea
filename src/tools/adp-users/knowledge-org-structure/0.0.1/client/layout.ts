@@ -7,7 +7,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import type { OrgDocument } from '../document';
 import { treeOf, under, unitOf } from './operations';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* a unit is 184 by 56; units side by side are 20 apart, and a unit is 48 above the units under it */
 export const BOX = { width: 184, height: 56 } as const;
@@ -90,7 +90,7 @@ export function toPoint(from: Placed, point: Point): string {
 /* every unit that shows and every line of a chart as it is drawn, and how large its plane is */
 export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
   const tree = treeOf(doc);
-  const shown = (at: number): number[] => (doc.units[at].folded ? [] : tree.children[at]);
+  const shown = (at: number): number[] => (nth(doc.units, at).folded ? [] : nth(tree.children, at));
   const stacked = (at: number): boolean => {
     const kids = shown(at);
     return kids.length >= STACK && kids.every(kid => !shown(kid).length);
@@ -123,8 +123,8 @@ export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
       at,
       x,
       y,
-      hidden: doc.units[at].folded ? under(doc, at, tree).length : 0,
-      kids: tree.children[at].length,
+      hidden: nth(doc.units, at).folded ? under(doc, at, tree).length : 0,
+      kids: nth(tree.children, at).length,
     };
     boxes.push(placed);
     byUnit.set(at, placed);
@@ -156,7 +156,7 @@ export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
       return one;
     });
     const centres = placed.map(one => one.x + BOX.width / 2);
-    const middle = (centres[0] + centres[centres.length - 1]) / 2;
+    const middle = (nth(centres, 0) + nth(centres, centres.length - 1)) / 2;
     const own = put(at, middle - BOX.width / 2, top);
     const bar = top + BOX.height + GAP_Y / 2;
     for (const one of placed) {

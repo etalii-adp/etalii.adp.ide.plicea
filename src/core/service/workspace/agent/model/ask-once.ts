@@ -53,7 +53,7 @@ export async function askOnce(
   container: string,
   /* whether OpenAI's Responses API is still asked for the model's reasoning: a model that refuses it is asked again
      without, and so for the rest of the answer */
-  asks: { reasoning: boolean; stop?: AbortSignal },
+  asks: { reasoning: boolean; stop?: AbortSignal | undefined },
 ): Promise<Asked> {
   const { url, headers, body } = requestOf(
     settings,

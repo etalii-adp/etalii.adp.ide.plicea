@@ -36,7 +36,8 @@ export const colourOf = (colour: string | undefined): string => {
 };
 
 /* where an object is and how far it is turned about the middle of its box */
-export const placed = (box: { x: number; y: number; width?: number; height?: number; rotation?: number }): string =>
+type Sized = Partial<Record<'width' | 'height' | 'rotation', number | undefined>>;
+export const placed = (box: Sized & { x: number; y: number }): string =>
   `translate(${said(box.x)} ${said(box.y)})` +
   (box.rotation ? ` rotate(${said(box.rotation)} ${said((box.width ?? 0) / 2)} ${said((box.height ?? 0) / 2)})` : '');
 
@@ -116,7 +117,7 @@ export const measure: Measure = (words, wrap) => {
    whether the focus went nowhere. */
 export interface Typed {
   id: string;
-  at?: { x: number; y: number };
+  at?: { x: number; y: number } | undefined;
   done: (text: string, nowhere: boolean) => void;
 }
 
@@ -304,15 +305,15 @@ export function useWords({
   colour: string | undefined;
   align: ScribblesAlign;
   wraps: boolean;
-  back?: string;
-  typed?: Typed;
+  back?: string | undefined;
+  typed?: Typed | undefined;
 }): { written: Written; words: DeepReadonly<ScribblesWords>; wraps: boolean; typed: Typed | undefined } {
   const written = writtenAs(words, colour, align, back);
   return { written, words, wraps, typed };
 }
 
 /* what Text shows and what its events do, worked out before it is drawn */
-export function useText({ text, typed }: { text: DeepReadonly<ScribblesText>; typed?: Typed }): {
+export function useText({ text, typed }: { text: DeepReadonly<ScribblesText>; typed?: Typed | undefined }): {
   memo: boolean;
   width: number;
   height: number;
@@ -336,11 +337,12 @@ export function useSketch({ primitive }: { primitive: Primitive }): {
 }
 
 /* what Line shows and what its events do, worked out before it is drawn */
-export function useLine({ line, among, typed }: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed }): {
+export function useLine(props: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed | undefined }): {
   look: LineLook;
   line: DeepReadonly<ScribblesLine>;
   typed: Typed | undefined;
 } {
+  const { line, among, typed } = props;
   const look = lineLook(line, among);
   return { look, line, typed };
 }
@@ -352,8 +354,8 @@ export function useObjects({
   typed,
 }: {
   objects: ReadonlyArray<DeepReadonly<ScribblesObject>>;
-  among?: Among;
-  typed?: Typed;
+  among?: Among | undefined;
+  typed?: Typed | undefined;
 }): { all: Among; objects: ReadonlyArray<DeepReadonly<ScribblesObject>>; typed: Typed | undefined } {
   const all = useMemo(() => among ?? amongOf(objects), [objects, among]);
   return { all, objects, typed };
@@ -383,7 +385,7 @@ export function useStroke({ stroke }: { stroke: DeepReadonly<ScribblesStroke> })
 }
 
 /* what Shape shows and what its events do, worked out before it is drawn */
-export function useShape({ shape, typed }: { shape: DeepReadonly<ScribblesShape>; typed?: Typed }): {
+export function useShape({ shape, typed }: { shape: DeepReadonly<ScribblesShape>; typed?: Typed | undefined }): {
   shape: DeepReadonly<ScribblesShape>;
   typed: Typed | undefined;
   look: ShapeLook | undefined;

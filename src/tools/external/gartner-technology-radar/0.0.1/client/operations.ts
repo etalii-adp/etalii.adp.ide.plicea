@@ -1,6 +1,7 @@
 /* What a technology radar says of a place along its curve, and the times to the plateau, as the canvas, the Properties
    and the agent say them. */
 import type { Plateau } from '../document';
+import { nth } from '../../../../../core/platform/present';
 
 /* the phases, each with where along the curve it ends */
 export const PHASES: Array<[name: string, to: number]> = [
@@ -11,7 +12,7 @@ export const PHASES: Array<[name: string, to: number]> = [
   ['Plateau of productivity', 100],
 ];
 
-export const phaseOf = (at: number): string => (PHASES.find(phase => at <= phase[1]) ?? PHASES[4])[0];
+export const phaseOf = (at: number): string => (PHASES.find(phase => at <= phase[1]) ?? nth(PHASES, 4))[0];
 
 /* the colour of each time to the plateau */
 export const PLATEAUS: Array<[plateau: Plateau, colour: string]> = [

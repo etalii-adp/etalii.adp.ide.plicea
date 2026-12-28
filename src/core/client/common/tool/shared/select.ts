@@ -25,7 +25,7 @@ import { addsToSelection } from './gestures';
 import type { MenuEntry } from '../../../contract/popups';
 import type { Point, ToolboxGroup } from '../../../contract/types';
 import type { KeyScope } from '../../keys';
-import { present } from '../../../../platform/present';
+import { nth, present } from '../../../../platform/present';
 export {
   SELECT,
   RELATION,
@@ -227,10 +227,11 @@ export const canvasKeys = (canvas: {
   readonly renaming?: unknown;
   readonly ways?: readonly ToolboxGroup[];
   readonly locked?: unknown;
-  readonly choose?: (way: string) => void;
+  readonly choose?: ((way: string) => void) | undefined;
   readonly more?: (event: KeyboardEvent) => boolean;
 }): KeyScope => ({
-  commands: () => (canvas.renaming || canvas.selecting.ids.length !== 1 ? [] : canvas.actions(canvas.selecting.ids[0])),
+  commands: () =>
+    canvas.renaming || canvas.selecting.ids.length !== 1 ? [] : canvas.actions(nth(canvas.selecting.ids, 0)),
   keys: event => {
     if (canvas.renaming) {
       return false;

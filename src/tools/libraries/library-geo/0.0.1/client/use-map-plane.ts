@@ -30,6 +30,7 @@ import {
   toggled,
 } from '../../../../../core/client/common/tool/kit';
 import { AREA, ERASE, LEAST, LINE, POINT, drawn as drawnOf, isDrawing, moved, rounded } from '../draw';
+import { nth } from '../../../../../core/platform/present';
 
 /* what MapPlane shows and what its events do, worked out before it is drawn */
 export function useMapPlane({
@@ -41,7 +42,7 @@ export function useMapPlane({
   clear = 0,
   edit,
   several = false,
-  base = BASES[0],
+  base = nth(BASES, 0),
   chooseBase,
   together,
   menu,
@@ -54,15 +55,15 @@ export function useMapPlane({
   picked: string;
   pick: (element: string) => void;
   clear?: number;
-  edit?: MapEdit;
+  edit?: MapEdit | undefined;
   several?: boolean;
   base?: BaseLayer;
-  chooseBase?: (x: number, y: number) => void;
-  together?: MapTogether;
-  menu?: (x: number, y: number, element: string) => void;
+  chooseBase?: ((x: number, y: number) => void) | undefined;
+  together?: MapTogether | undefined;
+  menu?: ((x: number, y: number, element: string) => void) | undefined;
   /* told the zoom the map shows, whenever it changes: what is drawn as large as the map's scale says (a tactical
      graphic) is drawn anew for it */
-  zoomed?: (zoom: number) => void;
+  zoomed?: ((zoom: number) => void) | undefined;
   children?: ComponentChildren;
 }): DrawnMapPlane {
   /* the closest a map comes: as close as its base layer has tiles */
@@ -289,11 +290,11 @@ export function useMapPlane({
     if (way !== LINE && way !== AREA) {
       return;
     }
-    if (way === AREA && sketch.length >= least && near(place, sketch[0])) {
+    if (way === AREA && sketch.length >= least && near(place, nth(sketch, 0))) {
       finish();
       return;
     }
-    if (sketch.length >= least && near(place, sketch[sketch.length - 1])) {
+    if (sketch.length >= least && near(place, nth(sketch, sketch.length - 1))) {
       finish();
       return;
     }
@@ -379,9 +380,9 @@ export function useMapPlane({
     state: string;
     is: {
       'data-el': string;
-      'data-item'?: string;
+      'data-item'?: string | undefined;
       onClick: (event: MouseEvent) => void;
-      onPointerDown?: (event: PointerEvent) => void;
+      onPointerDown?: ((event: PointerEvent) => void) | undefined;
     };
   } => {
     const element = `${layer.key}.${feature.id}`;
@@ -423,12 +424,12 @@ export function useMapPlane({
       return null;
     }
     for (const layer of layers) {
-      if (!ids[0].startsWith(`${layer.key}.`) || !edit.can(layer.key)) {
+      if (!nth(ids, 0).startsWith(`${layer.key}.`) || !edit.can(layer.key)) {
         continue;
       }
       const feature = layer.features.find(one => `${layer.key}.${one.id}` === ids[0]);
       if (feature && feature.geometry.type !== 'Point') {
-        return { element: ids[0], feature };
+        return { element: nth(ids, 0), feature };
       }
     }
     return null;

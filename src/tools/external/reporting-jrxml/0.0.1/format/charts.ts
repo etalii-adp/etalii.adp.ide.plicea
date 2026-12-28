@@ -42,11 +42,11 @@ export function kindFor(type: string, orientation: string | undefined): ChartKin
   const plain = type.replace(/3D$/, '');
   const lies = orientation === 'Horizontal' ? 'Horizontal' : 'Vertical';
   return (
-    (NEAR[type] ??
-      WRITES.find(kind => {
-        const [own, way] = typeFor(kind);
-        return own === plain && (!way || way === lies);
-      })) ||
+    NEAR[type] ??
+    WRITES.find(kind => {
+      const [own, way] = typeFor(kind);
+      return own === plain && (!way || way === lies);
+    }) ??
     'column'
   );
 }

@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { commitKey, graphOf, labelsOf, rowFinder, ROW_HEIGHT } from '../client/git-graph';
 import type { Commit, GitRef } from '../../../../../core/client/common/tool/kit';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { nth } from '../../../../../core/platform/present';
 
 const commit = (hash: string, lane: number, parents: string[], parentLanes: number[] = [], root = ''): Commit =>
   standIn<Commit>({
@@ -64,11 +65,11 @@ test('the graph has a dot a commit and a line to each parent, in the lane the li
   );
   /* the lane the storage names for a line is the one it runs in, and makes the graph as wide as it needs */
   const wide = graphOf([commit('m', 0, ['b'], [5]), commit('x', 0, []), commit('b', 0, [])], true, false);
-  assert.equal(wide.lines[0].d, 'M14 13C14 26 84 26 84 39L84 39C84 52 14 52 14 65');
+  assert.equal(nth(wide.lines, 0).d, 'M14 13C14 26 84 26 84 39L84 39C84 52 14 52 14 65');
   assert.equal(wide.width, 84 + 22);
   /* no row between a commit and its parent for the lane the line runs in: straight from the one into the other */
   const near = graphOf([commit('m', 0, ['b'], [2]), commit('b', 1, [])], true, false);
-  assert.equal(near.lines[0].d, 'M14 13C14 26 28 26 28 39');
+  assert.equal(nth(near.lines, 0).d, 'M14 13C14 26 28 26 28 39');
 });
 
 test('a parent that is not read has a line to the end only where there is more to read, and a log that is kept to something has no lines', () => {
@@ -76,7 +77,7 @@ test('a parent that is not read has a line to the end only where there is more t
   assert.equal(graphOf(cut, true, false).lines.length, 2);
   const more = graphOf(cut, true, true);
   assert.equal(more.lines.length, 4);
-  assert.equal(more.lines[2].d, `M28 39L28 ${3 * ROW_HEIGHT}`);
+  assert.equal(nth(more.lines, 2).d, `M28 39L28 ${3 * ROW_HEIGHT}`);
   const kept = graphOf(LOG, false, true);
   assert.deepEqual(kept.lines, []);
   assert.ok(

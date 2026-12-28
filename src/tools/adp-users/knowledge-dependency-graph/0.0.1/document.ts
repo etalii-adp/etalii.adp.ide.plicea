@@ -14,7 +14,7 @@ export interface DependencyNode {
   /* its left edge, anywhere; and its row, a whole number, any of which several nodes share */
   x: number;
   row: number;
-  link?: string;
+  link?: string | undefined;
   state?: DependencyState;
   owner?: string;
 }

@@ -20,6 +20,7 @@ import {
 } from '../client/queue';
 import { newExampleFile } from '../disk/starter';
 import { EXAMPLE } from './queue-example';
+import { nth } from '../../../../../core/platform/present';
 
 test('the header gives the title and the three fields', () => {
   const queue = readQueue(EXAMPLE);
@@ -46,10 +47,10 @@ test('the list gives each entry with its state, type and prompt', () => {
     ],
   );
   assert.equal(
-    queue.entries[2].prompt,
+    nth(queue.entries, 2).prompt,
     "Add a filter to the outage map:\n\n- by region\n- by severity\n\n```ts\nfilter({ region: 'North' })\n```",
   );
-  assert.equal(queue.entries[3].prompt, 'A prompt without a type.');
+  assert.equal(nth(queue.entries, 3).prompt, 'A prompt without a type.');
   assert.deepEqual(typesOf(queue), ['Fix', 'Docs', 'Feature']);
 });
 
@@ -67,21 +68,21 @@ test('a change of an entry writes only its lines', () => {
   assert.equal(after.length, before.length);
   const differ = before.map((line, i) => (line === after[i] ? -1 : i)).filter(i => i >= 0);
   assert.deepEqual(differ, [before.indexOf('- [ ] **Docs** (processing)')]);
-  assert.equal(after[differ[0]], '- [x] **Docs**');
-  assert.equal(readQueue(changed).entries[1].state, 'processed');
+  assert.equal(after[nth(differ, 0)], '- [x] **Docs**');
+  assert.equal(nth(readQueue(changed).entries, 1).state, 'processed');
 });
 
 test('a type is written on one line with what Markdown reads as more escaped, and read back as typed', () => {
   assert.equal(writtenType('a*b_c\\d\ne'), 'a\\*b\\_c\\\\d e');
   const changed = changedEntry(EXAMPLE, 0, { type: 'Bug *fix* _now_' });
   assert.ok(changed.includes('- [x] **Bug \\*fix\\* \\_now\\_**\n'));
-  assert.equal(readQueue(changed).entries[0].type, 'Bug *fix* _now_');
+  assert.equal(nth(readQueue(changed).entries, 0).type, 'Bug *fix* _now_');
 });
 
 test('a prompt of several lines is indented by two spaces, and its empty lines stay empty', () => {
   const changed = changedEntry(EXAMPLE, 3, { prompt: 'One\n\n- two\n  - three' });
   assert.ok(changed.endsWith('- [ ]\n  One\n\n  - two\n    - three\n'));
-  assert.equal(readQueue(changed).entries[3].prompt, 'One\n\n- two\n  - three');
+  assert.equal(nth(readQueue(changed).entries, 3).prompt, 'One\n\n- two\n  - three');
 });
 
 test('Set state changes several entries in one text', () => {
@@ -186,7 +187,7 @@ test('a file without a final line ending gets one only where its end is written'
 
 test('two entries that say the same are told apart', () => {
   const twice = readQueue('## Prompts\n- [ ] **A**\n  x\n- [ ] **A**\n  x\n');
-  assert.notEqual(twice.entries[0].key, twice.entries[1].key);
+  assert.notEqual(nth(twice.entries, 0).key, nth(twice.entries, 1).key);
 });
 
 test('several entries move up and down together, and as far as the top and the bottom let them', () => {
@@ -208,7 +209,7 @@ test('entries dragged before another, and after the last, keep their own lines',
   const before = movedBefore(EXAMPLE, [3, 2], 0);
   assert.deepEqual(types(before.text), ['Feature', '-', 'Fix', 'Docs']);
   assert.deepEqual(before.ats, [0, 1]);
-  assert.equal(readQueue(before.text).entries[0].prompt, readQueue(EXAMPLE).entries[2].prompt);
+  assert.equal(nth(readQueue(before.text).entries, 0).prompt, nth(readQueue(EXAMPLE).entries, 2).prompt);
   const last = movedBefore(EXAMPLE, [0]);
   assert.deepEqual(types(last.text), ['Docs', 'Feature', '-', 'Fix']);
   assert.ok(last.text.endsWith('- [x] **Fix**\n  Correct the typo on the start page.\n'));

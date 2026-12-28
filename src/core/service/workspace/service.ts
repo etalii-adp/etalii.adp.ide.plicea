@@ -51,7 +51,7 @@ export async function makeWorkspace(given: {
   name: string;
   startCode?: StartCode;
   clock?: Clock;
-  says?: (text: string) => void;
+  says?: ((text: string) => void) | undefined;
   watching?: Workspace['watching'];
   started?: Workspace['started'];
   open?: Workspace['open'];

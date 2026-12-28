@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { Finding } from '../../../../../core/platform/service/statement';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { readPdf } from '../../../../libraries/library-pdf-reader/0.0.1/public';
 import { markPassage, nameOf, removePassages } from '../client/operations';
 import { reads } from '../client/reads';
@@ -52,14 +52,14 @@ test('every passage of the example is in its PDF file', async () => {
 test('a sentence is marked once, in the order of the pages, and taken away again', async () => {
   const { pages } = await readPdf(await bytes('data-quality-policy.pdf'));
   const doc = policy();
-  const last = markPassage(doc, pages[2], pages[2].sentences[1], 'sentence');
-  const first = markPassage(doc, pages[0], pages[0].paragraphs[0], 'paragraph', 'The title');
+  const last = markPassage(doc, nth(pages, 2), nth(nth(pages, 2).sentences, 1), 'sentence');
+  const first = markPassage(doc, nth(pages, 0), nth(nth(pages, 0).paragraphs, 0), 'paragraph', 'The title');
   assert.match(first, /^[0-9a-z]{25}$/);
   assert.deepEqual(
     doc.passages.map(one => one.id),
     [first, last],
   );
-  assert.equal(markPassage(doc, pages[0], pages[0].paragraphs[0], 'paragraph'), first);
+  assert.equal(markPassage(doc, nth(pages, 0), nth(nth(pages, 0).paragraphs, 0), 'paragraph'), first);
   assert.equal(doc.passages.length, 2);
   removePassages(doc, [first]);
   assert.deepEqual(
@@ -89,14 +89,14 @@ test('the service finds a PDF file that is not there, one that is none, and a pa
   })) as readonly Finding[];
   assert.match(present(broken, 'broken').message, /is not shown: it is no PDF file/);
   const doc = await example();
-  doc.passages[0].quote = 'These words are in no page of it.';
-  doc.passages[2].id = doc.passages[1].id;
+  nth(doc.passages, 0).quote = 'These words are in no page of it.';
+  nth(doc.passages, 2).id = nth(doc.passages, 1).id;
   const said = await found(doc);
   assert.deepEqual(
     said.map(one => one.severity),
     ['error', 'warning'],
   );
-  assert.match(said[1].message, /"Missing readings" is no longer in the PDF file/);
+  assert.match(nth(said, 1).message, /"Missing readings" is no longer in the PDF file/);
 });
 
 test('the agent sets the PDF file, reads its pages and finds words in it', async () => {
@@ -152,17 +152,17 @@ test('its passages are items that can be linked, and one takes the id and the na
   const listed = items.items(doc);
   assert.equal(listed.length, 7);
   assert.deepEqual(listed[0], {
-    key: doc.passages[0].id,
-    id: doc.passages[0].id,
+    key: nth(doc.passages, 0).id,
+    id: nth(doc.passages, 0).id,
     name: 'Missing readings',
     path: ['Page 1'],
     what: 'Sentence',
   });
   const updated = present(
-    items.update(doc, { key: doc.passages[0].id, newId: '0000000000000000000000abc', name: 'Gaps' }),
+    items.update(doc, { key: nth(doc.passages, 0).id, newId: '0000000000000000000000abc', name: 'Gaps' }),
     'the document',
   );
-  assert.deepEqual([updated.passages[0].id, updated.passages[0].name], ['0000000000000000000000abc', 'Gaps']);
-  assert.equal(updated.passages[0].quote, doc.passages[0].quote);
+  assert.deepEqual([nth(updated.passages, 0).id, nth(updated.passages, 0).name], ['0000000000000000000000abc', 'Gaps']);
+  assert.equal(nth(updated.passages, 0).quote, nth(doc.passages, 0).quote);
   assert.equal(items.update(doc, { key: 'nobody', name: 'x' }), undefined);
 });

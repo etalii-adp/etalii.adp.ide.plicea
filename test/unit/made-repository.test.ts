@@ -13,6 +13,7 @@ import { after, test } from 'node:test';
 import { memoryFs } from '../../src/core/client/worker/memory-fs';
 import { installLocks } from './locks';
 import { makeRepository, type Made, type MadeCommit } from '../../src/core/git/browser/made';
+import { present } from '../../src/core/platform/present';
 
 process.env.TZ = 'UTC';
 installLocks();
@@ -70,10 +71,13 @@ test('git reads the repository that was made, and its remote', async () => {
   assert.equal(plain(repo, 'rev-parse', '--abbrev-ref', 'develop@{upstream}'), 'origin/develop');
   assert.equal(plain(repo, 'rev-list', '--left-right', '--count', 'develop...origin/develop'), '1\t1');
   assert.equal(
-    plain(repo, 'log', '-1', '--format=%an <%ae> %at %s', ids.second),
+    plain(repo, 'log', '-1', '--format=%an <%ae> %at %s', present(ids.second, 'ids.second')),
     `Priya Nair <priya.nair@example.test> ${Date.parse('2026-03-02T09:00:00Z') / 1000} The commit second`,
   );
-  assert.equal(plain(repo, 'rev-list', '--parents', '-1', ids.merged), `${ids.merged} ${ids.second} ${ids.side}`);
+  assert.equal(
+    plain(repo, 'rev-list', '--parents', '-1', present(ids.merged, 'ids.merged')),
+    `${ids.merged} ${ids.second} ${ids.side}`,
+  );
   assert.deepEqual(plain(repo, 'ls-tree', '-r', '--name-only', 'HEAD').split('\n'), [
     'README.md',
     'examples/atlas/deep/er/file.yaml',

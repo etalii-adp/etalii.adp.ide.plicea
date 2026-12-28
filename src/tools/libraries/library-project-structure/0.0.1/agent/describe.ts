@@ -6,20 +6,22 @@ import { FIGURES, figureName, figureOf } from '../figures';
 import { type StructureLanguage, isSourcePath } from '../language';
 import type { SourceDeclaration } from '../source';
 import type { AgentFiles } from '../../../../../core/platform/service/agent';
+import { nth } from '../../../../../core/platform/present';
 
 export type Doc = StructureDocument;
 type Args = Readonly<Record<string, unknown>>;
 
 export const elementNamed = (doc: Doc, named: string): StructureElement =>
-  doc.elements[
+  nth(
+    doc.elements,
     namedIn(
       doc.elements,
       named,
       'element',
       one => one.id,
       one => calledOf(one),
-    )
-  ];
+    ),
+  );
 export const nameOf = (doc: Doc, id: string): string => {
   const one = doc.elements.find(each => each.id === id);
   return one ? calledOf(one) : `${id} (no such element)`;
@@ -43,7 +45,7 @@ export function relationNamed(doc: Doc, args: Args): StructureRelation {
           : `No relation leads from "${from}" to "${to}".`,
     );
   }
-  return found[0];
+  return nth(found, 0);
 }
 /* a visual by its name, where one is given */
 export function visualArg(args: Args, name: string): string | undefined {

@@ -3,7 +3,7 @@ import { newShortGuidBeside } from '../../../../core/platform/ids';
 export type SectionKind = 'nav' | 'hero' | 'cards' | 'map' | 'chart' | 'form' | 'table' | 'footer' | 'title' | 'drop';
 export interface PageSection {
   /* the id of the section's element in page.html, where it has one: what its line in the page's .adp names it by */
-  id?: string;
+  id?: string | undefined;
   /* its element, as page.html has it */
   html: string;
   /* what the section is called: what its line says, or else its id, or else its element */
@@ -37,5 +37,5 @@ export const known = (section: {
   readonly unbound?: boolean;
 }): boolean => Boolean(section.type || section.component || section.binding || section.refresh || section.unbound);
 
-export const sectionIdOf = (page: { readonly sections: ReadonlyArray<{ readonly id?: string }> }): string =>
+export const sectionIdOf = (page: { readonly sections: ReadonlyArray<{ readonly id?: string | undefined }> }): string =>
   newShortGuidBeside(page.sections.map(section => section.id));

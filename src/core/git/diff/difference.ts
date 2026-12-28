@@ -4,6 +4,7 @@
    shown. Nothing here knows a page. */
 import { stepsWithin } from './lines';
 import { changedWithin, type Piece } from './words';
+import { nth } from '../../platform/present';
 
 export interface DifferenceLine {
   /* a line both texts have, a line of the first alone, a line of the second alone, or lines that are left out */
@@ -17,12 +18,12 @@ export interface DifferenceLine {
 function withWords(lines: readonly DifferenceLine[]): DifferenceLine[] {
   const out = [...lines];
   for (let at = 0; at < out.length;) {
-    if (out[at].mark === ' ') {
+    if (nth(out, at).mark === ' ') {
       at++;
       continue;
     }
     let end = at;
-    while (end < out.length && out[end].mark !== ' ') {
+    while (end < out.length && nth(out, end).mark !== ' ') {
       end++;
     }
     const run = out.slice(at, end);
@@ -33,9 +34,9 @@ function withWords(lines: readonly DifferenceLine[]): DifferenceLine[] {
     );
     let [g, c] = [0, 0];
     for (let line = at; line < end; line++) {
-      const pieces = out[line].mark === '-' ? within.gone[g++] : within.come[c++];
+      const pieces = nth(out, line).mark === '-' ? within.gone[g++] : within.come[c++];
       if (pieces) {
-        out[line] = { ...out[line], pieces };
+        out[line] = { ...nth(out, line), pieces };
       }
     }
     at = end;

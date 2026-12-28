@@ -10,6 +10,7 @@ import type { DocumentIdentity } from '../platform/adp-file';
 import { fail, pairsOf, Unreadable } from './pairs-of';
 import { once, text } from './settings';
 import { quoted, word } from './write-settings';
+import { nth } from '../platform/present';
 
 export interface RepositoryDocument {
   /* the name of the clone's folder, in the workspace's folder */
@@ -31,7 +32,7 @@ export function readRepository(source: string): RepositoryRead {
   try {
     const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
     if (document.errors.length) {
-      fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+      fail(`It is not YAML: ${nth(document.errors, 0).message.split('\n')[0]}`);
     }
     const root = document.contents as Node | null;
     if (root == null) {

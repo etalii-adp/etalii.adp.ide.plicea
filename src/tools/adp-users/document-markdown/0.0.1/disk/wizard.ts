@@ -1,7 +1,10 @@
 /* What a Markdown document brings to the New Project wizard: the documentation a newcomer reads first, and runbooks,
    in the Documentation area. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { present } from '../../../../../core/platform/present';
 import { texts } from 'folder-texts:./templates';
+
+const textOf = (path: string): string => present(texts[path], path);
 
 export const wizard = {
   options: [
@@ -22,8 +25,8 @@ export const wizard = {
       needs: ['docs'],
       about: 'What a newcomer reads first: how the tool is put together, and how to run it.',
       elements: [
-        begun('Architecture', 'doc', texts['console/architecture.md']),
-        begun('Getting started', 'doc', texts['console/getting-started.md']),
+        begun('Architecture', 'doc', textOf('console/architecture.md')),
+        begun('Getting started', 'doc', textOf('console/getting-started.md')),
         group('Decisions', ['doc']),
       ],
       at: 60,
@@ -36,12 +39,12 @@ export const wizard = {
       needs: ['docs'],
       about: 'What a newcomer reads first, and why things are as they are.',
       elements: [
-        begun('Architecture', 'doc', texts['docs/architecture.md']),
-        begun('Getting started', 'doc', texts['docs/getting-started.md']),
+        begun('Architecture', 'doc', textOf('docs/architecture.md')),
+        begun('Getting started', 'doc', textOf('docs/getting-started.md')),
         group(
           'Decisions',
           ['doc'],
-          [begun('The rules are apart from HTTP and the database', 'doc', texts['docs/rules-apart.md'])],
+          [begun('The rules are apart from HTTP and the database', 'doc', textOf('docs/rules-apart.md'))],
         ),
       ],
       at: 60,
@@ -54,7 +57,7 @@ export const wizard = {
       needs: ['docs'],
       about: 'What to do when something fails in production.',
       elements: [
-        group('Runbooks', ['doc'], [begun('The service does not answer', 'doc', texts['docs/service-down.md'])]),
+        group('Runbooks', ['doc'], [begun('The service does not answer', 'doc', textOf('docs/service-down.md'))]),
       ],
       at: 61,
     },

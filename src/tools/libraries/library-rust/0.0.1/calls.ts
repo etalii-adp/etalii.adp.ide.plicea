@@ -398,7 +398,7 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
   });
   /* runs the tests, whose commands write to one output of the console */
   const tested = async (
-    { tests, profile }: { readonly tests: readonly string[]; readonly profile?: Profile },
+    { tests, profile }: { readonly tests: readonly string[]; readonly profile?: Profile | undefined },
     host: ToolServiceHost,
     output: ConsoleOutput,
   ): Promise<Tested> => {

@@ -4,8 +4,9 @@ import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document'
 import { LINK_ICON_WIDTH } from '../../../../ide/ide-links/0.0.1/client/public';
 import { sizeOf } from './sizes';
 import { COLOURS, mapMode } from './operations';
+import { nth } from '../../../../../core/platform/present';
 
-export const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
+export const named = (word: string): string => nth(word, 0).toUpperCase() + word.slice(1);
 
 /* what a mind map asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
@@ -163,14 +164,14 @@ export function laidOut(
   const side = (from: number, to: number, sign: number): void => {
     let top = (height - heightOf(from, to)) / 2;
     for (let i = from; i < to; i++) {
-      const tallness = tall(branches[i], map, linked);
+      const tallness = tall(nth(branches, i), map, linked);
       place(
-        branches[i],
+        nth(branches, i),
         `r.${i}`,
         (sign * rootSize.width) / 2 + sign * NODE.reach,
         top + tallness / 2,
         sign,
-        COLOURS[i % COLOURS.length],
+        nth(COLOURS, i % COLOURS.length),
         root,
         nodes,
         map,

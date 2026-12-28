@@ -7,7 +7,7 @@
    stores for any of its nodes, or hanging below its parent where none is, and never closer to the parent than the least
    gap; so everything beneath a row follows it. Top-left corners, as the registration stores them. Nothing here draws. */
 import type { AbmNode, Behavior } from './abm-shapes';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* every node is 200 by 60; neighbouring subtrees are 28 apart, a parent's bottom 56 above its children's top */
 export const NODE = { width: 200, height: 60 } as const;
@@ -33,14 +33,17 @@ function pack(outlines: readonly Outline[], gap: number): { offsets: number[]; o
     if (combined.length) {
       offset = -Infinity;
       for (let depth = 0; depth < Math.min(combined.length, outline.length); depth++) {
-        offset = Math.max(offset, combined[depth].right + gap - outline[depth].left);
+        offset = Math.max(offset, nth(combined, depth).right + gap - nth(outline, depth).left);
       }
     }
     offsets.push(offset);
     outline.forEach((level, depth) => {
       const [left, right] = [level.left + offset, level.right + offset];
       if (depth < combined.length) {
-        combined[depth] = { left: Math.min(combined[depth].left, left), right: Math.max(combined[depth].right, right) };
+        combined[depth] = {
+          left: Math.min(nth(combined, depth).left, left),
+          right: Math.max(nth(combined, depth).right, right),
+        };
       } else {
         combined.push({ left, right });
       }
@@ -64,8 +67,8 @@ export function computed(behavior: Behavior): Map<string, Corner> {
       outlines.set(node.id, [{ left: 0, right: NODE.width }]);
       continue;
     }
-    const left = (placed[0] + placed[placed.length - 1]) / 2;
-    placed.forEach((at, i) => offsets.set(node.children[i], at - left));
+    const left = (nth(placed, 0) + nth(placed, placed.length - 1)) / 2;
+    placed.forEach((at, i) => offsets.set(nth(node.children, i), at - left));
     outlines.set(node.id, [
       { left: 0, right: NODE.width },
       ...outline.map(level => ({ left: level.left - left, right: level.right - left })),
@@ -84,7 +87,7 @@ export function computed(behavior: Behavior): Map<string, Corner> {
     }
   };
   behavior.roots.forEach((root, i) => {
-    place(root.id, rootLefts[i], 0);
+    place(root.id, nth(rootLefts, i), 0);
   });
   const shift = corners.size ? Math.min(...[...corners.values()].map(corner => corner.x)) : 0;
   for (const corner of corners.values()) {
@@ -237,8 +240,8 @@ export function dropOf(
     );
     return { left: Math.min(...xs), right: Math.max(...xs) + NODE.width };
   };
-  const first = extent(row[0]);
-  const gap = row.length > 1 ? extent(row[1]).left - first.right : 0;
+  const first = extent(nth(row, 0));
+  const gap = row.length > 1 ? extent(nth(row, 1)).left - first.right : 0;
   const order = [...others];
   order.splice(to, 0, id);
   const offsets = new Map<string, { dx: number; dy: number }>();

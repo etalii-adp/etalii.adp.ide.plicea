@@ -12,6 +12,7 @@ import type {
 } from '../../../../core/platform/service/tool-service';
 import type { ToolFound } from '../../../../core/platform/service/tool-call';
 import { named, tool as declared } from './tool';
+import { nonEmpty } from '../../../../core/platform/present';
 
 export const SETTING = {
   program: 'program',
@@ -101,7 +102,7 @@ export const found: Readonly<Record<string, ToolFound>> = {
     const said = ran.out.trim();
     if (ran.code !== 0 || !said) {
       throw new Error(
-        `Python does not say its version: ${(ran.err || ran.out).trim().split(/\r?\n/)[0] || `it ended with exit code ${ran.code}`}`,
+        `Python does not say its version: ${nonEmpty((nonEmpty(ran.err) ?? ran.out).trim().split(/\r?\n/)[0]) ?? `it ended with exit code ${ran.code}`}`,
       );
     }
     return `Python ${said}`;

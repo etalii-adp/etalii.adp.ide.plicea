@@ -17,7 +17,7 @@ export interface CommitList {
   /* the repository its files are of: nothing for the project's own, and that of a link by the id of the link; and what
      it is called, where there is more than one to tell apart */
   readonly root: string;
-  readonly repository?: string;
+  readonly repository?: string | undefined;
   readonly name: string;
   readonly active: boolean;
   readonly unversioned: boolean;
@@ -130,7 +130,7 @@ export interface PlacedList {
 
 /* a repository with its changelists; one with no name is the only one there is, and is no row */
 export interface CommitRepository {
-  readonly repository?: string;
+  readonly repository?: string | undefined;
   readonly root: string;
   readonly lists: PlacedList[];
 }

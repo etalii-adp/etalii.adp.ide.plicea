@@ -3,7 +3,7 @@
 import { inSentence as sentence } from '../../../storage/rules/names-and-paths';
 import { pageStorage } from './storage';
 import type { Item, KindInfo, KindName, ToolName } from './types';
-import { nonEmpty } from '../../../platform/present';
+import { nonEmpty, present } from '../../../platform/present';
 
 /* The kinds whose tool is switched off for the project that is open (the "Tools" page of the Settings dialog): their
    tool is not loaded, and an item of such a kind shows as its text, as a kind of no tool here does. */
@@ -67,11 +67,11 @@ export const WORD: Record<ToolName, string> = new Proxy(
 );
 
 /* the kinds a level takes: what it says itself, or what every level takes */
-export const acceptsOf = (level: { accepts?: readonly KindName[] }): readonly KindName[] =>
+export const acceptsOf = (level: { accepts?: readonly KindName[] | undefined }): readonly KindName[] =>
   level.accepts ?? pageStorage().catalogue.defaultAccepts;
 /* the colour the icon of an item is drawn in: the one that was chosen for it, or else the one of its kind. A file of
    the File System view is of no kind. */
 export const iconColour = (item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string =>
-  item.pseudo ? 'muted' : (nonEmpty(item.colour) ?? KINDS[item.kind].colour);
+  item.pseudo ? 'muted' : (nonEmpty(item.colour) ?? present(KINDS[item.kind], 'KINDS[item.kind]').colour);
 /* a kind's label as it reads inside a sentence */
-export const inSentence = (kind: KindName): string => sentence(KINDS[kind].label);
+export const inSentence = (kind: KindName): string => sentence(present(KINDS[kind], 'KINDS[kind]').label);

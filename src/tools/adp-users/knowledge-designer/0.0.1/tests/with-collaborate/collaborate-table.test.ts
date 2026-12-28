@@ -15,7 +15,7 @@ import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public
 import { ordersOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { applied, changeOf, mergedChange, sentChange, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { standIn } from '../../../../../../../test/support/stand-in';
 
 const table = (): KnowledgeTableDocument => ({
@@ -108,7 +108,7 @@ test('the orders of a list keep what they can, and a moved row is the only objec
   assert.deepEqual(ordersOf(['x', 'y'], new Map()), [1, 2]);
   const before = tableSharedOf(ordersOf, table());
   const moved = table();
-  moved.rows = [moved.rows[2], moved.rows[0], moved.rows[1]];
+  moved.rows = [nth(moved.rows, 2), nth(moved.rows, 0), nth(moved.rows, 1)];
   const change = changeOf(before, tableSharedOf(ordersOf, moved, before), TABLE_LINES);
   assert.deepEqual(
     change.set.map(object => object.id),
@@ -123,9 +123,9 @@ test('the orders of a list keep what they can, and a moved row is the only objec
 test('two people who change two cells of one row both keep their change, and Undo takes back only its own cell', () => {
   const before = tableSharedOf(ordersOf, table());
   const named = table();
-  named.rows[1].cells = [{ property: 'name', text: 'Meters' }];
+  nth(named.rows, 1).cells = [{ property: 'name', text: 'Meters' }];
   const sized = table();
-  present(sized.rows[1].cells, 'sized.rows[1].cells').push({ property: 'size', number: 3 });
+  present(nth(sized.rows, 1).cells, 'sized.rows[1].cells').push({ property: 'size', number: 3 });
   const one = sentChange(changeOf(before, tableSharedOf(ordersOf, named, before), TABLE_LINES), before, TABLE_LINES);
   const two = sentChange(changeOf(before, tableSharedOf(ordersOf, sized, before), TABLE_LINES), before, TABLE_LINES);
   /* each travels as its lines and is read back at the host */
@@ -142,13 +142,13 @@ test('two people who change two cells of one row both keep their change, and Und
   const second = mergedChange(middle, read(two), TABLE_LINES);
   steps.did('bo', 'Size', middle, second);
   const after = applied(middle, second, TABLE_LINES);
-  assert.deepEqual(tableDocOf(after).rows[1].cells, [
+  assert.deepEqual(nth(tableDocOf(after).rows, 1).cells, [
     { property: 'name', text: 'Meters' },
     { property: 'size', number: 3 },
   ]);
   const taken = steps.undo('ana', after);
   assert.ok('change' in taken);
-  assert.deepEqual(tableDocOf(applied(after, taken.change, TABLE_LINES)).rows[1].cells, [
+  assert.deepEqual(nth(tableDocOf(applied(after, taken.change, TABLE_LINES)).rows, 1).cells, [
     { property: 'name', text: 'Smart meters' },
     { property: 'size', number: 3 },
   ]);
@@ -209,13 +209,13 @@ test('a knowledge table is shared: Collaborate is offered on it, and every page 
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames Hydrogen while Bo adds a row and the host moves Smart meters to the top */
   const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
-  present(renamed.rows[0].cells, 'renamed.rows[0].cells')[0].text = 'Green hydrogen';
+  nth(present(nth(renamed.rows, 0).cells, 'renamed.rows[0].cells'), 0).text = 'Green hydrogen';
   ana.collaboration.changed(renamed, 'Change');
   const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.rows.push({ id: 'd', cells: [{ property: 'name', text: 'Heat pumps' }] });
   bo.collaboration.changed(grown, 'Change');
   const moved = structuredClone(host.doc());
-  moved.rows = [moved.rows[1], moved.rows[0], moved.rows[2]];
+  moved.rows = [nth(moved.rows, 1), nth(moved.rows, 0), nth(moved.rows, 2)];
   await present(host.hostings.of(TABLE), 'host.hostings.of(TABLE)').collaboration.hostChanged(moved, 'Change');
   await settle();
   assert.deepEqual(
@@ -231,7 +231,7 @@ test('a knowledge table is shared: Collaborate is offered on it, and every page 
     host.doc().rows.map(row => row.id),
     ['b', 'a', 'c'],
   );
-  assert.equal(present(host.doc().rows[1].cells, 'host.doc().rows[1].cells')[0].text, 'Green hydrogen');
+  assert.equal(nth(present(nth(host.doc().rows, 1).cells, 'host.doc().rows[1].cells'), 0).text, 'Green hydrogen');
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   await host.hostings.stopAll();
 });

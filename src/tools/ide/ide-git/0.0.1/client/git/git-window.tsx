@@ -14,7 +14,7 @@ import type { VNode } from 'preact';
 import { Ref } from './ref.tsx';
 import { ico } from '../../../../ide-symbols/0.0.1/client/public';
 import { KINDS, iconColour } from '../reach';
-import { nonEmpty } from '../../../../../../core/platform/present';
+import { nonEmpty, present } from '../../../../../../core/platform/present';
 
 /* filters are what the three filter buttons say; head is the row of what is checked out, more says that the log goes
    on after what is read of it, and shown the commit whose details show; sizes is how wide the branches and the
@@ -254,7 +254,10 @@ export const Git = ({
             <>
               {node ? (
                 <div>
-                  {ico(nonEmpty(node.icon) ?? KINDS[node.kind].icon, 'c-' + iconColour(node))}
+                  {ico(
+                    nonEmpty(node.icon) ?? present(KINDS[node.kind], 'KINDS[node.kind]').icon,
+                    'c-' + iconColour(node),
+                  )}
                   <span class={'nm v' + vcs}>{node.name}</span>
                 </div>
               ) : (

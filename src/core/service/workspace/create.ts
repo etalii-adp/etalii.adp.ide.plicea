@@ -7,7 +7,8 @@ import { writeProject } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '../../disk/root-files';
 import type { CatalogueSnapshot, ProjectWizard } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { newShortGuid } from '../../storage/ids';
-import { present } from '../../platform/present';
+import { stated } from '../../platform/fields';
+import { nth, present } from '../../platform/present';
 
 export { asFolder, keptAs, startedAs } from '../common/given';
 
@@ -35,22 +36,23 @@ export function newProject(
 ): NewProject {
   const kinds = new Map(real.kinds.map(kind => [kind.name, kind]));
   const plan = planOf(wizard, kind => kinds.get(kind), name, request);
-  const given = (planned: Planned): Given => ({
-    id: newShortGuid(),
-    name: planned.name,
-    kind: planned.kind,
-    icon: planned.icon,
-    disk: planned.file,
-    accepts: planned.accepts,
-    document: planned.document,
-    tools: planned.tools,
-    children: planned.children.map(given),
-  });
+  const given = (planned: Planned): Given =>
+    stated({
+      id: newShortGuid(),
+      name: planned.name,
+      kind: planned.kind,
+      icon: planned.icon,
+      disk: planned.file,
+      accepts: planned.accepts,
+      document: planned.document,
+      tools: planned.tools,
+      children: planned.children.map(given),
+    });
   const root = partOf(given(plan.root), '', kinds);
   /* what the builds of the code leave behind is ignored in the area of that code alone: an item elsewhere may well be
      called Build */
   const ignored = plan.root.children.flatMap((area, at) => {
-    const disk = present(root.folder, 'root.folder').parts[at].disk;
+    const disk = nth(present(root.folder, 'root.folder').parts, at).disk;
     return [...new Set(ignoredIn(area))].map(pattern => `/${disk}/**/${pattern}`);
   });
   present(root.folder, 'root.folder').beside.set(IGNORE_FILE, newIgnoreFile(ignored));

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { DependencyDocument } from '../document';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -49,11 +49,11 @@ test('the agent adds a node beside another, depending on what it names, and the 
   });
   assert.deepEqual(before, START);
   const doc = present(done.document, 'done.document');
-  const node = doc.elements[2];
+  const node = nth(doc.elements, 2);
   assert.deepEqual([node.label, node.x, node.row, node.state, node.owner], ['Database', 480, 0, 'todo', 'Ana']);
-  assert.deepEqual([doc.relations[1].from, doc.relations[1].to], ['auth', node.id]);
+  assert.deepEqual([nth(doc.relations, 1).from, nth(doc.relations, 1).to], ['auth', node.id]);
   assert.match(done.said, /Added "Database" \(id [a-z0-9]{25}\) at x 480, row 0/);
-  assert.equal(READS.depgraph(doc), undefined);
+  assert.equal(present(READS.depgraph, 'READS.depgraph')(doc), undefined);
 });
 
 test('the agent adds several nodes in a chain, changes and takes them away', () => {
@@ -81,7 +81,7 @@ test('the agent adds several nodes in a chain, changes and takes them away', () 
     "run(chained, 'change_node', { node: 'Build', row: 3, x: 2...",
   );
   assert.deepEqual(
-    [moved.elements[3].label, moved.elements[3].x, moved.elements[3].row, moved.elements[3].state],
+    [nth(moved.elements, 3).label, nth(moved.elements, 3).x, nth(moved.elements, 3).row, nth(moved.elements, 3).state],
     ['Build it', 250, 3, 'blocked'],
   );
   const removed = run(moved, 'remove_node', { node: 'Build it' });
@@ -98,7 +98,7 @@ test('the agent makes, changes and takes away dependencies, by their id or their
     "run(doc, 'change_dependency', { dependency: 'r1', turned:...",
   );
   assert.deepEqual(
-    [turned.relations[0].from, turned.relations[0].to, turned.relations[0].label],
+    [nth(turned.relations, 0).from, nth(turned.relations, 0).to, nth(turned.relations, 0).label],
     ['auth', 'api', undefined],
   );
   const gone = present(

@@ -13,6 +13,7 @@ import { DEEPEST, DEPTH, ITEM, LEVEL, MOST_LINES, ON_CANVAS, maybeWords, whole, 
 import { Solution } from '../../../../storage/gen/adp/storage/v1/solution_pb';
 import { options } from '../../../common/catalogue/kinds';
 import { Levels } from '../../../../storage/gen/adp/storage/v1/levels_pb';
+import { stated } from '../../../../platform/fields';
 
 /** The functions of the hierarchy and of the canvas of its levels, for the person whose call asked. */
 export function hierarchyTools(
@@ -361,7 +362,7 @@ export function hierarchyTools(
     },
   };
 
-  const colours = options()['note-colours'];
+  const colours = present(options()['note-colours'], "options()['note-colours']");
   const COLOUR = { type: 'string', description: 'Its colour.', enum: colours } as const;
   const addNote: AgentTool = {
     name: 'canvas_add_note',
@@ -514,7 +515,11 @@ export function hierarchyTools(
         if (!note) {
           return { said: `"${child.found.name}" shows as its card already.`, changed: [] };
         }
-        await server.run(Levels.method.removeNote, { projectId, itemId: level.id, noteId: note.id }, nextCall());
+        await server.run(
+          Levels.method.removeNote,
+          stated({ projectId, itemId: level.id, noteId: note.id }),
+          nextCall(),
+        );
         return {
           said: `"${child.found.name}" shows as its card again.`,
           changed: [level.id],

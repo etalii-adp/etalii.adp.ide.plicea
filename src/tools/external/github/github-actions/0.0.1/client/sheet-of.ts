@@ -29,6 +29,7 @@ import {
 import { EVENTS, eventLabel, eventOf } from '../format/events';
 import { iconOfEvent } from './ways';
 import { iconOfStep, underJob } from './added-from';
+import { nth } from '../../../../../../core/platform/present';
 
 /* ---- the Properties --------------------------------------------------------------------------------------------- */
 
@@ -121,7 +122,7 @@ export function sheetOf(
                 (text, to) => {
                   const match = /^([\w.-]+)[ \t]*[=:]([\s\S]*)$/.exec(to.trim());
                   return match
-                    ? setValue(text, element, what, match[1], match[2].trim())
+                    ? setValue(text, element, what, nth(match, 1), nth(match, 2).trim())
                     : { refused: `Write it as name=value; "${to.trim()}" has no =.` };
                 },
                 'name=value',
@@ -204,7 +205,7 @@ export function sheetOf(
                       true,
                     ),
                   ]
-                : [filter[0].toUpperCase() + filter.slice(1), held.join(', ') || 'None. They are added as text.'];
+                : [nth(filter, 0).toUpperCase() + filter.slice(1), held.join(', ') || 'None. They are added as text.'];
             }),
           ],
         ],

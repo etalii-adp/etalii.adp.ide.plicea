@@ -28,7 +28,7 @@ export const PAGE_CSS = 'page.css';
 /* what a section is called when no line says: its id, or else its element */
 const unnamed = (id: string | undefined, tag: string): string => nonEmpty(id) ?? `<${tag}>`;
 /* the name of the element a section is, from its source */
-const tagOf = (html: string): string => /^<([A-Za-z][^\s/>]*)/.exec(html)?.[1].toLowerCase() ?? 'section';
+const tagOf = (html: string): string => /^<([A-Za-z][^\s/>]*)/.exec(html)?.[1]?.toLowerCase() ?? 'section';
 
 /* The page of a folder, from what its `.adp` says, the sections of its `page.html` and the text of its `page.css`; or
    what is wrong between the two files: a line that names a section `page.html` does not hold. */

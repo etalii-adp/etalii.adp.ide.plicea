@@ -37,6 +37,7 @@ import type {
   ScribblesText,
   ScribblesWords,
 } from '../document';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* a tenth is as fine as a place, a size and a point are kept */
 export const tenth = (value: number): number => {
@@ -71,7 +72,7 @@ const streamOf = (found: Keys, streams: Record<string, string> | undefined, key:
   const of = `${what}, ${key}`;
   const numbers =
     streams && Object.hasOwn(streams, key)
-      ? streams[key]
+      ? present(streams[key], 'streams[key]')
           .split(',')
           .map(part => part.trim())
           .filter((part, _index, all) => part !== '' || all.length > 1)
@@ -319,7 +320,7 @@ export function objectOf(
       if (bend.length !== 2) {
         fail(`${what}, bend holds ${bend.length} numbers, and is a place: [x, y].`);
       }
-      line.bend = [bend[0], bend[1]];
+      line.bend = [nth(bend, 0), nth(bend, 1)];
     }
     return Object.assign(line, lookOf(all, what), wordsOf(all, what, true));
   }

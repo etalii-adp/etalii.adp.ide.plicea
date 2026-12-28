@@ -30,7 +30,7 @@ import { stat } from 'node:fs/promises';
 import { readBytes } from '../../../../files';
 import { carryOut, inTurn } from '../history';
 import { refusedIn } from '../../../../disk/names';
-import { present } from '../../../../platform/present';
+import { nth, present } from '../../../../platform/present';
 import { followed, save, saveFolder, saving } from './saving';
 
 /* where the document of an item is written by its tool, whether it is written as a tool writes, and whether it is the bytes
@@ -302,14 +302,14 @@ export function serveContent(workspace: Workspace): void {
     return inTurn(project, async () => {
       const saved: Array<Awaited<ReturnType<typeof saving>>> = [];
       for (const [at, { path, byTool, beside, binary }] of files.entries()) {
-        const { baseVersion, text: now } = request.documents[at];
+        const { baseVersion, text: now } = nth(request.documents, at);
         saved.push(await saving(project, path, baseVersion, now, byTool, beside, binary));
       }
       const steps = saved.flatMap(one => (one.step ? [one.step] : []));
       const paths = files.map(one => one.path);
       for (const [at, { path }] of files.entries()) {
-        if (saved[at].step && !files[at].binary) {
-          steps.push(...(await followed(workspace, project, path, request.documents[at].text, paths)));
+        if (nth(saved, at).step && !nth(files, at).binary) {
+          steps.push(...(await followed(workspace, project, path, nth(request.documents, at).text, paths)));
         }
       }
       const label = request.label || `Edit ${files.map(file => file.name).join(', ')}`;

@@ -2,7 +2,7 @@
 import type { Lyrics, MusicEvent, Pitch, Score, Staff, StaffGroup } from '../model/types';
 import { type Edited, MUSIC, type Splice, type Texts, fromKey, scoreOfTexts, settled, written } from './settled';
 import { named, nothing } from './pitches-and-durations';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { nameOf } from './pitch';
 
 /* the staves of a score, in every book, from the top */
@@ -171,7 +171,7 @@ function signatureAt(
   event: MusicEvent,
   kind: 'clef' | 'key' | 'time',
   inBar: boolean,
-): { replace?: MusicEvent; before?: MusicEvent } {
+): { replace?: MusicEvent; before?: MusicEvent | undefined } {
   const events = voice.events;
   const at = events.indexOf(event);
   if (inBar) {
@@ -193,12 +193,15 @@ function signatureAt(
   }
   for (let index = at; index >= 0; index--) {
     if (present(events[index], 'events[index]').kind === kind) {
-      return { replace: events[index] };
+      return { replace: nth(events, index) };
     }
   }
   return { before: events.find(one => MUSIC.has(one.kind)) };
 }
-function signatureSplice(at: { replace?: MusicEvent; before?: MusicEvent }, text: string): Splice | undefined {
+function signatureSplice(
+  at: { replace?: MusicEvent; before?: MusicEvent | undefined },
+  text: string,
+): Splice | undefined {
   if (at.replace) {
     return { file: at.replace.from.file, start: at.replace.from.start, end: at.replace.from.end, text };
   }

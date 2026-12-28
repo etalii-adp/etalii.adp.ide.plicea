@@ -36,7 +36,7 @@ export const Line = ({
   value: string;
   commit: (value: string) => void;
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   locked: boolean;
   secret?: boolean;
   number?: { least?: number; most?: number };
@@ -72,7 +72,7 @@ export const Long = ({
   value: string;
   commit: (value: string) => void;
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   locked: boolean;
 }): VNode => (
   <textarea
@@ -254,7 +254,7 @@ export const Messages = ({
   value: readonly Message[];
   commit: (by: (now: readonly Message[]) => Message[]) => void;
   locked: boolean;
-  plain?: boolean;
+  plain?: boolean | undefined;
 }): VNode => (
   <div class="nc-messages">
     {value.map((one, at) => (

@@ -5,6 +5,7 @@ import { hmac } from '@noble/hashes/hmac.js';
 import { sha1 } from '@noble/hashes/legacy.js';
 import { scrypt as scryptOf } from '@noble/hashes/scrypt.js';
 import { sha256, sha512 } from '@noble/hashes/sha2.js';
+import { nth } from '../../../platform/present';
 
 const HASHES: Partial<Record<string, typeof sha1 | typeof sha256 | typeof sha512>> = { sha1, sha256, sha512 };
 const encoder = new TextEncoder();
@@ -58,7 +59,7 @@ export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
   }
   let differs = 0;
   for (let i = 0; i < a.length; i++) {
-    differs |= a[i] ^ b[i];
+    differs |= nth(a, i) ^ nth(b, i);
   }
   return differs === 0;
 }

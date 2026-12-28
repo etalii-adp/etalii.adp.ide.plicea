@@ -137,7 +137,7 @@ const Stat = ({
   label: string;
   value: string;
   note?: string;
-  mark?: VNode;
+  mark?: VNode | undefined;
   act?: () => void;
 }): VNode => (
   <button type="button" class="sa-stat" disabled={!act} onClick={act}>

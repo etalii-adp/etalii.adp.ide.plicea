@@ -4,9 +4,10 @@
    a commit, the branches and tags, the remotes, or nothing. */
 import type { RefRead } from './status';
 import { git } from './answers';
+import { nth } from '../../platform/present';
 
 /* the commit that is checked out; refused where there is none */
-export const headCommit = async (tree: string): Promise<string> => (await git().log(tree, 1, 0, 'HEAD', ''))[0].hash;
+export const headCommit = async (tree: string): Promise<string> => nth(await git().log(tree, 1, 0, 'HEAD', ''), 0).hash;
 
 /* the branches and the tags of a repository, with what each follows */
 export const refsOf = async (repository: string): Promise<RefRead[]> => git().refs(repository);

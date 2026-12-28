@@ -1,5 +1,5 @@
 /* How an item is named on the disk, and the path a name gives. */
-import { present, nonEmpty } from '../../platform/present';
+import { nonEmpty, nth, present } from '../../platform/present';
 
 /* the files a folder has beside its elements: its settings, what a person set for themselves, and what a tool keeps to
    show it faster */
@@ -61,11 +61,11 @@ export interface Kept {
    is kept, and the repository it is linked in from, with the folder in that repository where it names one */
 export interface Element {
   readonly name: string;
-  readonly file?: string;
+  readonly file?: string | undefined;
   readonly folder: boolean;
   readonly kept: Kept;
-  readonly repository?: string;
-  readonly root?: string;
+  readonly repository?: string | undefined;
+  readonly root?: string | undefined;
 }
 /* what a link names the repository its project is in by */
 export const OWN_REPOSITORY = '.';
@@ -84,7 +84,7 @@ export const tidied = (path: string): string =>
   path
     .split('/')
     .reduce<string[]>((parts, part) => {
-      if (part === '..' && parts.length && !['', '..'].includes(parts[parts.length - 1])) {
+      if (part === '..' && parts.length && !['', '..'].includes(nth(parts, parts.length - 1))) {
         return parts.slice(0, -1);
       }
       return part === '.' ? parts : [...parts, part];
@@ -160,7 +160,7 @@ export const inherited = <T, V>(
 export const inSentence = (label: string): string =>
   /^(?:[A-Z][A-Z0-9#]+|Gartner|Markdown|Python|TypeScript|Wardley) /.test(label)
     ? label
-    : label[0].toLowerCase() + label.slice(1);
+    : nth(label, 0).toLowerCase() + label.slice(1);
 
 /* whether the New Project wizard offers a recipe for a size and the options that were chosen */
 export const fits = (

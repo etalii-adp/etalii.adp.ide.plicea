@@ -4,6 +4,7 @@
 import Ajv2020 from 'ajv/dist/2020.js';
 import type { ToolOffer } from '../../../../../core/platform/service/tool-service';
 import type { Judging } from '../model/rules';
+import { nth } from '../../../../../core/platform/present';
 
 const MOST_TEXT = 5000;
 /* whether an expression can take long on a text it does not match: where a group repeats that holds a repetition or a
@@ -14,7 +15,7 @@ function isTangled(source: string): boolean {
   let isSet = false;
   let closed = false;
   for (let at = 0; at < source.length; at++) {
-    const sign = source[at];
+    const sign = nth(source, at);
     const holds = closed;
     closed = false;
     if (sign === '\\') {

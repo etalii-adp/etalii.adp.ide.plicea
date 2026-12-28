@@ -1,6 +1,6 @@
 /* The stores, as a page uses them: what they read, that a command shows in the views a page already holds, and that a
    second page hears of it. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -169,13 +169,13 @@ test('a document arrives after it was asked for, and what is written of it is ta
   doc.objects[0] = { id: 'n0', text: 'meterNumber' };
   await project.content.write(notes, doc);
   assert.equal(
-    present(project.content.doc<TestNoteDocument>(notes), 'the one asked of project').objects[0].text,
+    nth(present(project.content.doc<TestNoteDocument>(notes), 'the one asked of project').objects, 0).text,
     'meterNumber',
   );
   await until(() => notes.vcs === 'M', 'the note does not show as changed');
   await project.history.undo();
   await until(
-    () => project.content.doc<TestNoteDocument>(notes)?.objects[0].text === read.objects[0].text,
+    () => project.content.doc<TestNoteDocument>(notes)?.objects[0]?.text === nth(read.objects, 0).text,
     'what was written was not taken back',
   );
 });
@@ -215,7 +215,7 @@ test('a document that changes while it is first read shows as it is after the ch
   answer();
   await until(() => !!two.project.content.doc(theirs), 'the note was not read on the second page');
   assert.equal(
-    present(two.project.content.doc<TestNoteDocument>(theirs), 'the one asked of two').objects[0].text,
+    nth(present(two.project.content.doc<TestNoteDocument>(theirs), 'the one asked of two').objects, 0).text,
     'changed meanwhile',
   );
 });
@@ -237,7 +237,7 @@ test('a second page hears of a change once, and a write on what is no longer the
   await one.project.content.write(notes, doc);
   /* the second page is told of the change, and both of what git says of it then */
   await until(
-    () => two.project.content.doc<TestNoteDocument>(theirs)?.objects[0].text === 'meterNumber',
+    () => two.project.content.doc<TestNoteDocument>(theirs)?.objects[0]?.text === 'meterNumber',
     'the second page did not hear of the change',
   );
   await until(() => theirs.vcs === 'M', 'the note does not show as changed in the second page');
@@ -260,7 +260,7 @@ test('a second page hears of a change once, and a write on what is no longer the
 test('a level keeps how it shows and where its cards are, for this person', async () => {
   const { project, server } = await page();
   const level = named(project, 'Sources');
-  const card = present(level.children, 'level.children')[0];
+  const card = nth(present(level.children, 'level.children'), 0);
   await project.levels.setLayout(level, new Map([[card.id, { x: 12, y: 34 }]]));
   assert.deepEqual(present(level.own, 'level.own').get(card.id), { x: 12, y: 34 });
   await project.levels.resetLayout(level);
@@ -295,7 +295,7 @@ test('the notes of a level show on its item, for the page that changed them and 
   const two = await page(one.server);
   /* the notes the example starts with, with a moment for when each was added */
   const root = one.project.solution.root;
-  const [first] = present(root.notes, 'root.notes');
+  const [first] = leading(present(root.notes, 'root.notes'), 1);
   assert.equal(first.author, 'Priya Nair');
   assert.ok(
     first.addedAt instanceof Date &&
@@ -311,7 +311,7 @@ test('the notes of a level show on its item, for the page that changed them and 
     [note.x, note.y, note.width, note.height, note.colour, note.text, note.author],
     [40, 50, 220, 150, 'green', 'Hello', one.storage.identity.user.name],
   );
-  await until(() => there.notes?.[0].id === note.id, 'the second page did not hear of the note');
+  await until(() => there.notes?.[0]?.id === note.id, 'the second page did not hear of the note');
   await until(() => level.vcs === 'M', 'the level does not show as changed');
   assert.ok(two.told() >= 1);
 
@@ -319,9 +319,9 @@ test('the notes of a level show on its item, for the page that changed them and 
     text: '**Hello**',
     box: { x: 1, y: 2, width: 300, height: 200 },
   });
-  await until(() => level.notes?.[0].text === '**Hello**', 'the first page did not hear of the note');
+  await until(() => level.notes?.[0]?.text === '**Hello**', 'the first page did not hear of the note');
   /* read each time anew, since what is on the level changes between */
-  const noteNow = (): Note => present(level.notes, 'the notes of the level')[0];
+  const noteNow = (): Note => nth(present(level.notes, 'the notes of the level'), 0);
   assert.deepEqual([noteNow().text, noteNow().x, noteNow().width, noteNow().colour], ['**Hello**', 1, 300, 'green']);
   await one.project.levels.removeNote(level, note.id);
   assert.equal(level.notes, undefined);
@@ -340,7 +340,7 @@ test('a commit takes the chosen files and clears their marks, and what a push wo
   const before = project.git.commits.length;
   assert.equal((await project.git.commit('Work', files, false)).message, `Committed ${files.length} files to develop`);
   assert.equal(project.git.commits.length, before + 1);
-  assert.equal(project.git.commits[0].message, 'Work');
+  assert.equal(nth(project.git.commits, 0).message, 'Work');
   assert.deepEqual(
     project.git.changes.map(c => c.item),
     [keep.item],
@@ -352,8 +352,8 @@ test('a commit takes the chosen files and clears their marks, and what a push wo
     ['develop', 'origin', 'develop', false, false],
   );
   assert.equal(going.commits.length, project.git.ahead);
-  assert.equal(going.commits[0].message, 'Work');
-  assert.ok(going.commits[0].files.length > 0 && going.commits[0].files.every(file => file.path && file.vcs));
+  assert.equal(nth(going.commits, 0).message, 'Work');
+  assert.ok(nth(going.commits, 0).files.length > 0 && nth(going.commits, 0).files.every(file => file.path && file.vcs));
   assert.ok(going.commits.every(commit => commit.hash && commit.author && !Number.isNaN(commit.at.getTime())));
   /* the remote has more: the push is rejected, which the page answers with "Push Rejected" */
   const push = await refused(project.git.push());
@@ -449,7 +449,7 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
   const kept = (holds: (commit: Commit) => boolean, of = whole): string[] =>
     of.filter(hash => holds(present(by.get(hash), 'by.get(hash)')));
   /* the last commit of the examples is the build's, made of what the examples hold, so its hash changes with them */
-  const head = whole[0];
+  const head = nth(whole, 0);
   /* origin/develop: the merge of the outage map */
   /* the commits by their subject: their hashes are made from what the examples hold, so they change with them */
   const subject = (text: string): string =>
@@ -544,14 +544,20 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
     git.changes.flatMap(change => change.files.map(file => ({ item: change.item, file: file.file }))),
     false,
   );
-  const work = git.commits[0].hash;
+  const work = nth(git.commits, 0).hash;
   assert.match((await git.cherryPick(bind)).message, new RegExp(`^Cherry-pick successful: ${bind} `));
   assert.deepEqual(
-    [git.commits.length, git.commits[0].author, git.commits[0].committer, git.commits[0].parents, git.ahead],
+    [
+      git.commits.length,
+      nth(git.commits, 0).author,
+      nth(git.commits, 0).committer,
+      nth(git.commits, 0).parents,
+      git.ahead,
+    ],
     [15, 'Priya Nair', one.storage.identity.user.name, [work], 3],
   );
-  const picked = git.commits[0].hash;
-  await until(() => two.project.git.commits[0].hash === picked, 'the second page did not hear of the commit');
+  const picked = nth(git.commits, 0).hash;
+  await until(() => nth(two.project.git.commits, 0).hash === picked, 'the second page did not hear of the commit');
   assert.deepEqual(
     [(await git.readCommit(picked)).committer, (await git.readCommit(bind)).committer],
     [one.storage.identity.user.name, ''],
@@ -564,7 +570,7 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
   assert.equal(git.changes.length, 0);
   await git.reset(merged, 'soft');
   assert.deepEqual([git.ahead, git.behind, said()[0]], [0, 0, merged]);
-  await until(() => two.project.git.commits[0].hash === merged, 'the second page did not hear of the reset');
+  await until(() => nth(two.project.git.commits, 0).hash === merged, 'the second page did not hear of the reset');
 });
 
 test('validation and runs answer in words, and the window keeps its state', async () => {
@@ -601,7 +607,7 @@ test('in a storage that holds nothing yet a project is made to work in', async (
   const { storage } = await (await fresh('nothing')).storage('icons');
   await storage.projects.create({ name: 'Nothing yet', sizeId: 'console', optionIds: [], recipeIds: [] });
   assert.equal(storage.projects.list.length, 1);
-  const project = await opened(storage, storage.projects.list[0].id);
+  const project = await opened(storage, nth(storage.projects.list, 0).id);
   const root = project.solution.root;
   assert.equal(project.status.problems.length, 0);
   const made = await project.solution.add(root, 'group');

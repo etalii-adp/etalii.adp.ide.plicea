@@ -20,7 +20,7 @@ import { FILE } from '../../../../loader/system';
 import { shortGuidOf } from '../../../../storage/ids';
 import { openedProject } from '../storage';
 import { KINDS } from '../kinds';
-import { present } from '../../../../platform/present';
+import { nth, present } from '../../../../platform/present';
 
 export const asFile = (item: Item): boolean => !!item.parent && modeOf(item.parent) === 'files';
 export const crumbsOf = (item: Item): Item[] => {
@@ -102,7 +102,9 @@ export const isWindowTab = (item: Item): boolean => tabOf(item) === WINDOW_TAB;
 /* true for what opens as a text in the editor: a file that is no folder and holds text, and an item of a kind that is
    edited as text */
 export const asText = (item: Item): boolean =>
-  item.pseudo ? !item.entries && !binary(item) && !tabOf(item) : KINDS[item.kind].tool === 'code';
+  item.pseudo
+    ? !item.entries && !binary(item) && !tabOf(item)
+    : present(KINDS[item.kind], 'KINDS[item.kind]').tool === 'code';
 /* a file in the folder of an item, as the File System view shows it */
 export const fileUnder = (owner: Item, name: string): Item => pseudoFile(owner, name);
 /* the files of an item that is kept as a folder of files: the ones its kind names, the ones beside them, and its
@@ -125,7 +127,7 @@ const pseudoFiles = (owner: Item, paths: readonly string[], ignored: boolean): I
       top.push(file);
     }
     if (cut >= 0) {
-      const inner = pseudoFiles(file, [path.slice(cut + 1)], ignored)[0];
+      const inner = nth(pseudoFiles(file, [path.slice(cut + 1)], ignored), 0);
       const entries = present(folders.get(file), 'folders.get(file)');
       if (!entries.includes(inner)) {
         entries.push(inner);
@@ -190,7 +192,7 @@ export const byPath = (from: Item, address: string): Item | undefined => {
   }
   let plain: string;
   try {
-    plain = decodeURIComponent(address.split(/[?#]/)[0]);
+    plain = decodeURIComponent(nth(address.split(/[?#]/), 0));
   } catch {
     return undefined;
   }

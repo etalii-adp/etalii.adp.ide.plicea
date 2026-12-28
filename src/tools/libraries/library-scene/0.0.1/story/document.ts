@@ -29,8 +29,8 @@ export interface Interaction {
   on: string;
   /* what the click does: it goes to a shot, or says a text */
   does: Does;
-  shot?: string;
-  text?: string;
+  shot?: string | undefined;
+  text?: string | undefined;
 }
 export const EFFECTS = ['smoke', 'sparks', 'glow', 'pulse'] as const;
 export type EffectKind = (typeof EFFECTS)[number];

@@ -26,7 +26,7 @@ import {
   readLinks,
   readText,
 } from './abm-shapes';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { DEFAULT_ATTEMPTS, type Family, type KindId, counted, familyOf, keywordOf } from './kinds';
 
 /* the lines of a text, with and without their endings, and the ending it writes new lines with */
@@ -57,10 +57,10 @@ export function readBehavior(text: string): Behavior {
   let section: number | undefined;
   let level = 0;
   for (let at = 0; at < lines.length; at++) {
-    const heading = fenced[at] ? null : HEADING.exec(lines[at]);
-    if (heading && isBehavior(heading[2].trimEnd().replace(CLOSING, '').trimEnd())) {
+    const heading = fenced[at] ? null : HEADING.exec(nth(lines, at));
+    if (heading && isBehavior(nth(heading, 2).trimEnd().replace(CLOSING, '').trimEnd())) {
       section = at;
-      level = heading[1].length;
+      level = nth(heading, 1).length;
       break;
     }
   }
@@ -69,15 +69,15 @@ export function readBehavior(text: string): Behavior {
   }
   let sectionEnd = lines.length - 1;
   for (let at = section + 1; at < lines.length; at++) {
-    const heading = fenced[at] ? null : HEADING.exec(lines[at]);
-    if (heading && heading[1].length <= level) {
+    const heading = fenced[at] ? null : HEADING.exec(nth(lines, at));
+    if (heading && nth(heading, 1).length <= level) {
       sectionEnd = at - 1;
       break;
     }
   }
   let listStart = -1;
   for (let at = section + 1; at <= sectionEnd; at++) {
-    if (!fenced[at] && ITEM.test(lines[at])) {
+    if (!fenced[at] && ITEM.test(nth(lines, at))) {
       listStart = at;
       break;
     }
@@ -86,10 +86,10 @@ export function readBehavior(text: string): Behavior {
     return empty(section, sectionEnd);
   }
 
-  const base = columnOf(lines[listStart]);
+  const base = columnOf(nth(lines, listStart));
   const raws: Array<{ line: number; match: RegExpExecArray; notes: number[] }> = [];
   for (let at = listStart; at <= sectionEnd; at++) {
-    const line = lines[at];
+    const line = nth(lines, at);
     /* a blank line inside a list is a loose list, not its end */
     if (!line.trim()) {
       continue;
@@ -103,7 +103,7 @@ export function readBehavior(text: string): Behavior {
       continue;
     }
     if (columnOf(line) > base && raws.length) {
-      raws[raws.length - 1].notes.push(at);
+      nth(raws, raws.length - 1).notes.push(at);
       continue;
     }
     /* a line at the list's own column that is no item ends the list */
@@ -117,40 +117,42 @@ export function readBehavior(text: string): Behavior {
   let rootCount = 0;
   raws.forEach((one, at) => {
     const indent = columnOf(one.match[0]);
-    while (stack.length && columnOf(raws[stack[stack.length - 1]].match[0]) >= indent) {
+    while (stack.length && columnOf(nth(raws, nth(stack, stack.length - 1)).match[0]) >= indent) {
       stack.pop();
     }
     if (!stack.length) {
       parents.push(-1);
       ids.push(String(++rootCount));
     } else {
-      const parent = stack[stack.length - 1];
+      const parent = nth(stack, stack.length - 1);
       parents.push(parent);
-      ids.push(`${ids[parent]}.${++childCounts[parent]}`);
+      const place = nth(childCounts, parent) + 1;
+      childCounts[parent] = place;
+      ids.push(`${ids[parent]}.${place}`);
     }
     stack.push(at);
   });
   /* a node's last line: its notes, then whatever its last descendant reaches */
-  const ends = raws.map(one => (one.notes.length ? one.notes[one.notes.length - 1] : one.line));
+  const ends = raws.map(one => (one.notes.length ? nth(one.notes, one.notes.length - 1) : one.line));
   for (let at = raws.length - 1; at >= 0; at--) {
-    if (parents[at] >= 0) {
-      ends[parents[at]] = Math.max(ends[parents[at]], ends[at]);
+    if (nth(parents, at) >= 0) {
+      ends[nth(parents, at)] = Math.max(nth(ends, nth(parents, at)), nth(ends, at));
     }
   }
 
   const nodes: AbmNode[] = raws.map((one, at) => {
     const indent = columnOf(one.match[0]);
-    const content = indent + 1 + widthOf(one.match[4], indent + 1);
-    const read = readText(one.match[5].trimEnd());
+    const content = indent + 1 + widthOf(nth(one.match, 4), indent + 1);
+    const read = readText(nth(one.match, 5).trimEnd());
     const notes = one.notes.length
       ? lines
-          .slice(one.notes[0], one.notes[one.notes.length - 1] + 1)
+          .slice(one.notes[0], nth(one.notes, one.notes.length - 1) + 1)
           .map(line => outdented(line, content).trimEnd())
           .join('\n')
           .replace(/^\n+|(?<!\n)\n+$/g, '')
       : '';
     return {
-      id: ids[at],
+      id: nth(ids, at),
       kind: read.kind,
       label: read.label,
       attempts: read.attempts,
@@ -158,14 +160,14 @@ export function readBehavior(text: string): Behavior {
       keyword: read.keyword,
       keywordText: read.keywordText,
       line: one.line,
-      notesFrom: one.notes.length ? one.notes[0] : -1,
-      notesTo: one.notes.length ? one.notes[one.notes.length - 1] : -1,
-      end: ends[at],
+      notesFrom: one.notes.length ? nth(one.notes, 0) : -1,
+      notesTo: one.notes.length ? nth(one.notes, one.notes.length - 1) : -1,
+      end: nth(ends, at),
       indent,
       content,
-      marker: one.match[3],
-      parent: parents[at] >= 0 ? ids[parents[at]] : undefined,
-      children: raws.flatMap((_, child) => (parents[child] === at ? [ids[child]] : [])),
+      marker: nth(one.match, 3),
+      parent: nth(parents, at) >= 0 ? ids[nth(parents, at)] : undefined,
+      children: raws.flatMap((_, child) => (parents[child] === at ? [nth(ids, child)] : [])),
     };
   });
   return {
@@ -240,8 +242,8 @@ export function findingsOf(behavior: Behavior): Finding[] {
       code: 'abm.several-roots',
       severity: 'warning',
       message: `The tree has ${behavior.roots.length} roots, and an agent starts at one. Put them under a Do in order or a Try in order to say how they relate.`,
-      line: behavior.roots[1].line,
-      node: behavior.roots[1].id,
+      line: nth(behavior.roots, 1).line,
+      node: nth(behavior.roots, 1).id,
     });
   }
   for (const node of behavior.nodes) {

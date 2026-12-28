@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { moduleName, typesInSource } from '../model/source';
+import { nth } from '../../../../../core/platform/present';
 
 const only = (text: string, name: string) => {
   const found = typesInSource(text, 'src/reading.rs').find(one => one.fullName === name);
@@ -90,7 +91,7 @@ pub use reading::{Reading, parse as parse_all};
 pub use usage::*;
 pub fn run() {}
 `;
-  const module = typesInSource(text, 'src/lib.rs')[0];
+  const module = nth(typesInSource(text, 'src/lib.rs'), 0);
   assert.equal(module.fullName, './lib');
   assert.deepEqual(module.members, ['reading', 'Reading', 'parse_all', '* of usage', 'run()']);
   assert.deepEqual(module.bases, ['reading', 'usage', 'tariff']);

@@ -9,7 +9,7 @@ import { readBody } from './read-body';
 import { inserted, settled, start, structure } from './structure';
 import { clearWord, detailLines, listEdit, registrationText, setDescription, setTitle, setWord } from './entries';
 import { blockFor, copyOf, entryOf, readRegistration } from './registration';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../../core/platform/present';
 
 const kindOf = (typed: string | undefined): string | undefined =>
   ASSESSMENT_KINDS.find(kind => sameName(kind, typed ?? ''));
@@ -43,11 +43,11 @@ function assessment(texts: Texts, operation: string, targetId: string, params: P
       const end = body.lines.length;
       [at, added] = [
         end,
-        [...(end > 0 && body.lines[end - 1].text.trim() !== '' ? [''] : []), '## Assessments', '', line],
+        [...(end > 0 && nth(body.lines, end - 1).text.trim() !== '' ? [''] : []), '## Assessments', '', line],
       ];
     } else {
       at = body.assessmentsEnd;
-      while (at > body.assessmentsAt + 1 && body.lines[at - 1].text.trim() === '') {
+      while (at > body.assessmentsAt + 1 && nth(body.lines, at - 1).text.trim() === '') {
         at--;
       }
       added = ['', line];
@@ -64,7 +64,7 @@ function assessment(texts: Texts, operation: string, targetId: string, params: P
     return refused(DRIFTED);
   }
   const { body } = start(texts.body);
-  const self = body.assessments[index];
+  const self = nth(body.assessments, index);
   const head = (box: string | null, kind: string, said: string): string =>
     `${self.indent}${self.marker}${self.gap}${box === null ? '' : `[${box}] `}${kind} ${self.about}: ${said}`;
   let lines: Line[];
@@ -78,10 +78,10 @@ function assessment(texts: Texts, operation: string, targetId: string, params: P
     );
     /* resolving replaces one character where the assessment is written with a checkbox */
     if (self.box !== null) {
-      const written = body.lines[self.line].text;
+      const written = nth(body.lines, self.line).text;
       const at = written.indexOf(`[${self.box}]`) + 1;
       lines[self.line] = {
-        ...lines[self.line],
+        ...nth(lines, self.line),
         text: written.slice(0, at) + (self.resolved ? ' ' : 'x') + written.slice(at + 1),
       };
     }
@@ -100,8 +100,8 @@ function assessment(texts: Texts, operation: string, targetId: string, params: P
         : detailLines(self, params.detail, body.eol);
     const first =
       kind === self.kind && text === self.text
-        ? body.lines[self.line]
-        : { text: head(self.box, kind, text), eol: body.lines[self.line].eol || body.eol };
+        ? nth(body.lines, self.line)
+        : { text: head(self.box, kind, text), eol: nth(body.lines, self.line).eol || body.eol };
     lines = settled([...body.lines.slice(0, self.line), first, ...detail, ...body.lines.slice(self.end)], body.eol);
     label = `Change ${lowerAscii(kind)} about ${self.about}`;
   }

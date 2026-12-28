@@ -16,6 +16,7 @@ import {
 import { LineCounter, parseDocument } from 'yaml';
 import { isPlainMap } from './splice';
 import { Checked, checkJob, checkTriggers, circleOf } from './check-job';
+import { nth } from '../../../../../../core/platform/present';
 
 /* ---- the whole --------------------------------------------------------------------------------------------------- */
 
@@ -82,9 +83,9 @@ export function readWorkflow(text: string): Workflow {
   if (circle.length) {
     checked.say(
       'error',
-      ['jobs', circle[0], 'needs'],
+      ['jobs', nth(circle, 0), 'needs'],
       `${circle.join(', ')} wait for each other in a circle, so none of them ever starts.`,
-      jobElement(circle[0]),
+      jobElement(nth(circle, 0)),
     );
   }
   return { ...workflow, findings: checked.findings };

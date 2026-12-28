@@ -69,7 +69,7 @@ export interface CommitShown {
   branches: string;
   allBranches: string;
   groups: ReadonlyArray<{
-    item?: Item;
+    item?: Item | undefined;
     vcs: Vcs;
     /* at is which of the files that were read it is */
     files: ReadonlyArray<{ at: number; name: string; folder: string; vcs: Vcs }>;

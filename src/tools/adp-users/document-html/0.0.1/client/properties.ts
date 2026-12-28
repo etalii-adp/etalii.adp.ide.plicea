@@ -2,6 +2,7 @@
    bringing its heading into sight, and the number of its words. They are read from its text without a reader of
    HTML, which is loaded with the tool. */
 import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
+import { nth, present } from '../../../../../core/platform/present';
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };
 /* a text without its tags, each replaced by what is given: what stands before a > goes from the first < of it on */
@@ -11,14 +12,16 @@ const withoutTags = (html: string, by: string): string => {
   return parts.map(part => (part.includes('<') ? part.slice(0, part.indexOf('<')) + by : part + '>')).join('') + last;
 };
 const plain = (html: string): string =>
-  withoutTags(html, '').replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_all, name: string) => ENTITIES[name]);
+  withoutTags(html, '').replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_all, name: string) =>
+    present(ENTITIES[name], 'ENTITIES[name]'),
+  );
 const body = (text: string): string =>
   text.replace(/<(script|style|template|head)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
 
 export const headingsOf = (text: string): Array<{ level: number; words: string }> =>
   [...body(text).matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1\s*>/gi)].map(match => ({
     level: Number(match[1]),
-    words: plain(match[2]).replace(/\s+/g, ' ').trim(),
+    words: plain(nth(match, 2)).replace(/\s+/g, ' ').trim(),
   }));
 
 export const wordsOf = (text: string): number =>

@@ -44,7 +44,7 @@ const FORMALDEHYDE = `<?xml version="1.0"?>
 
 /* a molecule made from its SMILES, as the designer and the agent make one */
 const made = (smiles: string) => {
-  const structure = { molecules: [] };
+  const structure: Parameters<typeof addSmilesMolecule>[0] = { molecules: [] };
   addSmilesMolecule(structure, smiles);
   return present(structure.molecules[0], 'structure.molecules[0]');
 };

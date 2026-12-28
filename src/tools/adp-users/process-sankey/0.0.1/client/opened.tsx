@@ -32,7 +32,7 @@ import { GEOMETRY } from './geometry';
 import { bandLook, lookOf } from './look-of';
 import { useSankey } from './use-sankey';
 import { viewWith, type Together } from './opened';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Together }): VNode => {
   const { host, item, doc, named, open, locked, up } = props;
@@ -157,7 +157,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
             </svg>
             {laid.bars.map(bar => {
               const i = bar.at;
-              const node = doc.nodes[i];
+              const node = nth(doc.nodes, i);
               const look = lookOf(doc, bar);
               const finding = findingOf.get(`n.${i}`);
               const moved = dragging?.at === i;

@@ -46,7 +46,7 @@ export class ShownTools {
   /* by kind, what brings the code of each other tool */
   private readonly loads: ReadonlyMap<string, () => Promise<ToolClient>>;
   /* what brings the tools without a kind, which come with the first tool that is asked for */
-  private readonly adders?: () => Promise<readonly ToolClient[]>;
+  private readonly adders?: (() => Promise<readonly ToolClient[]>) | undefined;
 
   constructor(
     /* the tools that are always here: those every page needs before any kind is asked for */

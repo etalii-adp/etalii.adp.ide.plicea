@@ -8,7 +8,7 @@ import {
   type PackageWorkspace,
   type Placed,
 } from './package-shapes';
-import { present, nonEmpty } from '../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../core/platform/present';
 
 /* the line and column of an offset, from 1 */
 function placeOf(text: string, offset: number): { line: number; column: number } {
@@ -36,7 +36,7 @@ class Reader {
   }
 
   private space(): void {
-    while (this.at < this.text.length && /[\s\uFEFF]/.test(this.text[this.at])) {
+    while (this.at < this.text.length && /[\s\uFEFF]/.test(nth(this.text, this.at))) {
       this.at++;
     }
   }

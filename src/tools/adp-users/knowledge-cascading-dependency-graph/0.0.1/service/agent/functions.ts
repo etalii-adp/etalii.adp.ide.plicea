@@ -41,7 +41,7 @@ import {
   turn,
   whyNotDependency,
 } from '../../client/operations';
-import { present } from '../../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../../core/platform/present';
 import { STRAIGHT } from '../../disk/values';
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [
@@ -73,7 +73,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         throw new Error('A new element has no warning unless warning is given.');
       }
       const said = [...setCascade(graph, at, args), ...relate(graph, at, args)];
-      const element = graph.elements[at];
+      const element = nth(graph.elements, at);
       return {
         document: doc,
         said: `Added "${name}" (id ${element.id}) at x ${element.x}, y ${element.y}${said.length ? `, ${said.join(', ')}` : ''}. ${statesSaid(graph)}`,
@@ -136,7 +136,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         textsArg(entry, 'inputs');
         const at = Number(addElement(graph, x ?? 0, y ?? top, name).slice(2));
         setCascade(graph, at, entry);
-        const id = graph.elements[at].id;
+        const id = nth(graph.elements, at).id;
         made.set(place, id);
         if (key) {
           keys.set(key, id);
@@ -148,9 +148,9 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const refused = [...refusedElements];
       let dependencies = 0;
       for (const [place, id] of made) {
-        for (const named of textsArg((args.elements as Args[])[place - 1], 'inputs')) {
+        for (const named of textsArg(nth(args.elements as Args[], place - 1), 'inputs')) {
           try {
-            const input = keys.get(named) ?? graph.elements[elementNamed(graph, named)].id;
+            const input = keys.get(named) ?? nth(graph.elements, elementNamed(graph, named)).id;
             const why = whyNotDependency(graph, input, id);
             if (why) {
               throw new Error(why);
@@ -202,7 +202,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const { graph } = doc;
       const at = elementNamed(graph, textArg(args, 'element'));
-      const element = graph.elements[at];
+      const element = nth(graph.elements, at);
       const was = element.name;
       const said: string[] = [];
       const name = textArg(args, 'name', true);
@@ -240,7 +240,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const { graph } = doc;
       const at = elementNamed(graph, textArg(args, 'element'));
-      const element = graph.elements[at];
+      const element = nth(graph.elements, at);
       const going = attached(graph, at).length;
       removeElement(graph, at);
       return {
@@ -264,22 +264,26 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const { graph } = doc;
       const route = routeArg(args, 'route');
       const [from, to] = [elementNamed(graph, textArg(args, 'from')), elementNamed(graph, textArg(args, 'to'))];
-      const why = whyNotDependency(graph, graph.elements[from].id, graph.elements[to].id);
+      const why = whyNotDependency(graph, nth(graph.elements, from).id, nth(graph.elements, to).id);
       if (why) {
         throw new Error(why);
       }
-      if (graph.dependencies.some(one => one.from === graph.elements[from].id && one.to === graph.elements[to].id)) {
-        throw new Error(`"${graph.elements[to].name}" depends on "${graph.elements[from].name}" already.`);
+      if (
+        graph.dependencies.some(
+          one => one.from === nth(graph.elements, from).id && one.to === nth(graph.elements, to).id,
+        )
+      ) {
+        throw new Error(`"${nth(graph.elements, to).name}" depends on "${nth(graph.elements, from).name}" already.`);
       }
       const place = Number(addDependency(graph, from, to).slice(2));
       if (route) {
         setRoute(graph, [place], route);
       }
-      const made = graph.dependencies[place];
+      const made = nth(graph.dependencies, place);
       return {
         document: doc,
-        said: `"${graph.elements[to].name}" depends on "${graph.elements[from].name}" now (dependency ${made.id}). ${statesSaid(graph)}`,
-        label: `${graph.elements[to].name} depends on ${graph.elements[from].name}`,
+        said: `"${nth(graph.elements, to).name}" depends on "${nth(graph.elements, from).name}" now (dependency ${made.id}). ${statesSaid(graph)}`,
+        label: `${nth(graph.elements, to).name} depends on ${nth(graph.elements, from).name}`,
       };
     },
   ),
@@ -297,7 +301,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const { graph } = doc;
       const at = dependencyNamed(graph, args);
       turn(graph, at);
-      const one = graph.dependencies[at];
+      const one = nth(graph.dependencies, at);
       return {
         document: doc,
         said: `"${nameOf(graph, one.to)}" depends on "${nameOf(graph, one.from)}" now. ${statesSaid(graph)}`,
@@ -362,7 +366,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const { graph } = doc;
       const at = dependencyNamed(graph, args);
-      const [one] = graph.dependencies.splice(at, 1);
+      const [one] = leading(graph.dependencies.splice(at, 1), 1);
       return {
         document: doc,
         said: `"${nameOf(graph, one.to)}" no longer depends on "${nameOf(graph, one.from)}". ${statesSaid(graph)}`,

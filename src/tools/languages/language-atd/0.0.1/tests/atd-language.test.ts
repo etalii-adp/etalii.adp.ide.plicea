@@ -13,6 +13,7 @@ import type { LanguageOffer, LanguagePosition } from '../../../../ide/ide-langua
 import { isDescription, namedIn, originOf, readWith, type AtdAsked } from '../asked';
 import { said } from '../service/service';
 import { work } from '../worker/worker';
+import { leading, nth } from '../../../../../core/platform/present';
 
 const HERE = 'src/tools/languages/language-atd/0.0.1';
 const example = (name: string): string => readFileSync(join(HERE, 'tests/examples', name), 'utf8');
@@ -67,7 +68,7 @@ function placeIn(text: string, find: string, after = 0): LanguagePosition {
   const lines = text.split('\n');
   const line = lines.findIndex(one => one.includes(find));
   assert.notEqual(line, -1, find);
-  return { line, character: lines[line].indexOf(find) + after };
+  return { line, character: nth(lines, line).indexOf(find) + after };
 }
 
 test('the language service is the release the lock names', () => {
@@ -112,7 +113,7 @@ test('what is wrong in a description is found where it is, and what it imports i
   const wrong = ROOT.replace('    element Node {', '    elemen Node {');
   const { answer } = (await ask('check', 'mindmap.atd', wrong)) as Asked<Found[]>;
   assert.equal(answer.length, 1);
-  const [found] = answer;
+  const [found] = leading(answer, 1);
   assert.equal(found.code, 'ATD1001');
   assert.equal(found.severity, 1);
   assert.match(found.message, /^Found `elemen` where /);
@@ -125,7 +126,7 @@ test('what is wrong in a description is found where it is, and what it imports i
     alone.answer.map(one => one.code),
     ['ATD2009'],
   );
-  assert.match(alone.answer[0].message, /mindmap\.notation\.atd/);
+  assert.match(nth(alone.answer, 0).message, /mindmap\.notation\.atd/);
 });
 
 test('a name is described, completed, led to, listed and renamed across the files of a description', async () => {

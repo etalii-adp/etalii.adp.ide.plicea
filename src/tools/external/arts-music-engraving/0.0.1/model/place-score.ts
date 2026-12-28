@@ -218,7 +218,7 @@ export function placeScore(read: Read): Score {
   const problems = [...read.problems];
   const titleOf = (book: BookDraft, index: number): string =>
     nonEmpty(book.headers.title) ??
-    nonEmpty(book.scores.find(score => score.headers.title || score.headers.piece)?.headers.title) ??
+    nonEmpty(book.scores.find(score => nonEmpty(score.headers.title) ?? score.headers.piece)?.headers.title) ??
     nonEmpty(book.scores.find(score => score.headers.piece)?.headers.piece) ??
     nonEmpty(read.books.length === 1 ? read.headers.title : '') ??
     `${book.kind === 'score' ? 'Score' : book.kind === 'book' ? 'Book' : 'Book part'} ${index + 1}`;
