@@ -37,6 +37,8 @@ const lastsOf = (turn: string): number => (isWhole(turn) ? WHOLE : turn.endsWith
 export class Player {
   /** How fast it goes: 1 as it is taught, 2 twice as fast. */
   speed = 1;
+  /** Whether the turns that wait go on waiting; the one that is being made is finished. */
+  resting = false;
   private seen: { start: Cube; made: readonly string[]; cube: Cube } | undefined;
   private start: Cube = SOLVED;
   private made: string[] = [];
@@ -155,7 +157,7 @@ export class Player {
     }
     let left = seconds * this.speed * this.pace;
     while (left > 0) {
-      this.active ??= this.next();
+      this.active ??= this.resting ? undefined : this.next();
       const { active } = this;
       if (!active) {
         break;
