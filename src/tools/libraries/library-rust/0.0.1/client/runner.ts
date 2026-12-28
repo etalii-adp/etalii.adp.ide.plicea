@@ -10,16 +10,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/portal/tool/kit';
 import { hearItem, startOutput, type Started } from '../../../../ide/ide-console/0.0.1/client/public';
-import {
-  EXITED,
-  programOutput,
-  type Built,
-  type Profile,
-  type RunExited,
-  type StartedRun,
-  type Tested,
-} from '../calls';
+import type { Profile } from '../calls';
 import { runOf as countsOf, type BuildDiagnostic, type TestResult, type TestRun } from '../results';
+import { EXITED, type Built, type RunExited, type StartedRun, type Tested } from '../calls/results';
+import { programOutput } from '../calls/cargo';
 
 /** What is done to an item now. */
 export type Doing = 'build' | 'check' | 'test' | 'run';

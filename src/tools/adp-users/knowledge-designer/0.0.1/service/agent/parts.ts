@@ -18,7 +18,7 @@ import {
   setTime,
 } from '../../client/operations/rows';
 import type { Outcome } from '../../client/operations/views-and-filters';
-import { listOf, saidOf, titleOf, UNNAMED, valueOf } from '../../client/query';
+import { listOf, saidOf, titleOf, UNNAMED, valueOf } from '../../client/query/values';
 
 export interface Doc {
   identity: TableIdentity;

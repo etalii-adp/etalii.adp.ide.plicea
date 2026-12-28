@@ -1,7 +1,7 @@
 /* What TypeScript brings to the New Project wizard: the language, how its projects and files are named, and which
    kinds they are of. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 import { texts } from 'folder-texts:./templates';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 /* the packages of a workspace are its projects, and its own package.json is its solution, beside them */
 const WORKSPACE = { '': 'group', 'package.json': 'nodesln' };

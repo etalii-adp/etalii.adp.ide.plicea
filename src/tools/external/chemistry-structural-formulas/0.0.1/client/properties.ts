@@ -15,8 +15,9 @@ import { SYMBOLS } from '../format/elements';
 import type { CmlBox } from '../document';
 import type { Structure } from '../format/model';
 import { edited, saidOf } from './shared';
-import { cleanUp, flipParts, hideHydrogens, partsOf, rotateParts, showHydrogens } from '../format/edit';
+import { cleanUp, flipParts, hideHydrogens, rotateParts, showHydrogens } from '../format/edit';
 import { present } from '../../../../../core/platform/present';
+import { partsOf } from '../format/edit/parts';
 
 /* what a sheet leaves out of its groups */
 export type Falsy = false | null | undefined | '' | 0;

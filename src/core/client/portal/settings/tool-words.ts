@@ -1,7 +1,7 @@
 /* The words a tool's row of Settings > Tools is found by in its Structured view (structured.ts), and by the dialog's own
    field while that view is chosen (dialog.ts). */
-import { PURPOSES } from '../../../platform/kind';
 import { found } from './search';
+import { PURPOSES } from '../../../platform/kind/wizard';
 
 /* what a tool's row is found by: what the tool says of itself (ToolDiscovery), what its kind is (a diagram, a designer or an
    editor), the ending of its files, and its icon with the class that colours it */

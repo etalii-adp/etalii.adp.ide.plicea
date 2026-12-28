@@ -16,8 +16,10 @@ import type { Doc } from './opened/relations';
 import type { Of, TableShown, View } from './parts';
 import type { DeepReadonly, MenuEntry } from '../../../../../core/client/portal/tool/kit';
 import { type Editing, comparedOf } from './opened/drawn-table';
-import { type Named, type TableGroup, type TableValue, comparisonsOf, held, listOf, titleOf } from './query';
 import type { Property } from './opened/property-rows';
+import { type Named, type TableValue, held, listOf, titleOf } from './query/values';
+import { comparisonsOf } from './query/rows';
+import type { TableGroup } from './query/groups';
 
 /* what Tabs is drawn with (useTabs) */
 export interface DrawnTabs {

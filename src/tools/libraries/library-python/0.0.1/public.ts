@@ -49,18 +49,18 @@ export {
   type ToldTests,
   typeErrorsIn,
 } from './results';
+export { pythonCalls } from './calls';
+export { programOutput } from './calls/python';
 export {
   type Built,
   type Discovered,
   EXITED,
   type FoundTest,
-  programOutput,
-  pythonCalls,
   type RunExited,
   type StartedRun,
   type Tested,
   type TestProject,
-} from './calls';
+} from './calls/results';
 export { PYTHON_DEBUGS } from './debugging/debugs';
 export { settledFor } from './settings';
 export { NO_PYTHON } from './environment';

@@ -1,7 +1,7 @@
 /* What was answered in the wizard so far, and what follows from it. */
-import { SOFTWARE } from '../../platform/kind';
 import { fits, projectNameRefusal } from '../../storage/rules/names-and-paths';
 import { plural } from '../../storage/text';
+import { SOFTWARE } from '../../platform/kind/wizard';
 
 /* what the wizard reads of a kind of solution, a question and a recipe */
 export interface AnswerSize {

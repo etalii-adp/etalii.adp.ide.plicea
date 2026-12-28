@@ -30,88 +30,26 @@ import {
   draw,
   intoView,
 } from '../../../../../core/client/portal/tool/kit';
-import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import {
   PRESSED,
   SHOWS_WITHIN_MS,
   type Shown,
   changed,
   forget,
-  inDocument,
   linkables,
   linkedOf,
   listsDocuments,
-  matches,
   nameGroups,
   namesOf,
   ready,
-  rowId,
   sourceOf,
   whyNot,
 } from './name-groups';
-import type { LinkGroup, LinkRow } from './dialog-shared';
-import { LISTED, SEP, elsewhere, pathOf, whyNotWith } from './elsewhere';
+import { LISTED, elsewhere } from './elsewhere';
 import { h } from 'preact';
 import { LinkPicker, Mount } from './dialog.tsx';
-import { nth, present } from '../../../../../core/platform/present';
-
-let reach: PageReach | undefined;
-export const reachOf = (given: PageReach): void => void (reach = given);
-const iconOf = (document: LinkableDocument) => {
-  const kind = reach?.kinds.of[document.kind];
-  return kind ? ico(kind.icon, 'c-' + kind.colour) : undefined;
-};
-
-/* the groups of Link: every other document, with its items that match */
-function documentGroups(shown: Shown): LinkGroup[] {
-  const source = sourceOf(shown);
-  return (shown.documents ?? []).flatMap(document => {
-    if (document.itemId === shown.source?.itemId) {
-      return [];
-    }
-    const rows: LinkRow[] = document.items
-      .filter(item => matches(shown, document, item))
-      .map(item => {
-        const id = rowId(document, item);
-        const why = source
-          ? whyNotWith(
-              shown.documents ?? [],
-              { itemId: source.document.itemId, item: source.item },
-              { itemId: document.itemId, item },
-            )
-          : undefined;
-        return {
-          id,
-          name: item.name,
-          under: inDocument(item),
-          linked: item.uses > 1,
-          chosen: shown.chosen.includes(id),
-          ...(why ? { why } : {}),
-        };
-      });
-    return rows.length
-      ? [{ id: document.itemId, title: document.name, beside: document.path.join(SEP), icon: iconOf(document), rows }]
-      : [];
-  });
-}
-
-/* the documents of Open, as one group of rows */
-function placeGroups(shown: Shown): LinkGroup[] {
-  const words = shown.filtered.toLowerCase().split(/\s+/).filter(Boolean);
-  const rows: LinkRow[] = (shown.documents ?? [])
-    .filter(document => {
-      const said = [document.name, ...document.path].join(' ').toLowerCase();
-      return words.every(word => said.includes(word));
-    })
-    .map(document => ({
-      id: document.itemId,
-      name: document.name,
-      under: placeIn(document),
-      linked: false,
-      chosen: shown.chosen.includes(document.itemId),
-    }));
-  return rows.length ? [{ id: 'documents', title: 'Documents', beside: `${rows.length}`, rows }] : [];
-}
+import { nth } from '../../../../../core/platform/present';
+import { placeGroups, documentGroups, reached, placeIn } from './link-groups';
 
 function drawn(shown: Shown): void {
   const element = shown.element;
@@ -177,6 +115,7 @@ function drawn(shown: Shown): void {
 
 /* links what is chosen, as one command */
 function linked(shown: Shown): void {
+  const reach = reached();
   if (!reach || !ready(shown)) {
     return;
   }
@@ -197,6 +136,7 @@ function linked(shown: Shown): void {
 
 /* unlinks the item from the documents that are ticked: it takes a new id with those that are not, as one command */
 function unlinked(shown: Shown): void {
+  const reach = reached();
   if (!reach || !ready(shown) || !shown.source) {
     return;
   }
@@ -211,7 +151,7 @@ function unlinked(shown: Shown): void {
 }
 /* Opens what a link leads to. */
 export function opened(shown: Shown, title: string): void {
-  const page = reach;
+  const page = reached();
   if (!page) {
     return;
   }
@@ -260,6 +200,7 @@ export function link(item: Item, key: string): void {
 /* links items as one command, as Link does: whether it was done. What was read of the items before is forgotten once
    it is done, so that a menu opened after it reads the link (and not, kept, what it read while the link was made). */
 export async function linkNow(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean> {
+  const reach = reached();
   if (!reach) {
     return false;
   }
@@ -270,23 +211,15 @@ export async function linkNow(items: readonly ItemInDocument[], name: string, ta
     changed();
   }
 }
-export const documents = (): Promise<readonly LinkableDocument[]> => (reach ? linkables(reach) : Promise.resolve([]));
-
-/* where a document is, as the levels above it name it from the top of the project, as its breadcrumbs do; the levels
-   the project listed where the page does not know the item */
-function placeIn(document: LinkableDocument): string {
-  const item = reach?.model.byId(document.itemId);
-  const crumbs = item
-    ? present(reach, 'reach')
-        .model.crumbsOf(item)
-        .filter(one => one.id !== item.id)
-    : [];
-  return crumbs.length ? crumbs.map(one => one.name).join(SEP) : pathOf(document);
-}
+export const documents = (): Promise<readonly LinkableDocument[]> => {
+  const reach = reached();
+  return reach ? linkables(reach) : Promise.resolve([]);
+};
 /* Opens a document of the project, by the item whose document it is, and brings the element of the item of it with the
    id into view once the document shows it: an element that another document in the document area held before is not
    it. The tool is told first (REVEAL), and one that moves its own plane shows it itself. */
 async function openDocument(itemId: string | undefined, id?: string): Promise<void> {
+  const reach = reached();
   const item = itemId ? reach?.model.byId(itemId) : undefined;
   if (!item || !reach) {
     return;
@@ -328,7 +261,7 @@ async function openDocument(itemId: string | undefined, id?: string): Promise<vo
     it, or, where more than seven do, the entry that lists them with a filter; and the entry that links it further.
     Nothing where it is not linked, so that Link opens the dialog. */
 export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> {
-  const page = reach;
+  const page = reached();
   if (!page) {
     return [];
   }
@@ -410,7 +343,7 @@ function openList(found: ReturnType<typeof elsewhere>): void {
     document that holds it opens with the element in view; where up to seven do, a list of them opens under the icon to
     pick one from; where more do, the dialog that lists them with a filter. Nothing where no other document holds it. */
 export async function go(item: Item, key: string, from: HTMLElement): Promise<void> {
-  const page = reach;
+  const page = reached();
   if (!page) {
     return;
   }

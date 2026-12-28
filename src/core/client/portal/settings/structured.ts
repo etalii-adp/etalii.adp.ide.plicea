@@ -1,8 +1,7 @@
 /* What the template structured.tsx works out without markup: the tools of Settings > Tools in its Structured view (the
    feature "Tools view", Peter, 2026-12-22), in a category for each thing a person wants to do, a page each below Tools
    (Peter, 2026-12-26), and found by what they are for as well as by what they are called. The rows are those of the Standard view: only how they are found differs. */
-import type { Dispatch, StateUpdater } from 'preact/hooks';
-import { useState } from 'preact/hooks';
+import { type Dispatch, type StateUpdater, useState } from 'preact/hooks';
 import type { SettingRow, ToolGroup } from './use-fetch';
 import { found, wordsOf } from './search';
 import { groupOf, TOOL_GROUPS, toolFound, wordsBy, type FoundBy } from './tool-words';

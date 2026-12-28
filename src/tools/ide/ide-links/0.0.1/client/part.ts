@@ -2,8 +2,9 @@
    (ToolHost.links) and Edit › Link › Find Potential Duplicates, and the two dialogs they open. The page starts it with
    what it reaches of the page. */
 import type { PagePart } from '../../../../../core/client/portal/tool/kit';
-import { documents, go, link, linkedMenu, linkNow, reachOf } from './dialog';
+import { documents, go, link, linkedMenu, linkNow } from './dialog';
 import { duplicates } from './duplicates';
+import { reachOf } from './link-groups';
 
 export const part: PagePart = {
   start: reachOf,

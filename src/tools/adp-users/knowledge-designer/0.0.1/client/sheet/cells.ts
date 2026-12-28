@@ -1,17 +1,19 @@
 /* What the template cells.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { Dispatch, StateUpdater } from 'preact/hooks';
+import { type Dispatch, type StateUpdater, useState } from 'preact/hooks';
 import type { Doc } from './columns';
-import type { LinkableDocument } from '../../../../../../core/client/portal/tool/kit';
-import type { KnowledgeTableDocument } from '../../document';
+import {
+  type DeepReadonly,
+  type Item,
+  KEYS,
+  type LinkableDocument,
+  pressed,
+} from '../../../../../../core/client/portal/tool/kit';
+import type { KnowledgeTableDocument, TableProperty, TableRow } from '../../document';
 import type { Outcome } from '../operations/views-and-filters';
-import type { TableValue } from '../query';
-import { KEYS, pressed, type DeepReadonly, type Item } from '../../../../../../core/client/portal/tool/kit';
-import type { TableProperty, TableRow } from '../../document';
 import type { ComponentChild } from 'preact';
-import { useState } from 'preact/hooks';
 import type { TableShown, Related } from '../parts';
-import { valueOf } from '../query';
+import { type TableValue, valueOf } from '../query/values';
 
 export type Property = DeepReadonly<TableProperty>;
 

@@ -63,21 +63,19 @@ export {
   type TestResult,
   type TestRun,
 } from './results';
+export { cargoCalls, type Profile, PROFILES } from './calls';
+export { testsOfCrate } from './calls/tests';
+export { programOutput } from './calls/cargo';
 export {
   type Built,
-  cargoCalls,
   type Discovered,
   EXITED,
   type FoundTest,
-  type Profile,
-  PROFILES,
-  programOutput,
   type RunExited,
   type StartedRun,
   type TestCrate,
   type Tested,
-  testsOfCrate,
-} from './calls';
+} from './calls/results';
 export {
   changed,
   crateSaid,

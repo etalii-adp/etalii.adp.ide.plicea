@@ -1,26 +1,13 @@
 /* What a way of the Toolbox does where it is used on the plane: on an atom, on a bond, on an empty place, and from an
    atom dragged to another atom or to an empty place, as the structure editors chemists use do it (format/edit.ts says
    each operation). Each answers what the designer selects afterwards, or null where the way does nothing there. */
-import {
-  addAtom,
-  addGroup,
-  addRing,
-  addSmilesMolecule,
-  atomOfKey,
-  bondAtoms,
-  bondOfKey,
-  nextOrder,
-  partsOf,
-  removeParts,
-  setCharge,
-  setElement,
-  setStereo,
-  sprout,
-} from '../format/edit';
+import { addAtom, bondAtoms, nextOrder, removeParts, setCharge, setElement, setStereo, sprout } from '../format/edit';
 import { bondBetween, bondsOf, type Structure } from '../format/model';
 import type { Point } from '../format/layout';
 import type { WayOf } from './toolbox';
 import { present } from '../../../../../core/platform/present';
+import { atomOfKey, bondOfKey, partsOf } from '../format/edit/parts';
+import { addGroup, addRing, addSmilesMolecule } from '../format/edit/groups';
 
 /* where a way is used: on an atom or a bond by its key, or at a place of CML */
 export type Target = { atom: string } | { bond: string } | { at: Point };

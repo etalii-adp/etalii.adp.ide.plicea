@@ -21,7 +21,6 @@ import { itemNamed } from '../linked';
 import { LinkIcon } from '../../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { Dropdown, Leads } from '../../../../../../core/client/portal/tool/kit';
-import { listOf, optionName, textOf } from '../query';
 import type { VNode } from 'preact';
 import { RelatedRows } from './cells/picker.tsx';
 import {
@@ -37,6 +36,7 @@ import {
 import { rolledUp } from '../rollup';
 import { pickExisting, pickOption } from './cells/picker';
 import { pickRelated } from './cells/related';
+import { listOf, optionName, textOf } from '../query/values';
 
 /* What a link that names items of a document holds: each item by its name, which opens that document; one that is
    not in it shows as its key with the mark that it is not found, and nothing is marked while the document is not

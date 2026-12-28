@@ -10,8 +10,8 @@ import type {
   LinkableItem,
   ToolHost,
 } from '../../../../../core/client/portal/tool/kit';
-import type { Named } from './query';
 import { ignored } from '../../../../../core/log';
+import type { Named } from './query/values';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 export type Linked = readonly LinkableDocument[];

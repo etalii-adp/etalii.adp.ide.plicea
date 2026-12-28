@@ -1,6 +1,6 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import { type TableShown, type View, signOf } from '../parts';
+import { type Of, type TableShown, type View, signOf } from '../parts';
 import type { Outcome } from '../operations/views-and-filters';
 import { KEYS, type DeepReadonly, type MenuEntry, $ } from '../../../../../../core/client/portal/tool/kit';
 import type {
@@ -10,7 +10,6 @@ import type {
   TableCalculation,
   TablePropertyKind,
 } from '../../document';
-import type { Of } from '../parts';
 import { SORTED } from '../operations/property-types';
 import {
   moveRow,
@@ -23,11 +22,11 @@ import {
   setTime,
   setText,
 } from '../operations/rows';
-import { keyOfRow } from '../query';
 import { CALCULATIONS } from '../calculations';
 import type { ColumnLook } from './columns';
 
 import { h, Fragment, type ComponentChild } from 'preact';
+import { keyOfRow } from '../query/values';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 

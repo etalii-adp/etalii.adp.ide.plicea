@@ -10,9 +10,9 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import { type Doc, relatedTo, rowShown } from './relations';
 import type { TableProperty } from '../../document';
-import { type TableValue, holdsMany, listOf, optionName, textOf } from '../query';
 import { itemsOf, lastLinked } from '../linked';
 import { present } from '../../../../../../core/platform/present';
+import { type TableValue, holdsMany, listOf, optionName, textOf } from '../query/values';
 
 /* the control that changes the value a row has for a property, in the Properties */
 export function valueControl(

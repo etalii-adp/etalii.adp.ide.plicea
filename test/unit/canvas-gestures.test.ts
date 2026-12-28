@@ -177,7 +177,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   for (const file of files('src')) {
     const text = readFileSync(file, 'utf8');
     /* a canvas: it frames or moves on its ground (gestures.ts), or is a map's ground */
-    if (/[\\/]shared[\\/](gestures|select)\.tsx?$/.test(file)) {
+    if (/[\\/]controls[\\/](gestures|select)\.tsx?$/.test(file)) {
       continue;
     }
     if (!/framesOnEmpty\(|class="gm-move"/.test(text)) {
@@ -193,7 +193,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   assert.match(surface, /\n  unpick: \(\) => void;/);
   /* Scribbles finds what is under the pointer itself, and a click where nothing is selects nothing */
   const scribbles = readFileSync(
-    'src/tools/adp-users/knowledge-scribbles/0.0.1/client/opened/use-scribbles.ts',
+    'src/tools/adp-users/knowledge-scribbles/0.0.1/client/opened/use-scribbles/scribbles-move.ts',
     'utf8',
   );
   assert.match(scribbles, /if \(on \|\| selected\.length\) \{\s*select\(on \? \[on\] : \[\]\);\s*\}/);

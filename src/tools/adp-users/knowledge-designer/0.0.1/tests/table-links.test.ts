@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PROJECT, type KnowledgeTableDocument } from '../document';
 import * as on from '../client/operations';
-import { relatedName, valueOf } from '../client/query';
 import { readTable, writeTable } from '../disk/disk';
 import { agent } from '../service/agent/agent';
 import { present } from '../../../../../core/platform/present';
+import { relatedName, valueOf } from '../client/query/values';
 
 const OWN = 'cj8pkwig2c0z648oyjl1ljawa';
 const MAP = 'm1ndm4pd0cum3ntid00000000';

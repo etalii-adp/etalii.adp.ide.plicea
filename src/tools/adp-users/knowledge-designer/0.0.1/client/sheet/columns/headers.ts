@@ -6,11 +6,12 @@ import { addSort, setSortDirection, addCondition } from '../../operations/views-
 import { deleteProperty, duplicateProperty } from '../../operations/properties';
 import { changePropertyType } from '../../operations/property-types';
 import { nth } from '../../../../../../../core/platform/present';
-import { comparisonsOf, groupable } from '../../query';
 import { ungroup, groupBy, setColumn, unfreeze, freeze, moveColumn } from '../../operations/groups-and-columns';
 import { setParentRelation } from '../../operations';
 import { h } from 'preact';
 import { askRelation, askRollup, askProperty } from './asking';
+import { comparisonsOf } from '../../query/rows';
+import { groupable } from '../../query/groups';
 
 /* The menu of a column: what changes the property, what the view does with it, how its column shows, and what is
    beside it. An entry that does not apply to the column is not offered. */

@@ -4,9 +4,9 @@ import { type Property, type Choice, ITSELF, type Row, cellOf } from '../cells';
 import { h } from 'preact';
 import { ItemIcon } from '../../../../../../../core/client/portal/tool/kit';
 import { itemsOf } from '../../linked';
-import { shownAs, holdsMany, listOf, valueOf } from '../../query';
 import { Picker } from './picker.tsx';
 import { addItem, removeItem } from '../../operations/rows';
+import { shownAs, holdsMany, listOf, valueOf } from '../../query/values';
 
 /* What a relation offers in its list: the rows of the table it names rows of, each as the relation shows it
    (TableProperty.shows); the items of the document it names items of, each by its name and the names above it, by

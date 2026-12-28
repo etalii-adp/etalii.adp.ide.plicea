@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
-import { rowsIn, titleOf } from '../client/query';
 import { nth } from '../../../../../core/platform/present';
+import { titleOf } from '../client/query/values';
+import { rowsIn } from '../client/query/rows';
 
 const SOURCE = `id: cj8pkwig2c0z648oyjl1ljawa
 name: "Risks"

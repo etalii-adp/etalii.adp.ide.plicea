@@ -2,7 +2,6 @@
    is made from it could not be, each in a sentence for the person who puts it right. The code of the tool is checked by
    the compiler (worker/check.ts), when it is asked for. */
 import type { Finding } from '../../../../../core/platform/service/statement';
-import { PURPOSES } from '../../../../../core/platform/kind';
 import {
   document as documentOf,
   first,
@@ -12,6 +11,7 @@ import {
   text,
 } from '../../../../../core/platform/client/reading';
 import { type BuilderDocument, COLOURS, PLACES, shortOf, TOOL_IS, whole } from '../document';
+import { PURPOSES } from '../../../../../core/platform/kind/wizard';
 
 /** What keeps the tool from reading a document, or nothing: whatever else is missing is read as what it usually is. */
 export const readsBuilder = documentOf(held =>

@@ -13,7 +13,7 @@ const LINKED_WIDTH = 16;
 
 /* one arrow as it is drawn: its path, where it starts and ends, where its sign goes, and the strokes of a change that
    comes late */
-interface Drawn {
+export interface Drawn {
   d: string;
   start: Point;
   end: Point;

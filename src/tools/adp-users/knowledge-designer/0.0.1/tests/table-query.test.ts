@@ -14,20 +14,11 @@ import type {
   TableSort,
   TableView,
 } from '../document';
-import {
-  calculated,
-  calculationsOf,
-  columnsIn,
-  comparisonsOf,
-  DRAWN_WHOLE,
-  drawnOf,
-  groupable,
-  groupsIn,
-  nestedIn,
-  rowsIn,
-  type Named,
-} from '../client/query';
+import { calculated, calculationsOf, columnsIn } from '../client/query';
 import { nth, present } from '../../../../../core/platform/present';
+import { DRAWN_WHOLE, drawnOf, type Named } from '../client/query/values';
+import { comparisonsOf, rowsIn } from '../client/query/rows';
+import { groupable, groupsIn, nestedIn } from '../client/query/groups';
 
 /* a table with a property of every type, and rows that have and lack a value for each */
 const risks = (): KnowledgeTableDocument => ({

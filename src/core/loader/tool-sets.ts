@@ -3,7 +3,6 @@ import type { Sharing } from '../platform/service/sharing';
 import { COMES_WITH, type ToolPackage, compareVersions, needsGiven } from './package-said';
 import {
   EVERY_PLACE,
-  type Purpose,
   type ToolAddedTo,
   type ToolDiscovery,
   type ToolKind,
@@ -17,6 +16,7 @@ import type { WorkerSource } from '../platform/service/tool-work';
 import { drop } from '../platform/drop';
 import type { SharedTools, ToolSet, ToolWorking } from './set';
 import { present } from '../platform/present';
+import type { Purpose } from '../platform/kind/wizard';
 
 /* A version of a tool as it can be: where it is, and whether it is a preview. location is empty for the one Plicea
    comes with. */

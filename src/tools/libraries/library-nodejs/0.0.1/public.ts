@@ -35,19 +35,17 @@ export {
   type TestResult,
   type TestRun,
 } from './results';
+export { nodeCalls, type NodeCallsOf, nodeLauncher } from './calls';
 export {
   type Built,
   type Discovered,
   EXITED,
   type FoundTest,
-  nodeCalls,
-  type NodeCallsOf,
-  nodeLauncher,
   type RunExited,
   type StartedRun,
   type Tested,
   type TestPackage,
-} from './calls';
+} from './calls/results';
 export {
   ENDED,
   followed,

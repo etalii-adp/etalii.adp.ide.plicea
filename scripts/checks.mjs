@@ -172,7 +172,7 @@ export async function checkBoundary() {
     ...foldersIn(Object.keys(read)),
     ...lazyIn(texts),
     ...testsIn(tests),
-    ...longIn(texts, await allowedBy('long')),
+    ...longIn(texts),
     ...filesWithKeys(),
   ].map(really);
 }

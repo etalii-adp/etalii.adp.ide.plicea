@@ -7,8 +7,8 @@ import type { CmlDocument } from '../format/read';
 import { bondLengthOf, structureOf, type Structure } from '../format/model';
 import { placeMissing } from '../format/place-missing';
 import { findingsOf, type CmlFinding } from '../format/findings';
-import { settle } from '../format/edit';
 import { written } from '../format/written';
+import { settle } from '../format/edit/parts';
 
 export interface Read {
   text: string;

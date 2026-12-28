@@ -4,7 +4,6 @@ import { present } from '../../../../../../core/platform/present';
 import type { AgentDone, AgentParameter } from '../../../../../../core/platform/service/agent';
 import { type Bond, type Molecule, type Structure, atomIn, bondsOf, otherEnd, structureOf } from '../../format/model';
 import { namedIn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { atomKey, bondKey, partsOf } from '../../format/edit';
 import { readCml } from '../../format/read-cml';
 import {
   chargeText,
@@ -18,6 +17,7 @@ import {
 import { smilesOf } from '../../format/smiles';
 import { findingsOf } from '../../format/findings';
 import { edited } from '../../client/shared';
+import { atomKey, bondKey, partsOf } from '../../format/edit/parts';
 
 export type Doc = string;
 type Args = Readonly<Record<string, unknown>>;

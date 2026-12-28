@@ -4,10 +4,10 @@ import { DONE, type Outcome, gone, moved, viewIn } from './views-and-filters';
 import { MOMENT, SORTED, TIME, isDay, isProperty, put, rowsOf, typed, write } from './property-types';
 import { SLOTS } from './groups-and-columns';
 import { drop } from '../../../../../../core/platform/drop';
-import { holdsMany } from '../query';
 import { addProperty, option, propertyIn, same } from './properties';
 import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import { nth } from '../../../../../../core/platform/present';
+import { holdsMany } from '../query/values';
 
 /* Rows are deleted together, as one step; a relation of the table to itself no longer names them, and neither does
    a view that is grouped by such a relation, among its groups. */

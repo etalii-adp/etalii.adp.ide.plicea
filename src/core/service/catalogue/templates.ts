@@ -7,9 +7,10 @@
    them) starts lines that are there where that option was chosen, {{^postgres}} lines that are there where none of them
    was, and {{/}} ends them; they are not nested. {{,}} at the end of a line is a comma, but before a
    line that closes what it is in: JSON takes none there. {{word}} is one of the words below. */
-import type { ToolKind, WizardElement, WizardLanguage, WizardTemplate } from '../../platform/kind';
+import type { ToolKind, WizardElement, WizardTemplate } from '../../platform/kind';
 import { GROUP } from '../../loader/system';
 import { nth } from '../../platform/present';
+import type { WizardLanguage } from '../../platform/kind/wizard';
 
 /* what a word stands for: the service of each language is reached at the port of that language, and the one a client asks
    is that of the first language that was chosen */

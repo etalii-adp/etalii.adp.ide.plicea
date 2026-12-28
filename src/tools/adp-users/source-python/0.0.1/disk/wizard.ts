@@ -1,7 +1,7 @@
 /* What Python brings to the New Project wizard: the language, how its projects and files are named, and which kinds
    they are of. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 import { texts } from 'folder-texts:./templates';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 /* a pyproject.toml is kept by a solution and by a project alike, so a template says which each folder is */
 const workspaceOf = (...packages: string[]): Record<string, string> => ({

@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KnowledgeTableDocument } from '../document';
 import * as on from '../client/operations';
-import { shownAs, UNNAMED } from '../client/query';
 import { rolledUp, rollupShows, type Reach } from '../client/rollup';
 import { readTable, writeTable } from '../disk/disk';
 import { agent } from '../service/agent/agent';
 import { present } from '../../../../../core/platform/present';
+import { shownAs, UNNAMED } from '../client/query/values';
 
 const OWN = 'cj8pkwig2c0z648oyjl1ljawa';
 const TEAM = 't3amt4b1e000000000000000';

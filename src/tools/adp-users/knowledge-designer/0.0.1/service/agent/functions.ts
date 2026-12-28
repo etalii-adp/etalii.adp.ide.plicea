@@ -10,7 +10,6 @@ import {
   textArg,
   textsArg,
 } from '../../../../../../core/platform/service/agent-kit';
-import { titleIn, titleOf } from '../../client/query';
 import { addRow } from '../../client/operations/property-types';
 import { deleteRows, removeItem, setText } from '../../client/operations/rows';
 import { present } from '../../../../../../core/platform/present';
@@ -19,6 +18,7 @@ import { VALUE, VALUES } from './describe';
 import { addView, renameView } from '../../client/operations/views-and-filters';
 import { viewFunctions } from './views';
 import { properties } from './property-functions';
+import { titleIn, titleOf } from '../../client/query/values';
 
 const rowsAndViews: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

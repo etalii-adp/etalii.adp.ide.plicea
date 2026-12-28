@@ -46,12 +46,12 @@ const LISTENERS: Record<string, string> = {
   'src/core/client/portal/tool/kit/controls/select/held-select.ts': 'Shift and Space held, Escape of a drag',
   'src/tools/adp-users/document-image/0.0.1/client/stage-class.ts': 'Space held, which moves the canvas',
   'src/core/client/splash/splash.ts': 'the splash, no IDE',
-  'src/core/client/wizard/start.ts': 'the wizard, no IDE',
-  'src/tools/libraries/library-geo/0.0.1/client/use-map-plane.ts': 'a shape being drawn',
+  'src/core/client/wizard/start/wizard-turns.ts': 'the wizard, no IDE',
+  'src/tools/libraries/library-geo/0.0.1/client/use-map-plane/plane-features.ts': 'a shape being drawn',
   'src/tools/ide/ide-toolbox/0.0.1/client/window.ts': 'a drag from the toolbox',
   'src/tools/adp-users/data-gis-nvg/0.0.1/client/opened.ts': 'a symbol armed to be placed',
   'src/tools/adp-users/knowledge-designer/0.0.1/client/opened/use-editor-popup.ts': 'a popup of a cell',
-  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/surface/use-hierarchy-surface.ts':
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/surface/use-hierarchy-surface/hierarchy-state.ts':
     'a panel that is open',
   'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/fields/options-editor.ts': 'a popup',
   'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/lists/note-list.ts': 'a popup',

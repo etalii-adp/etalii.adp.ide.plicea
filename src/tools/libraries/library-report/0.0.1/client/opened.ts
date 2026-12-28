@@ -180,7 +180,7 @@ export type Live =
   | { readonly does: 'resizes'; readonly key: string; readonly from: Box; readonly box: Box }
   | { readonly does: 'draws'; readonly box: Box }
   | { readonly does: 'section'; readonly key: string; readonly by: number };
-interface Guide {
+export interface Guide {
   readonly x?: number;
   readonly y?: number;
 }

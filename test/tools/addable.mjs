@@ -59,7 +59,7 @@ export const tool = { kind, at, runsOn } satisfies ToolShared;
 
 export const newEmptyFile = newExampleFile;
 `,
-    'disk/wizard.ts': `import type { WizardPart } from '../../../../../core/platform/kind';
+    'disk/wizard.ts': `import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 export const wizard = {
   options: [{ question: 'delivery', id: 'sample', label: 'Sample', about: 'A sample tool', at: 90 }],

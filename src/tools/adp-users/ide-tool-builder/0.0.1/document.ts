@@ -3,7 +3,8 @@
    is applied to, which tools it is made with and where it runs. The tool's own tool.ts is written from it
    (format/statement.ts), so that it is said in one place. The code of the tool is beside the file, in
    <tool>/<version>/. */
-import type { Purpose, ToolPlace } from '../../../../core/platform/kind';
+import type { ToolPlace } from '../../../../core/platform/kind';
+import type { Purpose } from '../../../../core/platform/kind/wizard';
 
 /** What a tool is: one of ADP's three kinds, or none of them, as a library or a tool that offers functions alone. */
 export type ToolIs = 'diagram' | 'designer' | 'editor' | 'none';

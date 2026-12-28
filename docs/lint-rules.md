@@ -150,7 +150,7 @@ Where one of these rules refuses what the code means, a helper says it once:
 
 ADP-DEPEND-002 of the architecture principles is held by `scripts/checks.mjs`, as an error, because no lint rule says it (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).
 
-ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mjs` runs: a file of `src/` has at most 400 lines, tests and generated files left out. The files that were longer on 26 December 2026 are listed in `scripts/checks.long.json` with the most lines each may have. A file on it does not grow past that: what is new goes in a file of its own, and a file that has come down to 400 lines is taken off the list. A new file is never added to it. Split a file where it has two parts: a file is named for the part it holds, and says at its top what that is.
+ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mjs` runs: a file of `src/` has at most 400 lines, tests and generated files left out, and without exceptions since 28 December 2026. Split a file where it has two parts: a long class into a chain of classes that each add one part, the state of a module into one object in a file of its own, a long list into the lists it is made of.
 
 Fifteen more of the architecture principles are held since 28 December 2026 (Peter):
 

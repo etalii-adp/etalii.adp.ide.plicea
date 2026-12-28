@@ -13,18 +13,7 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import type { CmlBox } from '../../document';
 import { readOf } from '../shared';
-import {
-  atomOfKey,
-  bondOfKey,
-  hideHydrogens,
-  moleculeOfKey,
-  partsOf,
-  removeParts,
-  setCharge,
-  setElement,
-  setStereo,
-  showHydrogens,
-} from '../../format/edit';
+import { hideHydrogens, removeParts, setCharge, setElement, setStereo, showHydrogens } from '../../format/edit';
 import { type Structure, bondsOf } from '../../format/model';
 import { ELEMENT_CHOICES, ORDERS, RADICALS, STEREOS, changeBy, fixed, shapeGroups } from '../properties';
 import {
@@ -37,6 +26,7 @@ import {
 } from '../../format/chemistry';
 import type { BondOrder } from '../../format/read';
 import { smilesOf } from '../../format/smiles';
+import { atomOfKey, bondOfKey, moleculeOfKey, partsOf } from '../../format/edit/parts';
 
 /** The sheet of an atom, a bond or a molecule, by its key; none for anything else. */
 export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Sheets<CmlBox>): PropSheet | null {

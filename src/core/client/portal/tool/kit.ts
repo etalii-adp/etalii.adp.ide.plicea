@@ -67,6 +67,7 @@ export type {
 export type { MenuEntry, MenuItem } from '../page-base';
 export type {
   Adding,
+  Change,
   Collaborator,
   Doing,
   HostAdministration,
@@ -156,11 +157,12 @@ export {
   toggled,
   type HeldSelect,
   useHeldSelect,
+  type Live,
   useLive,
   spaceHeld,
   wayOfKey,
 } from './kit/controls/select/held-select';
-export { besideEverything, canvasKeys, selectingOf } from './kit/controls/select';
+export { besideEverything, canvasKeys, selectingOf, type Selecting } from './kit/controls/select';
 /* where the elements of a document went when somebody else changed it, and the element whose name is typed in place */
 export { followIds, followWords, placeNow, type Followed } from './kit/places';
 export { followParts, type FilePart } from './kit/together/followed-parts';
@@ -180,8 +182,8 @@ export { type Form, type RichFormat, type ShownNode } from './kit/writing/rich';
 export { richLinks } from './kit/writing/rich-links';
 /* the notes of a document that a tool draws on its own canvas: typed in, moved, resized and coloured alike */
 export { StickyNotes } from './kit/controls/sticky.tsx';
-export { useStickyNotes, type StickyNotesOf } from './kit/controls/sticky';
-export type { StickyView } from './kit/writing/note';
+export { useStickyNotes, type DrawnNote, type StickyNotesOf } from './kit/controls/sticky';
+export type { StickyActions, StickyView } from './kit/writing/note';
 /* when something was added, in full */
 export { inFull } from '../../../storage/text';
 /* the widths a page is looked at in: a web page's and an HTML document's */

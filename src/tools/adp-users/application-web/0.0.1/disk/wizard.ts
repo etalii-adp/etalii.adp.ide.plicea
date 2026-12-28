@@ -1,8 +1,8 @@
 /* What a web application brings to the New Project wizard: the technologies of a web front end, and a web client of
    each, in the Web area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 import { present } from '../../../../../core/platform/present';
 import { texts } from 'folder-texts:./templates';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 const WEB = [
   ['react', 'React', 'Components in TypeScript'],

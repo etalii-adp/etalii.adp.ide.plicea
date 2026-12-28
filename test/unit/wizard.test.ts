@@ -15,8 +15,8 @@ import {
   tools as toolsOf,
 } from '../../src/core/service/catalogue/wizard';
 import { exampleServer, opened, refused, soon } from './support';
-import { fieldOf, PURPOSES, SOFTWARE, type Purpose } from '../../src/core/platform/kind';
 import { toolDiscoveries, userTools } from '../../src/core/loader/set';
+import { fieldOf, PURPOSES, SOFTWARE, type Purpose } from '../../src/core/platform/kind/wizard';
 
 const AREAS = areasOf();
 const QUESTIONS = questionsOf();

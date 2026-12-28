@@ -14,7 +14,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   'src/core/client/admin/git.ts': { calls: 5, why: 'git is being installed, was installed, or which git runs now' },
   'src/core/client/portal/ide/app/app-updates.ts': { calls: 1, why: 'Plicea is the newest version (confirmation)' },
   'src/core/client/portal/ide/tree/explorer.ts': { calls: 1, why: 'what was done, with Undo (confirmation)' },
-  'src/core/client/portal/ide/canvases/notes/press-note.ts': {
+  'src/core/client/portal/ide/canvases/notes/note-actions.ts': {
     calls: 1,
     why: 'what was done, with Undo (confirmation)',
   },
@@ -34,7 +34,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   'src/core/client/portal/ide/tools/compare/merge.ts': { calls: 1, why: 'all conflicts are resolved (confirmation)' },
   'src/core/client/portal/page.ts': { calls: 1, why: 'what is not available yet (hint)' },
   'src/core/client/projects/projects.ts': { calls: 1, why: 'a project is cloned, with Open (confirmation)' },
-  'src/tools/adp-users/ai-prompt-queue/0.0.1/client/use-queue-view.ts': {
+  'src/tools/adp-users/ai-prompt-queue/0.0.1/client/use-queue-view/queue-state.ts': {
     calls: 2,
     why: 'what was copied (confirmation)',
   },
@@ -50,7 +50,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 1,
     why: 'the file an image was saved as, and the picture file made of an image of the first version (confirmations)',
   },
-  'src/tools/adp-users/document-image/0.0.1/client/use-image.ts': {
+  'src/tools/adp-users/document-image/0.0.1/client/use-image/image-operations.ts': {
     calls: 1,
     why: 'the file an image was saved as, and the picture file made of an image of the first version (confirmations)',
   },
@@ -62,16 +62,20 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 2,
     why: 'a time typed in that is refused, an end typed in that is refused, a connection to itself',
   },
-  'src/tools/adp-users/knowledge-timeline/0.0.1/client/use-timeline.ts': {
-    calls: 2,
-    why: 'a time typed in that is refused, an end typed in that is refused, a connection to itself',
+  'src/tools/adp-users/knowledge-timeline/0.0.1/client/use-timeline/timeline-gestures.ts': {
+    calls: 1,
+    why: 'a connection to itself',
+  },
+  'src/tools/adp-users/knowledge-timeline/0.0.1/client/use-timeline/timeline-operations.ts': {
+    calls: 1,
+    why: 'an end typed in that is refused',
   },
   'src/tools/adp-users/network-snmp/0.0.1/client/dialogs.ts': {
     calls: 1,
     why: 'how many objects were read from a MIB file (confirmation)',
   },
   'src/tools/base/collaborate/0.0.1/client/panel.ts': { calls: 1, why: 'a name typed in that is too long or empty' },
-  'src/tools/external/chemistry-structural-formulas/0.0.1/client/use-structural-formula.ts': {
+  'src/tools/external/chemistry-structural-formulas/0.0.1/client/use-structural-formula/formula-operations.ts': {
     calls: 1,
     why: 'the SMILES that was copied (confirmation)',
   },
@@ -123,7 +127,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 2,
     why: 'a file not read yet: try again in a moment, where a file opens (hints), what was copied (confirmation)',
   },
-  'src/tools/external/science-computation-jupyter-notebook/0.0.1/client/use-notebook.ts': {
+  'src/tools/external/science-computation-jupyter-notebook/0.0.1/client/use-notebook/notebook-operations.ts': {
     calls: 1,
     why: 'what was copied (confirmation)',
   },

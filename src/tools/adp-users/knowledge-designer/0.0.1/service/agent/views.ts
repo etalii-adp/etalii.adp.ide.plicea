@@ -33,7 +33,7 @@ import {
   ungroup,
 } from '../../client/operations/groups-and-columns';
 import { addSort, deleteView, duplicateView, moveView, switchView } from '../../client/operations/views-and-filters';
-import { calculationsOf, groupable, optionName, titleOf } from '../../client/query';
+import { calculationsOf } from '../../client/query';
 import { calculate, removeCalculation, setParentRelation } from '../../client/operations';
 import { CALCULATIONS, COLOURS, type TableCalculation } from '../../document';
 import { SORTED } from '../../client/operations/property-types';
@@ -46,6 +46,8 @@ import {
   recolourOption,
   renameOption,
 } from '../../client/operations/properties';
+import { optionName, titleOf } from '../../client/query/values';
+import { groupable } from '../../client/query/groups';
 
 /** The functions of how a knowledge table is shown and ordered. */
 export const viewFunctions: ReadonlyArray<AgentFunction<Doc>> = [

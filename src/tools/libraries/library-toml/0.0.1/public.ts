@@ -12,15 +12,17 @@ export {
   type TomlEntry,
   type TomlFault,
   type TomlHeader,
-  tomlKey,
   type TomlKind,
   type TomlNode,
+  type TomlValue,
+} from './toml';
+export {
+  tomlKey,
   tomlText,
   tomlTexts,
-  type TomlValue,
   withListed,
   withoutPath,
   withoutText,
   withTextFor,
   withValue,
-} from './toml';
+} from './toml/writing';

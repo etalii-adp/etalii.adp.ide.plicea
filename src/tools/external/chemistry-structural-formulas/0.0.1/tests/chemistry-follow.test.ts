@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { followElements } from '../client/follow';
 import { readOf } from '../client/shared';
-import { atomKey, atomOfKey, bondKey, moleculeKey } from '../format/edit';
 import { present } from '../../../../../core/platform/present';
+import { atomKey, atomOfKey, bondKey, moleculeKey } from '../format/edit/parts';
 
 const atom = (element: string, x: number): string => `<atom elementType="${element}" x2="${x}" y2="0"/>`;
 const file = (...molecules: string[][]): string =>

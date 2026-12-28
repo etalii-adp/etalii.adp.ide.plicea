@@ -12,9 +12,10 @@ import type { SettingRow } from '../../src/core/client/portal/settings/use-fetch
 import { rowFound } from '../../src/core/client/portal/settings/dialog';
 import { discoveryOf } from '../../src/core/loader/tool-sets';
 import { givenHere } from '../../src/core/loader/loaded';
-import { PURPOSES, type ToolShared } from '../../src/core/platform/kind';
+import type { ToolShared } from '../../src/core/platform/kind';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
 import { standIn } from '../support/stand-in';
+import { PURPOSES } from '../../src/core/platform/kind/wizard';
 
 const NAMED = USER_STATEMENTS.named ?? {};
 /* whether Settings > Tools can have a row for a tool: it opens in a tool of its own, has a tag, or has no kind */

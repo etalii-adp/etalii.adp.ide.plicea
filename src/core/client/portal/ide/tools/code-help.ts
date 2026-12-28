@@ -4,11 +4,13 @@
    written shows while a name is typed; and a name leads to where it is defined and used, with a way back. Nothing is
    asked on a key's own turn, an answer for a text that is another by then is dropped, and nothing is offered that the
    language service does not offer. */
-import { closeHelp, contextActions, describe, places, rename, shownLast } from './code-help/help-pressed';
+import { shownLast } from './code-help/help-pressed';
 import { cursor, editingOf, fieldOf, left, offers, under } from './code-help/show-ways';
 import { openAsText } from '../open';
 import { type MenuEntry, menu } from '../../dialogs/popups';
 import { KEYS } from '../../keys/default-keys';
+import { closeHelp } from './code-help/help-popups';
+import { contextActions, describe, places, rename } from './code-help/help-asked';
 
 /** Whether the text that had the focus last has a language service that offers ways to put things right. */
 export const canFix = (): boolean => {

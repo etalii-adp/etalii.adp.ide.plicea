@@ -16,11 +16,11 @@ import { diffLocal, diffWithLocal } from '../../tools/compare/diff';
 import { KEYS } from '../../../keys/default-keys';
 import { gitPart } from '../../window/given-parts';
 import { noteFor } from '../../canvases/notes/free-place';
-import { showAsCard, showAsNote } from '../../canvases/notes/press-note';
 import { pagePortal } from '../../window/portal';
 import { toolHost } from '../../tool-host';
 import { present } from '../../../../../platform/present';
 import { offersSaveAs, saveAs, unsavable } from '../../dialogs/save-as';
+import { showAsCard, showAsNote } from '../../canvases/notes/note-actions';
 
 /* why nothing goes in a level, in words, or nothing where something can */
 const readBy = (level: Item): string | null =>

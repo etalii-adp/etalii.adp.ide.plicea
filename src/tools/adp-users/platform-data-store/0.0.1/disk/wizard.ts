@@ -1,7 +1,7 @@
 /* What a data store brings to the New Project wizard: the stores a solution keeps what it knows in, and a database,
    a cache or a place for files of each, in the Data area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 import { texts } from 'folder-texts:./templates';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 const DATA = [
   ['postgres', 'PostgreSQL', 'A relational database'],
@@ -21,7 +21,7 @@ const LOCAL = {
   sqlserver: [
     'SQL Server 2022',
     'localhost:1433',
-    'Server=localhost,1433;Database=tasks;User Id=sa;Password=Local-only-1;TrustServerCertificate=true',
+    'Server=localhost,1433;Database=tasks;User Id=sa;Password=Local-only-1;TrustServerCertificate=true', // NOSONAR -- the password of a database on a person's own computer, as its compose.yaml has it
   ],
   mongodb: ['MongoDB 8', 'localhost:27017', 'mongodb://localhost:27017/tasks'],
   redis: ['Redis 8', 'localhost:6379', 'localhost:6379'],

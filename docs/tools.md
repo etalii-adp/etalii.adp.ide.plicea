@@ -194,7 +194,7 @@ Settings > Tools shows it as a tag beside the tool's name, with a tooltip that s
 
 ### What a person finds a tool by
 
-A tool says what a person finds it by in the `discovery` of its `tool.ts` (`ToolDiscovery` in `src/core/platform/kind.ts`): the `purpose` it is for, one of `PURPOSES` there, what it does in one short sentence (`about`), and 2 to 8 `keywords`: what it is also known as, the work it is for and the technologies it is about, for a person who does not know what the tool is called:
+A tool says what a person finds it by in the `discovery` of its `tool.ts` (`ToolDiscovery` in `src/core/platform/kind.ts`): the `purpose` it is for, one of `PURPOSES` in `src/core/platform/kind/wizard.ts`, what it does in one short sentence (`about`), and 2 to 8 `keywords`: what it is also known as, the work it is for and the technologies it is about, for a person who does not know what the tool is called:
 
 ```ts
 export const discovery = {

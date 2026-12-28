@@ -13,9 +13,10 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import { REPORT, type ReportBox, SECTION, changeBy, saidOf } from './properties';
 import { movable, readOf } from './scene';
-import { Sheet, columnGroup } from './sheet';
+import { Sheet } from './sheet';
 import { reportSheet, sectionSheet } from './report-sheet';
 import { LINES, LINE_LABELS, type LineUp, linedUp, putAt } from '../format/compose';
+import { columnGroup } from './sheet/column-group';
 
 const ICONS: Readonly<Record<Item['kind'], string>> = {
   text: 'text-label',

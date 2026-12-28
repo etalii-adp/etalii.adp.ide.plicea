@@ -309,3 +309,6 @@ export function useSpecKitView(props: { page: SpecKitPage }): DrawnSpecKitView {
     keys,
   };
 }
+
+/** What the page of a Spec Kit project shows, and what can be done on it. */
+export type SpecKitShown = ReturnType<typeof useSpecKitView>;

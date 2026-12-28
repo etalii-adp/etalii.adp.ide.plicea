@@ -11,9 +11,8 @@
 
    The online version runs no programs, and a program without Python cannot: both are said in words that tell a person
    what to do. Nothing here reads a disk or starts a process itself. */
-import type { AgentParameters } from '../../../../core/platform/service/agent';
 import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
-import type { ToolCallIo, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
+import type { ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import {
   MOST_RUN_S,
   RUN_S,
@@ -35,9 +34,9 @@ import {
   type ConsoleOutput,
 } from '../../../ide/ide-console/0.0.1/public';
 import { pythonLauncher } from './debugging/debug';
-import { having, installed, projectIn, projectsOf, pythonFor, type Held, type Python } from './environment';
+import { having, installed, pythonFor, type Python } from './environment';
 import { filesIn, programArguments, programIn, type GivenProgram } from './programs';
-import { folderOf, fromFolder, isWhole, joined, slashed, textAt } from './paths';
+import { fromFolder, joined, textAt } from './paths';
 import { projectNameOf } from './pyproject';
 import {
   fullNameOf,
@@ -46,154 +45,38 @@ import {
   runOf,
   testOfCase,
   toldIn,
-  typeErrorsIn,
   type CodeDiagnostic,
   type TestResult,
-  type TestRun,
   type ToldTests,
 } from './results';
-import { COMPILE, HAS, MARK, TEST } from './scripts';
+import { COMPILE, HAS, TEST } from './scripts';
 import { settledFor } from './settings';
 import { wordsOfProgram } from './targets';
-import { isTestFile, testsInSource, type SourceTest } from './tests-source';
-
-/** What an install or compiling came to. */
-export interface Built {
-  readonly ok: boolean;
-  readonly code: number;
-  readonly diagnostics: readonly CodeDiagnostic[];
-  /* the last lines it wrote, for what no diagnostic says */
-  readonly tail: string;
-}
-/** What a run of tests came to: what kept files from being read, and the results. */
-export interface Tested extends Built {
-  readonly run: TestRun;
-}
-/** A project with tests, and the tests its files hold, by the path of its pyproject.toml from the item's folder. */
-export interface TestProject {
-  readonly path: string;
-  readonly name: string;
-  readonly tests: readonly FoundTest[];
-}
-/** A test as the source says it, with its file from the item's folder. */
-export interface FoundTest extends SourceTest {
-  /* its file and its path there, as its result is read back under */
-  readonly fullName: string;
-  readonly file: string;
-}
-/** What a workspace or a project holds of tests. */
-export interface Discovered {
-  readonly projects: readonly TestProject[];
-}
-/** A program that was started, by the id its output is told under. */
-export interface StartedRun {
-  readonly run: string;
-  readonly command: string;
-}
-/** What the pages are told once a program ended, under the topic EXITED; what it writes the Console shows. */
-export interface RunExited {
-  readonly run: string;
-  readonly code: number;
-}
-export const EXITED = 'exited';
-
-/* how long compiling, checking the types or a run of tests may take before it is stopped */
-const LONG_MS = 30 * 60_000;
-/* the lines of what a command wrote that are kept for a page */
-const TAIL_LINES = 200;
-/* the most characters of tests that are named on a command line, which Windows ends at 32,767 */
-const MOST_NAMED = 24_000;
-/* what pytest ends with when it found no tests */
-const NO_TESTS = 5;
-
-const args = (properties: AgentParameters['properties'], required: readonly string[] = []): AgentParameters => ({
-  type: 'object',
-  properties,
-  required,
-});
-const NO_PROGRAMS =
-  'Installing, compiling, running and testing need Plicea on your own computer with Python: the online version runs no programs.';
-const NO_FILES =
-  'Finding the tests needs Plicea on your own computer: the online version reads no folders of Python files.';
-
-const tailOf = (text: string): string => text.split(/\r?\n/).slice(-TAIL_LINES).join('\n').trim();
-
-/* where the item's folder is and what may be run there; refused where the program runs none. The item of a project or a
-   workspace is its folder, whose pyproject.toml is the file */
-function placeOf(host: ToolServiceHost, programs = true): { readonly root: string; readonly folder: string } {
-  const { where, offered } = host;
-  if (!where || (programs && !offered.processes)) {
-    throw new Error(programs ? NO_PROGRAMS : NO_FILES);
-  }
-  return { root: where.root, folder: folderOf(where.file) };
-}
-/* the projects of an item: those of the workspace, its own among them, or the one it is */
-async function projectsIn(io: ToolCallIo, folder: string, solution: boolean): Promise<Held[]> {
-  const top = await projectIn(io, folder);
-  if (!top) {
-    throw new Error(`${joined(folder, 'pyproject.toml')} cannot be read.`);
-  }
-  return solution ? projectsOf(io, top) : [top];
-}
-
-/* the folders of the other projects of an item, whose files are theirs */
-const othersOf = (all: readonly Held[], own: Held): Set<string> =>
-  new Set(all.filter(one => one !== own).map(one => slashed(one.folder)));
-
-/* what is wrong in the code as the console says it, whose place it opens */
-const writtenOf = (one: CodeDiagnostic): string =>
-  `${one.file ? `${one.file}${one.line ? `:${one.line}` : ''}: ` : ''}${one.severity}: ${one.message}`;
-/* what a script of the tools writes for a person, without what it tells the tools after its mark */
-const beforeMark = (line: string): string | undefined => (line.startsWith(MARK) ? undefined : line);
-/** What the console calls the output of a program, of the item or of a project of it. */
-export const programOutput = ({
-  program,
-  project,
-}: Pick<GivenProgram, 'program' | 'project'>): { readonly key: string; readonly label: string } => {
-  const folder = project?.replace(/(?:^|\/)pyproject\.toml$/, '');
-  const name = `${folder ? `${folder} ` : ''}${program}`;
-  return { key: `run ${name}`, label: `Run ${name}` };
-};
-
-/* the errors of mypy of a project that sets it up, where it is installed; what it wrote beside them */
-async function typesOf(
-  { io, command, within }: Python,
-  root: string,
-  item: string,
-  held: Held,
-  output: ConsoleOutput,
-): Promise<{ readonly found: CodeDiagnostic[]; readonly said: string }> {
-  const shown = (line: string): string | undefined => {
-    const [one] = line.startsWith('{') ? typeErrorsIn(line) : [];
-    return one ? writtenOf(one) : line;
-  };
-  const ran = await output
-    .io(io, { shown })
-    .run(command, ['-m', 'mypy', '--output=json', '--no-error-summary', '--config-file', 'pyproject.toml', '.'], {
-      root,
-      cwd: held.folder,
-      timeoutMs: LONG_MS,
-      ...within,
-    });
-  const found = typeErrorsIn(ran.out).map(one => ({
-    ...one,
-    file: fromFolder(item, isWhole(one.file ?? '') ? (one.file ?? '') : joined(held.folder, one.file ?? '')),
-  }));
-  const rest = ran.out
-    .split(/\r?\n/)
-    .filter(line => line && !line.startsWith('{'))
-    .join('\n');
-  return { found, said: [rest, ran.err.trim()].filter(Boolean).join('\n') };
-}
-
-/* what pytest is given to run some tests of a project: each by its name, or, where those are too many for a command
-   line, the files they are in, whose other tests run as well */
-function namedOf(tests: readonly string[], folder: string): string[] {
-  const own = tests
-    .filter(one => !folder || one.startsWith(`${folder}/`))
-    .map(one => (folder ? one.slice(folder.length + 1) : one));
-  return own.join(' ').length <= MOST_NAMED ? own : [...new Set(own.map(one => partsOfName(one).file))];
-}
+import { isTestFile, testsInSource } from './tests-source';
+import {
+  type Built,
+  type Tested,
+  type StartedRun,
+  EXITED,
+  type RunExited,
+  type Discovered,
+  type TestProject,
+  type FoundTest,
+} from './calls/results';
+import {
+  args,
+  placeOf,
+  tailOf,
+  beforeMark,
+  LONG_MS,
+  writtenOf,
+  projectsIn,
+  typesOf,
+  othersOf,
+  namedOf,
+  NO_TESTS,
+  programOutput,
+} from './calls/python';
 
 /** The calls of a tool whose item is a pyproject.toml: install, compile, test, run, stop, discover, and debugging. */
 export function pythonCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {

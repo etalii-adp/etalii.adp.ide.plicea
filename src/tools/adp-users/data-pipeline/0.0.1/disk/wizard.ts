@@ -1,7 +1,7 @@
 /* What a data pipeline brings to the New Project wizard: the data lakehouse, its sources, pipelines and tables, in the
    Data area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 export const wizard = {
   options: [
     {

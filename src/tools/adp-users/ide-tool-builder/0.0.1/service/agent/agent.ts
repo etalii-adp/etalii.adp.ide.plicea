@@ -1,6 +1,5 @@
 /* What the Tool builder offers the agent of an .adpt file itself: the file in words, and the functions that change it as a
    person does on the page. What is done with the code of the tool are the calls of the service (service/calls/). */
-import { PURPOSES } from '../../../../../../core/platform/kind';
 import type { AgentForm, AgentFunction, AgentParameter } from '../../../../../../core/platform/service/agent';
 import { agentFunction, copyOf, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { form } from '../../disk/disk';
@@ -19,6 +18,7 @@ import {
 } from '../../document';
 import { type Details, others, removeNeed, setApplies, setDetails, setNeed, setReaches } from '../../format/edits';
 import { findingsOf, isRange, isToolId, isVersion } from '../../format/findings';
+import { PURPOSES } from '../../../../../../core/platform/kind/wizard';
 
 const TEXTS = { type: 'array', items: { type: 'string' } } as const;
 const text = (description: string): AgentParameter => ({ type: 'string', description });

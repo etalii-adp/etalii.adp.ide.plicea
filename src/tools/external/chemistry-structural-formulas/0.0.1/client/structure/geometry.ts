@@ -19,11 +19,11 @@ import {
   smallestRingOf,
 } from '../../format/chemistry';
 import { colourOf, labelled } from '../../format/elements';
-import { atomKey, bondKey, moleculeKey } from '../../format/edit';
 import { centroidOf } from '../../format/place-missing';
 import type { Point } from '../../format/layout';
 import { bondLengthOf, bondsOf, type Atom, type Bond, type Molecule, type Structure } from '../../format/model';
 import { present } from '../../../../../../core/platform/present';
+import { atomKey, bondKey, moleculeKey } from '../../format/edit/parts';
 
 /* how long a bond is drawn, in pixels of the plane */
 export const BOND_PX = 40;

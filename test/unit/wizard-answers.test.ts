@@ -22,7 +22,6 @@ import {
   toolsOfFields,
   type FieldTool,
 } from '../../src/core/client/wizard/wizard-fields';
-import { SOFTWARE } from '../../src/core/platform/kind';
 import { areasOf, entryOf, keepArea, keptRemote, linesOf, matches } from '../../src/core/client/wizard/wizard-answers';
 import {
   asLastTime,
@@ -54,6 +53,7 @@ import {
   type AnswerSize,
 } from '../../src/core/client/wizard/choices';
 import { fits, projectNameOf, projectNameRefusal } from '../../src/core/storage/rules/names-and-paths';
+import { SOFTWARE } from '../../src/core/platform/kind/wizard';
 
 const SIZES = sizesOf() as AnswerSize[];
 const RECIPES = recipesOf().map(recipe => ({

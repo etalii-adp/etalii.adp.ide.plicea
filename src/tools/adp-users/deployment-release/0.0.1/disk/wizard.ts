@@ -1,6 +1,6 @@
 /* What a release brings to the New Project wizard: a release pipeline that builds, verifies and deploys, in the
    Delivery area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 /* a pipeline of stages, each after the one before */
 const pipeline = (...stages: ReadonlyArray<readonly [name: string, type: 'Stage' | 'Test' | 'Deploy']>): object => ({
