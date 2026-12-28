@@ -1,6 +1,7 @@
 /* The Tool builder in a browser on the program: node test/e2e/tool-builder.mjs [name]. The tool of the Atlas Platform is
    checked, trusted, tested and loaded in the Plicea that is open; a new item of it opens in its own page; its code is
    changed and loaded again without a restart; and it is unloaded, after which the item is text, and loaded once more.
+   A guest of a collaboration on an item of it is asked before the tool runs in their browser (spec 102).
    A tool that is made from nothing is started, and the tool of a file with a mistake says where it is. It needs dist/
    (npm run build).
 
@@ -10,7 +11,9 @@ import { existsSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row } from './page.mjs';
+import { WebSocket } from 'ws';
+import { startRelay } from '../support/relay.mjs';
+import { expand, pageDrawn, row } from './page.mjs';
 import { assert, cloneOfExample, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const LONG = 30_000;
@@ -48,16 +51,28 @@ async function trusted(page) {
 }
 /* a new item in a folder, by its menu */
 async function added(page, on, kind, name) {
-  await row(page, on).click({ button: 'right' });
-  await page
-    .locator('.menu .mi', { hasText: /^\s*New/ })
-    .first()
-    .hover();
-  await page
+  const offered = page
     .locator('.menu .menu .mi')
     .filter({ hasText: new RegExp(`^\\s*${kind}\\s*$`) })
-    .first()
-    .click();
+    .first();
+  /* a tool that was loaded a moment ago is in the menu once the page took it in */
+  for (const start = Date.now(); ;) {
+    await row(page, on).click({ button: 'right' });
+    await page
+      .locator('.menu .mi', { hasText: /^\s*New/ })
+      .first()
+      .hover();
+    const there = await offered.waitFor({ timeout: 1000 }).then(
+      () => true,
+      () => false,
+    );
+    if (there || Date.now() - start > LONG) {
+      break;
+    }
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+  }
+  await offered.click();
   const field = page.locator('#tree input').last();
   await field.fill(name);
   await field.press('Enter');
@@ -164,6 +179,111 @@ await test('a tool is checked, tested, loaded, used, changed, loaded again and u
     await steps.nth(2).waitFor({ timeout: LONG });
   } finally {
     await program.stop();
+  }
+});
+
+/* The relay of a collaboration, at an encrypted address, the only kind the pages of the program may reach: what a page
+   sends there goes to the relay of the tests. */
+const RELAY = 'wss://relay.example.org/';
+async function meetsAt(relay, context) {
+  await context.routeWebSocket(`${RELAY}**`, page => {
+    const server = new WebSocket(relay.url);
+    const waiting = [];
+    page.onMessage(message => {
+      if (server.readyState === WebSocket.OPEN) {
+        server.send(message);
+      } else {
+        waiting.push(message);
+      }
+    });
+    server.on('open', () => {
+      for (const message of waiting.splice(0)) {
+        server.send(message);
+      }
+    });
+    server.on('message', message => {
+      page.send(Buffer.from(message).toString('utf8'));
+    });
+    server.on('error', () => page.close());
+    page.onClose(() => {
+      server.close();
+    });
+  });
+  return context;
+}
+/* the link to what a dialog of Collaborate shares, at the page of the program that is tested */
+async function linkFrom(page, program) {
+  await page.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
+  await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
+  const shared = new URL(await page.locator('#co-running .co-address').first().inputValue());
+  await page.locator('.dlg button[data-x]').click();
+  return `${program.url}collaborate/${shared.search}${shared.hash}`;
+}
+/* a guest that opened the link and is asked about the tool */
+async function askedOf(another, relay, link, errors) {
+  const guest = await newPage(await meetsAt(relay, await another()), errors);
+  /* what the browser refuses to run or to load is an error of the page */
+  await guest.goto(link);
+  await guest.locator('#co-name').fill('Ana');
+  await guest.locator('#joinForm button.pri').click();
+  await guest.locator('#co-tools', { hasText: 'switchingplan, version 0.1.0' }).waitFor({ timeout: LONG });
+  return guest;
+}
+
+await test('a guest is asked before the tool of the host runs in their browser, and works in it after a yes', async ({
+  another,
+  errors,
+}) => {
+  const relay = await startRelay();
+  const given = async () => meetsAt(relay, await another());
+  const { program, page } = await opened(given, errors, { before: takesIt });
+  try {
+    await page.goto(`${page.url().split('?')[0]}?collaborate-relay=${encodeURIComponent(RELAY)}`);
+    await pageDrawn(page);
+    await row(page, 'Switching plan').dblclick();
+    await trusted(page);
+    await press(page, 'Load');
+    await lamp(page, 'runs in this Plicea');
+    await added(page, 'Tools for Plicea', 'Switching plan', 'Bay seven');
+    const steps = page.locator('#doc .switching-plan-step');
+    await steps.nth(1).waitFor();
+    await row(page, 'Bay seven').click({ button: 'right' });
+    const link = await linkFrom(page, program);
+
+    /* after a no nothing of the tool came */
+    const careful = await askedOf(another, relay, link, errors);
+    await careful.locator('#co-without').click();
+    await careful.locator('#co-cannot', { hasText: 'Its tool was not run' }).waitFor();
+
+    const ana = await askedOf(another, relay, link, errors);
+    assert(!(await ana.locator('style[data-tool-version]').count()), 'the tool came before the guest agreed');
+    await ana.locator('#co-run').click();
+    const theirs = ana.locator('#doc .switching-plan-step');
+    await theirs.nth(1).waitFor({ timeout: LONG });
+    assert((await theirs.count()) === (await steps.count()), 'the guest sees other steps');
+    await ana.getByRole('button', { name: 'Add Step' }).click();
+    await steps.nth(2).waitFor();
+    await steps.nth(0).getByRole('checkbox').click();
+    await ana.locator('#doc .switching-plan-step input:checked').first().waitFor();
+    assert((await theirs.count()) === 3, 'the step of the guest is gone');
+
+    /* a group that holds an item of the tool: it is shown without the tool too, and then without its item */
+    await row(page, 'Tools for Plicea').click({ button: 'right' });
+    const group = await linkFrom(page, program);
+    const without = await askedOf(another, relay, group, errors);
+    await without.locator('#co-without').click();
+    await row(without, 'Switching plan').waitFor({ timeout: LONG });
+    const ben = await askedOf(another, relay, group, errors);
+    await ben.locator('#co-run').click();
+    await row(ben, 'Bay seven').waitFor({ timeout: LONG });
+    await row(ben, 'Bay seven').dblclick();
+    await ben.locator('#doc .switching-plan-step').nth(2).waitFor({ timeout: LONG });
+    await ben.getByRole('button', { name: 'Add Step' }).click();
+    await steps.nth(3).waitFor();
+    assert(!(await row(without, 'Bay seven').count()), 'an item of a tool the guest did not take is shown');
+  } finally {
+    await program.stop();
+    await relay.close();
   }
 });
 

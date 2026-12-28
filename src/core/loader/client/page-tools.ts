@@ -107,16 +107,32 @@ export class PageTools {
      project runs in their place, by tool */
   private readonly toolOf = new Map<string, { tool: string; version?: string }>();
   private running: ReadonlyMap<string, string> = new Map();
+  /* every tool Plicea comes with, and the tools of the kinds it does not come with, by the name of the kind */
+  private readonly own = new Set<string>();
+  private added: ReadonlyMap<string, string> = new Map();
   /* The version of the tool the page makes the documents of a kind with, by the name of the kind: the one the project
      runs in place of the one Plicea comes with, or that one. Nothing where no tool here has the kind, or its version
      is not known. */
   versionOf(kind: string): string | undefined {
     const of = this.toolOf.get(kind);
-    return of && (this.running.get(of.tool) ?? of.version);
+    return of ? (this.running.get(of.tool) ?? of.version) : this.running.get(this.addedOf(kind) ?? '');
   }
-  /* takes in the versions a project runs in place of the ones Plicea comes with, by tool */
-  runs(versions: ReadonlyMap<string, string>): void {
+  /* the tool of a kind that Plicea does not come with, and the version of such a tool that runs */
+  addedOf(kind: string): string | undefined {
+    return this.toolOf.has(kind) ? undefined : this.added.get(kind);
+  }
+  addedVersion(tool: string): string | undefined {
+    return this.comesWith(tool) ? undefined : this.running.get(tool);
+  }
+  /* whether Plicea comes with a tool */
+  comesWith(tool: string): boolean {
+    return this.own.has(tool);
+  }
+  /* takes in the versions a project runs in place of the ones Plicea comes with, by tool, and the tool of each of
+     their kinds, by the name of the kind */
+  runs(versions: ReadonlyMap<string, string>, kinds: ReadonlyMap<string, string> = new Map()): void {
     this.running = versions;
+    this.added = kinds;
   }
 
   /* Takes in the tools a source says there are, once; what reads them is told (onSaid). */
@@ -129,6 +145,7 @@ export class PageTools {
       throw new Error('more than one tool says what a link is');
     }
     for (const one of tools) {
+      this.own.add(one.tool);
       if (one.faces) {
         this.faces.set(one.tool, one.faces);
       }

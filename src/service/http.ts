@@ -91,6 +91,11 @@ const HEADERS = {
   'Cache-Control': 'no-store',
 };
 
+/* The shared view of a collaboration and the worker of its page: a tool that a guest agreed to run is run from its text,
+   which the host sent (src/core/loader/sent.ts), at an address of the browser's own (blob:). No other page may. */
+const GUEST = ['collaborate/index.html', 'worker/main.js'];
+export const GUEST_POLICY = CONTENT_SECURITY_POLICY.replace("script-src 'self'", "script-src 'self' blob:");
+
 const hostsOf = (port: number): string[] => NAMES.map(name => `${name}:${port}`);
 /* true where a request names the program's own address as the host it is for, or a name the deployment gives it */
 export const ownHost = (host: string | undefined, port: number, deployment: Deployment = ON_THIS_COMPUTER): boolean =>
@@ -194,6 +199,7 @@ export async function listen(given: {
       ...(present(file, 'file').startsWith(FRAMED)
         ? { 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': FRAMED_POLICY }
         : {}),
+      ...(GUEST.includes(present(file, 'file')) ? { 'Content-Security-Policy': GUEST_POLICY } : {}),
       'Content-Type': page.type,
       'Content-Length': page.body.byteLength,
     });

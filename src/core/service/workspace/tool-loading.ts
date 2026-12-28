@@ -55,6 +55,7 @@ import {
   type ToolPackage,
 } from '../../loader/package-said';
 import { importsRefused, lendFor, lentNow, unlendFacesOf } from '../../loader/loaded';
+import { filesSent } from '../../loader/sent';
 import { LoadedRegistry, type Registered } from '../../loader/registry';
 import { endWorkersOf } from './tool-workers';
 import { BuiltFolder } from './tool-built';
@@ -219,16 +220,13 @@ export class ProjectTools implements ToolsRun {
   problemsOf(projectId: string): readonly ToolProblem[] {
     return this.running.get(projectId)?.problems ?? this.addedProblems;
   }
-  /* a file of a package the program loaded, by the path a page asks for it at: plicea-tools/<tool>@<version>/<file> */
+  /* a file of a package the program loaded, by the path a page asks for it at: plicea-tools/<tool>@<version>/<file>;
+     what a page runs of it, and what it sends a guest of a collaboration (src/core/loader/sent.ts) */
   fileOf(path: string): Buffer | undefined {
     const parts = /^plicea-tools\/([^/]+)\/([\w.-]+)$/.exec(path);
     const loaded = parts && this.packages.get(decodeURIComponent(present(parts[1], 'parts[1]')));
     const file = parts?.[2];
-    if (
-      !loaded ||
-      !file ||
-      ![PACKAGE_FILE, loaded.package.client, loaded.package.style, ...(loaded.package.chunks ?? [])].includes(file)
-    ) {
+    if (!loaded || !file || ![PACKAGE_FILE, ...filesSent(loaded.package)].includes(file)) {
       return undefined;
     }
     try {

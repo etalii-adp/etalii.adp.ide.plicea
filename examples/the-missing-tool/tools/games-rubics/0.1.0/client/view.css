@@ -402,15 +402,17 @@
   font-weight: 600;
   color: var(--muted);
 }
+/* the turns stand beside what they are called where all of them fit there, and else under it */
 .games-rubics-part {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   align-items: baseline;
 }
 .games-rubics-called {
   flex: none;
-  width: 92px;
-  white-space: nowrap;
+  min-width: 92px;
+  max-width: 100%;
   font-size: 12px;
   color: var(--muted);
 }
@@ -419,6 +421,7 @@
   color: var(--fg);
 }
 .games-rubics-turns {
+  flex: 0 1 auto;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;

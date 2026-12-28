@@ -3,6 +3,7 @@
    program (src/core/client/worker/main.ts). Either way the page holds one control port to it. */
 
 import { NOT_STARTED, type CloneState } from './port-socket';
+import type { ToolSent } from '../../../loader/sent';
 
 /* tells the page that holds `port` where the script of its worker does not load, as the worker says that something it
    runs with did not (src/core/client/worker/main.ts); an error of the script itself, which a worker of the page alone
@@ -19,8 +20,9 @@ function saysNotLoaded(worker: AbstractWorker, port: MessagePort): void {
   });
 }
 
-/** The control port of the worker at `url`; `alone` asks for a worker of this page alone, which ends with it. */
-export function workerPort(url: string, alone = false): MessagePort {
+/** The control port of the worker at `url`; `alone` asks for a worker of this page alone, which ends with it,
+    and which takes in `tools`, those the host of a collaboration sent its guest, before it serves the page. */
+export function workerPort(url: string, alone = false, tools: readonly ToolSent[] = []): MessagePort {
   if (!alone && typeof SharedWorker !== 'undefined') {
     const shared = new SharedWorker(url, { type: 'module', name: 'plicea-showcase' });
     saysNotLoaded(shared, shared.port);
@@ -30,7 +32,7 @@ export function workerPort(url: string, alone = false): MessagePort {
   const own = new Worker(url, { type: 'module', name: 'plicea-showcase' });
   const { port1, port2 } = new MessageChannel();
   saysNotLoaded(own, port1);
-  own.postMessage({ control: port2 }, [port2]);
+  own.postMessage({ control: port2, ...(tools.length ? { tools } : {}) }, [port2]);
   port1.start();
   return port1;
 }

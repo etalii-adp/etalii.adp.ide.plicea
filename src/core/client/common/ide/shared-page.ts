@@ -15,6 +15,7 @@ import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { findingsOf } from '../../../storage/collaborate/findings';
 import { connectingFor, sharedViewFor } from '../../../storage/collaborate/wire';
 import { nth } from '../../../platform/present';
+import { toolsSent } from './tool-sent';
 
 /* the canvas of a level as a guest sees it: the places of the cards it shows, the arrows between them, and the notes */
 function canvasOf(level: Item, shown: ReadonlySet<string>): CanvasDocument {
@@ -131,6 +132,7 @@ export const sharedPage: SharedPage = {
   toolVersion: kind => PAGE_TOOLS.versionOf(kind) ?? BASE_TOOLS.versionOf(kind),
   callForGuest: (item, tool, name, args) => openedProject().tools.callForGuest(item.id, name, args, tool),
   bytes: (item, path) => openedProject().content.beside(item, path),
+  toolSent: async kind => JSON.stringify(await toolsSent(kind)),
   children: (item, holder) => {
     if (!openedProject().solution.held(item, holder)) {
       void openedProject().solution.expand(item, holder);

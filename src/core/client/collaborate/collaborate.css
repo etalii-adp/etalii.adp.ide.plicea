@@ -48,3 +48,14 @@ html.guest #crumbs * {
     display: inline-grid;
   }
 }
+/* what a person is asked before a tool of the host runs here */
+.co-step ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.co-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

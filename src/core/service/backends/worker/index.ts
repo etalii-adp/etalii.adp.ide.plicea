@@ -25,6 +25,7 @@ import { CLONE_FAILED, portSocket, type CloneState, type PortSocket } from './po
 export type { CloneState } from './port-socket';
 import { lendWorkers } from './lending';
 import { workerPort } from './tabs';
+import type { ToolSent } from '../../../loader/sent';
 import { present } from '../../../platform/present';
 import { knownAs } from '../../../platform/fields';
 
@@ -345,8 +346,11 @@ export function filesOver(control: MessagePort): {
 }
 
 /** The worker of a guest's page: one of the page's own that started on nothing and keeps its files in memory, whose
-    person is the guest. */
-export function guestServer(worker = '../worker/main.js'): {
+    person is the guest. It runs the tools of the host that the person agreed to beside its own. */
+export function guestServer(
+  tools: readonly ToolSent[] = [],
+  worker = '../worker/main.js',
+): {
   backend: CloneWire;
   files: (changes: ReadonlyArray<readonly [path: string, text: string | null]>) => Promise<string>;
   read: (paths: readonly string[]) => Promise<Array<string | null>>;
@@ -355,7 +359,7 @@ export function guestServer(worker = '../worker/main.js'): {
   url.searchParams.set('start', 'nothing');
   url.searchParams.set('keep', 'memory');
   url.searchParams.set('person', 'Guest');
-  const control = workerPort(url.href, true);
+  const control = workerPort(url.href, true, tools);
   return { backend: new CloneWire(control, CLONING, 'user', 'guest', true, false), ...filesOver(control) };
 }
 

@@ -206,7 +206,10 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   }
   PAGE_TOOLS.placeFaces(facesOf(running));
   /* the versions that run now, which the guests of a collaboration are told (PageTools.versionOf) */
-  PAGE_TOOLS.runs(new Map(loaded.map(one => [one.package.tool, one.package.version])));
+  PAGE_TOOLS.runs(
+    new Map(loaded.map(one => [one.package.tool, one.package.version])),
+    new Map(loaded.flatMap(one => (one.shared.kind ? [[one.shared.kind.name, one.package.tool] as const] : []))),
+  );
   facedBefore = running;
   PAGE_TOOLS.shown.place(placed);
   PAGE_TOOLS.shown.placeAdders(adders);

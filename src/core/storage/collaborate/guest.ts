@@ -7,6 +7,7 @@ import type { DocumentIdentity } from '../../platform/adp-file';
 import type { Access, Crumb, Doing, EndedWhy, Participant, RefusedCode, SharedItem } from './protocol';
 import type { SharedFindings } from './findings';
 import type { Change } from './patch';
+import type { Lack } from './guest/lacking';
 
 /* how often this page's presence is sent, at most (research R6) */
 export const PRESENCE_MS = 1000 / 30;
@@ -28,6 +29,10 @@ export interface GuestEvents {
   /* what the checks of the host's project found in what is shared, all of it each time */
   findings?: (found: SharedFindings) => void;
   refused?: (code: RefusedCode, message: string) => void;
+  /* What is shared is of kinds this page has no tool for, told once for each before any of it is shown: the page may
+     ask the host for the tools (TOOL) and then for the welcome anew (GuestCollaboration.again). A page that does not
+     take them in is not told, and what it cannot show is refused. */
+  lacks?: (lacking: readonly Lack[]) => void;
   ended?: (why: EndedWhy) => void;
   /* the version of the tool this page makes the documents of a kind with, where it has one: the host says its own
      before it welcomes, and a page that has another takes no part (refused, 'version') */
