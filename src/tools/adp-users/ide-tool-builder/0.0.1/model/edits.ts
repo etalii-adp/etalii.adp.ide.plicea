@@ -1,6 +1,7 @@
 /* What changes an .adpt file: the page and the agent make every change with these, so that both do the same. A document
    a person wrote by hand may leave parts out, which the first change puts in (whole). */
 import { isObject } from '../../../../../core/platform/client/reading';
+import { namesIn } from '../../../../../core/platform/fields';
 import {
   type Applies,
   type BuilderDocument,
@@ -33,7 +34,8 @@ export type Details = Partial<
 
 /* sets the members that are given, and takes out those that are given as nothing */
 function put<T extends object>(into: T, change: Partial<T>): void {
-  for (const [key, value] of Object.entries(change) as Array<[keyof T, T[keyof T] | undefined]>) {
+  for (const key of namesIn(change)) {
+    const value: T[typeof key] | undefined = change[key];
     if (value === undefined || value === '' || (Array.isArray(value) && !value.length)) {
       // oxlint-disable-next-line typescript/no-dynamic-delete -- the member is one of the type's own
       delete into[key];
