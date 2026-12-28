@@ -1,0 +1,46 @@
+/* How the page of Switching plan looks: every colour is one of Plicea's own (src/core/client/common/css/tokens.css), so that it is
+   right in the light and the dark theme, and every class begins with the tool's id. */
+.switching-plan {
+  overflow: auto;
+}
+.switching-plan-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 720px;
+  padding: 20px;
+}
+.switching-plan-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--fg);
+  background: var(--editor);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.switching-plan-step button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+.switching-plan-step em {
+  font-style: normal;
+  color: var(--accent);
+}
+.switching-plan-step.on {
+  border-color: var(--accent);
+}
+.switching-plan-step span,
+.switching-plan-none {
+  color: var(--muted);
+}

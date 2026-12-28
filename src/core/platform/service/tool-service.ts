@@ -158,12 +158,41 @@ export interface ToolServiceHost {
   /** Makes files of the project with these texts, each at its address from the project's root, as rewrite writes those
       that are there. Refused, with nothing written, where one of them is there already or its folder is not */
   readonly create?: (label: string, texts: Readonly<Record<string, string>>) => Promise<void>;
+  /** Writes files of the project as one command, as rewrite does, whether or not each is there yet: a file that is not,
+      nor its folder, is made, and one whose text is null is taken away. Refused, with nothing written, where one of
+      them cannot be changed. There wherever a page or the agent makes the call */
+  readonly write?: (label: string, texts: Readonly<Record<string, string | null>>) => Promise<void>;
+  /** loads the package of a tool that was built in the project into the Plicea that runs, and takes it out again: only
+      where the program runs on a person's own computer (the Tool builder) */
+  readonly tools?: ToolLoading;
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;
   /** the text of the file of the item's document as it is now, for a call that reads what it does from it, as the saved
       requests of a REST client; refused where the item has none */
   readonly document?: () => Promise<string>;
+}
+
+/** A tool that was built in a project and put in the Plicea that runs (ToolLoading). */
+export interface ToolBuilt {
+  readonly tool: string;
+  readonly version: string;
+  /** whether the project runs it now */
+  readonly runs: boolean;
+  /** why it does not, in words, where it does not */
+  readonly refused?: string;
+}
+/** How a tool that is built is loaded into the Plicea that runs, without a restart. What is loaded is code, which runs
+    with the rights of the person who started the program, in every project: so it is refused until that person trusts
+    the project it was built in (ToolTrust). */
+export interface ToolLoading {
+  /** Puts the files of a package (tool.json and what it names) in the place of the one of that tool that was put here
+      before, which is unloaded, and answers whether the project runs it. */
+  readonly load: (files: Readonly<Record<string, string>>) => Promise<ToolBuilt>;
+  /** Takes the tool out again: the version Plicea comes with runs then, or none. Answers whether it was there. */
+  readonly unload: (tool: string) => Promise<boolean>;
+  /** what was put here, and whether the project runs it */
+  readonly loaded: () => Promise<readonly ToolBuilt[]>;
 }
 
 /** What the folder check of an item came to: while one waits or runs, what the last one that ended came to. */
