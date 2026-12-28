@@ -6504,7 +6504,7 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing`,
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool`,
     'the wizard does not offer its eighteen examples',
   );
   /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
