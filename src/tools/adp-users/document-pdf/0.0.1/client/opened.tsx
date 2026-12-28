@@ -16,7 +16,7 @@ import {
   type ToolHost,
   ZoomBar,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { PdfDocument } from '../document';
 import { GAP, LEAST, MOST, STEP, type Together, viewWith } from './opened';
 import type { VNode } from 'preact';

@@ -30,7 +30,7 @@ export function kindNamed(text: string): string | undefined {
 
 /* A schema as the data languages hold a text to it. Two things differ from how it is written:
    - The shape a schema gives an id is left out: Plicea takes any id an element carries, so an id of another shape is
-     no finding (src/core/service/workspace/settings-checks.ts says the same of its own check).
+     no finding (src/core/service/workspace/checks/settings-checks.ts says the same of its own check).
    - What stands beside a $ref holds as well as what the reference leads to, as JSON Schema 2020-12 says; the library
      that checks lets the reference win over a key both say, so the two are written as an allOf. */
 const ID_SHAPE = '^[0-9a-z]{25}$';

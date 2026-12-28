@@ -1,6 +1,6 @@
 /* What the texts and the shapes of a page look like, and how high a text is in the letters it has: what the layouts of
    the formats share. */
-import type { Box, Dressed, Placed } from '../model/report';
+import type { Box, Dressed, Placed } from '../format/report';
 import { LINE, linesIn } from './text';
 
 export const PLAIN: Dressed = {

@@ -1,6 +1,6 @@
 /* What a procedure brings to the New Project wizard: checks a person carries out and signs off, in the Quality area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 export const wizard = {
   options: [
     {

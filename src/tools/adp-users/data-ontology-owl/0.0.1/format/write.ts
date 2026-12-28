@@ -17,7 +17,7 @@ import {
   type Triple,
   type TurtleDocument,
 } from './turtle';
-import { textOrder } from '../../../../../core/platform/order';
+import { textOrder } from '../../../../../core/platform/texts/order';
 import { present } from '../../../../../core/platform/present';
 
 export const RDFS = 'http://www.w3.org/2000/01/rdf-schema#';

@@ -2,15 +2,15 @@
    who a call is made by. */
 import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
-import type { Call, Server } from '../../common/core';
+import type { Call, Server } from '../../calls/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
-import type { Links } from '../links/links-class';
+import type { Links } from '../files/links/links-class';
 import type { ProjectForm } from '../nodes';
 import type { Folders } from '../system';
 import type { Opened } from './faces';
 import type { Users } from '../admin/users';
 import type { CatalogueSnapshot } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
-import type { Timing, Watcher } from '../watch';
+import type { Timing, Watcher } from '../files/watch';
 import type { Answerer, OpenedProjects, ToolsRun } from './faces';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type {

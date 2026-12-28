@@ -1,9 +1,9 @@
 /* What the pages are told of the code of a tool, whoever had it checked, tested, tried out or built, the agent or a
    person: what it came to, for the page of the .adpt file, and what is wrong in its files, for the Problems. */
 import type { FoundInFile, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
-import { CAME, type Came, CHANGED } from '../../model/answers';
-import { findingsOf } from '../../model/findings';
-import type { CodeFinding, Tested } from '../../model/work';
+import { CAME, type Came, CHANGED } from '../../format/answers';
+import { findingsOf } from '../../format/findings';
+import type { CodeFinding, Tested } from '../../format/work';
 import { joined, type Work } from './code';
 
 const byFile = (

@@ -4,7 +4,7 @@
 import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import type { Analysis } from './analysis';
-import { arrangingCalls, choicesAsked } from './arranging';
+import { arrangingCalls, choicesAsked } from './arranging/arranging';
 import { analysisOf } from './kept';
 import type { DependenciesLanguage } from './language';
 import { analysisSaid } from './said';

@@ -10,7 +10,7 @@ import {
   type FileOf,
   type Item,
   type Vcs,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { CHANGES } from '../../../../../core/storage/changes';
 import { h } from 'preact';
 import { DeleteNew, MoveForm, RollbackForm } from './commit.tsx';

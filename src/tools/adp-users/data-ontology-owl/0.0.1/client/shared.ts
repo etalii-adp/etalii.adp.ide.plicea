@@ -1,7 +1,7 @@
 /* An OWL ontology as its designer changes it: the text of its file (OwlBox), and what the designer calls each part it
    shows and marks: an entity by the letter of its sort and its IRI (c.http://…#Pump), and the ontology itself. */
-import type { Item } from '../../../../../core/client/common/tool/kit';
-import { ontologyOfText, type EntitySort, type Ontology } from '../model/owl';
+import type { Item } from '../../../../../core/client/portal/tool/kit';
+import { ontologyOfText, type EntitySort, type Ontology } from '../format/owl';
 
 export interface OwlBox {
   text: string;

@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { collaborateOf } from '../client/presence';
 import { Hostings } from '../client/hostings';
 import { trailOf, type Page } from '../client/session';
-import type { Item } from '../../../../../core/client/common/ide/types';
+import type { Item } from '../../../../../core/client/portal/ide/types';
 import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { linkOf } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { Participant } from '../../../../ide/ide-collaboration/0.0.1/client/public';

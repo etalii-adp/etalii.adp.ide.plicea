@@ -3,7 +3,7 @@
    (Listing) is a table and the forms that add to it, all in the same columns. What a language shows in them is its own
    library's and tools'. */
 import type { ComponentChildren, VNode } from 'preact';
-import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { Tab, TabStrip } from '../../../../../core/client/portal/tool/kit';
 import { templateOf, type Column } from './columns';
 
 /** The bar of actions, with what is being done at its right. */

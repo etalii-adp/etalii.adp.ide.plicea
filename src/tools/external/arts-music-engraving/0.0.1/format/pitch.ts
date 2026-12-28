@@ -1,6 +1,6 @@
 /* The pitches of LilyPond (etalii.adp spec 120, FR-011): the names of notes in each language LilyPond 2.26 knows, their
    octave marks, and \relative, \fixed and \transpose. */
-import type { Pitch } from '../model/types';
+import type { Pitch } from './types';
 import { present } from '../../../../../core/platform/present';
 
 /* the step of each name, from c (0) to b (6), and the endings of the alterations, per language */

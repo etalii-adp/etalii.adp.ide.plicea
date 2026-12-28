@@ -1,7 +1,7 @@
 /* The JRXML of texts, shapes and pictures, in both forms. */
 import { type Box, cdataOf, tag } from '../../../../libraries/library-report/0.0.1/public';
 import { newUuid } from '../disk/values';
-import type { Form } from './dialect-items';
+import type { Form } from './reading/dialect-items';
 import { isExpression, javaIn, written } from './expression';
 import { nonEmpty } from '../../../../../core/platform/present';
 

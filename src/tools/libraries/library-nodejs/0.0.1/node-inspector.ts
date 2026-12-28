@@ -13,7 +13,7 @@ import {
   urlsOf,
   valueOf,
 } from './inspector';
-import { asText } from '../../../../core/platform/as-text';
+import { asText } from '../../../../core/platform/texts/as-text';
 import { nonEmpty } from '../../../../core/platform/present';
 
 /** The inspectors of a program's processes, as one debugger that answers what the IDE asks (ide-debug, DEBUG_ASKS). */

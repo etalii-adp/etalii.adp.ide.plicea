@@ -8,7 +8,7 @@ import type { Settings, UserSettings } from '../../platform/adp-file';
 import type { LevelSchema } from '../../storage/gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../../storage/gen/adp/storage/v1/solution_pb';
 import { SETTINGS_FILE } from '../../storage/rules/names-and-paths';
-import type { Followed } from './links';
+import type { Followed } from './files/links';
 
 export type ItemInit = MessageInitShape<typeof ItemSchema>;
 export type LevelInit = MessageInitShape<typeof LevelSchema>;

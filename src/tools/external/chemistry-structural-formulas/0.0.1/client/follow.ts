@@ -1,11 +1,11 @@
 /* Where the molecules, atoms and bonds of a formula went when somebody else changed it: each is called by its id, and by
    its place where it has none, and is known again then by what the file says of it in its molecule. */
-import { type FilePart, type Followed, type Named, followParts } from '../../../../../core/client/common/tool/kit';
+import { type FilePart, type Followed, type Named, followParts } from '../../../../../core/client/portal/tool/kit';
 import type { CmlBox } from '../document';
-import { atomKey, bondKey, moleculeKey } from '../format/edit';
 import type { CmlAtom, CmlBond } from '../format/read';
 import type { Target } from './operations';
 import { readOf } from './shared';
+import { atomKey, bondKey, moleculeKey } from '../format/edit/parts';
 
 export const followElements: Followed<CmlBox> = followParts<CmlBox>(({ text }) => {
   /* the compact form writes the atoms of a molecule in one tag, so each is what it holds */

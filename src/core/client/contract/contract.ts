@@ -1,12 +1,12 @@
 /* The contract between the page and its tools, in both directions, and nothing else: a tool reaches the page only
    through ToolHost, which the page provides (host.ts), and the page reaches a tool only through what a tool's folder
    gives its tool set as the page makes it of the tools' packages (src/core/loader/client/page-packages.ts, page-views.ts), whose
-   shapes are the App side types below. checks.mjs holds both: a tool's folder imports nothing but src/core/client/common/tool/ (host, kit and
-   this file), the platform and the loader (src/core/platform/, src/core/loader/), the folders of other tools and packages; nothing of src/core/client/common/tool/ imports a module
+   shapes are the App side types below. checks.mjs holds both: a tool's folder imports nothing but src/core/client/portal/tool/ (host, kit and
+   this file), the platform and the loader (src/core/platform/, src/core/loader/), the folders of other tools and packages; nothing of src/core/client/portal/tool/ imports a module
    that holds state of the window; and nothing outside the tool folders imports a file of one.
 
    This file declares and does nothing: it holds types alone. The shapes of the data a tool reads and hands back
-   (an item, a sheet of the Properties, a document) are the model's (src/core/client/common/ide/types.ts, src/core/storage/), named
+   (an item, a sheet of the Properties, a document) are the model's (src/core/client/portal/ide/types.ts, src/core/storage/), named
    here as types only. A tool that needs more of the page adds it here, to every tool, and the page provides it.
 
    No member of it is meaningful for one tool alone (etalii.adp spec 110, FR-026): what a single tool needs of the page

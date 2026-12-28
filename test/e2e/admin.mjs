@@ -151,8 +151,8 @@ await test('the data folder shows in the layout of the IDE page, without the Age
     ['text', 'table'],
     'the ways "Users" shows in',
   );
-  equal(
-    await page.locator('#doc tbody tr td:first-child').allTextContents(),
+  await becomes(
+    () => page.locator('#doc tbody tr td:first-child').allTextContents(),
     people.map(person => person.name),
     'the table of "Users"',
   );
@@ -188,8 +188,9 @@ await test('"Users" is a table of every user with what is known of it, searched 
     page
       .locator('#doc tbody tr')
       .evaluateAll(lines => lines.map(line => [...line.querySelectorAll('td')].map(cell => cell.textContent.trim())));
-  equal(
-    await page.locator('#doc thead th').allTextContents(),
+  /* the table's own code is loaded when it is first opened, so the columns are waited for */
+  await becomes(
+    () => page.locator('#doc thead th').allTextContents(),
     ['Name', 'Email', 'State', 'Made', 'Last sign-in', 'Workspaces', 'Repositories'],
     'the columns',
   );

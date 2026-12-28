@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { Call } from '../../../../../core/service/common/core';
+import type { Call } from '../../../../../core/service/calls/core';
 import { agentTools } from '../../../../../core/service/workspace/agent/tools/agent-tools';
 import { History } from '../../../../../core/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../../../../core/storage/gen/adp/storage/v1/projects_pb';

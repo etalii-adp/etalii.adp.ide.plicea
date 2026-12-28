@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
 import { ordersOf, sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
-import type { Item } from '../../../../../../core/client/common/ide/types';
+import type { Item } from '../../../../../../core/client/portal/ide/types';
 import { GuestCollaboration, linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import type { SnmpDocument } from '../../document';
-import { docOf, lines, needsIds, sharedOf } from '../../model/sharing';
+import { docOf, lines, needsIds, sharedOf } from '../../format/sharing';
 import { standIn } from '../../../../../../../test/support/stand-in';
 import { nth } from '../../../../../../core/platform/present';
 

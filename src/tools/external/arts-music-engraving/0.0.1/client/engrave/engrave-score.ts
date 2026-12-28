@@ -1,5 +1,5 @@
 /* Engraves a score: its systems, broken into lines, and the lines spread over the pages. */
-import type { Book, Headers, ScoreMusic } from '../../model/types';
+import type { Book, Headers, ScoreMusic } from '../../format/types';
 import { type Sheet, sheetOf } from './paper';
 import type { Bravura, StaffSign, SystemSign } from '../../../../../libraries/library-vexflow/0.0.1/client/public';
 import {

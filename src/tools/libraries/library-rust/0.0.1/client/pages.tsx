@@ -2,6 +2,7 @@
    package, or of what a workspace gives its crates, and the dependencies, each with where it comes from (crates.io by
    its versions, a folder, a git repository or the workspace), its features and what it is needed for. A field is set
    when it is left or its choice changes. The file is read and changed through manifest.ts (useManifest). */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import {
   AddButton,
@@ -28,9 +29,9 @@ import {
   setField,
   type CargoOwner,
   type CargoPlace,
-  type DependencyChange,
 } from '../cargo-toml';
 import { useTypedDependency, wordsOf, type ManifestView, type Source } from './manifest';
+import { sourceOf, changeTo } from './sources';
 
 const LABELS: Readonly<Record<CargoField, readonly [label: string, placeholder: string]>> = {
   name: ['Name', 'As meter-readings'],
@@ -70,8 +71,7 @@ export const FieldsPage = ({
           <label class="fl">
             <span>{label}</span>
             {field === 'edition' ? (
-              <select
-                class="in"
+              <Dropdown
                 value={value}
                 disabled={m.locked || taken}
                 onChange={event => {
@@ -84,7 +84,7 @@ export const FieldsPage = ({
                     Rust {one}
                   </option>
                 ))}
-              </select>
+              </Dropdown>
             ) : (
               <input
                 class="in"
@@ -123,17 +123,6 @@ const SOURCES: ReadonlyArray<readonly [Source, string, string]> = [
   ['git', 'A git repository', 'Its address, as https://github.com/serde-rs/serde'],
   ['workspace', 'The workspace', ''],
 ];
-/* where a dependency comes from, and what says it */
-const sourceOf = (one: CargoDependency): readonly [Source, string] =>
-  one.inherited
-    ? ['workspace', '']
-    : one.path
-      ? ['path', one.path]
-      : one.git
-        ? ['git', one.git]
-        : ['version', one.version];
-const changeTo = (source: Source, value: string): DependencyChange =>
-  source === 'workspace' ? { inherited: true } : { [source]: value };
 
 const Row = ({ m, one, owner }: { m: ManifestView; one: CargoDependency; owner: CargoOwner }): VNode => {
   const [source, value] = sourceOf(one);
@@ -181,8 +170,7 @@ const Row = ({ m, one, owner }: { m: ManifestView; one: CargoDependency; owner: 
       </td>
       {owner === 'workspace' ? null : (
         <td>
-          <select
-            class="in"
+          <Dropdown
             aria-label={`What ${one.name} is needed for`}
             value={one.use}
             disabled={locked}
@@ -198,7 +186,7 @@ const Row = ({ m, one, owner }: { m: ManifestView; one: CargoDependency; owner: 
                 {USE_WORDS[use]}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </td>
       )}
       <td>
@@ -280,8 +268,7 @@ export const DependenciesPage = ({
               typed.setName(event.currentTarget.value);
             }}
           />
-          <select
-            class="in"
+          <Dropdown
             aria-label="Where it comes from"
             value={typed.source}
             disabled={m.locked}
@@ -294,7 +281,7 @@ export const DependenciesPage = ({
                 {label}
               </option>
             ))}
-          </select>
+          </Dropdown>
           {typed.source === 'workspace' ? (
             <span class="cd-double"></span>
           ) : (
@@ -310,8 +297,7 @@ export const DependenciesPage = ({
             />
           )}
           {owner === 'workspace' ? null : (
-            <select
-              class="in"
+            <Dropdown
               aria-label="What it is needed for"
               value={typed.use}
               disabled={m.locked}
@@ -324,7 +310,7 @@ export const DependenciesPage = ({
                   {USE_WORDS[use]}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           )}
           <AddButton what="dependency" disabled={m.locked || !ready} />
         </form>

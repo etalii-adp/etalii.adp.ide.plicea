@@ -1,0 +1,9 @@
+{
+  "src/core/client/common/tool/kit": "src/core/client/portal/tool/kit",
+  "src/core/platform/as-text": "src/core/platform/texts/as-text",
+  "src/core/platform/base64": "src/core/platform/texts/base64",
+  "src/core/platform/joined": "src/core/platform/texts/joined",
+  "src/core/platform/order": "src/core/platform/texts/order",
+  "src/core/platform/same-text": "src/core/platform/texts/same-text",
+  "src/core/platform/text-width": "src/core/platform/texts/text-width"
+}

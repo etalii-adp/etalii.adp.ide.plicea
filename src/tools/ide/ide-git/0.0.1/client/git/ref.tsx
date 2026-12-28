@@ -1,5 +1,5 @@
 /* A branch, tag or remote as the Git window shows it. */
-import { SyncCount, type SyncWay, pressKeys } from '../../../../../../core/client/common/tool/kit';
+import { SyncCount, type SyncWay, pressKeys } from '../../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import type { GitActions, RefRow } from '../git-shared';
 import { ico } from '../../../../ide-symbols/0.0.1/client/public';

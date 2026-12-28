@@ -16,7 +16,7 @@ import {
   type Look,
   type Scheme,
 } from './scheme';
-import { joined } from '../../../../core/platform/joined';
+import { joined } from '../../../../core/platform/texts/joined';
 
 export interface Kept {
   readonly light: string;

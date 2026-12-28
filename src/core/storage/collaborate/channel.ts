@@ -10,7 +10,21 @@ import type { Room } from 'trystero';
 import { roomConfig, type Connecting, type Wire } from './wire';
 import { ignored } from '../../log';
 
-export * from './wire';
+export {
+  APP_ID,
+  type Collaborating,
+  type Connecting,
+  connectingFor,
+  connectingOf,
+  DEFAULT_CONNECTING,
+  DEFAULT_STUN,
+  type From,
+  RELAY_PARAMETER,
+  RELAYS_PARAMETER,
+  roomConfig,
+  sharedViewFor,
+  type Wire,
+} from './wire';
 
 const RELAYS_WORDS =
   'The services that connect the pages cannot be reached. Check the connection to the internet; it is tried again.';

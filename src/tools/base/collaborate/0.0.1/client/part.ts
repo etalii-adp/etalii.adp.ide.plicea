@@ -2,7 +2,7 @@
    whether and with how many an item is shared, for Undo in a shared document and for the end of every sharing, and
    the capability a tool offers Collaborate and draws the others' presence with (the page's collaborate capability); and
    the presence the shared view of a guest draws. */
-import type { Item, PagePart, PageSharing } from '../../../../../core/client/common/tool/kit';
+import type { Item, PagePart, PageSharing } from '../../../../../core/client/portal/tool/kit';
 import { changedShared, hostings } from './hosted';
 import { GuestPresence } from './guest';
 import { collaboratePanel } from './panel';

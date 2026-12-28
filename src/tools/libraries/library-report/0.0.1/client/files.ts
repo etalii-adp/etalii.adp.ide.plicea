@@ -1,8 +1,8 @@
 /* Files a person gives a report: one they choose on their computer, a picture as the address that holds its bytes, and
    the files beside the report that it reads its data from. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
-import type { Files } from '../model/format';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
+import type { Files } from '../format/format';
 
 /* the largest picture that is put in a report, in bytes: it is written in its text */
 const LARGEST = 4 * 1024 * 1024;

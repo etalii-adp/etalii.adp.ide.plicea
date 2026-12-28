@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../../src/core/storage/backend';
-import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { Wire } from '../../src/core/service/backends/wire/client';
 import { noFaults, pair } from '../../src/core/service/backends/loopback/pair';
 import { Admin, AdminChangesSchema } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';
 import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';

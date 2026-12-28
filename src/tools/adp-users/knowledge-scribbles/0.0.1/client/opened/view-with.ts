@@ -11,7 +11,7 @@ import {
   idsOf,
   pickedOf,
   toolBy,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { DEFAULTS, type ScribblesDocument, type ScribblesEnd } from '../../document';
 import type { VNode } from 'preact';
 import { adds, addsOf, choose, editsOf, primitiveGroups, showPen } from './edits-of';
@@ -53,7 +53,7 @@ import {
 } from './words-of-scribbles';
 import { type Added, type Drawn, type LineLook, type TextLook, addStroke, newObjectId } from '../operations/shapes';
 import { addLine, setLook, sharedLook } from '../operations/looks-and-lines';
-import { primitiveOf } from '../primitives';
+import { primitiveOf } from '../primitives/primitives';
 import { lookRows } from './look-rows';
 import { measure } from '../objects';
 import { leading, nth } from '../../../../../../core/platform/present';

@@ -1,8 +1,8 @@
 /* The examples and tools the wizard offers. */
 import type { ProjectExampleInfo, WizardFieldInfo, WizardToolInfo } from '../../storage';
 import type { ComponentChild, VNode } from 'preact';
-import { type Point, pointing } from './wizard.tsx';
-import { ico } from '../common/symbols';
+import { type Point, pointing } from './wizard-shared';
+import { ico } from '../portal/symbols';
 
 /* What the fields that are chosen bring, under them: the tools of each field that is no software, each kept or not,
    and under the field of software its kinds of solution (kinds). Nothing where no field is chosen. */

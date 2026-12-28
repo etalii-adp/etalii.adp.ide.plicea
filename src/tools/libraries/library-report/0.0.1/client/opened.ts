@@ -27,14 +27,14 @@ import {
   type selectingOf,
   toolBy,
   type useHeldSelect,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type ReportBox, saidOf } from './properties';
-import type { ReportFormat } from '../model/format';
+import type { ReportFormat } from '../format/format';
 import { type Mode, type Scene, type Sheet, placeIn, readOf } from './scene';
-import { type Box, topOf } from '../model/report';
+import { type Box, topOf } from '../format/report';
 import { type RefObject, type VNode, h } from 'preact';
 import { IMAGE, WAYS, drawsNew } from './toolbox';
-import { type NewKind, composed, mainSectionOf } from '../model/compose';
+import { type NewKind, composed, mainSectionOf } from '../format/compose';
 import { columnOf, severalOf, sheetOf } from './sheet-of';
 import { followItems, movedKey } from './follow';
 import { useEffect, useState } from 'preact/hooks';
@@ -180,7 +180,7 @@ export type Live =
   | { readonly does: 'resizes'; readonly key: string; readonly from: Box; readonly box: Box }
   | { readonly does: 'draws'; readonly box: Box }
   | { readonly does: 'section'; readonly key: string; readonly by: number };
-interface Guide {
+export interface Guide {
   readonly x?: number;
   readonly y?: number;
 }

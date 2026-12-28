@@ -11,7 +11,7 @@ import {
   SEVERITIES,
   type Setup,
   percentSaid,
-} from '../../model/report';
+} from '../../format/report';
 import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
 import { NO_PROGRAMS, NO_REPORT, args, placeOf } from './state';
 import { tool as declared } from '../../tool';
@@ -21,8 +21,8 @@ import { folderOf, joined } from './local';
 import { reportSaid, run, serverOf, state, stop } from './run';
 import { TOKEN_REFUSED } from './http';
 import { keptReport } from './kept';
-import { filtered, findingsSaid, leastCovered, ordered } from '../../model/query';
-import { type SonarRule, ruleOf } from '../../model/reading';
+import { filtered, findingsSaid, leastCovered, ordered } from '../../format/query';
+import { type SonarRule, ruleOf } from '../../format/reading';
 import { consoleCalls } from '../../../../../ide/ide-console/0.0.1/public';
 
 /* whether something is there, in its own words or in those it is refused with */

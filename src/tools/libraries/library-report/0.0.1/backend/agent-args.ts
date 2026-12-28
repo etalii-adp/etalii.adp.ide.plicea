@@ -1,7 +1,7 @@
 /* How the agent's functions describe what they take, and how it is read. */
-import type { ValueKind } from '../model/values';
+import type { ValueKind } from '../format/values';
 import type { AgentParameter, AgentSchema } from '../../../../../core/platform/service/agent';
-import type { Box } from '../model/report';
+import type { Box } from '../format/report';
 
 export type Doc = string;
 export type Args = Readonly<Record<string, unknown>>;

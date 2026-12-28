@@ -1,12 +1,12 @@
 /* The properties of a sign of a score, and of several that are chosen. */
-import type { Mark } from '../model/types';
-import type { Choice, DeepReadonly, PropRow, PropSheet, Sheets } from '../../../../../core/client/common/tool/kit';
+import type { Mark } from '../format/types';
+import type { Choice, DeepReadonly, PropRow, PropSheet, Sheets } from '../../../../../core/client/portal/tool/kit';
 import { DURATIONS, type Doc, KINDS, durationOfText, lastOf, pitchesOfText, timeOf } from './properties';
 import { repick, scoreOf, selectedFroms } from './shared';
-import { eventsOf } from '../model/place-score';
+import { eventsOf } from '../format/place-score';
 import { fromText } from './engrave/signs';
-import { type Texts, durationText } from '../format/settled';
-import { addMark, removeMarks, setDuration, setPitches, toRests } from '../format/pitches-and-durations';
+import { type Texts, durationText } from '../format/reading/settled';
+import { addMark, removeMarks, setDuration, setPitches, toRests } from '../format/reading/pitches-and-durations';
 import { edit } from './operations';
 import { marksOf, nameOf, pitchOf } from '../format/pitch';
 import { MARKS, markLabel } from '../format/marks';
@@ -20,7 +20,7 @@ import {
   setTime,
   staffOfEvent,
   verseText,
-} from '../format/staves-and-signs';
+} from '../format/reading/staves-and-signs';
 import { present } from '../../../../../core/platform/present';
 
 const clefName = (clef: string): string => clef.replace(/_8$/, ' 8 below').replace(/^./, first => first.toUpperCase());

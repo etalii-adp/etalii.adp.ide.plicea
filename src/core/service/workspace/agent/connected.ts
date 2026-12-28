@@ -26,7 +26,7 @@ import type { AgentHeld } from '../stores/secrets';
 import { agentSettingsOf } from '../stores/layers/serve-layers';
 import { accountOf, type Workspace } from '../stores/shared';
 import type { Opened } from '../stores/opened';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import { AcpSessions } from './acp-sessions';
 import type { Answerer, Answering } from './conversations';
 import { askModel } from './model/ask-model';
@@ -86,17 +86,17 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
         }
       };
       if (connection === 'api') {
-        const api = value(AGENT_API) as ModelApi;
-        lacks([AGENT_API, AGENT_ENDPOINT, AGENT_MODEL, ...(api === 'openai-compatible' ? [] : [AGENT_KEY])]);
+        const spoken = value(AGENT_API) as ModelApi;
+        lacks([AGENT_API, AGENT_ENDPOINT, AGENT_MODEL, ...(spoken === 'openai-compatible' ? [] : [AGENT_KEY])]);
         const settings = {
-          api,
+          api: spoken,
           endpoint: value(AGENT_ENDPOINT),
           model: value(AGENT_MODEL),
           key: value(AGENT_KEY),
           /* Anthropic's server tools that are switched on, with Anthropic Messages alone */
-          serverTools: api === 'anthropic' ? serverToolsOn(value) : [],
+          serverTools: spoken === 'anthropic' ? serverToolsOn(value) : [],
           /* other tools' functions found with tool search, with Anthropic Messages alone: on unless switched off */
-          deferTools: api === 'anthropic' && value(AGENT_TOOL_SEARCH) !== 'false',
+          deferTools: spoken === 'anthropic' && value(AGENT_TOOL_SEARCH) !== 'false',
         };
         return async (conversation, _asked, aboutId, partial, part, stop) => {
           const tools = await agentTools(

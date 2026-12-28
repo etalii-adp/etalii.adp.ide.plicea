@@ -5,9 +5,9 @@
    each from the commands the keyboard knows by name (library-math's symbols.ts), so that an entry and its \command
    always make the same. A double click or a drop puts it at the caret of the formula being typed, else at the end of
    the step that is selected, else on a new card. */
-import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/common/tool/kit';
-import { SELECT } from '../../../../../core/client/common/tool/kit';
-import { COMMANDS, PALETTES, type Command } from '../../../../libraries/library-math/0.0.1/public';
+import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
+import { SELECT } from '../../../../../core/client/portal/tool/kit';
+import { COMMANDS, PALETTES, type Command, type Item, token } from '../../../../libraries/library-math/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 import { CARD_WAY } from '../../../../libraries/library-math/0.0.1/client/public';
 
@@ -54,3 +54,18 @@ export function entryGroups(
 /** The command of an entry of the Toolbox, by its id. */
 export const commandOfEntry = (id: string | undefined, commands: readonly Command[] = COMMANDS): Command | undefined =>
   id?.startsWith(COMMAND) ? commands.find(command => command.name === id.slice(COMMAND.length)) : undefined;
+
+/* the item a command makes, as it is drawn on its entry */
+export const shownOf = (command: Command): Item => {
+  const made = command.made;
+  if (made.kind === 'structure') {
+    return made.item();
+  }
+  if (made.kind === 'sign') {
+    return token(made.tag, made.text);
+  }
+  if (made.kind === 'function') {
+    return token('mi', made.text);
+  }
+  return token('mtext', command.shows ?? 'abc');
+};

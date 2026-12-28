@@ -25,7 +25,7 @@ import {
   type ToolboxGroup,
   pickedOf,
   toolBy,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { SvgBox } from '../document';
 import { type RefObject, type VNode, h } from 'preact';
 import { newEmptyFile } from '../disk/starter';
@@ -34,13 +34,13 @@ import { readOf, saidOf } from './shared';
 import { type SvgDocument, viewOf } from '../format/read';
 import { present } from '../../../../../core/platform/present';
 import { type Box, type Matrix, type Point, middleOf, onto } from '../format/matrix';
-import { shapeAt } from './primitives';
+import { shapeAt } from './drawing/primitives';
 import { addedShape } from '../format/edit';
 import { without } from '../format/elements';
-import { severalOf, sheetOf } from './sheet-of';
+import { severalOf, sheetOf } from './drawing/sheet-of';
 import { followElements, movedKey } from './follow';
 import type { Segment } from '../format/path';
-import type { Placed } from './paper';
+import type { Placed } from './drawing/paper';
 import { type Handle, handleAt, handlesOf } from './operations';
 import type { PathPoint } from '../format/path-points';
 

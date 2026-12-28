@@ -4,7 +4,7 @@
 import { nth, present } from '../../src/core/platform/present';
 import { readFileSync, readdirSync } from 'node:fs';
 import { versionOf } from '../../scripts/tool-needs.mjs';
-import { kinds as kindsOf } from '../../src/core/service/common/catalogue/kinds';
+import { kinds as kindsOf } from '../../src/core/service/catalogue/kinds';
 
 const KINDS = kindsOf();
 

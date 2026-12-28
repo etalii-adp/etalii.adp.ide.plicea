@@ -14,7 +14,6 @@ import type {
   ToolNamed,
   ToolPlace,
   ToolShared,
-  WizardPart,
 } from '../platform/kind';
 import { giveSharedKinds } from '../platform/service/shared-kinds';
 import type { ToolFunction } from '../platform/service/functions';
@@ -25,7 +24,8 @@ import type { ToolCalls, ToolFound } from '../platform/service/tool-call';
 import type { DocumentChecks, FindingChecks, FolderChecks } from '../platform/service/statement';
 import type { ItemsForm } from '../platform/service/items';
 import type { WorkerSource } from '../platform/service/tool-work';
-import { joined } from '../platform/joined';
+import { joined } from '../platform/texts/joined';
+import type { WizardPart } from '../platform/kind/wizard';
 
 /* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
    on disk, and the kind a file that names none is read as), how a collaboration shares it, and how it holds items of

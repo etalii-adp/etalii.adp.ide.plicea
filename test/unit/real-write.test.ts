@@ -14,7 +14,7 @@ import { History, HistorySnapshotSchema } from '../../src/core/storage/gen/adp/s
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { Status } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
-import * as text from '../../src/core/service/workspace/text';
+import * as text from '../../src/core/service/workspace/files/text';
 import { adp, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';

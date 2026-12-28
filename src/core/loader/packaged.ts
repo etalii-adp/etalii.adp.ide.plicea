@@ -2,7 +2,7 @@
    2026-12-14): the build puts them beside the pages (tools/packages/, scripts/tool-index.mjs), with index.js, which says
    which there are, of which set, with what each package's tool.json and settings schema say. The program, the online
    version's worker and the shared view of a collaboration load each package's service side as a version a project runs
-   in place of a tool is (src/core/service/workspace/tool-loading.ts), and make each set of them by the type of each kind
+   in place of a tool is (src/core/service/workspace/tools/tool-loading.ts), and make each set of them by the type of each kind
    (setOfPackages), so that none of them carries the code of a tool; each of them gives the sets (its tools-given.ts).
    The unit tests and the programs they build make the sets the same way of the tools' folders (sourcedSet).
    The administration portal's tools and the base's are loaded at the version Plicea comes with, and a project runs no
@@ -14,7 +14,7 @@ import type { GivenTools } from './set';
 import type { FolderReader } from '../platform/disk';
 import type { ToolWork, WorkerSource } from '../platform/service/tool-work';
 import { present } from '../platform/present';
-import { joined } from '../platform/joined';
+import { joined } from '../platform/texts/joined';
 
 /* where the packages are, among the files the pages are served with */
 export const PACKAGES = 'tools/packages';

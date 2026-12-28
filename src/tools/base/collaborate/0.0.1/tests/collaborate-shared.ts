@@ -20,7 +20,7 @@ after(async () => {
   }
 });
 
-/** What the page of the host hands a collaboration (src/core/client/common/ide/shared-page.ts), on its stores. */
+/** What the page of the host hands a collaboration (src/core/client/portal/ide/documents/shared-page.ts), on its stores. */
 export function pageOn(project: ProjectStorage, room: Room, drawn: string[] = []): SharedPage {
   const { content, solution } = project;
   return {

@@ -11,7 +11,7 @@ import {
   pathOfKey,
   rowAt,
 } from '../../../../libraries/library-math/0.0.1/public';
-import type { MenuEntry } from '../../../../../core/client/common/tool/kit';
+import type { MenuEntry } from '../../../../../core/client/portal/tool/kit';
 import { madeDefinition, putBack, termOfItems } from '../format/edit';
 import { contentMathml, omJsonText } from '../format/export';
 import { popcornOf } from '../format/popcorn-of';

@@ -20,9 +20,10 @@ import {
   unsaturationOf,
 } from '../format/chemistry';
 import { readSmiles, smilesOf } from '../format/smiles';
-import { addSmilesMolecule, sprout } from '../format/edit';
+import { sprout } from '../format/edit';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { present } from '../../../../../core/platform/present';
+import { addSmilesMolecule } from '../format/edit/groups';
 
 const FORMALDEHYDE = `<?xml version="1.0"?>
 <!-- written by hand -->

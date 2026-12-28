@@ -1,5 +1,5 @@
 /* The settings of the TypeScript component, in its settings panel (Settings > Tools, under its row). */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 
 export const settings: readonly ToolSetting[] = [
   {

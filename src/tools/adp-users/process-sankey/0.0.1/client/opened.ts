@@ -16,11 +16,11 @@ import {
   removes,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { SankeyDocument } from '../document';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
-import { elementsOf } from './thickness-and-findings';
+import { elementsOf } from './arranging/thickness-and-findings';
 import {
   addFlow,
   addNode,
@@ -37,7 +37,7 @@ import {
   whyNotFlow,
 } from './operations';
 import { colourRows, diagramGroup, setColour, setText } from './diagram-group';
-import { laidOut } from './layout';
+import { laidOut } from './arranging/layout';
 import { nth } from '../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */

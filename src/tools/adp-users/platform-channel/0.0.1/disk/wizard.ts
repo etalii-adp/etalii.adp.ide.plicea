@@ -1,7 +1,7 @@
 /* What a channel brings to the New Project wizard: the ways the parts of a solution tell each other what happened,
    and the channels and messages of each, in the Messaging area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 import { texts } from 'folder-texts:./templates';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 const MESSAGING = [
   ['kafka', 'Apache Kafka', 'Streams of events'],

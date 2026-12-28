@@ -1,6 +1,6 @@
 /* What the library of the project structures offers the pages of the tools made of it: the canvas in its two ways, and
    the small picture of its cards. */
-import { later, type Tool } from '../../../../../core/client/common/tool/kit';
+import { later, type Tool } from '../../../../../core/client/portal/tool/kit';
 import type { StructureLanguage } from '../language';
 
 export { StructureThumb } from './thumb.tsx';

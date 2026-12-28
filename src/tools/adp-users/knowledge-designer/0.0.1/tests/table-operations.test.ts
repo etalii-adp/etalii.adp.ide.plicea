@@ -11,8 +11,8 @@ import {
   type TableView,
 } from '../document';
 import * as on from '../client/operations';
-import type { Named } from '../client/query';
 import { nth, present } from '../../../../../core/platform/present';
+import type { Named } from '../client/query/values';
 
 /* a table of risks: a view with nothing of its own, and one with everything a view can have */
 const risks = (): KnowledgeTableDocument => ({

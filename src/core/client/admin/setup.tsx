@@ -1,7 +1,7 @@
 /* What the administration portal draws before it shows anything of a user (spec 101): the set-up, the choice of a data
    folder alone, the sign-in, a new password, and what it says once it is set up. */
 import type { VNode } from 'preact';
-import { CodeField } from '../common/sign-in/forms.tsx';
+import { CodeField } from '../portal/sign-in/forms.tsx';
 
 /* the folder in which the data of all users is kept, with the one that is offered filled in */
 const FolderField = ({ offered }: { offered: string }): VNode => (

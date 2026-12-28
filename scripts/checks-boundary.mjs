@@ -12,7 +12,7 @@ const SYSTEM_TOOLS = 'src/tools/ide/';
 const CONTRACT_MODULES = [
   /^src\/core\/log$/,
   /^src\/core\/storage\/gen\//,
-  /^src\/core\/client\/common\/tool\/kit$/,
+  /^src\/core\/client\/portal\/tool\/kit$/,
   /^src\/core\/client\/contract\/statement$/,
   /^src\/core\/platform\//,
 ];

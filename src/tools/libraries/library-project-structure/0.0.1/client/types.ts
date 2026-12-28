@@ -2,7 +2,7 @@
    own reader (language.ts), the way a class view lists them before anything is built. The files are those the hierarchy holds as items and every
    other file with an ending of the language the program finds there, but what a build makes. They are read a few at a time and each
    again when it changed, and what is known is told to what shows it. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { isSourcePath, type StructureLanguage } from '../language';
 import type { SourceDeclaration } from '../source';
 

@@ -2,8 +2,8 @@
    fields that are chosen, which of them a project starts with, and the questions that are asked. A field and a tool are
    what the catalogue hands out, made of what the tools say of themselves: nothing here names one. Nothing here draws or
    keeps anything. */
-import { SOFTWARE } from '../../platform/kind';
 import { switchOption, type Answers } from './choices';
+import { SOFTWARE } from '../../platform/kind/wizard';
 
 /* what the wizard reads of a tool a project can start with */
 export interface FieldTool {

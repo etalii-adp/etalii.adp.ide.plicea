@@ -1,9 +1,9 @@
 /* The small parts the form of the Tool builder is made of: a line that is typed in, one of a few, a list of texts, and a
    box that is ticked. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { ComponentChildren, VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { useTyped, withOne } from './parts';
+import { useTexts, useTyped } from './parts';
 
 /** A section of the form. */
 export const Section = ({
@@ -88,8 +88,7 @@ export const Choose = <T extends string>({
   label: string;
   locked: boolean;
 }): VNode => (
-  <select
-    class="in"
+  <Dropdown
     aria-label={label}
     value={value}
     disabled={locked}
@@ -102,7 +101,7 @@ export const Choose = <T extends string>({
         {called}
       </option>
     ))}
-  </select>
+  </Dropdown>
 );
 /** One of a few that are each said in a sentence, as cards beside each other. */
 export const Cards = <T extends string>({
@@ -154,14 +153,7 @@ export const Texts = ({
   offered?: readonly string[];
   id: string;
 }): VNode => {
-  const [typed, setTyped] = useState('');
-  const add = (text: string): void => {
-    const now = withOne(among, text);
-    setTyped('');
-    if (now) {
-      set(now);
-    }
-  };
+  const { typed, setTyped, add } = useTexts(among, set);
   return (
     <div class="tool-builder-texts">
       {among.map(one => (

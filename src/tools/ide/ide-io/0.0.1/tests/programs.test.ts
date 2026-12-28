@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { programNamed, variableRefused, variablesIn } from '../../../../../core/platform/programs';
-import { offerToolCalls } from '../../../../../core/service/workspace/tool-calls';
+import { offerToolCalls } from '../../../../../core/service/workspace/tools/tool-calls';
 import type { ToolCallIo, ToolOffer } from '../../../../../core/platform/service/tool-service';
 import { files } from '../service/public';
 import { processesOf } from '../service/processes-of';

@@ -35,7 +35,7 @@ import {
   withFormula,
   withWhy,
 } from '../../../../libraries/library-math/0.0.1/public';
-import { typed } from '../../../../../core/client/common/tool/kit';
+import { typed } from '../../../../../core/client/portal/tool/kit';
 import { newEmptyFile } from '../disk/starter';
 import { formulaFrom } from '../format/edit';
 import { itemSheet } from './item-sheet';

@@ -7,7 +7,7 @@ import {
   talked,
 } from '../../../../../libraries/library-network-client/0.0.1/public';
 import { tool } from '../../tool';
-import { asText } from '../../../../../../core/platform/as-text';
+import { asText } from '../../../../../../core/platform/texts/as-text';
 
 /** What a request opens. */
 export function connects(request: NetRequest): SocketAsked {

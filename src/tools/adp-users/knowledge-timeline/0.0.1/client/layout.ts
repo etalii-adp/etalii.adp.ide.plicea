@@ -6,7 +6,7 @@
 import type { TimelineDocument } from '../document';
 import { beginOf, finishOf, spanOf } from './operations';
 import { DAY, monthShort, today } from './times';
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../core/platform/present';
 
 /* how high a row is, how high a period's box and a moment's diamond, the margin around the plane, and the width the

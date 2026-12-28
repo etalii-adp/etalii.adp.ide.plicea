@@ -477,7 +477,7 @@ test('the program starts another program where it runs git, asks git its version
     'src/core/git/program/install.ts',
     'src/core/git/program/run.ts',
     'src/core/service/workspace/agent/acp.ts',
-    'src/core/service/workspace/tool-loading.ts',
+    'src/core/service/workspace/tools/tool-loading/tools-chosen.ts',
     'src/service/main.ts',
     'src/service/run.mjs',
     'src/service/service-exe.mjs',
@@ -510,7 +510,7 @@ test('the program starts another program where it runs git, asks git its version
   /* the tools of the clone npm run application started it on are built again in one place, by the build's own script
      with Node (Reload of Settings > Tools, rebuildOwn) */
   const loading = present(
-    sources.find(([at]) => at === 'src/core/service/workspace/tool-loading.ts'),
+    sources.find(([at]) => at === 'src/core/service/workspace/tools/tool-loading/tools-chosen.ts'),
     'the one asked of sources',
   )[1];
   assert.equal(loading.match(/\bspawn\(/g)?.length, 1, 'the tools of a clone are built in one place');

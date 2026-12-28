@@ -3,7 +3,8 @@
    that opens from its button, each condition as an item of the bar that opens the editor and is removed with its
    cross, and the editor's list of conditions, all of which have to match or any one of which is enough, with what adds
    one. These are plain parts that name no tool: what a condition is, what it says and what it compares, each tool says
-   itself. Their looks are in src/core/client/common/ide/css/tools.css. */
+   itself. Their looks are in src/core/client/portal/ide/css/tools.css. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { ComponentChildren, VNode } from 'preact';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { typedIn } from './filter-bar';
@@ -154,8 +155,7 @@ export const Conditions = ({
   <div class={'fb-conds' + (at ? ' nested' : '')} data-conds={at}>
     <div class="fb-line">
       <span>{at ? 'Rows that match' : 'Show the rows that match'}</span>
-      <select
-        class="in"
+      <Dropdown
         aria-label="All or any"
         data-match={at}
         value={match}
@@ -165,7 +165,7 @@ export const Conditions = ({
       >
         <option value="all">all</option>
         <option value="any">any</option>
-      </select>
+      </Dropdown>
       <span>of these</span>
       <span class="sp"></span>
       {remove ? (

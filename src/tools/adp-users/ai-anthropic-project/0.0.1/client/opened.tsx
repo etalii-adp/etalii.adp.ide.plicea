@@ -4,7 +4,7 @@
    conversation the prompt: the model a message is answered with, Send, and the plan's usage and limits. The list is as
    wide as the person last left it, and in a narrow document area it folds above the conversation (view.css). */
 import type { VNode } from 'preact';
-import { Sash, type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { Dropdown, Sash, type Item, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { ChosenProject } from '../document';
@@ -78,8 +78,7 @@ const Prompt = (props: { host: ToolHost; item: Item; reading: Reading }): VNode 
         }}
       />
       <div class="cp-prompt-row">
-        <select
-          class="in"
+        <Dropdown
           aria-label="Model"
           value={reading.model ?? ''}
           disabled={reading.models.length < 2}
@@ -93,7 +92,7 @@ const Prompt = (props: { host: ToolHost; item: Item; reading: Reading }): VNode 
               {model.label}
             </option>
           ))}
-        </select>
+        </Dropdown>
         <span class="cp-usage" data-usage="">
           {usage}
         </span>

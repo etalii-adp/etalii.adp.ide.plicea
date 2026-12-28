@@ -4,7 +4,7 @@ import { Refused } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
 import { Git, type LogRequestSchema, type LogPartSchema } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
 import { logOfRoots, logPart, readCommit } from '../../../../ide/ide-git/0.0.1/service/public';
 import { commitOf, CLONED_FROM, fileOf, inRoot, type LinkedRoot } from './context';
-import type { GitContext } from './steps';
+import type { GitContext } from './steps/steps';
 import { accountOf, type Opened } from './host';
 import { nth } from '../../../../../core/platform/present';
 

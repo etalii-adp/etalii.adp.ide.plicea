@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
-import type { Item } from '../../../../../../core/client/common/ide/types';
-import { base64Of, bytesOf } from '../../../../../../core/platform/base64';
+import type { Item } from '../../../../../../core/client/portal/ide/types';
+import { base64Of, bytesOf } from '../../../../../../core/platform/texts/base64';
 import { leading, present } from '../../../../../../core/platform/present';
 import { collaborateOf, Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';

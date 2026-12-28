@@ -6,7 +6,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
 import { dapFrame } from '../../../ide-debug/0.0.1/public';
-import { LspClient, Unanswered } from '../lsp';
+import { LspClient, Unanswered } from '../sessions/lsp';
 
 const SERVER = join(process.cwd(), 'src/tools/ide/ide-language/0.0.1/tests/server.mjs');
 const URI = 'file:///project/a.tl';

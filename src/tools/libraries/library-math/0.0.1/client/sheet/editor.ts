@@ -6,7 +6,7 @@ import { typedInto } from './typing-in';
 import { severalOf, sheetOf } from './properties';
 import { type VNode, h } from 'preact';
 import { addCard, besideAll, removed, stepOf, withFormula } from '../../public';
-import { type Tool, type ToolboxGroup, toolBy } from '../../../../../../core/client/common/tool/kit';
+import { type Tool, type ToolboxGroup, toolBy } from '../../../../../../core/client/portal/tool/kit';
 
 /* a file with an entry of the Toolbox added: at the end of the step that is selected alone, else on a new card; with the
    step it is in */

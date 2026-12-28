@@ -4,7 +4,7 @@ import { knownAs } from '../../../../../../core/platform/fields';
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { form as disk } from '../../disk/disk';
 import { type BuilderDocument, emptyDocument, type NeededTool } from '../../document';
-import { isBuilderDocument } from '../../model/findings';
+import { isBuilderDocument } from '../../format/findings';
 
 export const form: Sharing = kit =>
   kit.partsForm<BuilderDocument>({

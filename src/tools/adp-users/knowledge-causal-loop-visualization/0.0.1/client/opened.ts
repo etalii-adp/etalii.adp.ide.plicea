@@ -4,7 +4,7 @@ import {
   draw,
   type Tool,
   type DeepReadonly,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type VNode, h } from 'preact';
 import type { CausalLoopDocument } from '../../../knowledge-causal-loop/0.0.1/public';
 import { FRAME_PAGE, frameHash } from './flow-page/frame';

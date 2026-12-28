@@ -2,8 +2,8 @@
 import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inline, read, tick } from '../../src/core/client/common/tool/shared/markdown';
-import { enter, indent, list, wrap, type Typed } from '../../src/core/client/common/tool/shared/note-text';
+import { inline, read, tick } from '../../src/core/client/portal/tool/kit/writing/markdown';
+import { enter, indent, list, wrap, type Typed } from '../../src/core/client/portal/tool/kit/writing/note-text';
 
 /* a text with what is selected in it between [ and ], or the caret at | */
 const typed = (marked: string): Typed => {

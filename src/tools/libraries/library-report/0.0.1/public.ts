@@ -1,18 +1,147 @@
 /* What the reporting tools may use of this library beside its designer (client/public.ts): a report as every format of
    one is read, its data, its expressions, its charts and its pages, the splices its text is changed by, and what the
    services of the tools are made of (backend/). */
-export * from './model/values';
-export * from './model/expression';
-export * from './model/data';
-export * from './model/report';
-export * from './model/format';
-export * from './model/compose';
-export * from './chart/kinds';
-export * from './chart/data';
+export {
+  compared,
+  dated,
+  fixed,
+  formatted,
+  keyOf,
+  numberOf,
+  readDate,
+  readNumber,
+  textOfValue,
+  typeOf,
+  type Value,
+  type ValueKind,
+  valueOf,
+} from './format/values';
+export {
+  type Aggregate,
+  aggregated,
+  AGGREGATES,
+  type Expr,
+  ExpressionError,
+  isAggregate,
+  isTrue,
+  partsOf,
+  type Scope,
+  type Sign,
+  worked,
+} from './format/expression';
+export {
+  cellsOfXml,
+  csvOf,
+  type Field,
+  readCsv,
+  readJson,
+  readSheet,
+  readXmlRows,
+  type Row,
+  rowsOf,
+  type Sheet,
+  sheetOf,
+  writeCsv,
+} from './format/data';
+export {
+  type Box,
+  type ChartSaid,
+  type ColumnSaid,
+  type DataSet,
+  type Dressed,
+  type Finding,
+  type Item,
+  type ItemKind,
+  itemNamed,
+  type Laid,
+  type Look,
+  type LookName,
+  LOOKS,
+  type PageLaid,
+  type PageSize,
+  type Parameter,
+  type Placed,
+  type Report,
+  type Section,
+  type SeriesSaid,
+  type TableSaid,
+  topOf,
+} from './format/report';
+export {
+  columnFor,
+  type Edited,
+  type Files,
+  type ItemChange,
+  type Measure,
+  moved,
+  type NewItem,
+  NO_FILES,
+  type Ordering,
+  ORDERINGS,
+  type ReportFormat,
+  titled,
+} from './format/format';
+export {
+  asKind,
+  composed,
+  dataOf,
+  EXAMPLE,
+  EXAMPLE_DATA,
+  LINE_LABELS,
+  linedUp,
+  LINES,
+  type LineUp,
+  mainSectionOf,
+  newChart,
+  type NewKind,
+  newTable,
+  putAt,
+} from './format/compose';
+export {
+  CHART_KINDS,
+  type ChartForm,
+  type ChartKind,
+  CHARTS,
+  isChartKind,
+  isFull,
+  isLying,
+  isStacked,
+  type KindSaid,
+  kindSaid,
+  plainOf,
+  type Slot,
+  SLOTS,
+} from './chart/kinds';
+export {
+  type ChartData,
+  type ChartLine,
+  type ChartPoint,
+  type ChartRange,
+  colourAt,
+  type LegendPlace,
+  PALETTE,
+  partsIn,
+} from './chart/data';
 export { drawn, rowsSaid } from './chart/draw';
 export { inkOn } from './chart/draw-parts';
 export type { Shape } from './chart/frame';
-export * from './layout/text';
-export * from './layout/dress';
-export * from './format/markup';
-export * from './backend/public';
+export { LINE, linesIn, shortened, textWidth } from './layout/text';
+export { colourOf, isColour, placedText, PLAIN, shifted, textIn } from './layout/dress';
+export {
+  allOf,
+  attributeOf,
+  cdataOf,
+  childOf,
+  childrenOf,
+  escapedName,
+  type Find,
+  indented,
+  Markup,
+  markupOf,
+  type Orders,
+  said,
+  saidAt,
+  tag,
+  under,
+} from './format/markup';
+export { reportAgent, reportChecks, reportItems } from './backend/public';

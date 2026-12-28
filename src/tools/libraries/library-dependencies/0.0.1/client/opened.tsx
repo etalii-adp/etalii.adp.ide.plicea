@@ -3,7 +3,6 @@
    several answer, and the legend as a layer over the canvas, closed to an icon until it is asked for. Everything this
    draws is worked out in opened.ts (useDependencies). */
 import type { ComponentChildren, VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import {
   InfinitySpark,
   keyScope,
@@ -13,23 +12,16 @@ import {
   type Item,
   type Tool,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { LIVES } from '../analysis';
 import { rowOf, type Cap } from '../composition';
 import type { Level } from '../kept';
 import type { DependenciesLanguage } from '../language';
-import { shown, SIZES, type Frame, type PlacedCard } from '../layout';
-import { isUsed, lineLook, toolWith, withChoice } from './opened';
+import { shown, SIZES, type Frame, type PlacedCard } from '../arranging/layout';
+import { isUsed, lineLook, toolWith, useOptions, PICTURES } from './opened';
 import { levelsOf, type DependenciesView } from './program-sheet';
 import { useDependencies } from './use-dependencies';
-
-/* the pictures of the levels: a socket, a socket on a box, and a box */
-const PICTURES: Readonly<Record<Level, string>> = {
-  interfaces: 'M8 2.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5M8 7.500v6M5 13.500h6',
-  both: 'M8 1.500a2 2 0 1 1 0 4 2 2 0 0 1 0-4M8 5.500V8M2.500 8h11v5.500h-11zM2.500 10.500h11',
-  classes: 'M2.500 3h11v10h-11zM2.500 6h11M5 8.500h6M5 10.500h4',
-};
 const Picture = ({ level }: { level: Level }): VNode => (
   <svg class="dp-picture" viewBox="0 0 16 16" aria-hidden="true">
     <path d={PICTURES[level]} />
@@ -92,13 +84,7 @@ const Levels = ({ of }: { of: DependenciesView }): VNode => (
    not used shows. It stays open while a person tries one choice after another beside the diagram, so it holds what was
    chosen itself, and hands it on. */
 const Options = ({ of }: { of: () => DependenciesView }): VNode => {
-  const [pick, setPick] = useState(of().pick);
-  const [idle, setIdle] = useState(of().idle);
-  const choose = (id: string, value: string | undefined): void => {
-    const now = withChoice(pick, id, value);
-    setPick(now);
-    of().look({ pick: now });
-  };
+  const { pick, idle, choose, showIdle } = useOptions(of);
   return (
     <div class="menu dp-options" role="dialog" aria-label="Options of the program">
       {(of().analysis?.switches ?? []).map(one => (
@@ -126,9 +112,7 @@ const Options = ({ of }: { of: () => DependenciesView }): VNode => {
           type="checkbox"
           checked={idle}
           onChange={event => {
-            const shows = event.currentTarget.checked;
-            setIdle(shows);
-            of().look({ idle: shows });
+            showIdle(event.currentTarget.checked);
           }}
         />
         Show what is not used

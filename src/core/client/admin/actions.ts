@@ -2,13 +2,13 @@
    Password", "End Sign-ins" and "Delete", in the menu of a user in the Explorer and in the menu "Users" of the
    title bar. What asks for something asks it in a dialog; what cannot be taken back says so before it is done. */
 import { h } from 'preact';
-import { $ } from '../common/dom';
-import { dialog, toast, type MenuEntry } from '../common/popups';
-import { byId } from '../common/ide/model';
-import { openDoc } from '../common/ide/open';
-import { pageChanged, settle, state } from '../common/ide/state';
-import { inTurn, refused, pageStorage } from '../common/ide/storage';
-import type { Item } from '../common/ide/types';
+import { $ } from '../portal/dom';
+import { dialog, toast, type MenuEntry } from '../portal/dialogs/popups';
+import { byId } from '../portal/ide/model';
+import { openDoc } from '../portal/ide/open';
+import { pageChanged, settle, state } from '../portal/ide/state';
+import { inTurn, refused, pageStorage } from '../portal/ide/storage';
+import type { Item } from '../portal/ide/types';
 import { DeleteData, DeleteUser, NewPassword, NewUser } from './actions.tsx';
 
 /* the system tools of the administration portal, as src/core/loader/system.ts names them */

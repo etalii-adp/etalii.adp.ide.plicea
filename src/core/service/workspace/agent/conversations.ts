@@ -20,7 +20,7 @@ import {
   type Mention,
 } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import { newShortGuid } from '../../../storage/ids';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import type { Answer, Answerer, Answering, Opened, SaidSoFar } from '../stores/faces';
 
 export type { Answer, Answerer, Answering, SaidSoFar };

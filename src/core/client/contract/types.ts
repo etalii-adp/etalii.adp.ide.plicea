@@ -2,7 +2,7 @@
    hands back, defined here and implemented by the page, never taken from it. What comes from the storage is defined
    there and named here; the rest is what a tool hands the page: a sheet of the Properties, the entries of the Toolbox,
    and the commands of the Edit menu it takes. The shape of what one tool
-   keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/common/ide/ (the second
+   keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/portal/ide/ (the second
    architecture review, recommendation 4). */
 import type { ComponentType, VNode } from 'preact';
 import type { Point, Problem, Severity, ViewMode } from '../../storage';

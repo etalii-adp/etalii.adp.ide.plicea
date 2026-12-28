@@ -3,7 +3,7 @@
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { ThreadState, Thread } from '../format/read';
-import type { ToolHost, Item, MenuEntry } from '../../../../../core/client/common/tool/kit';
+import type { ToolHost, Item, MenuEntry } from '../../../../../core/client/portal/tool/kit';
 import { pageOf } from './links';
 import { type Reading, forgetKept } from './live';
 import { useState, useRef, useMemo } from 'preact/hooks';

@@ -20,7 +20,7 @@ import { addOption, addProperty, deleteProperty, renameProperty } from '../../cl
 import { present } from '../../../../../../core/platform/present';
 import { setRollup } from '../../client/operations';
 import { changePropertyType, deleteOption } from '../../client/operations/property-types';
-import { UNNAMED } from '../../client/query';
+import { UNNAMED } from '../../client/query/values';
 
 export const properties: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

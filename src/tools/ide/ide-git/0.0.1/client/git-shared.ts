@@ -1,7 +1,7 @@
 /* What git.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { Commit, Item, Vcs } from '../../../../../core/client/common/tool/kit';
+import type { Commit, Item, Vcs } from '../../../../../core/client/portal/tool/kit';
 import type { VNode, ComponentChild } from 'preact';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { useState } from 'preact/hooks';

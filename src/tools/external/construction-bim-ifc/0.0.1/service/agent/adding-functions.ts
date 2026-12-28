@@ -1,9 +1,9 @@
 /* Adding what a building is made of, and reading it. */
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { elementIn } from '../../model/elements';
-import { modelOf } from '../../model/file';
-import { metres, propertiesSaid, typeWords } from '../../model/words';
+import { elementIn } from '../../format/elements';
+import { modelOf } from '../../format/file';
+import { metres, propertiesSaid, typeWords } from '../../format/words';
 import { changed, cornersArg, given, ID, inMetres, kindArg, NAME, needed, NEW, POINT, pointArg } from './arguments';
 
 /** The functions of the agent for that. */

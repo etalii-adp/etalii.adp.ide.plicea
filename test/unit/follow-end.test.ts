@@ -2,7 +2,7 @@
    that it is followed. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { atEnd } from '../../src/core/client/common/tool/shared/follow-end';
+import { atEnd } from '../../src/core/client/portal/tool/kit/together/follow-end';
 
 test('what scrolls shows its end where nothing, or a fraction of a line, is left under it', () => {
   assert.equal(atEnd({ scrollTop: 0, scrollHeight: 200, clientHeight: 200 }), true, 'what fits');

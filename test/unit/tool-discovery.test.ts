@@ -1,20 +1,21 @@
 /* What a person finds a tool by (src/core/platform/kind.ts, ToolDiscovery; Peter, 2026-12-22): what every tool says of itself,
    and how the Structured view of Settings > Tools groups, finds and filters the tools by it
-   (src/core/client/common/settings/structured.ts). */
+   (src/core/client/portal/settings/structured.ts). */
 import './tools-given';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { smallOf, SMALL_WIDTH, toolPictures } from '../../scripts/small-pictures.mjs';
-import { categoriesOf, chipsOf, toolGroups } from '../../src/core/client/common/settings/structured';
-import { toolFound, type FoundBy } from '../../src/core/client/common/settings/tool-words';
-import type { SettingRow } from '../../src/core/client/common/settings/use-fetch';
-import { rowFound } from '../../src/core/client/common/settings/dialog';
+import { categoriesOf, chipsOf, toolGroups } from '../../src/core/client/portal/settings/structured';
+import { toolFound, type FoundBy } from '../../src/core/client/portal/settings/tool-words';
+import type { SettingRow } from '../../src/core/client/portal/settings/use-fetch';
+import { rowFound } from '../../src/core/client/portal/settings/dialog';
 import { discoveryOf } from '../../src/core/loader/tool-sets';
 import { givenHere } from '../../src/core/loader/loaded';
-import { PURPOSES, type ToolShared } from '../../src/core/platform/kind';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
+import type { ToolShared } from '../../src/core/platform/kind';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
 import { standIn } from '../support/stand-in';
+import { PURPOSES } from '../../src/core/platform/kind/wizard';
 
 const NAMED = USER_STATEMENTS.named ?? {};
 /* whether Settings > Tools can have a row for a tool: it opens in a tool of its own, has a tag, or has no kind */

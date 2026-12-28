@@ -1,4 +1,4 @@
-import type { HostAdministration, Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { HostAdministration, Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 
 export type Details = Awaited<ReturnType<HostAdministration['repository']>>;
 const details = new Map<string, Details>();

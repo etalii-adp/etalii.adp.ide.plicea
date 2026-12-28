@@ -10,10 +10,10 @@ import {
   type Tool,
   type ToolboxGroup,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type BuilderDocument, emptyDocument, RANGE } from '../document';
-import { removeNeed, setNeed } from '../model/edits';
-import { type BuilderShown, groupOf } from './page';
+import { removeNeed, setNeed } from '../format/edits';
+import { type BuilderShown, groupOf } from './screens/page';
 import { toolsKnown } from './use-builder';
 
 const GROUPS = ['Libraries', 'Tools', 'IDE'] as const;

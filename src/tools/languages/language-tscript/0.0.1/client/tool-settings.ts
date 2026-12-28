@@ -2,7 +2,7 @@
    language service, which only a person or the host instance names (toolOwn), so that a project's files never say what
    runs on the computer that opens it; whether TypeScript files are checked at all; and how long the language service is
    kept when no such file is shown. */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { SETTING } from '../installable';
 
 export const settings: readonly ToolSetting[] = [

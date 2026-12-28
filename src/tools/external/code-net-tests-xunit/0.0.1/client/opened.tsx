@@ -4,19 +4,10 @@
    Everything this draws is worked out in opened.ts (useTests). */
 import type { VNode } from 'preact';
 import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { tookOf, useTests, viewWith, type TestRow } from './opened';
+import { tookOf, useTests, viewWith, type TestRow, MARKS } from './opened';
 import { present, nonEmpty } from '../../../../../core/platform/present';
-
-/* the mark of what a test came to, and what it says */
-const MARKS: Record<string, readonly [icon: string, cls: string, said: string]> = {
-  passed: ['check', 'c-green', 'Passed'],
-  failed: ['x', 'c-red', 'Failed'],
-  skipped: ['minus', 'c-yellow', 'Skipped'],
-  'not run': ['clock', 'c-muted', 'Not run'],
-  running: ['reload', 'c-blue', 'Running'],
-};
 const Mark = ({ came }: { came: string }): VNode => {
   const [icon, cls, said] = MARKS[came] ?? present(MARKS['not run'], "MARKS['not run']");
   return (

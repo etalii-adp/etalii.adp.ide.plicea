@@ -8,7 +8,7 @@ import { indexOf, writeConflict, type Entry } from './index-file';
 import { filesOf, refuse, ZERO, short, mode, type Leaf, type Answering } from './repository';
 import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
-import { textOrder } from '../../platform/order';
+import { textOrder } from '../../platform/texts/order';
 import { nth } from '../../platform/present';
 
 /* the text a patch of one file makes of the text it was made from */

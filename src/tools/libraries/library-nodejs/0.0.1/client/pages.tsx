@@ -3,6 +3,7 @@
    Scripts (each with its command and a Run beside it) and Dependencies (what it depends on, and what only its development
    needs). A field is set when it is left or its choice changes. Everything this draws is worked out in package.ts
    (usePackage). */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import {
   AddButton,
@@ -188,8 +189,7 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
                     />
                   </td>
                   <td>
-                    <select
-                      class="in"
+                    <Dropdown
                       aria-label={`What ${one.name} is needed for`}
                       value={one.dev ? 'dev' : 'run'}
                       disabled={p.locked}
@@ -199,7 +199,7 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
                     >
                       <option value="run">Running it</option>
                       <option value="dev">Developing it</option>
-                    </select>
+                    </Dropdown>
                   </td>
                   <td>
                     <RemoveButton
@@ -246,8 +246,7 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
               typed.setRange(event.currentTarget.value);
             }}
           />
-          <select
-            class="in"
+          <Dropdown
             aria-label="What it is needed for"
             value={typed.dev ? 'dev' : 'run'}
             disabled={p.locked}
@@ -257,7 +256,7 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
           >
             <option value="run">Running it</option>
             <option value="dev">Developing it</option>
-          </select>
+          </Dropdown>
           <AddButton what="dependency" disabled={p.locked || !typed.dependency.trim() || !typed.range.trim()} />
         </form>
       </Listing>

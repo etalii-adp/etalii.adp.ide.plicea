@@ -15,7 +15,7 @@ import { NVG_NAMESPACE, type NvgElement } from '../../format/read';
 import { VERSION_SETTING } from '../../format/version-names';
 import { versionFor, versionOf, VERSIONS } from '../../format/versions';
 import { present } from '../../../../../../core/platform/present';
-import { asText } from '../../../../../../core/platform/as-text';
+import { asText } from '../../../../../../core/platform/texts/as-text';
 
 /* what a symbol of an element is wrong in, where it cannot be drawn */
 function symbolWrong(element: NvgElement): string | undefined {

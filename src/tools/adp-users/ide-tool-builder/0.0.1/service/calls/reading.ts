@@ -1,7 +1,7 @@
 /* What an agent reads to write the code of a tool: the guide, and Plicea's own sources as this Plicea was built of them. */
 import type { ToolCall } from '../../../../../../core/platform/service/tool-call';
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import type { Asked, FoundIcons, KnownTool, Said } from '../../model/work';
+import type { Asked, FoundIcons, KnownTool, Said } from '../../format/work';
 import { ask, knownTools } from './code';
 
 /* a call the worker answers in words */
@@ -63,7 +63,7 @@ export const read_source = said<{ path: string; from?: number; lines?: number }>
     },
     required: ['path'],
   },
-  [{ path: 'src/core/client/common/tool/kit.ts' }],
+  [{ path: 'src/core/client/portal/tool/kit.ts' }],
   ({ path, from, lines }) => ({ do: 'read', path, ...(from ? { from } : {}), ...(lines ? { lines } : {}) }),
 );
 

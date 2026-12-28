@@ -9,6 +9,7 @@ import { EVERY_PLACE, type ToolPlace, type ToolShared, starterIn } from '../plat
 import type { GivenTools, ToolSet } from './set';
 import { type LoadedTool, type Statements, setWithout, sharings, typeOf, workerOf } from './tool-sets';
 import type { LentImports } from './package-said';
+import { withFormerNames } from './formerly-lent';
 import { present } from '../platform/present';
 import type { FolderReader } from '../platform/disk';
 export {
@@ -112,7 +113,7 @@ export const packageAddress = (tool: string, version: string, file: string): str
   `${PACKAGES_PATH}${encodeURIComponent(`${tool}@${version}`)}/${encodeURIComponent(file)}`;
 
 /* The modules Plicea lends the code of a loaded version, by their paths from the root of Plicea's repository without
-   their endings (src/core/client/common/tool/kit), and the packages of npm by their names (preact). A package's code
+   their endings (src/core/client/portal/tool/kit), and the packages of npm by their names (preact). A package's code
    asks for one with plicea.module(path), which tool-package.mjs writes in place of every import of what is not the
    tool's own. */
 export const HOST_MODULES = '__pliceaModules';
@@ -123,7 +124,7 @@ type Lending = typeof globalThis & { [HOST_MODULES]?: LentModules };
 /* Lends modules of this side to the tools' packages, which import them by their name. */
 export function lendModules(modules: LentModules): void {
   const global = globalThis as Lending;
-  global[HOST_MODULES] = { ...global[HOST_MODULES], ...modules };
+  global[HOST_MODULES] = { ...global[HOST_MODULES], ...withFormerNames(modules) };
 }
 /* what this side lends now */
 export const lentNow = (): LentModules => (globalThis as Lending)[HOST_MODULES] ?? {};
@@ -134,7 +135,7 @@ export type LentLater = Readonly<Record<string, () => Promise<object>>>;
 let later: LentLater = {};
 /* Lends modules that are loaded only when a tool first asks for them. */
 export function lendLater(modules: LentLater): void {
-  later = { ...later, ...modules };
+  later = { ...later, ...withFormerNames(modules) };
 }
 /* A module of CommonJS, as saxes, comes from a chunk of the pages as its exports under default alone: it is lent with
    its names as well, as a package's code takes them (import { SaxesParser } from 'saxes'). */

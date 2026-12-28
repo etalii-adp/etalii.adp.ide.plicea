@@ -9,7 +9,7 @@ import type {
   AgentParameter,
 } from '../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, withMeta } from '../../../../../core/platform/service/agent-kit';
-import { bytesOf, isBase64 } from '../../../../../core/platform/base64';
+import { bytesOf, isBase64 } from '../../../../../core/platform/texts/base64';
 import type { Finding, FindingChecks } from '../../../../../core/platform/service/statement';
 import type { SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { isCrate, isPackage, readPacked, type Packed, type PackedPrim } from '../usd/packed';

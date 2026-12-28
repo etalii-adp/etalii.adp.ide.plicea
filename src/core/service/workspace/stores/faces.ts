@@ -9,12 +9,12 @@ import type { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/
 import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { ToolVersionThere } from '../../../loader/tool-sets';
 import type { ToolDiscovery, ToolNeed, ToolPlace } from '../../../platform/kind';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import type { DiskProject } from '../project';
-import type { ProjectChecks } from '../folder-checks/project-checks';
-import type { ProjectTold } from '../told-findings';
-import type { Changes } from '../write/changes';
-import type { Done } from '../write';
+import type { ProjectChecks } from '../checks/folder-checks/project-checks';
+import type { ProjectTold } from '../checks/told-findings';
+import type { Changes } from '../files/write/changes';
+import type { Done } from '../files/write';
 
 /* A project that is open in the program, as the stores keep it while it is (opened.ts) */
 export interface Opened {
@@ -43,9 +43,9 @@ export interface Opened {
   asked: Set<string>;
   /* the last time the levels were made to know the files git names: the next one starts when it is done */
   knowing: Promise<void>;
-  /* the checks of its items that are folders (../folder-checks.ts) */
+  /* the checks of its items that are folders (../checks/folder-checks.ts) */
   checks: ProjectChecks;
-  /* what the services of tools told is wrong in its files (../told-findings.ts) */
+  /* what the services of tools told is wrong in its files (../checks/told-findings.ts) */
   told: ProjectTold;
   /* ends the watching of its folder */
   stop: () => void;
@@ -116,10 +116,10 @@ export interface ToolsRun {
   /* looks at the places tools are found in again and gives every project its versions anew; asked: by a person,
      with Reload of Settings > Tools */
   reload: (asked?: boolean) => Promise<void>;
-  /* the tools that were built in a project and put in this Plicea (../tool-built.ts), as the project runs them */
+  /* the tools that were built in a project and put in this Plicea (../tools/tool-built.ts), as the project runs them */
   built: BuiltTools;
 }
-/** The packages of tools that were built in a project, which every project runs from then on (../tool-built.ts). */
+/** The packages of tools that were built in a project, which every project runs from then on (../tools/tool-built.ts). */
 export interface BuiltTools {
   load: (projectId: string, files: Readonly<Record<string, string>>) => Promise<ToolBuilt>;
   unload: (tool: string) => Promise<boolean>;

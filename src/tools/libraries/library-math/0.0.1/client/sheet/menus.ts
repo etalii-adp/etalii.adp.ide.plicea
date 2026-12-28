@@ -4,7 +4,7 @@ import { partsOfKey, stepKey } from './names';
 import { making, run } from './changing';
 import { begin, commit, end, newStep } from './typing';
 import { type Point, addCardAt, pointOf } from './pointing';
-import { selectedRange } from '../../keys';
+import { selectedRange } from '../../notation/keys';
 import {
   type Card,
   type Frame,
@@ -22,7 +22,7 @@ import {
   withCardMarks,
   withFrame,
 } from '../../public';
-import { KEYS, type MenuEntry, pickedOf } from '../../../../../../core/client/common/tool/kit';
+import { KEYS, type MenuEntry, pickedOf } from '../../../../../../core/client/portal/tool/kit';
 import { perhaps, present } from '../../../../../../core/platform/present';
 
 /* the next free name of a fold: A, B, C … */

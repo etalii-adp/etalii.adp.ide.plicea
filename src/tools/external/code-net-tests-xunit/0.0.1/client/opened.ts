@@ -8,7 +8,7 @@
    that a test shows before it was built. What is drawn is worked out here (useTests); opened.tsx draws it. */
 import { h, type VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { draw, type Item, type Tool, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { draw, type Item, type Tool, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { FoundTest } from '../../../../libraries/library-dotnet/0.0.1/public';
 import {
   discover,
@@ -192,3 +192,12 @@ export const viewWith =
   (area, item, host) => {
     draw(area, h(Tests, { key: item.id, item, host }));
   };
+
+/* the mark of what a test came to, and what it says */
+export const MARKS: Record<string, readonly [icon: string, cls: string, said: string]> = {
+  passed: ['check', 'c-green', 'Passed'],
+  failed: ['x', 'c-red', 'Failed'],
+  skipped: ['minus', 'c-yellow', 'Skipped'],
+  'not run': ['clock', 'c-muted', 'Not run'],
+  running: ['reload', 'c-blue', 'Running'],
+};

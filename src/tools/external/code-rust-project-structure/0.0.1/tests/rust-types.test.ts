@@ -2,7 +2,7 @@
    functions, with the traits they implement and the members others reach, from text no compiler has seen. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { moduleName, typesInSource } from '../model/source';
+import { moduleName, typesInSource } from '../format/source';
 import { nth } from '../../../../../core/platform/present';
 
 const only = (text: string, name: string) => {

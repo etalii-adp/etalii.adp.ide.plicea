@@ -5,7 +5,7 @@ import type { AgentForm } from '../../../../../core/platform/service/agent';
 import type { DiskForm } from '../../../../../core/platform/disk';
 import type { ToolShared } from '../../../../../core/platform/kind';
 import type { ToolService } from '../../../../../core/platform/service/statement';
-import type { ToolCode, Tried, TriedStep } from '../model/work';
+import type { ToolCode, Tried, TriedStep } from '../format/work';
 import { same } from './asserts';
 import type { TypeScript } from './compiler';
 import { type Plicea, Tree } from './plicea';

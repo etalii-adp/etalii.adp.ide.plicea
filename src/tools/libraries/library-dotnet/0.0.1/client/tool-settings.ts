@@ -1,6 +1,6 @@
 /* The settings of .NET, in the settings panel of the .NET library (Settings > Tools, .NET), which every .NET tool runs
    with (../settings.ts). */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { variableRefused } from '../../../../../core/platform/programs';
 import { SETTING } from '../settings';
 import { DEFAULT_BUILD_TYPES } from '../slnx';

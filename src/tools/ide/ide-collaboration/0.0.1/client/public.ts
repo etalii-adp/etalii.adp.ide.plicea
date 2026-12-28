@@ -2,10 +2,59 @@
    the link that invites a guest, the wire they travel over, and the two sides of a shared session. The collaborate
    tool (src/tools/base/collaborate/), which can be taken away, draws and runs sharing with them; it reaches them here,
    of the IDE's collaboration, and never in the core. */
-export * from '../../../../../core/storage/collaborate/protocol';
+export {
+  type Access,
+  ACCESSES,
+  ANSWER_PART,
+  type Avatar,
+  BYTES,
+  type Crumb,
+  type Doing,
+  ENDED_WHY,
+  type EndedWhy,
+  fieldsOf,
+  GUEST_MESSAGES,
+  guestMessage,
+  type GuestMessage,
+  HOST_MESSAGES,
+  hostMessage,
+  type HostMessage,
+  MAX_MESSAGE_BYTES,
+  MAX_NAME,
+  MOST_ITEMS,
+  MOST_PARTS,
+  nameOk,
+  otherVersion,
+  type Participant,
+  type Patch,
+  type Place,
+  PROTOCOL_VERSION,
+  REFUSED_CODES,
+  type RefusedCode,
+  type SharedItem,
+  type SharedTool,
+  type State,
+  STATES,
+  type ViewAt,
+  type Welcome,
+} from '../../../../../core/storage/collaborate/protocol';
 export type { SharedFindings } from '../../../../../core/storage/collaborate/findings';
-export * from '../../../../../core/storage/collaborate/link';
-export * from '../../../../../core/storage/collaborate/wire';
+export { LINK_VERSION, linkOf, type LinkParts, linkTo, randomCode } from '../../../../../core/storage/collaborate/link';
+export {
+  APP_ID,
+  type Collaborating,
+  type Connecting,
+  connectingFor,
+  connectingOf,
+  DEFAULT_CONNECTING,
+  DEFAULT_STUN,
+  type From,
+  RELAY_PARAMETER,
+  RELAYS_PARAMETER,
+  roomConfig,
+  sharedViewFor,
+  type Wire,
+} from '../../../../../core/storage/collaborate/wire';
 export { type GuestEvents, ENDED_WORDS } from '../../../../../core/storage/collaborate/guest';
 export { GuestCollaboration } from '../../../../../core/storage/collaborate/guest/guest-collaboration';
 export {

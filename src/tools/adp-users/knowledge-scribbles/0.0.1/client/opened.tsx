@@ -46,17 +46,16 @@ import {
   ZoomBar,
   keyScope,
   SURFACE,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { ScribblesDocument, ScribblesObject } from '../document';
 import { Objects } from './objects.tsx';
 import type { VNode } from 'preact';
 import { liveOf } from './live';
-import { amongOf, boundsOf, overlaid, shapeAt, under } from './geometry';
+import { boundsOf, shapeAt, under } from './geometry';
 import { type Left, type Pens, type Selects, type Texts, type Together, viewWith } from './opened/view-with';
+import { useLayers } from './opened/use-layers';
 import { useScribbles } from './opened/use-scribbles';
-import { useMemo } from 'preact/hooks';
-import { sizedBy } from './geometry/erased';
-import { colourOf, measure } from './objects';
+import { colourOf } from './objects';
 import { Anchors, Ends, Framed } from './opened/framed.tsx';
 import { CLICK, LIMITS, reachOf } from './opened';
 import { MEMO, SELECT } from './ways';
@@ -166,21 +165,7 @@ export const Scribbles = (
     wide,
   } = useScribbles(props);
 
-  const drawing = useMemo(() => <Objects objects={below} among={all} typed={into} />, [below, all, into]);
-  const fresh = useMemo(
-    () =>
-      typing?.fresh ? <Objects objects={sizedBy([typing.object], measure)} among={all} typed={typing.typed} /> : null,
-    [typing, all],
-  );
-  const moving = useMemo(() => <Objects objects={above} among={all} />, [above, all]);
-  /* the lines that follow the layer, as the change makes them now, between what is on the layer as it makes that */
-  const follows = useMemo(() => {
-    if (!up?.anew || !trail) {
-      return null;
-    }
-    const lines = trail.filter(object => up.anew?.has(object.id));
-    return <Objects objects={lines} among={overlaid(amongOf(trail), all)} />;
-  }, [up, trail, all]);
+  const { drawing, fresh, moving, follows } = useLayers(Objects, { below, above, all, into, typing, trail, up });
   const framed =
     frame && !tying && !typing ? (
       <Framed

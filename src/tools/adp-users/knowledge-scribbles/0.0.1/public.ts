@@ -11,5 +11,5 @@ export {
   type Primitive,
   type Side,
   type Stretched,
-} from './client/primitive';
-export { FLOWCHART } from './client/primitives-flowchart';
+} from './client/primitives/primitive';
+export { FLOWCHART } from './client/primitives/primitives-flowchart';

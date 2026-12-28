@@ -1,8 +1,8 @@
 /* What a Markdown document brings to the New Project wizard: the documentation a newcomer reads first, and runbooks,
    in the Documentation area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 import { present } from '../../../../../core/platform/present';
 import { texts } from 'folder-texts:./templates';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 const textOf = (path: string): string => present(texts[path], path);
 

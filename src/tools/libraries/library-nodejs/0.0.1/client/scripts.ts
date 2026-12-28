@@ -2,7 +2,7 @@
    as WebStorm's npm tool window and Visual Studio Code's NPM Scripts list them: those of its own package.json, and those
    of the packages of its workspaces, each named with its package. A script is chosen by a value that holds the path of
    its package.json from the item's folder (empty for the item's own) and its name. */
-import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { packageNameOf, readPackageJson } from '../read-package-json';
 import { workspaceTakes } from '../package-json';
 import type { PackageJson } from '../package-shapes';

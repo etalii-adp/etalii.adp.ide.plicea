@@ -1,10 +1,10 @@
-/* The icon picker of an item, as it looks: what the Explorer's Change Icon opens (src/core/client/common/ide/explorer.ts,
+/* The icon picker of an item, as it looks: what the Explorer's Change Icon opens (src/core/client/portal/ide/tree/explorer.ts,
    iconPick, which keeps what was searched and sets what was chosen). It is the IDE's symbols' (ide-symbols), beside the
    icon set it offers. */
 import type { VNode } from 'preact';
-import { hit, type IconGroup } from '../../../../../core/client/common/tool/kit';
+import { Dropdown, hit, type IconGroup } from '../../../../../core/client/portal/tool/kit';
 import { capital } from '../../../../../core/storage/text';
-import type { IconPickerProps } from '../../../../../core/client/common/symbols';
+import type { IconPickerProps } from '../../../../../core/client/portal/symbols';
 import { ico } from './icon.tsx';
 
 const Categories = ({ groups }: { groups: readonly IconGroup[] }): VNode => (
@@ -65,8 +65,7 @@ export const IconPicker = ({
           }
         }}
       />
-      <select
-        class="in"
+      <Dropdown
         id="ip-cat"
         aria-label="Category or domain"
         onChange={event => {
@@ -80,7 +79,7 @@ export const IconPicker = ({
         <optgroup label="Domains">
           <Categories groups={domains} />
         </optgroup>
-      </select>
+      </Dropdown>
     </div>
     <div
       class="ip-list"

@@ -1,6 +1,6 @@
 /* The markup of what is new on a report: a text, a shape, a picture, a chart and a table, in the form its report is
    written in (dialect.ts). */
-import { type DataForm, PLOTS, dataForm } from './dialect';
+import { type DataForm, PLOTS, dataForm } from './reading/dialect';
 import {
   type ChartSaid,
   type ColumnSaid,
@@ -10,9 +10,9 @@ import {
   tag,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { written } from './expression';
-import { CHART_ELEMENTS, type Form } from './dialect-items';
+import { CHART_ELEMENTS, type Form } from './reading/dialect-items';
 import { type Attributes, COMPONENTS, type TextLook, java, placed, textMarkup, whole } from './markup-items';
-import { MAIN } from './data';
+import { MAIN } from './reading/data';
 import { newUuid } from '../disk/values';
 import { typeFor } from './charts';
 import { nonEmpty } from '../../../../../core/platform/present';

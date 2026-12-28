@@ -28,7 +28,7 @@ import {
   removes,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode } from '../document';
 import { type Together, besides, laidOut, named } from './laid-out';
 import { followNodes } from './follow';

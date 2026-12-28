@@ -7,7 +7,7 @@ import {
   type TableCalculation,
   type TableProperty,
 } from '../document';
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import { DONE, type Outcome, gone, viewIn } from './operations/views-and-filters';
 import { addRow, isProperty, typed, write } from './operations/property-types';
 import { addProperty, propertyIn } from './operations/properties';

@@ -9,7 +9,7 @@ import {
   setRemoteAddress,
   pushCredentials,
 } from '../../../../ide/ide-git/0.0.1/service/public';
-import type { GitContext } from './steps';
+import type { GitContext } from './steps/steps';
 import { inTurn, type Call, type Opened } from './host';
 
 export const named = (name: string): string => {

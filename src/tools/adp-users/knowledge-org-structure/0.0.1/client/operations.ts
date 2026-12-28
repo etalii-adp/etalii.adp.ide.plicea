@@ -5,7 +5,7 @@
    units under one unit is their order in the list of units. The agent changes a chart with these as a person does, so
    nothing here reads a page. */
 import type { LineKind, OrgDocument, OrgUnit, UnitKind, UnitSort } from '../document';
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { leading, nonEmpty, nth } from '../../../../../core/platform/present';
 import { namesIn } from '../../../../../core/platform/fields';

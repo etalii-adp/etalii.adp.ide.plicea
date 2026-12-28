@@ -10,7 +10,7 @@ import {
   type PartOwn,
   type PropSheet,
   type WindowDocument,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { Agent, AgentButtons, RenameConversation } from './window.tsx';
 import type { About, AgentActions, Listing, Talk } from './window-shared';
 import { page } from './reach';

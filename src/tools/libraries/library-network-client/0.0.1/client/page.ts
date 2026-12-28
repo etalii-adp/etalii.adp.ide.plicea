@@ -14,10 +14,10 @@ import {
   type ToolHost,
   clamp,
   follow,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { MessageForm, NetDocument, NetRequest, Rule } from '../document';
-import type { Field, Protocol, Suggestion } from '../model/protocol';
-import type { Answer, AnswerBrief, Said, Talk } from '../model/answer';
+import type { Field, Protocol, Suggestion } from '../format/protocol';
+import type { Answer, AnswerBrief, Said, Talk } from '../format/answer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ignored } from '../../../../../core/log';
 

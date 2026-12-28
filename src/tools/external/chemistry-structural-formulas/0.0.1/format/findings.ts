@@ -5,11 +5,11 @@
    A warning is what a chemist would correct: an atom with more bonds than its element takes, a bond order CML does not
    know, two bonds between the same atoms, and an atom with no place, which the designer places. */
 import { atomProblem } from './chemistry';
-import { atomKey, bondKey, moleculeKey } from './edit';
 import { structureOf } from './model';
 import { placeOf, type CmlDocument } from './read';
-import { textOrder } from '../../../../../core/platform/order';
+import { textOrder } from '../../../../../core/platform/texts/order';
 import { present } from '../../../../../core/platform/present';
+import { atomKey, bondKey, moleculeKey } from './edit/parts';
 
 export interface CmlFinding {
   readonly message: string;

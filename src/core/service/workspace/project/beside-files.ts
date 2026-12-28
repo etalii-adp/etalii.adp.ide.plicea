@@ -1,5 +1,5 @@
 /* What a check of an element reads of the files beside it (etalii.adp spec 120), and which elements read which. */
-import * as text from '../text';
+import * as text from '../files/text';
 
 /** The files beside an element, by their paths from the folder the element's file is in: as text (beside) or as their
     bytes (besideBytes), or undefined where one is not there, is no text where text is asked for, or would lie outside

@@ -1,9 +1,9 @@
 /* What the Properties say of a note, chord or rest that is marked in the drawing (etalii.adp spec 120, FR-029, FR-030,
    FR-036): what it is, its pitches as the score's language names them, its duration and its marks, each changed there
    as an edit of the text where the music is written, and the file and line that is. */
-import type { MusicEvent, Pitch, Staff } from '../model/types';
-import type { Choice } from '../../../../../core/client/common/tool/kit';
-import { durationText } from '../format/settled';
+import type { MusicEvent, Pitch, Staff } from '../format/types';
+import type { Choice } from '../../../../../core/client/portal/tool/kit';
+import { durationText } from '../format/reading/settled';
 import { present } from '../../../../../core/platform/present';
 import { pitchOf } from '../format/pitch';
 

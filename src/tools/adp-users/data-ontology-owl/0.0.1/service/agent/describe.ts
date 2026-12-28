@@ -16,10 +16,10 @@ import {
   SORT_NAMES,
   SUB_CLASS,
   ontologyOfText,
-} from '../../model/owl';
+} from '../../format/owl';
 import type { AgentParameter } from '../../../../../../core/platform/service/agent';
 import { textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
-import { type Editing, addEntity, entityNamed, entityOrError, setAnnotation } from '../../model/entities';
+import { type Editing, addEntity, entityNamed, entityOrError, setAnnotation } from '../../format/entities';
 import {
   assertionsOf,
   characteristicsOf,
@@ -32,10 +32,10 @@ import {
   shownName,
   typesOf,
   unnamedOf,
-} from '../../model/ontology-parts';
+} from '../../format/ontology-parts';
 import { type Term, iri } from '../../format/turtle';
-import { headerSubject } from '../../model/edit';
-import { said } from '../../model/manchester';
+import { headerSubject } from '../../format/edit';
+import { said } from '../../format/manchester';
 
 export type Doc = OwlText;
 

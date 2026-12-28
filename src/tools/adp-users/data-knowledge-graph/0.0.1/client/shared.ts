@@ -14,7 +14,7 @@ import {
   type PropSheet,
   type Sheets,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { GraphValue, KnowledgeGraphDocument } from '../document';
 import { kind } from '../tool';
 import { removeNode } from './operations';

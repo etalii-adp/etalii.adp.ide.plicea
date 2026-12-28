@@ -25,7 +25,7 @@ test('a page is put in the frame with what is its own, and what it shows is left
 });
 
 test('a page that says its description tells search engines and shared links of it, and a page that does not says nothing', async () => {
-  const frame = await readFile('src/core/client/common/page.html', 'utf8');
+  const frame = await readFile('src/core/client/portal/page.html', 'utf8');
   const start = put(frame, await readFile('src/core/client/index.html', 'utf8'), '');
   assert.equal(start.match(/<meta name="description" content="[^"]+">/g)?.length, 1);
   assert.match(start, /<meta property="og:title" content="Plicea: where every context unfolds">/);
@@ -54,7 +54,7 @@ test('a clone whose lines end as Windows ends them builds the pages a clone on a
 });
 
 test('a page the program serves says that its storage is the program, and is the same page otherwise', async () => {
-  const frame = await readFile('src/core/client/common/page.html', 'utf8');
+  const frame = await readFile('src/core/client/portal/page.html', 'utf8');
   const page = put(frame, await readFile('src/core/client/login/index.html', 'utf8'), '../');
   const served = workspacePage(page);
   assert.match(served, /<html lang="en" data-storage="workspace" /);
@@ -64,7 +64,7 @@ test('a page the program serves says that its storage is the program, and is the
 });
 
 test('every page of the experiment says what the frame asks of it', async () => {
-  const frame = await readFile('src/core/client/common/page.html', 'utf8');
+  const frame = await readFile('src/core/client/portal/page.html', 'utf8');
   for (const [file, root] of [
     ['index.html', ''],
     ['login/index.html', '../'],
@@ -74,7 +74,7 @@ test('every page of the experiment says what the frame asks of it', async () => 
   ] as const) {
     const page = put(frame, await readFile('src/core/client/' + file, 'utf8'), root);
     assert.doesNotMatch(page, /\{(page|root|title|meta|styles|script|shows)\}/, file);
-    assert.match(page, new RegExp(`<script src="${root.replace(/\./g, '\\.')}common/boot\\.js">`), file);
+    assert.match(page, new RegExp(`<script src="${root.replace(/\./g, '\\.')}portal/boot\\.js">`), file);
     assert.equal(page.match(/<title>/g)?.length, 1, file);
   }
 });
@@ -88,7 +88,7 @@ test('the light theme is written once, and repeated for a browser that prefers l
       "    color-scheme: light;\n  }\n}\n:root[data-theme='light'] {\n  --bg: #fff;\n  color-scheme: light;\n}\n",
   );
   assert.throws(() => light(":root[data-theme='light'] {\n  --bg: #fff;\n}\n"), /where it is repeated/);
-  const colours = await readFile('src/core/client/common/css/tokens.css', 'utf8');
+  const colours = await readFile('src/core/client/portal/css/tokens.css', 'utf8');
   assert.equal(colours.match(/--bg:/g)?.length, 2, 'the colours are written for dark and for light, once each');
   assert.equal(light(colours).match(/--bg:/g)?.length, 3);
 });

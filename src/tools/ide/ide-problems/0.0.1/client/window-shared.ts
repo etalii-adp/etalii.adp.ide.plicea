@@ -1,6 +1,6 @@
 /* What window.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
-import type { Severity } from '../../../../../core/client/common/tool/kit';
+import type { Severity } from '../../../../../core/client/portal/tool/kit';
 
 export const severities: readonly Severity[] = ['error', 'warning', 'info'];
 

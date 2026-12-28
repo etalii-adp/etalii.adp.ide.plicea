@@ -3,10 +3,10 @@
    back on the device or make it again. A device is changed only where a person allowed it for that device (writes), and
    after every change it is read again, since some devices say yes and keep what they had. */
 import type { Device, MibObject, SettableForm } from '../../document';
-import { ROW_STATUS, type Value, fits, isSame, said, setTypeOf } from '../../model/values';
+import { ROW_STATUS, type Value, fits, isSame, said, setTypeOf } from '../../format/values';
 import type { Session } from '../protocol/session';
-import { type Mib, calledAs, mibOf, numbered } from '../../model/mib';
-import type { Applied, Change, Compared } from '../../model/changes';
+import { type Mib, calledAs, mibOf, numbered } from '../../format/mib';
+import type { Applied, Change, Compared } from '../../format/changes';
 import {
   CHANGE,
   DEVICE,
@@ -24,7 +24,7 @@ import {
   worder,
 } from './reading-calls';
 import { newShortGuid } from '../../../../../../core/platform/ids';
-import { after, parentOf } from '../../model/oid';
+import { after, parentOf } from '../../format/oid';
 import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
 import { changesOf, inTurn, keepChanges } from './kept';
 import { deviceIn, documentOf, spoken } from './devices';

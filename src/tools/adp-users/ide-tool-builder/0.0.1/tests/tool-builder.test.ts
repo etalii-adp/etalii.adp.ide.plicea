@@ -7,8 +7,8 @@ import { test } from 'node:test';
 import { nth } from '../../../../../core/platform/present';
 import { type Applies, type BuilderDocument, newDocument, RANGE, type ToolIs } from '../document';
 import { form } from '../disk/disk';
-import type { BuiltSaid, Findings } from '../model/answers';
-import type { Tested, Tried } from '../model/work';
+import type { BuiltSaid, Findings } from '../format/answers';
+import type { Tested, Tried } from '../format/work';
 import { agent } from '../service/agent/agent';
 import { calls } from '../service/calls/calls';
 import { type Project, projectOf } from './project-of-files';
@@ -77,30 +77,43 @@ for (const [example, folder, adpt, tool] of EXAMPLES) {
   });
 }
 
+test('a tool made before a folder of Plicea had another name still checks, passes its tests, and is built and loaded', async () => {
+  const project = projectOf(made('Recipe book', 'designer', ending('.recipe.yaml')));
+  await project.make('start_code');
+  const now = 'core/client/portal/tool/kit';
+  const taking = [...project.files].filter(([, text]) => text.includes(now));
+  assert.ok(taking.length);
+  for (const [path, text] of taking) {
+    project.files.set(path, text.replaceAll(now, 'core/client/common/tool/kit'));
+  }
+  await whole(project);
+  assert.ok((await project.make<BuiltSaid>('load')).loaded?.runs);
+});
+
 test('an agent writes a function wrong, is told where, puts it right and sees it work', async () => {
   const project = projectOf(made('Recipe book', 'designer', ending('.recipe.yaml')));
   await project.make('start_code');
   await project.make('write_files', {
-    files: [{ path: 'model/count.ts', text: 'export const count: number = "one";\n' }],
+    files: [{ path: 'format/count.ts', text: 'export const count: number = "one";\n' }],
   });
   const { findings } = await project.make<Findings>('check');
   assert.deepEqual(
     findings.map(one => [one.path, one.line, one.severity]),
-    [['model/count.ts', 1, 'error']],
+    [['format/count.ts', 1, 'error']],
   );
   assert.equal((await project.make<BuiltSaid>('build')).files, undefined, 'code with an error is built');
-  await project.make('change_file', { path: 'model/count.ts', find: '"one"', replace: '1' });
+  await project.make('change_file', { path: 'format/count.ts', find: '"one"', replace: '1' });
   await whole(project);
   const tried = await project.said('try_out', { call: 'add_entry', given: [{ name: 'name', text: 'Soup' }] });
   assert.match(tried, /Added "Soup"/);
-  await assert.rejects(project.make('change_file', { path: 'model/count.ts', find: 'nothing' }), /is not in/);
+  await assert.rejects(project.make('change_file', { path: 'format/count.ts', find: 'nothing' }), /is not in/);
   await assert.rejects(
     project.make('write_files', { files: [{ path: 'tool.ts', text: 'x' }] }),
     /written from the \.adpt/,
   );
   await assert.rejects(project.make('write_files', { files: [{ path: '../out.ts', text: 'x' }] }), /no path of a file/);
-  await project.make('remove_files', { paths: ['model/count.ts'] });
-  assert.equal(project.files.has('Tools/recipe-book/0.0.1/model/count.ts'), false);
+  await project.make('remove_files', { paths: ['format/count.ts'] });
+  assert.equal(project.files.has('Tools/recipe-book/0.0.1/format/count.ts'), false);
 });
 
 test('a test and an example that are wrong say why and where', async () => {
@@ -172,7 +185,7 @@ test('a tool is made with another one that is built in the project', async () =>
   await project.make('write_files', {
     files: [
       {
-        path: 'model/counted.ts',
+        path: 'format/counted.ts',
         text: "import { wordsIn } from '../../../word-counter/0.0.1/public';\n\nexport const counted = (text: string): number => wordsIn(text);\n",
       },
     ],

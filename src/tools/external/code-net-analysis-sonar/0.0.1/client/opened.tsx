@@ -12,9 +12,9 @@ import {
   TabStrip,
   type Item,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { fileNameOf } from '../model/query';
+import { fileNameOf } from '../format/query';
 import {
   isReady,
   QUALITY_SAID,
@@ -24,9 +24,9 @@ import {
   type Checked,
   type Progress,
   type Setup,
-} from '../model/report';
+} from '../format/report';
 import { agoSaid, useAnalysis, useSeconds, viewWith } from './use-analysis';
-import type { AnalysisView } from './opened';
+import { type AnalysisView, START } from './opened';
 import { Coverage, Files, Tests } from './parts.tsx';
 import { Findings } from './findings.tsx';
 import { Overview } from './overview.tsx';
@@ -128,8 +128,6 @@ const Failed = ({ v }: V): VNode | null => {
     </div>
   ) : null;
 };
-
-const START = 'docker run -d --name sonarqube -p 9000:9000 sonarqube:community';
 const Need = ({ of, title, children }: { of: Checked; title: string; children?: ComponentChildren }): VNode => (
   <li>
     {of.ok ? ico('check', 'c-green') : ico('x', 'c-red')}

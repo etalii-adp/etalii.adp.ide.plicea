@@ -9,7 +9,7 @@ import {
   type PropRow,
   type PropSheet,
   type Sheets,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '../format/edit';
 import { allOf } from '../format/read-nvg';
 import type { Measure, NvgElement } from '../format/read';
@@ -18,7 +18,7 @@ import { modifierRows, symbolRows } from './symbol-rows';
 import { symbolSetOf } from './tool-settings';
 import { remade } from './operations';
 import { documentOf } from './rows';
-import { MEASURED_MODIFIERS, symbolNameOf } from './layers';
+import { MEASURED_MODIFIERS, symbolNameOf } from './map/layers';
 
 const BY_X_Y = new Set(['point', 'text']);
 /* the measures of the shapes NVG gives by a centre or a line and measures, as the Properties name them: metres, and

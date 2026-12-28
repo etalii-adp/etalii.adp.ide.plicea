@@ -3,8 +3,8 @@
    disk. */
 import type { ItemsForm, LinkableItem } from '../../../../../core/platform/service/items';
 import { isShortGuid } from '../../../../../core/platform/ids';
-import type { ReportFormat } from '../model/format';
-import type { Item } from '../model/report';
+import type { ReportFormat } from '../format/format';
+import type { Item } from '../format/report';
 import { nonEmpty } from '../../../../../core/platform/present';
 
 export const reportItems = (format: ReportFormat): ItemsForm<string> => ({

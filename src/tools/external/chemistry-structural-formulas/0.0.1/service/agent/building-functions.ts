@@ -29,22 +29,12 @@ import {
   wholeArg,
 } from './describe';
 import { agentFunction as fn, textArg } from '../../../../../../core/platform/service/agent-kit';
-import {
-  addAtom,
-  addGroup,
-  addRing,
-  addSmilesMolecule,
-  bondAtoms,
-  elementArg,
-  partsOf,
-  setCharge,
-  setElement,
-  setStereo,
-  sprout,
-} from '../../format/edit';
+import { addAtom, bondAtoms, elementArg, setCharge, setElement, setStereo, sprout } from '../../format/edit';
 import { present } from '../../../../../../core/platform/present';
 import { atomIn } from '../../format/model';
 import { chargeText, implicitHydrogens } from '../../format/chemistry';
+import { partsOf } from '../../format/edit/parts';
+import { addGroup, addRing, addSmilesMolecule } from '../../format/edit/groups';
 
 export const building: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

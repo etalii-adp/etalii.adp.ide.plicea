@@ -1,7 +1,7 @@
 /* What the page knows of the Markdown document before it opens: the ways it shows in and the small picture of its
    cards. The tool itself (opened.ts), with the reader of Markdown, is loaded the first time a document of it is
    drawn. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened'));
 

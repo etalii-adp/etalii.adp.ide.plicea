@@ -3,7 +3,7 @@
    do the errors of a build that failed and the tests that did. What an analysis writes shows in the Console tool window
    (ide-console). */
 import { useEffect, useState } from 'preact/hooks';
-import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/portal/tool/kit';
 import {
   hearItem,
   openOutput,
@@ -12,7 +12,7 @@ import {
   type Writing,
 } from '../../../../ide/ide-console/0.0.1/client/public';
 import type { Analysed, State } from '../service/calls/state';
-import { ordered } from '../model/query';
+import { ordered } from '../format/query';
 import {
   DONE,
   isReady,
@@ -23,7 +23,7 @@ import {
   type Progress,
   type ProgressTold,
   type Setup,
-} from '../model/report';
+} from '../format/report';
 import { SETTING } from '../settings';
 import { named } from '../tool';
 

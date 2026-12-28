@@ -15,7 +15,7 @@ import {
   type Presence,
   type ToolHost,
   zoomedAround,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { leading, present } from '../../../../../core/platform/present';
 import type { Frame, Handle } from './geometry/touched';
 import type { Deed } from './opened/words-of-scribbles';

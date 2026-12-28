@@ -16,7 +16,7 @@ import {
   PresenceRow,
   SelectionFrame,
   Surface,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { toolboxGroups } from './toolbox.tsx';
 import { useStructuralFormula } from './use-structural-formula';
 import { viewWith, type FormulaShown } from './opened';

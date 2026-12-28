@@ -3,12 +3,12 @@
    the structure. Each formula is held to the linear text it is (linear.ts), which says its structure plainly. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { editingOf, selectedRange, caretRow, type Editing, type Key } from '../keys';
-import { pressed, grownSelection, shrunkSelection } from '../keys/pressed';
-import { typed } from '../keys/typed';
-import { wrapped, swappedSides } from '../keys/to-matrix';
-import { linearOf } from '../linear';
-import { formulaOfLinear } from '../formula-of-linear';
+import { editingOf, selectedRange, caretRow, type Editing, type Key } from '../notation/keys';
+import { pressed, grownSelection, shrunkSelection } from '../notation/keys/pressed';
+import { typed } from '../notation/keys/typed';
+import { wrapped, swappedSides } from '../notation/keys/to-matrix';
+import { linearOf } from '../notation/linear';
+import { formulaOfLinear } from '../notation/formula-of-linear';
 import { emptySlots, slotXml, rowItemsXml } from '../formula';
 import { rowOf } from '../items-of';
 import { readXml } from '../xml';

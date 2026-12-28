@@ -1,11 +1,11 @@
 /* What the pages of the scene tools are made of: the page itself, and what it shows of each format; and, for a tool
    with a page of its own, the viewport alone with the three.js it draws with. */
-import type { Tool } from '../../../../../core/client/common/tool/kit';
-import { gltfAdapter } from './gltf-adapter/gltf-editing';
+import type { Tool } from '../../../../../core/client/portal/tool/kit';
+import { gltfAdapter } from './adapters/gltf-adapter/gltf-editing';
 import { sceneTool } from './opened.tsx';
-import { packedAdapter } from './packed-adapter';
-import { storyAdapter } from './story-adapter';
-import { usdAdapter } from './usd-adapter';
+import { packedAdapter } from './adapters/packed-adapter';
+import { storyAdapter } from './adapters/story-adapter';
+import { usdAdapter } from './adapters/usd-adapter';
 
 /** The page of a USD scene (.usda). */
 export const usdView = sceneTool(usdAdapter);

@@ -3,7 +3,7 @@ import { type Of, type TableShown, dragAmong, menuUnder, signOf, typedIn, wasDra
 import type { Doc } from './relations';
 import type { VNode } from 'preact';
 import { useCondition, useItems, useTabs } from '../opened';
-import { type DeepReadonly, Tab, TabStrip } from '../../../../../../core/client/common/tool/kit';
+import { Dropdown, type DeepReadonly, Tab, TabStrip } from '../../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import {
   type Outcome,
@@ -18,8 +18,9 @@ import { COMPARES, type Editing, GONE_PROPERTY, TITLE_STAYS, comparedOf, saysOf 
 import type { KnowledgeTableDocument, TableCondition, TableOperator } from '../../document';
 import { ConditionLine, FilterItem } from '../../../../../libraries/library-filter-bar/0.0.1/client/public';
 import { setColumn } from '../operations/groups-and-columns';
-import { comparesNothing, comparisonsOf, held } from '../query';
 import { nth } from '../../../../../../core/platform/present';
+import { held } from '../query/values';
+import { comparesNothing, comparisonsOf } from '../query/rows';
 
 /* The tabs of the views, which end in the button that adds one. A press on the tab of another view shows that view,
    and a press on the tab of the view that shows opens its menu; a tab is dragged to another place among the tabs, and
@@ -194,8 +195,7 @@ export const Condition = (props: Of & { at: readonly number[]; condition: DeepRe
 
   return (
     <ConditionLine at={key} remove={remove}>
-      <select
-        class="in"
+      <Dropdown
         aria-label="Property"
         data-by={key}
         value={property.id}
@@ -217,9 +217,8 @@ export const Condition = (props: Of & { at: readonly number[]; condition: DeepRe
         {doc.properties.map(one => (
           <option value={one.id}>{one.name}</option>
         ))}
-      </select>
-      <select
-        class="in"
+      </Dropdown>
+      <Dropdown
         aria-label="Comparison"
         data-compares={key}
         value={condition.operator}
@@ -241,12 +240,11 @@ export const Condition = (props: Of & { at: readonly number[]; condition: DeepRe
         {(offered.includes(condition.operator) ? offered : [...offered, condition.operator]).map(operator => (
           <option value={operator}>{COMPARES[operator]}</option>
         ))}
-      </select>
+      </Dropdown>
       {comparesNothing(condition.operator) ? (
         ''
       ) : choices ? (
-        <select
-          class="in"
+        <Dropdown
           aria-label={label}
           data-value={key}
           value={first}
@@ -261,7 +259,7 @@ export const Condition = (props: Of & { at: readonly number[]; condition: DeepRe
               <option value={id}>{name}</option>
             ),
           )}
-        </select>
+        </Dropdown>
       ) : property.type === 'number' ? (
         <input
           class="in num"

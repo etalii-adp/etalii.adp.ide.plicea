@@ -12,7 +12,7 @@ import {
   type ToolHost,
   placeOver,
   useZoom,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type Dispatch, type StateUpdater, useLayoutEffect, useRef } from 'preact/hooks';
 import type { Together } from './opened';
 import type { TimelineDocument, TimelineElement } from '../document';

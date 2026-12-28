@@ -1,6 +1,6 @@
 /* The editors of a view: its filters, its order and its groups. */
+import { type DeepReadonly, Dropdown } from '../../../../../../core/client/portal/tool/kit';
 import { COLOURS, type Of, menuUnder, signOf } from '../parts';
-import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
 import type { TableFilter } from '../../document';
 import type { VNode } from 'preact';
 import { useConditions, useGroups, useSorts } from '../opened';
@@ -25,13 +25,14 @@ import {
   setSortDirection,
 } from '../operations/views-and-filters';
 import { GONE_PROPERTY, propertiesAs } from './drawn-table';
-import { NO_VALUE, type TableGroup, comparisonsOf, groupable } from '../query';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { Condition } from './condition.tsx';
 import { Handle } from '../parts.tsx';
 import type { Property } from './property-rows';
 import { moveAmong, useEditorPopup } from './use-editor-popup';
 import { nth } from '../../../../../../core/platform/present';
+import { comparisonsOf } from '../query/rows';
+import { NO_VALUE, type TableGroup, groupable } from '../query/groups';
 
 /* The conditions of a view, or of a group of them: whether all have to match or any one is enough, each condition
    and each group in it, and what adds one. A group is in a group as deep as the table allows, and no deeper. */
@@ -163,8 +164,7 @@ export const Sorts = (props: Of): VNode => {
             ) : (
               <span class="km-what km-none">{GONE_PROPERTY}</span>
             )}
-            <select
-              class="in"
+            <Dropdown
               aria-label="Direction"
               data-direction={i}
               value={sort.direction ?? 'ascending'}
@@ -175,7 +175,7 @@ export const Sorts = (props: Of): VNode => {
             >
               <option value="ascending">Ascending</option>
               <option value="descending">Descending</option>
-            </select>
+            </Dropdown>
             <span class="sp"></span>
             <button
               class="ib"
@@ -235,8 +235,7 @@ export const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }
     <div class="km-list">
       <label class="fb-line">
         <span>Group by</span>
-        <select
-          class="in"
+        <Dropdown
           id="km-group-by"
           value={by && groupable(by) ? by.id : ''}
           onChange={event => {
@@ -248,7 +247,7 @@ export const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }
           {doc.properties.filter(groupable).map(property => (
             <option value={property.id}>{property.name}</option>
           ))}
-        </select>
+        </Dropdown>
       </label>
       {groups ? (
         <>

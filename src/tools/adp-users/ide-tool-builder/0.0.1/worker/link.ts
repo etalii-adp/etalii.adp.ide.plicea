@@ -1,7 +1,7 @@
 /* Follows the code of a tool from the files a side of it starts from, and says what each import leads to: a file of the
    tool, a module Plicea lends that side, or the public file of another tool, as Plicea's own build does
    (scripts/tool-modules.mjs, scripts/tool-package.mjs). What cannot be there when the tool runs is a finding. */
-import type { CodeFinding } from '../model/work';
+import type { CodeFinding } from '../format/work';
 import { type TypeScript, importsIn, lineAt } from './compiler';
 import { type Plicea, type Tree, faceOf, holdsTexts, lentName, toolAt } from './plicea';
 

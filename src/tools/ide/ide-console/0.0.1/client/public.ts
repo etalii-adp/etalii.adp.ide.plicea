@@ -1,7 +1,7 @@
 /* What a tool's page writes to the Console tool window with. What its service writes (../public.ts) is shown as it comes:
    the page says only that it starts something, so that the tab shows at once and can do it again, and what it was
    refused with before its service began. What no service writes, as what a debugger tells, the page writes itself. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { hearItem } from './hearing';
 import { answered, begin, end, showLast, write } from './outputs';
 

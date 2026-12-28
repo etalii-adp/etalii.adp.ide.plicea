@@ -1,7 +1,7 @@
 /* The Problems tool window: what the storage found wrong with the project's files and what the tools reported, by
    severity, each opening what it is about. */
 import { h } from 'preact';
-import { draw, type PartOwn } from '../../../../../core/client/common/tool/kit';
+import { draw, type PartOwn } from '../../../../../core/client/portal/tool/kit';
 import { page } from './reach';
 import { problemsNow } from './reported';
 import { Problems } from './window.tsx';

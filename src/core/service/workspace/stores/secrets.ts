@@ -11,7 +11,7 @@ import { AGENT_SETTINGS, agentHolds, isSecretKey } from '../../../storage/rules'
 import type { AgentLevel } from '../../../storage/rules/names-and-paths';
 import { readKept, writeKept } from '../system';
 import type { Account } from '../accounts';
-import { textOrder } from '../../../platform/order';
+import { textOrder } from '../../../platform/texts/order';
 import { drop } from '../../../platform/drop';
 
 /* where the secrets are kept, in the settings folder of the program */

@@ -1,7 +1,7 @@
 /* What the page knows of the .NET Package Management before it opens: the ways it shows in and the small picture of its
    cards. Its text is the code editor's (the file is XML); its packages are the designer's (opened.tsx), which is loaded,
    with the reader of the file, the first time one is opened. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened.tsx'));
 

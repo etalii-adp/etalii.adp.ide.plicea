@@ -1,9 +1,9 @@
 /* How the agent writes music over the bars of a voice. */
 import { type Args, type Doc, MUSIC, staffName, stavesOf } from './describe';
-import { type Edited, type Texts, fromKey, scoreOfTexts } from '../../format/settled';
-import type { MusicEvent, Score, ScoreMusic, Staff } from '../../model/types';
-import { readLily } from '../../format/syntax';
-import { type Rational, add, rational, sub, text as rationalText } from '../../model/rational';
+import { type Edited, type Texts, fromKey, scoreOfTexts } from '../../format/reading/settled';
+import type { MusicEvent, Score, ScoreMusic, Staff } from '../../format/types';
+import { readLily } from '../../format/reading/syntax';
+import { type Rational, add, rational, sub, text as rationalText } from '../../format/rational';
 import { MARKS } from '../../format/marks';
 import type { AgentParameter } from '../../../../../../core/platform/service/agent';
 import { numberArg } from '../../../../../../core/platform/service/agent-kit';

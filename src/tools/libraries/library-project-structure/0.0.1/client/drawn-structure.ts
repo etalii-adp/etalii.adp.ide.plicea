@@ -10,7 +10,7 @@ import type {
   Presence,
   StickyView,
   ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { StructureDocument } from '../document';
 import type { FoundTypes } from './types';
 import type { RefObject } from 'preact';

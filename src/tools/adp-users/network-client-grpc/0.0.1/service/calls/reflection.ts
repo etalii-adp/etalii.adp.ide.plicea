@@ -5,7 +5,7 @@
 import { fromBinary, type FileRegistry } from '@bufbuild/protobuf';
 import { FileDescriptorProtoSchema, type FileDescriptorProto } from '@bufbuild/protobuf/wkt';
 import type { ToolCallIo } from '../../../../../../core/platform/service/tool-service';
-import { methodIn, OWN_FILES, read, registryOf, registryOfText, written } from '../../model/methods';
+import { methodIn, OWN_FILES, read, registryOf, registryOfText, written } from '../../format/methods';
 import { called, type Place } from './call';
 import { nth } from '../../../../../../core/platform/present';
 

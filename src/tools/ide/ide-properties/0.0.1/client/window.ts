@@ -1,6 +1,6 @@
 /* The Properties tool window: a property grid for the selected item or the selected part of a tool. */
 import { h } from 'preact';
-import { draw, type Item, type PropSheet } from '../../../../../core/client/common/tool/kit';
+import { draw, type Item, type PropSheet } from '../../../../../core/client/portal/tool/kit';
 import { page } from './reach';
 import { Properties } from './window.tsx';
 

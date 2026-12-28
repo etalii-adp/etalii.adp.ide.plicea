@@ -2,7 +2,7 @@
 import { AT, type Frame, HANDLES, type Handle, factors } from './touched';
 import { about, within } from '../geometry';
 import { type Box, PEN_LOOKS, boxed, off, tenth } from './traced';
-import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import {
   DEFAULTS,
   type ScribblesObject,

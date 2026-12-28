@@ -3,6 +3,7 @@
    Everything this draws is worked out in opened.ts. */
 import type { VNode } from 'preact';
 import {
+  Dropdown,
   keyScope,
   PresenceRow,
   Sash,
@@ -10,11 +11,12 @@ import {
   StatusNote,
   Tab,
   TabStrip,
-} from '../../../../../core/client/common/tool/kit';
-import { drawn, hasDrawing } from './drawings';
+} from '../../../../../core/client/portal/tool/kit';
+import { hasDrawing } from './plan/drawings';
+import { drawn } from './plan/drawings.tsx';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { bimWith, useBim, type BimShown, type Views } from './opened';
-import { Plan } from './plan.tsx';
+import { Plan } from './plan/plan.tsx';
 import { useRoom, type RoomProps } from './room';
 
 const Room = (props: RoomProps): VNode => {
@@ -54,8 +56,7 @@ const BimView = (props: BimShown): VNode => {
       <Side>
         <span class="bim-bar whole">
           {storeys.length && views !== 'room' ? (
-            <select
-              class="in"
+            <Dropdown
               aria-label="Storey"
               title="The storey the plan shows, and where new elements go"
               value={shown.storey}
@@ -68,12 +69,11 @@ const BimView = (props: BimShown): VNode => {
                   {one.name}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           ) : (
             ''
           )}
-          <select
-            class="in"
+          <Dropdown
             aria-label="Views"
             title="What shows of the building"
             value={views}
@@ -86,7 +86,7 @@ const BimView = (props: BimShown): VNode => {
                 {label}
               </option>
             ))}
-          </select>
+          </Dropdown>
           {views !== 'plan' && storeys.length > 1 ? (
             <label class="bim-alone" title="Show only the chosen storey in 3D">
               <input

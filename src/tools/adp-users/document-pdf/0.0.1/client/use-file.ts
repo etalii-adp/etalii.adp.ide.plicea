@@ -10,14 +10,14 @@ import {
   rangeAt,
   trimmed,
 } from '../../../../libraries/library-pdf-reader/0.0.1/client/public';
-import type { Item, Presence, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, Presence, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { useEffect, useState } from 'preact/hooks';
 import type { PassageKind } from '../document';
 import type { RefObject } from 'preact';
 import { nth } from '../../../../../core/platform/present';
 
 /* a file as it is read: the file, the text of the pages read so far, by their places, and whether that is all */
-interface Reading {
+export interface Reading {
   readonly path: string;
   readonly file?: OpenPdf;
   readonly pages: ReadonlyArray<PdfPage | undefined>;

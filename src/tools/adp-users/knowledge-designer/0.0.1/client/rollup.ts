@@ -14,12 +14,12 @@ import {
   type TableProperty,
   type TableRow,
 } from '../document';
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
-import type { Linked } from './linked';
-import { calculated, calculationsOfValues, linkedId, rowNamed, saidOf, titleOf, valueOf, type Named } from './query';
-import { itemNamed } from './linked';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
+import { type Linked, itemNamed } from './linked';
+import { calculated, calculationsOfValues } from './query';
 import { asShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';
+import { linkedId, rowNamed, saidOf, titleOf, valueOf, type Named } from './query/values';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;

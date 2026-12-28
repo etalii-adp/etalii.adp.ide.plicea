@@ -3,7 +3,7 @@
    built in Debug and debugged in the IDE (its breakpoints, the Debug tool window), and stopped while it runs. A class library and a project of tests offer none: a
    library is built with what uses it, and tests are run by .NET XUnit Tests where a person added it. A project whose
    file is not read yet is offered as an application until it is read. */
-import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { isRunnable, isTestProject, readCsproj } from '../../../../libraries/library-dotnet/0.0.1/public';
 import {
   debugProject,

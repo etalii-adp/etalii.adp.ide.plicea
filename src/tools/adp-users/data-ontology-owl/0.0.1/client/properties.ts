@@ -12,7 +12,7 @@ import {
   type PropRow,
   type PropSheet,
   type Sheets,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { iri, RDF_TYPE, type Term } from '../format/turtle';
 import {
   BUILT_IN_DATATYPES,
@@ -27,7 +27,7 @@ import {
   SUB_CLASS,
   type EntitySort,
   type Ontology,
-} from '../model/owl';
+} from '../format/owl';
 import {
   PARENT_OF,
   characteristicsOf,
@@ -37,9 +37,9 @@ import {
   shortName,
   shownName,
   typesOf,
-} from '../model/ontology-parts';
-import { headerSubject, removeTriple, setCharacteristic, setHeader, setLinked } from '../model/edit';
-import { localOf, removeEntity, renameEntity, setAnnotation, type Editing } from '../model/entities';
+} from '../format/ontology-parts';
+import { headerSubject, removeTriple, setCharacteristic, setHeader, setLinked } from '../format/edit';
+import { localOf, removeEntity, renameEntity, setAnnotation, type Editing } from '../format/entities';
 import { HEADER, COLOUR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
 import { remade } from './operations';
 import { partsOfEdge, tripleOfEdge } from './layout';

@@ -1,7 +1,7 @@
 /* The Debug tool window: what is debugged now, stepped from its bar, with the call stack, the variables and the breakpoints of
    the project. */
 import { h } from 'preact';
-import { draw } from '../../../../../core/client/common/tool/kit';
+import { draw } from '../../../../../core/client/portal/tool/kit';
 import { changed, page, read } from './reach';
 import {
   allBreakpoints,

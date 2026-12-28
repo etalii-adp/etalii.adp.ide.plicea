@@ -22,7 +22,7 @@ const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml|@etalii\/lark)$/;
    (src/core/platform/kind.ts, formerly.ts, starting.ts and client/), the sets and the system tools (src/core/loader/set.ts, system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */
 const CATALOGUE =
-  /^(src\/core\/platform\/(kind|formerly|starting|client\/[\w-]+)|src\/core\/loader\/(system|set|documents|entry-keys|client\/[\w-]+)|src\/tools\/(base\/library-designers\/[\w-]+\/document|(?:external\/github\/)?[\w-]+\/[\w-]+\/document))$/;
+  /^(src\/core\/platform\/(kind|kind\/wizard|formerly|starting|client\/[\w-]+)|src\/core\/loader\/(system|set|documents|entry-keys|client\/[\w-]+)|src\/tools\/(base\/library-designers\/[\w-]+\/document|(?:external\/github\/)?[\w-]+\/[\w-]+\/document))$/;
 const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(core\/)?(storage\/)?documents'/g;
 /* the face of the IDE's hierarchy that the forms are written with (etalii.adp spec 116, part D), which re-exports the
    shapes of the documents as types alone */
@@ -36,7 +36,7 @@ const FORM_GOES_BY = new Set([
   /* the one way every id is made (a ShortGuid), with which a starter names what it holds */
   'src/core/platform/ids',
   /* the one order names are kept in where they are written */
-  'src/core/platform/order',
+  'src/core/platform/texts/order',
   ...PLAIN_HELPERS,
   /* how a failure that is of no use to anybody is written down (ADP-RUNTIME-006) */
   'src/core/log',

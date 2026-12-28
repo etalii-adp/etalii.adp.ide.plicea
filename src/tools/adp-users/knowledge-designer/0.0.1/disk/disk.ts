@@ -20,7 +20,7 @@ import {
   type TableView,
   VALUES,
 } from '../document';
-import { asText } from '../../../../../core/platform/as-text';
+import { asText } from '../../../../../core/platform/texts/as-text';
 import type { DiskForm } from '../../../../../core/platform/disk';
 import { nth } from '../../../../../core/platform/present';
 

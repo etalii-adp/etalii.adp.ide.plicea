@@ -6,15 +6,15 @@
    and make it again. A device is changed by Apply alone, after a person saw what will be changed from what to what; what
    was applied is taken back on the device under History, or by undoing the setting and applying again. A device that does
    not answer, and settings that differ from the devices, are listed in the Problems. */
-import type { DeepReadonly, Shown } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Shown } from '../../../../../core/client/portal/tool/kit';
 import type { Device, MibObject, Setting, SnmpDocument, Watch } from '../document';
-import type { Change, Compared } from '../model/changes';
-import type { Mib } from '../model/mib';
+import type { Change, Compared } from '../format/changes';
+import type { Mib } from '../format/mib';
 import type { Live } from './live';
-import type { DeviceChange, WatchChange } from '../model/edits';
+import type { DeviceChange, WatchChange } from '../format/edits';
 import type { Secret } from '../service/calls/kept';
-import type { Port, Values } from '../model/ports';
-import type { Value } from '../model/values';
+import type { Port, Values } from '../format/ports';
+import type { Value } from '../format/values';
 
 export type SnmpShown = Shown<SnmpDocument>;
 export const TABS = ['Overview', 'Interfaces', 'Browse', 'Configuration', 'History', 'Connection'] as const;
@@ -122,3 +122,5 @@ export const TREE = '1.3.6.1.2.1';
 export const SYSTEM = '1.3.6.1.2.1.1';
 
 export const plain = <T>(value: DeepReadonly<T>): T => value as T;
+
+export const everySaid = (seconds: number): string => (seconds ? `Every ${seconds} s` : 'When asked');

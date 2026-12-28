@@ -7,7 +7,7 @@ import { userTools } from '../../../../../core/loader/set';
 import { form } from '../disk/disk';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { isSourcePath } from '../../../../libraries/library-project-structure/0.0.1/language';
-import { language } from '../model/language';
+import { language } from '../format/language';
 import { agent, checks } from '../service/service';
 import { kind } from '../tool';
 import { standIn } from '../../../../../../test/support/stand-in';

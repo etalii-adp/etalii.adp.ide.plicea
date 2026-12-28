@@ -20,7 +20,7 @@ import {
   type Tool,
   type ToolboxGroup,
   keyScope,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { sheetTool } from './editor';
 
 /** What a form gives the drawing of its sheets. */

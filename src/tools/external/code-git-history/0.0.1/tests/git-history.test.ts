@@ -22,9 +22,9 @@ import {
   type Course,
   type SizedFile,
   type Touched,
-} from '../model/history';
-import { packed, radiusOf } from '../model/layout';
-import { Scene } from '../model/scene-class';
+} from '../format/history';
+import { packed, radiusOf } from '../format/layout';
+import { Scene } from '../format/scene-class';
 import { saidOf, touchedIn, type Summary } from '../service/calls/calls';
 import { leading, nth } from '../../../../../core/platform/present';
 

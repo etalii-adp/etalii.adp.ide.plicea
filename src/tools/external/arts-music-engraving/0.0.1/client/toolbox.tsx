@@ -3,7 +3,7 @@
    written on the notes they are dropped on or on those selected. Each entry is drawn with its sign of Bravura, the font
    the pages are engraved in, once the engraver is loaded. */
 import type { VNode } from 'preact';
-import type { ToolboxGroup } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
 import { MARKS, type MarkGroup } from '../format/marks';
 import { NOTE, REST, MARK, NOTES, signOfMark } from './toolbox';
 

@@ -1,6 +1,6 @@
 /* Every row of tabs is the shared one (Peter, 2026-12-13): the open documents' look, with the accent's line under the
-   tab that is chosen, drawn by Tab and TabStrip of src/core/client/common/tool/shared/tabs.tsx (in the tool kit) and
-   styled by src/core/client/common/css/tabs.css alone. These tests refuse a tab drawn or styled any other way, so that
+   tab that is chosen, drawn by Tab and TabStrip of src/core/client/portal/tool/kit/controls/tabs.tsx (in the tool kit) and
+   styled by src/core/client/portal/css/tabs.css alone. These tests refuse a tab drawn or styled any other way, so that
    a new row of tabs uses the shared one rather than a look of its own. */
 import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
@@ -8,10 +8,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const SHARED = join('src', 'core', 'client', 'common', 'tool', 'shared', 'tabs.tsx');
+const SHARED = join('src', 'core', 'client', 'portal', 'tool', 'kit', 'controls', 'tabs.tsx');
 /* and the module beside it, which walks the row with the arrow keys */
-const SHARED_MODULE = join('src', 'core', 'client', 'common', 'tool', 'shared', 'tabs.ts');
-const SHEET = join('src', 'core', 'client', 'common', 'css', 'tabs.css');
+const SHARED_MODULE = join('src', 'core', 'client', 'portal', 'tool', 'kit', 'controls', 'tabs.ts');
+const SHEET = join('src', 'core', 'client', 'portal', 'css', 'tabs.css');
 
 const files = (folder: string, ending: RegExp): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap(entry =>
@@ -42,7 +42,7 @@ test('only the shared tabs say role="tab" or role="tablist"', () => {
   assert.deepEqual(
     found,
     [],
-    'Draw a row of tabs with TabStrip and Tab of the tool kit (common/tool/shared/tabs.tsx).',
+    'Draw a row of tabs with TabStrip and Tab of the tool kit (portal/tool/kit/controls/tabs.tsx).',
   );
 });
 
@@ -74,14 +74,14 @@ test('no style sheet but tabs.css styles a tab', () => {
       }
     }
   }
-  assert.deepEqual(found, [], 'A tab looks as common/css/tabs.css says; style the row around it, never the tab.');
+  assert.deepEqual(found, [], 'A tab looks as portal/css/tabs.css says; style the row around it, never the tab.');
 });
 
 test('every page that draws tools loads the tabs', () => {
   const missing: string[] = [];
   for (const page of files(join('src', 'core', 'client'), /^index\.html$/)) {
     const styles = /^styles:(.*)$/m.exec(readFileSync(page, 'utf8'))?.[1] ?? '';
-    if (styles.includes('document.css') && !styles.includes('common/css/tabs.css')) {
+    if (styles.includes('document.css') && !styles.includes('portal/css/tabs.css')) {
       missing.push(page);
     }
   }

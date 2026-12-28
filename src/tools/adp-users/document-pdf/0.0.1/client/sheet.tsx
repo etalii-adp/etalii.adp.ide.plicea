@@ -6,15 +6,13 @@ import {
   type PdfRange,
   boxesOf,
 } from '../../../../libraries/library-pdf-reader/0.0.1/client/public';
-import type { Collaborator, Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Collaborator, Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { type Placed, measured } from './use-file';
 import type { VNode } from 'preact';
 import { useSheet } from './use-chooser';
 import { LinkIcon } from '../../../../ide/ide-links/0.0.1/client/public';
 import { nth } from '../../../../../core/platform/present';
-
-const placedAt = (box: PdfBox, scale: number): string =>
-  `left:${(box.x * scale).toFixed(1)}px;top:${(box.y * scale).toFixed(1)}px;width:${(box.width * scale).toFixed(1)}px;height:${(box.height * scale).toFixed(1)}px`;
+import { placedAt } from './sheet';
 
 /* a page: what is printed on it, what is found and marked under its text, the text, which is selected as in any page,
    and the link icons over it */

@@ -7,8 +7,19 @@ import { bmpOf } from '../bmp';
 import { MEDIA_TYPES, type ImageFormat } from '../format';
 import { gifencOf, gifOf } from '../gif';
 
-export * from '../format';
-export * from '../kept';
+export {
+  FORMAT_LABELS,
+  IMAGE_ENDINGS,
+  type ImageFormat,
+  imageInfo,
+  type ImageInfo,
+  isImageName,
+  jpegParts,
+  MEDIA_TYPES,
+  orientationIn,
+  pngParts,
+} from '../format';
+export { type Kept, keptOf, withKept } from '../kept';
 export type { Fabric };
 
 let taking: Promise<typeof Fabric> | undefined;

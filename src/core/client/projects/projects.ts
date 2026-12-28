@@ -2,14 +2,14 @@
 import '../given/symbols';
 import { ignored } from '../../log';
 import { h, type ComponentChild } from 'preact';
-import { $, $$, draw, drop, hit, raise, redraw } from '../common/dom';
-import { go, pageReady } from '../common/nav';
-import { startStored } from '../common/away';
-import { startPage } from '../common/page';
-import { reason } from '../common/reason';
-import { dialog, menu, menuAt, toast } from '../common/popups';
+import { $, $$, draw, drop, hit, raise, redraw } from '../portal/dom';
+import { go, pageReady } from '../portal/nav';
+import { startStored } from '../portal/dialogs/away';
+import { startPage } from '../portal/page';
+import { reason } from '../portal/dialogs/reason';
+import { dialog, menu, menuAt, toast } from '../portal/dialogs/popups';
 import { visit, type WorkspaceInfo } from '../../storage';
-import { connect, servedInPage } from '../common/connect';
+import { connect, servedInPage } from '../portal/connect';
 import { cloneFolderName, folderIn } from '../../storage/rules/names-and-paths';
 import { CloneRepository, OpenFolder, ProjectRows, SignedIn, WorkspaceGoes, WorkspaceName } from './projects.tsx';
 

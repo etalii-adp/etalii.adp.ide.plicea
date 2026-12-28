@@ -14,13 +14,13 @@ import { Projects } from '../../../storage/gen/adp/storage/v1/projects_pb';
 import { Workbench, WorkbenchSnapshotSchema } from '../../../storage/gen/adp/storage/v1/workbench_pb';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules/names-and-paths';
 import { ignored } from '../../../log';
-import { starterOf } from '../../common/starters';
+import { starterOf } from '../../making/starters';
 import { stampDocument } from '../../../loader/documents';
 import { writeProject } from '../../../disk/project';
 import { readSettings, readUserSettings } from '../../../disk/write-settings';
 import { isFlow, isNote, isPlace, type CanvasLine, type PlaceLine } from '../../../platform/adp-file';
-import { asFolder, partOf, type Given } from '../../common/given';
-import { catalogue } from '../../common/catalogue';
+import { asFolder, partOf, type Given } from '../../making/given';
+import { catalogue } from '../../catalogue';
 import { leading, present } from '../../../platform/present';
 
 /** The worker a guest's page has: the program's service in it, and the files the page writes into it. */

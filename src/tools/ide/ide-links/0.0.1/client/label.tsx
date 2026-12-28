@@ -10,7 +10,7 @@
    again when it is older than STALE_MS and a label is drawn, and at once when a link was made or taken away
    (LINKS_CHANGED). */
 import type { VNode } from 'preact';
-import { type Item, type ToolHost, pressKeys } from '../../../../../core/client/common/tool/kit';
+import { type Item, type ToolHost, pressKeys } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { LINKS_CHANGED } from './elsewhere';
 import { GOES, everyRead, kept, redraw, useItemLabel } from './label';

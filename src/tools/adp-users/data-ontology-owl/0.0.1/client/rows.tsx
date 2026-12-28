@@ -4,11 +4,11 @@
    several parents shows under each. A search keeps the entities whose name, IRI or annotations hold what is typed,
    with the parents that lead to them. Each row is named with the link icon where it is linked (ide-links). */
 import type { VNode } from 'preact';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { shownName, typesOf } from '../model/ontology-parts';
-import type { EntitySort, Ontology } from '../model/owl';
+import { shownName, typesOf } from '../format/ontology-parts';
+import type { EntitySort, Ontology } from '../format/owl';
 import { COLOUR_OF, elementOf } from './shared';
 import { NONE, useEntityList } from './rows';
 

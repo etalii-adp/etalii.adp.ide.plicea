@@ -5,7 +5,7 @@
    takes it up again as soon as it shows. */
 import type { RefObject } from 'preact';
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { atEnd } from '../../../../../core/client/common/tool/kit';
+import { atEnd } from '../../../../../core/client/portal/tool/kit';
 
 /** What the log and its arrow are given: whether the end is out of sight, and what leads there. */
 export interface ChatLog {

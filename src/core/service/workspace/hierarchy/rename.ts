@@ -1,5 +1,5 @@
 /* Renames an item of the hierarchy, with its files. */
-import * as text from '../text';
+import * as text from '../files/text';
 import {
   type Worked,
   bytesAt,
@@ -18,9 +18,9 @@ import { nameFree, own, suffixOf } from './add';
 import { keptName, slug } from '../../../storage/rules/names-and-paths';
 import { newDiskName, refusedIn } from '../../../disk/names';
 import { join, settingsPath } from '../../../disk/errors';
-import type { Step } from '../write';
+import type { Step } from '../files/write';
 import { present } from '../../../platform/present';
-import { newFolderOf, starterOf } from '../../common/starters';
+import { newFolderOf, starterOf } from '../../making/starters';
 import { keptAs } from '../create';
 
 /* a name as it was typed, refused where it is none an element has */

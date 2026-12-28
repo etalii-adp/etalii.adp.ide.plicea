@@ -5,7 +5,7 @@ import { isPlaced, partsOfKey } from './names';
 import { run } from './changing';
 import { begin, update } from './typing';
 import { isCharacter, typingKey } from './typing-keys';
-import { typed } from '../../keys/typed';
+import { typed } from '../../notation/keys/typed';
 import { type Card, type Sheet, cardOf, moved, readingOrder, stepOf } from '../../public';
 import {
   KEYS,
@@ -14,7 +14,7 @@ import {
   SELECT,
   pressed,
   wayOfKey,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],

@@ -2,7 +2,7 @@
 import type { LanguageSaid, LanguageStateOf } from './served';
 import type { ToolCalls } from '../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../core/platform/service/tool-service';
-import { languageState, languageTrust } from './session-of';
+import { languageState, languageTrust } from './sessions/session-of';
 import { foundSaid, stateSaid } from './functions';
 import { FILE, FIX, NONE, PLACE, type Place, RENAME, SHOWN, type Shown } from './call-shapes';
 import {

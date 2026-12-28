@@ -27,21 +27,22 @@ import {
   type ToolboxGroup,
   idsOf,
   toolBy,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { CmlBox } from '../document';
 import { type RefObject, type VNode, h } from 'preact';
 import { newEmptyFile } from '../disk/starter';
 import { WAYS, wayOf } from './toolbox';
 import { edited, readOf, saidOf } from './shared';
 import { type Target, usedOn } from './operations';
-import { atomKey, atomsOfKeys, partsOf, removeParts } from '../format/edit';
+import { atomsOfKeys, removeParts } from '../format/edit';
 import { followElements } from './follow';
-import { severalOf } from './several-of';
-import { sheetOf } from './sheet-of';
+import { severalOf } from './structure/several-of';
+import { sheetOf } from './structure/sheet-of';
 import type { Atom, Molecule, Structure } from '../format/model';
 import type { Point } from '../format/layout';
-import { type Drawing, type DrawnMolecule, drawingOf, fromPlane } from './geometry';
+import { type Drawing, type DrawnMolecule, drawingOf, fromPlane } from './structure/geometry';
 import { present } from '../../../../../core/platform/present';
+import { atomKey, partsOf } from '../format/edit/parts';
 
 /* what a structural formula asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {

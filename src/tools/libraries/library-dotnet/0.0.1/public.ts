@@ -56,13 +56,45 @@ export {
   addProjectReference,
   removeProjectReference,
 } from './edit-csproj';
-export * from './packages-props';
-export * from './tests-source';
+export {
+  addCentralPackage,
+  centralFindings,
+  centralOf,
+  type CentralPackage,
+  PACKAGES_PROPS,
+  type PackagesProps,
+  PackagesPropsRefused,
+  readPackagesProps,
+  removeCentralPackage,
+  setCentralVersion,
+  setManaged,
+  setPinned,
+} from './packages-props';
+export { type SourceTest, testsInSource } from './tests-source';
 export { blanked } from './source-text';
-export * from './results';
-export * from './calls';
+export {
+  type BuildDiagnostic,
+  diagnosticsOf,
+  type Outcome,
+  resultsOfTrx,
+  testNameOf,
+  type TestResult,
+  type TestRun,
+} from './results';
+export { dotnetCalls, partsBelow, restoreCall } from './calls';
+export { runOutput } from './calls/dotnet';
+export {
+  type Built,
+  type Discovered,
+  EXITED,
+  type FoundTest,
+  type RunExited,
+  type StartedRun,
+  type Tested,
+  type TestProject,
+} from './calls/results';
 export { withAttribute, withoutAttribute, withText, withoutElement, withChild } from './edit';
-export * from './debug-calls';
+export { type DebuggedOf, dotnetDebugCalls, netcoredbgLauncher } from './debug-calls';
 /* the dotnet CLI and the build type as the settings of .NET say them, for a tool that runs it for a purpose of its own */
 export { configurationOf, sdkOf, type Sdk } from './settings';
-export * from './debug-install';
+export { DEBUGGER_RELEASES, debuggerAsset, debuggerFound, debuggerVersion } from './debug-install';

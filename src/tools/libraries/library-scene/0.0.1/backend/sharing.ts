@@ -5,7 +5,7 @@
    collaboration holds so much, and a model is often larger: of such a file the guests are sent the JSON alone, which
    they read and change the outline and the Properties of without seeing its shapes, and the host puts its own binary
    buffer back beside what they changed. Nothing here reads a disk, draws, or knows a network. */
-import { base64Of, bytesOf, isBase64 } from '../../../../../core/platform/base64';
+import { base64Of, bytesOf, isBase64 } from '../../../../../core/platform/texts/base64';
 import type { Lines, Shared, SharedForm, Sharing, Welcomed } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { besidePath, filesOf } from '../gltf/findings';
 import { glbOf, glbParts, gltfOf, isGlb, isObject, type GltfJson } from '../gltf/read';

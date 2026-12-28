@@ -5,9 +5,9 @@
 import { ignored } from '../../../log';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import { History, HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
-import type { Done, Step } from '../write';
+import type { Done, Step } from '../files/write';
 import type { CommandHistory, Opened } from './faces';
 import { accountOf, type Workspace } from './shared';
 import { present } from '../../../platform/present';

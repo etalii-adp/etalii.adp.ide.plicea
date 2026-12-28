@@ -10,10 +10,10 @@ import { isShortGuid } from '../../../../../core/platform/ids';
 import { WRITES } from './charts';
 import { isExpression, readExpression } from './expression';
 import { chartShown, layRdl } from './lay';
-import { readRdl } from './read-rdl';
-import { splitOf } from './read-items';
+import { readRdl } from './reading/read-rdl';
+import { splitOf } from './reading/read-items';
 import { ID } from './edit';
-import { write } from './write';
+import { write } from './writing/write';
 
 export const KIND = 'reporting-rdl';
 const MEASURES: readonly Measure[] = [

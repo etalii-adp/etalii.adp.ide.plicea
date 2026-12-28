@@ -4,11 +4,11 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import './no-page';
-import { gitPart, kindsAre, pageParts, partWith } from '../../src/core/client/common/ide/given-parts';
-import { says, type Portal } from '../../src/core/client/common/ide/portal';
+import { gitPart, kindsAre, pageParts, partWith } from '../../src/core/client/portal/ide/window/given-parts';
+import { says, type Portal } from '../../src/core/client/portal/ide/window/portal';
 import { switchToolsOff } from '../../src/core/loader/client/shown';
-import type { PagePart } from '../../src/core/client/common/tool/kit';
-import type { KindInfo } from '../../src/core/client/common/ide/types';
+import type { PagePart } from '../../src/core/client/portal/tool/kit';
+import type { KindInfo } from '../../src/core/client/portal/ide/types';
 import { standIn } from '../support/stand-in';
 
 const kind = (name: string, debugs?: readonly string[]): KindInfo =>

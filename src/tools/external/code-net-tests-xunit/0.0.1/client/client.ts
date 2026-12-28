@@ -2,7 +2,7 @@
    is a tool a person adds to a .NET solution, a .NET project, a group or an area (Add Tool in its context menu, kept in
    its .adp under tools), and only there it adds Tests to the ways the item shows in, right of its own, Run Tests to its
    context menu and Tests in it to the run widget of the title bar (Peter, 2026-12-20). */
-import type { MenuEntry, RunConfiguration } from '../../../../../core/client/common/tool/kit';
+import type { MenuEntry, RunConfiguration } from '../../../../../core/client/portal/tool/kit';
 import type { AddedWay, ToolClient } from '../../../../../core/client/contract/statement';
 import { kind as solution } from '../../../code-net-solution/0.0.1/public';
 import { kind as project } from '../../../code-net-project/0.0.1/public';

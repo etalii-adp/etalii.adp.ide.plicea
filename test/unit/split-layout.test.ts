@@ -1,4 +1,4 @@
-/* The groups of tabs the document area is split into, as plain data (common/ide/split-layout.ts): a group splits in
+/* The groups of tabs the document area is split into, as plain data (portal/ide/documents/split-layout.ts): a group splits in
    two, goes again with the other part of its split in its place, finds the group at its right as Open in Right Split
    does, and the layout is kept and read back with the active group's tabs from the window's state. */
 import { present } from '../../src/core/platform/present';
@@ -18,8 +18,8 @@ import {
   without,
   type Group,
   type Layout,
-} from '../../src/core/client/common/ide/split-layout';
-import type { Item } from '../../src/core/client/common/ide/types';
+} from '../../src/core/client/portal/ide/documents/split-layout';
+import type { Item } from '../../src/core/client/portal/ide/types';
 import { standIn } from '../support/stand-in';
 
 const item = (id: string): Item => standIn<Item>({ id, name: id });

@@ -1,13 +1,15 @@
 /* The answer of a network client: its text, its table, its log and what the checks say of it. */
 import type { ComponentChildren, VNode } from 'preact';
 import { laidOut, pieces, useMessage } from './use-typed';
-import type { Answer, Body, Said } from '../model/answer';
-import { dumped, fromBase64, sizeSaid, timeSaid } from '../model/bytes';
-import { Tab, TabCount, TabStrip, useFollowEnd } from '../../../../../core/client/common/tool/kit';
+import type { Answer, Body, Said } from '../format/answer';
+import { dumped, fromBase64, sizeSaid, timeSaid } from '../format/bytes';
+import { Tab, TabCount, TabStrip, useFollowEnd } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { ClientPage } from './page';
-import { Act, Choose, FORMS } from './pairs.tsx';
+import { Act, Choose } from './pairs.tsx';
 import type { MessageForm } from '../document';
+import { WAYS } from './answer-pane';
+import { FORMS } from './pairs';
 
 const Coloured = ({ text }: { text: string }): VNode => (
   <>
@@ -58,12 +60,6 @@ const Table = ({ rows, none }: { rows: ReadonlyArray<readonly string[]>; none: s
   ) : (
     <p class="nc-none">{none}</p>
   );
-
-const WAYS = {
-  sent: ['up', 'c-blue', 'Sent'],
-  heard: ['down', 'c-green', 'Received'],
-  note: ['info', 'c-muted', ''],
-} as const;
 /* what was sent and received, line by line, with when */
 const Log = ({ lines, raw, none }: { lines: readonly Said[]; raw: boolean; none: string }): VNode => {
   const end = useFollowEnd<HTMLDivElement>(lines);

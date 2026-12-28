@@ -3,7 +3,7 @@ import { Refused, plural } from '../../../../ide/ide-hierarchy/0.0.1/service/pub
 import { ChangeState, Git } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
 import { shelvedOf } from '../../../../ide/ide-git/0.0.1/service/public';
 import { BY_GIT, pathsOf } from './context';
-import type { GitContext } from './steps';
+import type { GitContext } from './steps/steps';
 import { accountOf, inTurn } from './host';
 
 /* Has the server answer the calls of git about the shelf: changes put aside and brought back. */

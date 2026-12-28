@@ -12,6 +12,8 @@ import { heldByPlicea, lentModules } from './tool-modules.mjs';
 import { textOrder } from './order.mjs';
 
 const NAME = 'plicea:sources';
+/* the names a module Plicea lends had before, each with the one it has */
+const FORMERLY = 'src/core/loader/formerly-lent.json';
 /* a file larger than this is a table of data nobody writes a tool against */
 const LARGEST = 200_000;
 const KEPT = /\.(?:tsx?|css|json|md)$/;
@@ -93,6 +95,7 @@ export function sourcesOf(root) {
       files: sourceFiles(root, packages),
       lent: { client, service },
       held: [...heldByPlicea(root)].sort(textOrder),
+      formerly: JSON.parse(readTextNow(join(root, FORMERLY))),
     };
     kept.set(root, made);
   }

@@ -1,5 +1,5 @@
 /* A tool a project switched off (Settings > Tools, tools.<kind>) is off in the program for that project
-   (src/core/service/workspace/tool-loading.ts, src/core/loader/loaded.ts setWithout): its kind stays a kind, so the
+   (src/core/service/workspace/tools/tool-loading.ts, src/core/loader/loaded.ts setWithout): its kind stays a kind, so the
    hierarchy reads as it did, and nothing the tool does beyond that is in the project's set; another project keeps it. */
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { userTools } from '../../src/core/loader/set';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
-import { ProjectTools } from '../../src/core/service/workspace/tool-loading';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
+import { ProjectTools } from '../../src/core/service/workspace/tools/tool-loading';
 
 test('a tool a project switched off does nothing for that project, with the tools that cannot run without it, and is back when switched on', async () => {
   const home = await mkdtemp(join(tmpdir(), 'tool-off-'));

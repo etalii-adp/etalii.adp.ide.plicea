@@ -3,8 +3,11 @@
    only the text of that block; and a large text read in parts. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blocksOf, blocksWithin, shownOfBlock, treeOf, textOf, writeBlock, type Shown } from '../client/blocks';
+import { blocksOf, blocksWithin, shownOfBlock } from '../client/blocks';
 import { nth, present } from '../../../../../core/platform/present';
+import type { Shown } from '../client/blocks/shapes';
+import { treeOf } from '../client/blocks/tree';
+import { textOf, writeBlock } from '../client/blocks/writing';
 
 const CORPUS = [
   '---',

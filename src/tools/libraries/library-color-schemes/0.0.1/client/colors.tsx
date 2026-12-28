@@ -2,9 +2,10 @@
    Scheme page of IntelliJ IDEA has them: the scheme its texts have in each theme; the schemes there are, which a person
    copies, renames, takes away, imports and exports; and of the one that is looked at the elements of the language, how
    each looks, and a text that shows them. Its style is view.css. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import { type SchemeColors, useColors } from './colors';
 import type { ComponentType, VNode } from 'preact';
-import type { DrawnSetting } from '../../../../../core/client/common/tool/kit';
+import type { DrawnSetting } from '../../../../../core/client/portal/tool/kit';
 import type { LanguageColors } from '../language';
 import { ElementFields } from './element-fields.tsx';
 
@@ -118,8 +119,7 @@ const SchemeChoice = ({
 }): VNode => (
   <label class="cs-choice">
     <span>{label}</span>
-    <select
-      class="in"
+    <Dropdown
       value={value}
       disabled={off}
       onChange={event => {
@@ -129,7 +129,7 @@ const SchemeChoice = ({
       {colors.names.map(one => (
         <option value={one.name}>{one.label}</option>
       ))}
-    </select>
+    </Dropdown>
   </label>
 );
 

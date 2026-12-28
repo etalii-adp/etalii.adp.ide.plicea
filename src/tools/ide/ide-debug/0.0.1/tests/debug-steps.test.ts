@@ -8,7 +8,7 @@ import type {
   Item,
   PageReach,
   ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { debugItem } from '../client/public';
 import { reachOf } from '../client/reach';
 import { standIn } from '../../../../../../test/support/stand-in';

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { present } from '../../../../../../core/platform/present';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { exampleModel } from '../../document';
-import { otherForm } from '../../model/file';
+import { otherForm } from '../../format/file';
 
 test('a model is shared as its text, as .ifc and as .ifcxml', () => {
   const form = present(sharedFormOf('bim-model'), 'bim-model');

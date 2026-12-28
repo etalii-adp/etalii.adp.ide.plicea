@@ -1,6 +1,6 @@
 /* What the part for languages reaches of the page: all of it is handed to the part when the page starts it (PageReach,
    etalii.adp spec 113, contracts/page-part.md), so that nothing here imports the shell. Before that, no file is told. */
-import type { PageReach, PartOwn } from '../../../../../core/client/common/tool/kit';
+import type { PageReach, PartOwn } from '../../../../../core/client/portal/tool/kit';
 
 let reach: PageReach | undefined;
 let own: PartOwn | undefined;

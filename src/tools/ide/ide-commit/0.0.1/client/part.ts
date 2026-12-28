@@ -2,7 +2,7 @@
    with its changelists and shelf, and committing and rolling back as the title bar, its keys and the Explorer ask
    for them. It commits as git storage serves git, so a page given no part that serves git shows none of it. It
    reaches the page through what the Git tool window was handed (ide-git's public face). */
-import type { PagePart } from '../../../../../core/client/common/tool/kit';
+import type { PagePart } from '../../../../../core/client/portal/tool/kit';
 import { askCommit, renderCommit, rollbackSelected } from './render-commit';
 import { rollback } from './commit';
 

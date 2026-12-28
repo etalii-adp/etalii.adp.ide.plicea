@@ -6,7 +6,7 @@
    - the Jupyter server a notebook can run with by its address, and its token (FR-047): the person's own, kept by the
      program for them and never in a project; the token is a secret no page reads back.
    - whether the agent may run cells (FR-058): off until a person turns it on. */
-import type { ToolHost, ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolHost, ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { kind } from '../tool';
 
 export const WRITE_FILES = 'writeFiles';

@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { blocksOf, shownOfBlock, textOf } from '../client/blocks';
+import { blocksOf, shownOfBlock } from '../client/blocks';
 import { headingsOf } from '../client/properties';
 import { examples } from '../../../../../../test/support/for-tools';
+import { textOf } from '../client/blocks/writing';
 
 /* the Markdown documents of the examples (etalii.adp spec 107, FR-031): each is Markdown, with no line of the HTML it
    held before, and shows the words it showed then, block by block (test/golden/markdown-text.json) */

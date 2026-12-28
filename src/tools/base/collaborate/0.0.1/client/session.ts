@@ -4,7 +4,7 @@
    keeps no command of the history (research R8), and the breadcrumb of the document. A change of the document that the
    collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here draws: the panel (panel.ts)
    and the presence a tool draws (presence.ts) read it. */
-import type { Item, SharedPage } from '../../../../../core/client/common/tool/kit';
+import type { Item, SharedPage } from '../../../../../core/client/portal/tool/kit';
 import { sharedFormOf, sharedKinds } from '../service/forms';
 import {
   type Crumb,

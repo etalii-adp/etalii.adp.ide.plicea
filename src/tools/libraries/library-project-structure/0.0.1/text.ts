@@ -2,7 +2,7 @@
    canvas. */
 import type { TextForm } from '../../../../core/platform/disk';
 import type { StructureDocument } from './document';
-import { isStructureDocument } from './objects';
+import { isStructureDocument } from './figures/objects';
 import { emptyCanvas } from './disk/public';
 
 /** What a text is refused for that holds no canvas. */

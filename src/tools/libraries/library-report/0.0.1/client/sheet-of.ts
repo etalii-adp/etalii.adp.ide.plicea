@@ -1,6 +1,6 @@
 /* The Properties of what is chosen, with what a table's columns and several items at once have. */
-import type { Box, Item, Report } from '../model/report';
-import type { ReportFormat } from '../model/format';
+import type { Box, Item, Report } from '../format/report';
+import type { ReportFormat } from '../format/format';
 import {
   type DeepReadonly,
   type Named,
@@ -10,12 +10,13 @@ import {
   choice,
   removes,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { REPORT, type ReportBox, SECTION, changeBy, saidOf } from './properties';
 import { movable, readOf } from './scene';
-import { Sheet, columnGroup } from './sheet';
+import { Sheet } from './sheet';
 import { reportSheet, sectionSheet } from './report-sheet';
-import { LINES, LINE_LABELS, type LineUp, linedUp, putAt } from '../model/compose';
+import { LINES, LINE_LABELS, type LineUp, linedUp, putAt } from '../format/compose';
+import { columnGroup } from './sheet/column-group';
 
 const ICONS: Readonly<Record<Item['kind'], string>> = {
   text: 'text-label',

@@ -2,7 +2,7 @@
    read as OpenUSD wrote it; its checks find nothing wrong in it; and the agent reads it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bytesOf } from '../../../../../core/platform/base64';
+import { bytesOf } from '../../../../../core/platform/texts/base64';
 import { present } from '../../../../../core/platform/present';
 import { entriesOf, isCrate, readPacked } from '../../../../libraries/library-scene/0.0.1/public';
 import { newEmptyFile, newExampleFile } from '../disk/starter';

@@ -13,7 +13,7 @@ export interface WizardElement {
   /* the kinds it takes, where it is a level */
   accepts?: string[];
   children?: WizardElement[];
-  /* what its file says, with the lines and words that depend on what was chosen (service/common/catalogue/templates.ts):
+  /* what its file says, with the lines and words that depend on what was chosen (service/catalogue/templates.ts):
      the document of a folder that is kept as one, and else what a new item of its kind starts with */
   text?: string;
   /* the tools that are added to it, by their types without a version */

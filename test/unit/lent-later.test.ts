@@ -14,6 +14,9 @@ import {
 } from '../../src/core/loader/loaded';
 import { MODULES as PAGE_MODULES, MODULES_LATER as PAGE_MODULES_LATER } from 'plicea:lent/client';
 import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
+import { MODULES_LATER as SERVICE_MODULES_LATER } from 'plicea:lent/service-later';
+import { withFormerNames } from '../../src/core/loader/formerly-lent';
+import formerly from '../../src/core/loader/formerly-lent.json';
 
 test('a module lent later is lent once code that takes it is loaded, and code that says nothing is lent all', async () => {
   let brought = 0;
@@ -76,7 +79,7 @@ test("a tool's public face is lent by the version of that tool that runs, and ta
   lendFaces(face => (face === name ? (asked++, Promise.resolve({ version })) : undefined));
   assert.equal(faceOwner(name), 'test-owner');
   assert.equal(faceOwner('src/tools/adp-users/_client/page-tools'), undefined);
-  assert.equal(faceOwner('src/core/client/common/tool/kit'), undefined);
+  assert.equal(faceOwner('src/core/client/portal/tool/kit'), undefined);
   await lendFor({ [name]: ['version'] });
   assert.deepEqual(lentNow()[name], { version: 'one' });
   /* once lent, it is not asked again */
@@ -92,4 +95,21 @@ test("a tool's public face is lent by the version of that tool that runs, and ta
   const missing = 'src/tools/adp-users/not-here/public';
   await lendFor({ [missing]: ['x'] });
   assert.match(importsRefused({ [missing]: ['x'] }, lentNow()), /not-here/);
+});
+
+test('a module is lent under the name it had before as well, and every name it had leads to one that is lent', () => {
+  const kit = { kit: true };
+  const now = 'src/core/client/portal/tool/kit';
+  assert.deepEqual(withFormerNames({ [now]: kit, other: 1 }), {
+    [now]: kit,
+    'src/core/client/common/tool/kit': kit,
+    other: 1,
+  });
+  const lent = new Set(
+    [PAGE_MODULES, PAGE_MODULES_LATER, SERVICE_MODULES, SERVICE_MODULES_LATER].flatMap(modules => Object.keys(modules)),
+  );
+  assert.deepEqual(
+    Object.values(formerly).filter(name => !lent.has(name)),
+    [],
+  );
 });

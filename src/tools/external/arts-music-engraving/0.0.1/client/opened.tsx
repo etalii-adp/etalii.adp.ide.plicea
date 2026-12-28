@@ -5,11 +5,11 @@
    is drawn the first time it comes near the sight, and only again where the score changed. What the score holds and
    the designer keeps without drawing is named above the pages, hatched. A click on a note, chord or rest marks it. */
 import type { VNode } from 'preact';
-import { keyScope, Side, ZoomBar, type Shown } from '../../../../../core/client/common/tool/kit';
+import { Dropdown, keyScope, Side, ZoomBar, type Shown } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { UNIT, type Engraving } from '../../../../libraries/library-vexflow/0.0.1/client/public';
 import type { Engraved } from './engrave/engrave';
-import { play, stop } from './play';
+import { play, stop } from './sound/play';
 import { bookName, includersOf, isPart } from './shared';
 import { viewWith, MODES, type Look, GAP, LEAST, MOST, STEP, markAs } from './opened';
 import { across, zoomOf, zoomed, useMusicPages } from './opened/use-music-pages';
@@ -53,8 +53,8 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
       <Side>
         <span class="me-bar whole">
           {books.length > 1 ? (
-            <select
-              class="in me-book"
+            <Dropdown
+              class="me-book"
               title="The book of the score that shows"
               value={String(bookIndex)}
               onChange={event => {
@@ -66,7 +66,7 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
                   {bookName(book)}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           ) : null}
           <button
             class={`ib me-play${sounding ? ' on' : ''}`}

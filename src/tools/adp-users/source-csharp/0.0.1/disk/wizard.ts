@@ -1,8 +1,8 @@
 /* What C# brings to the New Project wizard: the language, how its projects and files are named, and which kinds they
    are of. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 import { nth } from '../../../../../core/platform/present';
 import { texts } from 'folder-texts:./templates';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 const pascal = (words: string): string =>
   words

@@ -49,15 +49,15 @@ function tagsOf(one: LanguageService, text: string): TagRead[] {
   const scanner = one.createScanner(text);
   const tags: TagRead[] = [];
   let opening: { name: string; from: number } | undefined;
-  for (let token = scanner.scan(); token !== TokenType.EOS; token = scanner.scan()) {
-    if (token === TokenType.StartTag) {
+  for (let kind = scanner.scan(); kind !== TokenType.EOS; kind = scanner.scan()) {
+    if (kind === TokenType.StartTag) {
       opening = { name: scanner.getTokenText().toLowerCase(), from: scanner.getTokenOffset() };
-    } else if (token === TokenType.StartTagClose && opening) {
+    } else if (kind === TokenType.StartTagClose && opening) {
       tags.push({ ...opening, to: opening.from + opening.name.length, is: 'opens' });
       opening = undefined;
-    } else if (token === TokenType.StartTagSelfClose) {
+    } else if (kind === TokenType.StartTagSelfClose) {
       opening = undefined;
-    } else if (token === TokenType.EndTag) {
+    } else if (kind === TokenType.EndTag) {
       const name = scanner.getTokenText().toLowerCase();
       tags.push({ name, from: scanner.getTokenOffset(), to: scanner.getTokenEnd(), is: 'closes' });
     }

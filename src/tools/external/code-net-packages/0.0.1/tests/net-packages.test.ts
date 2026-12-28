@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { newCsproj } from '../../../code-net-project/0.0.1/disk/starter';
 import { centralOf, packageOf, readCsproj, readPackagesProps } from '../../../../libraries/library-dotnet/0.0.1/public';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../core/platform/present';
 import { askAgain, enter, leave, lookIn, lookUp } from '../client/live';
 import { centralised, installed, ownVersions, removed, uninstalled, versioned } from '../client/operations';
@@ -20,7 +20,7 @@ import {
   newestOf,
   rangeSaid,
   type PackageBrief,
-} from '../model/nuget';
+} from '../format/nuget';
 import { agent } from '../service/agent/agent';
 import { briefsOf, detailsOf, forgetKept, searched, type Ask } from '../service/calls/source';
 import { broughtIn } from '../service/calls/local';

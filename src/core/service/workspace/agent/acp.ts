@@ -10,7 +10,7 @@
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 import { present } from '../../../platform/present';
 import type { Answer } from './conversations';
-import { asText } from '../../../platform/as-text';
+import { asText } from '../../../platform/texts/as-text';
 
 export interface AcpSettings {
   command: string;

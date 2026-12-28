@@ -59,7 +59,7 @@ export const tool = { kind, at, runsOn } satisfies ToolShared;
 
 export const newEmptyFile = newExampleFile;
 `,
-    'disk/wizard.ts': `import type { WizardPart } from '../../../../../core/platform/kind';
+    'disk/wizard.ts': `import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 export const wizard = {
   options: [{ question: 'delivery', id: 'sample', label: 'Sample', about: 'A sample tool', at: 90 }],
@@ -96,7 +96,7 @@ import { shows, view } from './view';
 
 export const tool = { view, shows } satisfies ToolClient;
 `,
-    'client/view.ts': `import type { Tool } from '../../../../../core/client/common/tool/kit';
+    'client/view.ts': `import type { Tool } from '../../../../../core/client/portal/tool/kit';
 import { code } from '../../../../base/library-designers/0.0.1/code';
 
 export const view: Tool = code();

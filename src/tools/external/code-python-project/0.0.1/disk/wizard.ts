@@ -1,7 +1,7 @@
 /* What a Python project brings to the New Project wizard: the console application of each language whose console
    application is one, in the Applications area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 export const wizard = {
   recipes: ({ languages, template }) =>
     languages

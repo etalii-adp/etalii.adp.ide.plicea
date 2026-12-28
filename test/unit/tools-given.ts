@@ -2,5 +2,5 @@
    folders included. run.mjs injects this into every test, so that it is given before any module of the shared code is
    loaded, as an entry point gives them. */
 import '../../src/core/client/given/symbols';
-import '../../src/core/service/workspace/tools-given';
+import '../../src/core/service/workspace/tools/tools-given';
 import '../../src/core/service/workspace/git-host';

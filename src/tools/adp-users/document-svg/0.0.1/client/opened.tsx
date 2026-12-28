@@ -10,7 +10,7 @@ import {
   PresenceRow,
   SelectionFrame,
   Surface,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { toolboxGroups } from './toolbox.tsx';
 import { useSvgDrawing } from './use-svg-drawing';
 import { viewWith, type SvgShown } from './opened';

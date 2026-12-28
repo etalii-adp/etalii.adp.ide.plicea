@@ -2,7 +2,7 @@
    building block a tool shows its items in (etalii.adp spec 110, FR-024), which reaches the page through the tool
    contract alone. The tool says what a row of it holds, which the first column is called by. */
 import { h } from 'preact';
-import { draw, type Tool } from '../../../../../core/client/common/tool/kit';
+import { draw, type Tool } from '../../../../../core/client/portal/tool/kit';
 import type { CheckDocument } from './document';
 import { Check } from './check.tsx';
 
@@ -25,4 +25,4 @@ export const check =
       }),
     );
   };
-export type * from './document';
+export type { CheckDocument, CheckRow } from './document';

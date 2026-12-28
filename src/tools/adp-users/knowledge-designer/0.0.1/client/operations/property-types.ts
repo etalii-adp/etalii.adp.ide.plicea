@@ -10,8 +10,8 @@ import type {
 import { type Compared, DONE, type Outcome, freshId, gone, isGroup } from './views-and-filters';
 import { keep, option, optionIn, propertyIn, same } from './properties';
 import { SLOTS } from './groups-and-columns';
-import { KEYS, type Named, held, relatedName } from '../query';
 import { nth } from '../../../../../../core/platform/present';
+import { KEYS, type Named, held, relatedName } from '../query/values';
 
 /* what names an option without it: nothing where it was the one value or the last of several */
 function lacking<T extends TableCell>(cell: T, property: string, id: string): T | undefined {

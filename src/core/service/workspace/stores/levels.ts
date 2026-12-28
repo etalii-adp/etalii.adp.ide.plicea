@@ -5,9 +5,9 @@
 
    A note that is added, changed or removed is a command: it is carried out as one change to the .adp and can be taken
    back. What a person set for themselves is written and is no command, as in any backend. */
-import * as text from '../text';
+import * as text from '../files/text';
 import { type Workspace, accountOf } from './shared';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import type { Opened } from './opened';
 import { Levels, ViewMode } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import {
@@ -26,11 +26,11 @@ import { canvasOwn, ownOf, ownWritten, shownWithoutOwn, withSettings } from './l
 import { nodeOf } from './node-of';
 import { Refused } from '../../../storage/backend';
 import { type Sheet, bytesAt, sheetOf, untouched, written } from '../hierarchy/sheets';
-import type { Step } from '../write';
+import type { Step } from '../files/write';
 import { settingsPath } from '../../../disk/errors';
 import { present } from '../../../platform/present';
-import { flowsAfter } from '../../common/flows';
-import { FIRST_COLOUR, boxOf, changeOf, colourOf, textOf } from '../../common/notes';
+import { flowsAfter } from '../../canvas/flows';
+import { FIRST_COLOUR, boxOf, changeOf, colourOf, textOf } from '../../canvas/notes';
 import { newShortGuid } from '../../../storage/ids';
 import { ignored } from '../../../log';
 

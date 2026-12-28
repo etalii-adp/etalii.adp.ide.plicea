@@ -15,7 +15,7 @@ export interface Finding {
 /** What is wrong in the files of an item that is kept as a folder, taken together, as a compiler finds it (etalii.adp spec
     124, contracts/folder-checks.md). The service runs it beside everything else once the project was read, and again a
     moment after a file changed that it listed or read, or tried to read, or a setting of its tool. What it finds
-    replaces all it found before; what it throws is a warning of the item (src/core/service/workspace/folder-checks.ts). */
+    replaces all it found before; what it throws is a warning of the item (src/core/service/workspace/checks/folder-checks.ts). */
 export type FolderChecks = (folder: {
   /** the item, by its id */
   readonly item: string;

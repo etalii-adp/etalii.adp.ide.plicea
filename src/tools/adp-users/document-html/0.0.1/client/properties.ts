@@ -1,7 +1,7 @@
 /* What the Properties say of an HTML document (spec 107, FR-022): its title, the outline of its headings, each
    bringing its heading into sight, and the number of its words. They are read from its text without a reader of
    HTML, which is loaded with the tool. */
-import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { nth, present } from '../../../../../core/platform/present';
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };

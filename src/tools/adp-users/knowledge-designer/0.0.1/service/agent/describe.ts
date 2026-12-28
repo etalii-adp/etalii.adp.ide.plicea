@@ -2,7 +2,6 @@
    value. */
 import { type Args, type Doc, type Table, cellText, propertyAt } from './parts';
 import { viewText } from './view-parts';
-import { holdsMany, titleOf } from '../../client/query';
 import {
   CALCULATIONS,
   HIERARCHICAL_NAME,
@@ -13,6 +12,7 @@ import {
   type TableProperty,
 } from '../../document';
 import { textArg } from '../../../../../../core/platform/service/agent-kit';
+import { holdsMany, titleOf } from '../../client/query/values';
 
 /* the most rows the table in words lists */
 const MOST_ROWS = 500;

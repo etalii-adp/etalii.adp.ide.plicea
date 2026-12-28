@@ -1,7 +1,7 @@
 /* What a report brings to the New Project wizard: reports, queries and notebooks on the data of a lakehouse, in the
    Analysis area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 export const wizard = {
   recipes: ({ item, group }) => [
     {

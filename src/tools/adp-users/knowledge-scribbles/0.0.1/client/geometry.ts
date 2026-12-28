@@ -1,4 +1,4 @@
-import type { DeepReadonly, PlaneView } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, PlaneView } from '../../../../../core/client/portal/tool/kit';
 import {
   DEFAULTS,
   NO_FILL,
@@ -10,7 +10,7 @@ import {
 } from '../document';
 import { type Box, PEN_LOOKS, off, tenth, turned } from './geometry/traced';
 import { type Route, type RouteEnd, type Vector, distanceTo, markOf, routed } from './routes';
-import { type Side, outlined, primitiveOf } from './primitives';
+import { type Side, outlined, primitiveOf } from './primitives/primitives';
 import { nth } from '../../../../../core/platform/present';
 
 /* how far the line of an object reaches beyond its box */

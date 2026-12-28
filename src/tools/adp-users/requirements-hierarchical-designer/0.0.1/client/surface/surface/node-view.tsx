@@ -1,12 +1,12 @@
 /* What one requirement on the surface looks like. */
 import type { VNode } from 'preact';
 import { type NodeViewProps, SLOT_ID, useNodeView, withSlot } from './use-node-view';
-import { HierarchySurfaceBox } from '../box.tsx';
-import { NoteList } from '../note-list.tsx';
+import { HierarchySurfaceBox } from '../boxes/box.tsx';
+import { NoteList } from '../lists/note-list.tsx';
 import { isLineId } from '../surface';
-import { ColumnEdge } from '../column-edge.tsx';
+import { ColumnEdge } from '../columns/column-edge.tsx';
 import { present } from '../../../../../../../core/platform/present';
-import { AddControl } from '../add-control.tsx';
+import { AddControl } from '../boxes/add-control.tsx';
 import { DROP_SLOT, type DropHint } from '../drag-entry';
 
 /* A requirement or an item, with what is under it. */

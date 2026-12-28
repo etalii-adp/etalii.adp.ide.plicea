@@ -1,6 +1,7 @@
 /* What the Python tools draw of installing, compiling and running, in their designers: the bar of actions at the top
    (Install, Compile, the program to run with its parameters, Run, Debug and Stop, as PyCharm's toolbar offers them).
    What they write shows in the Console tool window (ide-console). What it shows is worked out in look.ts and runner.ts. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
@@ -35,8 +36,8 @@ export const RunBar = ({ d }: { d: PythonActions }): VNode => {
       </button>
       {d.programs.length ? (
         <>
-          <select
-            class="in cd-config"
+          <Dropdown
+            class="cd-config"
             title="Program to run"
             aria-label="Program to run"
             value={d.program}
@@ -49,7 +50,7 @@ export const RunBar = ({ d }: { d: PythonActions }): VNode => {
                 {one.label}
               </option>
             ))}
-          </select>
+          </Dropdown>
           <input
             class="in cd-parameters"
             title="What the program is given on its command line"

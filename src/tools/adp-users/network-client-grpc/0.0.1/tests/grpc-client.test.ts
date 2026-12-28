@@ -7,8 +7,8 @@ import { createServer, type Http2Server, type ServerHttp2Stream } from 'node:htt
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 import type { Answer, Suggestion } from '../../../../libraries/library-network-client/0.0.1/public';
-import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/model/findings';
-import { textIn } from '../../../../libraries/library-network-client/0.0.1/model/rules';
+import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/format/findings';
+import { textIn } from '../../../../libraries/library-network-client/0.0.1/format/rules';
 import { clientHost, made, one } from '../../../../libraries/library-network-client/0.0.1/tests/client-host';
 import { newExampleFile } from '../disk/starter';
 import {
@@ -22,9 +22,9 @@ import {
   templateOf,
   unframed,
   written,
-} from '../model/methods';
-import { readProto } from '../model/proto';
-import { protocol } from '../model/protocol';
+} from '../format/methods';
+import { readProto } from '../format/proto';
+import { protocol } from '../format/protocol';
 import { calls } from '../service/calls/calls';
 import { leading, nth } from '../../../../../core/platform/present';
 

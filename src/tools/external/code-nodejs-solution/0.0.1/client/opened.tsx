@@ -3,6 +3,7 @@
    WebStorm and Visual Studio Code show a package.json and its workspaces. A field is set when it is left or its choice
    changes. Everything this draws is worked out in opened.ts (useNodeSolution); the pages Package, Scripts and
    Dependencies are library-nodejs's, which the Node.js Project shows too. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import {
   AddButton,
@@ -83,8 +84,8 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
             typed.choose('');
           }}
         >
-          <select
-            class="in cd-wide"
+          <Dropdown
+            class="cd-wide"
             aria-label="Package to add"
             value={typed.chosen}
             disabled={s.p.locked || !s.addable.length}
@@ -100,7 +101,7 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
                 {one.item.name} ({one.folder})
               </option>
             ))}
-          </select>
+          </Dropdown>
           <AddButton what="package" disabled={s.p.locked || !typed.chosen} />
         </form>
         <form

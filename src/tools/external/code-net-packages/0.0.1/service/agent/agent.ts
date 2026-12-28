@@ -20,7 +20,7 @@ import {
   setManaged,
   setPinned,
 } from '../../../../../libraries/library-dotnet/0.0.1/public';
-import { compareVersions, exactOf, isPrerelease, severityOf } from '../../model/nuget';
+import { compareVersions, exactOf, isPrerelease, severityOf } from '../../format/nuget';
 import { KNOWN, knownIn } from '../calls/kept';
 import { meta } from './meta';
 

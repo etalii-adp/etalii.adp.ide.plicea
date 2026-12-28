@@ -2,8 +2,8 @@
    tabs, the debugger (the call stack beside the variables) and the breakpoints of the project. What the program writes
    is in the Console tool window. */
 import type { VNode } from 'preact';
-import { Tab, TabCount, TabStrip } from '../../../../../core/client/common/tool/kit';
-import type { DebugVariable } from '../../../../../core/client/common/tool/kit';
+import { Tab, TabCount, TabStrip } from '../../../../../core/client/portal/tool/kit';
+import type { DebugVariable } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import type { Debugged } from './session';
 import { STEPS, type Step, type Shown } from './window-shared';

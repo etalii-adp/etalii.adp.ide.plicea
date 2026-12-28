@@ -6,7 +6,7 @@ import { boxOfNode } from '../format/geometry';
 import { boxOnto, type Box } from '../format/matrix';
 import { readSvg, type SvgDocument, type SvgNode } from '../format/read';
 import { safeTree, type SafeNode } from '../format/safe';
-import type { Placed } from './paper';
+import type { Placed } from './drawing/paper';
 
 export interface ReadSvg {
   readonly document: SvgDocument;

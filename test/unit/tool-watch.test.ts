@@ -1,4 +1,4 @@
-/* The folders tools are found in are watched (src/core/service/workspace/tool-loading.ts, watchPlaces): a tool Plicea
+/* The folders tools are found in are watched (src/core/service/workspace/tools/tool-loading.ts, watchPlaces): a tool Plicea
    does not come with whose package is put in one while the program runs is added a moment later, to every project and
    to the catalogue, and is taken away again when its package is; nobody restarts the program or asks for it. */
 import { present } from '../../src/core/platform/present';
@@ -9,9 +9,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { packageTool } from '../../scripts/tool-package.mjs';
 import { provideTools, userTools } from '../../src/core/loader/set';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
-import { ProjectTools } from '../../src/core/service/workspace/tool-loading';
-import { catalogue } from '../../src/core/service/common/catalogue';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
+import { ProjectTools } from '../../src/core/service/workspace/tools/tool-loading';
+import { catalogue } from '../../src/core/service/catalogue';
 
 const TOOL = join('test', 'support', 'tools', 'test-note');
 const until = async (what: string, holds: () => boolean): Promise<void> => {

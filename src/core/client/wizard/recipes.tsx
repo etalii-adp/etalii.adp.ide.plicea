@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { NoMatch, Search } from './examples.tsx';
 import { Box } from './wizard-steps.tsx';
 import type { Drawn, Level } from './wizard-shared';
-import { ico } from '../common/symbols';
+import { ico } from '../portal/symbols';
 import { plural } from '../../storage/text';
 
 /* The questions of a step. A question is one line: its choices that are chosen or usual as small switches, and the

@@ -1,6 +1,6 @@
 /* How a node and a band of a Sankey diagram look. */
 import type { Read } from './diagram-group';
-import type { Bar } from './geometry';
+import type { Bar } from './arranging/geometry';
 import { flowPaint, formatted, labelOf, nodeFormat, nodeOf, paintOf } from './operations';
 import { nth } from '../../../../../core/platform/present';
 

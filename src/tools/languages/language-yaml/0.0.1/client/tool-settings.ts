@@ -2,7 +2,7 @@
    checked at all, and whether a schema a file names at an address of the internet is fetched, which only a person or
    the host instance says (toolOwn), so that a project's files never make the computer that opens it ask an address.
    Its language service is part of Plicea, so there is no program to name. */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 
 export const settings: readonly ToolSetting[] = [
   {

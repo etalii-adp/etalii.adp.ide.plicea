@@ -2,7 +2,7 @@
    A value is a tag, a length and its octets. Reading holds every length to the bytes there are, since what arrives
    comes from anybody. */
 import type { Held, SettableForm, ValueForm } from '../../document';
-import { partsOf } from '../../model/oid';
+import { partsOf } from '../../format/oid';
 import { leading, nth, present } from '../../../../../../core/platform/present';
 
 export const TAG = {

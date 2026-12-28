@@ -4,7 +4,7 @@
    turned the other way round: the item under the pointer, and the side of it the pointer is on. The boxes are in the
    frame of an element that holds the formula, as it is drawn before the surface's zoom. */
 import { pathKey, pathOfKey, type Path } from '../formula';
-import type { Caret } from '../keys';
+import type { Caret } from '../notation/keys';
 
 export interface Box {
   readonly x: number;

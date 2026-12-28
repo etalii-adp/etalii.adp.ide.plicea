@@ -1,5 +1,5 @@
 /* The connection of the hosted backend: a WebSocket to the service. */
-import type { Socket } from '../common/wire/socket';
+import type { Socket } from '../wire/socket';
 import { socketTo } from '../../../network';
 
 /* A socket over a WebSocket to an address, as the wire of a hosted Plicea sends on. */

@@ -1,6 +1,6 @@
 /* The icons Plicea has, read from the sources of the symbols of the IDE (ide-symbols): the ones of its page, those of
    its library, and those of each domain, with the words each is found by. */
-import type { CodeFinding, FoundIcons, ToolCode } from '../model/work';
+import type { CodeFinding, FoundIcons, ToolCode } from '../format/work';
 import type { Plicea } from './plicea';
 
 interface Icon {

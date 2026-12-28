@@ -12,7 +12,7 @@ import {
   Surface,
   keyScope,
   onPlane,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { FigureElement, StructureDocument, TypeElement } from '../document';
 import type { Together } from './opened';
 import type { StructureLanguage } from '../language';

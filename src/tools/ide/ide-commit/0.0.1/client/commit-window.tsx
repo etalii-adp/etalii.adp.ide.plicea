@@ -24,7 +24,7 @@ import {
   Tab,
   TabStrip,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { KINDS, iconColour } from '../../../ide-git/0.0.1/client/public';
 import { nonEmpty, present } from '../../../../../core/platform/present';
 

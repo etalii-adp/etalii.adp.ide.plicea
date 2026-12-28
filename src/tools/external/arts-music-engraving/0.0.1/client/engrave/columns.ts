@@ -1,8 +1,8 @@
 /* The music of a score laid out in time before it is laid out on paper (etalii.adp spec 120, FR-018, research R4): its
    staves in order with the braces and brackets that join them, its bars, and in each bar the columns where something
    starts, each as wide as LilyPond's rule of spacing by duration asks and as its signs need. */
-import type { Lyrics, MusicEvent, Staff, StaffGroup, Voice } from '../../model/types';
-import { type Rational, value } from '../../model/rational';
+import type { Lyrics, MusicEvent, Staff, StaffGroup, Voice } from '../../format/types';
+import { type Rational, value } from '../../format/rational';
 import type { Clef } from '../../../../../libraries/library-vexflow/0.0.1/client/public';
 
 /* LilyPond's defaults: the space added for each doubling of a duration, and how many of it the shortest gets */

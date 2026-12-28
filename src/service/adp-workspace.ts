@@ -1,5 +1,5 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
-import { packagedTools } from '../core/service/workspace/tools-packaged';
+import { packagedTools } from '../core/service/workspace/tools/tools-packaged';
 import { PACKAGE_INDEX, PACKAGES, PAGE_INDEX, takenFrom, type PackageIndex } from '../core/loader/packaged';
 import { join, resolve } from 'node:path';
 import { existsSync, readBytesNow } from '../core/files';

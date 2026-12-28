@@ -4,26 +4,15 @@
    atom, wedges turned round by a flip, a molecule cleaned up, and atoms taken away with their bonds. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  addGroup,
-  addRing,
-  addSmilesMolecule,
-  atomKey,
-  bondAtoms,
-  bondKey,
-  cleanUp,
-  flipParts,
-  moleculeKey,
-  partsOf,
-  removeParts,
-  sprout,
-} from '../format/edit';
+import { bondAtoms, cleanUp, flipParts, removeParts, sprout } from '../format/edit';
 import { formulaOf } from '../format/chemistry';
 import { bondLengthOf, type Structure } from '../format/model';
 import { drawnFrom, keyedOn, usedOn } from '../client/operations';
 import { wayOf } from '../client/toolbox';
-import { drawingOf, snapped, BOND_PX } from '../client/geometry';
+import { drawingOf, snapped, BOND_PX } from '../client/structure/geometry';
 import { present } from '../../../../../core/platform/present';
+import { atomKey, bondKey, moleculeKey, partsOf } from '../format/edit/parts';
+import { addGroup, addRing, addSmilesMolecule } from '../format/edit/groups';
 
 const of = (smiles: string): Structure => {
   const structure: Structure = { molecules: [] };

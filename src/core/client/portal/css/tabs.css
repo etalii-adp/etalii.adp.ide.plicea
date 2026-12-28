@@ -1,0 +1,141 @@
+/* The tabs of Plicea, drawn by portal/tool/kit/controls/tabs.tsx: the look of the open documents' tabs over the document area,
+   and of every other row of tabs, in both themes (Peter, 2026-12-13). A tab is muted until it is the one chosen, which
+   takes the colour of the text and the accent's line under it, as wide as the tab and three pixels high. This is the
+   one style sheet that styles a tab: test/unit/tabs.test.ts refuses any other that names one. */
+.tabs {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  height: 36px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+/* a row in a bar that has the line under it already: as high as the bar, no second line, and as narrow as the bar
+   leaves it, scrolling what does not fit */
+.tabs.inline {
+  flex: 0 1 auto;
+  height: auto;
+  align-self: stretch;
+  border-bottom: 0;
+}
+/* the open documents' row takes what the bar leaves beside the buttons of the views */
+.tabbar > .tabs,
+.tabbar > .open-documents > .tabs {
+  flex: 1;
+}
+/* in a group of the document area that is not the active one, the tab that shows has a muted line under it, as an
+   editor window of a JetBrains IDE that does not have the focus has */
+.ed-split .ed-group:not(.active) .tab.on {
+  border-bottom-color: var(--muted);
+}
+.tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs);
+  font-weight: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab:hover {
+  background: var(--hover);
+}
+.tab.on {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* a long name ends in an ellipsis */
+.tab .tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+/* how many a tab holds, after its name, its bottom on the name's: the count is a line in the name's size, centred in
+   the tab as the name is, and its smaller figures stand on that line's baseline, which is the name's (Peter, 2026-12-15) */
+.tab .tab-count {
+  color: var(--muted);
+  font-size: var(--fs);
+}
+.tab .tab-figures {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+/* a tab that can be closed has its cross at the right */
+.tab.closable {
+  padding-right: 6px;
+}
+.tab .x {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  opacity: 0.6;
+}
+.tab .x:hover {
+  background: var(--ctl);
+  opacity: 1;
+}
+.tab .x .i {
+  width: 10px;
+  height: 10px;
+}
+/* A row whose tabs do not fit ends in an arrow that lists the tabs that are hidden (Peter, 2026-12-19, after IntelliJ
+   and Rider). It stays at the row's right end while the row scrolls, over the tabs that scroll under it, and a tab the
+   row scrolls to stops short of it. */
+.tabs.over {
+  min-width: 28px;
+  scroll-padding-inline-end: 28px;
+}
+/* a row with no room left for a tab, as one of a narrow group of a split document area, keeps its arrow */
+.tabbar > .open-documents:has(> .tabs.over) {
+  min-width: 28px;
+}
+.tabs .tabs-more {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: -6px 0 6px -4px var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+}
+.tabs .tabs-more:hover,
+.tabs .tabs-more.open {
+  background: var(--hover);
+  color: var(--fg);
+}
+.tabs .tabs-more .i {
+  width: 16px;
+  height: 16px;
+}
+/* the tab that is chosen, in the list of the hidden tabs */
+.hidden-tabs .mi.on {
+  font-weight: 600;
+}

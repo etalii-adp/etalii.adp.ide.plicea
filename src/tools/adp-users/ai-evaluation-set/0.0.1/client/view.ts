@@ -1,4 +1,4 @@
-import type { Tool } from '../../../../../core/client/common/tool/kit';
+import type { Tool } from '../../../../../core/client/portal/tool/kit';
 import { check } from '../../../../base/library-designers/0.0.1/client/public';
 
 export const view: Tool = check({ column: 'Scenario' });

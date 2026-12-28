@@ -11,7 +11,7 @@ import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/s
 import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { adp, commit, tempFolder, write } from '../../../../../../test/unit/on-disk';
-import { offerToolCalls } from '../../../../../core/service/workspace/tool-io';
+import { offerToolCalls } from '../../../../../core/service/workspace/tools/tool-io';
 import { openedAt } from './component';
 import { doneOf } from '../client/parts';
 import { calls, type Possible } from '../service/calls/calls';

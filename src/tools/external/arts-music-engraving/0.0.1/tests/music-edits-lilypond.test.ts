@@ -18,13 +18,13 @@ import {
   setPitches,
   toRests,
   transpose,
-} from '../format/pitches-and-durations';
+} from '../format/reading/pitches-and-durations';
 import { addStaff, removeStaff } from '../format/staves';
-import { fromKey, scoreOfTexts, type Edited, type Texts } from '../format/settled';
-import { setClef, setDirection, setKey, setLyrics, setStaffName, setTime } from '../format/staves-and-signs';
+import { fromKey, scoreOfTexts, type Edited, type Texts } from '../format/reading/settled';
+import { setClef, setDirection, setKey, setLyrics, setStaffName, setTime } from '../format/reading/staves-and-signs';
 import { MARKS } from '../format/marks';
-import { eventsOf } from '../model/place-score';
-import type { MusicEvent, Staff, StaffGroup } from '../model/types';
+import { eventsOf } from '../format/place-score';
+import type { MusicEvent, Staff, StaffGroup } from '../format/types';
 import { newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 import { present } from '../../../../../core/platform/present';

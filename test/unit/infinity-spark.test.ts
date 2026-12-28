@@ -1,10 +1,10 @@
-/* The infinity spark of the tool kit (src/core/client/common/tool/shared/infinity-spark.tsx, Peter 2026-12-17): a
+/* The infinity spark of the tool kit (src/core/client/portal/tool/kit/pictures/infinity-spark.tsx, Peter 2026-12-17): a
    spark draws an infinity sign whose shape keeps changing at a steady speed, differently for every seed, inside its
    square. These tests hold its path to that, and the agent to drawing it in place of the three dots and the blinking caret it had. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { freshSeed, SIDE, sparkPath, STEPS } from '../../src/core/client/common/tool/shared/infinity-spark-path';
+import { freshSeed, SIDE, sparkPath, STEPS } from '../../src/core/client/portal/tool/kit/pictures/infinity-spark-path';
 
 const distance = (a: [number, number], b: [number, number]): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -63,7 +63,7 @@ test('the agent draws the infinity spark while it works, in place of the dots an
   const window = readFileSync('src/tools/ide/ide-agent/0.0.1/client/window.tsx', 'utf8');
   assert.match(window, /<InfinitySpark\b/);
   assert.doesNotMatch(window, /ag-dots/);
-  const sheet = readFileSync('src/core/client/common/ide/css/agent.css', 'utf8');
+  const sheet = readFileSync('src/core/client/portal/ide/css/agent.css', 'utf8');
   assert.doesNotMatch(sheet, /ag-dots/);
   /* nor a blinking caret after the answer that comes in: the spark works under it, in the accent the caret had */
   assert.doesNotMatch(sheet, /ag-caret/);
@@ -72,10 +72,10 @@ test('the agent draws the infinity spark while it works, in place of the dots an
 });
 
 test('while the IDE waits for its project, the document area shows the spark as its splash, with a white border and no text', () => {
-  const skeleton = readFileSync('src/core/client/common/ide/skeleton.tsx', 'utf8');
+  const skeleton = readFileSync('src/core/client/portal/ide/window/skeleton.tsx', 'utf8');
   assert.match(skeleton, /<InfinitySpark class="skel-splash" size=\{128\} edge="#ffffff"/);
-  const spark = readFileSync('src/core/client/common/tool/shared/infinity-spark.tsx', 'utf8');
+  const spark = readFileSync('src/core/client/portal/tool/kit/pictures/infinity-spark.tsx', 'utf8');
   assert.match(spark, /edge\?: string/);
-  const sheet = readFileSync('src/core/client/common/ide/css/shell.css', 'utf8');
+  const sheet = readFileSync('src/core/client/portal/ide/css/shell.css', 'utf8');
   assert.match(sheet, /\.skel-doc \.skel-splash \{\s*color: #1a6fc4;/);
 });

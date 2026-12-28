@@ -3,28 +3,28 @@
    drawn by: the same layout, tool windows and parts, with the tools of this portal (portal.ts). The administrator's
    name and password are set here, with the start code of the program, before anything of a user is shown. */
 import '../given/symbols';
-import '../common/tools-given';
-import { givePageTools } from '../common/page-tools-given';
+import '../portal/tools-given';
+import { givePageTools } from '../portal/page-tools-given';
 import { ADMIN_TOOLS, BASE_TOOLS } from '../../loader/client/page-tools';
 import { highlight } from '../../../tools/base/library-designers/0.0.1/code/highlight';
 import { h, type ComponentChild } from 'preact';
-import { $, $$, elementOf } from '../common/dom';
-import { pageReady } from '../common/nav';
-import { startStored } from '../common/away';
-import { startPage } from '../common/page';
-import { reason } from '../common/reason';
-import { ResetPassword } from '../common/sign-in/forms.tsx';
-import { say } from '../common/sign-in/say';
-import { connect } from '../common/connect';
-import type { MenuEntry } from '../common/popups';
-import { ownTheBrowser } from '../common/ide/browser';
-import { inApp } from '../common/ide/app';
-import { PAGES } from '../common/ide/layered/setting';
-import { toolHost } from '../common/ide/tool-host';
-import { says } from '../common/ide/portal';
-import { pageChanged } from '../common/ide/state';
-import { startShell } from '../common/ide/shell';
-import { pageStorage } from '../common/ide/storage';
+import { $, $$, elementOf } from '../portal/dom';
+import { pageReady } from '../portal/nav';
+import { startStored } from '../portal/dialogs/away';
+import { startPage } from '../portal/page';
+import { reason } from '../portal/dialogs/reason';
+import { ResetPassword } from '../portal/sign-in/forms.tsx';
+import { say } from '../portal/sign-in/say';
+import { connect } from '../portal/connect';
+import type { MenuEntry } from '../portal/dialogs/popups';
+import { ownTheBrowser } from '../portal/ide/app/browser';
+import { inApp } from '../portal/ide/app/app';
+import { PAGES } from '../portal/ide/dialogs/layered/setting';
+import { toolHost } from '../portal/ide/tool-host';
+import { says } from '../portal/ide/window/portal';
+import { pageChanged } from '../portal/ide/state';
+import { startShell } from '../portal/ide/window/shell';
+import { pageStorage } from '../portal/ide/storage';
 import {
   deleteData,
   lockOut,

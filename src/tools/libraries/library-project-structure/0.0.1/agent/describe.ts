@@ -2,7 +2,7 @@
 import type { StructureDocument, StructureElement, StructureRelation } from '../document';
 import { namedIn, numberArg, textArg } from '../../../../../core/platform/service/agent-kit';
 import { type End, NOTE_COLOURS, calledOf, findingsOf, placeForNew } from '../operations';
-import { FIGURES, figureName, figureOf } from '../figures';
+import { FIGURES, figureName, figureOf } from '../figures/figures';
 import { type StructureLanguage, isSourcePath } from '../language';
 import type { SourceDeclaration } from '../source';
 import type { AgentFiles } from '../../../../../core/platform/service/agent';

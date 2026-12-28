@@ -1,8 +1,8 @@
 /* What the Toolbox offers an SVG drawing, as drawing programs do: Select, Points (the points of a path), and what is
    drawn: rectangles, ellipses, lines, paths, freehand lines, texts and pictures, with some ready-made shapes. Each is
    chosen by its key and drawn by a drag or put down with a click; a double click on an entry puts it in the middle. */
-import { SELECT, type ToolboxEntry, type ToolboxGroup } from '../../../../../core/client/common/tool/kit';
-import { READY } from './primitives';
+import { SELECT, type ToolboxEntry, type ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
+import { READY } from './drawing/primitives';
 
 export const POINTS = 'points';
 
@@ -68,3 +68,7 @@ export const ENTRIES: ReadonlyArray<{ title: string; folded?: boolean; entries: 
 /** Whether a way of the Toolbox draws something new. */
 export const drawsNew = (way: string | undefined): way is string =>
   ENTRIES.some(group => group.entries.some(entry => entry.id === way));
+
+/* a ready-made shape, from its box of 1 to one of 14 */
+export const large = (d: string): string =>
+  d.replace(/\d*\.?\d+/g, number => String(Math.round(Number(number) * 140) / 10));

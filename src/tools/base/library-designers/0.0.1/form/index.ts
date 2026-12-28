@@ -1,7 +1,7 @@
 /* The designer of form-based settings (data sources, models, agents, environments, themes, components), a building
    block a tool shows its items in (etalii.adp spec 110, FR-024): it reaches the page through the tool contract alone. */
 import { h } from 'preact';
-import { draw, type DeepReadonly, type Tool } from '../../../../../core/client/common/tool/kit';
+import { draw, type DeepReadonly, type Tool } from '../../../../../core/client/portal/tool/kit';
 import type { FormDocument } from './document';
 import { Form } from './form.tsx';
 
@@ -30,4 +30,4 @@ export const form = (): Tool => (area, item, host) => {
     }),
   );
 };
-export type * from './document';
+export type { FormDocument, FormField, FormSection } from './document';

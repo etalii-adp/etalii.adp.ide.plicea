@@ -1,6 +1,6 @@
 /* The blocks of an HTML document as its page shows them, and where each stands in the text. */
 import { type DefaultTreeAdapterTypes, parse } from 'parse5';
-import type { ShownNode } from '../../../../../core/client/common/tool/kit';
+import type { ShownNode } from '../../../../../core/client/portal/tool/kit';
 
 export type Node = DefaultTreeAdapterTypes.ChildNode;
 type Element = DefaultTreeAdapterTypes.Element;

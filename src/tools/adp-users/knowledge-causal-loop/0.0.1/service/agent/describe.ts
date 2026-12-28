@@ -1,9 +1,15 @@
 /* What the agent is told of a causal loop diagram, and how it names a variable and a loop. */
 import type { CausalLoopDocument, CausalVariable } from '../../document';
-import { INSPECT_LABELS, effectiveOf, newLoopsId, originating, selectedScenario } from '../../client/scenarios';
-import { inspectionOf, pressureOf } from '../../client/scenario-edits';
+import {
+  INSPECT_LABELS,
+  effectiveOf,
+  newLoopsId,
+  originating,
+  selectedScenario,
+} from '../../client/scenarios/scenarios';
+import { inspectionOf, pressureOf } from '../../client/scenarios/scenario-edits';
 import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../../client/loops';
-import { changeInScenario, deltaText, deltasOf } from '../../client/scenario-deltas';
+import { changeInScenario, deltaText, deltasOf } from '../../client/scenarios/scenario-deltas';
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { nth, present } from '../../../../../../core/platform/present';
 

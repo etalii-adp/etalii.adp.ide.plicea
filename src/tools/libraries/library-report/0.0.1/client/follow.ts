@@ -2,9 +2,9 @@
    place where its file gives it none, and is known again then by what it is and where it lies in its section, its table
    or its rectangle. A column of a table and a series of a chart have no name of their own in any format, and are known
    by what they hold. */
-import { type FilePart, type Followed, type Named, followParts } from '../../../../../core/client/common/tool/kit';
-import type { ReportFormat } from '../model/format';
-import type { ChartSaid, TableSaid } from '../model/report';
+import { type FilePart, type Followed, type Named, followParts } from '../../../../../core/client/portal/tool/kit';
+import type { ReportFormat } from '../format/format';
+import type { ChartSaid, TableSaid } from '../format/report';
 import { type ReportBox, SECTION } from './properties';
 import { readOf } from './scene';
 

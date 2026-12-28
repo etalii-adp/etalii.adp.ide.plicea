@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Refused } from '../../src/core/storage/backend';
-import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { Wire } from '../../src/core/service/backends/wire/client';
 import { noFaults, pair } from '../../src/core/service/backends/loopback/pair';
 import { Admin, AdminState } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';
 import { Catalogue } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';

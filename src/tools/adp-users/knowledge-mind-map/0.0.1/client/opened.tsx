@@ -25,7 +25,7 @@ import {
   onPlane,
   keyScope,
   type Shown,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, cutShort, centred } from './opened';
 import type { Together } from './laid-out';

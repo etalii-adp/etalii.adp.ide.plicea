@@ -2,7 +2,7 @@
    that are added while typing. */
 import type { Drawing } from './form';
 import { making, run, setTypingNow, typeInNew } from './changing';
-import { type Caret, type Editing, type Out, editingOf } from '../../keys';
+import { type Caret, type Editing, type Out, editingOf } from '../../notation/keys';
 import { type Sheet, addBranch, addCard, addStep, stepOf, withFormula } from '../../public';
 import { present } from '../../../../../../core/platform/present';
 

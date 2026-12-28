@@ -2,7 +2,7 @@
    it, what is changed of them, and the files they are read from and written to. */
 import type { RefObject } from 'preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
-import type { DrawnSetting } from '../../../../../core/client/common/tool/kit';
+import type { DrawnSetting } from '../../../../../core/client/portal/tool/kit';
 import { piecesOf, type Piece } from '../../../../base/library-designers/0.0.1/client/public';
 import { bundled, shownName, type Theme } from '../bundled';
 import { readIcls, writeIcls } from '../icls';
@@ -62,7 +62,7 @@ export function groupsOf(language: LanguageColors): ElementGroup[] {
 }
 
 const isEditorColor = (key: string): key is EditorColor => Object.hasOwn(EDITOR_COLORS, key);
-/* whether the page is dark now (src/core/client/common/css/tokens.css) */
+/* whether the page is dark now (src/core/client/portal/css/tokens.css) */
 const themeNow = (): Theme => {
   const said = document.documentElement.dataset.theme;
   return said === 'light' || (said !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches)

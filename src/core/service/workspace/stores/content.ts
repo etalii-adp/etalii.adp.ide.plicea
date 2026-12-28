@@ -4,7 +4,7 @@
    edited (FR-018, FR-020); a file an error disables is refused in the error's words (FR-025), unless the error is
    repaired in that file's own text. A file that is read-only on disk is read, and is not written (spec 097,
    research R10). Several documents are written as one command or not at all (spec 098, research R9). */
-import * as text from '../text';
+import * as text from '../files/text';
 import type { Workspace } from './shared';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { shownFromText } from './catalogue';
@@ -15,7 +15,7 @@ import type { DiskProject } from '../project';
 import { type DiskError, conflictError, disables, hasConflictMarkers, join } from '../../../disk/errors';
 import { AS_TEXT } from './status';
 import { Refused } from '../../../storage/backend';
-import { OUTSIDE, partsOf } from '../paths';
+import { OUTSIDE, partsOf } from '../files/paths';
 import type { Node } from '../nodes';
 import type { FolderForm } from '../../../platform/disk';
 import { folderReaderOf } from '../../../loader/readers';

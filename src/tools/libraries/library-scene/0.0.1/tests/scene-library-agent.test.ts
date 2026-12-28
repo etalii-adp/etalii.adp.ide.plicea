@@ -2,7 +2,7 @@
    page does, each with typed values, and a refusal with why where something cannot be done. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { base64Of, bytesOf } from '../../../../../core/platform/base64';
+import { base64Of, bytesOf } from '../../../../../core/platform/texts/base64';
 import { present } from '../../../../../core/platform/present';
 import type { AgentForm } from '../../../../../core/platform/service/agent';
 import { gltfAgent } from '../backend/gltf-agent';

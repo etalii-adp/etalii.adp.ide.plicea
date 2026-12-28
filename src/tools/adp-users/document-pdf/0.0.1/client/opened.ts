@@ -11,7 +11,7 @@ import {
   selectEntry,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { PdfDocument } from '../document';
 import type { VNode } from 'preact';
 import { KIND_LABELS, removePassages } from './operations';

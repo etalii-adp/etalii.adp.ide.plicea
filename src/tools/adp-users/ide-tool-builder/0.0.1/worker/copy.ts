@@ -1,7 +1,7 @@
 /* Reads a tool Plicea comes with from its source, for a copy of it: what its tool.ts says becomes an .adpt document
    again, and its files are handed over as they are. The tool.ts is read and not run, so that this works everywhere. */
 import { type AppliesTo, type BuilderDocument, type NeededTool, type Reaches, type ToolIs, whole } from '../document';
-import type { Copied } from '../model/work';
+import type { Copied } from '../format/work';
 import type { Compiler, TypeScript } from './compiler';
 import type { Plicea } from './plicea';
 
@@ -110,7 +110,7 @@ const without = (of: Known, fields: readonly string[]): Known | undefined => {
 const flags = (of: Known, names: readonly string[]): Known =>
   Object.fromEntries(names.filter(name => of[name] === true).map(name => [name, true]));
 
-/* the document what a tool says of itself is written from (model/statement.ts, the other way around) */
+/* the document what a tool says of itself is written from (format/statement.ts, the other way around) */
 function documentOf(tool: string, version: string, said: Known): BuilderDocument {
   const kind = said.kind as Known | undefined;
   const named = said.named as Known | undefined;

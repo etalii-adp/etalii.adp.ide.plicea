@@ -1,5 +1,5 @@
 /* What a box touches, and turning, sizing and moving what is chosen. */
-import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import { DEFAULTS, type ScribblesObject } from '../../document';
 import { type Box, PEN_LOOKS, tenth, turned } from './traced';
 import { type Among, type WithBox, about, amongOf, around, endsOf, routeOf, sizeOf, within } from '../geometry';

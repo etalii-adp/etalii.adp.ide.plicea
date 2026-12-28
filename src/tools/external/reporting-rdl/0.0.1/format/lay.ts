@@ -19,7 +19,7 @@ import {
 } from '../../../../libraries/library-report/0.0.1/public';
 import { Layout } from './layout';
 import { type XmlElement, elementsOf, readXml } from '../../../../libraries/library-xml/0.0.1/public';
-import { BODY, FOOTER, HEADER, sectionIn } from './read-items';
+import { BODY, FOOTER, HEADER, sectionIn } from './reading/read-items';
 import { pointsOf } from './units';
 import { everywhere, knownOf } from './rows';
 import type { Known } from './functions';

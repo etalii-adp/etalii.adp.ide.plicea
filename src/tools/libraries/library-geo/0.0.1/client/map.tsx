@@ -8,11 +8,9 @@
 import {
   CREDIT,
   type DrawnLayer,
-  type Feature,
   type MapAt,
   type MapEdit,
   type MapTogether,
-  REFERRER,
   WHEEL_PACE,
   WHEEL_STEP,
   byKey,
@@ -21,9 +19,8 @@ import {
 import type { BaseLayer } from '../bases';
 import type { ComponentChildren, VNode } from 'preact';
 import { useMapPlane } from './use-map-plane';
-import { type Tile, ZOOM, nameOf, namedAt, toPlace } from '../geo';
-import type { Geometry, Position } from '../geojson';
-import { AREA, type Corner, ERASE, POINT, betweenOf, ringsOf, withCorner, withNewCorner, withoutCorner } from '../draw';
+import { ZOOM, nameOf, namedAt, toPlace } from '../geo';
+import { ERASE, POINT } from '../draw';
 import {
   PointerMark,
   PresenceRow,
@@ -33,10 +30,10 @@ import {
   besideEverything,
   drag,
   wheelTurn,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { figureOf } from './figure-of.tsx';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { nth } from '../../../../../core/platform/present';
+import { Handles, Sketch, TileImage } from './map-parts/corners.tsx';
 
 /* The map. layers are drawn the first over the others. where is where the map is, null for a map that shows
    everything it has; move is told where a person took it, and null when it should show everything again. picked is
@@ -65,6 +62,7 @@ export const MapPlane = (props: {
   zoomed?: ((zoom: number) => void) | undefined;
   children?: ComponentChildren;
 }): VNode => {
+  const view = useMapPlane(props);
   const {
     move,
     pick,
@@ -77,105 +75,38 @@ export const MapPlane = (props: {
     most,
     room,
     wheeled,
-    came,
+
     sketch,
-    pointer,
+
     hover,
-    live,
+
     way,
     size,
     shown,
     drawnTiles,
-    come,
-    level,
+
     middle,
     point,
     path,
     zoom,
     within,
     placeOf,
-    stay,
+
     drawing,
-    previewed,
+
     finish,
     drawAt,
-    dragging,
+
     mark,
     ids,
-    isLive,
+
     drawnFeature,
     shaped,
     shared,
     boxOfElement,
     drawn,
-  } = useMapPlane(props);
+  } = view;
 
-  const image = (tile: Tile): VNode => (
-    <img
-      key={tile.key}
-      class={came.current.has(tile.key) ? 'loaded' : undefined}
-      src={base.tile?.(tile.level, tile.x, tile.y)}
-      referrerpolicy={REFERRER}
-      style={`left:${tile.left}px;top:${tile.top}px;width:${tile.size}px;height:${tile.size}px;z-index:${ZOOM.tiles - Math.abs(tile.level - level)}`}
-      alt=""
-      draggable={false}
-      onLoad={event => {
-        come(tile.key, event.currentTarget);
-      }}
-      onError={() => {
-        come(tile.key, null);
-      }}
-    />
-  );
-  /* The corners of the line or area that is selected, each dragged to put it somewhere else and double-clicked to take
-     it away, and between two corners a dot that is dragged to put a corner in there. */
-  const handles = (element: string, feature: Feature): VNode => {
-    const geometry = feature.geometry as Geometry;
-    const shownAs = live && isLive(element, feature) ? live.geometry : geometry;
-    const corner = (place: Readonly<Position>, at: Corner): VNode => {
-      const { x, y } = point(place);
-      return (
-        <span
-          key={`c${at.ring}.${at.at}`}
-          class="gm-handle"
-          data-corner={`${at.ring}.${at.at}`}
-          title="Drag to move this place; double-click to take it away"
-          style={`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`}
-          onPointerDown={event => {
-            dragging(event, element, feature, (_dx, _dy, to) => withCorner(geometry, at, to));
-          }}
-          onDblClick={event => {
-            event.stopPropagation();
-            const fewer = withoutCorner(geometry, at);
-            if (fewer && edit) {
-              stay();
-              edit.reshape(element, fewer);
-            }
-          }}
-        />
-      );
-    };
-    return (
-      <>
-        {betweenOf(shownAs).map(({ after, at }) => {
-          const { x, y } = point(at);
-          return (
-            <span
-              key={`m${after.ring}.${after.at}`}
-              class="gm-handle gm-between"
-              data-between={`${after.ring}.${after.at}`}
-              title="Drag to add a place here"
-              style={`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`}
-              onPointerDown={event => {
-                dragging(event, element, feature, (_dx, _dy, to) => withNewCorner(geometry, after, to));
-              }}
-            />
-          );
-        })}
-        {ringsOf(shownAs).flatMap((ring, index) => ring.map((place, at) => corner(place, { ring: index, at })))}
-      </>
-    );
-  };
   return (
     <div
       class={'gm-map' + (drawing ? ' drawing' : '') + (way === ERASE && edit ? ' erasing' : '')}
@@ -277,7 +208,9 @@ export const MapPlane = (props: {
           }}
         >
           <div class={'gm-tiles' + (base.tinted ? '' : ' gm-own')} data-base={base.id}>
-            {drawnTiles.sort(byKey).map(image)}
+            {drawnTiles.sort(byKey).map(tile => (
+              <TileImage key={tile.key} view={view} tile={tile} />
+            ))}
           </div>
           <svg class="gm-shapes" width={size.width} height={size.height}>
             {drawn.flatMap(layer =>
@@ -305,25 +238,7 @@ export const MapPlane = (props: {
                 );
               }),
             )}
-            {sketch.length ? (
-              <g class="gm-sketch">
-                {previewed.length ? figureOf(previewed, point, path) : ''}
-                <path
-                  d={
-                    path(pointer ? [...sketch, pointer] : sketch) +
-                    (way === AREA && sketch.length > 1
-                      ? `L${point(nth(sketch, 0)).x.toFixed(1)} ${point(nth(sketch, 0)).y.toFixed(1)}`
-                      : '')
-                  }
-                />
-                {sketch.map((place, at) => {
-                  const { x, y } = point(place);
-                  return <circle key={at} cx={x.toFixed(1)} cy={y.toFixed(1)} r={at ? 3.5 : 5} />;
-                })}
-              </g>
-            ) : (
-              ''
-            )}
+            {sketch.length ? <Sketch view={view} /> : ''}
           </svg>
           {drawn.flatMap(layer =>
             layer.features.map(one => {
@@ -378,7 +293,7 @@ export const MapPlane = (props: {
               );
             }),
           )}
-          {shaped ? handles(shaped.element, shaped.feature) : ''}
+          {shaped ? <Handles view={view} element={shaped.element} feature={shaped.feature} /> : ''}
           {shared?.others.length ? (
             <svg class="gm-others" width={size.width} height={size.height}>
               {shared.others.flatMap(who =>

@@ -1,5 +1,5 @@
 /* Moves an item of the hierarchy, removes one, and renames its files. */
-import * as text from '../text';
+import * as text from '../files/text';
 import type { DiskProject } from '../project';
 import { LINK, type Node, leadsToOwn, readOnly, toolsAdded } from '../nodes';
 import { userTools } from '../../../loader/set';
@@ -19,7 +19,7 @@ import {
   untouched,
   written,
 } from './sheets';
-import type { Step } from '../write';
+import type { Step } from '../files/write';
 import {
   PREVIEW_FILE,
   SETTINGS_FILE,

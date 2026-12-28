@@ -6,7 +6,7 @@
    is routed as Scribbles routes a connection line (its public face): it leaves the middle of the side of its input's
    box that faces the other box and comes to the middle of the facing side of the other, each end moved a little along
    its side where the two depend on each other. Nothing here draws. */
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument, CascadingRoute } from '../document';
 import { routed, type RouteEnd, type Vector } from '../../../knowledge-scribbles/0.0.1/client/public';
 import { BOX, elementAt } from './operations';

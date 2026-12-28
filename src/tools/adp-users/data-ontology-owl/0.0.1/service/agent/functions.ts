@@ -2,8 +2,8 @@
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { type Doc, RELATIONS, type Relation, entityParameter, named, rangeOf, sortOf } from './describe';
 import { agentFunction as fn, numberArg, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
-import { edited, entityNamed } from '../../model/entities';
-import { PARENT_OF, shortName } from '../../model/ontology-parts';
+import { edited, entityNamed } from '../../format/entities';
+import { PARENT_OF, shortName } from '../../format/ontology-parts';
 import {
   CHARACTERISTICS,
   DIFFERENT_FROM,
@@ -18,7 +18,7 @@ import {
   SAME_AS,
   SORT_NAMES,
   SUB_CLASS,
-} from '../../model/owl';
+} from '../../format/owl';
 import {
   QUANTIFIERS,
   type Quantifier,
@@ -28,10 +28,10 @@ import {
   setHeader,
   setNamed,
   valueFor,
-} from '../../model/edit';
+} from '../../format/edit';
 import { RDF_TYPE, type Term, iri } from '../../format/turtle';
 import { present } from '../../../../../../core/platform/present';
-import { said } from '../../model/manchester';
+import { said } from '../../format/manchester';
 import { entities } from './entity-functions';
 
 const meaning: ReadonlyArray<AgentFunction<Doc>> = [

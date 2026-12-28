@@ -6,11 +6,11 @@
 import type { SocketAsked, ToolDeclaring, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { ToolCall, ToolCalls } from '../../../../../core/platform/service/tool-call';
 import type { TextForm } from '../../../../../core/platform/disk';
-import type { Answer, AnswerBrief, Exchanged } from '../model/answer';
+import type { Answer, AnswerBrief, Exchanged } from '../format/answer';
 import type { NetDocument, NetRequest } from '../document';
-import type { Protocol, Suggestion } from '../model/protocol';
-import { judged } from '../model/rules';
-import { filled, withoutSecrets } from '../model/variables';
+import type { Protocol, Suggestion } from '../format/protocol';
+import { judged } from '../format/rules';
+import { filled, withoutSecrets } from '../format/variables';
 import { judgingOf } from './judging';
 import { args, documentsOf, idIn, keyOf, REQUEST, requestIn, secretsFile, secretsOf, tell, worded } from './request';
 import { answerSaid, briefsSaid } from './said';

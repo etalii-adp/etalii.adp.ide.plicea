@@ -1,6 +1,6 @@
 /* What an agent brings to the New Project wizard: language models and agents, with their prompts and evaluations, in
    the AI area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 /* what the assistant is told, and what it is tried with */
 const INSTRUCTIONS = `You help somebody who keeps a list of tasks. You get the list, with the day each task is due, and a question.

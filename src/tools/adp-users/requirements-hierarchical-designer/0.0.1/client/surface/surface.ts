@@ -1,13 +1,13 @@
 import type { SurfaceModel, SurfaceNode } from '../../format/model';
 import type { HierarchySurfaceAdd, HierarchySurfaceDefinition, HierarchySurfaceFilters } from './definition';
-import type { HierarchyIndex } from './layout';
-import type { EntryEditing, OpenField } from './entry-editing';
+import type { HierarchyIndex } from './columns/layout';
+import type { EntryEditing, OpenField } from './fields/entry-editing';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { Narrowing, QueryWord } from './filter-query';
+import type { Narrowing, QueryWord } from './lists/filter-query';
 import type { RefObject } from 'preact';
-import type { ColumnWidths } from './column-widths';
+import type { ColumnWidths } from './columns/column-widths';
 import type { DragEntry } from './drag-entry';
-import type { KeyScope } from '../../../../../../core/client/common/tool/kit';
+import type { KeyScope } from '../../../../../../core/client/portal/tool/kit';
 
 /** A key with the modifiers held, as the backend matches it against an action's shortcut. */
 export interface HierarchySurfaceChord {

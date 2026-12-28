@@ -58,7 +58,18 @@ const noSharedInstance = {
   }),
 };
 
+/* What a module offers is what it says by name: a star hands on whatever the other module has, or gets later
+   (ADP-BOUNDARY-004). */
+const listedExports = {
+  create: context => ({
+    ExportAllDeclaration(node) {
+      context.report({ node, message: 'Name what this module offers of the other: export { a, type B } from it.' });
+    },
+  }),
+};
+
 export const architectureRules = {
+  'listed-exports': listedExports,
   'no-shared-instance': noSharedInstance,
   'no-silent-catch': noSilentCatch,
 };

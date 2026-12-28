@@ -1,18 +1,9 @@
 /* The knowledge table as the page opens it: its items, its toolbox and its properties. */
 import { followElements } from '../follow';
-import { COLOURS, OFFERED, TYPES, type TableShown, signOf } from '../parts';
+import { COLOURS, OFFERED, TYPES, type TableShown } from '../parts';
 import { type VNode, h } from 'preact';
-import {
-  type Choice,
-  type PropRow,
-  type Shown,
-  type Tool,
-  choice,
-  removes,
-  toolBy,
-  typed,
-} from '../../../../../../core/client/common/tool/kit';
-import type { KnowledgeTableDocument, TableProperty, TablePropertyKind } from '../../document';
+import { type Shown, type Tool, toolBy } from '../../../../../../core/client/portal/tool/kit';
+import type { KnowledgeTableDocument, TablePropertyKind } from '../../document';
 import {
   type Doc,
   emptyTable,
@@ -22,28 +13,23 @@ import {
   reachOf,
   relatedTo,
   removing,
-  showsOf,
   showsView,
   tables,
-  targetsOf,
   togetherOf,
   viewOf,
 } from './relations';
-import { lastLinked, useLinked, withElements } from '../linked';
-import { addRow, aheadOf, attempted, filterBy, filterIn, rollupRows, setValue, sortBy, tried } from './property-rows';
+import { useLinked, withElements } from '../linked';
+import { addRow, aheadOf, attempted } from './property-rows';
 import { keptIds } from '../../../../../../core/platform/ids';
 import { useEffect } from 'preact/hooks';
 import { addRowNamed, relateByIds } from '../operations';
-import { type Outcome, activeView, addView, deleteView, freshId, switchView } from '../operations/views-and-filters';
-import { addItem, deleteRows, setRelationLimit, setRelationShows, setRelationTarget } from '../operations/rows';
-import { linkableFrom } from '../cells';
-import { rowsIn, titleOf, valueOf } from '../query';
-import { rolledUp } from '../rollup';
-import { valueControl } from './value-control';
-import { setColumn } from '../operations/groups-and-columns';
-import { deleteProperty, optionId, renameProperty } from '../operations/properties';
-import { changePropertyType } from '../operations/property-types';
+import { type Outcome, activeView, addView, freshId, switchView } from '../operations/views-and-filters';
+import { addItem, deleteRows } from '../operations/rows';
+import { linkableFrom } from '../sheet/cells';
 import { leading, nth } from '../../../../../../core/platform/present';
+import { rowSheet } from './row-sheet';
+import { propertySheet } from './property-sheet';
+import { viewSheet } from './view-sheet';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): Tool =>
@@ -274,374 +260,13 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
       sheet: (doc, element, sheets) => {
         const [what, ...rest] = element.split('.');
         const id = rest.join('.');
-        const { change, locked, item } = sheets;
         if (what === 'r') {
-          const row = doc.rows.find(one => one.id === id);
-          if (!row) {
-            return null;
-          }
-          return {
-            icon: 'sheet',
-            title: titleOf(doc, row),
-            subtitle: 'Row',
-            groups: [
-              [
-                'Row',
-                [
-                  ...doc.properties.map((property): PropRow => [
-                    property.name,
-                    property.type === 'rollup'
-                      ? rolledUp(doc, property, row, reachOf(host, item, doc, lastLinked())).join(', ')
-                      : valueControl(
-                          host,
-                          item,
-                          doc,
-                          property,
-                          valueOf(row, property),
-                          value =>
-                            void change(doc => {
-                              const found = doc.rows.find(one => one.id === id);
-                              if (found) {
-                                setValue(found, property, value);
-                              }
-                            }),
-                          locked,
-                        ),
-                  ]),
-                  ['In', item.name],
-                ],
-              ],
-              removes(
-                'row',
-                () => {
-                  removing(host, item, [id], () => void change(doc => void deleteRows(doc, [id]), ''));
-                },
-                locked,
-              ),
-            ],
-          };
+          return rowSheet(host, doc, id, sheets);
         }
         if (what === 'p') {
-          const property = doc.properties.find(one => one.id === id);
-          if (!property) {
-            return null;
-          }
-          const view = viewOf(item, doc, locked);
-          const shows = doc.views[view];
-          const sorted = shows?.sorts?.[0];
-          const set = (by: (property: TableProperty) => void): void =>
-            void change(doc => {
-              const found = doc.properties.find(one => one.id === id);
-              if (found) {
-                by(found);
-              }
-            });
-          /* an operation of the table, as on the table itself: one that is refused says why */
-          const act = (operation: (table: KnowledgeTableDocument) => Outcome): void => {
-            const by = keptIds(operation);
-            if (tried(host, doc, by)) {
-              void change(table => void by(table));
-            }
-          };
-          const selects = property.type === 'selection' || property.type === 'multipleSelection';
-          /* what the view that shows says of the property's column */
-          const listed = shows?.columns?.find(one => one.property === id);
-          const column = (to: Parameters<typeof setColumn>[3]): void => {
-            act(table => (shows ? setColumn(table, shows.id, id, to) : {}));
-          };
-          return {
-            icon: signOf(property).icon,
-            title: property.name,
-            subtitle: `Property · ${signOf(property).label}`,
-            groups: [
-              [
-                'Property',
-                [
-                  [
-                    'Name',
-                    typed(
-                      property.name,
-                      name => {
-                        act(table => renameProperty(table, id, name));
-                      },
-                      locked,
-                    ),
-                  ],
-                  [
-                    'Type',
-                    /* the property that names the rows stays that */
-                    property.title
-                      ? signOf(property).label
-                      : choice(
-                          property.type,
-                          [...new Set([...OFFERED, property.type])].map((type): Choice => [type, TYPES[type].label]),
-                          type => {
-                            act(table =>
-                              changePropertyType(table, id, type as TablePropertyKind, namesOf(host, item, doc)),
-                            );
-                          },
-                          locked,
-                        ),
-                  ],
-                  ...(selects
-                    ? [
-                        [
-                          'Options',
-                          typed(
-                            (property.options ?? []).map(option => option.name).join(', '),
-                            text => {
-                              set(found => {
-                                const names = [
-                                  ...new Set(
-                                    text
-                                      .split(',')
-                                      .map(name => name.trim())
-                                      .filter(Boolean),
-                                  ),
-                                ];
-                                /* an option that keeps its name keeps its id and its colour, so the rows that have it
-                               still do; a new one gets a new id and a colour by turns */
-                                const was = found.options ?? [];
-                                const ids = was.map(option => option.id);
-                                found.options = names.map((name, i) => {
-                                  const same = was.find(option => option.name === name);
-                                  if (same) {
-                                    return same;
-                                  }
-                                  const id = optionId(ids);
-                                  ids.push(id);
-                                  return { id, name, colour: nth(COLOURS, i % COLOURS.length) };
-                                });
-                              });
-                            },
-                            locked,
-                          ),
-                        ] as PropRow,
-                      ]
-                    : []),
-                  ...(property.type === 'relation'
-                    ? [
-                        [
-                          'Relates to',
-                          choice(
-                            property.target ?? '',
-                            targetsOf(host, item, property.target),
-                            target => {
-                              act(table => setRelationTarget(table, id, target || undefined, item.id));
-                            },
-                            locked,
-                          ),
-                        ] as PropRow,
-                        [
-                          'A cell holds',
-                          choice(
-                            property.limit ?? '',
-                            [
-                              ['', 'Any number'],
-                              ['one', 'One'],
-                            ],
-                            limit => {
-                              act(table => setRelationLimit(table, id, limit === 'one' ? 'one' : undefined));
-                            },
-                            locked,
-                          ),
-                        ] as PropRow,
-                        [
-                          'Shown by',
-                          choice(
-                            property.shows ?? '',
-                            showsOf(relatedTo(host, item, doc, property)),
-                            shows => {
-                              act(table => setRelationShows(table, id, shows || undefined));
-                            },
-                            locked,
-                          ),
-                        ] as PropRow,
-                      ]
-                    : []),
-                  ...(property.type === 'rollup' ? rollupRows(host, item, doc, property, act, locked) : []),
-                  ['In', item.name],
-                ],
-              ],
-              [
-                `In the view ${shows?.name ?? ''}`,
-                [
-                  [
-                    'Shows',
-                    {
-                      field: listed?.visible === false ? '' : 'true',
-                      tick: true,
-                      lock: locked || !!property.title,
-                      set: on => {
-                        column({ visible: !!on });
-                      },
-                    },
-                  ],
-                  [
-                    'Width',
-                    typed(
-                      listed?.width ? String(listed.width) : '',
-                      text => {
-                        if (Number.isFinite(Number(text)) && Number(text) > 0) {
-                          column({ width: Number(text) });
-                        }
-                      },
-                      locked,
-                    ),
-                  ],
-                  [
-                    'Wraps',
-                    {
-                      field: listed?.wrap ? 'true' : '',
-                      tick: true,
-                      lock: locked,
-                      set: on => {
-                        column({ wrap: !!on });
-                      },
-                    },
-                  ],
-                  [
-                    'Sorts',
-                    choice(
-                      sorted?.property === id ? (sorted.direction === 'descending' ? 'down' : 'up') : '',
-                      [
-                        ['', sorted && sorted.property !== id ? 'Not by this property' : 'Not at all'],
-                        ['up', 'From low to high'],
-                        ['down', 'From high to low'],
-                      ],
-                      order =>
-                        void change(doc => {
-                          const found = doc.views[view];
-                          if (!found) {
-                            return;
-                          }
-                          if (order) {
-                            sortBy(found, { property: id, descending: order === 'down' });
-                          } else if (found.sorts?.[0]?.property === id) {
-                            sortBy(found, undefined);
-                          }
-                        }),
-                      locked,
-                    ),
-                  ],
-                ],
-              ],
-              !property.title &&
-                removes('property', () => void change(doc => void deleteProperty(doc, id), ''), locked),
-            ],
-          };
+          return propertySheet(host, doc, id, sheets);
         }
-        const at = Number(id);
-        const view = what === 'v' ? doc.views[at] : undefined;
-        if (!view) {
-          return null;
-        }
-        const filter = filterIn(doc, view);
-        const filtered = filter?.property;
-        const sorted = view.sorts?.[0];
-        const is = (to: string): void =>
-          void change(doc => {
-            if (filtered) {
-              filterBy(doc, nth(doc.views, at), filtered.id, to);
-            }
-          });
-        return {
-          icon: 'eye',
-          title: view.name,
-          subtitle: `View · ${rowsIn(doc, view).length} of ${doc.rows.length} rows`,
-          groups: [
-            [
-              'View',
-              [
-                [
-                  'Name',
-                  typed(view.name, name => void change(doc => void (nth(doc.views, at).name = name || 'View')), locked),
-                ],
-                ['In', item.name],
-              ],
-            ],
-            [
-              'Filter',
-              [
-                [
-                  'Only rows whose',
-                  choice(
-                    filtered?.id ?? '',
-                    [['', 'Every row'], ...doc.properties.map((property): Choice => [property.id, property.name])],
-                    property =>
-                      void change(doc => {
-                        filterBy(doc, nth(doc.views, at), property, '');
-                      }),
-                    locked,
-                  ),
-                ],
-                ...(filter && filtered
-                  ? [
-                      [
-                        'Is',
-                        filtered.type === 'checkbox'
-                          ? choice(
-                              filter.is,
-                              [
-                                ['true', 'Checked'],
-                                ['', 'Not checked'],
-                              ],
-                              is,
-                              locked,
-                            )
-                          : filtered.options
-                            ? choice(
-                                filter.is,
-                                [['', 'Empty'], ...filtered.options.map((option): Choice => [option.id, option.name])],
-                                is,
-                                locked,
-                              )
-                            : typed(filter.is, is, locked),
-                      ] as PropRow,
-                    ]
-                  : []),
-              ],
-            ],
-            [
-              'Order',
-              [
-                [
-                  'Sorted by',
-                  choice(
-                    sorted?.property ?? '',
-                    [['', 'Nothing'], ...doc.properties.map((property): Choice => [property.id, property.name])],
-                    property =>
-                      void change(doc => {
-                        const found = nth(doc.views, at);
-                        const descending = found.sorts?.[0]?.direction === 'descending';
-                        sortBy(found, property ? { property, descending } : undefined);
-                      }),
-                    locked,
-                  ),
-                ],
-                ...(sorted
-                  ? [
-                      [
-                        'From high to low',
-                        {
-                          field: sorted.direction === 'descending' ? 'true' : '',
-                          tick: true,
-                          lock: locked,
-                          set: on =>
-                            void change(doc => {
-                              sortBy(nth(doc.views, at), { property: sorted.property, descending: !!on });
-                            }),
-                        },
-                      ] as PropRow,
-                    ]
-                  : []),
-              ],
-            ],
-            /* a table keeps one view at least */
-            doc.views.length > 1 &&
-              removes('view', () => void change(doc => void deleteView(doc, view.id), ''), locked),
-          ],
-        };
+        return what === 'v' ? viewSheet(doc, id, sheets) : null;
       },
     }),
   );

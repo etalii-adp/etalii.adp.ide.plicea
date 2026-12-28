@@ -1,6 +1,6 @@
 /* The settings of the ADP settings language, in its settings panel (Settings > Tools, under its row): whether .adp
    files are checked at all. Its language service is part of Plicea, so there is no program to name. */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 
 export const settings: readonly ToolSetting[] = [
   {

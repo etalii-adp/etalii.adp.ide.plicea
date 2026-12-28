@@ -1,4 +1,4 @@
-/* The contract between the page and its tools (src/core/client/contract/, src/core/client/common/tool/kit.ts): every name of the kit and everything the host
+/* The contract between the page and its tools (src/core/client/contract/, src/core/client/portal/tool/kit.ts): every name of the kit and everything the host
    offers is something a tool uses, so that it says what the tools need of the page and no more. */
 import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
@@ -71,7 +71,7 @@ const given = (text: string): string[] =>
 const taken = (text: string): string[] =>
   [
     ...text.matchAll(
-      /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'/g,
+      /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[./]+(?:core\/)?(?:client\/)?portal\/tool\/kit'/g,
     ),
   ].flatMap(m =>
     nth(m, 1)
@@ -127,7 +127,7 @@ async function administeringFolders(): Promise<string[]> {
 test('every name of the kit is one a tool uses', async () => {
   const tools = [...(await toolSources()), ...(await contractSources())];
   const texts = await Promise.all(tools.map(file => readFile(file, 'utf8')));
-  const names = given(await readFile('src/core/client/common/tool/kit.ts', 'utf8'));
+  const names = given(await readFile('src/core/client/portal/tool/kit.ts', 'utf8'));
   const used = new Set(texts.flatMap(taken));
   assert.ok(names.length > 0);
   assert.deepEqual(
@@ -141,7 +141,7 @@ test('everything the host offers is something a tool asks for, and a tool asks t
   const tools = await toolSources();
   /* the kit's Leads and ItemIcon ask the host for the icon of an item, for the tools that draw them */
   const text = (
-    await Promise.all([...tools, 'src/core/client/common/tool/leads.tsx'].map(file => readFile(file, 'utf8')))
+    await Promise.all([...tools, 'src/core/client/portal/tool/leads.tsx'].map(file => readFile(file, 'utf8')))
   ).join('\n');
   const offers = offered(await contractText());
   assert.ok(offers.length > 40, String(offers.length));
@@ -302,7 +302,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
   const SHARED = /^src\/tools\/(base\/library-designers\/|_client\/)/;
   const SYMBOLS = 'src/tools/ide/ide-symbols/0.0.1/';
-  const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'`;
+  const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?portal\/tool\/kit'`;
   const resolve = async (from: string, named: string): Promise<string | undefined> => {
     const path = join(from, '..', named);
     for (const one of [path, path + '.ts', path + '.tsx', join(path, 'index.ts')]) {

@@ -8,8 +8,8 @@
    of the tool have a list of fonts of the person's system (view.css): no font is a file, and none is asked of
    another site. The text that is typed is the same element, which the browser edits where it lies, at the zoom and
    the turn of its object. */
+import { useDrawn } from './opened/use-layers';
 import type { VNode } from 'preact';
-import { useMemo } from 'preact/hooks';
 import {
   DEFAULTS,
   type ScribblesAlign,
@@ -22,8 +22,8 @@ import {
 } from '../document';
 import { brushOutline, dashesOf, said, smoothPath } from './geometry/traced';
 import { stacked, type Among } from './geometry';
-import { type Primitive, type Stretched, stretched } from './primitives';
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import { type Primitive, type Stretched, stretched } from './primitives/primitives';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import {
   placed,
   type Written,
@@ -362,11 +362,7 @@ const Drawn = ({
   among: Among;
   typed?: Typed | undefined;
 }): VNode | null => {
-  const [from, to] =
-    object.type === 'line'
-      ? [object.from.object && among.get(object.from.object), object.to.object && among.get(object.to.object)]
-      : [undefined, undefined];
-  return useMemo(() => drawn(object, among, typed), [object, from, to, typed]);
+  return useDrawn(object, among, typed, () => drawn(object, among, typed));
 };
 
 /* The objects of a drawing, from the one that lies under all to the one that lies over all. among is the objects an

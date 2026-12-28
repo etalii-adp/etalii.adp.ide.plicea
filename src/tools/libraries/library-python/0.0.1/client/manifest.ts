@@ -3,7 +3,7 @@
    the Problems by the tools' checks; a change that is refused goes there too, as a failure of the item. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
-import type { Shown } from '../../../../../core/client/common/tool/kit';
+import type { Shown } from '../../../../../core/client/portal/tool/kit';
 import { readPyproject } from '../pyproject';
 import type { Pyproject } from '../pyproject/reading';
 import type { PyprojectBox, PythonSource } from '../pyproject/python-fields';

@@ -11,10 +11,10 @@ import type { ToolServiceHost } from '../../../platform/service/tool-service';
 import { Refused } from '../../../storage/backend';
 import { toolsAdded, type Node } from '../nodes';
 import type { Opened } from '../stores/opened';
-import type { CalledTool } from '../tool-host';
+import type { CalledTool } from '../tools/tool-host';
 import type { AgentTool } from './function';
 import { documentFunctionFaults } from './schemas';
-import { asText } from '../../../platform/as-text';
+import { asText } from '../../../platform/texts/as-text';
 
 /* what the agent is told of the item a function works on */
 const ITEM = {

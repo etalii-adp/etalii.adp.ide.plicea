@@ -4,7 +4,7 @@
    indent of where it goes and with the file's own line ending and indent step, so that a notebook Jupyter wrote stays
    as Jupyter would write it, and everything a change does not touch stays as it was. */
 import type { JArray, JObject, JValue, Span } from './json';
-import { textOrder } from '../../../../../core/platform/order';
+import { textOrder } from '../../../../../core/platform/texts/order';
 import { present } from '../../../../../core/platform/present';
 
 export interface Splice extends Span {

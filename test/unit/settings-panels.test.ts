@@ -1,10 +1,10 @@
-/* A tool's settings panel (src/core/client/common/settings/dialog.tsx, withPanels): a tool's own settings go under
+/* A tool's settings panel (src/core/client/portal/settings/dialog.tsx, withPanels): a tool's own settings go under
    the tool's row of Tools, in the order they come in, and a setting whose row is not shown stays a row of its own. */
 import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { withPanels, type SettingRow } from '../../src/core/client/common/settings/use-fetch';
-import { needsTip } from '../../src/core/client/common/ide/layered/tool-rows';
+import { withPanels, type SettingRow } from '../../src/core/client/portal/settings/use-fetch';
+import { needsTip } from '../../src/core/client/portal/ide/dialogs/layered/tool-rows';
 
 const row = (key: string, under?: string): SettingRow => ({
   key,

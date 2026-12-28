@@ -11,7 +11,7 @@ import { properties, view, shows } from './view';
 let loaded: GeoSource | undefined;
 let loading: Promise<void> | undefined;
 const load = (): Promise<void> =>
-  (loading ??= import('./layers').then(({ nvgSource }) => {
+  (loading ??= import('./map/layers').then(({ nvgSource }) => {
     loaded = nvgSource;
     sourcesChanged();
   }));

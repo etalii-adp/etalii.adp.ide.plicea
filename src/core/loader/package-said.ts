@@ -41,7 +41,7 @@ export interface PackageImports {
 }
 /* the name of a package's own file */
 export const PACKAGE_FILE = 'tool.json';
-/* the version every tool Plicea comes with is at: the version of its kind (src/core/service/common/catalogue/
+/* the version every tool Plicea comes with is at: the version of its kind (src/core/service/catalogue/
    kinds.ts) */
 export const COMES_WITH = '0.0.1';
 

@@ -11,7 +11,7 @@ import {
   setCharacteristic,
   setHeader,
   setLinked,
-} from '../../model/edit';
+} from '../../format/edit';
 import {
   DIFFERENT_FROM,
   DOMAIN,
@@ -23,12 +23,12 @@ import {
   SAME_AS,
   SORTS,
   SORT_NAMES,
-} from '../../model/owl';
+} from '../../format/owl';
 import { present } from '../../../../../../core/platform/present';
-import { PARENT_OF, entitiesOf, shownName, typesOf } from '../../model/ontology-parts';
+import { PARENT_OF, entitiesOf, shownName, typesOf } from '../../format/ontology-parts';
 import { RDF_TYPE, type Triple, tripleKey } from '../../format/turtle';
-import { said } from '../../model/manchester';
-import type { Editing } from '../../model/entities';
+import { said } from '../../format/manchester';
+import type { Editing } from '../../format/entities';
 
 /* the description of an object, a data or an annotation property */
 export const PropertyDescription = (props: { describing: Describing }): VNode => {

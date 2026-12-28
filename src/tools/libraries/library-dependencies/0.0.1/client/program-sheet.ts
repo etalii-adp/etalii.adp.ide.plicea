@@ -1,11 +1,11 @@
 /* The properties of a program: its choices, its levels and what it shows. */
 import { KEEPS, type Level } from '../kept';
 import { type Card, type Pick, type RowState, composed, compositionsOf, rowOf } from '../composition';
-import type { Item, KeyScope, PropGroup, PropSheet, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, KeyScope, PropGroup, PropSheet, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { keptFileOf } from '../../../../../core/platform/kept-file';
 import type { Compositions, Problem } from '../composition/examined';
 import type { Analysis } from '../analysis';
-import { type Laid, shown } from '../layout';
+import { type Laid, shown } from '../arranging/layout';
 import type { DependenciesLanguage } from '../language';
 import type { VNode } from 'preact';
 import { nth } from '../../../../../core/platform/present';

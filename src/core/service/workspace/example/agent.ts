@@ -26,7 +26,7 @@ import type { AgentPart, Workspace } from '../stores/shared';
 import { elementAt, statusOf } from '../stores/status';
 import { nth, present } from '../../../platform/present';
 import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import { ignored } from '../../../log';
 import { understood } from './understanding';
 

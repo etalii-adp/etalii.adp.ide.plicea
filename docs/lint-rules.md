@@ -135,7 +135,7 @@ Where one of these rules refuses what the code means, a helper says it once:
 
 | Instead of | Write |
 | --- | --- |
-| `String(value)` of a value of no known type | `asText(value)` of `src/core/platform/as-text.ts`: a text as it is, anything else as JSON, and nothing for a value that is not there |
+| `String(value)` of a value of no known type | `asText(value)` of `src/core/platform/texts/as-text.ts`: a text as it is, anything else as JSON, and nothing for a value that is not there |
 | `delete table[key]` with a key that is worked out | `drop(table, key)` of `src/core/platform/drop.ts`, or a `Map` where the table is never written to a file |
 | `value as unknown as Item` | One assertion, or none, where the two types have something to do with each other; `globalThis as typeof globalThis & { ... }` for what a type leaves out; `knownAs<Item>(value)` of `src/core/platform/fields.ts` for an object the lines above have looked at, put together or been given by a package; in a test, `standIn<Item>(value)`, and `insideOf<{ ... }>(value)` for what a class keeps to itself |
 | `object as Record<string, unknown>`, by way of `unknown` | `fieldsOf(object)` of `src/core/platform/fields.ts` |
@@ -145,14 +145,14 @@ Where one of these rules refuses what the code means, a helper says it once:
 | `points[at - 1]`, where the code knows that the place is in the list | `nth(points, at - 1)` of `src/core/platform/present.ts`, which is an error for a place that is not; where nothing may be there, `points[at]?.x` or `points[at] ?? other` |
 | `const [name, value] = line.split('=')`, where the list is known to be that long | `leading(line.split('='), 2)` of `src/core/platform/present.ts`; where it may be shorter, `const [name = '', value] = ...` |
 | `{ title: titleOf(item) }`, where `title?` may be left out and the value may be `undefined` | `stated({ title: titleOf(item) })` of `src/core/platform/fields.ts`, which leaves it out, or `title?: string \| undefined` where the two mean the same |
-| `Object.assign({}, ...records)` | `joined(records)` of `src/core/platform/joined.ts`, which keeps their type |
+| `Object.assign({}, ...records)` | `joined(records)` of `src/core/platform/texts/joined.ts`, which keeps their type |
 | `require()` | `import`; only the preload script of the desktop app is CommonJS, as Electron runs it as nothing else |
 
 ADP-DEPEND-002 of the architecture principles is held by `scripts/checks.mjs`, as an error, because no lint rule says it (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).
 
-ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mjs` runs: a file of `src/` has at most 400 lines, tests and generated files left out. The files that were longer on 26 December 2026 are listed in `scripts/checks.long.json` with the most lines each may have. A file on it does not grow past that: what is new goes in a file of its own, and a file that has come down to 400 lines is taken off the list. A new file is never added to it. Split a file where it has two parts: a file is named for the part it holds, and says at its top what that is.
+ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mjs` runs: a file of `src/` has at most 400 lines, tests and generated files left out, and without exceptions since 28 December 2026. Split a file where it has two parts: a long class into a chain of classes that each add one part, the state of a module into one object in a file of its own, a long list into the lists it is made of.
 
-Seven more of the architecture principles are held since 28 December 2026 (Peter):
+Fifteen more of the architecture principles are held since 28 December 2026 (Peter):
 
 | Principle | Held by | Instead |
 | --- | --- | --- |
@@ -160,9 +160,19 @@ Seven more of the architecture principles are held since 28 December 2026 (Peter
 | ADP-DEPEND-005, no module hands out an instance others change | `plicea/no-shared-instance`, in `src/` but its tests | functions that read and change what the module keeps; a list that never changes is a `ReadonlyMap`, a `ReadonlySet` or a readonly array |
 | ADP-BOUNDARY-008, one module for each way out | `scripts/checks-outside.mjs`, which `scripts/checks.mjs` runs | `src/core/files.ts` for the file system, `src/core/network.ts` for the network and `src/core/browser-kept.ts` for what a browser keeps; a tool asks ide-io |
 | ADP-BOUNDARY-007, a tool reaches Plicea through its faces alone | `scripts/checks-boundary.mjs` with `scripts/checks.boundary.json`, which lists no tool any more: what is left are the entry points that hand the core its tools | the face of a system tool, or what the platform hands the tool |
-| ADP-CROSSCUT-005, errors are told in one way | `test/unit/toasts.test.ts`: every toast is listed with what it says, and none speaks of an error | `failed()` of `src/core/client/common/ide/failed.ts` or `host.problems.failed`; a dialog and the Projects page say it in themselves |
+| ADP-CROSSCUT-005, errors are told in one way | `test/unit/toasts.test.ts`: every toast is listed with what it says, and none speaks of an error | `failed()` of `src/core/client/portal/ide/failed.ts` or `host.problems.failed`; a dialog and the Projects page say it in themselves |
 | ADP-VERIFY-004, a tool's tests are in its folder | `scripts/checks-tests.mjs`, which `scripts/checks.mjs` runs: no test of `test/unit/` imports a file of a tool's `client/` or `service/` | the tool's own `tests/`, with the helpers of `test/support/` |
 | ADP-RUNTIME-008, a service stops in order and says it is there | `test/unit/stopping.test.ts` and `test/unit/program.test.ts` | `closesOn` of `src/service/stopping.ts`, and the address `/health` |
+| ADP-VIEW-001, a template holds markup and nothing else | `plicea/template-holds-markup`, in every `.tsx` file | a helper, a constant or a function that does something is in the module beside the template, or in `<name>-shared.ts` where both read it |
+| ADP-VIEW-003, a component's state is beside its template | `plicea/hook-beside-template`, in every `.tsx` file | a hook named for the component, in the module beside it, which calls the hooks of Preact |
+| ADP-VIEW-007, a reusable element of the interface is one shared component | `plicea/one-dropdown` for a dropdown, `test/unit/tabs.test.ts` for a row of tabs | `Dropdown`, `Tab` and `TabStrip` of the tool kit |
+| ADP-PLUGIN-009, a tool loads what it draws once it is opened | `scripts/checks-lazy.mjs`, which `scripts/checks.mjs` runs: no `client/view.tsx`, and no import of `client/opened` that is reached from the tool's `client.ts` | `opened.ts` and `opened.tsx`, handed over by `view.ts` with `later(() => import('./opened.tsx'))` |
+| ADP-BOUNDARY-004, a module names what it offers | `plicea/listed-exports`: no `export *` | `export { asked, type Asked } from './asked'` |
+| ADP-STRUCTURE-002, the folders of a tool are the same in every tool | `scripts/checks-folders.mjs`, which `scripts/checks.mjs` runs: no `model/`, `api/`, `ui/` or `test/` | `format/`, `service/`, `client/` and `tests/` ([tools.md](tools.md#the-tools)) |
+| ADP-STRUCTURE-006, a folder that fills up is grouped | `scripts/checks-folders.mjs`: at most 15 files of code in a folder of `src/`, its own folders and tests left out | a folder for what belongs together, named for it |
+| ADP-STRUCTURE-008, a folder is named for what its files are for | `scripts/checks-folders.mjs`: no `common/`, `shared/`, `utils/`, `helpers/`, `lib/` or `misc/` | the word for what is in it. A module that tools take keeps its former name for tools made before, in `src/core/loader/formerly-lent.json` |
+
+ADP-CONFIG-003 of the guiding principles is held by the compiler: `tsconfig.json` sets `verbatimModuleSyntax` and `erasableSyntaxOnly`, and `test/unit/compiler-options.test.ts` refuses that one is switched off. The enums of the storage contract are therefore generated as JavaScript with their types beside it (`src/core/storage/contract/buf.gen.yaml`).
 
 ## What SonarQube finds
 
@@ -221,7 +231,11 @@ An address that is only an example, such as what a field holds until a user fill
 
 A file is read and written by a path that is put together while running through `src/core/files.ts`, and in the scripts through `scripts/files.mjs`: both refuse a path with `..` in it, which is what Aikido's `ts_generic_path_traversal` asks for (Peter, 2026-12-22).
 
-An object is not written by a key that is worked out (`kept[key] = textOf(value)`) but gathered in a `Map` and made at once with `Object.fromEntries`, which is what silences Aikido's `js_prototype_pollution_recursive_func_call`: it goes by the shape of the code, and reports such a write also where the key was checked right before it. `Object.assign` with a key that is worked out silences it too, but lets `__proto__` through. The keys `__proto__`, `constructor` and `prototype` of a settings file are refused where its keys are read (`pairsOf` of `src/core/disk/settings.ts`), with an error that names them. A hash, or what else `ts_node_timing_attack` points at, is compared with `timingSafeEqual` of `node:crypto` in the program, and with `sameText` of `src/core/platform/same-text.ts` in a page, which has no `node:crypto` (Peter, 2026-12-23).
+An object is not written by a key that is worked out (`kept[key] = textOf(value)`) but gathered in a `Map` and made at once with `Object.fromEntries`, which is what silences Aikido's `js_prototype_pollution_recursive_func_call`: it goes by the shape of the code, and reports such a write also where the key was checked right before it. `Object.assign` with a key that is worked out silences it too, but lets `__proto__` through. The keys `__proto__`, `constructor` and `prototype` of a settings file are refused where its keys are read (`pairsOf` of `src/core/disk/settings.ts`), with an error that names them. A hash, or what else `ts_node_timing_attack` points at, is compared with `timingSafeEqual` of `node:crypto` in the program, and with `sameText` of `src/core/platform/texts/same-text.ts` in a page, which has no `node:crypto` (Peter, 2026-12-23).
+
+A secret, a token or a hash is compared with `sameText` of `src/core/platform/texts/same-text.ts`, whose time does not tell how much of a guess was right (`ts_node_timing_attack`; Peter, 2026-12-28). Aikido goes by the name of what is compared, so `plicea/secret-in-steady-time` refuses `===` and `!==` with `password`, `secret`, `token`, `api`, `apiKey`, `auth` or `hash`; what is none of these gets a name that says what it is, as `dialect` for the API a model speaks.
+
+No file of the repository holds a key to a service, nor data that looks like one (`aws-access-token`): `scripts/checks-keys.mjs`, which `scripts/checks.mjs` runs, looks through every file git has for the keys of Amazon Web Services, GitHub, Anthropic, Slack and Google and for private keys. Base64 that happens to hold one is written as two texts that are joined in the middle of it.
 
 A finding that is wrong is silenced where it is, in a comment right above the line: first the reason, then, as its last line, `nosemgrep:` with the id of the rule. Without the id it would silence every rule, and with a line between it and the code it silences nothing.
 

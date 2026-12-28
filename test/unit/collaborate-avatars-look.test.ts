@@ -5,11 +5,11 @@ import { leading, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { avatarColour } from '../../src/core/client/common/tool/presence';
-import { FIGURE_ICONS } from '../../src/core/client/common/tool/figures';
+import { avatarColour } from '../../src/core/client/portal/tool/presence';
+import { FIGURE_ICONS } from '../../src/core/client/portal/tool/figures';
 import { AVATAR_COLOURS, FIGURES } from '../../src/core/storage/collaborate/avatars';
 
-const css = readFileSync('src/core/client/common/css/tokens.css', 'utf8');
+const css = readFileSync('src/core/client/portal/css/tokens.css', 'utf8');
 function tokensOf(selector: string): Map<string, string> {
   const from = css.indexOf(selector + ' {');
   assert.notEqual(from, -1);

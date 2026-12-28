@@ -1,7 +1,7 @@
 /* What a person does to the nodes of a mind map, with its keys, its context menu and the pointer: each changes a
    document and answers the node to mark afterwards, by its path (the places of the branches from the central topic
    down, with dots between them: "r", "r.0", "r.0.2"). Nothing here draws. */
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { leading, nth, present } from '../../../../../core/platform/present';

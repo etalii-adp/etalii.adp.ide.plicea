@@ -1,5 +1,5 @@
 /* What one thing on a map looks like: a point, a line, an area or a symbol. */
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { FigurePart, Position } from '../geojson';
 import type { VNode } from 'preact';
 

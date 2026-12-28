@@ -1,43 +1,11 @@
-import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { UrlUse } from '../document';
-import { type VNode, h } from 'preact';
-import { draw, type Tool } from '../../../../../core/client/common/tool/kit';
-import { type BookmarkDocument, urlOf, useOf } from '../document';
-import { useState } from 'preact/hooks';
+/* What the page knows of the tool Website bookmark before it opens: the ways it shows in and what it says on its cards. The tool
+   itself (opened.ts) is loaded the first time an item of it is opened, so that a page loads no tool it does not open. */
+import { later } from '../../../../../core/client/portal/tool/kit';
 
-/* the tool, drawn with the components of its template (view.tsx), which hands them in */
-export const viewWith =
-  ({ BookmarkView }: { BookmarkView: (props: { text: string }) => VNode }): Tool =>
-  (area, item, host) => {
-    const doc = host.hierarchy.doc<BookmarkDocument>(item);
-    if (doc === undefined) {
-      host.shell.waiting(area, item);
-      return;
-    }
-    draw(area, h(BookmarkView, { key: item.id, text: typeof doc === 'string' ? doc : '' }));
-  };
+export const view = later(() => import('./opened.tsx'));
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'designer'] as const;
 
-/* whether the page runs in the desktop app, which shows websites that refuse to be framed elsewhere */
-export const framesAnyWebsite = (): boolean =>
-  (globalThis as { pliceaApp?: { framesAnyWebsite?: boolean } }).pliceaApp?.framesAnyWebsite === true;
-
-/* what the row says in a browser, where a website may refuse to be shown */
-export const REFUSED = 'Unable to show the web page? The website probably does not allow it';
-
-export const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
-
-/* what BookmarkView shows and what its events do, worked out before it is drawn */
-export function useBookmarkView({ text }: { text: string }): {
-  loads: number;
-  setLoads: Dispatch<StateUpdater<number>>;
-  url: string;
-  use: UrlUse | undefined;
-} {
-  const [loads, setLoads] = useState(0);
-  const url = urlOf(text);
-  const use = useOf(url);
-  return { loads, setLoads, url, use };
-}
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb } from './thumb.tsx';

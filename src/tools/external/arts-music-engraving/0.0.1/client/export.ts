@@ -2,7 +2,7 @@
    shown book as one PDF, both at the size of the paper the score asks for. Every sign of Bravura is an outline in them
    (library-vexflow's outline), so they show as the page does wherever they are opened. What goes wrong is said in
    Problems. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { pdfOf } from '../../../../libraries/library-pdf/0.0.1/client/public';
 import { outline, UNIT, type Engraving } from '../../../../libraries/library-vexflow/0.0.1/client/public';
 import type { Engraved, EngravedPage } from './engrave/engrave';

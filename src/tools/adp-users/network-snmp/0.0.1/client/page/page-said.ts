@@ -2,7 +2,7 @@
 import { type Device, type SnmpDocument, addressOf, emptyDocument } from '../../document';
 import type { SnmpPage, SnmpShown, TabName } from '../page';
 import { type VNode, h } from 'preact';
-import { type Tool, toolBy } from '../../../../../../core/client/common/tool/kit';
+import { type Tool, toolBy } from '../../../../../../core/client/portal/tool/kit';
 
 /** A device in a few words, as the list has it under its name. */
 export const placeSaid = (device: Device): string =>

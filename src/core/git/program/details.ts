@@ -6,7 +6,7 @@
 import { GitRefused } from './run';
 import { git } from './answers';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import { textOrder } from '../../platform/order';
+import { textOrder } from '../../platform/texts/order';
 import { leading } from '../../platform/present';
 import { realpath } from '../../files';
 

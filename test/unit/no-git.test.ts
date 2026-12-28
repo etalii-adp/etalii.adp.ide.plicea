@@ -7,7 +7,7 @@ import { create, toBinary, fromBinary } from '@bufbuild/protobuf';
 import { methodName as name, Refused } from '../../src/core/storage/backend';
 import { CommitRequestSchema, Git, GitSnapshotSchema } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
 import { ProjectRefSchema } from '../../src/core/storage/gen/adp/storage/v1/common_pb';
-import { Server } from '../../src/core/service/common/core';
+import { Server } from '../../src/core/service/calls/core';
 import { NO_GIT, serveNoGit } from '../../src/core/service/workspace/no-git';
 
 test('without a tool that answers Git, the state of a project says git is not part of the program', async () => {

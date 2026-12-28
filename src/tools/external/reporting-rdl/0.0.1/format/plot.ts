@@ -19,7 +19,7 @@ import type { XmlElement } from '../../../../libraries/library-xml/0.0.1/public'
 import { comesTo } from './evaluate';
 import type { Where } from './functions';
 import type { Member } from './members';
-import { chartMembers, leavesOf, seriesIn } from './read';
+import { chartMembers, leavesOf, seriesIn } from './reading/read';
 import { filtered, gathered, isHidden, shownAs } from './rows';
 import { membersIn } from '../../../../../core/platform/fields';
 

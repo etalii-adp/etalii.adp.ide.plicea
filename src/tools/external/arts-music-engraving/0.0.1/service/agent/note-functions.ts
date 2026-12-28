@@ -23,7 +23,7 @@ import {
 } from './describe';
 import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
 import { done, eventsBetween, markWritten, own, scoreOf } from './write-over';
-import { type Texts, fromKey, scoreOfTexts } from '../../format/settled';
+import { type Texts, fromKey, scoreOfTexts } from '../../format/reading/settled';
 import { addAfter } from '../../format/edit';
 import { present } from '../../../../../../core/platform/present';
 import {
@@ -34,8 +34,8 @@ import {
   setPitches,
   toRests,
   transpose,
-} from '../../format/pitches-and-durations';
-import { asText } from '../../../../../../core/platform/as-text';
+} from '../../format/reading/pitches-and-durations';
+import { asText } from '../../../../../../core/platform/texts/as-text';
 
 export const noting: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

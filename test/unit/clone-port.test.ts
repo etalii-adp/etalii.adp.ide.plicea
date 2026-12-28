@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { Refused } from '../../src/core/storage';
 import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/core/service/backends/worker/port-socket';
-import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { Wire } from '../../src/core/service/backends/wire/client';
 import { attach } from '../../src/core/service/workspace/service';
 import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';

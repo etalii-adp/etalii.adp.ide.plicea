@@ -304,7 +304,7 @@ export async function onlineRefused(newContext, newPage, stand) {
     const html = await (await fetch(site.url + 'ide/index.html')).text();
     const main = await (await fetch(site.url + 'ide/main.js')).text();
     const chunk = /chunks\/[A-Z0-9]+\.js/.exec(main)?.[0];
-    const style = /common\/css\/base\.css/.exec(html)?.[0];
+    const style = /portal\/css\/base\.css/.exec(html)?.[0];
     assert(chunk && style, 'the IDE page names no chunk or no style sheet');
     for (const path of [chunk, style, 'ide/main.js']) {
       const blank = await opened(path, 1);

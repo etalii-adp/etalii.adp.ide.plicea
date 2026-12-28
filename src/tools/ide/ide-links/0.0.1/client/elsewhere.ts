@@ -1,6 +1,6 @@
 /* Where an item that is linked lives besides its own document: the other documents that hold its id, as the entry Link
    of its context menu lists them under it (dialog.ts, linkedMenu). Nothing here reaches the page. */
-import type { LinkableDocument, LinkableItem } from '../../../../../core/client/common/tool/kit';
+import type { LinkableDocument, LinkableItem } from '../../../../../core/client/portal/tool/kit';
 
 /* how many documents the submenu of Link names; where more hold the item, it offers a popup with a filter instead */
 export const LISTED = 7;

@@ -17,7 +17,7 @@ import {
   removes,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { LineKind, OrgDocument, UnitKind } from '../document';
 import { followElements } from './follow';
 import type { VNode } from 'preact';

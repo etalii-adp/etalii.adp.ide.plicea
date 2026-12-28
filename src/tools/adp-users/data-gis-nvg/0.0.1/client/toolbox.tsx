@@ -7,7 +7,7 @@
    point; a tactical graphic of several as a line or an area of as many places as it takes at least, in the middle of
    what the data has, which the map then reshapes. Each entry shows its symbol as mil-sym-ts draws it. */
 import type { VNode } from 'preact';
-import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
 import { FORMATIONS, formationCode, catalogueOf, placedOnce, hintOf, useGlyph } from './toolbox';
 
 const Glyph = (props: { scheme: string; code: string }): VNode => {

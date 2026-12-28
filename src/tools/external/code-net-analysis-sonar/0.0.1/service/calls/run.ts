@@ -28,7 +28,7 @@ import {
   minutesSaid,
   percentSaid,
   tookSaid,
-} from '../../model/report';
+} from '../../format/report';
 import { consoled, stopConsoled } from '../../../../../ide/ide-console/0.0.1/public';
 import {
   Runner,
@@ -55,7 +55,7 @@ import {
 } from '../../../../../libraries/library-dotnet/0.0.1/public';
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import { readProject, taken } from './source';
-import { countedBy, effortIn, toDo } from '../../model/query';
+import { countedBy, effortIn, toDo } from '../../format/query';
 
 let running: Running | undefined;
 

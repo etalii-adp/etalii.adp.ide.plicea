@@ -154,7 +154,7 @@ test('each check says what is wrong, with where, and nothing of a file that is r
 });
 
 test('an .adp is checked against the settings schema of its kind: what it does not allow is told, an id of any shape is not', async () => {
-  const { settingsFindings } = await import('../../src/core/service/workspace/settings-checks');
+  const { settingsFindings } = await import('../../src/core/service/workspace/checks/settings-checks');
   const kind = 'adp/knowledge-timeline@0.0.1';
   assert.deepEqual(settingsFindings(kind, { id: 'short', name: 'Plan', kind, file: 'plan.tml' }), []);
   const found = settingsFindings(kind, { id: 'short', name: 'Plan', kind, file: 'plan.txt', colourful: true });

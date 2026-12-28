@@ -2,7 +2,7 @@
    those its pyproject.toml installs, its packages with a __main__.py and its main.py, each run or debugged, and stopped
    while it runs. Compile is the solution's and the designer's, and tests are run by Python Tests where a person added it.
    A project whose file is not read yet offers none until it is read. */
-import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { programRuns } from '../../../../libraries/library-python/0.0.1/client/public';
 import { kind } from '../tool';
 

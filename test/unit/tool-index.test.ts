@@ -12,8 +12,8 @@ import { COMES_WITH, packageRefused, type ToolPackage } from '../../src/core/loa
 import { faceOwner, importsMissing } from '../../src/core/loader/loaded';
 import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
 import { userTools } from '../../src/core/loader/set';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
-import { packagedTools } from '../../src/core/service/workspace/tools-packaged';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
+import { packagedTools } from '../../src/core/service/workspace/tools/tools-packaged';
 import { PACKAGES } from '../../src/core/loader/packaged';
 
 test('every tool of the user portal is a package at the version Plicea comes with, and the index says it', async () => {

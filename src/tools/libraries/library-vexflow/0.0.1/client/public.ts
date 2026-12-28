@@ -8,7 +8,17 @@ import { measuringCanvas } from './measure';
 import { bravuraOf, type Bravura, type BravuraMetadata } from './metrics';
 import { fieldsOf, knownAs } from '../../../../../core/platform/fields';
 
-export * from '../public';
+export type {
+  BarLine,
+  ChangeSign,
+  Clef,
+  NoteSign,
+  SignBox,
+  SignPitch,
+  SpanSign,
+  StaffSign,
+  SystemSign,
+} from '../public';
 export type { Bravura, GlyphBox } from './metrics';
 export type { DrawnSystem } from './draw';
 export { UNIT, ROOM } from './draw';

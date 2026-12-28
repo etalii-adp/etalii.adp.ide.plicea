@@ -1,6 +1,6 @@
 /* The connection of the loopback backend: two ends that stay inside the page, with what can go wrong on the way for the
    tests of the wire. */
-import type { Socket } from '../common/wire/socket';
+import type { Socket } from '../wire/socket';
 
 /* what can go wrong on a pair of ends, for the tests of the wire */
 export interface Faults {

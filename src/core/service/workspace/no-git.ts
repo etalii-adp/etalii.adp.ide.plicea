@@ -5,8 +5,8 @@
 import type { DescMessage, DescMethodUnary } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
 import { Git } from '../../storage/gen/adp/storage/v1/git_pb';
-import { listsOf } from '../../git/program/changelists';
-import type { Server } from '../common/core';
+import { listsOf } from '../../git/program/changes/changelists';
+import type { Server } from '../calls/core';
 
 export const NO_GIT = 'Git is not part of this program: its projects are kept, but not as repositories.';
 

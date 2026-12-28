@@ -4,7 +4,7 @@
    the page wrote was made of is remembered, so that after Undo and Redo what is drawn can still be selected. Reading and
    writing a picture is handed in by the view (opened.ts), so that the Properties, which are there before a picture is
    opened, load nothing of it. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { ImageFormat, ImageInfo, Kept } from '../../../../libraries/library-image/0.0.1/client/public';
 import { untouched, type ImageDocument } from '../document';
 import type { EarlierImage } from '../format/earlier';

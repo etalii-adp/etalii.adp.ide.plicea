@@ -14,7 +14,7 @@ import {
   removes,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import {
   type Doc,
   type Drawn,

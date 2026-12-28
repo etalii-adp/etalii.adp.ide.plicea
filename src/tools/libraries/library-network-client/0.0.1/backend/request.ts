@@ -5,7 +5,7 @@ import { namedIn } from '../../../../../core/platform/service/agent-kit';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { TextForm } from '../../../../../core/platform/disk';
 import { isNetDocument, type NetDocument, type NetRequest } from '../document';
-import type { Protocol } from '../model/protocol';
+import type { Protocol } from '../format/protocol';
 import { nth } from '../../../../../core/platform/present';
 
 /** What is kept of a request is kept by person, item and request. */

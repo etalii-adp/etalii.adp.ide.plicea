@@ -1,6 +1,7 @@
 /* What the project overview draws: who is signed in, and the rows of the list. */
+import { Dropdown } from '../portal/tool/kit/controls/dropdown.tsx';
 import type { VNode } from 'preact';
-import { ico } from '../common/symbols';
+import { ico } from '../portal/symbols';
 import type { ProjectInfo, UserInfo, WorkspaceInfo } from '../../storage';
 
 export const SignedIn = ({ user }: { user: UserInfo }): VNode => (
@@ -266,8 +267,7 @@ export const CloneRepository = ({
       {workspaces.length > 1 && (
         <>
           <label htmlFor="cl-ws">Workspace</label>
-          <select
-            class="in"
+          <Dropdown
             id="cl-ws"
             disabled={busy}
             onChange={event => {
@@ -279,7 +279,7 @@ export const CloneRepository = ({
                 {workspace.name}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </>
       )}
       <label htmlFor="cl-folder">Directory</label>

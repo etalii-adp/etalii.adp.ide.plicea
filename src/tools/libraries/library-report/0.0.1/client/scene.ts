@@ -2,11 +2,11 @@
    (Preview), or its sections one under another with each item once, as it is designed (Design). All of it is measured in
    points, from the corner of the plane; the template (opened.tsx) draws it larger. */
 import { perhaps } from '../../../../../core/platform/present';
-import { mainSectionOf } from '../model/compose';
+import { mainSectionOf } from '../format/compose';
 import type { ChartData } from '../chart/data';
 import { PLAIN, placedText, shifted, colourOf } from '../layout/dress';
-import type { Files, ReportFormat } from '../model/format';
-import type { Box, Dressed, Item, Laid, Look, Placed, Report } from '../model/report';
+import type { Files, ReportFormat } from '../format/format';
+import type { Box, Dressed, Item, Laid, Look, Placed, Report } from '../format/report';
 
 export type Mode = 'preview' | 'design';
 /* a page, or a section of the design: where it is, and what it is called */

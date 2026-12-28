@@ -17,8 +17,8 @@ import {
   type SonarIssue,
   type SonarMeasure,
   type SonarRule,
-} from '../../model/reading';
-import type { AnalysisReport } from '../../model/report';
+} from '../../format/reading';
+import type { AnalysisReport } from '../../format/report';
 import type { Server } from './http';
 
 /* the most SonarQube hands out of a list, and of one page */

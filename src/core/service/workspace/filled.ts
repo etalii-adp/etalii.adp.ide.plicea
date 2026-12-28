@@ -17,7 +17,7 @@
    at again when a change has had the time to settle, and is empty when it is then as it was. A file that was never
    found holding something is not known this way, and is taken by when it says it changed alone. */
 import { readBytes, stat } from '../../files';
-import { TIMING, type Timing } from './watch';
+import { TIMING, type Timing } from './files/watch';
 
 /* how long a change takes to settle, and the longest it is waited for: the watching's own times */
 export type Settles = Pick<Timing, 'settleMs' | 'longestMs'>;

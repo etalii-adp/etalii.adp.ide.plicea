@@ -2,7 +2,7 @@
    outputs stand side by side, and what this page did not start does not take the place of what a person reads. */
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import type { PageReach } from '../../../../../core/client/common/tool/kit';
+import type { PageReach } from '../../../../../core/client/portal/tool/kit';
 import type { ConsoleTold } from '../public';
 import { KEPT_LINES } from '../public';
 import {

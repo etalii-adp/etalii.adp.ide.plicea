@@ -14,7 +14,7 @@ import {
   visible,
 } from '../viewport';
 import { perhaps } from '../../../../../../core/platform/present';
-import { addsToSelection, menuAfterPress, moveButton, wheelTurn } from '../../../../../../core/client/common/tool/kit';
+import { addsToSelection, menuAfterPress, moveButton, wheelTurn } from '../../../../../../core/client/portal/tool/kit';
 
 /** The view of a scene in three dimensions: its camera, which a drag turns and moves, what is picked, and its handles. */
 export class Viewport {

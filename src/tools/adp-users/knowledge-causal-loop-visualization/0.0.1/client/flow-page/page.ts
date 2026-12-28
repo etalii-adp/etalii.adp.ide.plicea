@@ -19,7 +19,7 @@
    The variables, arrows and loops are those of the diagram and every one any scenario adds (everythingOf), laid out
    once; a state says of each, in the order of `v`, `l` and `o`, whether it is there (1 or 0), and of each arrow its
    sign (1, -1, or 0 where it is not there) and whether it comes late. A diagram without scenarios has no states. */
-import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import {
   effectiveOf,
   everythingOf,

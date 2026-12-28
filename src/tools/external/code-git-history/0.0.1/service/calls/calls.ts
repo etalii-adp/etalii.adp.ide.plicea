@@ -18,7 +18,7 @@ import {
   type Moment,
   type SizedFile,
   type Touched,
-} from '../../model/history';
+} from '../../format/history';
 import { nth } from '../../../../../../core/platform/present';
 
 /* the commits of the histories that were last asked for, in the order they are played */

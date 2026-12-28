@@ -9,7 +9,7 @@ import {
   type PropSheet,
   type Sheets,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { OmtBox } from '../document';
 import {
   CD,

@@ -1,5 +1,5 @@
 /* A level of the hierarchy without what only its owner may see. */
-import * as text from '../../text';
+import * as text from '../../files/text';
 import type { UserSettings, View } from '../../../../platform/adp-file';
 import type { DiskProject } from '../../project';
 import { type Node, leadsToOwn, readOnly, readThrough } from '../../nodes';
@@ -8,7 +8,7 @@ import { bytesAt, untouched } from '../../hierarchy/sheets';
 import { USER_HEADER } from '../../../../disk/pairs-of';
 import { readUserSettings, writeUserSettings } from '../../../../disk/write-settings';
 import { Refused } from '../../../../storage/backend';
-import type { Step } from '../../write';
+import type { Step } from '../../files/write';
 import { wrapsFolder } from '../../../../storage/rules/names-and-paths';
 
 /* the .user.adp of a level as it is on disk, or as one that is not there yet starts */

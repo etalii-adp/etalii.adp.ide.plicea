@@ -2,12 +2,12 @@
    as a table or on a map, as the row of views says. On the map the Toolbox's ways draw a point, a line and an area, move
    and reshape what is there and erase it; a way to draw chosen while the table shows shows the map, where it draws. */
 import type { VNode } from 'preact';
-import type { Shown } from '../../../../../core/client/common/tool/kit';
+import type { Shown } from '../../../../../core/client/portal/tool/kit';
 import type { MapTogether } from '../../../../libraries/library-geo/0.0.1/client/public';
 import type { BaseLayer } from '../../../../libraries/library-geo/0.0.1/public';
 import type { NvgBox } from './shared';
-import { LABELS_LOOK } from './map';
-import { NvgMap } from './map.tsx';
+import { LABELS_LOOK } from './map/map';
+import { NvgMap } from './map/map.tsx';
 import { Elements } from './rows.tsx';
 import { viewWith, useNvgData } from './opened';
 

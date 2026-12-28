@@ -29,7 +29,7 @@ import {
   choice,
   numbered,
   typed,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 
 const YES_NO: readonly Choice[] = [
   ['', 'No'],

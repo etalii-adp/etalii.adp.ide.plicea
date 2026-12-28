@@ -1,19 +1,16 @@
 /* The dialogs of SNMP Devices: what Apply will change, before it does; allowing changes to a device; setting an object;
    how something that is watched shows; and reading a MIB file. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
-import { $ } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { WATCH_FORMS, type Device, type Watch } from '../document';
-import type { Compared } from '../model/changes';
-import { settingType } from '../model/mib';
-import { isUnder } from '../model/oid';
-import { PORT } from '../model/ports';
-import { namesOf } from '../model/values';
+import { WATCH_FORMS, type Watch } from '../document';
+import type { Compared } from '../format/changes';
+import { settingType } from '../format/mib';
+import { isUnder } from '../format/oid';
+import { PORT } from '../format/ports';
 import type { SnmpPage } from './page';
-
-const DOWN = '2';
-const Applied = ({ p, rows }: { p: SnmpPage; rows: readonly Compared[] }): VNode => (
+import { useMibText, useSetForm, useShownAs, DOWN, FORMS } from './dialogs-shared';
+export const Applied = ({ p, rows }: { p: SnmpPage; rows: readonly Compared[] }): VNode => (
   <>
     <div class="snmp-table-room snmp-dialog-room">
       <table class="snmp-table">
@@ -46,38 +43,9 @@ const Applied = ({ p, rows }: { p: SnmpPage; rows: readonly Compared[] }): VNode
     <p class="dlg-hint">What was there before is kept under History, where each change can be undone.</p>
   </>
 );
-/** Asks whether the device is to be changed, with what it is now and what it will be. */
-export const apply = (p: SnmpPage, rows: readonly Compared[], done: () => void): void => {
-  p.shown.host.shell.dialog(
-    `Change ${p.device?.name ?? 'the Device'}`,
-    <Applied p={p} rows={rows} />,
-    'Apply',
-    done,
-    'Cancel',
-    undefined,
-    { wide: true },
-  );
-};
-/** Asks whether a device may be changed at all. */
-export const allow = (p: SnmpPage, device: Device, done: () => void): void => {
-  p.shown.host.shell.dialog(
-    'Allow Changes',
-    <p>
-      Allow {device.name} to be changed from this document? Apply asks each time before it changes the device. The agent
-      may change it too, as far as your settings let it.
-    </p>,
-    'Allow',
-    done,
-  );
-};
 
-const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode => {
-  const [name, setName] = useState(oid ? p.called(oid) : '');
-  const known = p.objectNamed(name);
-  const setting = known.oid ? p.settingOf(known.oid) : undefined;
-  const now = known.oid ? p.values.get(known.oid) : undefined;
-  const names = namesOf(known.object);
-  const value = setting?.value ?? now?.value ?? '';
+export const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode => {
+  const { name, setName, known, setting, now, names, value } = useSetForm(p, oid);
   return (
     <>
       <label htmlFor="snmp-set-object">Object</label>
@@ -104,13 +72,13 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
       </span>
       <label htmlFor="snmp-set-value">Should be</label>
       {names.size && settingType(known.object) === 'integer' ? (
-        <select class="in" id="snmp-set-value" key={known.oid} defaultValue={value}>
+        <Dropdown id="snmp-set-value" key={known.oid} defaultValue={value}>
           {[...names].map(([number, called]) => (
             <option key={number} value={number} selected={number === value}>
               {called}
             </option>
           ))}
-        </select>
+        </Dropdown>
       ) : (
         <input
           class="in"
@@ -127,35 +95,14 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
     </>
   );
 };
-/** Asks what an object should be; which one too, where none is given. */
-export const set = (p: SnmpPage, oid: string | undefined): void => {
-  p.shown.host.shell.dialog(oid ? 'Set Value' : 'Add Setting', <SetForm p={p} oid={oid} />, 'Set', form => {
-    const wrong = p.set(
-      oid ?? $<HTMLInputElement>('#snmp-set-object', form).value,
-      $<HTMLInputElement | HTMLSelectElement>('#snmp-set-value', form).value,
-      { note: $<HTMLInputElement>('#snmp-set-note', form).value },
-    );
-    if (wrong) {
-      p.failed(wrong);
-    }
-  });
-};
-
-const FORMS = {
-  value: 'The value',
-  line: 'A line over time',
-  gauge: 'A bar between two ends',
-  rate: 'How fast it rises',
-} as const;
-const WatchForm = ({ p, watch: one }: { p: SnmpPage; watch: Watch }): VNode => {
-  const [as, setAs] = useState(one.as ?? 'value');
+export const WatchForm = ({ p, watch: one }: { p: SnmpPage; watch: Watch }): VNode => {
+  const [as, setAs] = useShownAs(one);
   return (
     <>
       <label htmlFor="snmp-watch-name">Name</label>
       <input class="in" id="snmp-watch-name" placeholder={p.called(one.oid)} defaultValue={one.name ?? ''} />
       <label htmlFor="snmp-watch-as">Shows</label>
-      <select
-        class="in"
+      <Dropdown
         id="snmp-watch-as"
         value={as}
         onChange={event => {
@@ -167,7 +114,7 @@ const WatchForm = ({ p, watch: one }: { p: SnmpPage; watch: Watch }): VNode => {
             {FORMS[form]}
           </option>
         ))}
-      </select>
+      </Dropdown>
       {as === 'gauge' ? (
         <>
           <label htmlFor="snmp-watch-least">From</label>
@@ -181,23 +128,9 @@ const WatchForm = ({ p, watch: one }: { p: SnmpPage; watch: Watch }): VNode => {
     </>
   );
 };
-const numberIn = (field: HTMLInputElement): number | '' => (field.value.trim() ? Number(field.value) : '');
-/** Asks how something that is watched shows. */
-export const watch = (p: SnmpPage, one: Watch): void => {
-  p.shown.host.shell.dialog('Change How It Shows', <WatchForm p={p} watch={one} />, 'Save', form => {
-    const as = $<HTMLSelectElement>('#snmp-watch-as', form).value as Watch['as'];
-    p.setWatch(one.id, {
-      name: $<HTMLInputElement>('#snmp-watch-name', form).value.trim(),
-      unit: $<HTMLInputElement>('#snmp-watch-unit', form).value.trim(),
-      as,
-      least: as === 'gauge' ? numberIn($<HTMLInputElement>('#snmp-watch-least', form)) : '',
-      most: as === 'gauge' ? numberIn($<HTMLInputElement>('#snmp-watch-most', form)) : '',
-    });
-  });
-};
 
-const MibForm = ({ p }: { p: SnmpPage }): VNode => {
-  const [text, setText] = useState('');
+export const MibForm = ({ p }: { p: SnmpPage }): VNode => {
+  const [text, setText] = useMibText();
   return (
     <>
       <p class="dlg-hint">
@@ -228,23 +161,5 @@ const MibForm = ({ p }: { p: SnmpPage }): VNode => {
       />
       {p.modules.length ? <span class="dlg-hint">Read before: {p.modules.join(', ')}.</span> : null}
     </>
-  );
-};
-/** Asks for a MIB file, and keeps its objects. */
-export const mib = (p: SnmpPage): void => {
-  p.shown.host.shell.dialog(
-    'Import MIB File',
-    <MibForm p={p} />,
-    'Import',
-    form => {
-      try {
-        p.shown.host.shell.toast(p.importMib($<HTMLTextAreaElement>('#snmp-mib', form).value));
-      } catch (error) {
-        p.failed(error);
-      }
-    },
-    'Cancel',
-    undefined,
-    { wide: true },
   );
 };

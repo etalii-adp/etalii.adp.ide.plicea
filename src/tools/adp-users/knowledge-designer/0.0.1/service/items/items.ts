@@ -10,10 +10,10 @@ import {
 } from '../../../../../../core/platform/service/items';
 import type { KnowledgeTableDocument, TableRow } from '../../document';
 import { isShortGuid } from '../../../../../../core/platform/ids';
-import { keyOfRow, linkedId, titleIn, titleOf } from '../../client/query';
 import { agent } from '../agent/agent';
 import { drop } from '../../../../../../core/platform/drop';
 import { fieldsOf } from '../../../../../../core/platform/fields';
+import { keyOfRow, linkedId, titleIn, titleOf } from '../../client/query/values';
 
 type Doc = Parameters<typeof agent.write>[0];
 type Table = KnowledgeTableDocument;

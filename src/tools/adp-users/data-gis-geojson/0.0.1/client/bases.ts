@@ -1,8 +1,8 @@
 /* The base layer a map shows as the Settings of GeoJSON data say (page Maps), the one a map chose itself in their
    place, what is wrong with that choice, and the menu and the row of the Properties that choose one; the layers
    themselves are the tool library-geo's (library-geo/bases.ts). */
-import type { MenuEntry, PropField, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { choice } from '../../../../../core/client/common/tool/kit';
+import type { MenuEntry, PropField, ToolHost } from '../../../../../core/client/portal/tool/kit';
+import { choice } from '../../../../../core/client/portal/tool/kit';
 import {
   baseOf,
   BASES,

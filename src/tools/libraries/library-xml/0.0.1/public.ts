@@ -1,3 +1,26 @@
 /* What other tools may use of the XML library, on either side: an XML text read as its elements with where each is
    written, and the splices that change it while everything else of the file stays as it was. */
-export * from './xml';
+export {
+  applied,
+  attributeOf,
+  attributesOf,
+  elementsOf,
+  escaped,
+  indentOf,
+  indentStepOf,
+  lineEndOf,
+  lineSpanOf,
+  placeOf,
+  readXml,
+  type Span,
+  type Splice,
+  textOf,
+  unescaped,
+  type XmlAttribute,
+  type XmlDocument,
+  type XmlElement,
+  type XmlFault,
+  type XmlNode,
+  type XmlPlace,
+  type XmlText,
+} from './xml';

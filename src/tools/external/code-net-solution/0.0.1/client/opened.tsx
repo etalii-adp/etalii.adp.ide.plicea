@@ -2,6 +2,7 @@
    of its pages under it (Projects, Folders, Configurations), and the page that is chosen as tables and forms,
    the way Visual Studio's solution properties lay a solution out. A field is set when it is left or its choice changes.
    Everything this draws is worked out in opened.ts (useNetSolution). */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import {
   AddButton,
@@ -25,8 +26,7 @@ const FolderChoice = ({
   label: string;
   set: (folder: string) => void;
 }): VNode => (
-  <select
-    class="in"
+  <Dropdown
     aria-label={label}
     value={value}
     disabled={s.locked}
@@ -40,7 +40,7 @@ const FolderChoice = ({
         {one}
       </option>
     ))}
-  </select>
+  </Dropdown>
 );
 
 const Projects = ({ s }: { s: NetSolutionView }): VNode => {
@@ -121,8 +121,7 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
             typed.choose('');
           }}
         >
-          <select
-            class="in"
+          <Dropdown
             aria-label="Project to add"
             value={typed.chosen}
             disabled={s.locked || !s.addable.length}
@@ -138,7 +137,7 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
                 {one.item.name} ({one.address})
               </option>
             ))}
-          </select>
+          </Dropdown>
           <FolderChoice s={s} value={typed.into} label="Solution folder to add it to" set={typed.putInto} />
           <span></span>
           <AddButton what="project" disabled={s.locked || !typed.chosen} />
@@ -147,8 +146,7 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
       <h3>Startup</h3>
       <label class="fl">
         <span>Startup project</span>
-        <select
-          class="in"
+        <Dropdown
           value={s.startup}
           disabled={!s.startable.length}
           onChange={event => {
@@ -161,7 +159,7 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
               {row.name}
             </option>
           ))}
-        </select>
+        </Dropdown>
       </label>
     </>
   );

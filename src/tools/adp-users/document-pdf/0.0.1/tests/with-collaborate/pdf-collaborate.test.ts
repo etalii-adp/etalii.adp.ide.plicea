@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
-import type { Item } from '../../../../../../core/client/common/ide/types';
+import type { Item } from '../../../../../../core/client/portal/ide/types';
 import { nth, present } from '../../../../../../core/platform/present';
 import { collaborateOf, Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
 import { ordersOf, sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';

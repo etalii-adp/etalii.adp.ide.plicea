@@ -1,7 +1,7 @@
 /* The ways of drawing on a map as the Toolbox shows them: page code, apart from draw.ts, which the program reads for the
    agent too. */
-import type { ToolboxGroup } from '../../../../../core/client/common/tool/kit';
-import { SELECT } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
+import { SELECT } from '../../../../../core/client/portal/tool/kit';
 import { AREA, ERASE, LINE, POINT } from '../draw';
 
 export const DRAW_WAYS: readonly ToolboxGroup[] = [

@@ -1,7 +1,7 @@
 /* What an environment brings to the New Project wizard: where a solution runs before and after it is released, in
    the Delivery area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
 
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 const environment = (address: string, copies: string, approval: boolean, keeps: string): object => ({
   sections: [
     [

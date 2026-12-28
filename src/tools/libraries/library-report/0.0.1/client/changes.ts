@@ -1,7 +1,7 @@
 /* How the page of a report changes it: each change is one operation on the text of the report as it is by now, one step
    of Undo, which asks for its items by what they are called there. */
-import { type Named, idsOf, pickedOf } from '../../../../../core/client/common/tool/kit';
-import type { Edited } from '../model/format';
+import { type Named, idsOf, pickedOf } from '../../../../../core/client/portal/tool/kit';
+import type { Edited } from '../format/format';
 import type { ReportShown } from './opened';
 import { saidOf } from './properties';
 

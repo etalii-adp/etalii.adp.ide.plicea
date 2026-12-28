@@ -18,11 +18,11 @@ import {
   valueOf,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { bandAt, formIn, open, sectionMade, setItem, top } from './write/edit';
-import { readJrxml, scopesIn } from './read-jrxml';
-import { itemsOf } from './read-items';
+import { readJrxml, scopesIn } from './reading/read-jrxml';
+import { itemsOf } from './reading/read-items';
 import { MEASURED, isExpression, javaIn, quoted } from './expression';
 import { joined } from './markup-items';
-import { ABOUT, HEADED, MAIN, READER, SAMPLE, heldBy, queryIn, subsIn, typeOfClass } from './data';
+import { ABOUT, HEADED, MAIN, READER, SAMPLE, heldBy, queryIn, subsIn, typeOfClass } from './reading/data';
 import { newUuid, uuidOf } from '../disk/values';
 import { applied, elementsOf, readXml } from '../../../../libraries/library-xml/0.0.1/public';
 import { everyOf, isJava, set } from './write/write-look';

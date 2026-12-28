@@ -4,7 +4,7 @@
    dist/pages/tools/packages/index.json, which says of each what the catalogue shows before its code is loaded: its type, set, place,
    label, icon, what it accepts, its settings schema and where its package is. The program, the online version's worker
    and the shared view load the service side of every one of them, and a page the code for the pages of every one, as
-   page.js says them with their set (src/core/client/common/page-tools-given.ts). node scripts/tool-index.mjs
+   page.js says them with their set (src/core/client/portal/page-tools-given.ts). node scripts/tool-index.mjs
    [--out <folder>] [--plicea <version>] */
 import { build } from 'esbuild';
 import { existsSync, readdirSync } from 'node:fs';
@@ -200,7 +200,7 @@ if (process.argv[1]?.endsWith('tool-index.mjs')) {
   const at = given.indexOf('--out');
   const out = resolve(at >= 0 ? given[at + 1] : 'dist/pages/tools/packages');
   /* --plicea <version>: the version of Plicea the packages say they were made with, as the program that takes them
-     says it (src/core/service/workspace/tool-loading.ts, rebuildOwn), so that a package that did not change is the same */
+     says it (src/core/service/workspace/tools/tool-loading.ts, rebuildOwn), so that a package that did not change is the same */
   const named = given.indexOf('--plicea');
   let plicea = named >= 0 ? given[named + 1] : undefined;
   try {

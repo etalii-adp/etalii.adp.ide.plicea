@@ -8,8 +8,8 @@ import { checks } from '../service/checks/checks';
 import { cmlOf } from '../format/write';
 import { structureOf } from '../format/model';
 import { readCml } from '../format/read-cml';
-import { addSmilesMolecule } from '../format/edit';
 import { present } from '../../../../../core/platform/present';
+import { addSmilesMolecule } from '../format/edit/groups';
 
 const ethanol = (): string => {
   const structure = structureOf(readCml(newEmptyFile()));

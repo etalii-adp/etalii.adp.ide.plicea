@@ -23,7 +23,7 @@ import {
   treeOf,
 } from './shown-of';
 import { nth, present } from '../../../../../core/platform/present';
-import type { Form } from '../../../../../core/client/common/tool/kit';
+import type { Form } from '../../../../../core/client/portal/tool/kit';
 export { type Shown, type BlockKind, type Block, treeOf, blocksOf, shownOf, shownOfBlock } from './shown-of';
 
 /* ---- a block written back ------------------------------------------------------------------------------------ */

@@ -31,7 +31,7 @@ test('the contract modules, the system tools and the tools of another tool are n
       [TOOL]: [
         "import { ignored } from '../../../../core/log';",
         "import type { GitCommit } from '../../../../core/storage/gen/adp/storage/v1/git_pb';",
-        "import { ico } from '../../../../core/client/common/tool/kit';",
+        "import { ico } from '../../../../core/client/portal/tool/kit';",
         "import { tool } from '../../other/tool';",
       ].join('\n'),
       'src/tools/ide/ide-git/client/part.ts': "import { git } from '../../../../core/git/port';\n",
@@ -67,7 +67,7 @@ test('a crossing listed in checks.boundary.json is let through, and one that no 
 });
 
 const reaches = (texts: Record<string, string>, allowed: object = {}): string[] => coreReachesIn(texts, allowed);
-const CORE = 'src/core/client/common/explorer.ts';
+const CORE = 'src/core/client/portal/explorer.ts';
 
 test('the core that imports a tool is refused, but the contracts of the tools are not a tool', () => {
   const refused = reaches({ [CORE]: "import { ico } from '../../../tools/ide/ide-symbols/client/public';\n" });

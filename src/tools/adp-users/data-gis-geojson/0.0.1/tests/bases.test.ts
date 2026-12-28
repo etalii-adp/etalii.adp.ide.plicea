@@ -10,7 +10,7 @@ import {
   OWN_BASE,
   ownTiles,
 } from '../../../../libraries/library-geo/0.0.1/public';
-import type { ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { baseChoice, baseFor, baseWrong } from '../client/bases';
 import { standIn } from '../../../../../../test/support/stand-in';
 

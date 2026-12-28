@@ -14,7 +14,7 @@
    - A file an error touches is not written, moved or removed (FR-025).
 
    Nothing here changes a file: what is worked out is carried out as a whole or not at all. */
-import * as text from './text';
+import * as text from './files/text';
 import type { DiskProject } from './project';
 import { type Node, leadsToOwn } from './nodes';
 import {
@@ -31,15 +31,15 @@ import {
 import { levelOf, nameFree, own } from './hierarchy/add';
 import { present } from '../../platform/present';
 import { iconColours } from '../../symbols';
-import { entryKeysOf, entryValueFault } from '../common/catalogue/entry-keys';
+import { entryKeysOf, entryValueFault } from '../catalogue/entry-keys';
 import { drop } from '../../platform/drop';
 import { Refused } from '../../storage/backend';
 import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../loader/system';
 import { toolOf as typeOf } from '../../platform/kind';
 import { inSentence } from '../../storage/rules/names-and-paths';
-import { NotFollowed, OWN } from './links';
+import { NotFollowed, OWN } from './files/links';
 import type { Settings } from '../../platform/adp-file';
-import { rootOf } from './links/links-class';
+import { rootOf } from './files/links/links-class';
 import { named } from './hierarchy/rename';
 import { newDiskName } from '../../disk/names';
 import { join, settingsPath } from '../../disk/errors';

@@ -1,13 +1,13 @@
 /* The findings of an analysis, and the details of one. */
 import type { ComponentChildren, VNode } from 'preact';
 import { type Of, Severity, type V } from './overview.tsx';
-import { type AnalysisFinding, QUALITY_SAID, type RuleBlock, SEVERITY_SAID, minutesSaid } from '../model/report';
+import { type AnalysisFinding, QUALITY_SAID, type RuleBlock, SEVERITY_SAID, minutesSaid } from '../format/report';
 import { useSeen } from './graph';
-import { type FindingOrder, ORDERS, fileNameOf } from '../model/query';
+import { type FindingOrder, ORDERS, fileNameOf } from '../format/query';
 import { useRule, useSource } from './use-analysis';
 import { SEVERITY_MARK } from './parts';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { Sash } from '../../../../../core/client/common/tool/kit';
+import { Dropdown, Sash } from '../../../../../core/client/portal/tool/kit';
 
 /* a choice of a filter: a box, what it is, and how many it leaves */
 const Choice = ({
@@ -241,8 +241,7 @@ export const Findings = ({ v }: Of): VNode => (
             <span>
               {v.findings.length} of {v.report?.found ?? 0}
             </span>
-            <select
-              class="in"
+            <Dropdown
               aria-label="Order"
               value={v.order}
               onChange={event => {
@@ -254,7 +253,7 @@ export const Findings = ({ v }: Of): VNode => (
                   {label}
                 </option>
               ))}
-            </select>
+            </Dropdown>
             <button
               type="button"
               class="ib"

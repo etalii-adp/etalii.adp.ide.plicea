@@ -7,7 +7,7 @@ import {
   type Tool,
   type ToolHost,
   draw,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type RefObject, type VNode, h } from 'preact';
 import type { PromptQueueDocument } from '../document';
 import { type QueueFilter, filterOf, widthOf } from './filter';

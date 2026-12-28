@@ -1,7 +1,7 @@
 /* How a causal loop diagram is laid out: where each variable, arrow and loop mark is, as the canvas draws them and the
    visualization (knowledge-causal-loop-visualization) places them. Nothing here draws. */
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
-import { widthOf } from '../../../../../core/platform/text-width';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
+import { widthOf } from '../../../../../core/platform/texts/text-width';
 import type { CausalLoopDocument } from '../document';
 import { nth } from '../../../../../core/platform/present';
 
@@ -13,7 +13,7 @@ const LINKED_WIDTH = 16;
 
 /* one arrow as it is drawn: its path, where it starts and ends, where its sign goes, and the strokes of a change that
    comes late */
-interface Drawn {
+export interface Drawn {
   d: string;
   start: Point;
   end: Point;

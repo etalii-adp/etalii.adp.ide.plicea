@@ -3,7 +3,7 @@
    of by their full names, and Run Failed asks each owner to run only the tests of its own that failed. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { Discovered, Tested } from '../../../../libraries/library-nodejs/0.0.1/public';
 import { discover, ownersOf, resultsAt, runTests } from '../client/tests';
 import { standIn } from '../../../../../../test/support/stand-in';

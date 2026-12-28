@@ -1,6 +1,6 @@
 /* What the page knows of the tool before it opens: the ways it shows in and the small picture of its cards. The page
    itself is loaded the first time an item of it is opened. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened'));
 

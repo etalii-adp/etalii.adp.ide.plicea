@@ -8,8 +8,8 @@ import { readdir, readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { gitStarts } from '../../src/core/git/program/run';
-import { Links } from '../../src/core/service/workspace/links/links-class';
-import { NotFollowed, type Followed, type Place } from '../../src/core/service/workspace/links';
+import { Links } from '../../src/core/service/workspace/files/links/links-class';
+import { NotFollowed, type Followed, type Place } from '../../src/core/service/workspace/files/links';
 import { commit, gitIn, tempFolder, write } from './on-disk';
 import { leading } from '../../src/core/platform/present';
 

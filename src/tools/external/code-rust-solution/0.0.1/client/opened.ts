@@ -13,7 +13,7 @@
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
+import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/portal/tool/kit';
 import {
   addMember,
   cratePathOf,
@@ -148,3 +148,5 @@ export const viewWith = ({ RustSolution }: { RustSolution: (props: RustSolutionS
       onto: 'the solution',
     }),
   );
+
+export const RESOLVES: Readonly<Record<string, string>> = { 3: 'edition 2024', 2: 'edition 2021', 1: 'older editions' };

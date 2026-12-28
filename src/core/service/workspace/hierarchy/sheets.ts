@@ -1,6 +1,6 @@
 /* The files of a level of the hierarchy, and their entries with a stamp of what they held. */
-import * as text from '../text';
-import type { Step } from '../write';
+import * as text from '../files/text';
+import type { Step } from '../files/write';
 import { type Node, levelPath } from '../nodes';
 import { type Entry, type Settings, isFlow, isPlace } from '../../../platform/adp-file';
 import { Refused } from '../../../storage/backend';

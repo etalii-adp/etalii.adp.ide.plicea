@@ -456,7 +456,7 @@ await test("browser storage: what a browser kept under the names from before Pli
      keeps no database open. What the storage of before kept in its database is of a storage there is no more (etalii.adp
      spec 109): the worker keeps its files in a database of its own */
   const before = await newPage(context, errors);
-  await before.goto(site.url + 'common/css/tokens.css');
+  await before.goto(site.url + 'portal/css/tokens.css');
   await before.evaluate(() => {
     localStorage.setItem('adp-hosted-prefs', JSON.stringify({ theme: 'light' }));
     localStorage.removeItem('plicea-prefs');

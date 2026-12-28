@@ -1,6 +1,6 @@
 /* The settings of Node.js, in the settings panel of the Node.js library (Settings > Tools, Node.js), which every Node.js tool
    runs with (../settings.ts). */
-import type { ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { variableRefused } from '../../../../../core/platform/programs';
 import { MANAGERS, SETTING } from '../settings';
 

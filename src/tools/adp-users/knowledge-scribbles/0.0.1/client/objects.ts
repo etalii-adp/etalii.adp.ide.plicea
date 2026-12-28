@@ -20,8 +20,8 @@ import {
 import { said, dashesOf, PEN_LOOKS } from './geometry/traced';
 import type { Measure } from './geometry/erased';
 import { type Among, routeOf, amongOf } from './geometry';
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
-import { type Stretched, type Form, primitiveOf, stretched, type Primitive } from './primitives';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
+import { type Stretched, type Form, primitiveOf, stretched, type Primitive } from './primitives/primitives';
 import { type Tip, markOf } from './routes';
 import { useRef, useLayoutEffect, useMemo } from 'preact/hooks';
 import { nonEmpty } from '../../../../../core/platform/present';

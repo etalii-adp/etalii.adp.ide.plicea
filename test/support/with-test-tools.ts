@@ -3,7 +3,7 @@
    note or a test folder note, so that it names no tool of Plicea. They are taken from their folders while the test is
    bundled (scripts/tools.mjs, plicea:test-tools), as Plicea's are, and join the user portal's set. */
 import { TOOLS, COMMON } from 'plicea:test-tools';
-import { GIVEN } from '../../src/core/service/workspace/tools-given';
+import { GIVEN } from '../../src/core/service/workspace/tools/tools-given';
 import { provideTools, merged } from '../../src/core/loader/set';
 import { sourcedSet } from '../../src/core/loader/packaged';
 

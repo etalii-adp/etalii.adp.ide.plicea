@@ -3,6 +3,7 @@
    and its workspace. A field is set when it is left or its choice changes. Everything this draws is worked out in
    opened.ts (useRustSolution); the bar, the fields, the dependencies and the output are library-rust's, which the Rust
    Project shows too. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import {
   AddButton,
@@ -13,7 +14,15 @@ import {
 } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { RESOLVERS } from '../../../../libraries/library-rust/0.0.1/public';
 import { DependenciesPage, FieldsPage, RunBar } from '../../../../libraries/library-rust/0.0.1/client/public';
-import { PAGES, useRustSolution, useTyped, viewWith, type RustSolutionShown, type RustSolutionView } from './opened';
+import {
+  PAGES,
+  useRustSolution,
+  useTyped,
+  viewWith,
+  type RustSolutionShown,
+  type RustSolutionView,
+  RESOLVES,
+} from './opened';
 
 const Members = ({ s }: { s: RustSolutionView }): VNode => {
   const typed = useTyped();
@@ -79,8 +88,8 @@ const Members = ({ s }: { s: RustSolutionView }): VNode => {
             typed.choose('');
           }}
         >
-          <select
-            class="in cd-wide"
+          <Dropdown
+            class="cd-wide"
             aria-label="Crate to add"
             value={typed.chosen}
             disabled={s.m.locked || !s.addable.length}
@@ -94,7 +103,7 @@ const Members = ({ s }: { s: RustSolutionView }): VNode => {
                 {one.item.name} ({one.folder})
               </option>
             ))}
-          </select>
+          </Dropdown>
           <AddButton what="crate" disabled={s.m.locked || !typed.chosen} />
         </form>
         <form
@@ -122,8 +131,6 @@ const Members = ({ s }: { s: RustSolutionView }): VNode => {
   );
 };
 
-const RESOLVES: Readonly<Record<string, string>> = { 3: 'edition 2024', 2: 'edition 2021', 1: 'older editions' };
-
 const Shared = ({ s }: { s: RustSolutionView }): VNode => {
   const resolver = s.m.read?.workspace?.resolver ?? '';
   return (
@@ -131,8 +138,7 @@ const Shared = ({ s }: { s: RustSolutionView }): VNode => {
       <h3>Workspace</h3>
       <label class="fl">
         <span>Dependency resolver</span>
-        <select
-          class="in"
+        <Dropdown
           value={resolver}
           disabled={s.m.locked}
           onChange={event => {
@@ -145,7 +151,7 @@ const Shared = ({ s }: { s: RustSolutionView }): VNode => {
               {one} ({RESOLVES[one]})
             </option>
           ))}
-        </select>
+        </Dropdown>
       </label>
       <FieldsPage m={s.m} owner="workspace" fields={s.m.read?.workspace?.fields ?? {}} />
       <Note>A crate of the workspace takes each of these with From the workspace on its Package page.</Note>

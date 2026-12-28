@@ -9,9 +9,9 @@ import type {
   LinkableDocument,
   LinkableItem,
   ToolHost,
-} from '../../../../../core/client/common/tool/kit';
-import type { Named } from './query';
+} from '../../../../../core/client/portal/tool/kit';
 import { ignored } from '../../../../../core/log';
+import type { Named } from './query/values';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 export type Linked = readonly LinkableDocument[];

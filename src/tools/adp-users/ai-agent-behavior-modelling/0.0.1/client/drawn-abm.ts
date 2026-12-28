@@ -19,7 +19,7 @@ import {
   removes,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { AbmBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
 import {

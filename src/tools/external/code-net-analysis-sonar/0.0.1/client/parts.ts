@@ -1,12 +1,12 @@
 /* What the panels of the Analysis view say of a file, a folder, a test and a finding, and the icons and colours they
    are told by (parts.tsx draws them). A colour never tells something alone: the icon and the word are beside it. */
-import type { FindingSeverity } from '../model/report';
-import { SEVERITY_SAID, tookSaid } from '../model/report';
-import { fileNameOf } from '../model/query';
+import type { FindingSeverity } from '../format/report';
+import { SEVERITY_SAID, tookSaid } from '../format/report';
+import { fileNameOf } from '../format/query';
 import type { Part, Said } from './graph';
 import { heatColour, heatOf } from './graph';
 import type { Branch } from './layout';
-import { METRICS, metricOf, metricSaid, type FileRow, type Metric, type TestRow } from './opened';
+import { METRICS, metricOf, metricSaid, type FileRow, type Metric, type TestRow, type AnalysisView } from './opened';
 import { namesIn } from '../../../../../core/platform/fields';
 
 export const SEVERITY_MARK: Readonly<Record<FindingSeverity, readonly [icon: string, colour: string]>> = {
@@ -107,3 +107,9 @@ export const stepsTo = (folder: string): Array<{ readonly name: string; readonly
 
 export const linesSaid = ([from, to]: readonly [number, number]): string =>
   from === to ? String(from) : `${from} to ${to}`;
+
+export const pickIn =
+  (v: AnalysisView) =>
+  (path: string, isFolder: boolean): void => {
+    v.show(isFolder ? { folder: path } : { file: path });
+  };

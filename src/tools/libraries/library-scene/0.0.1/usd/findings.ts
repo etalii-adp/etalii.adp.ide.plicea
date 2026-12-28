@@ -27,7 +27,7 @@ import {
   type Attribute,
 } from './schema';
 import { transformOf } from './xform';
-import { asText } from '../../../../../core/platform/as-text';
+import { asText } from '../../../../../core/platform/texts/as-text';
 
 export interface Beside {
   /* whether a file is there, by its path from the folder the layer is in */

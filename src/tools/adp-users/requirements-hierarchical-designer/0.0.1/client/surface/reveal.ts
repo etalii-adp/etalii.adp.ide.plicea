@@ -1,5 +1,5 @@
 import type { SurfaceNode } from '../../format/model';
-import { ancestorsOf, type HierarchyIndex } from './layout';
+import { ancestorsOf, type HierarchyIndex } from './columns/layout';
 import { present } from '../../../../../../core/platform/present';
 
 /** What the page changes to show a node: the focus it takes, and the levels it expands, from the top down. */

@@ -3,12 +3,19 @@
    saved as one command over the versions they were read as, one step of Undo, and refused whole, with nothing
    written, where any of them changed meanwhile. An edit that cannot be written is said in the Problems, never
    elsewhere, as is one made while the score is no whole text of LilyPond. */
-import { KEYS, type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { KEYS, type Item, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { addDot, alterBy, makeChord, splitVoices, typedAfter } from '../format/edit';
 import { addStaff, removeStaff } from '../format/staves';
-import { addMark, addSlur, removeMarks, setDuration, toRests, transpose } from '../format/pitches-and-durations';
-import { durationText, type Edited, type Texts } from '../format/settled';
-import { readLily } from '../format/syntax';
+import {
+  addMark,
+  addSlur,
+  removeMarks,
+  setDuration,
+  toRests,
+  transpose,
+} from '../format/reading/pitches-and-durations';
+import { durationText, type Edited, type Texts } from '../format/reading/settled';
+import { readLily } from '../format/reading/syntax';
 import { ownerOf, scoreOf, showAhead } from './shared';
 import { nth, present } from '../../../../../core/platform/present';
 

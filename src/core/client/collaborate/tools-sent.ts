@@ -3,7 +3,7 @@
    it is asked for. What the host sends is taken in by this page as the IDE page takes in a version a project runs
    (common/tools-loaded.ts), and by the worker that holds the shared documents. */
 import { h, type ComponentChild } from 'preact';
-import { $ } from '../common/dom';
+import { $ } from '../portal/dom';
 import type { ToolClient } from '../contract/statement';
 import { PAGE_TOOLS } from '../../loader/client/page-tools';
 import { loadedOfSent, sentIn, sidesOf, type ToolSent } from '../../loader/sent';

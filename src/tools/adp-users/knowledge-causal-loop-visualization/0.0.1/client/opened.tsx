@@ -3,7 +3,7 @@
    is made as the diagram is laid out on its canvas, and made again as it changes; Save as a page, beside the
    breadcrumbs, saves it as a page of its own, as Generate visualization does. */
 import type { VNode } from 'preact';
-import { Nothing, Side, type DeepReadonly, type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { Nothing, Side, type DeepReadonly, type Item, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { CausalLoopDocument } from '../../../knowledge-causal-loop/0.0.1/public';
 import { visualize } from './visualize';

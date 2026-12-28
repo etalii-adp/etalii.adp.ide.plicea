@@ -22,11 +22,11 @@ import {
   registryOfText,
   templateOf,
   written,
-} from '../../model/methods';
+} from '../../format/methods';
 import { tool } from '../../tool';
 import { called, type Place } from './call';
 import { registryAt, servicesAt } from './reflection';
-import { asText } from '../../../../../../core/platform/as-text';
+import { asText } from '../../../../../../core/platform/texts/as-text';
 
 /** Where a request goes, with what goes with every call. */
 export function placeOf(request: NetRequest): Place {

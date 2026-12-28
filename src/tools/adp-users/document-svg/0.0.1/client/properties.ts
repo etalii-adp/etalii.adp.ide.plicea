@@ -13,7 +13,7 @@ import {
   numbered,
   slid,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { SvgBox } from '../document';
 import { saidOf } from './shared';
 import { type SvgDocument, type SvgNode, valueOf } from '../format/read';

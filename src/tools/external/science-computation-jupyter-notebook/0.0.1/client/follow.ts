@@ -1,7 +1,7 @@
 /* Where the cells of a notebook are once somebody else changed its text: a cell is named by its id, or by its place where
    it has none, when it is known again by what it says. Its commands work on the cells by their places, so the cells are
    where they were only while each still has its place. */
-import { type Followed, followWords } from '../../../../../core/client/common/tool/kit';
+import { type Followed, followWords } from '../../../../../core/client/portal/tool/kit';
 import type { NotebookBox } from '../document';
 import { readNotebook } from '../format/model';
 import { cellKey } from './shared';

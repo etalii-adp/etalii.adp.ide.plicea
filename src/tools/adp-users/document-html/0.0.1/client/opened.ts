@@ -19,7 +19,7 @@ import {
   type RichFormat,
   type Tool,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 
 /* HTML as the rich view reads and writes it; a body without a block has one after its end, to type in */
 const HTML: RichFormat<Block> = {

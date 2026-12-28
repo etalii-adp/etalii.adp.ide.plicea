@@ -13,9 +13,9 @@ import {
   tag,
   under,
 } from '../../../../libraries/library-report/0.0.1/public';
-import { elementNamed } from './read-rdl';
-import { BODY, HEADER, KINDS, pageOf, partOf, sectionIn } from './read-items';
-import type { Pen } from './markup';
+import { elementNamed } from './reading/read-rdl';
+import { BODY, HEADER, KINDS, pageOf, partOf, sectionIn } from './reading/read-items';
+import type { Pen } from './writing/markup';
 import { type XmlElement, readXml } from '../../../../libraries/library-xml/0.0.1/public';
 import { lengthOf, pointsOf, unitOf } from './units';
 import { isExpression } from './expression';

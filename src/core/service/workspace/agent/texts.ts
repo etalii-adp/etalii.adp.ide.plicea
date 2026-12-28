@@ -5,7 +5,7 @@
    read and not written, since an item is renamed, moved and drawn on with the functions of the hierarchy. */
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules/names-and-paths';
 import { Refused } from '../../../storage/backend';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import { join } from '../../../disk/errors';
 import type { AgentForm } from '../../../platform/service/agent';
 import type { Node } from '../nodes';

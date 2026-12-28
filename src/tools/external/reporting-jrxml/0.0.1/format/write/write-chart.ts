@@ -13,10 +13,10 @@ import {
   titled as titledName,
   under,
 } from '../../../../../libraries/library-report/0.0.1/public';
-import { readJrxml } from '../read-jrxml';
+import { readJrxml } from '../reading/read-jrxml';
 import { formIn, named, open, setItem, setJava, setSlot } from './edit';
-import { type Form, chartTypeOf, componentOf, numberIn, slotOf } from '../dialect-items';
-import { bandOf, chartPaths, dataForm } from '../dialect';
+import { type Form, chartTypeOf, componentOf, numberIn, slotOf } from '../reading/dialect-items';
+import { bandOf, chartPaths, dataForm } from '../reading/dialect';
 import {
   chartMarkup,
   dataMarkup,
@@ -31,11 +31,11 @@ import {
 } from '../markup';
 import { type XmlElement, elementsOf } from '../../../../../libraries/library-xml/0.0.1/public';
 import { splitOf, written } from '../expression';
-import { MAIN, heldBy } from '../data';
+import { MAIN, heldBy } from '../reading/data';
 import { byDay, typeFor } from '../charts';
-import { elementNamed, textOfCell } from '../read-items';
+import { elementNamed, textOfCell } from '../reading/read-items';
 import { declared, renamed, setLook, setWords } from './write-look';
-import { seriesIn } from '../read';
+import { seriesIn } from '../reading/read';
 import { COMPONENTS, java } from '../markup-items';
 import { newUuid } from '../../disk/values';
 import { groupsIn } from '../runs';

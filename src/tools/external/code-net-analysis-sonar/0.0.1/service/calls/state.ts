@@ -1,6 +1,6 @@
 /* What is known of the analysis of a project: whether it runs, its lines and its report. */
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import type { AnalysisReport, Progress, Step } from '../../model/report';
+import type { AnalysisReport, Progress, Step } from '../../format/report';
 import { type BuildDiagnostic, slashed } from '../../../../../libraries/library-dotnet/0.0.1/public';
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { folderOf } from './local';

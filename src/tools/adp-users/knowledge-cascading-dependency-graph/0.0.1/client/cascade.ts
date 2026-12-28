@@ -16,7 +16,7 @@
    red does not make itself red: red starts at a critical element and cascades along the arrows from there. Then each
    element that is not red is yellow or green by its red inputs. A dependency that names no element, or an element
    itself, counts for nothing. Nothing here draws. */
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument, CascadingElement, CascadingState } from '../document';
 import { present } from '../../../../../core/platform/present';
 

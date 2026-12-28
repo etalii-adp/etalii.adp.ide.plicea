@@ -144,7 +144,7 @@ const file = (page, name) => commit(page).locator('.cm-f', { has: page.locator(`
 const list = (page, name) => commit(page).locator('.cm-l', { has: page.locator(`span:text-is("${name}")`) });
 const menuItem = (page, name) =>
   page.locator('.menu > .mi:visible', { has: page.locator(`:scope > span:text-is("${name}")`) }).last();
-/* what the page said: a notice, or a failure in the Problems (src/core/client/common/ide/failed.ts) */
+/* what the page said: a notice, or a failure in the Problems (src/core/client/portal/ide/failed.ts) */
 const said = page => {
   const all = page.locator('body > .toast span, [data-panel="problems"] .prb > button > span');
   return {

@@ -17,7 +17,7 @@ import {
   UpdateHow,
   type GitSnapshot,
 } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
-import { listsOf } from '../../src/core/git/program/changelists';
+import { listsOf } from '../../src/core/git/program/changes/changelists';
 import { changesOf, changing } from '../../src/core/git/program/run';
 import { parseRefs, parseStatus } from '../../src/core/git/program/answers/parse-status';
 import { WatchedRoot } from '../../src/core/git/program/status/watched-root';

@@ -2,10 +2,10 @@
    that was played last, and below it Play and Pause, the timeline with how busy each part of it was, the speed, and the
    ways to look at the picture. Everything this draws is worked out in opened.ts (useHistory). */
 import type { VNode } from 'preact';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { StatusNote } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
+import { Dropdown, StatusNote } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { SPEEDS } from '../model/history';
+import { SPEEDS } from '../format/history';
 import { BARS, COLOURED, type HistoryView, type Legend as LegendOf } from './opened';
 import { useHistory } from './use-history';
 import { viewWith } from './view-with';
@@ -13,8 +13,7 @@ import { MODES } from './stage';
 
 const Legend = ({ of, legend }: { of: HistoryView; legend: LegendOf }): VNode => (
   <div class="gh-legend">
-    <select
-      class="in"
+    <Dropdown
       aria-label="Colour files by"
       title="What the files are coloured by"
       value={of.by}
@@ -27,7 +26,7 @@ const Legend = ({ of, legend }: { of: HistoryView; legend: LegendOf }): VNode =>
           {label}
         </option>
       ))}
-    </select>
+    </Dropdown>
     <ul aria-label={of.by === 'person' ? 'Contributors who changed files last' : 'File types'}>
       {legend.rows.map(({ name, count, colour }) => (
         <li
@@ -131,8 +130,7 @@ const Bar = ({ of }: { of: HistoryView }): VNode => (
       </div>
       <label class="gh-speed">
         Speed
-        <select
-          class="in"
+        <Dropdown
           value={String(of.speed)}
           disabled={!of.course?.total}
           onChange={event => {
@@ -144,7 +142,7 @@ const Bar = ({ of }: { of: HistoryView }): VNode => (
               {label}
             </option>
           ))}
-        </select>
+        </Dropdown>
       </label>
     </div>
   </div>

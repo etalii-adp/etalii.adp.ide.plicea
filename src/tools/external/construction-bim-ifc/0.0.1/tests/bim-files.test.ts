@@ -4,15 +4,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import { emptyModel, exampleModel } from '../document';
-import { edited } from '../model/edits';
-import { elementsOf, type Element } from '../model/elements';
-import { modelOf, otherForm, readModel, writeModel } from '../model/file';
-import { findingsOf } from '../model/findings';
-import type { Model } from '../model/model';
-import { propertySetsOf } from '../model/properties';
-import { shapeOf } from '../model/shapes';
-import { volumeOf } from '../model/solids';
-import { realWritten, textRead, textWritten } from '../model/step';
+import { edited } from '../format/edits/edits';
+import { elementsOf, type Element } from '../format/elements';
+import { modelOf, otherForm, readModel, writeModel } from '../format/file';
+import { findingsOf } from '../format/findings';
+import type { Model } from '../format/model';
+import { propertySetsOf } from '../format/properties';
+import { shapeOf } from '../format/shapes/shapes';
+import { volumeOf } from '../format/shapes/solids';
+import { realWritten, textRead, textWritten } from '../format/step';
 import { NESTED_XML, OTHER_STEP } from './bim-samples';
 
 const called = (model: Model, name: string): Element =>

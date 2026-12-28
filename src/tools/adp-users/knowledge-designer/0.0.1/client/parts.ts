@@ -10,13 +10,13 @@ import {
   follow,
   still,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { KnowledgeTableDocument, TableProperty, TableView, TablePropertyKind } from '../document';
-import type { Named } from './query';
 import type { Linked } from './linked';
 import type { Reach } from './rollup';
 import type { Outcome } from './operations/views-and-filters';
 import { nth } from '../../../../../core/platform/present';
+import type { Named } from './query/values';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 

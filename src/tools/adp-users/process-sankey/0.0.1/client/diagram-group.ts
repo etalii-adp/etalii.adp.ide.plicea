@@ -8,7 +8,7 @@ import {
   choice,
   numbered,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { SankeyDocument } from '../document';
 import { drop } from '../../../../../core/platform/drop';
 import { COLOURS, DEFAULT_COLOUR, PALETTE, flowColourOf, isHex } from './operations';

@@ -1,6 +1,6 @@
 /* What the designer of test suites, evaluation sets and validation procedures looks like. */
 import type { VNode } from 'preact';
-import { Side, type DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import { Side, type DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { CheckDocument } from './document';
 import { useCheck } from './check';

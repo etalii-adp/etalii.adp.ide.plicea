@@ -1,6 +1,6 @@
 /* Where the elements of a diagram are once somebody else changed it: each is named by its place, and known again by its id,
    so that what is typed, moved or taken away is the element it was meant for. */
-import { type Followed, followIds } from '../../../../../core/client/common/tool/kit';
+import { type Followed, followIds } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument } from '../document';
 import { elementsOf, idOfElement, shownOf } from './operations';
 

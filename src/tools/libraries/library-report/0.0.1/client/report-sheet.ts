@@ -1,7 +1,7 @@
 /* The Properties of the report itself and of its sections. */
 import type { Sheet } from './sheet';
-import { type PropRow, type PropSheet, choice, numbered, typed } from '../../../../../core/client/common/tool/kit';
-import type { PageSize } from '../model/report';
+import { type PropRow, type PropSheet, choice, numbered, typed } from '../../../../../core/client/portal/tool/kit';
+import type { PageSize } from '../format/report';
 import { CM, cm } from './properties';
 
 /* ---- the sheets ------------------------------------------------------------------------------------------------------- */

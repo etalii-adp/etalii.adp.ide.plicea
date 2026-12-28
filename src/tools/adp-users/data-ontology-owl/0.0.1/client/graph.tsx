@@ -14,7 +14,7 @@
 
    Where the ontology's text is no Turtle it shows as it was last read, and nothing can be changed on it. */
 import type { VNode } from 'preact';
-import { Arrow, keyScope, Side, Surface, type Shown } from '../../../../../core/client/common/tool/kit';
+import { Arrow, keyScope, Side, Surface, type Shown } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { NODE } from './layout';

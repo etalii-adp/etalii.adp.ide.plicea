@@ -243,7 +243,7 @@
   },
   {
     "field": "titlebar|app",
-    "either": "<img src=\"[^\"]*common/img/adp-icon\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">|<img class=\"mark-light\" src=\"[^\"]*common/img/adp-mark-light\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\"><img class=\"mark-dark\" src=\"[^\"]*common/img/adp-mark-dark\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">",
+    "either": "<img src=\"[^\"]*portal/img/adp-icon\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">|<img class=\"mark-light\" src=\"[^\"]*portal/img/adp-mark-light\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\"><img class=\"mark-dark\" src=\"[^\"]*portal/img/adp-mark-dark\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">",
     "why": "the mark of ADP in the header of a page is the flat one, drawn in a light and a dark variant of which the theme shows one, where it was the bevelled icon of the site (the flat mark, 2026-12-05)"
   },
   {

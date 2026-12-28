@@ -7,7 +7,7 @@ import {
   type PackagesFound,
   type RestoredProject,
   type SearchFound,
-} from '../../model/nuget';
+} from '../../format/nuget';
 
 /* the most vulnerable versions of a package, and packages brought along, that are named */
 const MOST_NAMED = 10;

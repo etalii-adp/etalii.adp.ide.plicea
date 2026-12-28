@@ -9,8 +9,8 @@ import { across, zoomOf } from './use-music-pages';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { drawPage } from './draw-page';
 import { present } from '../../../../../../core/platform/present';
-import { sounding as soundingNow } from '../play';
-import { addsToSelection, idsOf, moveButton, pickedOf, toggled } from '../../../../../../core/client/common/tool/kit';
+import { sounding as soundingNow } from '../sound/play';
+import { addsToSelection, idsOf, moveButton, pickedOf, toggled } from '../../../../../../core/client/portal/tool/kit';
 
 /* marks the notes, chords and rests that are selected, wherever they are drawn */
 export const mark = (within: Element, picked: string): void => {

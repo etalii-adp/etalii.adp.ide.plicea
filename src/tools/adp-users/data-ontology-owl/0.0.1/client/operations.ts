@@ -1,8 +1,8 @@
 /* What the designer, its Properties and its Toolbox change of an OWL ontology: each a change made on its triples
    (model/edit.ts) and written into the text of its file as one command, which Undo takes back. A change the ontology
    cannot take, as while its text is no Turtle, is said in the Problems, and nothing is written. */
-import type { Item, Shown, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { Editing } from '../model/entities';
+import type { Item, Shown, ToolHost } from '../../../../../core/client/portal/tool/kit';
+import { Editing } from '../format/entities';
 import type { OwlBox } from './shared';
 
 /** Makes a change of the text of a box; false, with why in the Problems, where it cannot be made. */

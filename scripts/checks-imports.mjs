@@ -22,7 +22,7 @@ import {
 } from './checks-shared.mjs';
 
 /* The administration portal is drawn by what the user portal is drawn by (spec 101, SC-008): what both use is in a
-   common folder, and the portal's own folder holds what is its own. So nothing there imports from a page of the user
+   folder both read (src/core/client/portal/), and the portal's own folder holds what is its own. So nothing there imports from a page of the user
    portal, and no file there has the text of a file elsewhere, its comments and its blank space aside. */
 export const admin = 'src/core/client/admin/';
 const USER_PAGES = [
@@ -43,7 +43,7 @@ const MADE = 'plicea:';
 /* Plicea's own sources as texts (scripts/plicea-sources.mjs): no set of tools, and what the Tool builder's worker reads */
 const SOURCES = 'plicea:sources';
 export const GIVES_TOOLS =
-  /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools-packaged\.ts$|^src\/core\/client\/common\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
+  /^src\/core\/(service\/workspace\/tools|client\/worker|client\/portal|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools\/tools-packaged\.ts$|^src\/core\/client\/portal\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* whether the statement an import is in takes types alone */
 const typesOnly = (text, at) => {
   const before = '\n' + text.slice(0, at);
@@ -76,7 +76,7 @@ const PUBLIC_FACE = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/((client|
    (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
 const COLLABORATE_PAGE = 'src/tools/ide/ide-collaboration/';
 const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w/-]+$/;
-const SYMBOLS_READ = /^src\/core\/(storage\/text|client\/common\/symbols)(\.ts)?$/;
+const SYMBOLS_READ = /^src\/core\/(storage\/text|client\/portal\/symbols)(\.ts)?$/;
 /* The page sides of the IDE's git and commit (src/tools/ide/ide-git/, ide-commit/): system tools, which read what the
    storage says of changes, refusals, remotes and times as the kit did, since the kit no longer lends a tool the storage (etalii.adp spec 116, part G) */
 const GIT_PAGE = /^src\/tools\/ide\/ide-(git|commit)\/client\//;
@@ -84,15 +84,15 @@ const GIT_PAGE_READ = /^src\/core\/storage\/(text|remotes|changes|backend)(\.ts)
 const symbolsFace = reached => reached.startsWith(SYMBOLS) && PUBLIC_FACE.test(reached);
 /* The tool kit takes the page's primitives (elements, dragging, keys, popups) from page-base alone, the one module of
    the page a tool draws with (etalii.adp spec 116, FR-020, part G) */
-const KIT = 'src/core/client/common/tool/kit.ts';
-const PAGE_PRIMITIVE = /^src\/core\/client\/common\/(dom|drag|keys|popups)(\/[\w-]+)?(\.tsx?)?$/;
+const KIT = 'src/core/client/portal/tool/kit.ts';
+const PAGE_PRIMITIVE = /^src\/core\/client\/portal\/(dom|drag|keys|dialogs\/popups)(\/[\w-]+)?(\.tsx?)?$/;
 /* what a tool may import of the page: the kit, and the contract; and the records, which know no page: a failure that is
    let go is written down there (ADP-RUNTIME-006) */
-const TOOL_SIDE_OPEN = /^src\/core\/(client\/(common\/tool\/kit|contract\/[\w-]+)|log)(\.ts)?$/;
+const TOOL_SIDE_OPEN = /^src\/core\/(client\/(portal\/tool\/kit|contract\/[\w-]+)|log)(\.ts)?$/;
 /* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
    so no module of a tool, of a designer or of the tools' kit holds one to be imported, and the page's own, tool-host.ts,
    is imported by the page alone */
-const TOOL_HOST = 'src/core/client/common/ide/tool-host';
+const TOOL_HOST = 'src/core/client/portal/ide/tool-host';
 const HOLDS_HOST = /^export (?:const|let|var|function) (?:host|toolHost)\b/m;
 
 /* a tool's page side that imports nothing it may not: the files of the tools, what is open to all of them, and what a
@@ -122,12 +122,12 @@ const RULES = [
   {
     broken: ({ file, reached }) => file.startsWith(admin) && USER_PAGES.some(page => (reached + '/').startsWith(page)),
     says: ({ named }) =>
-      `the administration portal imports ${named}, a page of the user portal; what both use is in a common folder`,
+      `the administration portal imports ${named}, a page of the user portal; what both use is in a folder both read (src/core/client/portal/)`,
   },
   {
     broken: ({ file, named, reached }) => isTool(file) && named.startsWith('.') && !toolMay(file, reached),
     says: ({ named }) =>
-      `a tool imports ${named}; a tool reaches the page through the host it is handed, and src/core/client/common/tool/kit and src/core/client/contract/`,
+      `a tool imports ${named}; a tool reaches the page through the host it is handed, and src/core/client/portal/tool/kit and src/core/client/contract/`,
   },
   {
     broken: ({ file, reached }) => file === KIT && PAGE_PRIMITIVE.test(reached),
@@ -194,7 +194,7 @@ const RULES = [
     broken: ({ file, reached }) =>
       (file.startsWith(CLONE_WORKER) || file.startsWith(git)) &&
       !PLAIN_HELPERS.includes(reached) &&
-      (reached.startsWith('src/core/client/common/ide/') || (inToolFolder(reached) && !isBackendTool(reached))),
+      (reached.startsWith('src/core/client/portal/ide/') || (inToolFolder(reached) && !isBackendTool(reached))),
     says: ({ file, named }) =>
       `${file.startsWith(git) ? 'git' : 'the worker of a clone'} imports ${named}; it runs the program's service, not the IDE's window`,
   },

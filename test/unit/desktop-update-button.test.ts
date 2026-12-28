@@ -1,12 +1,12 @@
 /* A newer version of the desktop app shows as a solid green button (Peter, 2026-12-14) beside the settings button, as a
    JetBrains IDE shows its own (Peter, 2026-12-08), whose menu fetches the new version, opens what is new in it, holds
-   the options and puts it off (src/core/client/common/ide/app-updates.ts). */
+   the options and puts it off (src/core/client/portal/ide/app/app-updates.ts). */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, test } from 'node:test';
-import type { MenuEntry, MenuItem } from '../../src/core/client/common/popups';
-import type { UpdateState } from '../../src/core/client/common/ide/app';
-import { updateLabel, updateMenu } from '../../src/core/client/common/ide/app-update-menu';
+import type { MenuEntry, MenuItem } from '../../src/core/client/portal/dialogs/popups';
+import type { UpdateState } from '../../src/core/client/portal/ide/app/app';
+import { updateLabel, updateMenu } from '../../src/core/client/portal/ide/app/app-update-menu';
 import { nth } from '../../src/core/platform/present';
 
 const holder = globalThis as { window?: { pliceaApp?: unknown } };
@@ -111,8 +111,8 @@ test('while it is downloaded the first line says how far, and once it is in it r
 
 /* every state of the button is filled with the success green of both themes, never the accent's blue (Peter, 2026-12-14) */
 test('the update button is solid green in both themes', () => {
-  const css = readFileSync('src/core/client/common/ide/css/shell.css', 'utf8');
-  const tokens = readFileSync('src/core/client/common/css/tokens.css', 'utf8');
+  const css = readFileSync('src/core/client/portal/ide/css/shell.css', 'utf8');
+  const tokens = readFileSync('src/core/client/portal/css/tokens.css', 'utf8');
   const rule = /#w-update \{([^}]*)\}/.exec(css)?.[1] ?? '';
   assert.match(rule, /background: var\(--success\)/);
   assert.match(rule, /color: var\(--on-success\)/);

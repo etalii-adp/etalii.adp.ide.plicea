@@ -1,5 +1,5 @@
 /* The items the Link dialog finds by a name, in groups. */
-import type { LinkableDocument, LinkableItem, PageReach } from '../../../../../core/client/common/tool/kit';
+import type { LinkableDocument, LinkableItem, PageReach } from '../../../../../core/client/portal/tool/kit';
 import { LINKS_CHANGED, SEP } from './elsewhere';
 import type { LinkGroup, LinkRow } from './dialog-shared';
 import { nth, present } from '../../../../../core/platform/present';

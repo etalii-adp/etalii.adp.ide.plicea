@@ -16,7 +16,7 @@ import {
 
 /* The storage reads what a tool declares of itself (its kind, the shape of its document, what a new item starts with)
    in a page and in the program alike, so a declaration that the storage reaches imports nothing of a
-   page: nothing of src/core/client/common/ and no Preact, its types aside, which are gone once it is built. Each is followed from
+   page: nothing of src/core/client/portal/ and no Preact, its types aside, which are gone once it is built. Each is followed from
    the storage through every file it reaches in a tool's folder. */
 const PAGE_ONLY = /^(preact)(\/|$)/;
 const TYPE_ONLY = /^\s*(import|export)\s+type\b/;
@@ -41,7 +41,7 @@ function readByStorage(texts) {
 }
 /* whether an import, by its name and what it reaches, is of a page */
 const isOfPage = (file, named) =>
-  (reachedBy(file, named) || named).startsWith('src/core/client/common/') || PAGE_ONLY.test(named);
+  (reachedBy(file, named) || named).startsWith('src/core/client/portal/') || PAGE_ONLY.test(named);
 /* Where a declaration of a tool, which the storage reads, imports something of a page, followed through its imports. */
 export function declarationsIn(texts) {
   const found = [];
@@ -61,12 +61,12 @@ export function declarationsIn(texts) {
   return found;
 }
 
-/* What src/core/client/common/tool/ imports, to the end, leaving types aside: none of the modules the window's state is kept in
+/* What src/core/client/portal/tool/ imports, to the end, leaving types aside: none of the modules the window's state is kept in
    or reached through, and not the page's side of the contract. A part of the kit that held state of the window, or
    reached it past the host, would be a second way between a tool and the page. The modules of the contract import
    types alone. */
 const WINDOW =
-  /^src\/core\/client\/common\/(ide\/(state|storage|repaint|open|model|toolbox|edits|kinds|portal|tool-host|shell|views|document-area|docks)|popups|pages)(\/[\w-]+)?(\.tsx?)?$|^src\/core\/storage\/index\.ts$/;
+  /^src\/core\/client\/portal\/(ide\/(state|storage|open|model|edits|kinds|tool-host|window\/(portal|shell|docks)|documents\/(views|document-area))|dialogs\/popups|pages)(\/[\w-]+)?(\.tsx?)?$|^src\/core\/storage\/index\.ts$/;
 /* what one module of the kit or the contract reaches, through its imports and leaving types aside */
 function reachedFromKit(texts, start) {
   const found = [];
@@ -95,7 +95,7 @@ function reachedFromKit(texts, start) {
   }
   return found;
 }
-/* Where the tool kit (src/core/client/common/tool/) reaches, through its imports and leaving types aside, a module
+/* Where the tool kit (src/core/client/portal/tool/) reaches, through its imports and leaving types aside, a module
    that keeps the window's state. */
 export function toolSideIn(texts) {
   return Object.keys(texts)

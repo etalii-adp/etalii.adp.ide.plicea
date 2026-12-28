@@ -2,7 +2,7 @@
    has any, and what can be added there, group by group, with a field that searches it where the one that offers it
    asks for one. */
 import type { VNode } from 'preact';
-import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { type ToolboxView, DRAWS } from './window-shared';
 

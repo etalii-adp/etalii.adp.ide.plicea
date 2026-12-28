@@ -1,8 +1,8 @@
 /* How the canvas of a project's structure is drawn: where each element is on the plane, the curve of each arrow, and how
    large the plane is. The plane is moved by as far as the elements reach left and up, so that one at a negative place
-   shows too. An arrow is the curve every canvas of Plicea draws (common/ide/canvas.ts): between the sides that face
+   shows too. An arrow is the curve every canvas of Plicea draws (portal/ide/canvases/canvas.ts): between the sides that face
    each other, or, where an end is at an anchor, out of or into that anchor the way it leaves. Nothing here draws. */
-import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import { BOX_ANCHORS, type Side } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
 import type { StructureDocument, StructureElement } from '../document';
 import type { FigureAnchor } from '../definition';

@@ -15,7 +15,7 @@ import {
   setPitches,
   toRests,
   transpose,
-} from '../format/pitches-and-durations';
+} from '../format/reading/pitches-and-durations';
 import {
   setClef,
   setDirection,
@@ -24,10 +24,10 @@ import {
   setTime,
   setLyrics,
   staffOfEvent,
-} from '../format/staves-and-signs';
-import { fromKey, scoreOfTexts, type Edited, type Texts } from '../format/settled';
-import { eventsOf } from '../model/place-score';
-import type { MusicEvent, Staff } from '../model/types';
+} from '../format/reading/staves-and-signs';
+import { fromKey, scoreOfTexts, type Edited, type Texts } from '../format/reading/settled';
+import { eventsOf } from '../format/place-score';
+import type { MusicEvent, Staff } from '../format/types';
 import { marksOf, nameOf } from '../format/pitch';
 import { newExampleFile } from '../disk/starter';
 import { entryEdit } from '../client/toolbox';

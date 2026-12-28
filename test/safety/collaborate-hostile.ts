@@ -2,7 +2,7 @@
    the host straight through the channel, with what messages it likes, and keeps what the host answers. The safety
    test bundles it and drives it from the browser. */
 /* the sets a page is given: this runs in a page */
-import '../../src/core/client/common/tools-given';
+import '../../src/core/client/portal/tools-given';
 import { wireOf } from '../../src/core/storage/collaborate/channel';
 import { linkOf } from '../../src/core/storage/collaborate/link';
 

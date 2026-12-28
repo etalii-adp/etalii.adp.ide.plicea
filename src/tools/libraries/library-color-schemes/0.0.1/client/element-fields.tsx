@@ -1,4 +1,5 @@
 /* The fields of the look of one element of a color scheme. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import { EFFECTS, type Effect } from '../scheme';
 import type { VNode } from 'preact';
 import { colorIn } from '../icls';
@@ -173,8 +174,7 @@ export const ElementFields = ({ colors }: { colors: SchemeColors }): VNode => {
         />
         {effect && effectColor ? (
           <>
-            <select
-              class="in"
+            <Dropdown
               value={effect}
               aria-label="Effect"
               disabled={off}
@@ -188,7 +188,7 @@ export const ElementFields = ({ colors }: { colors: SchemeColors }): VNode => {
               {EFFECTS.map(one => (
                 <option value={one}>{EFFECT_LABELS[one]}</option>
               ))}
-            </select>
+            </Dropdown>
             <ColorField
               label="Effect color"
               color={effectColor}

@@ -15,6 +15,9 @@ import { RELAY, SERVICE, bare, src, tools } from './checks-shared.mjs';
 import { admin, hostsIn, importsIn } from './checks-imports.mjs';
 import { formIn } from './checks-form.mjs';
 import { outsideIn } from './checks-outside.mjs';
+import { foldersIn } from './checks-folders.mjs';
+import { filesWithKeys } from './checks-keys.mjs';
+import { lazyIn } from './checks-lazy.mjs';
 import { testsIn } from './checks-tests.mjs';
 import { answersIn, gitReadsIn, isomorphicGitIn, keptIn, openedIn, programGitIn } from './checks-storage.mjs';
 import { exampleNames, exampleNamesIn, kindNamesIn, toolNames } from './checks-names.mjs';
@@ -90,7 +93,9 @@ export function copiesIn(texts) {
   for (const [file, text] of Object.entries(texts)) {
     const same = file.startsWith(admin) && said(text).length >= LEAST && elsewhere.get(said(text));
     if (same) {
-      found.push(`${file}: the text of ${same}, comments aside; what both portals use is in a common folder`);
+      found.push(
+        `${file}: the text of ${same}, comments aside; what both portals use is in a folder both read (src/core/client/portal/)`,
+      );
     }
   }
   return found;
@@ -164,8 +169,11 @@ export async function checkBoundary() {
     ...crossingsIn(texts, crossing),
     ...coreReachesIn(texts, crossing),
     ...singleUsesIn(plain, await allowedBy('single')),
+    ...foldersIn(Object.keys(read)),
+    ...lazyIn(texts),
     ...testsIn(tests),
-    ...longIn(texts, await allowedBy('long')),
+    ...longIn(texts),
+    ...filesWithKeys(),
   ].map(really);
 }
 

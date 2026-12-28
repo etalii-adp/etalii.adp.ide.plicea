@@ -11,8 +11,8 @@ import { readProject, type Part } from '../../src/core/disk/project';
 import { sourcedSet } from '../../src/core/loader/packaged';
 import { provideTools } from '../../src/core/loader/set';
 import type { StoreHost } from '../../src/core/platform/service/store-host';
-import { catalogue } from '../../src/core/service/common/catalogue';
-import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
+import { catalogue } from '../../src/core/service/catalogue';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools/tools-given';
 import { CATALOGUE, ROOTS, TAKEN, everyPart, typeOf, under } from '../support/examples';
 
 const NAMED = present(USER_STATEMENTS.named, 'USER_STATEMENTS.named');

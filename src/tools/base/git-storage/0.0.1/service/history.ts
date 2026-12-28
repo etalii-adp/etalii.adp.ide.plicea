@@ -10,7 +10,7 @@ import {
   lostByReset,
 } from '../../../../ide/ide-git/0.0.1/service/public';
 import { MIDDLE, stoppedIn, pathsOf } from './context';
-import type { GitContext } from './steps';
+import type { GitContext } from './steps/steps';
 import { accountOf, inTurn, type Call } from './host';
 
 /* Has the server answer the calls of git about history: the log, and commits applied, reverted or reset to. */

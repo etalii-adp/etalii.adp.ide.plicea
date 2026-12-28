@@ -1,6 +1,6 @@
 /* What the agent is told of a canvas of Scribbles. */
 import { NO_FILL, type ScribblesObject } from '../../document';
-import { primitiveOf } from '../../client/primitives';
+import { primitiveOf } from '../../client/primitives/primitives';
 import { type Doc, round } from './parts';
 
 const what = (object: ScribblesObject): string =>

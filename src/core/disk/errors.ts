@@ -3,7 +3,7 @@
    Nothing here reads a disk. */
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules/names-and-paths';
 import { GROUP_TYPE } from '../loader/system';
-import { textOrder } from '../platform/order';
+import { textOrder } from '../platform/texts/order';
 import { nth } from '../platform/present';
 
 export type ErrorCode =

@@ -1,7 +1,7 @@
 /* What the page knows of a .NET solution before it opens: the ways it shows in and the small picture of its cards. Its
    text is the code editor's (a solution file is XML); its projects, folders and configurations are the designer's (opened.tsx), which is loaded,
    with the reader of solution files, the first time a solution is opened. */
-import { later } from '../../../../../core/client/common/tool/kit';
+import { later } from '../../../../../core/client/portal/tool/kit';
 
 export const view = later(() => import('./opened.tsx'));
 

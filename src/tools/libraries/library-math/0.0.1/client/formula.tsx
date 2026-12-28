@@ -10,33 +10,11 @@ import { pathKey, type Path } from '../formula';
 import { FOLD } from '../sheet';
 import { readXml, type XmlNode } from '../xml';
 import { present } from '../../../../../core/platform/present';
-
-/* what the drawing marks besides the formula itself */
-export interface Marks {
-  /* the folds drawn open, by name; the others show their name */
-  readonly open?: ReadonlySet<string>;
-  /* the items to mark, by the key of their row and their place: as a definition, a use or a problem */
-  readonly marked?: ReadonlyMap<string, string>;
-}
+import { placed, safeAttributes, type Marks, GROUP_TAGS, TAGS, ELEMENTS } from './formula';
 
 /* an element of MathML or HTML, made with its attributes and children */
 export const el = (tag: string, props: Record<string, unknown>, ...children: ComponentChildren[]): VNode =>
   h(tag, props, ...children) as VNode;
-
-const placeKey = (path: Path, at: number): string => `${pathKey(path)}#${at}`;
-/** The key a place of an item is marked by. */
-export const markKey = placeKey;
-
-/* the attributes of an item that place it */
-const placed = (path: Path, at: number, marks: Marks, more: Record<string, string> = {}): Record<string, string> => {
-  const mark = marks.marked?.get(placeKey(path, at));
-  return {
-    'data-r': pathKey(path),
-    'data-i': String(at),
-    ...more,
-    ...(mark ? { class: ((more.class ?? '') + ' ' + mark).trim() } : {}),
-  };
-};
 
 /* a row as the children of the element that holds it; an empty one is the square of an empty slot */
 function rowNodes(row: Row, path: Path, marks: Marks): VNode[] {
@@ -110,60 +88,6 @@ export function itemNode(item: Item, path: Path, at: number, marks: Marks): VNod
       );
   }
 }
-const TAGS: Readonly<Record<string, string>> = {
-  frac: 'mfrac',
-  root: 'mroot',
-  sup: 'msup',
-  sub: 'msub',
-  subsup: 'msubsup',
-  under: 'munder',
-  over: 'mover',
-  underover: 'munderover',
-};
-const GROUP_TAGS = new Set(['mrow', 'mstyle', 'mpadded', 'mphantom', 'menclose', 'merror']);
-
-/* the elements of MathML Core and the few of MathML 3 that browsers draw; nothing else of a file is drawn */
-const ELEMENTS = new Set([
-  'math',
-  'mi',
-  'mn',
-  'mo',
-  'mtext',
-  'ms',
-  'mspace',
-  'mrow',
-  'mfrac',
-  'msqrt',
-  'mroot',
-  'msup',
-  'msub',
-  'msubsup',
-  'munder',
-  'mover',
-  'munderover',
-  'mmultiscripts',
-  'mprescripts',
-  'none',
-  'mtable',
-  'mtr',
-  'mtd',
-  'mstyle',
-  'mpadded',
-  'mphantom',
-  'menclose',
-  'merror',
-  'semantics',
-  'annotation',
-  'maction',
-  'mlabeledtr',
-  'mfenced',
-]);
-/* the attributes that only say how something looks */
-const ATTRIBUTES =
-  /^(mathvariant|mathsize|mathcolor|mathbackground|displaystyle|scriptlevel|fence|separator|stretchy|symmetric|largeop|movablelimits|accent|accentunder|lspace|rspace|minsize|maxsize|linethickness|width|height|depth|voffset|columnalign|rowalign|columnspan|rowspan|columnspacing|rowspacing|columnlines|rowlines|frame|notation|open|close|separators|form|dir|display)$/;
-/** The attributes of an item that may be drawn: those that say how it looks, never a handler, a link or a style. */
-export const safeAttributes = (attributes: Readonly<Record<string, string>>): Record<string, string> =>
-  Object.fromEntries(Object.entries(attributes).filter(([name]) => ATTRIBUTES.test(name)));
 
 /** Markup kept as written, drawn as the elements of MathML it holds. */
 export function rawNodes(xml: string): Array<VNode | string> {

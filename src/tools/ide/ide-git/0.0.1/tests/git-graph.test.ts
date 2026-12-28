@@ -1,8 +1,8 @@
-/* The graph of the Git log and the labels on its commits (src/core/client/common/ide/git-graph.ts), from commits alone. */
+/* The graph of the Git log and the labels on its commits (src/core/client/portal/ide/git-graph.ts), from commits alone. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { commitKey, graphOf, labelsOf, rowFinder, ROW_HEIGHT } from '../client/git-graph';
-import type { Commit, GitRef } from '../../../../../core/client/common/tool/kit';
+import type { Commit, GitRef } from '../../../../../core/client/portal/tool/kit';
 import { standIn } from '../../../../../../test/support/stand-in';
 import { nth } from '../../../../../core/platform/present';
 

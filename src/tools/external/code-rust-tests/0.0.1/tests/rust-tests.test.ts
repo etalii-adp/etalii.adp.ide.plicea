@@ -4,7 +4,7 @@
    of its own that failed. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { runOf, type Discovered, type Tested, type TestResult } from '../../../../libraries/library-rust/0.0.1/public';
 import { cratesAt, discover, isDocs, ownersOf, resultsAt, runTests, tookAt } from '../client/tests';
 import { standIn } from '../../../../../../test/support/stand-in';

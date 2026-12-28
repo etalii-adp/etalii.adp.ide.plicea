@@ -5,7 +5,7 @@ import { refuse, NOT_HERE, SENDS_NOTHING, type Answering } from './repository';
 import type { Repository } from './repository/repository-class';
 import { localRemote } from './local-remote';
 import git from 'isomorphic-git';
-import { asText } from '../../platform/as-text';
+import { asText } from '../../platform/texts/as-text';
 import { nonEmpty } from '../../platform/present';
 
 /* How the browser's git answers the rows about remotes: add and remove them, fetch, pull and push. */

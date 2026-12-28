@@ -14,7 +14,7 @@
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
+import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/portal/tool/kit';
 import {
   addFolder,
   addProject,

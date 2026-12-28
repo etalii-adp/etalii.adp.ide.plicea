@@ -8,7 +8,7 @@ import {
   type Item,
   type PropGroup,
   type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { chosenOf, withChosen } from '../document';
 import { projectsOffered } from './live';
 import { nonEmpty } from '../../../../../core/platform/present';

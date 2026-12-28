@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import './no-page';
-import { perView, toolBy } from '../../src/core/client/common/tool/parts';
-import type { Item, ToolHost } from '../../src/core/client/common/tool/kit';
+import { perView, toolBy } from '../../src/core/client/portal/tool/parts';
+import type { Item, ToolHost } from '../../src/core/client/portal/tool/kit';
 import { standIn } from '../support/stand-in';
 
 const area = (): HTMLElement => standIn<HTMLElement>();

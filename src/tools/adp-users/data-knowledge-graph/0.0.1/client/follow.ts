@@ -1,6 +1,6 @@
 /* Where the types, the relation types and the relations of a graph are once somebody else changed it: they are named by
    their places, and known again by what they say; a node is named by its id. */
-import { followWords } from '../../../../../core/client/common/tool/kit';
+import { followWords } from '../../../../../core/client/portal/tool/kit';
 import type { KnowledgeGraphDocument } from '../document';
 
 export const followElements = followWords<KnowledgeGraphDocument>(doc => [

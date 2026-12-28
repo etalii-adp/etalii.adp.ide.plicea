@@ -8,7 +8,7 @@
    a drag from the right one (out) to another element makes that one depend on it, from the left one (in) the other way
    round; let go on the empty canvas, it makes a new element there as well, as one change. With the way Relation a drag
    from anywhere on an element draws as its right anchor does. It is selected in as every canvas is
-   (common/tool/shared/select.ts), and moved with the canvas's one mouse map: a click selects, Shift or Ctrl adds, a
+   (portal/tool/kit/controls/select.ts), and moved with the canvas's one mouse map: a click selects, Shift or Ctrl adds, a
    frame drawn on the empty canvas selects what it touches, a drag moves what is selected, and the right button moves
    the canvas and opens the context menu. F2 or a double click renames an element in place, Tab adds an element to the
    right of the one selected and Enter one under it, the arrows move what is selected, and Delete, the Edit menu's,
@@ -31,7 +31,7 @@ import {
   onPlane,
   type Shown,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, type Together, colourOf } from './opened';
 import { useCascading } from './use-cascading';

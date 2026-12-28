@@ -4,7 +4,7 @@
    every window. */
 import { Refused } from '../../../storage/backend';
 import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
-import type { Call } from '../../common/core';
+import type { Call } from '../../calls/core';
 import type { Workspace } from '../stores/shared';
 import type { AgentTool } from './function';
 

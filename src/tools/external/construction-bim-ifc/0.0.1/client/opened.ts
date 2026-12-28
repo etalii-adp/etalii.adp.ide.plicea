@@ -1,6 +1,6 @@
 /* What the page of a BIM model does (the template that draws it is opened.tsx): it reads the file, keeps what is
    selected, which storey shows and in which views, and makes every change through the edits of the model
-   (../model/edits.ts), the same ones the agent makes. */
+   (../format/edits/edits.ts), the same ones the agent makes. */
 import type { VNode } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
@@ -17,16 +17,16 @@ import {
   type Presence,
   type Shown,
   type Tool,
-} from '../../../../../core/client/common/tool/kit';
-import { asText } from '../../../../../core/platform/as-text';
+} from '../../../../../core/client/portal/tool/kit';
+import { asText } from '../../../../../core/platform/texts/as-text';
 import { emptyModel } from '../document';
-import { elementIn, elementsOf, storeysOf } from '../model/elements';
-import { modelOf } from '../model/file';
-import type { Model } from '../model/model';
+import { elementIn, elementsOf, storeysOf } from '../format/elements';
+import { modelOf } from '../format/file';
+import type { Model } from '../format/model';
 import { menuOf } from './menu';
 import { addEntry, kindIn, showingOf } from './operations';
 import { sectionsOf, sectionWith, type Row, type Section } from './outline';
-import { type PlanProps, endOf } from './plan';
+import { type PlanProps, endOf } from './plan/plan';
 import { severalSheet, sheetOf } from './properties';
 import type { RoomProps } from './room';
 import { OFFERS, WAYS } from './toolbox.tsx';

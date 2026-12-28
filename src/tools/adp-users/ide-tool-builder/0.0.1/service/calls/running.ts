@@ -13,9 +13,9 @@ import {
   standingSaid,
   testedSaid,
   triedSaid,
-} from '../../model/answers';
-import { findingsOf } from '../../model/findings';
-import type { Built, Checked, CodeFinding, Tested, Tried } from '../../model/work';
+} from '../../format/answers';
+import { findingsOf } from '../../format/findings';
+import type { Built, Checked, CodeFinding, Tested, Tried } from '../../format/work';
 import { tellCame, tellChanged, tellFindings, tellTests } from './telling';
 import { ask, codeOf, filesIn, follow, joined, mayRun, pathIn, type Work, workOf } from './code';
 

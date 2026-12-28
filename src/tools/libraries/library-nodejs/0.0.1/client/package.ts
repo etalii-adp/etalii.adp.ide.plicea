@@ -4,7 +4,7 @@
    tools' checks; a change that is refused goes there too, as a failure of the item. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
-import type { Shown } from '../../../../../core/client/common/tool/kit';
+import type { Shown } from '../../../../../core/client/portal/tool/kit';
 import { readPackageJson } from '../read-package-json';
 import { removeDependency, removeScript, setDependency, setField, setScript, type PackageField } from '../package-json';
 import type { PackageBox, PackageJson } from '../package-shapes';

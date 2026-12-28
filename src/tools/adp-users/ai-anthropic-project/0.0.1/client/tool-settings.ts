@@ -4,7 +4,7 @@
    program keeps it for the person or for the host instance, never in a project, a workspace or a browser, and the
    page learns only whether one is set. What names something on the person's own computer, and the source itself, only
    the person or the host instance sets. */
-import type { ToolHost, ToolSetting } from '../../../../../core/client/common/tool/kit';
+import type { ToolHost, ToolSetting } from '../../../../../core/client/portal/tool/kit';
 import { SETTING } from '../format/settings';
 import { kind } from '../tool';
 

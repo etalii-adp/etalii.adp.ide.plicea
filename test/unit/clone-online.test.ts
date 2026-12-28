@@ -18,7 +18,7 @@ import { browserGit } from '../../src/core/git/browser';
 import { online } from '../../src/core/client/worker/online-class';
 import type { CloneState, Online } from '../../src/core/client/worker/online';
 import { portSocket, type PortSocket } from '../../src/core/service/backends/worker/port-socket';
-import { Wire } from '../../src/core/service/backends/common/wire/client';
+import { Wire } from '../../src/core/service/backends/wire/client';
 import { Admin, AdminState } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';
 import { Git } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
 import { Identity } from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
@@ -413,7 +413,7 @@ test('every account has Examples and Default, and adds, renames and deletes work
 
 test('the worker reads the author of commits by the keys of the Settings dialog', () => {
   /* the page's module draws, and is read as text here */
-  const page = fs.readFileSync('src/core/client/common/ide/layered.ts', 'utf8');
+  const page = fs.readFileSync('src/core/client/portal/ide/dialogs/layered.ts', 'utf8');
   assert.ok(page.includes(`export const AUTHOR_NAME = '${AUTHOR_NAME}';`));
   assert.ok(page.includes(`export const AUTHOR_EMAIL = '${AUTHOR_EMAIL}';`));
 });

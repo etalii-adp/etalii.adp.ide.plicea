@@ -8,11 +8,11 @@
    that is refused goes there too, as a failure of the item (host.problems.failed); a script that starts and ends is
    said in a toast. */
 import { useEffect, useState } from 'preact/hooks';
-import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/portal/tool/kit';
 import { hearItem, startOutput, type Started } from '../../../../ide/ide-console/0.0.1/client/public';
-import { EXITED, type Built, type RunExited, type StartedRun, type Tested } from '../calls';
 import { ENDED, OUTPUTS, STARTED, scriptOutput, type WorkEnded, type WorkStarted } from '../following';
 import type { BuildDiagnostic, TestResult, TestRun } from '../results';
+import { EXITED, type Built, type RunExited, type StartedRun, type Tested } from '../calls/results';
 
 /** What is done to an item now. */
 export type Doing = 'install' | 'build' | 'test' | 'run';

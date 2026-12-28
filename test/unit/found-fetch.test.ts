@@ -1,5 +1,5 @@
 /* What a setting of a tool offers to put right, as the Settings dialog asks it (etalii.adp spec 126, FR-023 to FR-026;
-   src/core/service/workspace/tool-calls.ts, tool-programs.ts), with the language of the tests: the offer is said with
+   src/core/service/workspace/tools/tool-calls.ts, tool-programs.ts), with the language of the tests: the offer is said with
    its label; asked for, the fetch tells how far it is and the setting takes the program, which is in the tool's own
    folder of programs; such a program can be taken away again, and only such a one; a fetch that is cancelled or fails
    leaves nothing behind, and only one that failed is told to the Problems. */

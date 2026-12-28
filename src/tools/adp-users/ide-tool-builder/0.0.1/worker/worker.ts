@@ -2,7 +2,7 @@
    Plicea's own sources, which it holds with the compiler, and answers what an agent asks of those sources. The compiler
    and the sources are unpacked when they are first asked for. */
 import type { ToolWork } from '../../../../../core/platform/service/tool-work';
-import type { Asked, Built, Checked, Said, ToolCode } from '../model/work';
+import type { Asked, Built, Checked, Said, ToolCode } from '../format/work';
 import { found, guide, listed, readOf, toolsOf } from './api';
 import { packaged } from './build';
 import { codeFindings } from './check';

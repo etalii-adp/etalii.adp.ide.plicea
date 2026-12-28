@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { present } from '../../../../../core/platform/present';
-import type { Item } from '../../../../../core/client/common/tool/kit';
+import type { Item } from '../../../../../core/client/portal/tool/kit';
 import { Storage, type ProjectStorage } from '../../../../../core/storage';
 import type { Opened } from '../../../../../core/service/workspace/stores/opened';
 import { until } from '../../../../../../test/support/real-files';

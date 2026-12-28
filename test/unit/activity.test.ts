@@ -1,8 +1,8 @@
-/* Work that nobody waits for gives way to what a page asks for (src/core/service/common/activity.ts): the files of a
+/* Work that nobody waits for gives way to what a page asks for (src/core/service/calls/activity.ts): the files of a
    large project are looked at once nothing was asked for a moment, and never later than the time it gives way in all. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activityFor, asked, GIVES_WAY_MS, QUIET_MS, quiet } from '../../src/core/service/common/activity';
+import { activityFor, asked, GIVES_WAY_MS, QUIET_MS, quiet } from '../../src/core/service/calls/activity';
 
 /* a clock that moves only as the work waits */
 function clockOf(): { now: () => number; wait: (ms: number) => Promise<void>; at: number } {

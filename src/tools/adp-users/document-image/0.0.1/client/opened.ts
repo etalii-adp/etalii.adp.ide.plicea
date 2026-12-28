@@ -14,7 +14,7 @@ import {
   slid,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { MOST_SHARED, type Mark, type MarkKind, REDUCED } from '../document';
 import { COLOURS, COLOUR_NAMES, MARK_LABELS, changeMark, isColour, removeMarks } from './operations';
 import { CROP } from './stage';
@@ -22,7 +22,7 @@ import { type Making, type NoPicture, type Picture, type Session, sessionNow, se
 import type { VNode } from 'preact';
 import { MEDIA_TYPES, imageInfo, jpegParts, keptOf } from '../../../../libraries/library-image/0.0.1/client/public';
 import { earlierImage } from '../format/earlier';
-import { base64Of, bytesOf } from '../../../../../core/platform/base64';
+import { base64Of, bytesOf } from '../../../../../core/platform/texts/base64';
 import { fileOf } from './drawn';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { nonEmpty, nth, present } from '../../../../../core/platform/present';
@@ -337,3 +337,12 @@ export function useSession({ host, item, doc, together }: ImageShown, refused: (
   }, [session, text, guest]);
   return session;
 }
+
+/* what the page says of a file it cannot show as a picture */
+export const NONE: Readonly<Record<NoPicture['is'], string>> = {
+  empty: 'This file is empty. Drop a picture here, or choose one from this computer.',
+  unknown: 'This file is no PNG, JPEG, BMP or GIF picture, whatever its name says.',
+  broken: 'This picture is damaged, and cannot be shown.',
+  earlier:
+    'This image was made with an earlier version of this tool, which kept what was drawn beside the picture. Make a picture file of it to go on working on it.',
+};

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readSettings, writeSettings } from '../../src/core/disk/write-settings';
-import { kinds } from '../../src/core/service/common/catalogue/kinds';
+import { kinds } from '../../src/core/service/catalogue/kinds';
 
 const OLD = [
   '# Shared settings of this folder. Committed with the project.',

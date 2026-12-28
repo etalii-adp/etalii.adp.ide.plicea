@@ -211,11 +211,11 @@ export function withApis(text: string, path: string, wanted: Readonly<Record<str
   const prim = readUsd(text).byPath.get(path);
   const now = prim ? textsOf(metaOf(prim.metadata, 'apiSchemas')?.value) : [];
   let next = [...now];
-  for (const [api, on] of Object.entries(wanted)) {
-    if (on === true && !next.includes(api)) {
-      next.push(api);
+  for (const [schema, on] of Object.entries(wanted)) {
+    if (on === true && !next.includes(schema)) {
+      next.push(schema);
     } else if (on === false) {
-      next = next.filter(one => one !== api);
+      next = next.filter(one => one !== schema);
     }
   }
   return setPrimMeta(text, path, 'apiSchemas', next.length ? `[${next.map(textSaid).join(', ')}]` : null, 'prepend');

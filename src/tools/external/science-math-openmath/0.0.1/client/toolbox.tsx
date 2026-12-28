@@ -1,7 +1,7 @@
 /* What each entry of an OpenMath sheet's Toolbox looks like (toolbox.ts says what it does): a symbol drawn as the
    formula it makes, with its empty places, by the browser's MathML. */
 import type { VNode } from 'preact';
-import type { ToolboxGroup } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
 import { Formula } from '../../../../libraries/library-math/0.0.1/client/public';
 import type { SymbolEntry } from '../format/dictionaries';
 import { notationsNow } from './shared';

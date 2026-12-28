@@ -8,10 +8,10 @@ import type {
   ToolServiceHost,
 } from '../../../../../core/platform/service/tool-service';
 import type { ToolCall, ToolCalls } from '../../../../../core/platform/service/tool-call';
-import type { Body, Said, Talk } from '../model/answer';
-import { bytesOf } from '../model/bytes';
+import type { Body, Said, Talk } from '../format/answer';
+import { bytesOf } from '../format/bytes';
 import type { MessageForm, NetRequest } from '../document';
-import { filled, withoutSecrets } from '../model/variables';
+import { filled, withoutSecrets } from '../format/variables';
 import { args, idIn, keyOf, REQUEST, requestIn, secretsOf, tell, worded, type DocumentOf } from './request';
 import { talkSaid } from './said';
 import { bodyOf, noteOf } from './sockets';

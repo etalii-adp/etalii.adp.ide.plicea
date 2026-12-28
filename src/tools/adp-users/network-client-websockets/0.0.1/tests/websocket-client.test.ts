@@ -7,11 +7,11 @@ import { WebSocketServer } from 'ws';
 import type { ToolCall } from '../../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { closeTalks, type Talk } from '../../../../libraries/library-network-client/0.0.1/public';
-import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/model/findings';
-import { textIn } from '../../../../libraries/library-network-client/0.0.1/model/rules';
+import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/format/findings';
+import { textIn } from '../../../../libraries/library-network-client/0.0.1/format/rules';
 import { clientHost, made, one } from '../../../../libraries/library-network-client/0.0.1/tests/client-host';
 import { newExampleFile } from '../disk/starter';
-import { protocol } from '../model/protocol';
+import { protocol } from '../format/protocol';
 import { calls } from '../service/calls/calls';
 import { nth } from '../../../../../core/platform/present';
 

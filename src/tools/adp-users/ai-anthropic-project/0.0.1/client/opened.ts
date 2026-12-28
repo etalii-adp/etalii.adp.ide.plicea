@@ -2,7 +2,7 @@ import type { Thread, Message } from '../format/read';
 import type { RefObject } from 'preact';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { type VNode, h } from 'preact';
-import { draw, type Tool, type ToolHost, type Item, follow } from '../../../../../core/client/common/tool/kit';
+import { draw, type Tool, type ToolHost, type Item, follow } from '../../../../../core/client/portal/tool/kit';
 import { chosenOf, type ClaudeProjectDocument, type ChosenProject } from '../document';
 import { keySet, sourceOf } from './tool-settings';
 import type { Window, Usage, NoUsage } from '../format/read';

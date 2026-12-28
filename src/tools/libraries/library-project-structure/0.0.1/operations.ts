@@ -1,7 +1,7 @@
 /* What a person does to the canvas of a project's structure, with the Toolbox, the Properties, the keys, the menus and
    the pointer: each changes a document. The agent changes one with these as a person does, so nothing here reads a
    page. An element and an arrow are marked by their ids. */
-import type { DeepReadonly, Point } from '../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Point } from '../../../../core/client/portal/tool/kit';
 import type {
   FigureElement,
   NoteElement,
@@ -14,7 +14,7 @@ import { newShortGuid } from '../../../../core/platform/ids';
 import type { TypeForm } from './source';
 import { shortName } from './source';
 import type { Figure } from './definition';
-import { figureOf, figureOfForm, PLAIN } from './figures';
+import { figureOf, figureOfForm, PLAIN } from './figures/figures';
 import { drop } from '../../../../core/platform/drop';
 
 type Doc = StructureDocument;

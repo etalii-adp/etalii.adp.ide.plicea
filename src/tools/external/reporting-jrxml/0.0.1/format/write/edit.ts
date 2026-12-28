@@ -10,11 +10,11 @@ import {
   tag,
   under,
 } from '../../../../../libraries/library-report/0.0.1/public';
-import { elementNamed } from '../read-items';
-import { bandOf } from '../dialect';
-import { type Form, type Slot, formOf, slotOf } from '../dialect-items';
+import { elementNamed } from '../reading/read-items';
+import { bandOf } from '../reading/dialect';
+import { type Form, type Slot, formOf, slotOf } from '../reading/dialect-items';
 import { written } from '../expression';
-import { MAIN, subsIn } from '../data';
+import { MAIN, subsIn } from '../reading/data';
 import { elementsOf } from '../../../../../libraries/library-xml/0.0.1/public';
 import { newUuid } from '../../disk/values';
 

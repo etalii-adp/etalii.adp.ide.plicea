@@ -2,7 +2,7 @@
    and times as LilyPond names them and as they are drawn, where a pitch stands on a staff, the accidentals a key holds,
    and the signs of Bravura that articulations, ornaments and fermatas are drawn with. */
 import type { Clef } from '../../../../../libraries/library-vexflow/0.0.1/client/public';
-import type { Pitch } from '../../model/types';
+import type { Pitch } from '../../format/types';
 
 /* LilyPond's names of clefs, as the clefs drawn */
 const CLEFS: Record<string, Clef> = {
@@ -58,7 +58,7 @@ export const pitchAt = (position: number, clef: Clef): { step: number; octave: n
   return { step: steps - octave * 7, octave };
 };
 
-export { fifthsOf, keyAlterations } from '../../model/keys';
+export { fifthsOf, keyAlterations } from '../../format/keys';
 
 /* a time as drawn: 4/4 and 2/2 as LilyPond draws them by default */
 export const timeShown = (time: string): string => (time === '4/4' ? 'C' : time === '2/2' ? 'C|' : time);

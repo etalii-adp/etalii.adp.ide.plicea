@@ -1,5 +1,5 @@
 /* The primitives a shape of a drawing is made of, as descriptions (spec 100, research R10;
-   src/tools/adp-users/knowledge-scribbles/0.0.1/client/primitives.ts and one file a group beside it): what the tool offers, and
+   src/tools/adp-users/knowledge-scribbles/0.0.1/client/primitives/primitives.ts and one file a group beside it): what the tool offers, and
    the rules every description keeps, so that one more is one more description and nothing else. */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ import {
   SIDES,
   spelled,
   stretched,
-} from '../client/primitives';
+} from '../client/primitives/primitives';
 import { userTools } from '../../../../../core/loader/set';
 import { leading, nth, present } from '../../../../../core/platform/present';
 

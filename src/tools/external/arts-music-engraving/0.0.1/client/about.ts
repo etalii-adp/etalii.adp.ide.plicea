@@ -1,6 +1,6 @@
 /* What the Properties of a score say of it when nothing in it is selected (Peter's ask, 2026-12-16): the words of its
    header, its title among them, which the pages no longer show in a row of their own above them. */
-import type { Item, PropGroup, PropRow } from '../../../../../core/client/common/tool/kit';
+import type { Item, PropGroup, PropRow } from '../../../../../core/client/portal/tool/kit';
 import { lastScore } from './shared';
 import { present } from '../../../../../core/platform/present';
 

@@ -1,10 +1,10 @@
 /* What the calls of SNMP Devices answer, in words for the agent: the objects by the names the document knows them by, and
    the devices by theirs. */
 import type { Held, MibObject, SnmpDocument } from '../../document';
-import type { Applied, Change, Compared } from '../../model/changes';
-import { calledAs, columnsOf, mibOf, tableOf, type Mib } from '../../model/mib';
-import { after, isUnder } from '../../model/oid';
-import { said, type Value } from '../../model/values';
+import type { Applied, Change, Compared } from '../../format/changes';
+import { calledAs, columnsOf, mibOf, tableOf, type Mib } from '../../format/mib';
+import { after, isUnder } from '../../format/oid';
+import { said, type Value } from '../../format/values';
 import type { Reading } from './reading';
 import { nth } from '../../../../../../core/platform/present';
 

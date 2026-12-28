@@ -3,7 +3,7 @@
    moment it is said what is being built: what is usual for that kind is in them, so a project can be made on any step
    and is the one that walking every step and changing nothing makes. Nothing here draws or keeps anything. */
 import type { Answers } from './choices';
-import { SOFTWARE } from '../../platform/kind';
+import { SOFTWARE } from '../../platform/kind/wizard';
 
 /* Whether a name and what is said of it hold every typed word, in any order and case. Nothing typed matches all. */
 export const matches = (sought: string, ...texts: readonly string[]): boolean => {

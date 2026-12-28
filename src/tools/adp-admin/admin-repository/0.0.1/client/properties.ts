@@ -1,7 +1,7 @@
 /* What a repository takes on disk, as the Properties show it: of a repository, and, summed, of the workspace it is in
    (admin-workspace takes it through this tool's public face). It is made of a repository's facts alone, so it is this
    tool's, and the workspace tool depends on this one and never the other way. */
-import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { calculate, detailsOf, sizeOf, sizeWords, stop, when } from './facts';
 
 export const sizeGroup = (item: Item, host: ToolHost): PropGroup => {

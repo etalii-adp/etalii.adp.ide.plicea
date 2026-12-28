@@ -1,6 +1,6 @@
 /* What the Properties say of a Markdown document (spec 107, FR-012): the outline of its headings, each bringing its
    heading into sight, and the number of its words. */
-import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { headingWords } from '../document';
 import { nth, present } from '../../../../../core/platform/present';
 

@@ -20,9 +20,9 @@ import { type NetDocument, type NetRequest, type Rule, emptyDocument } from '../
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { rulesOf, useSecrets, useSuggestions } from './rules-of';
 import { newShortGuid } from '../../../../../core/platform/ids';
-import { addRequest, copyRequest, moveRequest, setField } from '../model/edits';
-import { COMPARISONS, tabsOf } from '../model/protocol';
-import type { MenuEntry } from '../../../../../core/client/common/tool/kit';
+import { addRequest, copyRequest, moveRequest, setField } from '../format/edits';
+import { COMPARISONS, tabsOf } from '../format/protocol';
+import type { MenuEntry } from '../../../../../core/client/portal/tool/kit';
 import { nonEmpty, nth } from '../../../../../core/platform/present';
 
 /** Works out what the page draws of a document of a network client. */

@@ -8,6 +8,7 @@ import { guideRules } from './lint-rules-guide.mjs';
 import { securityRules } from './lint-rules-security.mjs';
 import { expressionOf, isSaid } from './lint-rules-shared.mjs';
 import { slipRules } from './lint-rules-slips.mjs';
+import { viewRules } from './lint-rules-views.mjs';
 
 /* How a regular expression goes back over its text more than once, or nothing: `exponential` or `polynomial`. */
 export function slowness(expression) {
@@ -343,6 +344,7 @@ export default {
   meta: { name: 'plicea' },
   rules: {
     ...architectureRules,
+    ...viewRules,
     ...guideRules,
     ...securityRules,
     ...slipRules,

@@ -1,7 +1,7 @@
 /* How the page changes a model: every change, made on the plan, in the 3D view, in the Properties, the Toolbox or a
    menu, runs through here as one step of Undo, and what cannot be done is said in the Problems. */
-import { pickedOf, type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
-import { edited, type Edit } from '../model/edits';
+import { pickedOf, type Item, type ToolHost } from '../../../../../core/client/portal/tool/kit';
+import { edited, type Edit } from '../format/edits/edits';
 
 /** The document as the page has it: the text of the file. */
 export interface Box {

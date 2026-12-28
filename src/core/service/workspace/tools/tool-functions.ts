@@ -1,0 +1,67 @@
+/* The functions the tools without a kind offer the agent on no document (src/core/platform/service/functions.ts), as
+   the agent a person set is offered them (agent/tools.ts): named after the tool, held to their parameters there, and
+   handed what the tool may reach for the person the agent works for. A tool a level switched off on Settings > Tools
+   offers none. Nothing here tells the agent a secret: a function is answered with what it says. */
+import { userTools } from '../../../loader/set';
+import type { ToolFunctionHost } from '../../../platform/service/functions';
+import type { Account } from '../accounts';
+import type { AgentTool } from '../agent/function';
+import type { AgentFunctionMeta } from '../../../platform/service/agent';
+import { accountSecretsFile, hostSecretsFile, secretsIn } from '../stores/secrets';
+import { toolLevelsFor, toolSettingsFor } from '../stores/layers/serve-layers';
+import type { Opened } from '../stores/opened';
+import type { Workspace } from '../stores/shared';
+import { settingIn } from './tool-host';
+import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
+
+/** The functions of the tools without a kind, as the agent of an account in a project is offered them, each with what
+    it tells the agent beside its description, which agent/tools.ts says in it (toldOf). */
+export async function namedFunctionTools(
+  workspace: Workspace,
+  account: Account,
+  project: Opened,
+): Promise<Array<AgentTool & { readonly meta: AgentFunctionMeta }>> {
+  const all = userTools().functions ?? [];
+  const tools: Array<AgentTool & { readonly meta: AgentFunctionMeta }> = [];
+  for (const one of all) {
+    const levels = await toolLevelsFor(workspace, account, project, one.named.name);
+    if (!levels.on) {
+      continue;
+    }
+    const name = one.named.name;
+    const host: ToolFunctionHost = {
+      setting: async key => settingIn(await toolSettingsFor(workspace, account, project, name), key),
+      async secret(key) {
+        const secret = `toolSecrets.${name}.${key}`;
+        return (
+          (await secretsIn(accountSecretsFile(workspace.folders.settings, account)))[secret] ??
+          (await secretsIn(hostSecretsFile(workspace.folders.settings)))[secret]
+        );
+      },
+      offered: toolOffer(),
+      ask: (address, init) =>
+        toolIo(
+          { named: one.named, ...(one.io ? { io: one.io } : {}) },
+          one.io?.configuredHosts ? hostsNamedIn(levels.own) : [],
+        ).ask(address, init),
+    };
+    for (const fn of one.functions) {
+      tools.push({
+        name: `${name}_${fn.name}`,
+        title: fn.meta.title,
+        effect: fn.meta.effect,
+        family: name,
+        /* it reaches beyond the project where its tool asks the network */
+        ...(one.io?.hosts?.length || one.io?.configuredHosts ? { openWorld: true as const } : {}),
+        description: fn.description,
+        meta: fn.meta,
+        parameters: fn.parameters,
+        run: async args => {
+          const done = await fn.run(args, host);
+          return { said: done.said, ...(done.step ? { step: done.step } : {}) };
+        },
+      });
+    }
+  }
+  return tools;
+}

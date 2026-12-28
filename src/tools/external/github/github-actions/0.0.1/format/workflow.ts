@@ -4,7 +4,7 @@
 
    Plicea adds one line, and only where a job was linked with an item of another document: a comment at the end of the
    file (# links: build=<id>), which GitHub does not read. */
-import { asText } from '../../../../../../core/platform/as-text';
+import { asText } from '../../../../../../core/platform/texts/as-text';
 import { isPlainMap } from './splice';
 import { nth } from '../../../../../../core/platform/present';
 

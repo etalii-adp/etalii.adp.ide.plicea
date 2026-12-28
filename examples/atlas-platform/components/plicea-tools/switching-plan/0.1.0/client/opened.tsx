@@ -1,6 +1,6 @@
 /* What the page of Switching plan looks like. What it works out is in opened.ts. */
 import type { VNode } from 'preact';
-import type { Shown } from '../../../../../core/client/common/tool/kit';
+import type { Shown } from '../../../../../core/client/portal/tool/kit';
 import type { ToolDocument } from '../document';
 import { addStep, setStep } from '../model/edits';
 import { viewWith } from './opened';

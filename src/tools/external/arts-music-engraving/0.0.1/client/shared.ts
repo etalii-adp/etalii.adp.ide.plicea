@@ -1,12 +1,12 @@
 /* What the designer reads and engraves (etalii.adp spec 120, FR-012, FR-018, FR-019): the score's own text with the files
    it includes, which are files of its level read through the page, made into the model, and each book of it engraved
    on its paper. A score is read again only when one of its texts is another, and a book engraved again only then. */
-import { idsOf, type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { idsOf, type Item, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { Bravura } from '../../../../libraries/library-vexflow/0.0.1/client/public';
-import { keptScoreOf } from '../format/settled';
-import { readScore } from '../format/read-score';
-import { placeScore } from '../model/place-score';
-import type { Book, Score, ScoreMusic, StaffGroup } from '../model/types';
+import { keptScoreOf } from '../format/reading/settled';
+import { readScore } from '../format/reading/read-score';
+import { placeScore } from '../format/place-score';
+import type { Book, Score, ScoreMusic, StaffGroup } from '../format/types';
 import { engrave } from './engrave/engrave-score';
 import type { Engraved, EngravedSystem } from './engrave/engrave';
 import { nonEmpty, present } from '../../../../../core/platform/present';

@@ -363,7 +363,7 @@ export async function connection(
       resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
       stdin: {
         contents: `import './test/unit/tools-given';
-          export { Wire } from './src/core/service/backends/common/wire/client';
+          export { Wire } from './src/core/service/backends/wire/client';
           export { Refused } from './src/core/storage/backend';
           export { Identity } from './src/core/storage/gen/adp/storage/v1/identity_pb';
           export { Admin, AdminState } from './src/core/storage/gen/adp/storage/v1/admin_pb';

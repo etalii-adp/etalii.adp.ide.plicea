@@ -2,7 +2,7 @@
    flow page (flow-page/page.ts), made as the diagram is laid out on its canvas and saved by the browser as
    `NAME {yyyy-mm-dd hh.mm}.html`, a page that runs by itself in any browser. It is loaded the first time it is asked
    for, so that no page carries the template it does not use. */
-import type { DeepReadonly, Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument } from '../../../knowledge-causal-loop/0.0.1/public';
 import { visualization } from './flow-page/page';
 

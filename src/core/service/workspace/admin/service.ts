@@ -5,7 +5,7 @@
 import { Admin, AdminState } from '../../../storage/gen/adp/storage/v1/admin_pb';
 import { Identity } from '../../../storage/gen/adp/storage/v1/identity_pb';
 import { Refused, methodName } from '../../../storage/backend';
-import type { Call, Server } from '../../common/core';
+import type { Call, Server } from '../../calls/core';
 import type { SetUp } from './setup';
 import type { Sizes } from './sizes';
 

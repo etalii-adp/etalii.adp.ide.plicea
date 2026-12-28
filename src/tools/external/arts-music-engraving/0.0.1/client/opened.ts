@@ -10,7 +10,7 @@ import {
   type ToolHost,
   pickedOf,
   toolBy,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { type RefObject, type VNode, h } from 'preact';
 import { newExampleFile } from '../disk/starter';
 import { toolboxGroups } from './toolbox.tsx';
@@ -22,7 +22,7 @@ import { signSheet } from './sign-sheet';
 import type { Engraved } from './engrave/engrave';
 import type { Engraving } from '../../../../libraries/library-vexflow/0.0.1/client/public';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { Book } from '../model/types';
+import type { Book } from '../format/types';
 
 /* where a person was in a score, kept as the page keeps the look of a document */
 const LOOK = (id: string): string => `music-engraving-look-${id}`;

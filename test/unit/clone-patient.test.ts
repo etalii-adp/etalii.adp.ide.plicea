@@ -13,7 +13,7 @@ import type { GitHttpResponse } from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
 import { reasonOf } from '../../src/core/client/worker/online';
 import { patient } from '../../src/core/client/worker/patient';
-import { repeated } from '../../src/core/platform/repeated';
+import { repeated } from '../../src/core/platform/texts/repeated';
 import { bringUp, type Published } from '../../src/core/client/worker/published';
 import { browserGit } from '../../src/core/git/browser';
 import { gitIn } from './on-disk';

@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import { emptyModel, exampleModel } from '../document';
-import { edited, type Edit } from '../model/edits';
-import { elementIn, elementsOf, storeysOf, type Element } from '../model/elements';
-import { modelOf } from '../model/file';
-import { findingsOf } from '../model/findings';
-import { parametersOf, worked } from '../model/formulas';
-import { shapeOf } from '../model/shapes';
-import { volumeOf } from '../model/solids';
+import { edited, type Edit } from '../format/edits/edits';
+import { elementIn, elementsOf, storeysOf, type Element } from '../format/elements';
+import { modelOf } from '../format/file';
+import { findingsOf } from '../format/findings';
+import { parametersOf, worked } from '../format/shapes/formulas';
+import { shapeOf } from '../format/shapes/shapes';
+import { volumeOf } from '../format/shapes/solids';
 
 const house = exampleModel('House');
 const called = (text: string, name: string): Element =>

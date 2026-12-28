@@ -3,7 +3,7 @@
    other gestures are taken here before Fabric hears of them: moving and zooming the view as on every canvas, drawing
    something, and drawing the box to crop to. */
 import type { Box, Mark, MarkKind } from '../document';
-import type { PlaneView, Point } from '../../../../../core/client/common/tool/kit';
+import type { PlaneView, Point } from '../../../../../core/client/portal/tool/kit';
 import type { Drawable } from './drawn';
 import { type Size, arrowBetween, lineFor, penThrough, turnedSize } from './operations';
 import type { Fabric } from '../../../../libraries/library-image/0.0.1/client/public';

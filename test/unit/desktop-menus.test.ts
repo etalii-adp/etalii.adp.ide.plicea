@@ -1,10 +1,10 @@
 /* The desktop app's commands are in the menus of the IDE and the administration portal where the page runs in the app,
-   and nowhere in a browser (src/core/client/common/ide/app.ts, Peter 2026-12-07: the app's own ⋮ menu is gone). */
+   and nowhere in a browser (src/core/client/portal/ide/app/app.ts, Peter 2026-12-07: the app's own ⋮ menu is gone). */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import type { MenuEntry, MenuItem } from '../../src/core/client/common/popups';
-import { inApp, withApp } from '../../src/core/client/common/ide/app';
-import { says, type Portal } from '../../src/core/client/common/ide/portal';
+import type { MenuEntry, MenuItem } from '../../src/core/client/portal/dialogs/popups';
+import { inApp, withApp } from '../../src/core/client/portal/ide/app/app';
+import { says, type Portal } from '../../src/core/client/portal/ide/window/portal';
 import { standIn } from '../support/stand-in';
 import { present } from '../../src/core/platform/present';
 

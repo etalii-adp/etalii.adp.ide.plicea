@@ -17,7 +17,6 @@ import {
   cleanUp,
   flipParts,
   hideHydrogens,
-  moleculeKey,
   moveParts,
   removeParts,
   rotateParts,
@@ -25,6 +24,7 @@ import {
 } from '../../format/edit';
 import { present } from '../../../../../../core/platform/present';
 import { building } from './building-functions';
+import { moleculeKey } from '../../format/edit/parts';
 
 const arranging: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

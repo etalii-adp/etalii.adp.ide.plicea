@@ -17,24 +17,13 @@ import {
   addCondition,
   addFilterGroup,
 } from '../../client/operations/views-and-filters';
-import {
-  KEYS,
-  NO_VALUE,
-  UNNAMED,
-  columnsIn,
-  comparesNothing,
-  comparisonsOf,
-  groupsIn,
-  held,
-  listOf,
-  optionName,
-  saidOf,
-  titleOf,
-  valueOf,
-} from '../../client/query';
+import { columnsIn } from '../../client/query';
 import type { AgentSchema } from '../../../../../../core/platform/service/agent';
 import { addRow } from '../../client/operations/property-types';
 import { setGroup, unsetGroup } from '../../client/operations/groups-and-columns';
+import { KEYS, UNNAMED, held, listOf, optionName, saidOf, titleOf, valueOf } from '../../client/query/values';
+import { comparesNothing, comparisonsOf } from '../../client/query/rows';
+import { NO_VALUE, groupsIn } from '../../client/query/groups';
 
 export type Args = Readonly<Record<string, unknown>>;
 

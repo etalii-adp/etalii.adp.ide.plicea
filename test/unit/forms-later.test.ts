@@ -1,5 +1,5 @@
 /* The forms on disk and the readers of the tools that can be taken away, as a page has them (etalii.adp spec 116,
-   part I, src/core/client/common/tools-given.ts): there once a document of their kind is first read, and not before;
+   part I, src/core/client/portal/tools-given.ts): there once a document of their kind is first read, and not before;
    the form of the tool that reads files that name no kind comes with the first form a page asks for. No tool is named
    here, so that
    any of them can be taken away (test/tools/removable.mjs). */
@@ -7,7 +7,7 @@ import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import '../support/page-tools';
-import { PAGE_READS } from '../../src/core/client/common/tools-given';
+import { PAGE_READS } from '../../src/core/client/portal/tools-given';
 import { formsReady, readDocument, writeDocument } from '../../src/core/loader/documents';
 import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
 

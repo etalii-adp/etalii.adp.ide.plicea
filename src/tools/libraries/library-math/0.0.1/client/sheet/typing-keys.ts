@@ -4,9 +4,9 @@ import type { Drawing, Typing } from './form';
 import { saidOf } from './names';
 import { setTypingNow } from './changing';
 import { end, leave, newStep, update } from './typing';
-import { type Answer, type Key, caretRow, editingOf, inserted, selectedRange } from '../../keys';
-import { typed } from '../../keys/typed';
-import { pressed } from '../../keys/pressed';
+import { type Answer, type Key, caretRow, editingOf, inserted, selectedRange } from '../../notation/keys';
+import { typed } from '../../notation/keys/typed';
+import { pressed } from '../../notation/keys/pressed';
 import { stepOf } from '../../public';
 import { perhaps } from '../../../../../../core/platform/present';
 

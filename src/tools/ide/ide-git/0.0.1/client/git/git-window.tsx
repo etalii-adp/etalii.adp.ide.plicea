@@ -9,7 +9,7 @@ import {
   type MoreTab,
   type RefRow,
 } from '../git-shared';
-import { type Item, RowNote, Sash, Tab, TabStrip, pressKeys } from '../../../../../../core/client/common/tool/kit';
+import { type Item, RowNote, Sash, Tab, TabStrip, pressKeys } from '../../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { Ref } from './ref.tsx';
 import { ico } from '../../../../ide-symbols/0.0.1/client/public';

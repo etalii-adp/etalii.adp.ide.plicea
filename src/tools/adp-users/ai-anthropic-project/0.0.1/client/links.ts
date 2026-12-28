@@ -1,7 +1,7 @@
 /* Where a link of a Claude conversation leads (etalii.adp spec 119, FR-025, FR-026): an https address opens outside
    Plicea, in the browser; a path of a file of the project the item is in opens that file in Plicea; and the id of a
    thread of the project chooses that thread. Anything else leads nowhere. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { chooseThread, type Reading } from './live';
 
 /** What a link is, as the viewer follows it. */

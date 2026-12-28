@@ -1,6 +1,6 @@
 /* Paints one picture of the history: the lines, the files, the people and their names. */
 import { type Painting, TAU, colourOfPerson, lettersOf, paintFiles, paintGlow, paintLines, paintStrokes } from './draw';
-import type { File, Person } from '../model/scene';
+import type { File, Person } from '../format/scene';
 
 /* Draws the scene on the canvas, for the part of it that the view shows. */
 export function paint(context: CanvasRenderingContext2D, painting: Painting): void {

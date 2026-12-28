@@ -7,7 +7,7 @@
    A node has an anchor on each side. A drag from the right one to another node makes the dragged node depend on that
    one; from the left one the other way round, as what depends on a node comes in at its left. Let go on the empty
    canvas, it makes a new node there as well, as one change. With the way Relation a drag from anywhere on a node draws
-   as its right anchor does. It is selected in as every canvas is (common/tool/shared/select.ts): a click selects a
+   as its right anchor does. It is selected in as every canvas is (portal/tool/kit/controls/select.ts): a click selects a
    node or a dependency, Shift or Ctrl adds it, a frame drawn on the empty canvas selects the nodes it touches, and a
    drag moves what is selected, across freely and onto the row nearest to where it goes. F2 or a double click renames a
    node or relabels a dependency in place, Tab adds a node to the right of the one selected and Enter one under it, the
@@ -32,7 +32,7 @@ import {
   onPlane,
   type Shown,
   keyScope,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, type Together, stateOf, colourOf } from './opened';
 import { useDependencies } from './use-dependencies';

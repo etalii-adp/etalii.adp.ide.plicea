@@ -4,7 +4,7 @@
 import { h } from 'preact';
 import { DEFAULT_LINK_MINUTES, LINK_TIMES } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { nameOk } from '../../../../ide/ide-collaboration/0.0.1/client/public';
-import { $, type Item } from '../../../../../core/client/common/tool/kit';
+import { $, type Item } from '../../../../../core/client/portal/tool/kit';
 import { copy, dialog, failed, toast, userName } from './reach';
 import { hostings } from './hosted';
 import { Running, StartForm } from './panel.tsx';

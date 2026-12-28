@@ -292,12 +292,12 @@ await test('a tool is made from nothing, and a mistake in its code is shown and 
     await press(page, 'Start Code');
     await page.locator('#doc').getByRole('button', { name: 'Check', exact: true }).waitFor({ timeout: LONG });
     const code = join(folder, FOLDER, 'shift-planner/0.0.1');
-    await writeFile(join(code, 'model/count.ts'), 'export const count: number = "one";\n');
+    await writeFile(join(code, 'format/count.ts'), 'export const count: number = "one";\n');
     await press(page, 'Check');
-    await came(page, 'model/count.ts');
+    await came(page, 'format/count.ts');
     await page
       .locator('#doc .tool-builder-last')
-      .getByRole('button', { name: /model\/count\.ts/ })
+      .getByRole('button', { name: /format\/count\.ts/ })
       .first()
       .click();
     await page.locator('#tabs .on', { hasText: 'count.ts' }).waitFor();

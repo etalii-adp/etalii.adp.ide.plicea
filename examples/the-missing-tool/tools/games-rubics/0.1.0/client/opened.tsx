@@ -2,7 +2,7 @@
    works out is in opened.ts and use-cube.ts. */
 import { nth } from '../../../../../core/platform/present';
 import type { VNode } from 'preact';
-import type { Shown } from '../../../../../core/client/common/tool/kit';
+import type { Shown } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { ToolDocument } from '../document';
 import { STAGES } from '../model/solution';

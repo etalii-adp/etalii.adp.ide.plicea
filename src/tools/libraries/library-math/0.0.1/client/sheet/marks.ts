@@ -2,9 +2,9 @@
    selected; and what is wrong with a card or a step. */
 import type { SheetFinding, Typing } from './form';
 import { partsOfKey } from './names';
-import { markKey } from '../formula.tsx';
-import { caretRow } from '../../keys';
+import { caretRow } from '../../notation/keys';
 import { type Sheet, definitionsOf, nameOf, usesOf } from '../../public';
+import { markKey } from '../formula';
 
 /* the name at the caret of the formula that is typed in */
 function nameAtCaret({ state }: Typing): string | undefined {

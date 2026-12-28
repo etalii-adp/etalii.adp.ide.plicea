@@ -3,11 +3,11 @@
    cadenzas, and bar checks that do not add up. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readScore } from '../format/read-score';
+import { readScore } from '../format/reading/read-score';
 import { pitchOf, nameOf, marksOf, semitones } from '../format/pitch';
-import { placeScore, voicesOf, eventsOf } from '../model/place-score';
-import { text } from '../model/rational';
-import type { Score } from '../model/types';
+import { placeScore, voicesOf, eventsOf } from '../format/place-score';
+import { text } from '../format/rational';
+import type { Score } from '../format/types';
 import { present } from '../../../../../core/platform/present';
 
 const scoreOf = (source: string, files: Record<string, string> = {}): Score =>

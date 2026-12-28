@@ -1,7 +1,7 @@
 /* What the page of Rubics Cube solver holds while it is open: the cube in 3D, what moves it, and how far that is. What is
    kept is in the document, so that everybody sees the same cube; how a person looks at it is kept in this browser. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Shown } from '../../../../../core/client/common/tool/kit';
+import type { Shown } from '../../../../../core/client/portal/tool/kit';
 import { threeKit } from '../../../../libraries/library-scene/0.0.1/client/public';
 import type { ToolDocument } from '../document';
 import { isSolved } from '../model/cube';

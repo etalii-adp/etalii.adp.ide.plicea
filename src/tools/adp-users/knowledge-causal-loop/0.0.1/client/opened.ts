@@ -11,12 +11,12 @@ import {
   slid,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument, Inspection } from '../document';
 import { type Link, type Together, canvasOf, inScenario, placeAt, scenarioGroup, stepped } from './canvas-of';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
-import { shownOf } from './scenarios';
+import { shownOf } from './scenarios/scenarios';
 import {
   IMPACTS,
   INSPECTS,
@@ -38,7 +38,7 @@ import {
   setLoopCycle,
   setPressure,
 } from './operations';
-import { changeInScenario } from './scenario-deltas';
+import { changeInScenario } from './scenarios/scenario-deltas';
 import { cycleKey, cycleName, cyclesOf, idsOfCycle } from './loops';
 import { nth } from '../../../../../core/platform/present';
 

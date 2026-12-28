@@ -6,7 +6,7 @@ import * as hooks from 'preact/hooks';
 import * as jsx from 'preact/jsx-runtime';
 import * as signals from '@preact/signals-core';
 import * as yaml from 'yaml';
-import type { TestRan, Tested, ToolCode } from '../model/work';
+import type { TestRan, Tested, ToolCode } from '../format/work';
 import { asserts, Suite } from './asserts';
 import type { TypeScript } from './compiler';
 import { emitted, moduleText } from './emit';

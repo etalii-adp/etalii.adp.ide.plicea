@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { collaborateOf, Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
-import type { Item } from '../../../../../../core/client/common/ide/types';
+import type { Item } from '../../../../../../core/client/portal/ide/types';
 import { findingsOf } from '../../client/folds-lines-and-findings';
 import { moveUnder, removeUnit, unitOf } from '../../client/operations';
 import type { OrgDocument } from '../../document';

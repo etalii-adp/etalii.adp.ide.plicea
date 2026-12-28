@@ -3,8 +3,9 @@ import type { VNode } from 'preact';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { laidOut, useTyped } from './use-typed';
 import { type ClientPage, VARIABLES } from './page';
-import { InfinitySpark, Search } from '../../../../../core/client/common/tool/kit';
-import { MESSAGE_FORMS, type Message, type Pair } from '../document';
+import { Dropdown, InfinitySpark, Search } from '../../../../../core/client/portal/tool/kit';
+import type { Message, Pair } from '../document';
+import { FORMS } from './pairs';
 
 /* a button that shows its icon alone, and says what it does */
 export const Act = ({
@@ -97,8 +98,7 @@ export const Choose = <T extends string>({
   label: string;
   locked: boolean;
 }): VNode => (
-  <select
-    class="in"
+  <Dropdown
     aria-label={label}
     title={label}
     value={value}
@@ -112,7 +112,7 @@ export const Choose = <T extends string>({
         {one.label}
       </option>
     ))}
-  </select>
+  </Dropdown>
 );
 
 /* the requests, each with how its last answer came out, and the variables under them */
@@ -240,10 +240,6 @@ export const Pairs = ({
     </div>
   );
 };
-export const FORMS = MESSAGE_FORMS.map(form => ({
-  value: form,
-  label: { text: 'Text', hex: 'Hex', base64: 'Base64' }[form],
-}));
 /* the messages that are sent, in their order */
 export const Messages = ({
   value,

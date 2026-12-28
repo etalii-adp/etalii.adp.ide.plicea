@@ -10,7 +10,7 @@
 
    Where the owners' services cannot read folders (the online version), the tests are found in the Rust files the
    hierarchy holds beside each Cargo.toml, as items of the kind Rust file, so that they are listed there as well. */
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import {
   crateNameOf,
   docsOf,

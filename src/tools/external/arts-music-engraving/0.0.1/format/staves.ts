@@ -1,6 +1,6 @@
 /* A staff that is added to a score or taken away, and music that is written into a staff. */
-import type { MusicEvent, Staff, StaffGroup } from '../model/types';
-import { SIGNATURES, clefText, quoted, staffOfEvent, stavesOfGroup } from './staves-and-signs';
+import type { MusicEvent, Staff, StaffGroup } from './types';
+import { SIGNATURES, clefText, quoted, staffOfEvent, stavesOfGroup } from './reading/staves-and-signs';
 import {
   type Edited,
   MUSIC,
@@ -16,13 +16,13 @@ import {
   settled,
   spliced,
   written,
-} from './settled';
-import { expressionEnd } from './expression-end';
-import { type Rational, add, rational, same, sub } from '../model/rational';
+} from './reading/settled';
+import { expressionEnd } from './reading/expression-end';
+import { type Rational, add, rational, same, sub } from './rational';
 import { present } from '../../../../../core/platform/present';
 import { spacerOf } from './edit';
-import { nothing } from './pitches-and-durations';
-import { readLily } from './syntax';
+import { nothing } from './reading/pitches-and-durations';
+import { readLily } from './reading/syntax';
 import { drumAt } from './drums';
 import { marksOf, nameOf } from './pitch';
 

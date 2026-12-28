@@ -3,7 +3,7 @@
    report is not shown here, as warnings. Each is said on the line it is written in. A report that asks for rows beside
    it is told where that file is not there. */
 import type { FindingChecks } from '../../../../../core/platform/service/statement';
-import type { ReportFormat } from '../model/format';
+import type { ReportFormat } from '../format/format';
 
 export const reportChecks =
   (format: ReportFormat): FindingChecks =>

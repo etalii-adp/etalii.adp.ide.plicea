@@ -1,6 +1,6 @@
 /* What check.tsx draws, worked out without markup: its state, what it computes and what its events do. The template
    beside it holds only what is drawn. */
-import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { CheckDocument } from './document';
 
 /* what Check shows and what its events do, worked out before it is drawn */

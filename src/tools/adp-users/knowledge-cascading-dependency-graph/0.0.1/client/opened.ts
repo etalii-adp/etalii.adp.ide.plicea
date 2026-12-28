@@ -15,7 +15,7 @@ import {
   slid,
   toolBy,
   typed,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument, CascadingRoute, CascadingState } from '../document';
 import { LEAST, MOST, ROUTES, STRAIGHT } from '../disk/values';
 import {

@@ -9,15 +9,15 @@ import {
   NAMES_OF_MEASURES,
   counts,
   valueOf,
-} from '../model/protocol';
+} from '../format/protocol';
 import type { Message, NetRequest, Pair, Rule } from '../document';
 import type { VNode } from 'preact';
 import { Act, Choose, Line, Long, Messages, Pairs } from './pairs.tsx';
-import { asText } from '../../../../../core/platform/as-text';
+import { asText } from '../../../../../core/platform/texts/as-text';
 import { countOn, laidOut } from './use-typed';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { nth, perhaps } from '../../../../../core/platform/present';
-import { Tab, TabCount, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { Tab, TabCount, TabStrip } from '../../../../../core/client/portal/tool/kit';
 
 /* a field of the request, as what it holds asks for */
 const Edit = ({ p, field, request }: { p: ClientPage; field: Field; request: NetRequest }): VNode => {

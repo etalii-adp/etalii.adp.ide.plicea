@@ -2,7 +2,7 @@
 import type { ComponentChild, VNode } from 'preact';
 import { type OutgoingFolder, type OutgoingRow, usePushForm } from '../git-shared';
 import { ico } from '../../../../ide-symbols/0.0.1/client/public';
-import { RowNote } from '../../../../../../core/client/common/tool/kit';
+import { RowNote } from '../../../../../../core/client/portal/tool/kit';
 
 /* What "Push Commits" shows before anything goes: on the left the line of the branch, where it goes on the remote,
    and the commits that go out under it; on the right the files of what is selected there, folder by folder with how

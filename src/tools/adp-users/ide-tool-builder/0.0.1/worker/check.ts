@@ -1,6 +1,6 @@
 /* Checks the code of a tool as Plicea's own code is checked: the types of its files against Plicea's sources, and
    whether what it imports can be had where it runs. */
-import type { CodeFinding, ToolCode } from '../model/work';
+import type { CodeFinding, ToolCode } from '../format/work';
 import { linkFindings } from './build';
 import { type Compiler, type TypeScript, lineAt, optionsOf } from './compiler';
 import { type Plicea, Tree } from './plicea';

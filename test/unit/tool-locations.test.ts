@@ -1,9 +1,9 @@
-/* "Tool locations" of Settings > Tools (src/core/client/common/ide/tool-locations.ts): one list of the folders and the
+/* "Tool locations" of Settings > Tools (src/core/client/portal/ide/app/tool-locations.ts): one list of the folders and the
    git repositories tools are found in, kept as the two settings they were before it. */
 import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { listOf, LOCATION_COLUMNS, placesOf } from '../../src/core/client/common/ide/tool-locations';
+import { listOf, LOCATION_COLUMNS, placesOf } from '../../src/core/client/portal/ide/app/tool-locations';
 import { TOOL_FOLDERS, TOOL_REPOSITORIES } from '../../src/core/storage/rules';
 
 const held = {

@@ -12,7 +12,7 @@ import type { Language } from '../../platform/client/language';
 import type { PageTool, Reads } from './page-tools';
 import type { ToolClient } from '../../client/contract/statement';
 import type { PagePart } from '../../client/contract/page-parts';
-import { repeated } from '../../platform/repeated';
+import { repeated } from '../../platform/texts/repeated';
 
 /* a language as the index writes it, its comment as the source and flags of its pattern */
 export type LanguageSaid = Omit<Language, 'comment'> & { readonly comment: { source: string; flags: string } };

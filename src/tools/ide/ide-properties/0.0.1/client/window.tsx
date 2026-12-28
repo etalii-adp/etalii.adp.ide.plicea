@@ -1,5 +1,6 @@
 /* What the Properties tool window looks like: a head that says what the sheet is of, and groups of rows, each a label
    with a text or a control. */
+import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type {
   Item,
   PropAction,
@@ -11,7 +12,7 @@ import type {
   PropStepper,
   PropSwatches,
   ViewMode,
-} from '../../../../../core/client/common/tool/kit';
+} from '../../../../../core/client/portal/tool/kit';
 import { Fragment, type VNode } from 'preact';
 import { DIFFERS, useSlider, useStepper } from './window-shared';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
@@ -192,8 +193,7 @@ const Control = ({
   if ('mode' in control) {
     return (
       <span>
-        <select
-          class="in"
+        <Dropdown
           id="p-mode"
           aria-label="View as"
           value={present(page(), 'page()').properties.modeOf(item)}
@@ -203,7 +203,7 @@ const Control = ({
         >
           <option value="logical">Logical Structure</option>
           <option value="files">File System</option>
-        </select>
+        </Dropdown>
       </span>
     );
   }
@@ -225,8 +225,8 @@ const Control = ({
   }
   return (
     <span>
-      <select
-        class="in mono"
+      <Dropdown
+        class="mono"
         id="p-ref"
         aria-label="Branch or tag"
         value={item.link?.ref}
@@ -243,7 +243,7 @@ const Control = ({
               <option value="">{present(page(), 'page()').properties.asCheckedOut}</option>
             ),
           )}
-      </select>
+      </Dropdown>
     </span>
   );
 };

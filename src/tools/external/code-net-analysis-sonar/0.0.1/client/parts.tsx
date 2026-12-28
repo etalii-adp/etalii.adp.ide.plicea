@@ -2,7 +2,7 @@
    choices, their list and the one that is chosen, the files, the tests and the coverage. What they show is worked out
    in opened.ts and parts.ts. */
 import { FileMap, type Of, Outcome, Severity, type V } from './overview.tsx';
-import { type AnalysisView, type FileRow, METRICS, type Metric, type TestRow, metricSaid } from './opened';
+import { type FileRow, METRICS, type Metric, type TestRow, metricSaid } from './opened';
 import { useUncovered } from './use-analysis';
 import type { VNode } from 'preact';
 import {
@@ -14,10 +14,11 @@ import {
   testColour,
   testOutcome,
   testSaid,
+  pickIn,
 } from './parts';
 import { useSeen } from './graph';
-import { fileNameOf } from '../model/query';
-import { percentSaid, tookSaid } from '../model/report';
+import { fileNameOf } from '../format/query';
+import { percentSaid, tookSaid } from '../format/report';
 import { Halves, More } from './findings.tsx';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { Bars, HeatMap, HeatScale, Pie } from './graph.tsx';
@@ -102,12 +103,6 @@ const FileListRow = ({ v, one, metric }: V & { one: FileRow; metric: Metric }): 
     </div>
   );
 };
-
-const pickIn =
-  (v: AnalysisView) =>
-  (path: string, isFolder: boolean): void => {
-    v.show(isFolder ? { folder: path } : { file: path });
-  };
 
 export const Files = ({ v }: Of): VNode => {
   const { metric } = v;

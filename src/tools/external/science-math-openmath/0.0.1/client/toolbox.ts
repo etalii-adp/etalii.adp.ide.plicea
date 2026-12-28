@@ -4,8 +4,8 @@
    formula it makes with its empty places. A double click or a drop puts it at the caret of the formula being typed,
    else at the end of the step that is selected, else on a new card. The same symbols complete a \ typed in a formula,
    besides the commands of the library, so an entry and its \command always make the same. */
-import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/common/tool/kit';
-import { SELECT } from '../../../../../core/client/common/tool/kit';
+import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
+import { SELECT } from '../../../../../core/client/portal/tool/kit';
 import {
   box,
   COMMANDS,

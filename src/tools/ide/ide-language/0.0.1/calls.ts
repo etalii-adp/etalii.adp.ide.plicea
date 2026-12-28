@@ -5,7 +5,7 @@
    it shows: an answer about another text than the session knows is nothing. */
 import type { Place } from './call-shapes';
 import type { LanguageAction, LanguageMark, LanguageSaid } from './served';
-import { asText } from '../../../../core/platform/as-text';
+import { asText } from '../../../../core/platform/texts/as-text';
 import { nth } from '../../../../core/platform/present';
 
 /** A place in a file of the project. */

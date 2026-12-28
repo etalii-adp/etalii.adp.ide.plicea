@@ -12,7 +12,7 @@ import {
   saidAt,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { NOWHERE, type Where, comesTo } from './evaluate';
-import { READER } from './data';
+import { READER } from './reading/data';
 
 /* ---- going through the rows ------------------------------------------------------------------------------------------- */
 

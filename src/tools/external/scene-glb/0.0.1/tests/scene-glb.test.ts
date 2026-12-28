@@ -2,7 +2,7 @@
    a file, and the agent changes the model in the file. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bytesOf } from '../../../../../core/platform/base64';
+import { bytesOf } from '../../../../../core/platform/texts/base64';
 import { nth, present } from '../../../../../core/platform/present';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';

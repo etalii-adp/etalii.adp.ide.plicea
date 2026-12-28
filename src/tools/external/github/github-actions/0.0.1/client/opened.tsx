@@ -21,7 +21,7 @@ import {
   PresenceRow,
   SelectionFrame,
   Surface,
-} from '../../../../../../core/client/common/tool/kit';
+} from '../../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { ItemLabel } from '../../../../../ide/ide-links/0.0.1/client/public';
 import { eventLabel } from '../format/events';
@@ -31,8 +31,7 @@ import { iconOfStep, underJob } from './added-from';
 import { useWorkflow } from './use-workflow';
 import { viewWith, type WorkflowShown } from './opened';
 import { iconOfEvent } from './ways';
-
-type Canvas = ReturnType<typeof useWorkflow>;
+import { marksOf, placed, type Canvas } from './opened-shared';
 
 /* the name of something, typed in place */
 const NameField = ({ canvas, element }: { canvas: Canvas; element: string }): VNode => (
@@ -62,12 +61,6 @@ const NameField = ({ canvas, element }: { canvas: Canvas; element: string }): VN
     }}
   />
 );
-
-/* what every part of a card says of itself: whether it is selected and what is wrong with it */
-const marksOf = (canvas: Canvas, element: string): string => {
-  const finding = canvas.findingOf.get(element);
-  return (canvas.selecting.on(element) ? ' on' : '') + (finding ? ` gha-${finding.severity}` : '');
-};
 
 const Head = ({
   canvas,
@@ -126,8 +119,6 @@ const Foot = ({ says, add }: { says: string; add: (event: MouseEvent) => void })
     {says}
   </button>
 );
-
-const placed = (card: Card): string => `left:${card.x}px;top:${card.y}px;width:${CARD.width}px;height:${card.height}px`;
 
 /* what starts the workflow */
 const StartCard = ({ canvas, props }: { canvas: Canvas; props: WorkflowShown }): VNode => {

@@ -49,8 +49,8 @@ const roots = {
      from the root of the program */
   'offline/index.html': '/',
 };
-const frame = 'common/page.html';
-const colours = 'common/css/tokens.css';
+const frame = 'portal/page.html';
+const colours = 'portal/css/tokens.css';
 /* the folders of the tool sets (src/tools/<set>/), with a folder for every tool, and where the pages load the style
    sheet of each set from: those of ADP, and those of the administration portal */
 /* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
@@ -114,7 +114,11 @@ for (const [page, root] of Object.entries(roots)) {
 for (const file of included) {
   await rm(`${out}/${file}`);
 }
-await writeText(`${out}/${colours}`, themed(await text(colours)));
+const themedColours = themed(await text(colours));
+await writeText(`${out}/${colours}`, themedColours);
+/* and at the address they had before, which the documentation of plicea.net loads them from */
+await mkdir(`${out}/common/css`, { recursive: true });
+await writeText(`${out}/common/css/tokens.css`, themedColours);
 /* what each tool draws is styled in its own client/ folder (view.css); a page loads them as one sheet of each
    set, folder by folder. The user portal's tools bring theirs with their packages (scripts/tool-index.mjs,
    src/core/loader/client/page-packages.ts), which a page puts where this sheet is, so that a tool taken out of the packages
@@ -239,7 +243,7 @@ await mkdir(out, { recursive: true });
 await writeText(`${out}/VERSION`, `${version}\n`);
 
 /* boot runs in the head of every page, before the first paint, so it is a script of its own that waits for nothing */
-const boot = await build({ ...shared, entryPoints: [`${src}/common/boot.ts`], format: 'iife' });
+const boot = await build({ ...shared, entryPoints: [`${src}/portal/boot.ts`], format: 'iife' });
 /* The pages are modules that share what they have in common as chunks, so a browser loads the storage once for all of
    them and the start page, which needs none of it, loads none of it. */
 const result = await build({
@@ -247,7 +251,7 @@ const result = await build({
   entryPoints: pages.map(e => `${src}/${e}.ts`),
   format: 'esm',
   splitting: true,
-  chunkNames: 'common/chunks/[hash]',
+  chunkNames: 'portal/chunks/[hash]',
   define: defined,
 });
 
@@ -366,7 +370,7 @@ if (heavy.length) {
 
 /* The pages that open no project stay light as well (modularity analysis F1): what they load before they ask for more
    holds no tool's folder, no backend and no parser of the forms on disk. The backend a visit uses is loaded when the
-   page connects (client/common/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). The
+   page connects (client/portal/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). The
    icons every page draws are the one tool's they may load: the IDE's symbols (src/tools/ide/ide-symbols/client/ and its
    colours, which the page is handed at startup by given/symbols.ts). */
 const loadedFirst = entry => {
@@ -477,7 +481,7 @@ if (early.length) {
 
 const packagedMetafiles = [];
 /* The tools of the user portal as packages, each at the version Plicea comes with, and the index of them (etalii.adp
-   spec 116, part I): the program loads its tools from them (src/core/service/workspace/tools-packaged.ts), and they
+   spec 116, part I): the program loads its tools from them (src/core/service/workspace/tools/tools-packaged.ts), and they
    are served with the pages, as the online version's worker and any page loads them. */
 const PACKAGES = `${out}/tools/packages`;
 const { tools: packaged } = await writeToolIndex(process.cwd(), PACKAGES, {

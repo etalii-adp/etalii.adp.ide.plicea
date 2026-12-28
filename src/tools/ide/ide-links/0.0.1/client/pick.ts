@@ -1,7 +1,7 @@
 /* What the template pick.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { LinkableDocument, LinkableItem } from '../../../../../core/client/common/tool/kit';
+import type { LinkableDocument, LinkableItem } from '../../../../../core/client/portal/tool/kit';
 import { useState } from 'preact/hooks';
 
 /* what is picked: an item of a document by the document's id and its key there; a document itself has the key @ */

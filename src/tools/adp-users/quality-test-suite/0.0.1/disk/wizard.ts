@@ -1,5 +1,5 @@
 /* What a suite of tests brings to the New Project wizard: automated tests and tests end to end, in the Quality area. */
-import type { WizardPart } from '../../../../../core/platform/kind';
+import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 /* a suite with what it tries; nobody has run it yet */
 const suite = (...cases: string[]): object => ({

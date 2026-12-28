@@ -3,7 +3,7 @@
    participants with their avatars. */
 import type { VNode } from 'preact';
 import { type Link, MAX_NAME, type Participant } from '../../../../ide/ide-collaboration/0.0.1/client/public';
-import { Figure } from '../../../../../core/client/common/tool/kit';
+import { Dropdown, Figure } from '../../../../../core/client/portal/tool/kit';
 import { timeName, ACCESS_NAMES, untilName, type HostControls, useRunning } from './panel-shared';
 
 /* what is asked before a collaboration starts: the name the others see, and the first link's time and access */
@@ -21,16 +21,16 @@ export const StartForm = ({
     <label htmlFor="co-n">Your name, as the others see it</label>
     <input class="in" id="co-n" value={name} maxLength={MAX_NAME} autocomplete="off" spellcheck={false} />
     <label htmlFor="co-t">The link can be used to join for</label>
-    <select class="in" id="co-t" value={String(minutes)}>
+    <Dropdown id="co-t" value={String(minutes)}>
       {times.map(time => (
         <option value={String(time)}>{timeName(time)}</option>
       ))}
-    </select>
+    </Dropdown>
     <label htmlFor="co-a">People who join</label>
-    <select class="in" id="co-a" value="edit">
+    <Dropdown id="co-a" value="edit">
       <option value="edit">{ACCESS_NAMES.edit}</option>
       <option value="look">{ACCESS_NAMES.look}</option>
-    </select>
+    </Dropdown>
   </>
 );
 
@@ -77,8 +77,7 @@ export const Running = (props: {
         </div>
       ))}
       <div class="co-add" id="co-add">
-        <select
-          class="in"
+        <Dropdown
           id="co-add-t"
           value={String(addTime)}
           aria-label="The new link can be used to join for"
@@ -89,9 +88,8 @@ export const Running = (props: {
           {times.map(time => (
             <option value={String(time)}>{timeName(time)}</option>
           ))}
-        </select>
-        <select
-          class="in"
+        </Dropdown>
+        <Dropdown
           id="co-add-a"
           value={addAccess}
           aria-label="People who join by the new link"
@@ -101,7 +99,7 @@ export const Running = (props: {
         >
           <option value="edit">{ACCESS_NAMES.edit}</option>
           <option value="look">{ACCESS_NAMES.look}</option>
-        </select>
+        </Dropdown>
         <button
           class="btn"
           type="button"
@@ -123,8 +121,8 @@ export const Running = (props: {
               <span class="co-access">Host</span>
             ) : (
               <>
-                <select
-                  class="in co-set-access"
+                <Dropdown
+                  class="co-set-access"
                   value={one.access}
                   aria-label={`What ${one.name} may do`}
                   onChange={event => {
@@ -133,7 +131,7 @@ export const Running = (props: {
                 >
                   <option value="edit">{ACCESS_NAMES.edit}</option>
                   <option value="look">{ACCESS_NAMES.look}</option>
-                </select>
+                </Dropdown>
                 {one.state === 'away' ? <span class="co-access">Away</span> : null}
                 <button
                   class="lnk co-disconnect"

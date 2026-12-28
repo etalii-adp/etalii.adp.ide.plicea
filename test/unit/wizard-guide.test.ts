@@ -9,7 +9,7 @@ import {
   fields as fieldsOf,
   questions as questionsOf,
   tools as toolsOf,
-} from '../../src/core/service/common/catalogue/wizard';
+} from '../../src/core/service/catalogue/wizard';
 import {
   FIRST,
   proposalsOf,

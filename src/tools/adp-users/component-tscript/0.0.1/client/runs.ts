@@ -1,6 +1,6 @@
 /* The run configurations a component offers the run widget of the title bar: its build, stopped while it runs, as the
    button over its canvas does (parts.ts). A component without a build script offers none. */
-import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { nodeOf, stateOf } from '../../../../libraries/library-nodejs/0.0.1/client/public';
 import { readPackageJson } from '../../../../libraries/library-nodejs/0.0.1/public';
 import { kind } from '../tool';

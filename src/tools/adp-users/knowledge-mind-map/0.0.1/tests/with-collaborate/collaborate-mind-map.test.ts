@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { collaborateOf } from '../../../../../base/collaborate/0.0.1/client/public';
 import { Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
-import type { Item } from '../../../../../../core/client/common/ide/types';
+import type { Item } from '../../../../../../core/client/portal/ide/types';
 import { form as mindMapForm } from '../../service/collaborate/collaborate';
 import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';

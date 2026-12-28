@@ -1,4 +1,4 @@
-import type { Tool } from '../../../../../core/client/common/tool/kit';
+import type { Tool } from '../../../../../core/client/portal/tool/kit';
 import { code } from '../../../../base/library-designers/0.0.1/client/public';
 
 export const view: Tool = code();

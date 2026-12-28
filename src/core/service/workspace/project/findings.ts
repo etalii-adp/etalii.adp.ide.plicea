@@ -4,7 +4,7 @@ import type { BesideReader } from './beside-files';
 import type { CheckFound } from './looked';
 import { textFormOf } from '../../../loader/documents';
 import { userTools } from '../../../loader/set';
-import { textOrder } from '../../../platform/order';
+import { textOrder } from '../../../platform/texts/order';
 import { ignored } from '../../../log';
 
 /* the settings of a kind's tool, by key */

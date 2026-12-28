@@ -2,7 +2,7 @@
    which builds every project of it in the build type its designer chose. Its projects offer their own (the .NET
    Project's runs), so its startup project is run there, and its tests are run by .NET XUnit Tests where a person added
    it. */
-import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { defaultBuildType, dotnetOf } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind } from '../tool';
 

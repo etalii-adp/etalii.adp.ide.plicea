@@ -1,7 +1,7 @@
 /* The highlighting of the code designer (etalii.adp spec 110, FR-024): a text as lines with its strings, numbers,
    comments and keywords marked. The page's text editor highlights with it as well, and so does a tool that shows a
    text of its own (a query, a schema as JSON). */
-import { escapeHtml } from '../../../../../core/client/common/tool/kit';
+import { escapeHtml } from '../../../../../core/client/portal/tool/kit';
 import { elementClass, type Language, type TextGrammar } from '../../../../../core/platform/client/language';
 import { piecesOf } from './pieces';
 import { nonEmpty } from '../../../../../core/platform/present';
