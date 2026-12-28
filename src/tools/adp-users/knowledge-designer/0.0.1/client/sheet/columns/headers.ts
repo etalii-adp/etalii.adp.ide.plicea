@@ -2,16 +2,23 @@
 import { type Of, TYPES } from '../../parts';
 import { type Property, viewIn, CHANGED_TO, selects } from '../columns';
 import type { MenuEntry } from '../../../../../../../core/client/portal/tool/kit';
-import { addSort, setSortDirection, addCondition } from '../../operations/views-and-filters';
-import { deleteProperty, duplicateProperty } from '../../operations/properties';
-import { changePropertyType } from '../../operations/property-types';
+import { addSort, setSortDirection, addCondition } from '../../../format/operations/views-and-filters';
+import { deleteProperty, duplicateProperty } from '../../../format/operations/properties';
+import { changePropertyType } from '../../../format/operations/property-types';
 import { nth } from '../../../../../../../core/platform/present';
-import { ungroup, groupBy, setColumn, unfreeze, freeze, moveColumn } from '../../operations/groups-and-columns';
-import { setParentRelation } from '../../operations';
+import {
+  ungroup,
+  groupBy,
+  setColumn,
+  unfreeze,
+  freeze,
+  moveColumn,
+} from '../../../format/operations/groups-and-columns';
+import { setParentRelation } from '../../../format/operations';
 import { h } from 'preact';
 import { askRelation, askRollup, askProperty } from './asking';
-import { comparisonsOf } from '../../query/rows';
-import { groupable } from '../../query/groups';
+import { comparisonsOf } from '../../../format/query/rows';
+import { groupable } from '../../../format/query/groups';
 
 /* The menu of a column: what changes the property, what the view does with it, how its column shows, and what is
    beside it. An entry that does not apply to the column is not offered. */

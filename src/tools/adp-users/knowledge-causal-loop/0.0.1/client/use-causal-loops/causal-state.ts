@@ -12,8 +12,8 @@ import {
 import type { CausalLoopDocument } from '../../document';
 import { type Dispatch, type StateUpdater, useEffect, useRef, useState } from 'preact/hooks';
 import { CANVAS } from '../opened';
-import { type Finding, findingsOf } from '../loops';
-import { addLoop, addVariable, idOfElement, moveElement } from '../operations';
+import { type Finding, findingsOf } from '../../format/loops';
+import { addLoop, addVariable, idOfElement, moveElement } from '../../format/operations';
 import { useLinkedKeys } from '../../../../../ide/ide-links/0.0.1/client/public';
 import type { RefObject } from 'preact';
 

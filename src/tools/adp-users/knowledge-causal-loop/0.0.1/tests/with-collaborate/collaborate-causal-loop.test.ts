@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { collaborateOf } from '../../../../../base/collaborate/0.0.1/client/public';
 import { Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
 import type { Item } from '../../../../../../core/client/portal/ide/types';
-import { removeVariable } from '../../client/operations';
+import { removeVariable } from '../../format/operations';
 import type { CausalLoopDocument } from '../../document';
 import { form } from '../../service/collaborate/collaborate';
 import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsSharedOf } from '../../service/collaborate/loops-shared-of';

@@ -15,7 +15,7 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import { type Dispatch, type StateUpdater, useLayoutEffect, useRef } from 'preact/hooks';
 import type { TimelineDocument, TimelineElement } from '../document';
-import type { Finding } from './arrange-and-check';
+import type { Finding } from '../format/arrange-and-check';
 
 /* what TimeRuler shows and what its events do, worked out before it is drawn */
 export function useTimeRuler({ laid }: { laid: Laid }): {

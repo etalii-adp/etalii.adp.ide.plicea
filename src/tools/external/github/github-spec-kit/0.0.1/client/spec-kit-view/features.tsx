@@ -3,7 +3,7 @@ import { counted } from '../opened';
 import type { VNode } from 'preact';
 import type { Known, SpecKitShown } from '../use-spec-kit-view';
 import { Card } from '../task-row.tsx';
-import { STAGES, type Stage } from '../project';
+import { STAGES, type Stage } from '../../format/project';
 import { Dropdown } from '../../../../../../../core/client/portal/tool/kit';
 import { namesIn } from '../../../../../../../core/platform/fields';
 

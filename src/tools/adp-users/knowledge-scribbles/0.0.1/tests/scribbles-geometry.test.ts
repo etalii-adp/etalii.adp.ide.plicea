@@ -1,4 +1,4 @@
-/* The geometry of a drawing (src/tools/adp-users/knowledge-scribbles/0.0.1/client/geometry.ts): the five pens as data, the stroke
+/* The geometry of a drawing (src/tools/adp-users/knowledge-scribbles/0.0.1/format/geometry.ts): the five pens as data, the stroke
    types as dash patterns of the width that is drawn, the smooth curve through the points of a stroke, the outline of a
    brush, the box around what a drawing holds, the view that has it in sight, and the order objects lie in; and of
    what is selected: what is under a place and what a frame touches, the frame of one object and of several, and an
@@ -30,7 +30,7 @@ import {
   shapeAt,
   stacked,
   under,
-} from '../client/geometry';
+} from '../format/geometry';
 import {
   boxed,
   brushOutline,
@@ -43,7 +43,7 @@ import {
   toleranceAt,
   traced,
   widthsOf,
-} from '../client/geometry/traced';
+} from '../format/geometry/traced';
 import {
   cornered,
   handleAt,
@@ -55,8 +55,8 @@ import {
   sized,
   sizedBy,
   type Measure,
-} from '../client/geometry/erased';
-import { drawnAnew, factors, frameOf, inFrame, moved, scaledBy, touched, turnedBy } from '../client/geometry/touched';
+} from '../format/geometry/erased';
+import { drawnAnew, factors, frameOf, inFrame, moved, scaledBy, touched, turnedBy } from '../format/geometry/touched';
 import { leading, nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 

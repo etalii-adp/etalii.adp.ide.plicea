@@ -9,7 +9,7 @@ import {
   type ToolHost,
   canvasKeys,
 } from '../../../../../../core/client/portal/tool/kit';
-import { cycleKey, cycleName, idsOfCycle, loopState } from '../loops';
+import { cycleKey, cycleName, idsOfCycle, loopState } from '../../format/loops';
 import {
   flipCurve,
   invertLink,
@@ -19,7 +19,7 @@ import {
   removeVariable,
   setLoopCycle,
   unturnable,
-} from '../operations';
+} from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 import { WAYS } from '../opened';
 import type { CausalLoopDocument } from '../../document';

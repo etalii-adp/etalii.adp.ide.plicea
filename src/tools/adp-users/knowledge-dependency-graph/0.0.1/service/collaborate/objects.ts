@@ -7,7 +7,7 @@
 import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { DependencyDocument, DependencyNode, DependencyRelation } from '../../document';
-import { current, freeId, isEarlier } from '../../client/operations';
+import { current, freeId, isEarlier } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 
 /* a node (`n.` and its id) and a dependency (`d.` and its id), each with the number of its place in its list */

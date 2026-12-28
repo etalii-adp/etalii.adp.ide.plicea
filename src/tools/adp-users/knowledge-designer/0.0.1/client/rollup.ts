@@ -16,10 +16,10 @@ import {
 } from '../document';
 import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import { type Linked, itemNamed } from './linked';
-import { calculated, calculationsOfValues } from './query';
+import { calculated, calculationsOfValues } from '../format/query';
 import { asShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';
-import { linkedId, rowNamed, saidOf, titleOf, valueOf, type Named } from './query/values';
+import { linkedId, rowNamed, saidOf, titleOf, valueOf, type Named } from '../format/query/values';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;

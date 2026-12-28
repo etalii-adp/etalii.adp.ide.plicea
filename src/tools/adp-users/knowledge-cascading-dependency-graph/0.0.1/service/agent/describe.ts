@@ -11,9 +11,9 @@ import {
   setKnockout,
   setWarning,
   whyNotDependency,
-} from '../../client/operations';
+} from '../../format/operations';
 import { LEAST, MOST, ROUTES } from '../../disk/values';
-import { STATES, cascade, whySaid } from '../../client/cascade';
+import { STATES, cascade, whySaid } from '../../format/cascade';
 import { nth } from '../../../../../../core/platform/present';
 
 /* what the agent reads and changes: what identifies the file, and the graph */

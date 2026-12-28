@@ -3,7 +3,7 @@ import type { Rubbing, Acting, Tied, Pointers } from '../../opened';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { ScribblesObject, ScribblesDocument } from '../../../document';
 import type { HeldSelect, PlaneView, Presence } from '../../../../../../../core/client/portal/tool/kit';
-import type { TextLook } from '../../operations/shapes';
+import type { TextLook } from '../../../format/operations/shapes';
 import type { Typed } from '../../objects';
 /* What the page of a Scribbles canvas keeps while a person draws, for the parts that change it. */
 

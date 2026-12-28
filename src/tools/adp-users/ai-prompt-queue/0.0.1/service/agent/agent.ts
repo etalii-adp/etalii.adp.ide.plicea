@@ -1,7 +1,7 @@
 /* What a prompt queue offers the agent a person set (src/core/platform/service/agent.ts): its header and its prompts in
    their order, each with its place, its state and its type, and the functions that add, change, move and take away
    prompts and write the header, as a person does them in the designer (etalii.adp spec 111). A prompt is named by its
-   place, counted from 1. Every change is a splice of the text (client/queue.ts). Nothing here reads a disk. */
+   place, counted from 1. Every change is a splice of the text (format/queue.ts). Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import {
   agentFunction as fn,
@@ -24,7 +24,7 @@ import {
   STATES,
   type EntryChange,
   type EntryState,
-} from '../../client/queue';
+} from '../../format/queue';
 import type { PromptQueueDocument } from '../../document';
 import { meta } from './meta';
 

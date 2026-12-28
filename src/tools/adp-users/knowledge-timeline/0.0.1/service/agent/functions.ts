@@ -27,11 +27,11 @@ import {
   shownLabel,
   whyNotBegin,
   whyNotEnd,
-} from '../../client/operations';
+} from '../../format/operations';
 import { MOST_IMPORTED, importEach, refusedSaid } from '../../../../../../core/platform/service/agent-kit';
 import { nth, present } from '../../../../../../core/platform/present';
-import { arrange } from '../../client/arrange-and-check';
-import { hasClock, readTime } from '../../client/times';
+import { arrange } from '../../format/arrange-and-check';
+import { hasClock, readTime } from '../../format/times';
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

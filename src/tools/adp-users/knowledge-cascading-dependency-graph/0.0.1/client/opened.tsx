@@ -18,8 +18,8 @@
    who takes part at the bottom, and a click on one of them follows where that one looks. */
 import type { VNode } from 'preact';
 import type { CascadingDocument } from '../document';
-import { BOX, toggleCritical } from './operations';
-import { STATES, whySaid } from './cascade';
+import { BOX, toggleCritical } from '../format/operations';
+import { STATES, whySaid } from '../format/cascade';
 import {
   Arrow,
   LevelHead,

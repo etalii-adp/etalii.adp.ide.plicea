@@ -29,10 +29,15 @@ test('trends are added, moved along the curve, renamed and taken away', () => {
   assert.match(added.said, /Added 2 trends\. Refused 1/);
   assert.match(
     agent.describe(added.doc),
-    /along the curve:\n- "Fusion": at 5, Innovation trigger; plateau: over 10 years\n- "Batteries"/,
+    /along the curve:\n- "Fusion" \(id [0-9a-z]{25}\): at 5, Innovation trigger; plateau: over 10 years\n- "Batteries"/,
   );
   const changed = run(added.doc, 'change_trend', { trend: 'batteries', name: 'Cells', at: 60, note: '' });
-  assert.deepEqual(changed.doc.trends[0], { name: 'Cells', at: 60, plateau: '5 to 10 years' });
+  assert.deepEqual(changed.doc.trends[0], {
+    id: added.doc.trends[0]?.id,
+    name: 'Cells',
+    at: 60,
+    plateau: '5 to 10 years',
+  });
   assert.match(changed.said, /Slope of enlightenment/);
   assert.equal(run(changed.doc, 'remove_trend', { trend: 'Fusion' }).doc.trends.length, 1);
   assert.throws(() => run(changed.doc, 'remove_trend', { trend: 'Other' }), /No trend is called/);

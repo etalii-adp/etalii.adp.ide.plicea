@@ -6,10 +6,10 @@ import {
   newLoopsId,
   originating,
   selectedScenario,
-} from '../../client/scenarios/scenarios';
-import { inspectionOf, pressureOf } from '../../client/scenarios/scenario-edits';
-import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../../client/loops';
-import { changeInScenario, deltaText, deltasOf } from '../../client/scenarios/scenario-deltas';
+} from '../../format/scenarios/scenarios';
+import { inspectionOf, pressureOf } from '../../format/scenarios/scenario-edits';
+import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../../format/loops';
+import { changeInScenario, deltaText, deltasOf } from '../../format/scenarios/scenario-deltas';
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { nth, present } from '../../../../../../core/platform/present';
 

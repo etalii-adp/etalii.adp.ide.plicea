@@ -3,7 +3,7 @@
    it. */
 import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../../core/platform/service/items';
 import type { SankeyDocument } from '../../document';
-import { labelOf } from '../../client/operations';
+import { labelOf } from '../../format/operations';
 import { agent } from '../agent/agent';
 
 type Doc = SankeyDocument;

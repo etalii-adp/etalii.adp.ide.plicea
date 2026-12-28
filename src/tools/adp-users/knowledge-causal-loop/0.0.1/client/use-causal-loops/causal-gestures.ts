@@ -9,10 +9,10 @@ import {
   relate,
   thingAt,
 } from '../../../../../../core/client/portal/tool/kit';
-import { BOX, type Drawn, arrow } from '../layout';
+import { BOX, type Drawn, arrow } from '../../format/layout';
 import { nth } from '../../../../../../core/platform/present';
 import { followShown } from '../follow';
-import { setEnd } from '../operations';
+import { setEnd } from '../../format/operations';
 import type { CausalLoopDocument } from '../../document';
 import type { CausalState } from './causal-state';
 import type { CausalLayoutParts } from './causal-layout';

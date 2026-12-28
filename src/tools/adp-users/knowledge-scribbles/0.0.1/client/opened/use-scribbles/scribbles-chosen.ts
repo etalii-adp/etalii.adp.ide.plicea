@@ -1,13 +1,13 @@
 /* What is chosen on a Scribbles canvas: its frame, stretching it, and what the eraser takes. */
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { NOTHING, type Rubbing, type Tied, erasedBy } from '../../opened';
-import { said } from '../../geometry/traced';
-import { rubbed, sizedBy } from '../../geometry/erased';
+import { said } from '../../../format/geometry/traced';
+import { rubbed, sizedBy } from '../../../format/geometry/erased';
 import { measure } from '../../objects/letters';
-import { type Among, amongOf } from '../../geometry';
-import { type Frame, frameOf } from '../../geometry/touched';
+import { type Among, amongOf } from '../../../format/geometry';
+import { type Frame, frameOf } from '../../../format/geometry/touched';
 import { nth } from '../../../../../../../core/platform/present';
-import { eraseArea } from '../../operations/move-and-erase';
+import { eraseArea } from '../../../format/operations/move-and-erase';
 import type { Eraser } from '../../ways';
 import type { ScribblesDocument, ScribblesLine, ScribblesObject } from '../../../document';
 import type { RefObject } from 'preact';

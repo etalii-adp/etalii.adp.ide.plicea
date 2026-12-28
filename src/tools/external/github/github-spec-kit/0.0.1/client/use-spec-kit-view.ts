@@ -9,8 +9,8 @@ import {
   projectOf,
   rootOf,
   stageOf,
-} from './project';
-import { type Task, type TaskFile, promptOf, readTasks } from './tasks';
+} from '../format/project';
+import { type Task, type TaskFile, promptOf, readTasks } from '../format/tasks';
 import type { Root } from 'mdast';
 import { type Heading, headingsOf, treeOf } from '../../../../../base/library-markdown/0.0.1/client/public';
 import { type Dispatch, type StateUpdater, useMemo, useState } from 'preact/hooks';

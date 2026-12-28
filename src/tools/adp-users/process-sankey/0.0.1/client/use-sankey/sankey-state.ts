@@ -18,8 +18,8 @@ import {
   idOfElement,
   scaleThickness,
   whyNotThicker,
-} from '../arranging/thickness-and-findings';
-import { COLOURS, addNode, flowColourOf, whyNotArrange } from '../operations';
+} from '../../format/arranging/thickness-and-findings';
+import { COLOURS, addNode, flowColourOf, whyNotArrange } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 import type { RefObject } from 'preact';
 

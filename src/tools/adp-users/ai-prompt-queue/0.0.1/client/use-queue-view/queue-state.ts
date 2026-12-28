@@ -11,7 +11,7 @@ import {
   movedEntries,
   readQueue,
   removedEntries,
-} from '../queue';
+} from '../../format/queue';
 import { type QueueFilter, STATE_NAMES, filtering, shownOf, sorting } from '../filter';
 import { type QueuePage, entries, prompts, sharedId } from '../opened';
 import type { Collaborator, MenuEntry, Presence, Together } from '../../../../../../core/client/portal/tool/kit';

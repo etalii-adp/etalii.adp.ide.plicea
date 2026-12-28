@@ -4,7 +4,7 @@
 // tag: timing
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addedEntry, changedEntries, changedEntry, readQueue } from '../client/queue';
+import { addedEntry, changedEntries, changedEntry, readQueue } from '../format/queue';
 import { EXAMPLE } from './queue-example';
 import { nth } from '../../../../../core/platform/present';
 

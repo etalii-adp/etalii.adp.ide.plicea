@@ -11,11 +11,11 @@ import {
   whyNotAmong,
   whyNotFlow,
   whyNotLess,
-} from '../operations';
+} from '../../format/operations';
 import { setColour } from '../diagram-group';
 import { nth } from '../../../../../../core/platform/present';
-import { type Laid, laidOut } from '../arranging/layout';
-import { relabel } from '../arranging/thickness-and-findings';
+import { type Laid, laidOut } from '../../format/arranging/layout';
+import { relabel } from '../../format/arranging/thickness-and-findings';
 import type { SankeyShown } from '../opened';
 import type { SankeyState } from './sankey-state';
 

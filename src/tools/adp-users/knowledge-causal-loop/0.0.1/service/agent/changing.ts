@@ -8,19 +8,18 @@ import {
   cycleNamed,
   fn,
   freePlace,
-  idOf,
   loopAt,
-  newId,
   number,
   signOf,
   text,
   variableAt,
 } from './describe';
-import { cycleName, typeOfCycle } from '../../client/loops';
-import { leading, nth, present } from '../../../../../../core/platform/present';
-import { pressureOf, setImpact, setInspection, setPressure } from '../../client/scenarios/scenario-edits';
+import { addLoop, addVariable, removeLoop, removeVariable, setLoopCycle } from '../../format/operations';
+import { cycleName, typeOfCycle } from '../../format/loops';
+import { nth, present } from '../../../../../../core/platform/present';
+import { pressureOf, setImpact, setInspection, setPressure } from '../../format/scenarios/scenario-edits';
 import type { Inspection } from '../../document';
-import { IMPACTS, INSPECT_LABELS, impactText, selectedScenario } from '../../client/scenarios/scenarios';
+import { IMPACTS, INSPECT_LABELS, impactText, selectedScenario } from '../../format/scenarios/scenarios';
 
 const VARIABLE = { type: 'string', description: 'The name of a variable, or its id where two have one name.' } as const;
 
@@ -40,7 +39,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       const name = text(args, 'name');
       const [x, y] = [number(args, 'x'), number(args, 'y')];
       const place = x === undefined || y === undefined ? freePlace(doc, name) : { x, y };
-      doc.variables.push({ id: newId(), name, x: place.x, y: place.y });
+      addVariable(doc, place, name);
       return { document: doc, said: `Added "${name}" at x ${place.x}, y ${place.y}.`, label: `Add ${name}` };
     },
   ),
@@ -81,11 +80,9 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = variableAt(doc, text(args, 'variable'));
-      const [name] = doc.variables.splice(at, 1).map(variable => variable.name);
+      const { name } = nth(doc.variables, at);
       const arrows = doc.links.filter(link => link.from === at || link.to === at).length;
-      doc.links = doc.links
-        .filter(link => link.from !== at && link.to !== at)
-        .map(link => ({ ...link, from: link.from - (link.from > at ? 1 : 0), to: link.to - (link.to > at ? 1 : 0) }));
+      removeVariable(doc, at);
       return {
         document: doc,
         said: `Took "${name}" away${arrows ? `, with ${arrows} arrow${arrows === 1 ? '' : 's'}` : ''}.`,
@@ -181,8 +178,8 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
           places.length,
       );
       const y = Math.round(places.reduce((sum, at) => sum + nth(doc.variables, at).y + HEIGHT / 2, 0) / places.length);
-      const members = places.map(at => idOf(nth(doc.variables, at)));
-      doc.loops.push({ id: newId(), name, type, x, y, members });
+      addLoop(doc, type, { x, y }, name);
+      setLoopCycle(doc, doc.loops.length - 1, places);
       const worked = typeOfCycle(doc, places);
       return {
         document: doc,
@@ -209,7 +206,8 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
     ['loop'],
     (before, args) => {
       const doc = copyOf(before);
-      const loop = nth(doc.loops, loopAt(doc, text(args, 'loop')));
+      const at = loopAt(doc, text(args, 'loop'));
+      const loop = nth(doc.loops, at);
       const was = loop.name;
       const name = text(args, 'name', true);
       if (name) {
@@ -220,12 +218,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       }
       const recycled = Array.isArray(args.variables);
       if (recycled) {
-        const places = (args.variables as unknown[]).length ? cycleNamed(doc, args.variables) : [];
-        if (places.length) {
-          loop.members = places.map(at => idOf(nth(doc.variables, at)));
-        } else {
-          delete loop.members;
-        }
+        setLoopCycle(doc, at, (args.variables as unknown[]).length ? cycleNamed(doc, args.variables) : null);
       }
       const [x, y] = [number(args, 'x'), number(args, 'y')];
       const moved = x !== undefined || y !== undefined;
@@ -249,7 +242,9 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
     ['loop'],
     (before, args) => {
       const doc = copyOf(before);
-      const [loop] = leading(doc.loops.splice(loopAt(doc, text(args, 'loop')), 1), 1);
+      const at = loopAt(doc, text(args, 'loop'));
+      const loop = nth(doc.loops, at);
+      removeLoop(doc, at);
       return { document: doc, said: `Took the mark of loop "${loop.name}" away.`, label: `Remove loop ${loop.name}` };
     },
   ),

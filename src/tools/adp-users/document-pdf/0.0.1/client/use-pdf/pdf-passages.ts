@@ -7,7 +7,7 @@ import {
   rangeAt,
 } from '../../../../../libraries/library-pdf-reader/0.0.1/client/public';
 import type { PassageKind } from '../../document';
-import { markPassage, removePassages } from '../operations';
+import { markPassage, removePassages } from '../../format/operations';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { PARAGRAPH, type PdfShown, SENTENCE, WAYS } from '../opened';
 import { type Placed, letterAt, measured, pointAt, selectedText } from '../use-file';

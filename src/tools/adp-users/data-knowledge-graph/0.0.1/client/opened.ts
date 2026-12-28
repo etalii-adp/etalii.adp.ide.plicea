@@ -15,7 +15,7 @@ import {
 import type { VNode } from 'preact';
 import type { KnowledgeGraphDocument, GraphNode, GraphValue } from '../document';
 import { nodeSheet } from './shared';
-import { COLOURS, removeType, renameRelation, renameType } from './operations';
+import { COLOURS, removeType, renameRelation, renameType } from '../format/operations';
 import { newShortGuidBeside } from '../../../../../core/platform/ids';
 import { useState, useEffect } from 'preact/hooks';
 import { nth } from '../../../../../core/platform/present';

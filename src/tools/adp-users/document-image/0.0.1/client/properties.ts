@@ -2,7 +2,7 @@
    colours are changed, each a change of the picture file that Undo takes back. */
 import { choice, slid, type Item, type PropGroup, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { EFFECTS, type Adjusted, type Effect } from '../document';
-import { EFFECT_LABELS, turnedSize } from './operations';
+import { EFFECT_LABELS, turnedSize } from '../format/operations';
 import { sessionNow } from './sessions';
 
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {

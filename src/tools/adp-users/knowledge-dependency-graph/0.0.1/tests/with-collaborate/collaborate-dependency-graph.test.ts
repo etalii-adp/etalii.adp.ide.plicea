@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { collaborateOf, Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
 import type { Item } from '../../../../../../core/client/portal/ide/types';
-import { findingsOf, moveNode, removeNode } from '../../client/operations';
+import { findingsOf, moveNode, removeNode } from '../../format/operations';
 import type { DependencyDocument } from '../../document';
 import {
   DEPENDENCY_LINES,

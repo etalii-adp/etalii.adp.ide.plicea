@@ -22,8 +22,8 @@ import {
   under,
   whyNotAmong,
   whyNotUnder,
-} from '../operations';
-import { foldAll, toggleFold, turnLine } from '../folds-lines-and-findings';
+} from '../../format/operations';
+import { foldAll, toggleFold, turnLine } from '../../format/folds-lines-and-findings';
 import { nth } from '../../../../../../core/platform/present';
 import { type OrgShown, lineEntries } from '../drawn-org-chart';
 import type { OrgState } from './org-state';

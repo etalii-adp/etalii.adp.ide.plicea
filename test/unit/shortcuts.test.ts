@@ -41,7 +41,7 @@ const LISTENERS: Record<string, string> = {
   'src/core/client/portal/keys.ts': 'the dispatcher',
   'src/core/client/portal/dialogs/popups.ts': 'a popup that is open',
   'src/core/client/portal/ide/app/browser.ts': "keeps the browser from its own use of the IDE's keys",
-  'src/tools/adp-users/knowledge-causal-loop-visualization/0.0.1/client/flow-page/template.ts':
+  'src/tools/adp-users/knowledge-causal-loop-visualization/0.0.1/format/flow-page/template.ts':
     'a page of its own, no IDE',
   'src/core/client/portal/tool/kit/controls/select/held-select.ts': 'Shift and Space held, Escape of a drag',
   'src/tools/adp-users/document-image/0.0.1/client/stage-class.ts': 'Space held, which moves the canvas',

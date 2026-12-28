@@ -16,7 +16,7 @@ import {
 import type { Placed } from '../laid-out';
 import type { MindMapDocument } from '../../document';
 import { noteMarked, useNotes } from '../notes';
-import { nodeAt } from '../operations';
+import { nodeAt } from '../../format/operations';
 import { useLinkedKeys } from '../../../../../ide/ide-links/0.0.1/client/public';
 import type { RefObject } from 'preact';
 

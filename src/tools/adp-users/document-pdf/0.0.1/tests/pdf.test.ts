@@ -1,4 +1,4 @@
-/* A PDF document: passages marked and taken away (client/operations.ts), what the service finds wrong in one
+/* A PDF document: passages marked and taken away (format/operations.ts), what the service finds wrong in one
    (service/checks/checks.ts), what it offers the agent (service/agent/agent.ts), its passages as items that are linked
    (service/items/items.ts), and the example of the Atlas. */
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import type { Finding } from '../../../../../core/platform/service/statement';
 import { nth, present } from '../../../../../core/platform/present';
 import { readPdf } from '../../../../libraries/library-pdf-reader/0.0.1/public';
-import { markPassage, nameOf, removePassages } from '../client/operations';
+import { markPassage, nameOf, removePassages } from '../format/operations';
 import { reads } from '../client/reads';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import type { PdfDocument } from '../document';

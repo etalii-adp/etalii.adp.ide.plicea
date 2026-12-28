@@ -16,7 +16,7 @@ import {
 import type { CmlBox } from '../../document';
 import type { Band, FormulaShown, Moving } from '../opened';
 import { followElements } from '../follow';
-import { type Read, readOf } from '../shared';
+import { type Read, readOf } from '../../format/shared';
 import type { CmlFinding } from '../../format/findings';
 import type { RefObject } from 'preact';
 

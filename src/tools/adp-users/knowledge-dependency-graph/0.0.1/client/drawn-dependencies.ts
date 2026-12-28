@@ -14,7 +14,7 @@ import type { DependencyDocument } from '../document';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Curve, Placed } from './layout';
-import type { Finding } from './operations';
+import type { Finding } from '../format/operations';
 
 /* what Dependencies is drawn with (useDependencies) */
 export type DrawnDependencies =

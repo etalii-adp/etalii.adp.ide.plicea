@@ -14,7 +14,7 @@ import {
   widthOf,
   type QueueFilter,
 } from '../client/filter';
-import { readQueue } from '../client/queue';
+import { readQueue } from '../format/queue';
 import { EXAMPLE } from './queue-example';
 import { nth } from '../../../../../core/platform/present';
 

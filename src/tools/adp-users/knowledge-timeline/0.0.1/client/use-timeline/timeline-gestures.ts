@@ -1,6 +1,6 @@
 /* Where the events of a timeline stand, and the mouse on them. */
 import { GRID, type Laid, type Placed, placed } from '../layout';
-import type { Finding } from '../arrange-and-check';
+import type { Finding } from '../../format/arrange-and-check';
 import {
   type Change,
   type DeepReadonly,
@@ -14,12 +14,12 @@ import {
   take,
   thingAt,
 } from '../../../../../../core/client/portal/tool/kit';
-import { SELF, addRelated, elementAt, elementKey, placeOfId, relate, resize } from '../operations';
+import { SELF, addRelated, elementAt, elementKey, placeOfId, relate, resize } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 import { connectionPath, into, outOf } from '../opened';
 import { followElements } from '../follow';
 import type { TimelineDocument, TimelineElement } from '../../document';
-import { hasClock, readTime, textLike } from '../times';
+import { hasClock, readTime, textLike } from '../../format/times';
 import type { TimelineState } from './timeline-state';
 
 /** What the other parts of the page take from here. */

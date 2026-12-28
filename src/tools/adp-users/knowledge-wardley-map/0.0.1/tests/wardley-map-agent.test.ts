@@ -31,16 +31,19 @@ test('a value chain is added in one call, with what each component needs', () =>
     said,
     /Added 2 components and 1 of what they need\. Refused 1 .*called "tea" already.*Not joined: .*"Milk"/,
   );
+  /* each is known by an id of its own, as one that a person adds is */
+  const [customer, tea] = doc.components.map(one => one.id);
+  assert.match(`${customer} ${tea}`, /^[0-9a-z]{25} [0-9a-z]{25}$/);
   assert.deepEqual(doc, {
     components: [
-      { name: 'Customer', visibility: 0.95, evolution: 0.5, user: true },
-      { name: 'Tea', visibility: 0.8, evolution: 0.6 },
+      { id: customer, name: 'Customer', visibility: 0.95, evolution: 0.5, user: true },
+      { id: tea, name: 'Tea', visibility: 0.8, evolution: 0.6 },
     ],
     needs: [[0, 1]],
   });
   assert.match(
     agent.describe(doc),
-    /- "Customer", a user: visibility 0\.95, evolution 0\.5 \(Product and rental\); needs "Tea"/,
+    /- "Customer" \(id [0-9a-z]{25}\), a user: visibility 0\.95, evolution 0\.5 \(Product and rental\); needs "Tea"/,
   );
 });
 

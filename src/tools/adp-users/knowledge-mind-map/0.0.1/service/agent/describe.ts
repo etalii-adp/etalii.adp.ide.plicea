@@ -11,7 +11,7 @@ import {
   mapMode,
   newNodeId,
   noteOf,
-} from '../../client/operations';
+} from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 
 export type Doc = MindMapDocument;

@@ -16,14 +16,14 @@ import {
   activeView,
   addCondition,
   addFilterGroup,
-} from '../../client/operations/views-and-filters';
-import { columnsIn } from '../../client/query';
+} from '../../format/operations/views-and-filters';
+import { columnsIn } from '../../format/query';
 import type { AgentSchema } from '../../../../../../core/platform/service/agent';
-import { addRow } from '../../client/operations/property-types';
-import { setGroup, unsetGroup } from '../../client/operations/groups-and-columns';
-import { KEYS, UNNAMED, held, listOf, optionName, saidOf, titleOf, valueOf } from '../../client/query/values';
-import { comparesNothing, comparisonsOf } from '../../client/query/rows';
-import { NO_VALUE, groupsIn } from '../../client/query/groups';
+import { addRow } from '../../format/operations/property-types';
+import { setGroup, unsetGroup } from '../../format/operations/groups-and-columns';
+import { KEYS, UNNAMED, held, listOf, optionName, saidOf, titleOf, valueOf } from '../../format/query/values';
+import { comparesNothing, comparisonsOf } from '../../format/query/rows';
+import { NO_VALUE, groupsIn } from '../../format/query/groups';
 
 export type Args = Readonly<Record<string, unknown>>;
 

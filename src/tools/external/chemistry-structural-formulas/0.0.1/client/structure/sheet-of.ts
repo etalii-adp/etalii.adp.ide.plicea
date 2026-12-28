@@ -12,7 +12,7 @@ import {
   typed,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { CmlBox } from '../../document';
-import { readOf } from '../shared';
+import { readOf } from '../../format/shared';
 import { hideHydrogens, removeParts, setCharge, setElement, setStereo, showHydrogens } from '../../format/edit';
 import { type Structure, bondsOf } from '../../format/model';
 import { ELEMENT_CHOICES, ORDERS, RADICALS, STEREOS, changeBy, fixed, shapeGroups } from '../properties';

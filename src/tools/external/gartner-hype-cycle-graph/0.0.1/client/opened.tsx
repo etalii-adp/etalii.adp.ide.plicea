@@ -15,7 +15,7 @@ import {
   type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { monthName, monthOf } from './months';
+import { monthName, monthOf } from '../format/months';
 import { Ruler } from './ruler.tsx';
 import { viewWith, GRID } from './view-with';
 import { PHASES, phasesOf } from './influences';

@@ -27,13 +27,13 @@ import {
   shownLabel,
   whyNotBegin,
   whyNotEnd,
-} from './operations';
+} from '../format/operations';
 import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { GRID, type Laid, type Placed, placeAt } from './layout';
-import { DAY, lasting, readTime, timeName, today } from './times';
-import type { Finding } from './arrange-and-check';
+import { DAY, lasting, readTime, timeName, today } from '../format/times';
+import type { Finding } from '../format/arrange-and-check';
 
 /* every element and connection, as Select All selects them */
 const everything = (doc: DeepReadonly<TimelineDocument>): string[] => [

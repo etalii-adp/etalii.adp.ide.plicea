@@ -10,10 +10,10 @@ import type { KnowledgeTableDocument } from '../../document';
 import { type Doc, reachOf, removing } from './relations';
 import { lastLinked } from '../linked';
 import { setValue } from './property-rows';
-import { deleteRows } from '../operations/rows';
+import { deleteRows } from '../../format/operations/rows';
 import { rolledUp } from '../rollup';
 import { valueControl } from './value-control';
-import { titleOf, valueOf } from '../query/values';
+import { titleOf, valueOf } from '../../format/query/values';
 
 /** The sheet of a row, by its id; null where the table has it no more. */
 export function rowSheet(

@@ -8,8 +8,8 @@ import type {
   AgentFunction,
 } from '../../../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, withMeta } from '../../../../../../../core/platform/service/agent-kit';
-import { headOf, projectOf, STAGES, stageOf, type Feature, type Project } from '../../client/project';
-import { readTasks, type TaskFile } from '../../client/tasks';
+import { headOf, projectOf, STAGES, stageOf, type Feature, type Project } from '../../format/project';
+import { readTasks, type TaskFile } from '../../format/tasks';
 import { rootOf, type SpecKitDocument } from '../../document';
 import { meta } from './meta';
 import { nth } from '../../../../../../../core/platform/present';

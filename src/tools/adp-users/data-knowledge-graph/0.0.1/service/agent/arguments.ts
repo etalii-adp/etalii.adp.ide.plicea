@@ -1,6 +1,6 @@
 /* How the agent names a node, a relation and their types, and sets their values. */
 import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../../document';
-import { COLOURS } from '../../client/operations';
+import { COLOURS } from '../../format/operations';
 import { namedIn, textArg } from '../../../../../../core/platform/service/agent-kit';
 import { drop } from '../../../../../../core/platform/drop';
 import { nonEmpty, nth } from '../../../../../../core/platform/present';

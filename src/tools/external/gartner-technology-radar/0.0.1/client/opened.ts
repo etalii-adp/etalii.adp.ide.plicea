@@ -15,11 +15,10 @@ import {
   typed,
   useDiagram,
 } from '../../../../../core/client/portal/tool/kit';
-import { newShortGuid } from '../../../../../core/platform/ids';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
 import type { HypeCycleDocument, Plateau } from '../document';
-import { PHASES, phaseOf, PLATEAUS } from './operations';
+import { addTrend, PHASES, phaseOf, PLATEAUS, removeTrend } from '../format/operations';
 import { nth } from '../../../../../core/platform/present';
 
 export { PHASES, phaseOf, PLATEAUS };
@@ -46,10 +45,7 @@ export const viewWith = ({
       offers: [{ title: 'Trends', entries: [{ id: 'trend', label: 'Trend', icon: 'hypecycle', colour: 'orange' }] }],
       add: (doc, { at }) => {
         const along = at ? alongAt(at.x) : PEAK;
-        /* its id tells it from another of the same name that somebody else adds */
-        return String(
-          doc.trends.push({ id: newShortGuid(), name: 'New trend', at: along, plateau: '5 to 10 years' }) - 1,
-        );
+        return String(addTrend(doc, { name: 'New trend', at: along, plateau: '5 to 10 years' }));
       },
       sheet: (doc, element, sheets) => {
         const at = Number(element);
@@ -117,7 +113,14 @@ export const viewWith = ({
               ],
             ],
             host.properties.leads(trend.link, sheets, (doc, link) => void (nth(doc.trends, at).link = link)),
-            removes('trend', () => void change(doc => void doc.trends.splice(at, 1), ''), locked),
+            removes(
+              'trend',
+              () =>
+                void change(doc => {
+                  removeTrend(doc, at);
+                }, ''),
+              locked,
+            ),
           ],
         };
       },
@@ -143,7 +146,7 @@ export const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1
 /* takes trends away, from the last to the first so that the places of the others hold */
 function removeTrends(doc: HypeCycleDocument, elements: readonly string[]): void {
   for (const at of placesOf(elements)) {
-    doc.trends.splice(at, 1);
+    removeTrend(doc, at);
   }
 }
 

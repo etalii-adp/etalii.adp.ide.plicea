@@ -11,9 +11,9 @@ import {
 import type { KnowledgeTableDocument } from '../../document';
 import type { Doc } from './relations';
 import { filterBy, filterIn, sortBy } from './property-rows';
-import { deleteView } from '../operations/views-and-filters';
+import { deleteView } from '../../format/operations/views-and-filters';
 import { nth } from '../../../../../../core/platform/present';
-import { rowsIn } from '../query/rows';
+import { rowsIn } from '../../format/query/rows';
 
 /** The sheet of a view, by its place among the views; null where there is none. */
 export function viewSheet(

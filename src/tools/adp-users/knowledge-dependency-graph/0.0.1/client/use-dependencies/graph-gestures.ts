@@ -32,7 +32,7 @@ import {
   relabel,
   removeElements,
   turn,
-} from '../operations';
+} from '../../format/operations';
 import { ARROWS, WAYS } from '../opened';
 import { nth } from '../../../../../../core/platform/present';
 import { followElements } from '../follow';

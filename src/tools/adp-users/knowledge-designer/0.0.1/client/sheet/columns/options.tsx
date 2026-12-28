@@ -2,8 +2,15 @@
 import { COLOURS, type TableShown, menuUnder } from '../../parts';
 import { type Doc, PALETTE, type Property, useOptions } from '../columns';
 import type { VNode } from 'preact';
-import { PLAIN, addOption, moveOption, recolourOption, renameOption, usesOf } from '../../operations/properties';
-import { deleteOption } from '../../operations/property-types';
+import {
+  PLAIN,
+  addOption,
+  moveOption,
+  recolourOption,
+  renameOption,
+  usesOf,
+} from '../../../format/operations/properties';
+import { deleteOption } from '../../../format/operations/property-types';
 import { Handle } from '../../parts.tsx';
 import { ico } from '../../../../../../ide/ide-symbols/0.0.1/client/public';
 

@@ -1,7 +1,7 @@
 /* The notes of a mind map, as a canvas has them (the notes of the tool kit, shared/sticky.ts). A note that is selected is
    marked as an element of the map is, by n: and its id, so that the Properties show it. */
 import type { MindMapDocument } from '../document';
-import { changeNote, noteOf, noteSized, removeNote } from './operations';
+import { changeNote, noteOf, noteSized, removeNote } from '../format/operations';
 import {
   useStickyNotes,
   type DeepReadonly,

@@ -29,7 +29,7 @@ import {
   turn,
   upgrade,
   whyNotDependency,
-} from './operations';
+} from '../format/operations';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { laidOut } from './layout';

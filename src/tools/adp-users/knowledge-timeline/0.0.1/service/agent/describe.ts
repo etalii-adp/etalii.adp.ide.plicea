@@ -1,8 +1,8 @@
 /* What the agent is told of a timeline, and how it names an element and a time. */
 import type { TimelineDocument, TimelineElement } from '../../document';
-import { beginOf, giveIds, placeOfId, shownLabel } from '../../client/operations';
-import { readTime } from '../../client/times';
-import { findingsOf } from '../../client/arrange-and-check';
+import { beginOf, giveIds, placeOfId, shownLabel } from '../../format/operations';
+import { readTime } from '../../format/times';
+import { findingsOf } from '../../format/arrange-and-check';
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { nth } from '../../../../../../core/platform/present';
 

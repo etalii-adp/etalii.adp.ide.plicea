@@ -13,9 +13,9 @@ import {
 import type { KnowledgeTableDocument, TableProperty, TableView, TablePropertyKind } from '../document';
 import type { Linked } from './linked';
 import type { Reach } from './rollup';
-import type { Outcome } from './operations/views-and-filters';
+import type { Outcome } from '../format/operations/views-and-filters';
 import { nth } from '../../../../../core/platform/present';
-import type { Named } from './query/values';
+import type { Named } from '../format/query/values';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 

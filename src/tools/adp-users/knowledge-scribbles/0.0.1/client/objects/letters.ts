@@ -1,7 +1,7 @@
 /* How a text of a drawing is written: its colour, its letters, and how wide and high it is in the page (research R14). */
 import { COLOUR_VALUE, DEFAULTS, type ScribblesAlign, type ScribblesWeight, type ScribblesWords } from '../../document';
-import type { Measure } from '../geometry/erased';
-import { said } from '../geometry/traced';
+import type { Measure } from '../../format/geometry/erased';
+import { said } from '../../format/geometry/traced';
 import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import { nonEmpty } from '../../../../../../core/platform/present';
 

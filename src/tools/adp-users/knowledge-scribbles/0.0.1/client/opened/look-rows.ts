@@ -21,8 +21,8 @@ import {
   TEXT_SIZES,
   WEIGHTS,
 } from '../../document';
-import type { SharedLook } from '../operations/looks-and-lines';
-import type { Look } from '../operations/shapes';
+import type { SharedLook } from '../../format/operations/looks-and-lines';
+import type { Look } from '../../format/operations/shapes';
 import { wayName } from '../ways';
 import { ALIGN_NAMES, DASH_NAMES, END_NAMES, FONT_NAMES, ROUTE_NAMES, WEIGHT_NAMES, named } from './words-of-scribbles';
 import { colourOf } from '../objects/letters';

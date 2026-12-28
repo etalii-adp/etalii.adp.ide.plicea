@@ -1,4 +1,4 @@
-/* What is done to a timeline (client/operations.ts, client/times.ts), as ADP's timeline diagram does it on every host
+/* What is done to a timeline (format/operations.ts, format/times.ts), as ADP's timeline diagram does it on every host
    (etalii.adp's timeline.md): times read at face value, a drag that keeps a date a date, a resize that stops at the
    other edge, an element added after or below another and related from it, a removal that takes its connections, the
    arrangement of the rows, and what is wrong in the order every host says it. */
@@ -17,9 +17,9 @@ import {
   removeAll,
   resize,
   SELF,
-} from '../client/operations';
-import { arrange, findingsOf } from '../client/arrange-and-check';
-import { DAY, lasting, readTime } from '../client/times';
+} from '../format/operations';
+import { arrange, findingsOf } from '../format/arrange-and-check';
+import { DAY, lasting, readTime } from '../format/times';
 import { laidOut, ticks } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
 import { nth, present } from '../../../../../core/platform/present';

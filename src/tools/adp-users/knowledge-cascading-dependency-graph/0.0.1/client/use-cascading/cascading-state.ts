@@ -10,7 +10,7 @@ import {
   useDiagram,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument } from '../../document';
-import { type Finding, addElementAt, findingsOf, idOfElement, moveElement } from '../operations';
+import { type Finding, addElementAt, findingsOf, idOfElement, moveElement } from '../../format/operations';
 import type { RefObject } from 'preact';
 import { useRef } from 'preact/hooks';
 

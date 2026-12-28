@@ -1,6 +1,6 @@
 /* What the template of a mind map is given to draw, and where a dragged node lands. */
 import type { Placed, PlacedNote } from './laid-out';
-import { parentOf, placeOf } from './operations';
+import { parentOf, placeOf } from '../format/operations';
 import type {
   Item,
   KeyScope,

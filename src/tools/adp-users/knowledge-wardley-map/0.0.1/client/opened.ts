@@ -18,11 +18,10 @@ import {
   useDiagram,
   widthOf,
 } from '../../../../../core/client/portal/tool/kit';
-import { newShortGuid } from '../../../../../core/platform/ids';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
 import type { WardleyDocument } from '../document';
-import { removeComponent, STAGES, stageOf } from './operations';
+import { addComponent, addNeed, removeComponent, removeNeed, STAGES, stageOf } from '../format/operations';
 import { nth } from '../../../../../core/platform/present';
 
 export { STAGES, stageOf };
@@ -67,16 +66,13 @@ export const viewWith = ({
             : under
               ? { visibility: Math.max(0.04, under.visibility - 0.18), evolution: under.evolution }
               : { visibility: 0.5, evolution: 0.5 };
-        const made =
-          doc.components.push({
-            /* known by it while others add one of the same name */
-            id: newShortGuid(),
-            name: entry === 'user' ? 'User' : 'New component',
-            ...place,
-            user: entry === 'user' || undefined,
-          }) - 1;
+        const made = addComponent(doc, {
+          name: entry === 'user' ? 'User' : 'New component',
+          ...place,
+          user: entry === 'user' || undefined,
+        });
         if (!at && under && entry !== 'user') {
-          doc.needs.push([Number(picked), made]);
+          addNeed(doc, Number(picked), made);
         }
         return String(made);
       },
@@ -147,10 +143,13 @@ export const viewWith = ({
                   {
                     many: named(needs),
                     options: named(others.filter(other => !needs.includes(other) && !neededBy.includes(other))),
-                    add: other => void change(doc => void doc.needs.push([at, Number(other)])),
+                    add: other =>
+                      void change(doc => {
+                        addNeed(doc, at, Number(other));
+                      }),
                     remove: other =>
                       void change(doc => {
-                        doc.needs = doc.needs.filter(need => !(need[0] === at && need[1] === Number(other)));
+                        removeNeed(doc, at, Number(other));
                       }),
                     lock: locked,
                   },

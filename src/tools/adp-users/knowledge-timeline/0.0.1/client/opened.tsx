@@ -20,9 +20,9 @@
    notice of its own. While it is shared with others (spec 102), their pointers and what they selected show on it. */
 import type { VNode } from 'preact';
 import type { TimelineDocument } from '../document';
-import { connectionKey, elementKey, placeOfId, shownLabel } from './operations';
+import { connectionKey, elementKey, placeOfId, shownLabel } from '../format/operations';
 import { GRID, stretch, toneOf, type Laid } from './layout';
-import { DAY } from './times';
+import { DAY } from '../format/times';
 import {
   Arrow,
   Leads,

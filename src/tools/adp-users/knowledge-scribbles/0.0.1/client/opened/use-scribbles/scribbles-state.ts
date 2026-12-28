@@ -14,13 +14,14 @@ import { useLinkedKeys } from '../../../../../../ide/ide-links/0.0.1/client/publ
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { type Acting, LIMITS, NOTHING, type Pointers, type Rubbing, type Tied } from '../../opened';
 import type { ScribblesDocument, ScribblesObject } from '../../../document';
-import { sizedBy } from '../../geometry/erased';
+import { sizedBy } from '../../../format/geometry/erased';
 import type { Typed } from '../../objects';
 import { measure } from '../../objects/letters';
-import { type Drawn, type LineLook, type Look, type TextLook, type Whole, addStroke } from '../../operations/shapes';
+import type { Drawn, LineLook, Look, TextLook, Whole } from '../../../format/operations/shapes';
+import { addStroke } from '../../../format/operations/shapes';
 import type { Eraser, Way } from '../../ways';
-import { boundsOf, fitted } from '../../geometry';
-import { smoothPath, toleranceAt, traced, widthsOf } from '../../geometry/traced';
+import { boundsOf, fitted } from '../../../format/geometry';
+import { smoothPath, toleranceAt, traced, widthsOf } from '../../../format/geometry/traced';
 import { liveLine } from '../../live';
 import type { ScribblesState } from './scribbles-kept';
 

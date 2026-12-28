@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { CausalLoopDocument } from '../document';
-import { deltasOf, deltaText } from '../client/scenarios/scenario-deltas';
+import { deltasOf, deltaText } from '../format/scenarios/scenario-deltas';
 import { nth, present } from '../../../../../core/platform/present';
 
 const run = (doc: CausalLoopDocument, name: string, args: Record<string, unknown>) => {

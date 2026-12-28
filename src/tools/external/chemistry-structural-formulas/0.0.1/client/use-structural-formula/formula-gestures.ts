@@ -20,7 +20,7 @@ import { present } from '../../../../../../core/platform/present';
 import { atomsOfKeys } from '../../format/edit';
 import { drawnFrom, usedOn } from '../operations';
 import { targetNow } from '../follow';
-import type { Read } from '../shared';
+import type { Read } from '../../format/shared';
 import type { FormulaState } from './formula-state';
 import type { Structure } from '../../format/model';
 import { moleculeKey, partsOf } from '../../format/edit/parts';

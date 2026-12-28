@@ -1,6 +1,6 @@
 /* What an open organization structure shows and does, kept while it is open. */
 import type { DrawnOrgChart, OrgShown } from './drawn-org-chart';
-import { toggleFold } from './folds-lines-and-findings';
+import { toggleFold } from '../format/folds-lines-and-findings';
 import { useOrgState } from './use-org-chart/org-state';
 import { makeOrgOperations } from './use-org-chart/org-operations';
 import { makeOrgGestures } from './use-org-chart/org-gestures';

@@ -14,7 +14,7 @@ import {
   toPlane,
 } from '../../../../libraries/library-geo/0.0.1/public';
 import { NAME_GAP, namePlace, POINT_SIZE } from '../../../../libraries/library-geo/0.0.1/client/label';
-import { keep, loaded, parse } from '../client/filter';
+import { keep, loaded, parse } from '../format/filter';
 import type { GeoFeature, Position } from '../../../../libraries/library-geo/0.0.1/public';
 import { documentsOf, exampleProject } from '../../../../../../test/support/for-tools';
 import { nth, present } from '../../../../../core/platform/present';

@@ -13,7 +13,7 @@ import {
   nodeAt,
   pathOf,
   placeOf,
-} from '../../client/operations';
+} from '../../format/operations';
 import type { MindNode } from '../../document';
 import { drop } from '../../../../../../core/platform/drop';
 import { present } from '../../../../../../core/platform/present';

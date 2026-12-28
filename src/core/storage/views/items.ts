@@ -1,4 +1,7 @@
 /* The items of a project, their kinds and links, and what is said of its people, commits and files. */
+import type { Point } from '../../platform/shapes';
+
+export type { Point };
 export type KindName = string;
 /* a tool of the document area, as a kind of item that opens in one names it (the tool.ts of the tool's folder);
    the tools are the catalogue's, and no list of them is kept here */
@@ -51,10 +54,6 @@ export interface KindInfo {
 export type Vcs = 'M' | 'A' | 'D' | 'R' | 'U' | 'C';
 export type ViewMode = 'logical' | 'files';
 export type Severity = 'error' | 'warning' | 'info';
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
 
 /* a repository linked in at an item and following a branch or a tag: one from outside the project, or the project's
    own, named by a dot, with the folder in it whose project is linked */

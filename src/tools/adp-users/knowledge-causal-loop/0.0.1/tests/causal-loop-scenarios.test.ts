@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CausalLoopDocument } from '../document';
-import { changeInScenario, deltasOf, deltaText, revertDelta } from '../client/scenarios/scenario-deltas';
-import { effectiveOf } from '../client/scenarios/scenarios';
-import { everythingOf, setPressure, setScenarioLink, setImpact } from '../client/scenarios/scenario-edits';
-import { removeVariable } from '../client/operations';
+import { changeInScenario, deltasOf, deltaText, revertDelta } from '../format/scenarios/scenario-deltas';
+import { effectiveOf } from '../format/scenarios/scenarios';
+import { everythingOf, setPressure, setScenarioLink, setImpact } from '../format/scenarios/scenario-edits';
+import { removeVariable } from '../format/operations';
 import { leading, nth, present } from '../../../../../core/platform/present';
 
 const diagram = (): CausalLoopDocument => ({

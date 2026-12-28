@@ -4,7 +4,7 @@ import type { RefObject } from 'preact';
 import type { Root } from 'mdast';
 import { treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
 import type { QueuePage } from './opened';
-import type { Entry, EntryState, Queue } from './queue';
+import type { Entry, EntryState, Queue } from '../format/queue';
 import type { QueueFilter, QueueTab } from './filter';
 import type { Collaborator, KeyScope, Presence, Together } from '../../../../../core/client/portal/tool/kit';
 

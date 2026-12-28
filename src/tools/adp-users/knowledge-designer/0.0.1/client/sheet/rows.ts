@@ -1,7 +1,7 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import { type Of, type TableShown, type View, signOf } from '../parts';
-import type { Outcome } from '../operations/views-and-filters';
+import type { Outcome } from '../../format/operations/views-and-filters';
 import { KEYS, type DeepReadonly, type MenuEntry, $ } from '../../../../../../core/client/portal/tool/kit';
 import type {
   KnowledgeTableDocument,
@@ -10,7 +10,7 @@ import type {
   TableCalculation,
   TablePropertyKind,
 } from '../../document';
-import { SORTED } from '../operations/property-types';
+import { SORTED } from '../../format/operations/property-types';
 import {
   moveRow,
   setChecked,
@@ -21,12 +21,12 @@ import {
   setDateTime,
   setTime,
   setText,
-} from '../operations/rows';
+} from '../../format/operations/rows';
 import { CALCULATIONS } from '../calculations';
 import type { ColumnLook } from './columns';
 
 import { h, Fragment, type ComponentChild } from 'preact';
-import { keyOfRow } from '../query/values';
+import { keyOfRow } from '../../format/query/values';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 

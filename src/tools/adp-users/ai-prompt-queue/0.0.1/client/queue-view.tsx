@@ -13,7 +13,7 @@ import {
   copiedText,
   fieldOf,
   movedBefore,
-} from './queue';
+} from '../format/queue';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { NEXT_SORT, STATE_NAMES, TABS, TAB_NAMES, filtering } from './filter';
 import { HeaderField, Prompt, Typed } from './typed.tsx';

@@ -1,7 +1,7 @@
 /* The headers of the columns of a table, with their menus. */
 import { type Of, dragAmong, menuUnder, signOf, typedIn, wasDragged } from '../../parts';
 import { type Property, resize, useHeaders } from '../columns';
-import { moveColumn } from '../../operations/groups-and-columns';
+import { moveColumn } from '../../../format/operations/groups-and-columns';
 import type { VNode } from 'preact';
 import { ico } from '../../../../../../ide/ide-symbols/0.0.1/client/public';
 import { linesOf } from './headers';

@@ -15,7 +15,7 @@ import {
   togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import { MOST_SHARED, type Mark, type MarkKind, REDUCED } from '../document';
-import { COLOURS, COLOUR_NAMES, MARK_LABELS, changeMark, isColour, removeMarks } from './operations';
+import { COLOURS, COLOUR_NAMES, MARK_LABELS, changeMark, isColour, removeMarks } from '../format/operations';
 import { CROP } from './stage';
 import { type Making, type NoPicture, type Picture, type Session, sessionNow, sessionOf } from './sessions';
 import type { VNode } from 'preact';

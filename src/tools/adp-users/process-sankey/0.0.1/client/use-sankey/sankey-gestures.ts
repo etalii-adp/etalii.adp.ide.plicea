@@ -12,11 +12,11 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import { type SankeyShown, WAYS } from '../opened';
 import { type Dragging, slotOf, walked } from '../drawn-sankey';
-import { GEOMETRY } from '../arranging/geometry';
+import { GEOMETRY } from '../../format/arranging/geometry';
 import { followElements } from '../follow';
-import { addFlow, placeInColumn, whyNotFlow } from '../operations';
+import { addFlow, placeInColumn, whyNotFlow } from '../../format/operations';
 import { nth, present } from '../../../../../../core/platform/present';
-import { elementOfId } from '../arranging/thickness-and-findings';
+import { elementOfId } from '../../format/arranging/thickness-and-findings';
 import type { SankeyState } from './sankey-state';
 import type { SankeyOperations } from './sankey-operations';
 

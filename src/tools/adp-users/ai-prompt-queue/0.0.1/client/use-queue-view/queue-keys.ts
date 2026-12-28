@@ -1,5 +1,5 @@
 /* The menus of a prompt queue, its keys, what is pasted into it, and the width of its columns. */
-import { type Entry, STATES } from '../queue';
+import { type Entry, STATES } from '../../format/queue';
 import {
   type Edits,
   KEYS,

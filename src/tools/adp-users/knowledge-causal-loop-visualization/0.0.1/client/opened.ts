@@ -8,7 +8,7 @@ import {
 import { type VNode, h } from 'preact';
 import type { CausalLoopDocument } from '../../../knowledge-causal-loop/0.0.1/public';
 import { FRAME_PAGE, frameHash } from './flow-page/frame';
-import { flowData, flowLayout } from './flow-page/page';
+import { flowData, flowLayout } from '../format/flow-page/page';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith =

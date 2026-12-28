@@ -9,7 +9,7 @@ import {
   useDiagram,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { DependencyDocument } from '../../document';
-import { type Finding, addNodeAt, findingsOf, idOfElement, moveNode } from '../operations';
+import { type Finding, addNodeAt, findingsOf, idOfElement, moveNode } from '../../format/operations';
 import type { RefObject } from 'preact';
 import { useRef } from 'preact/hooks';
 

@@ -1,9 +1,9 @@
 /* Where the variables, the links and the loops of a causal loop diagram stand. */
 import type { CausalLoopDocument } from '../../document';
 import { type DeepReadonly, type MenuEntry, type Point, onPlane } from '../../../../../../core/client/portal/tool/kit';
-import { type Drawn, laidOut } from '../layout';
-import { setCause } from '../operations';
-import { type Cycle, cyclesOf } from '../loops';
+import { type Drawn, laidOut } from '../../format/layout';
+import { setCause } from '../../format/operations';
+import { type Cycle, cyclesOf } from '../../format/loops';
 import type { CausalState } from './causal-state';
 
 /** What the other parts of the page take from here. */

@@ -2,7 +2,7 @@
    known again by its id, so that what is typed, moved or taken away is the one it was meant for. */
 import { followIds } from '../../../../../core/client/portal/tool/kit';
 import type { TimelineDocument } from '../document';
-import { connectionKey, elementKey, idOfKey } from './operations';
+import { connectionKey, elementKey, idOfKey } from '../format/operations';
 
 export const followElements = followIds<TimelineDocument>(doc =>
   [...doc.elements.map((_, at) => elementKey(at)), ...(doc.connections ?? []).map((_, at) => connectionKey(at))].map(

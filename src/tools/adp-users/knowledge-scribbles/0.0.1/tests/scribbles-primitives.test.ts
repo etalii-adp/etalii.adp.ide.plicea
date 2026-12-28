@@ -6,11 +6,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import type { ScribblesDocument, ScribblesLine, ScribblesShape } from '../document';
-import { amongOf, endOn, routeOf, under } from '../client/geometry';
+import { amongOf, endOn, routeOf, under } from '../format/geometry';
 import { shapeLook } from '../client/objects';
-import { addLine, setLook } from '../client/operations/looks-and-lines';
-import { addShape } from '../client/operations/shapes';
-import { move, scale, turn } from '../client/operations/move-and-erase';
+import { addLine, setLook } from '../format/operations/looks-and-lines';
+import { addShape } from '../format/operations/shapes';
+import { move, scale, turn } from '../format/operations/move-and-erase';
 import {
   addPrimitive,
   anchorsAt,

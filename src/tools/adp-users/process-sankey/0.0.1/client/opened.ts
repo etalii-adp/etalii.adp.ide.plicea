@@ -19,7 +19,7 @@ import {
 import type { SankeyDocument } from '../document';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
-import { elementsOf } from './arranging/thickness-and-findings';
+import { elementsOf } from '../format/arranging/thickness-and-findings';
 import {
   addFlow,
   addNode,
@@ -34,9 +34,9 @@ import {
   stepValue,
   throughOf,
   whyNotFlow,
-} from './operations';
+} from '../format/operations';
 import { colourRows, diagramGroup, setColour, setText } from './diagram-group';
-import { laidOut } from './arranging/layout';
+import { laidOut } from '../format/arranging/layout';
 import { nth } from '../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */

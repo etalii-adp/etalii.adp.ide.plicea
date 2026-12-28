@@ -14,7 +14,7 @@ import {
   removeNote,
   setMapMode,
   setMode,
-} from '../client/operations';
+} from '../format/operations';
 import { sizeOf } from '../client/sizes';
 import { laidOut } from '../client/laid-out';
 import { agent } from '../service/agent/agent';

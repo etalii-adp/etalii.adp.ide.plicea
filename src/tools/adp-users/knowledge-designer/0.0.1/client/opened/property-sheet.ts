@@ -14,11 +14,11 @@ import type { KnowledgeTableDocument, TableProperty, TablePropertyKind } from '.
 import { type Doc, namesOf, relatedTo, showsOf, targetsOf, viewOf } from './relations';
 import { rollupRows, sortBy, tried } from './property-rows';
 import { keptIds } from '../../../../../../core/platform/ids';
-import type { Outcome } from '../operations/views-and-filters';
-import { setRelationLimit, setRelationShows, setRelationTarget } from '../operations/rows';
-import { setColumn } from '../operations/groups-and-columns';
-import { deleteProperty, optionId, renameProperty } from '../operations/properties';
-import { changePropertyType } from '../operations/property-types';
+import type { Outcome } from '../../format/operations/views-and-filters';
+import { setRelationLimit, setRelationShows, setRelationTarget } from '../../format/operations/rows';
+import { setColumn } from '../../format/operations/groups-and-columns';
+import { deleteProperty, optionId, renameProperty } from '../../format/operations/properties';
+import { changePropertyType } from '../../format/operations/property-types';
 import { nth } from '../../../../../../core/platform/present';
 
 /** The sheet of a property, by its id; null where the table has it no more. */

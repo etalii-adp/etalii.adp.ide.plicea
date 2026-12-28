@@ -1,6 +1,6 @@
 /* What the timeline offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the timeline in words,
    its elements in the order of time with their ids, and the functions that add, change, connect, arrange and take away
-   its elements, the same operations its canvas runs (client/operations.ts). An element is named by its id, or by its
+   its elements, the same operations its canvas runs (format/operations.ts). An element is named by its id, or by its
    label where no other element has that label. Every element and connection a function answers has an id, so that
    the agent can name it afterwards and a timeline that is shared changes that one alone. Nothing here reads a disk. */
 import { type Doc, describe } from './describe';

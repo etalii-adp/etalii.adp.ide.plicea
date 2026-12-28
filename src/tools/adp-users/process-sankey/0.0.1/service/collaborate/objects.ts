@@ -9,7 +9,7 @@
 import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { SankeyDocument, SankeyFlow, SankeyNode } from '../../document';
-import { freeId } from '../../client/operations';
+import { freeId } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 
 type Settings = Omit<SankeyDocument, 'nodes' | 'flows'>;

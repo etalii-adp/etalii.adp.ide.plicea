@@ -14,8 +14,8 @@ import type { CascadingDocument } from '../document';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Line, Placed } from './layout';
-import type { Cascaded } from './cascade';
-import type { Finding } from './operations';
+import type { Cascaded } from '../format/cascade';
+import type { Finding } from '../format/operations';
 
 /* what Cascading is drawn with (useCascading) */
 export type DrawnCascading =

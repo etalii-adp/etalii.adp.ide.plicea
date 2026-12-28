@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nvgSource } from '../../../../data-gis-nvg/0.0.1/client/map/layers';
-import { keep, loaded } from '../../client/filter';
+import { keep, loaded } from '../../format/filter';
 
 const FILE = [
   '<nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">',

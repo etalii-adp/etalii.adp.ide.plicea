@@ -20,7 +20,7 @@ import {
 import type { LineKind, OrgDocument, UnitKind } from '../document';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
-import { addLine, elementsOf, turnLine, whyNotLine } from './folds-lines-and-findings';
+import { addLine, elementsOf, turnLine, whyNotLine } from '../format/folds-lines-and-findings';
 import {
   LINE_TYPES,
   LINE_TYPE_NAMES,
@@ -39,7 +39,7 @@ import {
   under,
   unitOf,
   whyNotUnder,
-} from './operations';
+} from '../format/operations';
 import { nth, perhaps } from '../../../../../core/platform/present';
 import { drop } from '../../../../../core/platform/drop';
 import { BOX, laidOut } from './layout';

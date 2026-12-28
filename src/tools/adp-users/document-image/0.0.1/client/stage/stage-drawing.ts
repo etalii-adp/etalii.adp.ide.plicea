@@ -11,7 +11,7 @@ import {
 import { CROP, type Scene, between, drawnBy } from '../stage';
 import type { Fabric } from '../../../../../libraries/library-image/0.0.1/client/public';
 import { objectOf } from '../drawn';
-import { LINE_HEIGHT, lettersFor } from '../operations';
+import { LINE_HEIGHT, lettersFor } from '../../format/operations';
 import { StageView } from './stage-view';
 
 /** Draws, moves and writes on the stage with the mouse. */

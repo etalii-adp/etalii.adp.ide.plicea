@@ -3,7 +3,7 @@
 import { type Named, idsOf, pickedOf } from '../../../../../../core/client/portal/tool/kit';
 import type { Structure } from '../../format/model';
 import type { FormulaShown } from '../opened';
-import { edited, saidOf } from '../shared';
+import { edited, saidOf } from '../../format/shared';
 
 /** Changes a formula by an operation on its structure, and selects what that answers, or what is kept. */
 export const changesOf =

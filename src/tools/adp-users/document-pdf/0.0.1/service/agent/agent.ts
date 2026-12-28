@@ -22,7 +22,7 @@ import {
   type PdfPage,
   type PdfText,
 } from '../../../../../libraries/library-pdf-reader/0.0.1/public';
-import { KIND_LABELS, markPassage, removePassages } from '../../client/operations';
+import { KIND_LABELS, markPassage, removePassages } from '../../format/operations';
 import type { PassageKind, PdfDocument } from '../../document';
 import { isPdfDocument } from '../collaborate/objects';
 import { form } from '../../disk/disk';

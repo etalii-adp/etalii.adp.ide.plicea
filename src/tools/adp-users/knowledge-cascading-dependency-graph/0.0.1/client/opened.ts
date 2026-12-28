@@ -33,10 +33,10 @@ import {
   setWarning,
   turn,
   whyNotDependency,
-} from './operations';
+} from '../format/operations';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
-import { type Cascaded, STATES, cascade, whySaid } from './cascade';
+import { type Cascaded, STATES, cascade, whySaid } from '../format/cascade';
 import { laidOut } from './layout';
 import { nth } from '../../../../../core/platform/present';
 

@@ -10,7 +10,7 @@ import {
 import { type RefObject, type VNode, h } from 'preact';
 import type { PromptQueueDocument } from '../document';
 import { type QueueFilter, filterOf, widthOf } from './filter';
-import type { EntryState } from './queue';
+import type { EntryState } from '../format/queue';
 import { shortGuidOf } from '../../../../../core/platform/ids';
 import { type Dispatch, type StateUpdater, useState } from 'preact/hooks';
 import { ignored } from '../../../../../core/log';

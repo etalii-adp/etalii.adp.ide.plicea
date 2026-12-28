@@ -3,7 +3,7 @@
    the template's HTML with its script loaded from flow-page.js, and the script is the template's with the diagram
    read from the address of the frame, `flow-page.html#<the page's data>`, where the template has it written in. Both
    are made from the template whenever Plicea is built (client/pages.ts), so that they cannot be out of step with it. */
-import { TEMPLATE } from './template';
+import { TEMPLATE } from '../../format/flow-page/template';
 
 /* where the template's script is, and the lines of it that are changed */
 const OPEN = '<script>\n';

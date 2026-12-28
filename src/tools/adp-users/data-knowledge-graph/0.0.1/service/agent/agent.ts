@@ -30,7 +30,7 @@ import {
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
 import { QUERY_ABOUT, askedOf, foundSaid, loaded } from '../../../../../libraries/library-graph-query/0.0.1/public';
-import { COLOURS, removeNode, removeType, renameRelation, renameType } from '../../client/operations';
+import { COLOURS, removeNode, removeType, renameRelation, renameType } from '../../format/operations';
 import type { GraphNode } from '../../document';
 import { newShortGuidBeside } from '../../../../../../core/platform/ids';
 import { form } from '../../disk/disk';

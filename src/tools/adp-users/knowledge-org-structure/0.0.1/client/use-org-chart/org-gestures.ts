@@ -1,5 +1,5 @@
 /* The keys and the mouse on an organization structure: naming, relating and moving its units. */
-import { addLine, elementOfId, relabel, whyNotLine } from '../folds-lines-and-findings';
+import { addLine, elementOfId, relabel, whyNotLine } from '../../format/folds-lines-and-findings';
 import {
   type KeyScope,
   addsToSelection,
@@ -13,7 +13,7 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import { WAYS } from '../opened';
 import { type Dragging, type OrgShown, STILL, walked } from '../drawn-org-chart';
-import { moveUnder, parentOf, topsOf, whyNotUnder } from '../operations';
+import { moveUnder, parentOf, topsOf, whyNotUnder } from '../../format/operations';
 import { BOX, type Laid, laidOut, toPoint } from '../layout';
 import { followElements } from '../follow';
 import { nth } from '../../../../../../core/platform/present';

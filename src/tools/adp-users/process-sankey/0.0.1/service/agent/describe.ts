@@ -1,11 +1,11 @@
 /* What the agent is told of a Sankey diagram, and how it names a node and a flow. */
 import type { SankeyDocument, SankeyFlow, SankeyNode } from '../../document';
 import { namedIn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { COLOURS, flowColourOf, formatted, isColour, labelOf, nodeFormat, nodeOf } from '../../client/operations';
+import { COLOURS, flowColourOf, formatted, isColour, labelOf, nodeFormat, nodeOf } from '../../format/operations';
 import { drop } from '../../../../../../core/platform/drop';
-import { laidOut } from '../../client/arranging/layout';
+import { laidOut } from '../../format/arranging/layout';
 import { leading, nth, present } from '../../../../../../core/platform/present';
-import { findingsOf } from '../../client/arranging/thickness-and-findings';
+import { findingsOf } from '../../format/arranging/thickness-and-findings';
 import { fieldsOf } from '../../../../../../core/platform/fields';
 
 export type Doc = SankeyDocument;

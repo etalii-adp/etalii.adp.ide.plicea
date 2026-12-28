@@ -4,8 +4,8 @@ import { NewProperty, RelationAsked, RollupAsked } from '../columns.tsx';
 import { $ } from '../../../../../../../core/client/portal/tool/kit';
 import type { TablePropertyKind } from '../../../document';
 import { relationIn, rollupIn, insert, orAdded, type Property } from '../columns';
-import { setRollup } from '../../operations';
-import { setRelationTarget, setRelationLimit, setRelationShows } from '../../operations/rows';
+import { setRollup } from '../../../format/operations';
+import { setRelationTarget, setRelationLimit, setRelationShows } from '../../../format/operations/rows';
 import { h } from 'preact';
 
 /* Asks the name and the type of a new property, and for a relation its table and how many rows a cell holds, and

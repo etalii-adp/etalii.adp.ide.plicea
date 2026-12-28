@@ -32,11 +32,11 @@ import {
   setOption,
   setText,
   setTime,
-} from '../operations/rows';
+} from '../../format/operations/rows';
 import { rolledUp } from '../rollup';
 import { pickExisting, pickOption } from './cells/picker';
 import { pickRelated } from './cells/related';
-import { listOf, optionName, textOf } from '../query/values';
+import { listOf, optionName, textOf } from '../../format/query/values';
 
 /* What a link that names items of a document holds: each item by its name, which opens that document; one that is
    not in it shows as its key with the mark that it is not found, and nothing is marked while the document is not

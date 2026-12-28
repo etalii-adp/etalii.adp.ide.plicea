@@ -13,8 +13,8 @@ import {
   valueArg,
 } from './describe';
 import { agentFunction, copyOf, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { addFlow, formatted, labelOf, whyNotArrange, whyNotFlow } from '../../client/operations';
-import { THICKEST, THINNEST, arrange } from '../../client/arranging/thickness-and-findings';
+import { addFlow, formatted, labelOf, whyNotArrange, whyNotFlow } from '../../format/operations';
+import { THICKEST, THINNEST, arrange } from '../../format/arranging/thickness-and-findings';
 import { nodes } from './node-functions';
 import { leading, nth } from '../../../../../../core/platform/present';
 

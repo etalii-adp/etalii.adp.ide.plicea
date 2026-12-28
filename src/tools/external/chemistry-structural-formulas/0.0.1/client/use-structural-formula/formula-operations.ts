@@ -25,7 +25,7 @@ import type { Structure } from '../../format/model';
 import type { Point } from '../../format/layout';
 import { type DrawnMolecule, fromPlane } from '../structure/geometry';
 import type { FormulaShown } from '../opened';
-import type { Read } from '../shared';
+import type { Read } from '../../format/shared';
 import type { FormulaState } from './formula-state';
 import type { FormulaGesturesParts } from './formula-gestures';
 import { moleculeKey, partsOf } from '../../format/edit/parts';

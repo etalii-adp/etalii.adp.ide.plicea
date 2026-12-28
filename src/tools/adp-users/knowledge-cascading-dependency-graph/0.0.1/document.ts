@@ -3,7 +3,7 @@
    that the second depends on the first: the first is one of the second's inputs, and what goes wrong with it cascades
    to the second along the arrow, whose head is at the second.
 
-   What each element says of itself is what its state is worked out from (client/cascade.ts): its knockout threshold,
+   What each element says of itself is what its state is worked out from (format/cascade.ts): its knockout threshold,
    its warning threshold, where it has one, and whether it is critical. Its state itself is never kept: it is worked
    out from the graph whenever the graph is another. Elements and dependencies are known by their ids, which every one
    has from where it is made, so that a dependency names its two elements by them and the changes of several people

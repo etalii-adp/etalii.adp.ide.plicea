@@ -1,17 +1,17 @@
 /* The functions with which the agent works on the objects of Scribbles as a person does with the pens, the handles and the
    menu of its canvas: it draws a stroke, resizes, turns, copies and orders objects, and puts an end of a line elsewhere.
-   They are the operations the canvas carries out (client/operations.ts). */
+   They are the operations the canvas carries out (format/operations.ts). */
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, numberArg, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
 import { present } from '../../../../../../core/platform/present';
 import { DASHES, PENS, type ScribblesDocument, type ScribblesEnd, type ScribblesObject } from '../../document';
 import { objectLines, objectsOf } from '../../disk/disk';
-import { anchorsOf } from '../../client/geometry';
-import { frameOf } from '../../client/geometry/touched';
-import { addStroke, type Look } from '../../client/operations/shapes';
-import { backward, duplicate, forward, toBack, toFront } from '../../client/operations';
-import { scale, turn } from '../../client/operations/move-and-erase';
-import { setEnd } from '../../client/operations/looks-and-lines';
+import { anchorsOf } from '../../format/geometry';
+import { frameOf } from '../../format/geometry/touched';
+import { addStroke, type Look } from '../../format/operations/shapes';
+import { backward, duplicate, forward, toBack, toFront } from '../../format/operations';
+import { scale, turn } from '../../format/operations/move-and-erase';
+import { setEnd } from '../../format/operations/looks-and-lines';
 import { changed, objectOf, OBJECTS, type Args, type Doc } from './parts';
 
 /* where objects go in the order, by the word of the menu */

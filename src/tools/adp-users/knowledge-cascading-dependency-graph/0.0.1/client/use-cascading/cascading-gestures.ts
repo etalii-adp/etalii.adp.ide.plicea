@@ -18,7 +18,7 @@ import {
   thingAt,
 } from '../../../../../../core/client/portal/tool/kit';
 import { type Line, type Placed, across, laidOut } from '../layout';
-import { type Cascaded, cascade } from '../cascade';
+import { type Cascaded, cascade } from '../../format/cascade';
 import { ARROWS, GREEN, WAYS } from '../opened';
 import {
   BOX,
@@ -34,7 +34,7 @@ import {
   rename as renameElement,
   toggleCritical,
   turn,
-} from '../operations';
+} from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 import { followElements } from '../follow';
 import type { CascadingDocument } from '../../document';

@@ -19,14 +19,14 @@ import {
   type TableRow,
   type TableView,
 } from '../../document';
-import type { Outcome } from '../operations/views-and-filters';
+import type { Outcome } from '../../format/operations/views-and-filters';
 import { lastLinked } from '../linked';
 import { rollupCalculations, rollupNames, rollupShows, rollupSources } from '../rollup';
-import { Ahead, setRollup } from '../operations';
+import { Ahead, setRollup } from '../../format/operations';
 import { calculationName } from '../calculations';
-import { addRow as newRow } from '../operations/property-types';
+import { addRow as newRow } from '../../format/operations/property-types';
 import type { View } from '../parts';
-import { KEYS, type TableValue, held, listOf } from '../query/values';
+import { KEYS, type TableValue, held, listOf } from '../../format/query/values';
 
 /* What a rollup fetches from, what it shows of each and the calculation of them, in the Properties: a property of
    the table it fetches rows of is chosen, and of linked rows one is named. */

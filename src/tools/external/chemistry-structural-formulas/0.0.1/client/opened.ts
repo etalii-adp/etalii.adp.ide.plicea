@@ -31,7 +31,7 @@ import type { CmlBox } from '../document';
 import { type RefObject, type VNode, h } from 'preact';
 import { newEmptyFile } from '../disk/starter';
 import { WAYS, wayOf } from './toolbox';
-import { edited, readOf, saidOf } from './shared';
+import { edited, readOf, saidOf } from '../format/shared';
 import { type Target, usedOn } from './operations';
 import { atomsOfKeys, removeParts } from '../format/edit';
 import { followElements } from './follow';

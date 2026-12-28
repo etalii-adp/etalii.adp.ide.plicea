@@ -16,7 +16,7 @@ import {
 } from '../../format/chemistry';
 import { smilesOf } from '../../format/smiles';
 import { findingsOf } from '../../format/findings';
-import { edited } from '../../client/shared';
+import { edited } from '../../format/shared';
 import { atomKey, bondKey, partsOf } from '../../format/edit/parts';
 
 export type Doc = string;

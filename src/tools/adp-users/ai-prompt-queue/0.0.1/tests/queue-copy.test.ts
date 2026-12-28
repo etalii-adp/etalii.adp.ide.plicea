@@ -1,7 +1,7 @@
 /* What Copy puts on the clipboard (etalii.adp spec 111, contracts/prompt-queue-file.md, section 5). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { copiedText, readQueue } from '../client/queue';
+import { copiedText, readQueue } from '../format/queue';
 import { EXAMPLE } from './queue-example';
 
 test('one entry is its prompt as it is, and nothing else', () => {

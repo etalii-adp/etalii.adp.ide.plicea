@@ -103,6 +103,26 @@ export function toolSideIn(texts) {
     .flatMap(start => reachedFromKit(texts, start));
 }
 
+const NOT_OF_PAGE = /^src\/tools\/(?:external\/github|[^/]+)\/[^/]+\/(?:service|format|disk)\//;
+const OF_PAGE = /^src\/tools\/(?:external\/github|[^/]+)\/[^/]+\/client\//;
+/* What a person changes on a page, an agent changes too, and a check reads what both left. So what changes a document of
+   a tool, and what works out something from it, is in the tool's format/ folder, or beside its document, and never in
+   client/, which draws: nothing a tool does behind the storage, in its format or on a disk reaches into client/, in
+   its own folder or in that of another tool. A type is refused as well, since it belongs with what it describes. */
+export function editsIn(texts) {
+  return Object.entries(texts)
+    .filter(([file]) => NOT_OF_PAGE.test(file) && /\.tsx?$/.test(file))
+    .flatMap(([file, raw]) =>
+      [...bare(raw).matchAll(/\bfrom\s+'([^']+)'|\bimport\(\s*'([^']+)'/g)]
+        .map(m => m[1] ?? m[2])
+        .filter(named => OF_PAGE.test(reachedBy(file, named) || ''))
+        .map(
+          named =>
+            `${file}: imports ${named}, of a page; what a person, an agent and a check share of a tool is in its format/ folder`,
+        ),
+    );
+}
+
 /* Code that several tools share is a tool of its own, without a kind, which they need and borrow from as from any other
    (library-geo, library-graph-query): a library outside every tool, which no version and no package has, could not
    be consumed as a tool's code is. So no folder of a set starts with _. */

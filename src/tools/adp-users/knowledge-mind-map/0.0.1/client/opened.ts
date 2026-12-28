@@ -18,7 +18,7 @@ import {
   removeNote,
   setMapMode,
   setMode,
-} from './operations';
+} from '../format/operations';
 import {
   type DeepReadonly,
   type Shown,

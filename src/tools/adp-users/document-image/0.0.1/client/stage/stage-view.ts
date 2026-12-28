@@ -4,7 +4,7 @@ import { type PlaneView, type Point, SELECT, zoomedAround } from '../../../../..
 import { AROUND, CROP, type Changed, LEAST, MOST, type Scene, type StageSays } from '../stage';
 import type { Box } from '../../document';
 import { type DrawnMark, HANDLES, NEAR, colourPicture, coloursOf, objectOf, pictureOf, placePicture } from '../drawn';
-import { type Size, shownBox, turnedSize } from '../operations';
+import { type Size, shownBox, turnedSize } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 
 /** Shows the picture and its marks on the stage, and how far it is zoomed. */

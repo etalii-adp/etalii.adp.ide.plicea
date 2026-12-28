@@ -20,8 +20,8 @@ import {
   type ScribblesText,
   type ScribblesWords,
 } from '../document';
-import { brushOutline, dashesOf, said, smoothPath } from './geometry/traced';
-import { stacked, type Among } from './geometry';
+import { brushOutline, dashesOf, said, smoothPath } from '../format/geometry/traced';
+import { stacked, type Among } from '../format/geometry';
 import { type Primitive, type Stretched, stretched } from '../../../../libraries/library-shapes/0.0.1/public';
 import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import {

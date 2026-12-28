@@ -37,6 +37,7 @@ const START = (): HypeGraphDocument => {
 
 test('trends, a trigger and influences are added, each in a row of its own', () => {
   const doc = START();
+  assert.ok([...doc.trends, ...doc.triggers].every(one => /^[0-9a-z]{25}$/.test(one.id ?? '')));
   assert.deepEqual(
     [...doc.trends, ...doc.triggers].map(one => one.row),
     [0, 1, 2, 3],

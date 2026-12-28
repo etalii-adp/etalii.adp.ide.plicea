@@ -4,7 +4,7 @@
    for, so that no page carries the template it does not use. */
 import type { DeepReadonly, Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument } from '../../../knowledge-causal-loop/0.0.1/public';
-import { visualization } from './flow-page/page';
+import { visualization } from '../format/flow-page/page';
 
 /* how long the document of a file that was not opened yet is waited for */
 const WAIT = 15_000;

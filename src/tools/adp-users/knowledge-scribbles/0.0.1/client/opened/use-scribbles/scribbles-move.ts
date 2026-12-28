@@ -1,15 +1,15 @@
 /* Moving over a Scribbles canvas, letting go of it, and its keys. */
 import { type Deed, coalescedOf } from '../words-of-scribbles';
-import { shapeAt, under } from '../../geometry';
+import { shapeAt, under } from '../../../format/geometry';
 import { ARROWS, CLICK, NOTHING, NUDGE, NUDGE_FAR, type Pointers, SNAP, moved } from '../../opened';
 import { nth, present } from '../../../../../../../core/platform/present';
 import type { DeepReadonly, KeyScope } from '../../../../../../../core/client/portal/tool/kit';
 import { SELECT, WAY_KEYS, type Way } from '../../ways';
-import { move as moveBy } from '../../operations/move-and-erase';
+import { move as moveBy } from '../../../format/operations/move-and-erase';
 import { useMemo } from 'preact/hooks';
 import type { ScribblesDocument, ScribblesObject } from '../../../document';
-import { PEN_LOOKS, type PenLook } from '../../geometry/traced';
-import type { Look, Whole } from '../../operations/shapes';
+import { PEN_LOOKS, type PenLook } from '../../../format/geometry/traced';
+import type { Look, Whole } from '../../../format/operations/shapes';
 import type { ScribblesChosen } from './scribbles-chosen';
 import type { ScribblesBeginParts } from './scribbles-begin';
 import type { ScribblesPressParts } from './scribbles-press';

@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../../../../../ide/ide-symbols/0.0.1/client/public';
 import { type Related, type TableShown, typedIn } from '../../parts';
 import { LinkIcon } from '../../../../../../ide/ide-links/0.0.1/client/public';
-import { rowNamed, shownAs } from '../../query/values';
+import { rowNamed, shownAs } from '../../../format/query/values';
 
 /* The list a cell opens: a search that has the focus, the lines that hold what is typed, and, where the list makes
    what it does not have, a line that makes what is typed. A list of several stays open and ticks what the cell holds;

@@ -22,7 +22,7 @@ import {
   elementKey,
   removeAll,
   whyNotEnd,
-} from '../operations';
+} from '../../format/operations';
 import { WAYS } from '../opened';
 import type { TimelineState } from './timeline-state';
 import type { TimelineGesturesParts } from './timeline-gestures';

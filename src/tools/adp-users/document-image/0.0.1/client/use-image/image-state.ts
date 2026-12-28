@@ -15,7 +15,7 @@ import {
   type Together,
   usePresence,
 } from '../../../../../../core/client/portal/tool/kit';
-import { MARK_LABELS, type Size, addMark, changeMark, crop, removeMarks, turnedSize } from '../operations';
+import { MARK_LABELS, type Size, addMark, changeMark, crop, removeMarks, turnedSize } from '../../format/operations';
 import type { Box, ImageDocument } from '../../document';
 import type { StageSays } from '../stage';
 import { fabric } from '../../../../../libraries/library-image/0.0.1/client/public';

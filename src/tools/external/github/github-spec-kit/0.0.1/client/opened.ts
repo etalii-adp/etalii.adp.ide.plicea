@@ -7,12 +7,12 @@ import {
   type Together,
   togetherOf,
 } from '../../../../../../core/client/portal/tool/kit';
-import { ticked } from './tasks';
+import { ticked } from '../format/tasks';
 import { type SharedSpecKit, type SpecKitDocument, sharedOfText, sharedText } from '../document';
 import { type VNode, h } from 'preact';
 import { present } from '../../../../../../core/platform/present';
 import { highlight } from '../../../../../base/library-designers/0.0.1/client/public';
-import type { Stage, Tab } from './project';
+import type { Stage, Tab } from '../format/project';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */

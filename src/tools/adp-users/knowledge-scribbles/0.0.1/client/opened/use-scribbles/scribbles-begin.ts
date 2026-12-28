@@ -1,6 +1,6 @@
 /* Beginning a stroke, a line, a shape or a text on a Scribbles canvas, and going on with it. */
 import type { ScribblesDocument, ScribblesObject, ScribblesText } from '../../../document';
-import type { Added, LineLook, TextLook } from '../../operations/shapes';
+import type { Added, LineLook, TextLook } from '../../../format/operations/shapes';
 import {
   type Acting,
   CLICK,
@@ -13,14 +13,14 @@ import {
   changeOf,
   ties,
 } from '../../opened';
-import { addLabel, addMemo, setText } from '../../operations/move-and-erase';
-import { tenth } from '../../geometry/traced';
+import { addLabel, addMemo, setText } from '../../../format/operations/move-and-erase';
+import { tenth } from '../../../format/geometry/traced';
 import { measure } from '../../objects/letters';
 import { nth } from '../../../../../../../core/platform/present';
-import { sizedBy } from '../../geometry/erased';
-import { type Handle, drawnAnew, inFrame } from '../../geometry/touched';
+import { sizedBy } from '../../../format/geometry/erased';
+import { type Handle, drawnAnew, inFrame } from '../../../format/geometry/touched';
 import { GESTURES, addsToSelection, toggled } from '../../../../../../../core/client/portal/tool/kit';
-import { endAt, endOn, under } from '../../geometry';
+import { endAt, endOn, under } from '../../../format/geometry';
 import type { ScribblesChosen } from './scribbles-chosen';
 import type { ScribblesState } from './scribbles-kept';
 

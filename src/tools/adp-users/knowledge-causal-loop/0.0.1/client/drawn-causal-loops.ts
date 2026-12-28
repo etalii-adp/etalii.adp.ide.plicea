@@ -13,7 +13,7 @@ import type {
 import type { CausalLoopDocument } from '../document';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
-import type { Finding } from './loops';
+import type { Finding } from '../format/loops';
 
 /* what CausalLoops is drawn with (useCausalLoops) */
 export type DrawnCausalLoops =

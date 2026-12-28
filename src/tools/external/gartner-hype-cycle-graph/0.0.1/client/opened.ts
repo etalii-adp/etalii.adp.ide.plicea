@@ -1,6 +1,6 @@
 import type { HypeGraphDocument, HypeGraphTrend } from '../document';
 import { type Phase, type Trend, phasesOf } from './influences';
-import { monthOf, monthText } from './months';
+import { monthOf, monthText } from '../format/months';
 import {
   type DeepReadonly,
   type Diagram,

@@ -1,12 +1,12 @@
 /* What the page knows of the other tables a relation leads to, and what removing a row or a property takes along. */
 import type { Choice, DeepReadonly, Item, ToolHost } from '../../../../../../core/client/portal/tool/kit';
 import { type KnowledgeTableDocument, PROJECT, type TableProperty, type TableRow } from '../../document';
-import { activeView } from '../operations/views-and-filters';
+import { activeView } from '../../format/operations/views-and-filters';
 import type { Related } from '../parts';
 import { type Linked, itemsOf, lastLinked, withElements } from '../linked';
 import { h } from 'preact';
 import { type Reach, rolledUp } from '../rollup';
-import { type Named, UNNAMED, rowNamed, shownAs } from '../query/values';
+import { type Named, UNNAMED, rowNamed, shownAs } from '../../format/query/values';
 
 export type Doc = DeepReadonly<KnowledgeTableDocument>;
 

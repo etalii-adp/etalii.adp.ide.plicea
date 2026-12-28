@@ -8,7 +8,7 @@ import '../../../../../../test/support/no-git';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { addedEntry, changedEntry, readQueue } from '../client/queue';
+import { addedEntry, changedEntry, readQueue } from '../format/queue';
 import { newExampleFile } from '../disk/starter';
 import { adp, commit, onProject, tempFolder, until, write } from '../../../../../../test/support/for-tools';
 import { present } from '../../../../../core/platform/present';

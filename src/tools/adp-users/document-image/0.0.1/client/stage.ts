@@ -5,7 +5,7 @@
 import type { Box, Mark, MarkKind } from '../document';
 import type { PlaneView, Point } from '../../../../../core/client/portal/tool/kit';
 import type { Drawable } from './drawn';
-import { type Size, arrowBetween, lineFor, penThrough, turnedSize } from './operations';
+import { type Size, arrowBetween, lineFor, penThrough, turnedSize } from '../format/operations';
 import type { Fabric } from '../../../../libraries/library-image/0.0.1/client/public';
 
 export const CROP = 'crop';

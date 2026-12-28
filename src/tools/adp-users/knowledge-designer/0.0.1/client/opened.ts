@@ -11,15 +11,15 @@ import {
   removeCondition,
   renameView,
   setCondition,
-} from './operations/views-and-filters';
+} from '../format/operations/views-and-filters';
 import type { Doc } from './opened/relations';
 import type { Of, TableShown, View } from './parts';
 import type { DeepReadonly, MenuEntry } from '../../../../../core/client/portal/tool/kit';
 import { type Editing, comparedOf } from './opened/drawn-table';
 import type { Property } from './opened/property-rows';
-import { type Named, type TableValue, held, listOf, titleOf } from './query/values';
-import { comparisonsOf } from './query/rows';
-import type { TableGroup } from './query/groups';
+import { type Named, type TableValue, held, listOf, titleOf } from '../format/query/values';
+import { comparisonsOf } from '../format/query/rows';
+import type { TableGroup } from '../format/query/groups';
 
 /* what Tabs is drawn with (useTabs) */
 export interface DrawnTabs {

@@ -9,7 +9,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument, CascadingRoute } from '../document';
 import { routed, type RouteEnd, type Vector } from '../../../../libraries/library-shapes/0.0.1/public';
-import { BOX, elementAt } from './operations';
+import { BOX, elementAt } from '../format/operations';
 import { nth } from '../../../../../core/platform/present';
 
 /* the margin around the graph */

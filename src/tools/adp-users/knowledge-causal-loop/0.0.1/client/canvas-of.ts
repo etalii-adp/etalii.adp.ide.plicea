@@ -13,8 +13,14 @@ import {
   typed,
 } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument, CausalScenario } from '../document';
-import { type ScenarioDelta, changeInScenario, deltaText, deltasOf, revertDelta } from './scenarios/scenario-deltas';
-import { setScenarioImpact, setScenarioLink, setScenarioPressure } from './scenarios/scenario-edits';
+import {
+  type ScenarioDelta,
+  changeInScenario,
+  deltaText,
+  deltasOf,
+  revertDelta,
+} from '../format/scenarios/scenario-deltas';
+import { setScenarioImpact, setScenarioLink, setScenarioPressure } from '../format/scenarios/scenario-edits';
 import {
   IMPACTS,
   addScenario,
@@ -26,8 +32,8 @@ import {
   selectScenario,
   selectedScenario,
   setPressure,
-} from './operations';
-import { laidOut } from './layout';
+} from '../format/operations';
+import { laidOut } from '../format/layout';
 import { nth } from '../../../../../core/platform/present';
 
 /* a value stepped through a list, with a button on each side of it */

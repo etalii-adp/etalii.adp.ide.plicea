@@ -2,7 +2,7 @@
 import { type TableShown, menuUnder } from '../parts';
 import type { VNode } from 'preact';
 import { useTable } from './use-table';
-import { drawnOf } from '../query/values';
+import { drawnOf } from '../../format/query/values';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { EDITORS, SUMS_TALL, type SheetLine, title } from './drawn-table';
 import { Selected, Sums } from '../sheet/rows.tsx';

@@ -19,7 +19,7 @@
    who takes part at the bottom, and a click on one of them follows where that one looks. */
 import type { VNode } from 'preact';
 import type { DependencyDocument } from '../document';
-import { BOX, STATES } from './operations';
+import { BOX, STATES } from '../format/operations';
 import {
   Arrow,
   Leads,

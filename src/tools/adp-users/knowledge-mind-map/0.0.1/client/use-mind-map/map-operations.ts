@@ -23,7 +23,7 @@ import {
   whyNotIn,
   whyNotOut,
   whyNotUnder,
-} from '../operations';
+} from '../../format/operations';
 import { type Placed, type PlacedNote, laidOut } from '../laid-out';
 import {
   type Change,

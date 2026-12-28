@@ -12,8 +12,8 @@
    otherwise; an arrow that is selected alone has its two ends as handles, which lead it to another variable. */
 import type { VNode } from 'preact';
 import type { CausalLoopDocument } from '../document';
-import { below } from './operations';
-import { BOX } from './layout';
+import { below } from '../format/operations';
+import { BOX } from '../format/layout';
 import {
   Arrow,
   ArrowEnds,

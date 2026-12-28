@@ -10,9 +10,9 @@ import {
 import type { TimelineDocument } from '../../document';
 import { type Dispatch, type StateUpdater, useRef, useState } from 'preact/hooks';
 import { GRID, type Laid, laidOut } from '../layout';
-import { addElement, idOfKey, moveBy } from '../operations';
-import { type Finding, NOTHING_TO_ARRANGE, arrange, findingsOf } from '../arrange-and-check';
-import { DAY } from '../times';
+import { addElement, idOfKey, moveBy } from '../../format/operations';
+import { type Finding, NOTHING_TO_ARRANGE, arrange, findingsOf } from '../../format/arrange-and-check';
+import { DAY } from '../../format/times';
 import type { RefObject } from 'preact';
 
 /** What the other parts of the page take from here. */

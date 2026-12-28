@@ -13,7 +13,7 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import type { PdfDocument } from '../document';
 import type { VNode } from 'preact';
-import { KIND_LABELS, removePassages } from './operations';
+import { KIND_LABELS, removePassages } from '../format/operations';
 
 export type PdfShown = Shown<PdfDocument> & { together?: Together };
 

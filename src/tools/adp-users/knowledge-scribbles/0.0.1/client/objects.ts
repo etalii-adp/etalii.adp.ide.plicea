@@ -1,7 +1,7 @@
 /* What the template objects.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import type { RefObject } from 'preact';
-import type { PenLook } from './geometry/traced';
+import type { PenLook } from '../format/geometry/traced';
 import {
   type ScribblesDash,
   type ScribblesPen,
@@ -17,8 +17,8 @@ import {
   type ScribblesObject,
   type ScribblesStroke,
 } from '../document';
-import { said, dashesOf, PEN_LOOKS } from './geometry/traced';
-import { type Among, routeOf, amongOf } from './geometry';
+import { said, dashesOf, PEN_LOOKS } from '../format/geometry/traced';
+import { type Among, routeOf, amongOf } from '../format/geometry';
 import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import {
   type Stretched,

@@ -16,7 +16,7 @@ import {
   SILENT,
   soon,
 } from '../../../../../../../test/support/for-tools';
-import { readTasks, ticked } from '../client/tasks';
+import { readTasks, ticked } from '../format/tasks';
 import { nth } from '../../../../../../core/platform/present';
 
 const TASKS = 'specs/002-tariff-classes/tasks.md';

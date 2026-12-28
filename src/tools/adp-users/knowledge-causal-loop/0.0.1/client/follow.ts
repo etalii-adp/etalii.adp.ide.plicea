@@ -2,7 +2,7 @@
    so that what is typed, moved or taken away is the element it was meant for. */
 import { type Followed, followIds } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument } from '../document';
-import { elementsOf, idOfElement, shownOf } from './operations';
+import { elementsOf, idOfElement, shownOf } from '../format/operations';
 
 /* of the diagram as it is drawn, with what the selected scenario changes of it */
 export const followShown = followIds<CausalLoopDocument>(doc =>

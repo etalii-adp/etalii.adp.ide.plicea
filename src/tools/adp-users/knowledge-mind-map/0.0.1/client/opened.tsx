@@ -10,7 +10,7 @@
    of them follows where that one looks. */
 import { h, type VNode } from 'preact';
 import type { MindMapDocument } from '../document';
-import { colourCss, NOTE_COLOURS, toggleFold } from './operations';
+import { colourCss, NOTE_COLOURS, toggleFold } from '../format/operations';
 import {
   StickyNotes,
   Leads,

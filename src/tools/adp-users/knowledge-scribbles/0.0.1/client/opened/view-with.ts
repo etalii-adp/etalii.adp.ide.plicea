@@ -51,8 +51,15 @@ import {
   namedIn,
   written,
 } from './words-of-scribbles';
-import { type Added, type Drawn, type LineLook, type TextLook, addStroke, newObjectId } from '../operations/shapes';
-import { addLine, setLook, sharedLook } from '../operations/looks-and-lines';
+import {
+  type Added,
+  type Drawn,
+  type LineLook,
+  type TextLook,
+  addStroke,
+  newObjectId,
+} from '../../format/operations/shapes';
+import { addLine, setLook, sharedLook } from '../../format/operations/looks-and-lines';
 import { primitiveOf } from '../../../../../libraries/library-shapes/0.0.1/public';
 import { lookRows } from './look-rows';
 import { measure } from '../objects/letters';

@@ -7,7 +7,7 @@ import { ROUTES } from '../disk/values';
 import { ROUTES as SHAPES_ROUTES } from '../../../../libraries/library-shapes/0.0.1/public';
 import { cascadingDocOf, cascadingOfLine, cascadingSharedOf, lineOfCascading } from '../service/collaborate/objects';
 import { agent } from '../service/agent/agent';
-import { setRoute } from '../client/operations';
+import { setRoute } from '../format/operations';
 import { laidOut, routedLine } from '../client/layout';
 import type { CascadingDocument } from '../document';
 import { nth, present } from '../../../../../core/platform/present';

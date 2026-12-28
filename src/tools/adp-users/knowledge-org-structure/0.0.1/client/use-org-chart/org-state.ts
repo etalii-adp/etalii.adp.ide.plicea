@@ -8,7 +8,7 @@ import {
   useDiagram,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { Dragging } from '../drawn-org-chart';
-import { type Finding, findingsOf, idOfElement } from '../folds-lines-and-findings';
+import { type Finding, findingsOf, idOfElement } from '../../format/folds-lines-and-findings';
 import type { OrgDocument } from '../../document';
 import type { RefObject } from 'preact';
 

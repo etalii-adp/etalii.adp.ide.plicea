@@ -9,7 +9,7 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import { dropOn, walk } from '../drawn-mind-map';
 import { followNodes } from '../follow';
-import { moveTo, moveUnder, parentOf, placeOf } from '../operations';
+import { moveTo, moveUnder, parentOf, placeOf } from '../../format/operations';
 import type { Placed } from '../laid-out';
 import type { MindMapDocument } from '../../document';
 import type { MapState } from './map-state';

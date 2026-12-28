@@ -1,7 +1,7 @@
 /* What Scribbles offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the drawing in words, its
    shapes, texts, connection lines and strokes, each with its id, place and look, and the functions that add shapes,
    texts and lines, change what they say and how they look, move them and take them away. They are the operations
-   the tool's own canvas carries out (client/operations.ts), so a drawing the agent makes is one a person could have
+   the tool's own canvas carries out (format/operations.ts), so a drawing the agent makes is one a person could have
    drawn. What draws with a pen, resizes, turns, copies and orders is in changes.ts. Nothing here reads a disk. */
 import {
   ALIGNS,
@@ -16,7 +16,7 @@ import {
   WEIGHTS,
 } from '../../document';
 import { type Args, type Doc, OBJECTS, changed, objectOf, round } from './parts';
-import { type Look, addShape } from '../../client/operations/shapes';
+import { type Look, addShape } from '../../format/operations/shapes';
 import {
   agentFunction as fn,
   numberArg,
@@ -27,8 +27,8 @@ import {
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { primitiveOf, primitives, spelled } from '../../../../../libraries/library-shapes/0.0.1/public';
 import { present, nonZero } from '../../../../../../core/platform/present';
-import { addLine, setLook } from '../../client/operations/looks-and-lines';
-import { addLabel, addMemo, move, remove, setText } from '../../client/operations/move-and-erase';
+import { addLine, setLook } from '../../format/operations/looks-and-lines';
+import { addLabel, addMemo, move, remove, setText } from '../../format/operations/move-and-erase';
 import { changeFunctions } from './changes';
 import { readScribbles, writeScribbles } from '../../disk/disk';
 import { describe } from './describe';

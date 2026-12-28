@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
-import { projectOf, stageOf } from '../client/project';
-import { readTasks } from '../client/tasks';
+import { projectOf, stageOf } from '../format/project';
+import { readTasks } from '../format/tasks';
 import { nth } from '../../../../../../core/platform/present';
 
 const ROOT = process.env.ETALII_ADP ?? join('..', 'etalii.adp');

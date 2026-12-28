@@ -4,7 +4,7 @@ import { type DrawnTable, type Editing, ROW_TALL, type Row, SETTINGS, sumOf } fr
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { looksOf, placeFrozen } from '../sheet/columns';
 import { sheetKeys, start } from '../sheet/cells';
-import { columnsIn } from '../query';
+import { columnsIn } from '../../format/query';
 import {
   type Collaborator,
   KEYS as SHORTCUTS,
@@ -13,10 +13,10 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import type { Doc } from './relations';
 import { rowLines } from '../sheet/rows';
-import { addRow as newRow } from '../operations/property-types';
+import { addRow as newRow } from '../../format/operations/property-types';
 import { nth } from '../../../../../../core/platform/present';
-import { rowsIn } from '../query/rows';
-import { groupsIn, nestedIn } from '../query/groups';
+import { rowsIn } from '../../format/query/rows';
+import { groupsIn, nestedIn } from '../../format/query/groups';
 
 /* Whether the last press, before a context menu the press of the right button, was in a field that was being typed
    in: the press itself puts the focus in a field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */

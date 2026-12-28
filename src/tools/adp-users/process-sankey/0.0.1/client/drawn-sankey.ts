@@ -1,9 +1,9 @@
 /* What the template of a Sankey diagram is given to draw. */
-import { type Bar, GEOMETRY } from './arranging/geometry';
-import { type Laid, laidOut } from './arranging/layout';
+import { type Bar, GEOMETRY } from '../format/arranging/geometry';
+import { type Laid, laidOut } from '../format/arranging/layout';
 import type { HeldSelect, KeyScope, MenuEntry, Presence } from '../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
-import type { Finding } from './arranging/thickness-and-findings';
+import type { Finding } from '../format/arranging/thickness-and-findings';
 import type { Read } from './diagram-group';
 import { nth } from '../../../../../core/platform/present';
 

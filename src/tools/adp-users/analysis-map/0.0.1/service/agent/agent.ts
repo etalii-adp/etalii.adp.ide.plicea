@@ -15,7 +15,7 @@ import {
 } from '../../../../../../core/platform/service/agent-kit';
 import { LAYER_COLOURS, newLayerId, type MapDocument, type MapLayer } from '../../document';
 import { BASE_IDS } from '../../../../../libraries/library-geo/0.0.1/public';
-import { loaded, parse, ready } from '../../client/filter';
+import { loaded, parse, ready } from '../../format/filter';
 import { meta } from './meta';
 import { present } from '../../../../../../core/platform/present';
 

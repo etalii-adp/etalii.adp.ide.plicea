@@ -8,7 +8,7 @@
 import { type Doc, describe } from './describe';
 import type { AgentForm } from '../../../../../../core/platform/service/agent';
 import { form } from '../../disk/disk';
-import { VERSION } from '../../client/operations';
+import { VERSION } from '../../format/operations';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { functions } from './functions';
 import { meta } from './meta';

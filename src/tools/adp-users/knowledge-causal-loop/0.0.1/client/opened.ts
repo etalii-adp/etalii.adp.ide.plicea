@@ -18,7 +18,7 @@ import type { CausalLoopDocument, Inspection } from '../document';
 import { type Link, canvasOf, inScenario, placeAt, scenarioGroup, stepped } from './canvas-of';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
-import { shownOf } from './scenarios/scenarios';
+import { shownOf } from '../format/scenarios/scenarios';
 import {
   IMPACTS,
   INSPECTS,
@@ -39,9 +39,9 @@ import {
   setInspection,
   setLoopCycle,
   setPressure,
-} from './operations';
-import { changeInScenario } from './scenarios/scenario-deltas';
-import { cycleKey, cycleName, cyclesOf, idsOfCycle } from './loops';
+} from '../format/operations';
+import { changeInScenario } from '../format/scenarios/scenario-deltas';
+import { cycleKey, cycleName, cyclesOf, idsOfCycle } from '../format/loops';
 import { nth } from '../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */

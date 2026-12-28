@@ -1,5 +1,5 @@
 /* What a person does with a picture: turning, cropping, saving and replacing it, by menus and keys. */
-import { changeMark, crop, mirror, restack, shownBox, turnQuarter } from '../operations';
+import { changeMark, crop, mirror, restack, shownBox, turnQuarter } from '../../format/operations';
 import { type Dispatch, type StateUpdater, useRef, useState } from 'preact/hooks';
 import { FORMAT_LABELS, type ImageFormat, imageInfo } from '../../../../../libraries/library-image/0.0.1/client/public';
 import { fileOf } from '../drawn';
