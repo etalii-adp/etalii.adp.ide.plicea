@@ -1,0 +1,451 @@
+/* How the page of Rubics Cube solver looks: every color is one of Plicea's own (src/core/client/common/css/tokens.css), so
+   that it is right in the light and the dark theme, and every class begins with the tool's id. The colors of the cube
+   itself are in colours.ts. */
+.games-rubics {
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.games-rubics-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.games-rubics-room {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    color-mix(in srgb, var(--accent) 24%, var(--editor)),
+    var(--editor) 72%
+  );
+}
+.games-rubics-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.games-rubics-now {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+.games-rubics-now small {
+  color: var(--muted);
+}
+.games-rubics-now b {
+  font-size: 20px;
+  font-weight: 600;
+}
+.games-rubics-looks {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 4px;
+}
+.games-rubics-looks .ib.on {
+  background: var(--sel);
+}
+.games-rubics-note {
+  position: absolute;
+  inset: 45% 0 auto;
+  text-align: center;
+  color: var(--muted);
+}
+.games-rubics-help {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  margin: 0;
+  text-align: center;
+  color: var(--dim);
+  pointer-events: none;
+}
+.games-rubics-way {
+  position: relative;
+  height: 34px;
+  padding: 0 18px;
+  background: var(--editor);
+}
+.games-rubics-parts {
+  position: absolute;
+  inset: 8px 18px auto;
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.games-rubics-parts span {
+  position: relative;
+  flex: 0 1 0;
+  background: var(--line);
+  border-radius: 3px;
+}
+.games-rubics-parts i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.games-rubics-parts em {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.games-rubics .first {
+  --games-rubics-phase: var(--blue);
+}
+.games-rubics .middle {
+  --games-rubics-phase: var(--teal);
+}
+.games-rubics .last {
+  --games-rubics-phase: var(--amber);
+}
+.games-rubics-parts i,
+.games-rubics-bar i {
+  background: var(--games-rubics-phase);
+}
+.games-rubics-way input {
+  position: absolute;
+  inset: 2px 12px auto;
+  width: calc(100% - 24px);
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  background: none;
+}
+.games-rubics-way input::-webkit-slider-runnable-track {
+  background: none;
+}
+.games-rubics-way input::-webkit-slider-thumb {
+  width: 12px;
+  height: 18px;
+  appearance: none;
+  background: var(--fg);
+  border: 3px solid var(--editor);
+  border-radius: 6px;
+}
+.games-rubics-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 18px 12px;
+  background: var(--editor);
+}
+.games-rubics-gap {
+  flex: 1;
+}
+.games-rubics-controls .btn {
+  min-width: 96px;
+}
+.games-rubics-stop {
+  color: var(--on-accent);
+  background: var(--red);
+  border-color: var(--red);
+}
+.games-rubics-stop:hover {
+  background: var(--red);
+  filter: brightness(1.08);
+}
+.games-rubics-count {
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.games-rubics-speed {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+.games-rubics-speed input {
+  width: 130px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  background: none;
+}
+.games-rubics-speed input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--ctl);
+  border-radius: 2px;
+}
+.games-rubics-speed input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  appearance: none;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.games-rubics-speed output {
+  width: 38px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.games-rubics-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: clamp(280px, 34cqw, 460px);
+  min-height: 0;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+}
+.games-rubics-side.none {
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+}
+.games-rubics-side.none i svg {
+  width: 40px;
+  height: 40px;
+}
+.games-rubics-side.none b {
+  font-size: 16px;
+  color: var(--fg);
+}
+.games-rubics-side p {
+  margin: 0;
+}
+.games-rubics-side h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: 14px 16px 10px;
+  font-size: 15px;
+}
+.games-rubics-side h3 small,
+.games-rubics-name span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.games-rubics-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 10px 16px;
+  overflow: auto;
+}
+.games-rubics-phase {
+  margin-bottom: 10px;
+  background: var(--editor);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.games-rubics-phase header {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px 6px 4px;
+}
+.games-rubics-name {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  height: 28px;
+}
+.games-rubics-name b {
+  font-size: 14px;
+  color: var(--games-rubics-phase);
+}
+.games-rubics-name span {
+  margin-left: auto;
+  padding-right: 8px;
+}
+.games-rubics-name i {
+  display: flex;
+  transition: transform 0.15s;
+}
+.games-rubics-name i.on {
+  transform: rotate(90deg);
+}
+.games-rubics-bar {
+  height: 3px;
+  background: var(--line);
+}
+.games-rubics-bar i {
+  display: block;
+  height: 100%;
+  transition: width 0.3s;
+}
+.games-rubics-stage {
+  padding: 10px 8px 4px;
+}
+.games-rubics-stage h4 {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 6px 6px;
+  font-weight: 600;
+}
+.games-rubics-stage h4 small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.games-rubics-luck {
+  padding: 0 6px 6px;
+  color: var(--dim);
+}
+.games-rubics-stage ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.games-rubics-step {
+  border-radius: 6px;
+}
+.games-rubics-step.open {
+  margin: 4px 0;
+  background: var(--bg);
+}
+.games-rubics-step.now {
+  box-shadow: inset 3px 0 0 var(--games-rubics-phase);
+}
+.games-rubics-line {
+  display: flex;
+  align-items: center;
+  padding-right: 4px;
+  border-radius: 6px;
+}
+.games-rubics-line:hover {
+  background: var(--hover);
+}
+.games-rubics-line .ib {
+  opacity: 0;
+}
+.games-rubics-line:hover .ib,
+.games-rubics-line .ib:focus-visible,
+.games-rubics-step.now .ib {
+  opacity: 1;
+}
+.games-rubics-title {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 6px 0 8px;
+  text-align: left;
+}
+.games-rubics-title span {
+  flex: 1;
+}
+.games-rubics-title small {
+  color: var(--dim);
+}
+.games-rubics-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  font-style: normal;
+  color: var(--muted);
+  border: 1px solid var(--ctl);
+  border-radius: 50%;
+}
+.games-rubics-mark svg {
+  width: 12px;
+  height: 12px;
+}
+.games-rubics-step.done .games-rubics-mark {
+  color: var(--green);
+  border-color: var(--green);
+}
+.games-rubics-step.now .games-rubics-mark {
+  color: var(--editor);
+  background: var(--games-rubics-phase);
+  border-color: var(--games-rubics-phase);
+}
+.games-rubics-step.done .games-rubics-title span {
+  color: var(--muted);
+}
+.games-rubics-why {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 4px 12px 12px 36px;
+  line-height: 1.5;
+}
+.games-rubics-why b {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.games-rubics-part {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.games-rubics-called {
+  flex: none;
+  width: 92px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.games-rubics-called.does {
+  font-weight: 600;
+  color: var(--fg);
+}
+.games-rubics-turns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.games-rubics-turn {
+  min-width: 28px;
+  height: 24px;
+  padding: 0 5px;
+  font: 12px var(--mono);
+  text-align: center;
+  background: var(--editor);
+  border: 1px solid var(--ctl);
+  border-radius: 5px;
+}
+.games-rubics-turn.done {
+  color: var(--muted);
+  background: var(--line);
+  border-color: var(--line);
+}
+.games-rubics-turn.now {
+  color: var(--editor);
+  background: var(--games-rubics-phase);
+  border-color: var(--games-rubics-phase);
+  transform: scale(1.14);
+}
+@container (max-width: 760px) {
+  .games-rubics-side {
+    display: none;
+  }
+}

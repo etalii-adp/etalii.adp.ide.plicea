@@ -47,6 +47,7 @@ export const [
   DO_NOT_TOUCH,
   ONE_WALL,
   BUSY,
+  MISSING_TOOL,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -65,6 +66,7 @@ export const [
   folderOf('do-not-touch'),
   folderOf('just-one-wall'),
   folderOf('busy-doing-nothing'),
+  folderOf('the-missing-tool'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(

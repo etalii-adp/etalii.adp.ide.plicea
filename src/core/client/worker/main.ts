@@ -137,6 +137,7 @@ const made = () =>
       'examples/do-not-touch',
       'examples/just-one-wall',
       'examples/busy-doing-nothing',
+      'examples/the-missing-tool',
     ],
     commit: given.get('commit') ?? '',
     kept,

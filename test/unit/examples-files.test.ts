@@ -37,6 +37,7 @@ import {
   ONE_SUBSTATION,
   DO_NOT_TOUCH,
   ONE_WALL,
+  MISSING_TOOL,
   typeOf,
   under,
 } from '../support/examples';
@@ -72,6 +73,7 @@ test('every example is a project that reads without an error, with the files a r
       DO_NOT_TOUCH,
       ONE_WALL,
       BUSY,
+      MISSING_TOOL,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

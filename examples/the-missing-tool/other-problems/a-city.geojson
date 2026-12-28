@@ -1,0 +1,341 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "34eha31wsraqhqciddfvwwypm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.054927,
+          59.363039
+        ]
+      },
+      "properties": {
+        "name": "Universitetet"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4zfsoh4yn5ao7pznidhk4q85n",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.103439,
+          59.35684
+        ]
+      },
+      "properties": {
+        "name": "Ropsten"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "236uc1yd9sjiz4i748g6830by",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.050826,
+          59.370398
+        ]
+      },
+      "properties": {
+        "name": "Ekhagen"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "45vmz0vo1ko5nq5lv2ehr9yrc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.009812,
+          59.332644
+        ]
+      },
+      "properties": {
+        "name": "Essingeleden"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "57jefqpx9wk4hn4w3kyanh75i",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.010769,
+          59.331206
+        ]
+      },
+      "properties": {
+        "name": "Drottningholmsvägen"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "44g6mwqn6ijturu7i78tln0ih",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.010169,
+          59.335009
+        ]
+      },
+      "properties": {
+        "name": "Kristineberg"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "70c6579t52tngsl27zwv5641l",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.029056,
+          59.311781
+        ]
+      },
+      "properties": {
+        "name": "Liljeholmsbron"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ba15ffn6vvybrs3bzewgmdpcb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.025951,
+          59.343778
+        ]
+      },
+      "properties": {
+        "name": "Tomtebodavägen"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f086ozxzyepazxuxwr9u52pki",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          17.99663,
+          59.322607
+        ]
+      },
+      "properties": {
+        "name": "Stora Essingen"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a3bgt66bgnksah17aha3nicff",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.058414,
+          59.352639
+        ]
+      },
+      "properties": {
+        "name": "Roslagstull"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dcmkfro3wyttx9397cnpw0syp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.077377,
+          59.30629
+        ]
+      },
+      "properties": {
+        "name": "Skanstullsbron"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "63g969qyqa23hrmsmonxj8txn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.103393,
+          59.313966
+        ]
+      },
+      "properties": {
+        "name": "Danvikstull"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1dttl8dknndcltexdgxa6hm4g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.07719,
+          59.303727
+        ]
+      },
+      "properties": {
+        "name": "Johanneshovsbron"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e353mazc4rzyg22jd7bzz2xz8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.079454,
+          59.304022
+        ]
+      },
+      "properties": {
+        "name": "Skansbron"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c9u4m2gh9nw2mn4t1c35ororl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.003971,
+          59.32512
+        ]
+      },
+      "properties": {
+        "name": "Lilla Essingen"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4fau3ava3h5931mhnkwwf3pi4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.012964,
+          59.340728
+        ]
+      },
+      "properties": {
+        "name": "Ekelundsbron"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5z6tmyxmfn24aoks85j07xn17",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.029966,
+          59.338745
+        ]
+      },
+      "properties": {
+        "name": "Klarastrandsleden"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "34wlemcix8ixsj8izqf9pgh0q",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.096711,
+          59.351141
+        ]
+      },
+      "properties": {
+        "name": "Värtan Västra"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "37nu5z1fiu9wxf35zyb1kfcmm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.10648,
+          59.352222
+        ]
+      },
+      "properties": {
+        "name": "Värtan Östra"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1w4jusc9mpgm8a48ku4w3w6f5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.052466,
+          59.36562
+        ]
+      },
+      "properties": {
+        "name": "Frescati"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "21ezt8hs3g4zcvc28qus20bbn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.031912,
+          59.346862
+        ]
+      },
+      "properties": {
+        "name": "Solnabron"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3bx071bwldnxr03g4apwpmai5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.043661,
+          59.350466
+        ]
+      },
+      "properties": {
+        "name": "Norrtull"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3u8lw65ak4flx1w6au9imynsy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.03317,
+          59.347578
+        ]
+      },
+      "properties": {
+        "name": "Gävlegatan"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "95i58ynjsiwopemriqzgl1nnp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.036167,
+          59.349164
+        ]
+      },
+      "properties": {
+        "name": "Hälsingegatan"
+      }
+    }
+  ]
+}

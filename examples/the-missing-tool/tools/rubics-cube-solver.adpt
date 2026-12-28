@@ -1,0 +1,30 @@
+builder: 1
+name: "Rubics Cube solver"
+tool: "games-rubics"
+version: "0.1.0"
+is: "designer"
+about: "Shows a cube in 3D, scrambles it and solves it step by step, and explains every step."
+purpose: "think"
+keywords: []
+icon: "cube"
+colour: "orange"
+applies:
+  to: file
+  file: ".rubics"
+  everywhere: true
+  adopts: true
+runsOn:
+  - web
+  - local
+needs:
+  - { tool: ide-shell, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-hierarchy, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-properties, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-problems, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-settings, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-symbols, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-collaboration, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-agent, range: ">=0.0.1 <1.0.0", optional: true }
+  - { tool: collaborate, range: ">=0.0.1 <1.0.0", optional: true }
+  - { tool: library-scene, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-toolbox, range: ">=0.0.1 <1.0.0" }

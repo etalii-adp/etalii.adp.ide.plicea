@@ -143,3 +143,11 @@ examples:
     parts: [ GitHub Actions workflows, Knowledge table, Causal loops, Visualized loops ]
     summary: Knowledge and delivery · 2 areas, 4 items
     branch: main
+  - id: the-missing-tool
+    field: software
+    folder: the-missing-tool
+    about: No tool for a puzzle cube, so make one that solves it.
+    icon: dice
+    parts: [ Tool builder, Mind map, Music engraving, Structural formulas, Map data ]
+    summary: Your own tool · 4 areas, 6 items
+    branch: main

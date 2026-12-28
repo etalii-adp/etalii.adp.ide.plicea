@@ -221,6 +221,7 @@ test('the wizard offers the project that opens, the knowledge management example
       ['do-not-touch', 'Do not touch'],
       ['just-one-wall', 'Just one wall'],
       ['busy-doing-nothing', 'Busy doing nothing'],
+      ['the-missing-tool', 'The missing tool'],
     ],
   );
   for (const one of storage.catalogue.examples) {
