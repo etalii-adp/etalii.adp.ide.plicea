@@ -142,6 +142,7 @@ export function switchView(doc: KnowledgeTableDocument, id: string): Outcome {
 
 /* ---- the sorts ---- */
 
+/* Sorts a view by one property more, after those it is sorted by. */
 export function addSort(
   doc: KnowledgeTableDocument,
   id: string,

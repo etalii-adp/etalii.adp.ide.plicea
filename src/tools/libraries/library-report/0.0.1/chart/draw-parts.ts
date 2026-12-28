@@ -24,6 +24,7 @@ import { shortened, textWidth } from '../layout/text';
 
 /* ---- over two number lines ------------------------------------------------------------------------------------------- */
 
+/* The shapes of a chart whose points have a number or a date on both axes, with its grid, its axes and its legend. */
 export function overPlane(data: ChartData, width: number, height: number): Shape[] {
   const names = data.series.map((one, at) => [one.name, one.colour ?? colourAt(data, at)] as const);
   const { shapes, box } = framed(data, width, height, data.series.length > 1 ? names : []);

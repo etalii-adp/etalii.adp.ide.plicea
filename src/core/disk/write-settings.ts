@@ -96,6 +96,7 @@ export const readUserSettings = (source: string): Read<UserSettings> =>
 
 /* ---- as a plain value, for the schema of a kind ---------------------------------------------------------------- */
 
+/* The settings of an .adp as the plain value its text holds, with nothing for what is not said. */
 export function plainOf(settings: Settings): Record<string, unknown> {
   const plain: Record<string, unknown> = { id: settings.id, name: settings.name, kind: settings.kind };
   if (settings.icon !== undefined) {

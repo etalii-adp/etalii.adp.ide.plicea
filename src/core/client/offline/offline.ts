@@ -3,5 +3,9 @@
 import { pageReady } from '../portal/nav';
 import { startPage } from '../portal/page';
 
-startPage();
-pageReady();
+function start(): void {
+  startPage();
+  pageReady();
+}
+
+start();

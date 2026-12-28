@@ -1,6 +1,6 @@
 /* What every page does when it starts: the ADP mark, the links and buttons that go to another page, and the popups. */
 import { h } from 'preact';
-import { $$, draw, elementOf, hit } from './dom';
+import { $$, draw, elementOf, followTyping, hit } from './dom';
 import { Mark, MarkAsPageIcon } from './mark.tsx';
 import { personal } from '../../storage/local';
 import { session } from '../../storage/local/session-kept';
@@ -21,6 +21,7 @@ function mountMark(): void {
 
 /* Starts a page: its mark, its navigation and its popups, and what happens when nobody is signed in any more. */
 export function startPage(with_: { signedOut?: () => void } = {}): void {
+  followTyping();
   mountMark();
   wireNav();
   wirePopups();

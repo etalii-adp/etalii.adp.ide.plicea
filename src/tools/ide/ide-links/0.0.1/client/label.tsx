@@ -12,17 +12,7 @@
 import type { VNode } from 'preact';
 import { type Item, type ToolHost, pressKeys } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
-import { LINKS_CHANGED } from './elsewhere';
-import { GOES, everyRead, kept, redraw, useItemLabel } from './label';
-
-if (typeof document !== 'undefined') {
-  document.addEventListener(LINKS_CHANGED, () => {
-    for (const one of everyRead()) {
-      one.at = 0;
-    }
-    redraw();
-  });
-}
+import { GOES, kept, useItemLabel } from './label';
 
 /** The small link icon: pressing it goes where go says, from the icon. */
 export const LinkIcon = ({ title = GOES, go }: { title?: string; go: (from: HTMLElement) => void }): VNode => (

@@ -193,6 +193,7 @@ function fenceLinear(fence: Box): string {
 
 /* ------------------------------------------------------------------------------------------------- reading */
 
+/* Reads a formula in linear notation character by character, passing over the blanks between its signs. */
 export class Reader {
   at = 0;
   readonly text: string;

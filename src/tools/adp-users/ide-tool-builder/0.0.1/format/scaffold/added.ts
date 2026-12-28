@@ -33,6 +33,7 @@ import { useEffect, useState } from @'preact/hooks';
 import type { Item, ToolHost } from @'../../../../../core/client/portal/tool/kit';
 import type { Looked } from @'../document';
 
+/** What the service found where the tool was added to, once it answered, and what asks it again. */
 export function useLooked(host: ToolHost, item: Item): { looked: Looked | undefined; again: () => void } {
   const [looked, setLooked] = useState<Looked>();
   const again = (): void => {

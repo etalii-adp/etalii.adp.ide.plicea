@@ -61,10 +61,11 @@ const UNSENT = `${KEPT_UNDER}prefs-unsent`;
 const LEGACY_ANIM = 'adp-ide-anim';
 
 /* What the pages kept under the names they had before Plicea was named (adp-hosted-...) is kept under Plicea's from the
-   first page that loads this: the settings, the layouts, the sign-ins, what was copied and the visit. A name already
+   first page that starts: the settings, the layouts, the sign-ins, what was copied and the visit. A name already
    kept under Plicea's wins, and the former name is removed either way. */
 export const FORMERLY_UNDER = 'adp-hosted-';
-/* Moves what was kept in the browser under former names to the names used now. */
+/* Moves what was kept in the browser under former names to the names used now: the first thing a page does, before it
+   reads any of it (portal/boot.ts). */
 export function moveFormerNames(): void {
   for (const name of ['localStorage', 'sessionStorage'] as const) {
     try {
@@ -89,7 +90,6 @@ export function moveFormerNames(): void {
     }
   }
 }
-moveFormerNames();
 
 /* the visit: kept as long as the tab is, and lost without harm where the browser keeps nothing */
 export const visit = {

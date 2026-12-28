@@ -8,8 +8,9 @@ import { type DiskError, conflictError, hasConflictMarkers, join } from '../../.
 import { type DocumentRead, textFormOf } from '../../../loader/documents';
 import { userTools } from '../../../loader/set';
 import { toolOf as typeOf } from '../../../platform/kind';
-import { keptNames, wrapsFolder } from '../../../storage/rules/names-and-paths';
+import { keptNames } from '../../../storage/rules/names-and-paths';
 import { readBytes } from '../../../files';
+import { folderOf } from '../../making/project';
 import type { Settles, Whole } from '../filled';
 import { type Node, toolsAdded } from '../nodes';
 import { BesideFiles } from './beside-files';
@@ -67,15 +68,24 @@ export class FileChecks {
     this.beside = new BesideFiles(async path => readBytes(await project.absolute(path)));
   }
 
-  /* The file an element is written in, which is looked at for what is wrong with it: its own, or, of one that wraps its
-     folder (a .NET, Node.js or Rust project), the document in that folder; none for any other folder. */
+  /* The file an element is written in, which is looked at for what is wrong with it: its own, or, of one that is kept
+     as the files of its folder, its document, the first of them, under its former name where it still has that; none
+     for a level, which has no document, and for a web page, whose files are read together (page.ts). */
   writtenIn(node: Node): string | undefined {
     if (!node.found.folder) {
       return node.path;
     }
-    const files = this.project.kind(node)?.storedFiles ?? [];
-    const [document] = wrapsFolder(files) ? keptNames(files, this.project.calledOf(node)) : [];
-    return document && join(node.path, document);
+    const kind = this.project.kind(node);
+    if (!kind || folderOf(kind)) {
+      return undefined;
+    }
+    const [document] = keptNames(kind.storedFiles, this.project.calledOf(node));
+    const there = node.held?.files;
+    if (document === undefined) {
+      return undefined;
+    }
+    const former = there?.includes(document) ? undefined : kind.alsoSuffixes.find(older => there?.includes(older));
+    return join(node.path, former ?? document);
   }
   /* the element that is written in a file */
   writtenAt(path: string): Node | undefined {

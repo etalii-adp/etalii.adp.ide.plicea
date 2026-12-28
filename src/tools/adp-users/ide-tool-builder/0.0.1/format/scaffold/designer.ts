@@ -47,6 +47,7 @@ export function setEntry(doc: ToolDocument, id: string, change: { name?: string;
     }
   }
 }
+/** Takes an entry away. */
 export function removeEntry(doc: ToolDocument, id: string): void {
   doc.entries = doc.entries.filter(one => one.id !== id);
 }
@@ -169,6 +170,7 @@ const entryOf = (doc: ToolDocument, named: string): Entry =>
     ),
   );
 
+/** The document in words, for the agent: its entries, and what is wrong in it. */
 export function describe(doc: ToolDocument): string {
   const entries = doc.entries.map(one => '- "' + one.name + '" (id ' + one.id + ')' + (one.about ? ': ' + one.about : ''));
   return ['Entries (' + doc.entries.length + '):', ...entries, ...findingsOf(doc).map(one => 'Wrong: ' + one)].join('\\n');

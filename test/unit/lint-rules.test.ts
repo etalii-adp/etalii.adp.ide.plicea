@@ -192,6 +192,8 @@ const UNSAID = [
   '  return given;',
   '}',
   'export default function () {}',
+  '/* ---- the sorts ---- */',
+  'export function under(): void {}',
 ];
 const SAID_BY = [
   ['plicea(documented-exports)'],
@@ -208,6 +210,8 @@ const SAID_BY = [
   [],
 ];
 SAID_BY[11] = ['plicea(documented-exports)'];
+/* the heading of a part of a file says nothing of the export under it */
+SAID_BY.push([], ['plicea(documented-exports)']);
 
 for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json']) {
   /* the other rules of the configuration are left out: the lines are empty on purpose */

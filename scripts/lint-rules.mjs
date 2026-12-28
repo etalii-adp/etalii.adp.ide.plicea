@@ -277,9 +277,14 @@ const typeNames = {
   },
 };
 
+/* a comment that says something, and is not the heading of a part of a file, as "---- the sorts ----" */
+const HEADING = /^[\s*]*[-=]{2,}/;
+const isSaidOf = comment => comment.type === 'Block' && !HEADING.test(comment.value);
+
 /* What a module exports that others call or build on, a function, a class, an interface or a type, says above itself
    what it is for, in a comment of its own (ADP-DOC-001). A second signature of an overloaded function shares the
-   comment of the first, and a declaration file (.d.ts) leans on the comments of its module. */
+   comment of the first, and a declaration file (.d.ts) leans on the comments of its module. The heading of a part of a
+   file says nothing of the export under it. */
 const documentedExports = {
   meta: {
     schema: [
@@ -317,7 +322,7 @@ const documentedExports = {
       if (again) {
         return;
       }
-      const said = context.sourceCode.getCommentsBefore(node).some(comment => comment.type === 'Block');
+      const said = context.sourceCode.getCommentsBefore(node).some(isSaidOf);
       if (!said) {
         const what =
           { ClassDeclaration: 'class', TSInterfaceDeclaration: 'interface', TSTypeAliasDeclaration: 'type' }[
