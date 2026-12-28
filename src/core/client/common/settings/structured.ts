@@ -3,10 +3,9 @@
    (Peter, 2026-12-26), and found by what they are for as well as by what they are called. The rows are those of the Standard view: only how they are found differs. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useState } from 'preact/hooks';
-import { PURPOSES } from '../../../platform/kind';
 import type { SettingRow, ToolGroup } from './use-fetch';
 import { found, wordsOf } from './search';
-import { groupOf, OTHER, toolFound, wordsBy, type FoundBy } from './tool-words';
+import { groupOf, TOOL_GROUPS, toolFound, wordsBy, type FoundBy } from './tool-words';
 
 /* the filters over the tools of a category: the kinds of tools, of which a tool has to be one where any is chosen, and what a tool has
    to have beside that */
@@ -19,9 +18,6 @@ export const OTHER_FILTERS = [
   ['settings', 'With settings'],
   ['off', 'Switched off'],
 ] as const;
-
-/* the libraries come last: nobody looks for one by what they want to do */
-const LAST = 'parts';
 
 /* how well a found row fits what is typed, the lowest first: for each word, where the first of its own words is */
 function fit(sought: string, row: SettingRow): number {
@@ -49,25 +45,24 @@ export function toolGroups(
   filters: ReadonlySet<string> = new Set(),
 ): ToolGroup[] {
   const shown = rows.filter(row => (!wordsOf(sought).length || toolFound(sought, row)) && kept(row, filters));
-  const purposes = Object.entries(PURPOSES).map(([id, { name, about }]) => ({ id, name, about }));
-  return [...purposes.filter(one => one.id !== LAST), OTHER, ...purposes.filter(one => one.id === LAST)].flatMap(
-    group => {
-      const own = shown.filter(row => groupOf(row) === group.id);
-      if (!own.length) {
-        return [];
-      }
-      return [
-        {
-          ...group,
-          rows: own
-            .map(row => ({ row, fit: fit(sought, row) }))
-            .sort((one, other) => one.fit - other.fit)
-            .map(one => one.row),
-          on: own.filter(row => row.value === true).length,
-        },
-      ];
-    },
-  );
+  return TOOL_GROUPS.flatMap(({ id, name, about }) => {
+    const own = shown.filter(row => groupOf(row) === id);
+    if (!own.length) {
+      return [];
+    }
+    return [
+      {
+        id,
+        name,
+        about,
+        rows: own
+          .map(row => ({ row, fit: fit(sought, row) }))
+          .sort((one, other) => one.fit - other.fit)
+          .map(one => one.row),
+        on: own.filter(row => row.value === true).length,
+      },
+    ];
+  });
 }
 
 /* the small words under a tool's name: what it is, the ending of its files and its keywords, each marked where it is what

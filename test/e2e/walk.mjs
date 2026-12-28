@@ -223,6 +223,10 @@ export async function walk(page, base, { backend, through, refused = [], rested 
       await item(path[0]).click();
     }
     if (path.length === 2) {
+      if (path[0] === 'New') {
+        await on.chooseNew(page, path[1]);
+        return;
+      }
       await item(path[0]).click();
       await sub(path[0], path[1]).click();
     }

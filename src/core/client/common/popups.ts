@@ -59,6 +59,12 @@ function fit(line: Element | null): void {
     return;
   }
   inner.dataset.fitted = '1';
+  /* a menu two or more deep that would run off a side of the window opens at the other side of its line */
+  if (rect.right > innerWidth - 6) {
+    [inner.style.left, inner.style.right] = ['auto', 'calc(100% - 2px)'];
+  } else if (rect.left < 6) {
+    [inner.style.left, inner.style.right] = ['calc(100% - 2px)', 'auto'];
+  }
   const room = innerHeight - 12;
   if (rect.height > room) {
     inner.style.maxHeight = room + 'px';

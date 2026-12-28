@@ -5,7 +5,7 @@
    edit in the Table view, and its file is the report the format's own programs read. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, KEYS, pageDrawn, quiet, row } from './page.mjs';
+import { errorsTo, expand, KEYS, pageDrawn, quiet, row, showNew } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -93,16 +93,13 @@ for (const [label, start] of [
       .click();
     await page.keyboard.press('Escape');
     /* the menu has it once the folder says that it takes it */
-    const added = page
-      .locator('.menu .menu .mi')
-      .filter({ hasText: exactly(label) })
-      .first();
+    let added;
     await until(
       page,
       async () => {
         await page.keyboard.press('Escape');
         await row(page, 'Documentation').click({ button: 'right' });
-        await menuItem(page, /^\s*New/).hover();
+        added = await showNew(page, label);
         await page.waitForTimeout(300);
         return added.isVisible();
       },

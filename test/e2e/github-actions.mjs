@@ -7,7 +7,7 @@
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { errorsTo, expand, KEYS, pageDrawn, quiet, row, shownText, typed } from './page.mjs';
+import { chooseNew, errorsTo, expand, KEYS, pageDrawn, quiet, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -190,8 +190,7 @@ await test('the Properties change a job, and what is wrong shows in the Problems
 
 await test('somebody new makes a workflow from nothing', async page => {
   await row(page, 'Workflows').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New').locator('.menu > .mi', { hasText: 'GitHub Actions' }).click();
+  await chooseNew(page, 'GitHub Actions');
   await typed(page, 'Nightly');
   await page.keyboard.press('Enter');
   await row(page, 'Nightly').click();

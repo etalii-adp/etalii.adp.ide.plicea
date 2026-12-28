@@ -10,7 +10,7 @@ import '../git-settings.mjs';
 import { copyFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, pageDrawn, row, viewAs } from './page.mjs';
+import { chooseNew, errorsTo, expand, pageDrawn, row, viewAs } from './page.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -116,11 +116,7 @@ try {
       .click();
     await row(page, 'sources').waitFor();
     await row(page, 'sources').click({ button: 'right' });
-    await menuItem(page, 'New').click();
-    await menuItem(page, 'New')
-      .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("File")') })
-      .first()
-      .click();
+    await chooseNew(page, 'File');
     await page.locator('.dlg #fn-n').fill('notes.atd');
     equal(requests.filter(url => WORKER.test(url)).length, 0, 'the language service before a file of it is shown');
     await page.click('.dlg .btn.pri');

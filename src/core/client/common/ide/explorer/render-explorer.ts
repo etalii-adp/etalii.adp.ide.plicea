@@ -32,7 +32,7 @@ import { reason } from '../../reason';
 import { pagePortal } from '../portal';
 import { gitPart } from '../given-parts';
 import { shellMenu } from './shell-menu';
-import { newEntries } from './adopt-entries';
+import { newEntries } from './new-entries';
 
 /* the rows the tree has, as they were last worked out, and which of them are drawn where it is not all of them */
 let shown: TreeLine[] = [];

@@ -7,7 +7,7 @@
    harmful document does is test/e2e/text-harm.mjs. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { allKept, errorsTo, expand, pageDrawn, row, shownText, typed } from './page.mjs';
+import { allKept, chooseNew, errorsTo, expand, pageDrawn, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -156,11 +156,7 @@ await test('a new HTML document from the Explorer starts with the name it is giv
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').click();
-  await menuItem(page, 'New')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("HTML document")') })
-    .first()
-    .click();
+  await chooseNew(page, 'HTML document');
   await typed(page, 'Status page');
   await page.keyboard.press('Enter');
   await row(page, 'Status page').click();
