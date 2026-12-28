@@ -6,9 +6,9 @@ import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../..
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the IDE's git, its hierarchy and its files
    (etalii.adp spec 116, part E) */
 export const needs = [
-  { tool: 'ide-git', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-git' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-io' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

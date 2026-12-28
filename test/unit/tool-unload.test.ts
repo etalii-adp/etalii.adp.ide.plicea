@@ -75,7 +75,7 @@ export const service = { ...inner.service, dispose() { globalThis.toolUnloadTest
     await tools.follow('two', two);
     assert.deepEqual(
       tools.registered().map(each => [each.tool, each.version, each.holds.kinds]),
-      [['knowledge-timeline', '0.6.0', ['timeline']]],
+      [['knowledge-timeline', '0.6.0', ['knowledge-timeline']]],
     );
     assert.ok(served());
     assert.deepEqual(counted.toolUnloadTest, { loaded: 1, disposed: 0 });

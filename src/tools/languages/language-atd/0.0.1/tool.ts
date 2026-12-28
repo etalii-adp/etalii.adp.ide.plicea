@@ -19,8 +19,8 @@ export const named = {
 
 /* the IDE's part for languages, which keeps its sessions and tells Problems what it finds */
 export const needs = [
-  { tool: 'ide-language', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-color-schemes', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-language' },
+  { tool: 'library-color-schemes' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

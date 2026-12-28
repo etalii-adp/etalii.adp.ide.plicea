@@ -54,17 +54,17 @@ All templates keep the same tasks behind the same API, so that every client work
 
 ## What a tool depends on
 
-Every tool says, in its `needs` (its `tool.ts`), the other tools it depends on, each by its folder with the versions of it that fit as an [npm semantic version range](https://docs.npmjs.com/cli/v6/using-npm/semver) (`range`: `>=0.0.1 <1.0.0`, `^1.2.0`, `~1.2.0`, `1.x`, `1.0.0 - 2.0.0`, `<0.5.0 || >=2.0.0`), and whether it runs without it (`optional`); a need is required unless it says it is optional. The type is `ToolNeed` in `src/core/platform/kind.ts`, and the list is written as a literal, which `scripts/tool-needs.mjs` reads for the checks, the packages and the tests that take tools away:
+Every tool says, in its `needs` (its `tool.ts`), the other tools it depends on, each by its folder, and whether it runs without it (`optional`); a need is required unless it says it is optional. The versions of that tool that fit are the usual ones, every version before 1.0.0 (`USUAL_RANGE`), unless the need says others as an [npm semantic version range](https://docs.npmjs.com/cli/v6/using-npm/semver) (`range`: `^1.2.0`, `~1.2.0`, `1.x`, `1.0.0 - 2.0.0`, `<0.5.0 || >=2.0.0`). The type is `ToolNeed` in `src/core/platform/kind.ts`, and the list is written as a literal, which `scripts/tool-needs.mjs` reads for the checks, the packages and the tests that take tools away:
 
 ```ts
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-collaboration', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 ```
 
-`test/unit/tool-interface.test.ts` holds them to what the tool uses: a tool whose public face it imports is required, the IDE tools it reaches are named (ide-agent and ide-collaboration optionally, as a tool runs without the agent and without sharing), a tool that shares its documents works with collaborate optionally, any other optional tool is one it works with without importing it, every range is an npm range that some version fits, and no tool is named twice. A tool is taken away with a tool it requires, never with one it needs optionally (`test/tools/removable.mjs`).
+`test/unit/tool-interface.test.ts` holds them to what the tool uses: a tool whose public face it imports is required, the IDE tools it reaches are named (ide-agent and ide-collaboration optionally, as a tool runs without the agent and without sharing), a tool that shares its documents works with collaborate optionally, any other optional tool is one it works with without importing it, every range is an npm range that some version fits and is not the usual one, and no tool is named twice. A tool is taken away with a tool it requires, never with one it needs optionally (`test/tools/removable.mjs`).
 
 Every tool is a package of npm as well, `@etalii/adp-plicea-tool-<tool>` (beside Plicea's own `@etalii/adp-plicea-service` and `@etalii/adp-plicea-desktop`, `src/npm/`), and its folder says so: its `package.json` and its `docs/` folder. The `docs/` folder holds `readme.md`, which describes the tool to a person who uses it, and the images it shows, each a real screenshot of the tool. Nothing in a `package.json` of a tool is written by hand: `node scripts/tool-npm.mjs` writes each from the tool's readme (its first sentence is the description), the version every tool Plicea comes with is at (`COMES_WITH`) and its `needs` (as peer dependencies on the packages of those tools, optional where the need is), and `test/unit/tool-npm.test.ts` holds every folder to it, as it holds that every readme shows images that are in its `docs/` folder and that every image there is shown. The images are taken by `docs/screenshots/capture.mjs`, which copies each image of the tool catalogue into the `docs/` folder of the tools it shows and takes the others (the system tools of the IDE, the administration portal, and the kinds the examples hold none of) for those folders alone ([docs/screenshots/readme.md](screenshots/readme.md)). `node scripts/tool-package.mjs <folder> --version <version> --out <folder> --npm` makes the package that npm publishes: the package Plicea loads (below), with the tool's `package.json` at that version, its settings schema, its `docs/` folder and its readme as `README.md`, ready for `npm pack`. No workflow publishes the tools' packages yet.
 

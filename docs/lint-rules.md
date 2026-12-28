@@ -241,6 +241,10 @@ An object is not written by a key that is worked out (`kept[key] = textOf(value)
 
 A secret, a token or a hash is compared with `sameText` of `src/core/platform/texts/same-text.ts`, whose time does not tell how much of a guess was right (`ts_node_timing_attack`; Peter, 2026-12-28). Aikido goes by the name of what is compared, so `plicea/secret-in-steady-time` refuses `===` and `!==` with `password`, `secret`, `token`, `api`, `apiKey`, `auth` or `hash`; what is none of these gets a name that says what it is, as `dialect` for the API a model speaks.
 
+A document or a comment that names a file or a folder of the repository names one that is there: `scripts/checks-paths.mjs`, which `scripts/checks.mjs` runs, refuses a path that is gone.
+
+No style sheet of a tool styles a class of another tool: `test/unit/tool-styles.test.ts` holds it. What the look of several tools is made of is in `src/core/client/portal/ide/css/`.
+
 No file of the repository holds a key to a service, nor data that looks like one (`aws-access-token`): `scripts/checks-keys.mjs`, which `scripts/checks.mjs` runs, looks through every file git has for the keys of Amazon Web Services, GitHub, Anthropic, Slack and Google and for private keys. Base64 that happens to hold one is written as two texts that are joined in the middle of it.
 
 A finding that is wrong is silenced where it is, in a comment right above the line: first the reason, then, as its last line, `nosemgrep:` with the id of the rule. Without the id it would silence every rule, and with a line between it and the code it silences nothing.

@@ -24,13 +24,13 @@ export const named = {
 
 /* the kinds it adds its view to, and the library whose diagram it is */
 export const needs = [
-  { tool: 'source-rust', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-rust-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-rust-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-rust', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dependencies', range: '>=0.0.1 <1.0.0' },
+  { tool: 'source-rust' },
+  { tool: 'code-rust-solution' },
+  { tool: 'code-rust-project' },
+  { tool: 'structure-group' },
+  { tool: 'structure-area' },
+  { tool: 'library-rust' },
+  { tool: 'library-dependencies' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

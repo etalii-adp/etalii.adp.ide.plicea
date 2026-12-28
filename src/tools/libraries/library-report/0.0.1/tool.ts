@@ -7,12 +7,12 @@ import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../..
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed) */
 export const needs = [
-  { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'library-xml' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-links' },
+  { tool: 'ide-collaboration', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what Settings > Tools call it */

@@ -24,12 +24,12 @@ export const named = {
 
 /* the kinds it adds its view to, and the library whose diagram it is */
 export const needs = [
-  { tool: 'source-tscript', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-nodejs-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-nodejs-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dependencies', range: '>=0.0.1 <1.0.0' },
+  { tool: 'source-tscript' },
+  { tool: 'code-nodejs-solution' },
+  { tool: 'code-nodejs-project' },
+  { tool: 'structure-group' },
+  { tool: 'structure-area' },
+  { tool: 'library-dependencies' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

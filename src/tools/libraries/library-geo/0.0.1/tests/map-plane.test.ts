@@ -1,22 +1,29 @@
-/* The maps: where a place is on the plane the tiles are cut from, the tiles a map needs, how a map fits what it shows,
-   distances and areas, the language a layer is filtered in, and the GeoJSON data and the map views of the example. */
+/* A map: where a place is on the plane the tiles are cut from, the tiles a map needs, how a map fits what it shows,
+   distances and areas, what a feature is called, and the sources a map view takes its layers from. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   boxOf,
   fit,
+  hearSources,
   inside,
+  isWithin,
   kmBetween,
+  kmFrom,
+  linkOf,
+  nameOf,
+  offerSource,
+  propertiesOf,
+  says,
+  sourceOf,
   standInsFor,
   tilesFor,
   TILE,
   toPlace,
   toPlane,
-} from '../../../../libraries/library-geo/0.0.1/public';
-import { NAME_GAP, namePlace, POINT_SIZE } from '../../../../libraries/library-geo/0.0.1/client/label';
-import { keep, loaded, parse } from '../format/filter';
-import type { GeoFeature, Position } from '../../../../libraries/library-geo/0.0.1/public';
-import { documentsOf, exampleProject } from '../../../../../../test/support/for-tools';
+} from '../public';
+import type { GeoFeature, GeoSource, Position } from '../public';
+import { NAME_GAP, namePlace, POINT_SIZE } from '../client/label';
 import { nth, present } from '../../../../../core/platform/present';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({
@@ -70,12 +77,6 @@ const features: GeoFeature[] = [
   point('outside', [5.03, 52.03], { size: 75, open: true }),
   point('Far Away', [5.3, 52.3], { size: 5 }),
 ];
-const named = (name: string): GeoFeature | undefined =>
-  features.find(feature => String(feature.properties.name).toLowerCase() === name.toLowerCase());
-const kept = (filter: string): string[] => {
-  const found = keep(filter, features, named);
-  return 'error' in found ? [found.error] : found.features.map(feature => feature.id);
-};
 
 test('a place is on the plane where the tiles of OpenStreetMap have it, and the plane leads back to the place', () => {
   /* the tile a place is in, as the wiki of OpenStreetMap works it out */
@@ -250,171 +251,6 @@ test('how far two places are apart, and whether a place is inside an area', () =
   assert.equal(inside([5.002, 52.011], rings), false);
 });
 
-test('a filter is read as its grammar says, and what is wrong with one is said with its place', async () => {
-  await loaded();
-  assert.deepEqual(parse(`size >= 40 and not (name contains "far" or open = false) AND kind <> 'area'`), {
-    all: [
-      {
-        all: [
-          { test: 'compare', sign: '>=', left: { field: 'size' }, right: { value: 40 } },
-          {
-            none: {
-              any: [
-                { test: 'contains', sign: '', left: { field: 'name' }, right: { value: 'far' } },
-                { test: 'compare', sign: '=', left: { field: 'open' }, right: { value: false } },
-              ],
-            },
-          },
-        ],
-      },
-      { test: 'compare', sign: '<>', left: { field: 'kind' }, right: { value: 'area' } },
-    ],
-  });
-  assert.deepEqual(parse(`WITHIN('The Square') or Near("Way out", 2.5)`), {
-    any: [{ within: 'The Square' }, { near: 'Way out', km: 2.5 }],
-  });
-  assert.deepEqual(kept('size >'), ['The filter ends before it is complete.']);
-  assert.deepEqual(kept('size >= 40 open'), ['Line 1, column 12: "open" is not expected here.']);
-  assert.deepEqual(kept('size ? 3'), ['Line 1, column 6: this is not a sign of the language.']);
-  assert.deepEqual(kept("within('Nowhere')"), ['Nothing on the map is called "Nowhere".']);
-  assert.deepEqual(kept("within('Way out')"), ['"Way out" is not an area.']);
-});
-
-test('a filter keeps the features it holds for, by their properties and by where they are', async () => {
-  await loaded();
-  assert.deepEqual(
-    kept(''),
-    features.map(feature => feature.id),
-  );
-  assert.deepEqual(kept('size >= 40'), ['inside', 'outside']);
-  assert.deepEqual(kept('size < 40'), ['hole', 'Far Away']);
-  assert.deepEqual(kept('size <= 40 AND open = true'), ['inside']);
-  /* what does not say is not what is asked for, so NOT keeps it */
-  assert.deepEqual(kept('NOT open = true'), ['square', 'line', 'hole', 'Far Away']);
-  assert.deepEqual(kept("name CONTAINS 'SIDE'"), ['inside', 'outside']);
-  assert.deepEqual(kept("name STARTS WITH 'far' OR lanes = 2"), ['line', 'Far Away']);
-  assert.deepEqual(kept("geometry = 'Point' AND size > 50"), ['outside']);
-  assert.deepEqual(kept("id = 'hole'"), ['hole']);
-  /* inside the area: not what is in its hole; a line with a place inside it is within it; the area is within itself */
-  assert.deepEqual(kept("within('the square')"), ['square', 'line', 'inside']);
-  /* the hole is no way from the area it is in at all only when it is inside; it is 200 m from the outline */
-  assert.deepEqual(kept("near('The Square', 0.1) AND geometry = 'Point'"), ['inside']);
-  assert.deepEqual(kept("near('The Square', 0.3) AND geometry = 'Point'"), ['inside', 'hole']);
-  assert.deepEqual(kept("near('The Square', 4) AND geometry = 'Point'"), ['inside', 'hole', 'outside']);
-  /* from a point, a line and an area are as far as the nearest place they are drawn through */
-  assert.deepEqual(kept("near('outside', 3)"), ['square', 'outside']);
-  assert.deepEqual(kept("near('outside', 3.5)"), ['square', 'line', 'inside', 'hole', 'outside']);
-});
-
-test('the maps of the example are whole: every layer has its data, and every filter keeps some of it', async () => {
-  await loaded();
-  /* the GeoJSON data and the map views as the files of the example hold them; a layer names its data by its id */
-  interface Layer {
-    name: string;
-    data?: string;
-    filter?: string;
-  }
-  interface Graph {
-    nodes: Array<{ id: string; name: string }>;
-    edges: Array<[string, string, string]>;
-  }
-  const { project, close } = await exampleProject();
-  const held = await documentsOf<{ type: string; features: GeoFeature[] }>(project, 'data-gis-geojson');
-  const sets = held.byName;
-  const maps = (await documentsOf<{ layers: Layer[] }>(project, 'analysis-map')).byName;
-  const graph = nth(Object.values((await documentsOf<Graph>(project, 'data-knowledge-graph')).byName), 0);
-  /* NATO Vector Graphics data is a layer too where that tool is there (library-geo's sources); its own tests hold it */
-  const overlays = (await documentsOf<string>(project, 'data-gis-nvg').catch(() => undefined))?.byId;
-  await close();
-  assert.ok(Object.keys(sets).length >= 5 && Object.keys(maps).length >= 4, 'the example has fewer maps than it had');
-  const all = Object.values(sets).flatMap(set => set.features);
-  const called = (name: string): GeoFeature | undefined =>
-    all.find(feature => String(feature.properties.name).toLowerCase() === name.toLowerCase());
-  /* every feature has an id of its own within its set, a name, and places on the earth */
-  for (const [name, set] of Object.entries(sets)) {
-    assert.equal(set.type, 'FeatureCollection');
-    assert.equal(new Set(set.features.map(feature => feature.id)).size, set.features.length, name);
-    for (const feature of set.features) {
-      assert.equal(feature.type, 'Feature');
-      assert.ok(feature.properties.name, `${name}: ${feature.id} has no name`);
-      const { geometry } = feature;
-      const places =
-        geometry.type === 'Point'
-          ? [geometry.coordinates]
-          : geometry.type === 'LineString'
-            ? geometry.coordinates
-            : geometry.coordinates.flat();
-      assert.ok(
-        places.length > 0 && places.every(([x, y]) => x > 4.9 && x < 5.3 && y > 51.9 && y < 52.2),
-        `${name}: ${feature.id} is not around Utrecht`,
-      );
-      /* an area ends where it starts */
-      if (geometry.type === 'Polygon') {
-        for (const ring of geometry.coordinates) {
-          assert.deepEqual(ring[0], ring.at(-1), feature.id);
-        }
-      }
-    }
-  }
-  for (const [name, map] of Object.entries(maps)) {
-    assert.ok(map.layers.length > 0, name);
-    for (const layer of map.layers) {
-      if (overlays?.has(layer.data ?? '')) {
-        continue;
-      }
-      const set = held.byId.get(layer.data ?? '');
-      assert.ok(set, `${name}: ${layer.name} shows data that is not there`);
-      const found = keep(layer.filter ?? '', set.features, called);
-      assert.ok(!('error' in found), `${name}: ${layer.name}: ${'error' in found ? found.error : ''}`);
-      if ('error' in found) {
-        continue;
-      }
-      assert.ok(found.features.length > 0, `${name}: ${layer.name} keeps nothing`);
-      if (layer.filter) {
-        assert.ok(found.features.length < set.features.length, `${name}: ${layer.name} keeps all`);
-      }
-    }
-  }
-  /* the data says what the knowledge graph says: a substation is in the region that contains it, a feeder starts at
-     the substation that feeds it and goes through the transformers it supplies */
-  const nameOf = (id: string): string =>
-    present(
-      graph.nodes.find(node => node.id === id),
-      'graph.nodes.find(node => node.id === id)',
-    ).name;
-  for (const [from, relation, to] of graph.edges) {
-    const [a, b] = [called(nameOf(from)), called(nameOf(to))];
-    if (relation === 'contains') {
-      assert.deepEqual(keep(`within('${nameOf(from)}')`, [present(b, 'b')], called), { features: [b] }, nameOf(to));
-      assert.equal(present(b, 'b').properties.region, nameOf(from));
-    }
-    if (relation === 'feeds') {
-      assert.equal(present(b, 'b').properties.substation, nameOf(from));
-      assert.deepEqual(
-        (present(b, 'b').geometry as { coordinates: Position[] }).coordinates[0],
-        present(a, 'a').geometry.coordinates,
-      );
-    }
-    if (relation === 'supplies') {
-      assert.equal(present(b, 'b').properties.feeder, nameOf(from));
-      assert.ok(
-        (present(a, 'a').geometry as { coordinates: Position[] }).coordinates.some(
-          place => String(place) === String(present(b, 'b').geometry.coordinates),
-        ),
-        `${nameOf(from)} does not go through ${nameOf(to)}`,
-      );
-    }
-  }
-  /* the outages that are open are the ones the report of the outages counts */
-  const open = keep("status = 'open'", present(sets.Outages, 'sets.Outages').features, called);
-  assert.ok('features' in open);
-  assert.equal(open.features.length, 3);
-  assert.equal(
-    open.features.reduce((sum, feature) => sum + Number(feature.properties.homes), 0),
-    412,
-  );
-});
-
 test('a point has its name under it, centred across what it is drawn as, a little apart', () => {
   /* a dot: the middle of its button, under the dot and its ring */
   const dot = namePlace();
@@ -440,4 +276,43 @@ test('a point has its name under it, centred across what it is drawn as, a littl
   assert.deepEqual(namePlace(staff), { x: 36 + 18 - 37, y: NAME_GAP });
   /* a picture that says no body of its own is centred as a whole */
   assert.deepEqual(namePlace({ svg: '', width: 20, height: 10, anchor: { x: 10, y: 5 } }), { x: 0, y: 5 + NAME_GAP });
+});
+
+test('a feature is as far from an area as its closest place, and no way at all once it is inside', () => {
+  const [within, beside] = [point('in', [5.002, 52.002]), point('out', [5.02, 52.005])];
+  assert.equal(isWithin(within, square), true);
+  assert.equal(isWithin(point('hole', [5.005, 52.005]), square), false, 'the hole of an area is outside it');
+  assert.equal(isWithin(within, beside), false, 'nothing is inside what is no area');
+  assert.equal(kmFrom(within, square), 0);
+  assert.equal(kmFrom(line, square), 0, 'a line that starts inside');
+  /* a hundredth of a degree of longitude at 52 degrees north is some 685 metres */
+  assert.ok(Math.abs(kmFrom(beside, square) - 0.88) < 0.05, String(kmFrom(beside, square)));
+});
+
+test('a feature is called by its name or else its id, is found by what any of its properties says, and name is the first column', () => {
+  const pump = point('p1', [5, 52], { kind: 'Pump', name: 'North pump' });
+  const bare: GeoFeature = { ...point('p2', [5, 52]), properties: { depth: 12 } };
+  assert.deepEqual([nameOf(pump), nameOf(bare)], ['North pump', 'p2']);
+  assert.deepEqual(propertiesOf([bare, pump]), ['name', 'depth', 'kind']);
+  assert.deepEqual(
+    ['', 'pump', 'p2', '12', 'south'].map(looked => [pump, bare].filter(one => says(one, looked)).map(one => one.id)),
+    [['p1', 'p2'], ['p1'], ['p2'], ['p2'], []],
+  );
+});
+
+test('a source is offered by the name of its kind once, and who listens hears it until they stop', () => {
+  const source: GeoSource = { kind: 'data-gis-geojson', empty: () => ({}), features: () => [], apply: () => '' };
+  let heard = 0;
+  const stop = hearSources(() => heard++);
+  offerSource(source);
+  offerSource(source);
+  assert.equal(heard, 1, 'the same source again is nothing new');
+  assert.equal(sourceOf('data-gis-geojson'), source);
+  stop();
+  offerSource({ ...source, link: feature => ({ key: `of ${feature.id}` }) });
+  assert.equal(heard, 1);
+  assert.deepEqual(linkOf(source, { id: 'a', properties: {} }), { key: 'a', id: 'a' });
+  assert.deepEqual(linkOf(present(sourceOf('data-gis-geojson'), 'source'), { id: 'a', properties: {} }), {
+    key: 'of a',
+  });
 });

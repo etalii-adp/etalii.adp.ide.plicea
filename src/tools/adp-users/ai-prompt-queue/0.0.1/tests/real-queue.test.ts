@@ -49,7 +49,7 @@ test('a queue is opened by the designer as the text of its file', async () => {
   const { storage, project, item, doc, errors } = await shop();
   const next = await item('prompts/next.prompts.md');
   assert.equal(next.kind, 'ai-prompt-queue');
-  assert.equal(storage.catalogue.kind(next.kind).tool, 'queue');
+  assert.equal(storage.catalogue.kind(next.kind).tool, 'ai-prompt-queue');
   assert.equal(await doc(next), QUEUE);
   assert.deepEqual(
     readQueue(present(project.content.text(next), 'project.content.text(next)')).entries.map(entry => entry.type),

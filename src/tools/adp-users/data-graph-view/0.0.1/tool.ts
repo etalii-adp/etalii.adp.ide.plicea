@@ -18,13 +18,13 @@ export const at = 120;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'data-knowledge-graph', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-graph-query', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'data-knowledge-graph' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-settings' },
+  { tool: 'library-graph-query' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

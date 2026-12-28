@@ -14,7 +14,7 @@ export const kind = {
 /* where it stands in the catalogue, among the kinds of its set */
 export const at = 40;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
-export const needs = [{ tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
+export const needs = [{ tool: 'ide-hierarchy' }] as const satisfies readonly ToolNeed[];
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];

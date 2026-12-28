@@ -12,15 +12,15 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
    with, the icons its bar of actions draws, the record its runs are kept in, ide-io, which runs node, and
    ide-debug, whose sessions its programs are debugged in */
 export const needs = [
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-runs', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-code-designer' },
+  { tool: 'library-code-runs' },
+  { tool: 'library-xml' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-io' },
+  { tool: 'ide-debug' },
+  { tool: 'ide-console' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under, and what Settings > Tools call it */

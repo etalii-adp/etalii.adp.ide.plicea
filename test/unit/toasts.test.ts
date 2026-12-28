@@ -79,37 +79,13 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 1,
     why: 'the SMILES that was copied (confirmation)',
   },
-  'src/tools/external/code-net-tests-xunit/0.0.1/client/tests.ts': {
+  'src/tools/libraries/library-code-runs/0.0.1/client/runs.ts': {
+    calls: 2,
+    why: 'a program of a project of code started, and the exit code it ended with (confirmations)',
+  },
+  'src/tools/libraries/library-code-tests/0.0.1/client/levels.ts': {
     calls: 1,
     why: 'every test passed (confirmation)',
-  },
-  'src/tools/external/code-nodejs-tests/0.0.1/client/tests.ts': {
-    calls: 1,
-    why: 'every test passed (confirmation)',
-  },
-  'src/tools/external/code-rust-tests/0.0.1/client/tests.ts': {
-    calls: 1,
-    why: 'every test passed (confirmation)',
-  },
-  'src/tools/external/code-python-tests/0.0.1/client/tests.ts': {
-    calls: 1,
-    why: 'every test passed (confirmation)',
-  },
-  'src/tools/libraries/library-dotnet/0.0.1/client/runner.ts': {
-    calls: 2,
-    why: 'a .NET program started, and the exit code it ended with (confirmations)',
-  },
-  'src/tools/libraries/library-nodejs/0.0.1/client/runner.ts': {
-    calls: 2,
-    why: 'a Node.js script started, and the exit code it ended with (confirmations)',
-  },
-  'src/tools/libraries/library-rust/0.0.1/client/runner.ts': {
-    calls: 2,
-    why: 'a Rust program started, and the exit code it ended with (confirmations)',
-  },
-  'src/tools/libraries/library-python/0.0.1/client/runner.ts': {
-    calls: 2,
-    why: 'a Python program started, and the exit code it ended with (confirmations)',
   },
   'src/tools/libraries/library-math/0.0.1/client/sheet/menus.ts': {
     calls: 1,

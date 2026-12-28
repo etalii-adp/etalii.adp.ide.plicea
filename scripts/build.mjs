@@ -263,6 +263,8 @@ const worker = await build({
   entryPoints: [`${src}/worker/main.ts`],
   format: 'esm',
   platform: 'browser',
+  /* a worker has no document: a package that has code of its own for one is taken as that (micromark's names of characters) */
+  conditions: ['worker', 'module'],
   inject: [`${shims}/process.ts`],
   define: versioned,
   alias: {

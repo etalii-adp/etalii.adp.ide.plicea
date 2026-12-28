@@ -68,12 +68,12 @@ test('the agent is offered its calls on the project, with no item named, for the
     asked.push(node.id);
     return Promise.resolve(standIn<ToolServiceHost>({ item: node.id }));
   });
-  const served = tools.find(tool => tool.name === 'test-language_served');
+  const served = tools.find(tool => tool.name === 'testlanguage_served');
   assert.ok(served, 'the call the agent may make is a function named after the tool');
   assert.deepEqual(Object.keys(served.parameters.properties), ['file']);
   assert.deepEqual(served.parameters.required, ['file']);
   assert.equal(
-    tools.some(tool => tool.name === 'test-language_tell'),
+    tools.some(tool => tool.name === 'testlanguage_tell'),
     false,
     'a call with nothing for the agent is none',
   );

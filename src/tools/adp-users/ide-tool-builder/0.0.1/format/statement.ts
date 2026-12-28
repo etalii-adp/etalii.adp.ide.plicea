@@ -2,7 +2,7 @@
    package.json. The Tool builder writes both each time the code is made, copied, checked or built, so that nobody changes
    them by hand and the .adpt file says it all. */
 import type { BuilderDocument } from '../document';
-import { shortOf } from '../document';
+import { RANGE, shortOf } from '../document';
 import { literal, quoted } from './literal';
 
 const WORDS = { diagram: 'Diagram', designer: 'Designer', editor: 'Editor' } as const;
@@ -71,7 +71,9 @@ function partsOf(doc: BuilderDocument): Part[] {
       kinds: doc.applies.kinds ?? [],
     });
   }
-  add('needs', 'ToolNeed', 'the tools it is made with', doc.needs, 'readonly ToolNeed[]');
+  /* a range is said where it is not the usual one, as in every tool Plicea comes with */
+  const needs = doc.needs.map(({ range, ...need }) => (range === RANGE ? need : { ...need, range }));
+  add('needs', 'ToolNeed', 'the tools it is made with', needs, 'readonly ToolNeed[]');
   add('io', 'ToolIo', "what its service reaches beyond the project's files", doc.reaches);
   add('discovery', 'ToolDiscovery', 'what a person finds it by', {
     purpose: doc.purpose,

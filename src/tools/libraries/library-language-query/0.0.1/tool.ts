@@ -7,8 +7,8 @@ import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../..
 
 /* the IDE's part for languages, which the language of a query is said to, and the schemes a query is colored with */
 export const needs = [
-  { tool: 'ide-language', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-color-schemes', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-language' },
+  { tool: 'library-color-schemes' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what Settings > Tools call it */

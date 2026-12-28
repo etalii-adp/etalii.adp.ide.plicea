@@ -1,6 +1,6 @@
 /* The templates of the New Project wizard: what a file says for what was chosen, which element each file is, and that a
    project of every kind of software has code, with nothing of the template left in it. Whether that code runs is not
-   seen here (docs/tools.md, What a new project of software starts with). */
+   seen here (docs/tool-statement.md, What a new project of software starts with). */
 import { nth, present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';

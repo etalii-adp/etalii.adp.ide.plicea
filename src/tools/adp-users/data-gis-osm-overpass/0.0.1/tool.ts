@@ -15,9 +15,9 @@ export const named = {
 
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-io' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-agent', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its service reaches beyond the project (ide-io): the hosts of the endpoints it comes with (endpoints.ts,

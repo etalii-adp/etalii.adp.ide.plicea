@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { USUAL_RANGE } from '../../../../../core/platform/kind';
 import { nth } from '../../../../../core/platform/present';
 import { type Applies, type BuilderDocument, newDocument, RANGE, type ToolIs } from '../document';
 import { form } from '../disk/disk';
@@ -224,6 +225,8 @@ test('every file the guide shows is code that works', async () => {
   const project = projectOf(made('My tool', 'designer', ending('.mine.yaml')));
   await project.make('start_code');
   const doc = project.adpt();
+  /* its worker takes nothing of Plicea, so it says the usual range itself */
+  assert.equal(RANGE, USUAL_RANGE);
   doc.needs.push({ tool: 'library-toml', range: RANGE });
   project.files.set('Tools/my-tool.adpt', form.text.write(doc));
   const text = readFileSync('src/tools/adp-users/ide-tool-builder/0.0.1/docs/writing-a-tool.md', 'utf8');

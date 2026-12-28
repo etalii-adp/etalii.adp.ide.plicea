@@ -8,12 +8,12 @@ import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../..
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-io' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-collaboration' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what Settings > Tools call it */

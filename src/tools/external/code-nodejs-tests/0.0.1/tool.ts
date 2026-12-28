@@ -8,14 +8,14 @@
 import type { ToolAddedTo, ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const needs = [
-  { tool: 'code-nodejs-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-nodejs-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-tests', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-nodejs', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'code-nodejs-solution' },
+  { tool: 'code-nodejs-project' },
+  { tool: 'structure-group' },
+  { tool: 'structure-area' },
+  { tool: 'library-code-tests' },
+  { tool: 'library-nodejs' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-io' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

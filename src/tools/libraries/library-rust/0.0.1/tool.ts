@@ -12,16 +12,16 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
    are kept in, the settings its defaults are read of, ide-io, which runs cargo, and ide-debug, whose
    words tell the agent what a build, a run of tests and a program came to */
 export const needs = [
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-runs', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-toml', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-code-designer' },
+  { tool: 'library-code-runs' },
+  { tool: 'library-toml' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-debug' },
+  { tool: 'ide-console' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under (rust is the kind of a Rust file), and what Settings > Tools call it */

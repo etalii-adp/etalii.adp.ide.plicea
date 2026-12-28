@@ -96,17 +96,20 @@ export interface ToolOffer {
 
 /* A tool another tool depends on (etalii.adp.ide.plicea, Peter 2026-12-13): the tool by its folder (ide-shell,
    knowledge-causal-loop), the versions of it that fit as an npm semantic version range (range, as
-   https://docs.npmjs.com/cli/v6/using-npm/semver says: '>=0.0.1 <1.0.0', '^1.2.0', '1.x'), and
-   whether the tool runs without it (optional): a tool that shares its documents runs alone where there is no
+   https://docs.npmjs.com/cli/v6/using-npm/semver says: '^1.2.0', '1.x'), and whether the tool runs without it (optional). A need says a range
+   only where it differs from the usual one, which is every version before 1.0.0 (USUAL_RANGE): the tools Plicea comes with are built together, and the types hold them to each
+   other. A tool that shares its documents runs alone where there is no
    collaboration, and gives the agent nothing where there is no agent. A need that is not optional is required: where
    that tool is not there, or runs at a version outside its range, the tool is not loaded. Each tool's needs are
    written as a literal list in its kind.ts (or its tool.ts), as scripts/tool-needs.mjs reads them, and the checks
    hold them to what the tool imports and reaches (test/unit/tool-interface.test.ts). */
 export interface ToolNeed {
   readonly tool: string;
-  readonly range: string;
+  readonly range?: string;
   readonly optional?: true;
 }
+/* the versions of a tool that fit a need that says no range; the package of a tool says them out (scripts/tool-needs.mjs) */
+export const USUAL_RANGE = '>=0.0.1 <1.0.0';
 
 /* Where a tool can run (Peter, 2026-12-22): 'web' is the online version of Plicea, whose service runs in the browser and
    reaches no command, no network and no file of the computer, and 'local' is the program: the desktop app, or the

@@ -11,14 +11,14 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
    bar of actions draws, the record its runs are kept in, the settings its defaults are read of, and ide-io,
    which runs dotnet */
 export const needs = [
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-runs', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-code-designer' },
+  { tool: 'library-code-runs' },
+  { tool: 'library-xml' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-io' },
+  { tool: 'ide-debug' },
+  { tool: 'ide-console' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under, and what Settings > Tools call it */

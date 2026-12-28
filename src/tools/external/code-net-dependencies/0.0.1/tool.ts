@@ -25,13 +25,13 @@ export const named = {
 
 /* the kinds it adds its view to, the library whose diagram it is, and the one that runs the .NET SDK */
 export const needs = [
-  { tool: 'source-csharp', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-net-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-net-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dotnet', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dependencies', range: '>=0.0.1 <1.0.0' },
+  { tool: 'source-csharp' },
+  { tool: 'code-net-solution' },
+  { tool: 'code-net-project' },
+  { tool: 'structure-group' },
+  { tool: 'structure-area' },
+  { tool: 'library-dotnet' },
+  { tool: 'library-dependencies' },
 ] as const satisfies readonly ToolNeed[];
 
 /* the commands it runs (src/core/platform/kind.ts, ToolIo): the compiler of the SDK, and the reader it compiled */

@@ -6,6 +6,7 @@ import {
   type ToolNeed,
   type ToolPlace,
   type ToolShared,
+  USUAL_RANGE,
   functionsOf,
 } from '../platform/kind';
 import { present } from '../platform/present';
@@ -172,18 +173,24 @@ export function needRefused(need: unknown): string {
   if (!need || typeof need !== 'object' || Array.isArray(need)) {
     return 'it is no JSON object.';
   }
-  const { tool, range, optional } = need as Record<string, unknown>;
+  const { tool, range, optional, ...other } = need as Record<string, unknown>;
   if (typeof tool !== 'string' || !isToolName(tool)) {
     return 'its "tool" is no name of a tool.';
   }
-  if (typeof range !== 'string' || !isRange(range)) {
+  if (range !== undefined && (typeof range !== 'string' || !isRange(range))) {
     return 'its "range" is no semantic version range.';
+  }
+  if (Object.keys(other).length) {
+    return `it says ${Object.keys(other).join(' and ')}, which no need has.`;
   }
   if (optional !== undefined && typeof optional !== 'boolean') {
     return 'its "optional" is neither true nor false.';
   }
   return '';
 }
+/* the versions of a tool that fit a need */
+export const rangeOf = (need: ToolNeed): string => need.range ?? USUAL_RANGE;
+
 /* the needs of what a package or its code says, those that are needs alone: a version made before tools said what
    they depend on named them by their folders alone, and says nothing that can be held to */
 export const needsGiven = (said: unknown): readonly ToolNeed[] =>
@@ -192,8 +199,8 @@ export const needsGiven = (said: unknown): readonly ToolNeed[] =>
         if (needRefused(need)) {
           return [];
         }
-        const { tool, range, optional } = need as ToolNeed;
-        return [{ tool, range, ...(optional ? { optional } : {}) }];
+        const { tool, optional } = need as ToolNeed;
+        return [{ tool, range: rangeOf(need as ToolNeed), ...(optional ? { optional } : {}) }];
       })
     : [];
 
@@ -207,9 +214,9 @@ export const isRange = (text: string): boolean => {
    version it comes before (0.3.0-preview.1 fits >=0.2.0 <1.0.0, 0.2.0-preview.1 does not), as Plicea's places offer
    previews of a tool beside its releases, where npm takes a preview only in a range that names one. */
 export const fits = (need: ToolNeed, version: string): boolean =>
-  semver.satisfies(version, need.range, { includePrerelease: true });
+  semver.satisfies(version, rangeOf(need), { includePrerelease: true });
 /* a need in words: the tool and the versions of it that fit */
-export const needSaid = (need: ToolNeed): string => `${need.tool} ${need.range}`;
+export const needSaid = (need: ToolNeed): string => `${need.tool} ${rangeOf(need)}`;
 
 /* What the tools that are here lack of what they cannot run without (Peter, 2026-12-18): for each tool, each tool it
    needs and not optionally that is not among them, or is at a version that does not fit, in words. Whoever loads the

@@ -23,16 +23,16 @@ export const named = {
 } as const satisfies ToolNamed;
 
 export const needs = [
-  { tool: 'code-net-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-net-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dotnet', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
+  { tool: 'code-net-solution' },
+  { tool: 'code-net-project' },
+  { tool: 'library-dotnet' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-io' },
+  { tool: 'ide-console' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its service reaches beyond the project (ide-io): the .NET SDK and the SonarScanner for .NET, a SonarQube server on
