@@ -278,6 +278,8 @@ export const agent: AgentForm<ToolDocument> = {
 
 What needs more than the document goes through the service: other files of the project, a command, the network, a secret. The page asks with `host.service.call(item, name, args)`, and each call says the arguments it takes, which are held before it runs. `agent` makes the call a function of the agent as well, `looked: true` lets a guest of a collaboration have it answered.
 
+A guest of a collaboration who does not have the tool gets it from the host once they agree: `client.js`, `service.js` and `style.css` of the loaded version, with those of the tools it needs that Plicea does not come with. The code runs in the guest's browser, so write nothing secret in it. The worker of the tool stays with the host.
+
 ```ts
 // service/calls/calls.ts
 /* What the page asks the service, and the agent too. */

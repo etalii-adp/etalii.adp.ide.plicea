@@ -7,6 +7,7 @@
    out by the host. */
 import '../given/symbols';
 import { READS, toolsGiven } from './tools-given';
+import { offerTools, toolsTaken } from './tools-sent';
 import { highlight } from '../../../tools/base/library-designers/0.0.1/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, elementOf } from '../common/dom';
@@ -58,6 +59,7 @@ const WORDS = {
   form: 'This link is not complete. Ask for the link again, and open it whole.',
   version: 'This link was made by another version of Plicea. Open it again once both are the same version.',
   connecting: 'Connecting to the host…',
+  tool: 'Getting what is shared…',
   name: 'A name is one to twenty characters.',
   none: 'This page shares nothing: it was made without collaboration.',
 };
@@ -134,7 +136,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
           },
           ask: (name, args, doc) => guest.ask(name, args, doc),
         },
-        guestServer(),
+        guestServer(toolsTaken()),
       );
       scope = made;
       made.access(guest.access);
@@ -142,6 +144,15 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       shown = true;
       says(portalOf(present(presence, 'presence'), made));
       void show();
+    },
+    lacks: lacking => {
+      offerTools(guest, lacking, {
+        step,
+        loads: () => {
+          step(h(Joining, { words: WORDS.tool }));
+        },
+        cannot,
+      });
     },
     refused: (code, message) => {
       if (!shown || code === 'link' || code === 'version' || code === 'full') {
@@ -179,7 +190,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
           },
           ask: (name, args) => guest.ask(name, args),
         },
-        guestServer(),
+        guestServer(toolsTaken()),
       );
       backend.access(guest.access);
       storage = new Storage(backend);

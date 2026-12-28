@@ -26,7 +26,7 @@ export {
 } from '../../../../core/storage/collaborate/patch';
 export { type Lines, type Shared, type SharedObject } from '../../../../core/platform/service/sharing';
 /* the name a guest asks the bytes of a file by, of those a form says it shares (SharedForm.bytes) */
-export { BYTES } from '../../../../core/storage/collaborate/protocol';
+export { BYTES, TOOL } from '../../../../core/storage/collaborate/protocol';
 export type {
   CanvasDocument,
   CanvasNote,

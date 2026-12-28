@@ -32,7 +32,7 @@ Made With lists the tools and libraries its code may call, each with the version
 
 ## With the agent, and together
 
-The agent can do everything you can do here. It also has a guide to writing a tool, can search everything the code of a tool can call, and can read how the tools of Plicea are written. With Collaborate others change the description of the tool with you.
+The agent can do everything you can do here. It also has a guide to writing a tool, can search everything the code of a tool can call, and can read how the tools of Plicea are written. With Collaborate others change the description of the tool with you, and items made with your tool can be shared too: a guest is asked first, and your tool then runs in their browser.
 
 You decide whether code runs: before the first test or load you are asked whether you trust the project. The agent cannot answer that for you.
 
