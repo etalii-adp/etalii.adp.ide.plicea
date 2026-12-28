@@ -224,19 +224,25 @@ export interface Mover<T> {
   by: (doc: T, dx: number, dy: number) => void;
 }
 
-/* Space held, wherever it is not typed into a field */
-if (typeof window !== 'undefined') {
-  const typing = (event: Event): boolean =>
-    event.target instanceof HTMLElement && !!event.target.closest('input, textarea, select, [contenteditable]');
-  window.addEventListener('keydown', event => {
-    if (event.key === ' ' && !typing(event)) {
-      space = true;
-    }
-  });
-  window.addEventListener('keyup', event => {
-    if (event.key === ' ') {
-      space = false;
-    }
-  });
-  window.addEventListener('blur', () => (space = false));
+const isTyped = (event: Event): boolean =>
+  event.target instanceof HTMLElement && !!event.target.closest('input, textarea, select, [contenteditable]');
+const spaceDown = (event: KeyboardEvent): void => {
+  if (event.key === ' ' && !isTyped(event)) {
+    space = true;
+  }
+};
+const spaceUp = (event: KeyboardEvent): void => {
+  if (event.key === ' ') {
+    space = false;
+  }
+};
+const spaceGone = (): void => {
+  space = false;
+};
+/* Follows whether Space is held, wherever it is not typed into a field; the window with the canvases asks for it as it
+   starts (startShell in portal/ide/window/shell.ts). */
+export function followSpace(): void {
+  window.addEventListener('keydown', spaceDown);
+  window.addEventListener('keyup', spaceUp);
+  window.addEventListener('blur', spaceGone);
 }

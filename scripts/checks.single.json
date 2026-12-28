@@ -157,11 +157,11 @@
       "src/core/platform/service/checking.ts#share"
     ]
   },
-  "checking-either": {
-    "tool": "adp-users/knowledge-mind-map",
+  "checking-dangling": {
+    "tool": "adp-users/data-knowledge-graph",
     "reason": "One of the forms a tool's checks say a value has, which are kept together (src/core/platform/service/checking.ts).",
     "exports": [
-      "src/core/platform/service/checking.ts#either"
+      "src/core/platform/service/checking.ts#dangling"
     ]
   },
   "tool-pages": {

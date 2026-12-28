@@ -41,3 +41,61 @@ test('an error is let go by name, no module hands out what others may change, wh
     ROWS.map(([, by]) => (by ? [by] : [])),
   );
 });
+
+const said = (lines: readonly string[], rule: RegExp): string[][] =>
+  refusedBy('.oxlintrc.json', lines).map(rules => rules.filter(one => rule.test(one)));
+
+test('the environment is read in one module, and nothing is written as markup', () => {
+  const rows = [
+    ['export const a = process.env.PATH;', 'plicea(environment-in-one-place)'],
+    ["export const b = process['env'];", 'plicea(environment-in-one-place)'],
+    ['const { env } = process;', 'plicea(environment-in-one-place)'],
+    ["import { env as c } from 'node:process';", 'plicea(environment-in-one-place)'],
+    ["export const d = 'process.env.PATH';", undefined],
+    ['export const e = process.platform;', undefined],
+    ['export const f = (box: Element, text: string): void => void (box.innerHTML = text);', 'plicea(no-html-as-text)'],
+    ["export const g = (box: Element): void => { box.outerHTML += '<b>'; };", 'plicea(no-html-as-text)'],
+    [
+      "export const h = (b: Element, t: string): void => { b.insertAdjacentHTML('beforeend', t); };",
+      'plicea(no-html-as-text)',
+    ],
+    ['export const i = (text: string): void => { document.write(text); };', 'plicea(no-html-as-text)'],
+    ['export const j = (box: Element, text: string): void => void (box.textContent = text);', undefined],
+    ['export const k = (box: Element): string => box.innerHTML;', undefined],
+  ] as const;
+  assert.deepEqual(
+    said(
+      rows.map(([line]) => line),
+      /environment-in-one-place|no-html-as-text/,
+    ),
+    rows.map(([, by]) => (by ? [by] : [])),
+  );
+});
+
+test('a module does nothing to the page, the window or the process as it is imported', () => {
+  const by = 'plicea(no-act-on-import)';
+  const module = [
+    ['const root = document.documentElement;', undefined],
+    ["root.classList.add('ready');", by],
+    ["addEventListener('load', () => undefined);", by],
+    ["if (typeof window !== 'undefined') { window.addEventListener('blur', () => undefined); }", by],
+    ["process.on('exit', () => undefined);", by],
+    ["document.title = 'Plicea';", by],
+    ["export function start(): void { document.title = 'Plicea'; }", undefined],
+    ['start();', by],
+    ["const still = matchMedia('(prefers-reduced-motion: reduce)').matches;", undefined],
+    ['const later = () => setTimeout(start, 1);', undefined],
+  ] as const;
+  assert.deepEqual(
+    said(
+      module.map(([line]) => line),
+      /no-act-on-import/,
+    ),
+    module.map(([, one]) => (one ? [one] : [])),
+  );
+  /* an entry point, which nothing imports, calls what it is there for */
+  assert.deepEqual(said(["function start(): void { document.title = 'Plicea'; }", 'start();'], /no-act-on-import/), [
+    [],
+    [],
+  ]);
+});

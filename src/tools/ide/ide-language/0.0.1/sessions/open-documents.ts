@@ -225,6 +225,7 @@ export function start(session: Session): Promise<void> {
 
 /* ---- the text of the files -------------------------------------------------------------------------------------- */
 
+/* Tells the language service of an open file: that it is open, the first time, and what changed of its text after. */
 export function tellOpen(session: Session, file: string): void {
   const open = session.open.get(file);
   const uri = uriIn(session, file);

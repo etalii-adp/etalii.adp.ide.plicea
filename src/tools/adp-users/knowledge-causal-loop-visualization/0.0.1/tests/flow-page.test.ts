@@ -221,3 +221,19 @@ test('the frame of the Visualize view is the flow page as two files, its script 
   };
   assert.deepEqual(read, { data: JSON.parse(data) as unknown, title: 'Growth & limits' });
 });
+
+/* The page writes some of what it shows as markup, and a diagram may hold any text (ADP-SECURITY-004): what comes from
+   the diagram goes through esc there, every time. The template is a copy, so this is what holds a newer one to it. */
+test('what the page writes as markup holds no text of the diagram that esc did not go over', () => {
+  const written = TEMPLATE.split('\n').filter(line => /innerHTML|insertAdjacentHTML|slider\(/.test(line));
+  assert.ok(written.length > 5);
+  const texts = written.flatMap(line => line.match(/\$\{[^{}]*\.(?:label|name|note|id)\b[^{}]*\}/g) ?? []);
+  assert.ok(texts.length >= 8, String(texts.length));
+  /* a note is asked for before it is written: what a condition only asks is not written */
+  const bare = texts.filter(text => !/^\$\{\s*(?:[\w.[\]]+ \? `[^`]*\$\{)?esc\(/.test(text));
+  assert.deepEqual(bare, []);
+  const esc = /const esc = t => String\(t\)\.replace\(\/\[([^\]]*)\]\/g/.exec(TEMPLATE)?.[1] ?? '';
+  for (const sign of ['&', '<', '>', '"', "'"]) {
+    assert.ok(esc.includes(sign), sign);
+  }
+});

@@ -37,6 +37,7 @@
     "unicorn/prefer-number-properties": "error",
     "plicea/type-names": "error",
     "plicea/holds-tests": "error",
+    "plicea/no-html-as-text": "error",
     "plicea/no-asserted-keys": "error",
     "plicea/no-double-assertion": "error",
     "no-implicit-coercion": [
