@@ -3,7 +3,6 @@ import { GRID, type Laid, type Placed, placed } from '../layout';
 import type { Finding } from '../arrange-and-check';
 import {
   type Change,
-  type Collaborator,
   type DeepReadonly,
   type Point,
   type ToolHost,
@@ -42,7 +41,6 @@ export interface TimelineGesturesParts {
   readonly hint: (element: DeepReadonly<TimelineElement>) => string;
   readonly lone: number;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly others: readonly Collaborator[];
 }
 
 /* what it is handed */
@@ -59,20 +57,7 @@ interface TimelineGesturesPartsGiven {
 /** Where the events of a timeline stand, and the mouse on them. */
 export function makeTimelineGestures(
   { locked, change, pick, host, kept, doc, laid }: TimelineGesturesPartsGiven,
-  {
-    findings,
-    plane,
-    renamingNow,
-    rename,
-    drawnNow,
-    run,
-    drawBand,
-    selecting,
-    renaming,
-    relating,
-    live,
-    shared,
-  }: TimelineState,
+  { findings, plane, renamingNow, rename, drawnNow, run, drawBand, selecting, renaming, relating, live }: TimelineState,
 ): TimelineGesturesParts {
   const boxes = doc.elements.map(element => placed(laid, element));
   const connections = doc.connections ?? [];
@@ -226,7 +211,6 @@ export function makeTimelineGestures(
     const box = nth(boxes, at);
     return { x: box.left - 4, y: box.middle - GRID.box / 2 - 4, width: box.right - box.left + 8, height: GRID.box + 8 };
   };
-  const others = shared?.others ?? [];
   return {
     connections,
     boxes,
@@ -240,6 +224,5 @@ export function makeTimelineGestures(
     hint,
     lone,
     boxOf,
-    others,
   };
 }

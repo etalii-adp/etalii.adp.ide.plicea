@@ -1,6 +1,5 @@
 /* What the template of an organization structure is given to draw. */
 import type {
-  Collaborator,
   DeepReadonly,
   HeldSelect,
   KeyScope,
@@ -67,11 +66,9 @@ export interface Dragging {
 export interface DrawnOrgChart {
   laid: Laid | null;
   shared: Presence | null;
-  others: readonly Collaborator[];
   renaming: string | null;
   rename: (element: string | null) => void;
   typedIn: (element: string, text: string) => void;
-  stopTyping: () => void;
   renamingNow: RefObject<string | null>;
   plane: RefObject<HTMLDivElement | null>;
   band: string | null;

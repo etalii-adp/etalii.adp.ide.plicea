@@ -332,7 +332,9 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
           used.add(present(IDE_FACES[present(m[1], 'm[1]')], 'IDE_FACES[m[1]!]'));
         }
       }
-      if (new RegExp(String.raw`\b(useDiagram|useFindings)\b[^;]*` + KIT).test(text)) {
+      /* a diagram lists what is wrong with it once it says what that is */
+      const lists = new RegExp(String.raw`\buseDiagram\b[^;]*` + KIT).test(text) && /\bfindings: /.test(text);
+      if (lists || new RegExp(String.raw`\buseFindings\b[^;]*` + KIT).test(text)) {
         used.add(present(IDE_FACES.problems, 'IDE_FACES.problems'));
       }
       if (new RegExp(String.raw`\btogetherOf\b[^;]*` + KIT).test(text)) {

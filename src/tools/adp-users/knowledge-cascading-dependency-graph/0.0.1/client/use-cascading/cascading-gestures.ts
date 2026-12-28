@@ -1,7 +1,6 @@
 /* The layout of a cascading dependency graph, and its menus, keys and mouse. */
 import {
   type Change,
-  type Collaborator,
   type DeepReadonly,
   type Item,
   KEYS,
@@ -56,7 +55,6 @@ export interface CascadingGesturesParts {
   readonly connect: (event: PointerEvent, at: number, out: boolean) => void;
   readonly pressElement: (at: number) => (event: PointerEvent) => void;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly others: readonly Collaborator[];
 }
 
 /* what it is handed */
@@ -88,7 +86,6 @@ export function makeCascadingGestures(
     drawBand,
     refuse,
     relating,
-    shared,
   }: CascadingState,
 ): CascadingGesturesParts {
   const { boxes, lines, moved, width, height } = laidOut(doc);
@@ -322,7 +319,6 @@ export function makeCascadingGestures(
       ? { x: line.bounds.x, y: line.bounds.y - 6, width: line.bounds.width, height: line.bounds.height + 12 }
       : undefined;
   };
-  const others = shared?.others ?? [];
   return {
     boxes,
     lines,
@@ -337,6 +333,5 @@ export function makeCascadingGestures(
     connect,
     pressElement,
     boxOf,
-    others,
   };
 }

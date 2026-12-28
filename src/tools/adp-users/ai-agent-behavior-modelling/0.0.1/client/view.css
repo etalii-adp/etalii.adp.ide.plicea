@@ -139,7 +139,3 @@
   font: 12px var(--mono, monospace);
   resize: vertical;
 }
-/* what the others do while the diagram is shared (spec 102): above the nodes, and in the way of no pointer */
-.abm-diagram > svg.abm-others {
-  z-index: 4;
-}

@@ -14,7 +14,7 @@
 
    Where the ontology's text is no Turtle it shows as it was last read, and nothing can be changed on it. */
 import type { VNode } from 'preact';
-import { Arrow, keyScope, Side, Surface, type Shown } from '../../../../../core/client/portal/tool/kit';
+import { Arrow, keyScope, Side, Surface, type Shown, NameField } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { NODE } from './layout';
@@ -57,7 +57,6 @@ export const OwlGraph = (
     animate,
     renaming,
     rename,
-    renamingNow,
     band,
     refused,
     refuse,
@@ -233,29 +232,14 @@ export const OwlGraph = (
                   onPointerDown={press(node)}
                 >
                   {renaming === node.element ? (
-                    <input
-                      class="owl-g-edit"
-                      defaultValue={node.name}
-                      aria-label="Name"
-                      onPointerDown={event => {
-                        event.stopPropagation();
+                    <NameField
+                      naming={shown}
+                      element={node.element}
+                      name={node.name}
+                      typed={(_, text) => {
+                        typed(node, text);
                       }}
-                      onKeyDown={event => {
-                        event.stopPropagation();
-                        if (event.key === 'Enter') {
-                          event.preventDefault();
-                          typed(node, event.currentTarget.value);
-                        } else if (event.key === 'Escape') {
-                          event.preventDefault();
-                          renamingNow.current = null;
-                          rename(null);
-                        }
-                      }}
-                      onBlur={event => {
-                        if (renamingNow.current === node.element) {
-                          typed(node, event.currentTarget.value);
-                        }
-                      }}
+                      look="owl-g-edit"
                     />
                   ) : (
                     <button

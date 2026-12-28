@@ -27,12 +27,17 @@ export interface DiagramFinding {
   readonly element?: string | undefined;
 }
 
-/** Lists what is wrong in the Problems while a document shows; picking one there selects what it is about. */
+/** Lists what is wrong in the Problems while a document shows; picking one there selects what it is about. Without a
+    list nothing is said, as by a tool that lists it itself. */
 export function useFindings(
   { host, item, pick }: Pick<Shown<unknown>, 'host' | 'item' | 'pick'>,
-  findings: readonly DiagramFinding[],
+  findings: readonly DiagramFinding[] | null,
 ): void {
+  const lists = findings !== null;
   useEffect(() => {
+    if (!findings) {
+      return;
+    }
     host.problems.report(
       item,
       findings.map(({ severity, message, element }) => ({
@@ -49,7 +54,9 @@ export function useFindings(
   });
   useEffect(
     () => () => {
-      host.problems.report(item, []);
+      if (lists) {
+        host.problems.report(item, []);
+      }
     },
     [item.id],
   );
@@ -125,7 +132,7 @@ export interface DiagramOf<T, F extends DiagramFinding> {
 }
 
 /** What the page of a diagram keeps. */
-export interface Diagram<T, F extends DiagramFinding> extends Sharing, Renaming {
+export interface Diagram<T, F extends DiagramFinding = DiagramFinding> extends Sharing, Renaming {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   readonly doc: DeepReadonly<T> | null;
   readonly live: Live<T>;
@@ -174,6 +181,7 @@ export function useDiagram<T, F extends DiagramFinding = DiagramFinding>(
   useNameField(plane, naming.renaming, own.field);
   useSelectionTold(together, sharing.shared, doc ? selecting.ids.flatMap(element => own.idOf(doc, element) ?? []) : []);
   const findings = doc && own.findings ? own.findings(doc) : [];
+  useFindings(shown, own.findings ? findings : null);
   return {
     ...sharing,
     ...naming,

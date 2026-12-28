@@ -70,21 +70,8 @@ export function useTimeline(
     return { stop: 0 as const, host, up, offered, arranging, adds };
   }
   const timelineGestures = makeTimelineGestures({ locked, change, pick, host, kept, doc, laid }, timelineState);
-  const {
-    connections,
-    boxes,
-    findingOf,
-    placeOf,
-    typed,
-    relateFrom,
-    pressElement,
-    grip,
-    dragging,
-    hint,
-    lone,
-    boxOf,
-    others,
-  } = timelineGestures;
+  const { connections, boxes, findingOf, placeOf, typed, relateFrom, pressElement, grip, dragging, hint, lone, boxOf } =
+    timelineGestures;
   const { actions, keys } = makeTimelineOperations(
     { host, item, locked, choose, doc },
     Asked,
@@ -136,7 +123,6 @@ export function useTimeline(
     hint,
     lone,
     boxOf,
-    others,
     actions,
     keys,
   };

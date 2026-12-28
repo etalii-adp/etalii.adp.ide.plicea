@@ -68,6 +68,19 @@
   cursor: pointer;
   padding: 0;
 }
+/* what the others do on the plane of a diagram: above its elements, and in the way of no pointer */
+svg.co-others {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 4;
+}
+.co-others .co-pointer path {
+  opacity: 1;
+}
 .co-pointer {
   pointer-events: none;
 }

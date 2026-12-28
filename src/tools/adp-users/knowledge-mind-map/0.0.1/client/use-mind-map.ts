@@ -42,8 +42,7 @@ export function useMindMap({
     return { stop: 0 as const, up };
   }
   const mapOperations = makeMapOperations({ doc, pick, locked, change, host, item, picked }, mapState);
-  const { actions, moving, onto, nodes, placedNotes, width, height, others, boxOf, run, typed, everything } =
-    mapOperations;
+  const { actions, moving, onto, nodes, placedNotes, width, height, boxOf, run, typed, everything } = mapOperations;
   const { keys, press } = makeMapKeys({ picked, doc, change, locked }, mapState, mapOperations);
   return {
     stop: 1 as const,
@@ -75,7 +74,6 @@ export function useMindMap({
     placedNotes,
     width,
     height,
-    others,
     boxOf,
     run,
     typed,

@@ -31,17 +31,15 @@ export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
     unfollow,
   } = abmState;
   const abmOperations = makeAbmOperations(NotesField, abmState);
-  const { everything, typedIn, stopTyping, keys } = abmOperations;
+  const { everything, typedIn, keys } = abmOperations;
   const { laid, menu, pressNode, boxOf } = useAbmGestures(abmState, abmOperations);
   return {
     behavior,
     laid,
     shared,
-    others: shared?.others ?? [],
     renaming,
     rename,
     typedIn,
-    stopTyping,
     renamingNow,
     plane,
     band,

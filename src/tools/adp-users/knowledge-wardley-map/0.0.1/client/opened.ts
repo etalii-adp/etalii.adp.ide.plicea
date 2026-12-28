@@ -1,16 +1,22 @@
-import type { ToolHost, Item } from '../../../../../core/client/portal/tool/kit';
 import {
+  type Choice,
+  type Diagram,
+  type DiagramShown,
+  type NamedControls,
+  type PlaneBox,
+  type Point,
   type Shown,
+  type Together,
+  type Tool,
   choice,
+  namedControls,
   placesOf,
   removes,
-  typed,
-  type Choice,
+  togetherOf,
   toolBy,
-  type Tool,
-  type Point,
-  useLive,
-  selectingOf,
+  typed,
+  useDiagram,
+  widthOf,
 } from '../../../../../core/client/portal/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { followElements } from './follow';
@@ -27,20 +33,20 @@ const MIDDLES: Choice[] = STAGES.map((stage, i) => [String(i / 4 + 0.125), stage
 const middleOf = (evolution: number): string => String(Math.min(3, Math.max(0, Math.floor(evolution * 4))) / 4 + 0.125);
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
-export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>) => VNode }): Tool =>
+export const viewWith = ({
+  Wardley,
+}: {
+  Wardley: (props: Shown<WardleyDocument> & { together?: Together }) => VNode;
+}): Tool =>
   toolBy(host =>
     host.shell.editor<WardleyDocument>({
-      View: Wardley,
+      View: given => Wardley({ ...given, together: togetherOf(host, given.item) }),
       empty: () => ({ components: [], needs: [] }),
       follow: followElements,
       /* several can be selected: every component by Select All, and Delete takes what is selected away */
       selection: {
         all: doc => doc.components.map((_, at) => String(at)),
-        remove: (doc, elements) => {
-          placesOf(elements).forEach(at => {
-            removeComponent(doc, at);
-          });
-        },
+        remove: removeComponents,
       },
       offers: [
         {
@@ -188,76 +194,33 @@ export const placeAt = (at: Point): { visibility: number; evolution: number } =>
   evolution: part((at.x - PLANE.left) / (PLANE.right - PLANE.left)),
 });
 
-/* what Wardley is drawn with (useWardley) */
-export type DrawnWardley =
-  | {
-      stop: 0;
-      up: (() => void) | undefined;
-    }
-  | {
-      stop: 1;
-      host: ToolHost;
-      item: Item;
-      pick: (element: string) => void;
-      named: (link: string | undefined) => Item | undefined;
-      open: (item: Item, element?: string) => void;
-      locked: boolean;
-      up: (() => void) | undefined;
-      doc: {
-        readonly components: ReadonlyArray<{
-          readonly id?: string;
-          readonly name: string;
-          readonly visibility: number;
-          readonly evolution: number;
-          readonly user?: boolean | undefined;
-          readonly evolving?: number | undefined;
-          readonly link?: string | undefined;
-        }>;
-        readonly needs: ReadonlyArray<readonly [number, number]>;
-      };
-      components: ReadonlyArray<{
-        readonly id?: string;
-        readonly name: string;
-        readonly visibility: number;
-        readonly evolution: number;
-        readonly user?: boolean | undefined;
-        readonly evolving?: number | undefined;
-        readonly link?: string | undefined;
-      }>;
-      selecting: {
-        ids: readonly string[];
-        on: (element: string) => boolean;
-        press: (element: string) => (event: PointerEvent) => void;
-        band: (elements: readonly string[], adds: boolean) => void;
-        key: (event: KeyboardEvent) => boolean;
-      };
-    };
-
-/* what Wardley shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
-export function useWardley({
-  host,
-  item,
-  doc: kept,
-  picked,
-  pick,
-  named,
-  open,
-  locked,
-  change,
-  up,
-}: Shown<WardleyDocument>): DrawnWardley {
-  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
-  const [doc, live] = useLive<WardleyDocument>(kept);
-  if (!doc?.components.length) {
-    return { stop: 0 as const, up };
+/* takes components away, from the last to the first so that the places of the others hold */
+function removeComponents(doc: WardleyDocument, elements: readonly string[]): void {
+  for (const at of placesOf(elements)) {
+    removeComponent(doc, at);
   }
-  const { components } = doc;
-  /* what is selected, as on every canvas: a component is dragged to how visible and how evolved it is, and what is
-     selected with it goes as far */
-  const selecting = selectingOf(
-    { picked, pick, change, locked },
-    element => {
-      const component = components[Number(element)];
+}
+
+/** What a Wardley map is drawn with. */
+export interface DrawnWardley {
+  readonly diagram: Diagram<WardleyDocument>;
+  readonly controls: NamedControls;
+  /* where a component that another person marked shows, by its id */
+  readonly boxOf: (id: string) => PlaneBox | undefined;
+}
+
+/* what the others know a component by: its id, or its name where it has none (follow.ts) */
+const keyOf = (one: { readonly id?: string; readonly name: string } | undefined): string | undefined =>
+  one && (one.id ?? one.name);
+
+/** What the page of a Wardley map keeps, and what its events do. */
+export function useWardley(shown: Shown<WardleyDocument> & DiagramShown<WardleyDocument>): DrawnWardley {
+  /* a component is dragged to how visible and how evolved it is, and what is selected with it goes as far */
+  const diagram = useDiagram<WardleyDocument>(shown, {
+    name: 'The Wardley map',
+    field: '.km-edit',
+    mover: (element, doc) => {
+      const component = doc?.components[Number(element)];
       if (!component) {
         return undefined;
       }
@@ -271,7 +234,26 @@ export function useWardley({
         by: (doc, dx, dy) => void Object.assign(nth(doc.components, Number(element)), to(dx, dy)),
       };
     },
-    { live },
-  );
-  return { stop: 1 as const, host, item, pick, named, open, locked, up, doc, components, selecting };
+    idOf: (doc, element) => keyOf(doc.components[Number(element)]),
+  });
+  const controls = namedControls(shown, diagram, {
+    nameOf: (doc, element) => doc.components[Number(element)]?.name,
+    setName: (doc, element, name) => void (nth(doc.components, Number(element)).name = name),
+    remove: removeComponents,
+    linkKey: (doc, element) => doc.components[Number(element)]?.id ?? `@c.${element}`,
+  });
+  const boxOf = (id: string): PlaneBox | undefined => {
+    const component = diagram.doc?.components.find(one => keyOf(one) === id);
+    if (!component) {
+      return undefined;
+    }
+    /* the dot of the component with its name, which goes to the left of it at the commodity end */
+    const width = widthOf(component.name, 6.6, 26);
+    const at = { x: x(component.evolution), y: y(component.visibility) };
+    return { x: toTheLeft(component.evolution) ? at.x + 8 - width : at.x - 8, y: at.y - 26, width, height: 36 };
+  };
+  return { diagram, controls, boxOf };
 }
+
+/** Whether a name goes to the left of its component: at the commodity end it has no room to the right. */
+export const toTheLeft = (evolution: number): boolean => evolution > 0.78;

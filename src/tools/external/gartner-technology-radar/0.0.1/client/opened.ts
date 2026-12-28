@@ -1,14 +1,19 @@
-import type { ToolHost, Item } from '../../../../../core/client/portal/tool/kit';
 import {
+  type Diagram,
+  type DiagramShown,
+  type NamedControls,
+  type PlaneBox,
   type Shown,
+  type Together,
+  type Tool,
   choice,
+  namedControls,
   placesOf,
   removes,
-  typed,
+  togetherOf,
   toolBy,
-  type Tool,
-  useLive,
-  selectingOf,
+  typed,
+  useDiagram,
 } from '../../../../../core/client/portal/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { followElements } from './follow';
@@ -23,18 +28,20 @@ export { PHASES, phaseOf, PLATEAUS };
 const PEAK = 22;
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
-export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocument>) => VNode }): Tool =>
+export const viewWith = ({
+  HypeCycle,
+}: {
+  HypeCycle: (props: Shown<HypeCycleDocument> & { together?: Together }) => VNode;
+}): Tool =>
   toolBy(host =>
     host.shell.editor<HypeCycleDocument>({
-      View: HypeCycle,
+      View: given => HypeCycle({ ...given, together: togetherOf(host, given.item) }),
       empty: () => ({ trends: [] }),
       follow: followElements,
       /* several can be selected: every trend by Select All, and Delete takes what is selected away */
       selection: {
         all: doc => doc.trends.map((_, at) => String(at)),
-        remove: (doc, elements) => {
-          placesOf(elements).forEach(at => void doc.trends.splice(at, 1));
-        },
+        remove: removeTrends,
       },
       offers: [{ title: 'Trends', entries: [{ id: 'trend', label: 'Trend', icon: 'hypecycle', colour: 'orange' }] }],
       add: (doc, { at }) => {
@@ -133,71 +140,36 @@ export const alongAt = (across: number): number =>
 
 export const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
 
-/* what HypeCycle is drawn with (useHypeCycle) */
-export type DrawnHypeCycle =
-  | {
-      stop: 0;
-      up: (() => void) | undefined;
-    }
-  | {
-      stop: 1;
-      host: ToolHost;
-      item: Item;
-      pick: (element: string) => void;
-      named: (link: string | undefined) => Item | undefined;
-      open: (item: Item, element?: string) => void;
-      locked: boolean;
-      up: (() => void) | undefined;
-      doc: {
-        readonly trends: ReadonlyArray<{
-          readonly id?: string;
-          readonly name: string;
-          readonly at: number;
-          readonly plateau: Plateau;
-          readonly note?: string | undefined;
-          readonly link?: string | undefined;
-        }>;
-      };
-      flat: number[];
-      selecting: {
-        ids: readonly string[];
-        on: (element: string) => boolean;
-        press: (element: string) => (event: PointerEvent) => void;
-        band: (elements: readonly string[], adds: boolean) => void;
-        key: (event: KeyboardEvent) => boolean;
-      };
-    };
-
-/* what HypeCycle shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
-export function useHypeCycle({
-  host,
-  item,
-  doc: kept,
-  picked,
-  pick,
-  named,
-  open,
-  locked,
-  change,
-  up,
-}: Shown<HypeCycleDocument>): DrawnHypeCycle {
-  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
-  const [doc, live] = useLive<HypeCycleDocument>(kept);
-  if (!doc?.trends.length) {
-    return { stop: 0 as const, up };
+/* takes trends away, from the last to the first so that the places of the others hold */
+function removeTrends(doc: HypeCycleDocument, elements: readonly string[]): void {
+  for (const at of placesOf(elements)) {
+    doc.trends.splice(at, 1);
   }
-  /* on the plateau the names go over and under the curve by turns, so they do not run into each other */
-  const flat = doc.trends
-    .map((trend, i) => ({ trend, i }))
-    .filter(one => one.trend.at >= 78)
-    .sort((a, b) => a.trend.at - b.trend.at)
-    .map(one => one.i);
-  /* what is selected, as on every canvas: a trend is dragged along the curve and stays on it, and what is selected
-     with it goes as far along */
-  const selecting = selectingOf(
-    { picked, pick, change, locked },
-    element => {
-      const trend = doc.trends[Number(element)];
+}
+
+/** What a technology radar is drawn with. */
+export interface DrawnHypeCycle {
+  readonly diagram: Diagram<HypeCycleDocument>;
+  readonly controls: NamedControls;
+  /* where a trend that another person marked shows, by its id */
+  readonly boxOf: (id: string) => PlaneBox | undefined;
+  /* the trends on the plateau, from the first to the last: their names go over and under the curve by turns, so that
+     they do not run into each other */
+  readonly flat: readonly number[];
+}
+
+/* what the others know a trend by: its id, or its name where it has none (follow.ts) */
+const keyOf = (one: { readonly id?: string; readonly name: string } | undefined): string | undefined =>
+  one && (one.id ?? one.name);
+
+/** What the page of a technology radar keeps, and what its events do. */
+export function useHypeCycle(shown: Shown<HypeCycleDocument> & DiagramShown<HypeCycleDocument>): DrawnHypeCycle {
+  /* a trend is dragged along the curve and stays on it, and what is selected with it goes as far along */
+  const diagram = useDiagram<HypeCycleDocument>(shown, {
+    name: 'The technology radar',
+    field: '.km-edit',
+    mover: (element, doc) => {
+      const trend = doc?.trends[Number(element)];
       if (!trend) {
         return undefined;
       }
@@ -207,7 +179,23 @@ export function useHypeCycle({
         by: (doc, dx) => void (nth(doc.trends, Number(element)).at = to(dx)),
       };
     },
-    { live },
-  );
-  return { stop: 1 as const, host, item, pick, named, open, locked, up, doc, flat, selecting };
+    idOf: (doc, element) => keyOf(doc.trends[Number(element)]),
+  });
+  const controls = namedControls(shown, diagram, {
+    nameOf: (doc, element) => doc.trends[Number(element)]?.name,
+    setName: (doc, element, name) => void (nth(doc.trends, Number(element)).name = name),
+    remove: removeTrends,
+    linkKey: (doc, element) => doc.trends[Number(element)]?.id ?? `@t.${element}`,
+  });
+  const trends = diagram.doc?.trends ?? [];
+  const flat = trends
+    .map((trend, i) => ({ trend, i }))
+    .filter(one => one.trend.at >= 78)
+    .sort((a, b) => a.trend.at - b.trend.at)
+    .map(one => one.i);
+  const boxOf = (id: string): PlaneBox | undefined => {
+    const trend = trends.find(one => keyOf(one) === id);
+    return trend && { x: x(trend.at) - 9, y: y(trend.at) - 9, width: 18, height: 18 };
+  };
+  return { diagram, controls, boxOf, flat };
 }

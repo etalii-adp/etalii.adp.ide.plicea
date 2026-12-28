@@ -18,7 +18,6 @@ export interface AbmOperationsParts {
   readonly actions: (element: string) => MenuEntry[];
   readonly everything: () => MenuEntry[];
   readonly typedIn: (element: string, label: string) => void;
-  readonly stopTyping: () => void;
   readonly keys: KeyScope;
 }
 
@@ -217,10 +216,6 @@ export function makeAbmOperations(
     }
     run(now => setLabel(now, node.id, label));
   };
-  const stopTyping = (): void => {
-    renamingNow.current = null;
-    rename(null);
-  };
   const keys = canvasKeys({
     selecting,
     actions,
@@ -251,5 +246,5 @@ export function makeAbmOperations(
       return true;
     },
   });
-  return { actions, everything, typedIn, stopTyping, keys };
+  return { actions, everything, typedIn, keys };
 }

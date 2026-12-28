@@ -4,7 +4,6 @@
    splice of the text of the .yml file (format/edit.ts) through the editor of the page, one step of Undo. */
 import type { RefObject, VNode } from 'preact';
 import {
-  type Collaborator,
   type HeldSelect,
   type KeyScope,
   type Presence,
@@ -113,12 +112,10 @@ export interface DrawnWorkflow {
   workflow: Workflow;
   laid: Laid;
   shared: Presence | null;
-  others: readonly Collaborator[];
   renaming: string | null;
   rename: (element: string | null) => void;
   nameOf: (element: string) => string;
   typedIn: (element: string, name: string) => void;
-  stopTyping: () => void;
   renamingNow: RefObject<string | null>;
   plane: RefObject<HTMLDivElement | null>;
   band: string | null;

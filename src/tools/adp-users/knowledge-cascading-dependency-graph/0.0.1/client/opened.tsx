@@ -24,13 +24,13 @@ import {
   Arrow,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
   type Shown,
   keyScope,
   type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, colourOf } from './opened';
@@ -79,7 +79,6 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     shared,
     renaming,
     rename,
-    renamingNow,
     plane,
     band,
     refused,
@@ -106,37 +105,10 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     connect,
     pressElement,
     boxOf,
-    others,
   } = shown;
 
   const field = (element: string, name: string): VNode => (
-    <input
-      class="cdg-edit"
-      defaultValue={name}
-      aria-label="Name"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.stopPropagation();
-          typed(element, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          renamingNow.current = null;
-          rename(null);
-        } else {
-          event.stopPropagation();
-        }
-      }}
-      onBlur={event => {
-        if (renamingNow.current === element) {
-          typed(element, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={shown} element={element} name={name} typed={typed} look="cdg-edit" />
   );
   return (
     <div
@@ -312,17 +284,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
               );
             })}
             {refused ? <div class="cdg-refused">{refused}</div> : ''}
-            {shared ? (
-              <svg class="cdg-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}

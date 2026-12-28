@@ -220,6 +220,17 @@
 .km-comp .kn.on {
   border-color: var(--accent);
 }
+/* the name of one of these typed in its place */
+input.kn.km-edit {
+  width: 150px;
+  border-color: var(--accent);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  outline: 0;
+  pointer-events: auto;
+}
 .km-trend .kl,
 .km-comp .kl {
   position: absolute;

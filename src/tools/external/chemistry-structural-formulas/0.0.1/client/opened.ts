@@ -16,7 +16,6 @@
    Every change is made in the text of the file by splices (format/write.ts), as one step of Undo, so the file is read
    by any other program of CML as it was, and two people who share it change it together as text (spec 102). */
 import {
-  type Collaborator,
   type HeldSelect,
   type KeyScope,
   type Presence,
@@ -188,7 +187,6 @@ export type DrawnStructuralFormula =
       erasing: boolean;
       framed: DrawnMolecule[];
       shared: Presence | null;
-      others: readonly Collaborator[];
       held: HeldSelect;
       plane: RefObject<HTMLDivElement | null>;
       press: (key: string) => (event: PointerEvent) => void;

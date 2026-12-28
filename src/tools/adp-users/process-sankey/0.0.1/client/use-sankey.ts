@@ -55,7 +55,7 @@ export function useSankey({
     unfollow,
   } = sankeyState;
   const sankeyOperations = makeSankeyOperations({ doc, host, item, locked, change }, sankeyState);
-  const { laid, typedIn, stopTyping } = sankeyOperations;
+  const { laid, typedIn } = sankeyOperations;
   const { keys, menu, pressNode, boxOf } = makeSankeyGestures(
     { locked, choose, doc, pick, picked, host },
     sankeyState,
@@ -64,11 +64,9 @@ export function useSankey({
   return {
     laid,
     shared,
-    others: shared?.others ?? [],
     renaming,
     rename,
     typedIn,
-    stopTyping,
     renamingNow,
     plane,
     band,

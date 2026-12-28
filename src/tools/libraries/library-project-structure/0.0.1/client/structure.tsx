@@ -4,14 +4,14 @@ import {
   ArrowEnds,
   type DeepReadonly,
   LevelHead,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   type Shown,
   StickyNotes,
   Surface,
   keyScope,
   type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import type { FigureElement, StructureDocument, TypeElement } from '../document';
 import type { StructureLanguage } from '../language';
@@ -33,30 +33,7 @@ export const Structure = (
 
   /* the field a label is typed in, over a figure or the middle of an arrow */
   const field = (id: string, label: string): VNode => (
-    <input
-      class="ns-edit"
-      defaultValue={label}
-      aria-label="Label"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        event.stopPropagation();
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          s.labelTyped(id, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          s.renamingNow.current = null;
-          s.rename(null);
-        }
-      }}
-      onBlur={event => {
-        if (s.renamingNow.current === id) {
-          s.labelTyped(id, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={s} element={id} name={label} typed={s.labelTyped} look="ns-edit" label="Label" />
   );
   /* the anchors of an element, over it: an arrow starts at one and arrives at one */
   const anchors = (one: DeepReadonly<StructureDocument['elements'][number]>): VNode | '' =>
@@ -308,17 +285,7 @@ export const Structure = (
             ) : (
               ''
             )}
-            {shared ? (
-              <svg class="km-others" id="co-others">
-                {shared.others.map(who => {
-                  const box = who.selection.map(s.boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {shared.others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={s.boxOf} />
           </div>
         </Surface>
         {shared ? (

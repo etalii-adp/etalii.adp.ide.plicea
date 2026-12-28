@@ -131,7 +131,6 @@ export function useSheet(form: SheetForm, shown: SheetShown): DrawnSheet {
     selecting,
     typing,
     shared,
-    others: shared?.others ?? [],
     held,
     plane,
     press: (id, event, caret) => {

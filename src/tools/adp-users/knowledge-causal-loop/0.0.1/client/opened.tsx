@@ -20,13 +20,13 @@ import {
   Leads,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
   type Shown,
   keyScope,
   type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, CANVAS } from './opened';
@@ -65,7 +65,6 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     shared,
     renaming,
     rename,
-    renamingNow,
     plane,
     band,
     relating,
@@ -95,38 +94,11 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     loneLink,
     loneDrawn,
     boxOf,
-    others,
   } = shown;
 
   /* the field a name is typed in, in place of an element */
   const field = (element: string, name: string): VNode => (
-    <input
-      class="km-edit"
-      /* the name it starts with, not a value it is held to: the diagram is drawn again whenever another person moves
-         or changes something, and a value would put back the name the person is typing over */
-      defaultValue={name}
-      aria-label="Name"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.stopPropagation();
-          typed(element, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          renamingNow.current = null;
-          rename(null);
-        }
-      }}
-      onBlur={event => {
-        if (renamingNow.current === element) {
-          typed(element, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={shown} element={element} name={name} typed={typed} look="km-edit" />
   );
   return (
     <div
@@ -333,17 +305,7 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
             ) : (
               ''
             )}
-            {shared ? (
-              <svg class="km-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}

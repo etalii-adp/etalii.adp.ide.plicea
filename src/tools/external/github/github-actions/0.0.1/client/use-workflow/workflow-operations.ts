@@ -25,7 +25,6 @@ export interface WorkflowOperationsParts {
   readonly everything: () => MenuEntry[];
   readonly nameOf: (element: string) => string;
   readonly typedIn: (element: string, name: string) => void;
-  readonly stopTyping: () => void;
   readonly eventsMenu: () => MenuEntry[];
   readonly stepsMenu: (job: string, place?: number) => MenuEntry[];
   readonly jobsMenu: (needs?: string) => MenuEntry[];
@@ -43,7 +42,6 @@ export function makeWorkflowOperations({
   no,
   rename,
   selecting,
-  renamingNow,
 }: WorkflowState): WorkflowOperationsParts {
   /* An edit of the file, one step of Undo, which marks what it is about; refused, it is said in the Problems. Typing
      starts in what it added where it says so. */
@@ -225,12 +223,8 @@ export function makeWorkflowOperations({
     const job = workflow.byId.get(jobOfPart(part) ?? '');
     return (part?.what === 'step' ? job?.steps[part.at]?.title : job && (job.name || job.id)) ?? '';
   };
-  const stopTyping = (): void => {
-    renamingNow.current = null;
-    rename(null);
-  };
   const typedIn = (element: string, name: string): void => {
-    stopTyping();
+    rename(null);
     const part = elementOf(element);
     if (locked || !part || name.trim() === nameOf(element)) {
       return;
@@ -243,5 +237,5 @@ export function makeWorkflowOperations({
       run(now => setStep(now, part.job, part.at, 'name', name));
     }
   };
-  return { actions, run, everything, nameOf, typedIn, stopTyping, eventsMenu, stepsMenu, jobsMenu };
+  return { actions, run, everything, nameOf, typedIn, eventsMenu, stepsMenu, jobsMenu };
 }

@@ -28,14 +28,14 @@ import {
   Leads,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Steady,
   Surface,
   type Shown,
   keyScope,
   type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, connectionMiddle, connectionPath, outOf, into, titleOf, useTimeGrid } from './opened';
@@ -126,7 +126,6 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
     shared,
     renaming,
     rename,
-    renamingNow,
     plane,
     band,
     relating,
@@ -152,37 +151,12 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
     hint,
     lone,
     boxOf,
-    others,
     actions,
     keys,
   } = shown;
 
   const field = (key: string, label: string): VNode => (
-    <input
-      class="km-edit"
-      defaultValue={label}
-      aria-label="Label"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.stopPropagation();
-          typed(key, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          renamingNow.current = null;
-          rename(null);
-        }
-      }}
-      onBlur={event => {
-        if (renamingNow.current === key) {
-          typed(key, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={shown} element={key} name={label} typed={typed} look="km-edit" label="Label" />
   );
   return (
     <div
@@ -362,17 +336,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                 </div>
               );
             })}
-            {shared ? (
-              <svg class="km-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={boxOf} />
           </div>
           <TimeRuler laid={laid} />
         </Surface>

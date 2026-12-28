@@ -55,7 +55,7 @@ export function useOrgChart({
   } = orgState;
   const orgOperations = makeOrgOperations({ picked, doc, host, item }, orgState);
   const { run, everything } = orgOperations;
-  const { laid, typedIn, stopTyping, keys, menu, pressUnit, boxOf } = makeOrgGestures(
+  const { laid, typedIn, keys, menu, pressUnit, boxOf } = makeOrgGestures(
     { doc, locked, change, choose, pick, picked, host },
     orgState,
     orgOperations,
@@ -63,11 +63,9 @@ export function useOrgChart({
   return {
     laid,
     shared,
-    others: shared?.others ?? [],
     renaming,
     rename,
     typedIn,
-    stopTyping,
     renamingNow,
     plane,
     band,

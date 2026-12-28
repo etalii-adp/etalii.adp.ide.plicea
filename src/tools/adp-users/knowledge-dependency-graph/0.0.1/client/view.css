@@ -105,10 +105,3 @@
   stroke: var(--yellow);
   stroke-dasharray: 5 4;
 }
-/* what the others do while the graph is shared (spec 102): above the nodes, and in the way of no pointer */
-.km-deps > svg.km-others {
-  z-index: 4;
-}
-.km-deps .km-others path {
-  opacity: 1;
-}

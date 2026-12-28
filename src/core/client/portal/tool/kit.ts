@@ -186,6 +186,9 @@ export {
   useSelectionTold,
   useSharing,
 } from './kit/together/together';
+export { NameField, Others, type PlaneBox } from './kit/together/shared-plane.tsx';
+export { DiagramRoom } from './kit/diagram-room.tsx';
+export { type NamedControls, namedControls } from './kit/controls/named-elements';
 export { ArrowEnds } from './kit/relate.tsx';
 export { relate, thingAt } from './kit/relate';
 export { Leads } from './leads.tsx';

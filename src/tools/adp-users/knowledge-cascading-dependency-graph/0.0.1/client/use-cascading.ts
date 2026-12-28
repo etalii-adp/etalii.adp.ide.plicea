@@ -72,7 +72,6 @@ export function useCascading({
     connect,
     pressElement,
     boxOf,
-    others,
   } = makeCascadingGestures({ host, item, locked, change, choose, picked, pick, doc }, cascadingState);
   return {
     stop: 1 as const,
@@ -113,6 +112,5 @@ export function useCascading({
     connect,
     pressElement,
     boxOf,
-    others,
   };
 }

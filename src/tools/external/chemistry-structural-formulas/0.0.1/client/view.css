@@ -107,12 +107,6 @@
   font: 13px var(--ui);
   pointer-events: none;
 }
-.cml-others {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  pointer-events: none;
-}
 /* an entry of the Toolbox */
 svg.cml-entry text {
   font: 700 11px var(--ui);

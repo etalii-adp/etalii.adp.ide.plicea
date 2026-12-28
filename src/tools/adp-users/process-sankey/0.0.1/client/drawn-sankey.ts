@@ -1,13 +1,7 @@
 /* What the template of a Sankey diagram is given to draw. */
 import { type Bar, GEOMETRY } from './arranging/geometry';
 import { type Laid, laidOut } from './arranging/layout';
-import type {
-  Collaborator,
-  HeldSelect,
-  KeyScope,
-  MenuEntry,
-  Presence,
-} from '../../../../../core/client/portal/tool/kit';
+import type { HeldSelect, KeyScope, MenuEntry, Presence } from '../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import type { Finding } from './arranging/thickness-and-findings';
 import type { Read } from './diagram-group';
@@ -36,11 +30,9 @@ export function slotOf(column: readonly Bar[], dragged: Bar, middle: number): nu
 export interface DrawnSankey {
   laid: Laid | null;
   shared: Presence | null;
-  others: readonly Collaborator[];
   renaming: string | null;
   rename: (element: string | null) => void;
   typedIn: (element: string, text: string) => void;
-  stopTyping: () => void;
   renamingNow: RefObject<string | null>;
   plane: RefObject<HTMLDivElement | null>;
   band: string | null;

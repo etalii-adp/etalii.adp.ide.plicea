@@ -2,7 +2,6 @@
 import { type Laid, type Placed, type Tick, ticks } from './layout';
 import type { RefObject } from 'preact';
 import {
-  type Collaborator,
   type DeepReadonly,
   type HeldSelect,
   type Item,
@@ -151,7 +150,6 @@ export type DrawnTimeline =
       hint: (element: DeepReadonly<TimelineElement>) => string;
       lone: number;
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-      others: readonly Collaborator[];
       actions: (key: string) => MenuEntry[];
       keys: KeyScope;
     };

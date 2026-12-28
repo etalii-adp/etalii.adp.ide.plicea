@@ -3,7 +3,6 @@
    the others who share it do. What differs is how a file is read and written and what is made of a formula's text, and
    that is a SheetForm, which each of them hands in. */
 import type {
-  Collaborator,
   HeldSelect,
   KeyScope,
   MenuEntry,
@@ -171,7 +170,6 @@ export type DrawnSheet =
       selecting: Selecting;
       typing: Typing | null;
       shared: Presence | null;
-      others: readonly Collaborator[];
       held: HeldSelect;
       plane: RefObject<HTMLDivElement | null>;
       press: (id: string, event: PointerEvent, caret?: Caret) => void;

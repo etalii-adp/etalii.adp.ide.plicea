@@ -156,10 +156,3 @@
 .org-chart path.org-line.org-warning {
   stroke: var(--yellow);
 }
-/* what the others do while the chart is shared (spec 102): above the units, and in the way of no pointer */
-.org-chart > svg.org-others {
-  z-index: 4;
-}
-.org-chart .org-others path {
-  opacity: 1;
-}

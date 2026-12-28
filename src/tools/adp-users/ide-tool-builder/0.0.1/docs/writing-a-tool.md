@@ -164,7 +164,7 @@ export const shows = ['text', 'designer'] as const;
 - `selection` says how all of it is selected and how what is selected is removed.
 - `follow` is needed only where elements are named by their place and not by an id (`followIds`, `followWords`).
 
-`client/opened.ts` and `client/opened.tsx` of the starting code are the example: change those. A canvas uses `selectingOf`, `useLive`, `Surface`, `ZoomBar` and `curve` of the kit; the starting code of a diagram has them at work.
+`client/opened.ts` and `client/opened.tsx` of the starting code are the example: change those. A diagram starts from `useDiagram` of the kit, which keeps what is selected and renamed, lists what is wrong in the Problems and shares the document with others; where its elements stand where a person puts them and have a name, `namedControls` gives its menus and keys and `DiagramRoom` its surface, as in the Wardley map. A canvas that is no diagram uses `selectingOf`, `useLive`, `Surface`, `ZoomBar` and `curve` of the kit; the starting code of a diagram has them at work.
 
 The host has a face for each part of the IDE: `host.shell` (menus with `menu`, questions with `dialog`, opening with `openDoc` and `openText`, a setting of the tool with `setting` of `host.settings`), `host.hierarchy` (the items of the project), `host.problems`, `host.properties`, `host.toolbox`, `host.collaboration`, `host.links` and `host.service`. Read `src/core/client/contract/host-shell.ts` and `src/core/client/contract/contract.ts` for all of them.
 

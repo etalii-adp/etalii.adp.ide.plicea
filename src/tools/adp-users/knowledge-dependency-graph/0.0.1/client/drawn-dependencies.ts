@@ -1,6 +1,5 @@
 /* What the template of a dependency graph is given to draw. */
 import type {
-  Collaborator,
   DeepReadonly,
   HeldSelect,
   Item,
@@ -70,5 +69,4 @@ export type DrawnDependencies =
       connect: (event: PointerEvent, at: number, right: boolean) => void;
       pressNode: (at: number) => (event: PointerEvent) => void;
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-      others: readonly Collaborator[];
     };

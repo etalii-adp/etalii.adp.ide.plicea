@@ -20,13 +20,13 @@ import {
   Leads,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
   type Shown,
   keyScope,
   type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { GEOMETRY } from './arranging/geometry';
@@ -38,7 +38,7 @@ import { nth, present } from '../../../../../core/platform/present';
 export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Together }): VNode => {
   const { host, item, doc, named, open, locked, up } = props;
   const diagram = useSankey(props);
-  const { laid, selecting, findingOf, renaming, dragging, others, shared } = diagram;
+  const { laid, selecting, findingOf, renaming, dragging, shared } = diagram;
   if (!doc?.nodes.length || !laid) {
     return (
       <div
@@ -57,34 +57,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
   }
   /* the field a name is typed in, in place of a node's name */
   const field = (element: string, label: string): VNode => (
-    <input
-      class="sk-edit"
-      /* the name it starts with, not a value it is held to: the diagram is drawn again whenever another person
-         changes something, and a value would put back the name the person is typing over */
-      defaultValue={label}
-      aria-label="Name"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.stopPropagation();
-          diagram.typedIn(element, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          diagram.stopTyping();
-        } else {
-          event.stopPropagation();
-        }
-      }}
-      onBlur={event => {
-        if (diagram.renamingNow.current === element) {
-          diagram.typedIn(element, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={diagram} element={element} name={label} typed={diagram.typedIn} look="sk-edit" />
   );
   return (
     <div
@@ -205,17 +178,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
               );
             })}
             {diagram.refused ? <div class="sk-refused">{diagram.refused}</div> : ''}
-            {shared ? (
-              <svg class="sk-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(diagram.boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={diagram.boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={diagram.follow} /> : null}

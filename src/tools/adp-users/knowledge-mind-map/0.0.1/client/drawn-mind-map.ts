@@ -2,7 +2,6 @@
 import type { Placed, PlacedNote } from './laid-out';
 import { parentOf, placeOf } from './operations';
 import type {
-  Collaborator,
   Item,
   KeyScope,
   MenuEntry,
@@ -102,7 +101,6 @@ export type DrawnMindMap =
       placedNotes: PlacedNote[];
       width: number;
       height: number;
-      others: readonly Collaborator[];
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
       run: (operation: (doc: MindMapDocument) => string, typing?: boolean) => void;
       typed: (path: string, text: string) => void;

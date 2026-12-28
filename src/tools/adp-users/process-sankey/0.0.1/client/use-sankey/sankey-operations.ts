@@ -24,7 +24,6 @@ export interface SankeyOperations {
   readonly actions: (element: string) => MenuEntry[];
   readonly laid: Laid | null;
   readonly typedIn: (element: string, text: string) => void;
-  readonly stopTyping: () => void;
 }
 
 /* what it is handed */
@@ -240,10 +239,6 @@ export function makeSankeyOperations(
       relabel(d, element, text);
     });
   };
-  const stopTyping = (): void => {
-    renamingNow.current = null;
-    rename(null);
-  };
   const laid = doc ? laidOut(doc) : null;
-  return { actions, laid, typedIn, stopTyping };
+  return { actions, laid, typedIn };
 }

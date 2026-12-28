@@ -30,18 +30,16 @@ export function useWorkflow(props: WorkflowShown): DrawnWorkflow {
     unfollow,
   } = workflowState;
   const workflowOperations = makeWorkflowOperations(workflowState);
-  const { nameOf, typedIn, stopTyping, eventsMenu, stepsMenu, jobsMenu } = workflowOperations;
+  const { nameOf, typedIn, eventsMenu, stepsMenu, jobsMenu } = workflowOperations;
   const { landing, keys, menu, press, connect, under, boxOf } = makeWorkflowGestures(workflowState, workflowOperations);
   return {
     workflow,
     laid,
     shared,
-    others: shared?.others ?? [],
     renaming,
     rename,
     nameOf,
     typedIn,
-    stopTyping,
     renamingNow,
     plane,
     band,

@@ -48,7 +48,6 @@ export function useStructuralFormula({
     erasing: chosen.what === ERASE,
     framed,
     shared,
-    others: shared?.others ?? [],
     held,
     plane,
     press,

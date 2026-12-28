@@ -1,6 +1,5 @@
 /* What is handed to the drawing of a cascading dependency graph. */
 import type {
-  Collaborator,
   DeepReadonly,
   HeldSelect,
   Item,
@@ -71,5 +70,4 @@ export type DrawnCascading =
       connect: (event: PointerEvent, at: number, out: boolean) => void;
       pressElement: (at: number) => (event: PointerEvent) => void;
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-      others: readonly Collaborator[];
     };

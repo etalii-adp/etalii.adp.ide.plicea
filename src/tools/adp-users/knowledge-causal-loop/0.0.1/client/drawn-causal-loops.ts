@@ -1,6 +1,5 @@
 /* What the template of a causal loop diagram is given to draw. */
 import type {
-  Collaborator,
   DeepReadonly,
   HeldSelect,
   Item,
@@ -99,5 +98,4 @@ export type DrawnCausalLoops =
         side: 1 | -1;
       } | null;
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-      others: readonly Collaborator[];
     };

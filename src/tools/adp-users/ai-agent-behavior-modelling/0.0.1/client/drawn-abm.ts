@@ -3,7 +3,6 @@ import { followElements } from './follow';
 import type { RefObject, VNode } from 'preact';
 import {
   type Choice,
-  type Collaborator,
   type DeepReadonly,
   type HeldSelect,
   type KeyScope,
@@ -281,11 +280,9 @@ export interface DrawnAbm {
   behavior: Behavior;
   laid: Laid;
   shared: Presence | null;
-  others: readonly Collaborator[];
   renaming: string | null;
   rename: (element: string | null) => void;
   typedIn: (element: string, label: string) => void;
-  stopTyping: () => void;
   renamingNow: RefObject<string | null>;
   plane: RefObject<HTMLDivElement | null>;
   band: string | null;

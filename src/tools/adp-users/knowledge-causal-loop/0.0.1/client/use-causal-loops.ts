@@ -4,7 +4,7 @@ import type { CausalLoopDocument } from '../document';
 import type { DrawnCausalLoops } from './drawn-causal-loops';
 import { useCausalState } from './use-causal-loops/causal-state';
 import { makeCausalLayout } from './use-causal-loops/causal-layout';
-import { useCausalOperations } from './use-causal-loops/causal-operations';
+import { makeCausalOperations } from './use-causal-loops/causal-operations';
 import { makeCausalGestures } from './use-causal-loops/causal-gestures';
 
 /* what CausalLoops shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
@@ -57,18 +57,19 @@ export function useCausalLoops({
     pointed,
     away,
     unfollow,
+    findingOf,
   } = causalState;
   if (!doc || !(doc.variables.length + doc.loops.length)) {
     return { stop: 0 as const, host, up, doc, everything };
   }
   const causalLayout = makeCausalLayout({ doc }, causalState);
   const { moved, boxes, arrows, width, height, placeOf } = causalLayout;
-  const { findingOf, pulledArrows, actions, typed, keys } = useCausalOperations(
-    { host, item, pick, locked, change, choose, doc },
+  const { pulledArrows, actions, typed, keys } = makeCausalOperations(
+    { host, item, locked, change, choose, doc },
     causalLayout,
     causalState,
   );
-  const { relateFrom, pressVariable, lone, loneLink, loneDrawn, boxOf, others } = makeCausalGestures(
+  const { relateFrom, pressVariable, lone, loneLink, loneDrawn, boxOf } = makeCausalGestures(
     { change, locked, pick, picked, doc },
     causalState,
     causalLayout,
@@ -117,6 +118,5 @@ export function useCausalLoops({
     loneLink,
     loneDrawn,
     boxOf,
-    others,
   };
 }

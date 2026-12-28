@@ -1,7 +1,6 @@
 /* The layout of a dependency graph, and its menus, keys and mouse. */
 import {
   type Change,
-  type Collaborator,
   type DeepReadonly,
   type Item,
   KEYS,
@@ -54,7 +53,6 @@ export interface GraphGesturesParts {
   readonly connect: (event: PointerEvent, at: number, right: boolean) => void;
   readonly pressNode: (at: number) => (event: PointerEvent) => void;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly others: readonly Collaborator[];
 }
 
 /* what it is handed */
@@ -86,7 +84,6 @@ export function makeGraphGestures(
     drawBand,
     refuse,
     relating,
-    shared,
   }: GraphState,
 ): GraphGesturesParts {
   const { boxes, curves, moved, width, height } = laidOut(doc);
@@ -329,6 +326,5 @@ export function makeGraphGestures(
         }
       : undefined;
   };
-  const others = shared?.others ?? [];
-  return { boxes, curves, width, height, placeOf, findingOf, actions, typed, keys, connect, pressNode, boxOf, others };
+  return { boxes, curves, width, height, placeOf, findingOf, actions, typed, keys, connect, pressNode, boxOf };
 }

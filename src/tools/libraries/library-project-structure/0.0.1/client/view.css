@@ -290,7 +290,3 @@
   gap: 12px;
   color: var(--muted);
 }
-/* what the others do while the canvas is shared (spec 102): above the elements, and in the way of no pointer */
-.ns > svg.km-others {
-  z-index: 4;
-}

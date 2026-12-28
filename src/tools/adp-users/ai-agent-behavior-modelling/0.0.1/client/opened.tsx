@@ -18,11 +18,11 @@ import {
   Arrow,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
   keyScope,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { keywordOfNode } from '../format/body';
@@ -44,7 +44,7 @@ const NotesField = ({ value }: { value: string }): VNode => (
 export const AbmDiagram = (props: AbmShown): VNode => {
   const { host, item, locked, up } = props;
   const diagram = useAbm(props, NotesField);
-  const { behavior, laid, selecting, findingOf, renaming, dragging, others, shared } = diagram;
+  const { behavior, laid, selecting, findingOf, renaming, dragging, shared } = diagram;
   if (!behavior.nodes.length) {
     return (
       <div
@@ -135,33 +135,13 @@ export const AbmDiagram = (props: AbmShown): VNode => {
                     <path class={'abm-outline' + (on ? ' on' : '')} d={shapeOf(node.kind, NODE.width, NODE.height)} />
                   </svg>
                   {renaming === element ? (
-                    <input
-                      class="abm-edit"
-                      /* the label it starts with, not a value it is held to: the diagram is drawn again whenever
-                         another person changes something */
-                      defaultValue={node.label}
-                      aria-label="Label"
-                      onPointerDown={event => {
-                        event.stopPropagation();
-                      }}
-                      onKeyDown={event => {
-                        if (event.key === 'Enter') {
-                          event.preventDefault();
-                          event.stopPropagation();
-                          diagram.typedIn(element, event.currentTarget.value);
-                        } else if (event.key === 'Escape') {
-                          event.preventDefault();
-                          event.stopPropagation();
-                          diagram.stopTyping();
-                        } else {
-                          event.stopPropagation();
-                        }
-                      }}
-                      onBlur={event => {
-                        if (diagram.renamingNow.current === element) {
-                          diagram.typedIn(element, event.currentTarget.value);
-                        }
-                      }}
+                    <NameField
+                      naming={diagram}
+                      element={element}
+                      name={node.label}
+                      typed={diagram.typedIn}
+                      look="abm-edit"
+                      label="Label"
                     />
                   ) : (
                     <button
@@ -190,17 +170,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
               );
             })}
             {diagram.refused ? <div class="abm-refused">{diagram.refused}</div> : ''}
-            {shared ? (
-              <svg class="abm-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(diagram.boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={diagram.boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={diagram.follow} /> : null}

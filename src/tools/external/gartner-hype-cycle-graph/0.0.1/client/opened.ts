@@ -3,14 +3,16 @@ import { type Phase, type Trend, phasesOf } from './influences';
 import { monthOf, monthText } from './months';
 import {
   type DeepReadonly,
-  type Item,
+  type Diagram,
+  type DiagramShown,
+  type NamedControls,
+  type PlaneBox,
   type Shown,
-  type ToolHost,
-  selectingOf,
-  useLive,
+  namedControls,
+  useDiagram,
 } from '../../../../../core/client/portal/tool/kit';
 import { type Dispatch, type StateUpdater, useState } from 'preact/hooks';
-import { GRID, laidOut } from './view-with';
+import { GRID, laidOut, removeElements } from './view-with';
 import { textOrder } from '../../../../../core/platform/texts/order';
 import { nth } from '../../../../../core/platform/present';
 
@@ -43,126 +45,128 @@ export function moveTrigger(trigger: Trigger, months: number, rows: number): voi
 export const bent = (x1: number, y1: number, x2: number, y2: number): string =>
   `M${x1.toFixed(1)} ${y1}C${x1.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${y2}`;
 
-/* what HypeGraph is drawn with (useHypeGraph) */
-export type DrawnHypeGraph =
-  | {
-      stop: 0;
-      up: (() => void) | undefined;
-    }
-  | {
-      stop: 1;
-      host: ToolHost;
-      item: Item;
-      pick: (element: string) => void;
-      named: (link: string | undefined) => Item | undefined;
-      open: (item: Item, element?: string) => void;
-      locked: boolean;
-      up: (() => void) | undefined;
-      doc: DeepReadonly<HypeGraphDocument>;
-      choose: Dispatch<StateUpdater<readonly string[]>>;
-      all: boolean;
-      setAll: Dispatch<StateUpdater<boolean>>;
-      first: number;
-      count: number;
-      wide: 4 | 5;
-      x: (month: number) => number;
-      y: (row: number) => number;
-      width: number;
-      height: number;
-      tags: string[];
-      picks: string[];
-      shows: (trend: DeepReadonly<HypeGraphTrend>) => boolean;
-      phases: Phase[][];
-      selecting: {
-        ids: readonly string[];
-        on: (element: string) => boolean;
-        press: (element: string) => (event: PointerEvent) => void;
-        band: (elements: readonly string[], adds: boolean) => void;
-        key: (event: KeyboardEvent) => boolean;
-      };
-    };
+/** What a hype cycle graph is drawn with. */
+export interface DrawnHypeGraph {
+  readonly diagram: Diagram<HypeGraphDocument>;
+  readonly controls: NamedControls;
+  /* where a trend or a trigger that another person marked shows, by its id */
+  readonly boxOf: (id: string) => PlaneBox | undefined;
+  readonly laid: LaidGraph;
+  /* the tags the trends have, those they are filtered by, and whether a trend needs all of them or any */
+  readonly tags: readonly string[];
+  readonly picks: readonly string[];
+  readonly choose: Dispatch<StateUpdater<readonly string[]>>;
+  readonly all: boolean;
+  readonly setAll: Dispatch<StateUpdater<boolean>>;
+  readonly shows: (trend: DeepReadonly<HypeGraphTrend>) => boolean;
+}
 
-/* what HypeGraph shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
-export function useHypeGraph({
-  host,
-  item,
-  doc: kept,
-  picked,
-  pick,
-  named,
-  open,
-  locked,
-  change,
-  up,
-}: Shown<HypeGraphDocument>): DrawnHypeGraph {
-  /* the document as it is drawn: while something is dragged, with it where the pointer has it */
-  const [doc, live] = useLive<HypeGraphDocument>(kept);
+/** Where everything of a graph is on its plane. */
+interface LaidGraph {
+  /* the first month, how many there are and how wide each is */
+  readonly first: number;
+  readonly count: number;
+  readonly wide: number;
+  readonly x: (month: number) => number;
+  readonly y: (row: number) => number;
+  readonly width: number;
+  readonly height: number;
+  readonly phases: readonly Phase[][];
+}
+
+const placedOn = (doc: DeepReadonly<HypeGraphDocument>): LaidGraph => {
+  const { first, count, wide, rows } = laidOut(doc);
+  return {
+    first,
+    count,
+    wide,
+    x: month => GRID.names + (month - first) * wide,
+    y: row => GRID.margin + row * GRID.row + (GRID.row - GRID.banner) / 2,
+    width: GRID.names + count * wide + GRID.margin,
+    height: GRID.margin * 2 + rows * GRID.row,
+    phases: doc.trends.map(phasesOf),
+  };
+};
+
+const EMPTY: HypeGraphDocument = { trends: [], triggers: [], influences: [] };
+
+/* the trend or the trigger that the canvas calls so */
+const elementOf = <T extends DeepReadonly<HypeGraphDocument>>(
+  doc: T,
+  element: string,
+): T['trends'][number] | T['triggers'][number] | undefined =>
+  (element.startsWith('g.') ? doc.triggers : doc.trends)[Number(element.slice(2))];
+
+/* what the others know a trend or a trigger by: its id, or its name where it has none (follow.ts) */
+const keyOf = (one: { readonly id?: string; readonly name: string } | undefined): string | undefined =>
+  one && (one.id ?? one.name);
+
+/** What the page of a hype cycle graph keeps, and what its events do. */
+export function useHypeGraph(shown: Shown<HypeGraphDocument> & DiagramShown<HypeGraphDocument>): DrawnHypeGraph {
   /* the tags the trends are filtered by, and whether a trend needs all of them or any */
   const [chosen, choose] = useState<readonly string[]>([]);
   const [all, setAll] = useState(false);
-  if (!doc || !(doc.trends.length + doc.triggers.length)) {
-    return { stop: 0 as const, up };
-  }
-  const { first, count, wide, rows } = laidOut(doc);
-  const x = (month: number): number => GRID.names + (month - first) * wide;
-  const y = (row: number): number => GRID.margin + row * GRID.row + (GRID.row - GRID.banner) / 2;
-  const width = GRID.names + count * wide + GRID.margin;
-  const height = GRID.margin * 2 + rows * GRID.row;
-  const tags = [...new Set(doc.trends.flatMap(trend => trend.tags ?? []))].sort(textOrder);
-  const picks = chosen.filter(tag => tags.includes(tag));
-  const shows = (trend: DeepReadonly<Trend>): boolean =>
-    !picks.length || picks[all ? 'every' : 'some'](tag => !!trend.tags?.includes(tag));
-  const phases = doc.trends.map(phasesOf);
-  /* What is selected, as on every canvas: a banner, a dot and the name beside either are dragged to another time and
-     another row, a month and a row at a time, and what is selected with it goes as far. */
-  const selecting = selectingOf(
-    { picked, pick, change, locked },
-    element => {
-      const [what, place] = element.split('.');
-      const at = Number(place);
-      const row = what === 't' ? doc.trends[at]?.row : what === 'g' ? doc.triggers[at]?.row : undefined;
-      if (row === undefined) {
+  /* A banner, a dot and the name beside either are dragged to another time and another row, a month and a row at a time,
+     and what is selected with it goes as far. */
+  const diagram = useDiagram<HypeGraphDocument>(shown, {
+    name: 'The hype cycle graph',
+    field: '.km-edit',
+    mover: (element, doc) => {
+      const row = doc ? elementOf(doc, element)?.row : undefined;
+      if (!doc || row === undefined) {
         return undefined;
       }
+      const { wide } = laidOut(doc);
       const to = (dx: number, dy: number): [months: number, rows: number] => [
         Math.round(dx / wide),
         Math.max(-row, Math.round(dy / GRID.row)),
       ];
+      const at = Number(element.slice(2));
       return {
         within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
         by: (doc, dx, dy) => {
-          what === 't'
+          element.startsWith('t.')
             ? moveTrend(nth(doc.trends, at), ...to(dx, dy))
             : moveTrigger(nth(doc.triggers, at), ...to(dx, dy));
         },
       };
     },
-    { live },
-  );
+    idOf: (doc, element) => keyOf(elementOf(doc, element)),
+  });
+  const controls = namedControls(shown, diagram, {
+    nameOf: (doc, element) => elementOf(doc, element)?.name,
+    setName: (doc, element, name) => {
+      const named = elementOf(doc, element);
+      if (named) {
+        named.name = name;
+      }
+    },
+    remove: removeElements,
+    linkKey: (doc, element) => elementOf(doc, element)?.id ?? `@${element}`,
+  });
+  const doc = diagram.doc ?? EMPTY;
+  const laid = placedOn(doc);
+  const tags = [...new Set(doc.trends.flatMap(trend => trend.tags ?? []))].sort(textOrder);
+  const picks = chosen.filter(tag => tags.includes(tag));
+  const boxOf = (id: string): PlaneBox | undefined => {
+    const trend = doc.trends.find(one => keyOf(one) === id);
+    if (trend) {
+      const from = laid.x(monthOf(trend.start));
+      return { x: from, y: laid.y(trend.row), width: laid.x(monthOf(trend.stop) + 1) - from, height: GRID.banner };
+    }
+    const trigger = doc.triggers.find(one => keyOf(one) === id);
+    return trigger && { x: laid.x(monthOf(trigger.at)) - 9, y: laid.y(trigger.row), width: 18, height: GRID.banner };
+  };
   return {
-    stop: 1 as const,
-    host,
-    item,
-    pick,
-    named,
-    open,
-    locked,
-    up,
-    doc,
+    diagram,
+    controls,
+    boxOf,
+    laid,
+    tags,
+    picks,
     choose,
     all,
     setAll,
-    first,
-    count,
-    wide,
-    x,
-    y,
-    width,
-    height,
-    tags,
-    picks,
-    shows,
-    phases,
-    selecting,
+    shows: trend => !picks.length || picks[all ? 'every' : 'some'](tag => !!trend.tags?.includes(tag)),
   };
 }
