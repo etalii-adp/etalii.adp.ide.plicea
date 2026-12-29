@@ -1,0 +1,14 @@
+variables:
+  - { id: 052jg524pcmw7pg6mmt60zsbe, name: Pressure, x: 240, y: 40 }
+  - { id: 0c19ku4w4vr3jo3bchm2tgouw, name: "Quick fix", x: 460, y: 300 }
+  - { id: 0m7b7vd8qeggo6liwkcog1dwr, name: Understanding, x: 240, y: 560 }
+  - { id: 084uqghll4r1q7hzpx48jvk52, name: "Hidden causes", x: 20, y: 300 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "-" }
+  - { from: 2, to: 3, sign: "-" }
+  - { from: 3, to: 0, sign: "+", delay: true }
+  - { from: 1, to: 0, sign: "-" }
+loops:
+  - { id: 09y1rv5it5jexuate1uqgs078, name: "It grows back", type: R, x: 240, y: 345, members: [052jg524pcmw7pg6mmt60zsbe, 0c19ku4w4vr3jo3bchm2tgouw, 0m7b7vd8qeggo6liwkcog1dwr, 084uqghll4r1q7hzpx48jvk52] }
+  - { id: 0m36s6chsfxiev1e813f59lxn, name: Relief, type: B, x: 345, y: 170, members: [052jg524pcmw7pg6mmt60zsbe, 0c19ku4w4vr3jo3bchm2tgouw] }
