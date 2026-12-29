@@ -26,6 +26,8 @@ const NAMES = new Set(
     ' ',
   ),
 );
+/* what a person named a tool themselves, capitals and all (Peter, 2026-12-29) */
+const NAMED_BY_A_PERSON = new Set(['Tension Graph']);
 /* the word that ends what a tool is called, where it says of which sort the tool is (etalii.adp's docs/terminology.md) */
 const SORTS: Readonly<Record<string, string>> = {
   diagram: 'Diagram',
@@ -42,10 +44,13 @@ test('what a tool is called has a capital on its first word and on names alone, 
     const label = said.kind?.label ?? said.named?.label ?? said.label ?? '';
     const [, ...words] = label.replace(/[()]/g, '').split(' ');
     for (const word of words) {
-      assert.ok(!/^[A-Z.]/.test(word) || NAMES.has(word), `${tool} is called "${label}", with a capital on ${word}`);
+      assert.ok(
+        !/^[A-Z.]/.test(word) || NAMES.has(word) || NAMED_BY_A_PERSON.has(label),
+        `${tool} is called "${label}", with a capital on ${word}`,
+      );
     }
     const is = said.kind?.word;
-    const sort = is && SORTS[words.at(-1) ?? ''];
+    const sort = is && SORTS[(words.at(-1) ?? '').toLowerCase()];
     assert.ok(!sort || sort === is, `${tool} is called "${label}" and says it is a ${is}`);
   }
 });

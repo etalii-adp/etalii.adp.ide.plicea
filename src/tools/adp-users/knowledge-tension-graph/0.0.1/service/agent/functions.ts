@@ -165,7 +165,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ...importing,
   ...trying,
   agentFunction<Doc>(
-    'remove',
+    'remove_element',
     'Takes one part away: a value, a party or an attempt by its name or id; a wish by its party and its value together; or an influence by from and to. A value and a party go with every wish and influence of theirs.',
     {
       value: VALUE,
@@ -189,7 +189,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
 ];
 
-/* the one part the arguments of remove name, and what it is called */
+/* the one part the arguments of remove_element name, and what it is called */
 function removed(doc: Doc, args: Args): [element: string, called: string] {
   const given = ['value', 'party', 'attempt', 'from', 'to'].filter(one => textArg(args, one, true)).join(' ');
   const text = (name: string): string => textArg(args, name);

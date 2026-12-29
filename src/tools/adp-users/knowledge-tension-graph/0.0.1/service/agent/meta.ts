@@ -46,5 +46,5 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   set_values: { title: 'Set the values of a tension graph', effect: { does: 'changes' } },
   keep_attempt: { title: 'Keep an attempt in a tension graph', effect: { does: 'adds' } },
   set_attempt: { title: 'Set a tension graph as an attempt', effect: { does: 'changes' } },
-  remove: { title: 'Remove from a tension graph', effect: { does: 'removes' } },
+  remove_element: { title: 'Remove from a tension graph', effect: { does: 'removes' } },
 };
