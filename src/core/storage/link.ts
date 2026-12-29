@@ -37,7 +37,7 @@ export class Link {
   private readonly resyncs = new Set<() => Promise<void>>();
   private readonly quiet = new Set<string>();
   private pending = 0;
-  private waiting = false;
+  private isWaiting = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private told = false;
   private wasDown = false;
@@ -213,6 +213,10 @@ export class Link {
       this.foreign.tell();
     });
   }
+  /* whether an answer takes long enough to say so: what is shown later than that began, asks it here */
+  get waiting(): boolean {
+    return this.isWaiting;
+  }
   onWaiting(listener: (waiting: boolean) => void): () => void {
     return this.waits.add(listener);
   }
@@ -258,7 +262,7 @@ export class Link {
   }
   private count(by: number): void {
     this.pending += by;
-    if (this.pending && !this.timer && !this.waiting) {
+    if (this.pending && !this.timer && !this.isWaiting) {
       this.timer = setTimeout(() => {
         this.timer = undefined;
         if (this.pending) {
@@ -273,10 +277,10 @@ export class Link {
     }
   }
   private setWaiting(on: boolean): void {
-    if (on === this.waiting) {
+    if (on === this.isWaiting) {
       return;
     }
-    this.waiting = on;
+    this.isWaiting = on;
     this.waits.tell(on);
   }
 }
