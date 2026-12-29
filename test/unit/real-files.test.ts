@@ -491,6 +491,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'speckit in speckit',
       'structural-formula in structural-formula',
       'svg in svg',
+      'tension in tension',
       'timeline in timeline',
       'toolbuilder in toolbuilder',
       'usd-binary in usd-binary',

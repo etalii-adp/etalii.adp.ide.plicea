@@ -159,3 +159,11 @@ examples:
     parts: [ Mind map, Causal loops, Knowledge table, .NET dependencies ]
     summary: Knowledge and software · 2 areas, 4 items
     branch: main
+  - id: turn-it-down
+    field: think
+    folder: turn-it-down
+    about: When should the music stop? Every answer is wrong for somebody.
+    icon: moon
+    parts: [ Mind map, Tension Graph, Causal loops, Timeline ]
+    summary: Knowledge · 1 area, 4 items
+    branch: main

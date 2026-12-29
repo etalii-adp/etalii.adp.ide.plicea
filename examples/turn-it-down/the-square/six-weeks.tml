@@ -1,0 +1,8 @@
+timeline: 1
+elements:
+  - { id: 7wtm7a7lr9sdme6xrexveh298, label: "One o’clock, softly from midnight", begin: 2027-05-07, end: 2027-06-18, row: 0 }
+  - { id: 1exi4c32k7t11k4n9rz6cxw2u, label: "Stewards walk along", begin: 2027-05-07, end: 2027-05-28, row: 1 }
+  - { id: ahex9r50a7wtsvxzu2tj3ko07, label: "Noor and Luca call", begin: 2027-05-21, row: 1 }
+  - { id: 7in2iofw42m9fk5na9so0qdlp, label: "Look again", begin: 2027-06-19, row: 0 }
+  - { id: 8gommy9wh1tf1d30nlnrajtv7, label: "Turn it again, or keep it", begin: 2027-06-21, end: 2027-07-05, row: 1 }
+connections: []
