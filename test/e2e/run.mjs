@@ -10447,6 +10447,49 @@ await test('mind map: a node goes under another node with everything under it, d
   equal(await count('r.1'), was, 'the node is no longer under the second main branch');
 });
 
+await test('mind map: Copy hierarchy of a node puts its text and that of everything under it on the clipboard, folded or not, with one bullet for each level', async (context, errors) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site.url });
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Documentation');
+  await row(page, 'Platform map').click();
+  await page.locator('#doc .km-mind').waitFor();
+  /* the texts as the map shows them, in the order they are read, each behind the bullet of its level */
+  const expected = of =>
+    page.locator('#doc .km-mind .kn').evaluateAll(
+      (nodes, top) =>
+        nodes
+          .filter(node => node.dataset.el === top || node.dataset.el.startsWith(`${top}.`))
+          .sort((one, other) => one.dataset.el.localeCompare(other.dataset.el, undefined, { numeric: true }))
+          .map(node => {
+            const level = node.dataset.el.split('.').length - top.split('.').length;
+            return `${'  '.repeat(level)}${'•◦▪▫‣'[level]} ${node.textContent}`;
+          })
+          .join('\n'),
+      of,
+    );
+  const copied = async path => {
+    await page.evaluate(() => navigator.clipboard.writeText('nothing yet'));
+    await page.locator(`#doc [data-el="${path}"]`).click({ button: 'right' });
+    await menuItem(page, 'Copy hierarchy').click();
+    await page.waitForFunction(() => navigator.clipboard.readText().then(now => now !== 'nothing yet'));
+    return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  };
+  const equal = (now, then, what) => {
+    assert(now === then, `${what}: "${now}", not "${then}"`);
+  };
+  const [topic, branch] = [await expected('r'), await expected('r.0')];
+  assert(branch.includes('\n  ◦ '), `the first branch has nothing under it: ${branch}`);
+  equal(await copied('r'), topic, 'what the central topic copies');
+  equal(await copied('r.0'), branch, 'what the first branch copies');
+  /* a folded branch copies what it hides too */
+  await page.locator('#doc [data-fold="r.0"]').click();
+  await page.locator('#doc .km-fold.folded[data-fold="r.0"]').waitFor();
+  equal(await copied('r.0'), branch, 'what the first branch copies once it is folded');
+  equal(await copied('r.1.0'), await expected('r.1.0'), 'what a node further down copies');
+});
+
 await test('mind map: a right click on the background, beside the mind map as well as between its nodes, opens the menu of the whole map and never the menu of the browser', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
