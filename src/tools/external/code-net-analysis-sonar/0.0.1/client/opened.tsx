@@ -210,7 +210,7 @@ const Needed = ({ v, setup }: V & { setup: Setup }): VNode => (
         </button>
         <button type="button" class="btn" disabled={v.state.checking} onClick={v.look}>
           {ico('reload')}
-          {v.state.checking ? 'Looking' : 'Look again'}
+          {v.state.checking ? 'Checking' : 'Check again'}
         </button>
       </div>
     ) : null}
