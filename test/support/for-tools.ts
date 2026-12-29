@@ -16,6 +16,7 @@ export {
   LOOK_AGAIN,
   REPAIR_CAFE,
   WHERE_WAS_IT,
+  FOUR_YEARS,
   everyPart,
   examples,
   FIELD_SERVICE,

@@ -1,0 +1,11 @@
+timeline: 1
+elements:
+  - { id: 3h4gihleogg8giz2gd2jvw99h, label: "2030 Agenda adopted", begin: 2015-09-25, row: 0 }
+  - { id: 7pf1wam9e0q7a9hy7xfsq5l2c, label: "Pandemic declared", begin: 2020-03-11, row: 1 }
+  - { id: 2oxe6fjuttqpyu2vifj7bsmos, label: "SDG Summit", begin: 2023-09-18, row: 0 }
+  - { id: 9oj4e77d7bpcme0cagikym8qo, label: "Sevilla: financing summit", begin: 2025-06-30, row: 2 }
+  - { id: dfjpv4yuw4oz76wqvf858kcgc, label: "Aid falls 23.1 percent", begin: 2025-12-31, row: 1 }
+  - { id: cyiuneu5cq49341m9kg8oat3b, label: Now, begin: 2026-01-01, end: 2026-12-31, row: 0 }
+  - { id: 3f5am85hzed4x6i1sj75im1sh, label: "Four years left", begin: 2027-01-01, end: 2030-12-31, row: 1 }
+  - { id: 25c0zzs2iy8ne9xjzxbuypmai, label: Deadline, begin: 2030-12-31, row: 0 }
+connections: []

@@ -42,6 +42,7 @@ import {
   REPAIR_CAFE,
   TURN_DOWN,
   WHERE_WAS_IT,
+  FOUR_YEARS,
   typeOf,
   under,
 } from '../support/examples';
@@ -82,6 +83,7 @@ test('every example is a project that reads without an error, with the files a r
       REPAIR_CAFE,
       TURN_DOWN,
       WHERE_WAS_IT,
+      FOUR_YEARS,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

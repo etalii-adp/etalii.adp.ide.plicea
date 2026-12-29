@@ -183,3 +183,11 @@ examples:
     parts: [ Tool builder, Leonida Scout, Mind map, Markdown ]
     summary: Your own tool · 3 areas, 4 items
     branch: main
+  - id: four-years-left
+    field: think
+    folder: four-years-left
+    about: 169 promises for 2030, and a report of the United Nations on what holds them back.
+    icon: hourglass
+    parts: [ SDG evaluation, Mind map, Timeline, Knowledge table, Markdown ]
+    summary: Knowledge · 1 area, 5 items
+    branch: main
