@@ -103,9 +103,10 @@ export interface PropField {
   tick?: boolean;
   lock?: boolean;
   differs?: boolean;
-  /* what is typed into it where it is no text: a number (within min and max, by step), or a date and a time; set is
-     told what was typed, '' where it was emptied */
-  input?: 'number' | 'datetime-local';
+  /* what is typed into it where it is no text: a number (within min and max, by step), a date, or a date and a time;
+     set is told what was typed, '' where it was emptied. A browser tells a date at every digit of it: a year that is
+     half typed (0002) is for the tool to pass over */
+  input?: 'number' | 'date' | 'datetime-local';
   min?: number | undefined;
   max?: number | undefined;
   step?: number | undefined;
