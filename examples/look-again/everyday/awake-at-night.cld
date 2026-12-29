@@ -1,0 +1,20 @@
+variables:
+  - { id: 0d1h3l3sxtrli41wravsnl4ll, name: "Awake at night", x: 260, y: 470 }
+  - { id: 0s36ce9gajvxpw1jv38gqi4po, name: "Trying to sleep", x: 110, y: 170 }
+  - { id: 0bqhj0884wfq9gakxripj7yy6, name: Tension, x: 440, y: 170 }
+  - { id: 0hm05916e176ipwoza1mee16d, name: "Tired by day", x: 440, y: 770 }
+  - { id: 05pzp37102w8nuxkya2k4ilxx, name: Coffee, x: 90, y: 770 }
+  - { id: 0x00vgwiwsqe14yoe1zm1x8v4, name: "Getting up for a while", x: -30, y: 400 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 0, sign: "+" }
+  - { from: 0, to: 3, sign: "+", delay: true }
+  - { from: 3, to: 4, sign: "+" }
+  - { from: 4, to: 0, sign: "+" }
+  - { from: 0, to: 5, sign: "+" }
+  - { from: 5, to: 1, sign: "-", flipped: true }
+loops:
+  - { id: 04wpvncmsvu5u8beto1q3nzr2, name: "Trying harder", type: R, x: 300, y: 270, members: [0d1h3l3sxtrli41wravsnl4ll, 0s36ce9gajvxpw1jv38gqi4po, 0bqhj0884wfq9gakxripj7yy6] }
+  - { id: 0bmb6gco7hi0zj8k71vow3t3t, name: "The long day", type: R, x: 285, y: 650, members: [0d1h3l3sxtrli41wravsnl4ll, 0hm05916e176ipwoza1mee16d, 05pzp37102w8nuxkya2k4ilxx] }
+  - { id: 07n4k553go8guezos5ogwa21c, name: "The way out", type: B, x: 122, y: 320, members: [0d1h3l3sxtrli41wravsnl4ll, 0x00vgwiwsqe14yoe1zm1x8v4, 0s36ce9gajvxpw1jv38gqi4po, 0bqhj0884wfq9gakxripj7yy6] }
