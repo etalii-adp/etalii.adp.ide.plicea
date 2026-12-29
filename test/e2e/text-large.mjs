@@ -85,7 +85,7 @@ await test('a Markdown document and an HTML document of 1 MB each open in under 
     await expand(page, 'Documentation');
     for (const [name, kind] of [
       ['large-markdown', 'markdown'],
-      ['large-html', 'document-html'],
+      ['large-html', 'htmldoc'],
     ]) {
       const which = row(page, name);
       await which.waitFor({ timeout: 5000 });
