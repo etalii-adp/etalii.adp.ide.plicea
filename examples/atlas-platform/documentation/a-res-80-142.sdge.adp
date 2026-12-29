@@ -1,0 +1,228 @@
+id: 7zd5klm9baty6e3wt4b4bt6x7
+name: "Energy resolution and the SDGs"
+kind: adp/knowledge-sdg-evaluation@0.0.1
+document: "a-res-80-142.md"
+passages:
+  - { id: 2solb78hzkznertjskx1czk7r, name: "Less money for the transition", quote: "the continued decline in international financial flows to developing countries", before: "4. Notes with concern", after: "in support of clean, sustaina" }
+  - { id: 19abya408qjsvstbczlj32606, name: "More renewable energy", quote: "increase the global share of renewable energy", before: "ustainable and modern energy,", after: ", improve the inclusion of dev" }
+  - { id: 9nv8rpd85a72ud6e0m4e0u8cx, name: "More efficiency", quote: "increase the rate of improvement in energy efficiency", before: "peration, where relevant, and", after: "for a clean, low-emission, lo" }
+  - { id: 2fvjt1ywmoxvqn17m3pkz06w8, name: "Energy for all", quote: "Calls for ensuring access to affordable, reliable, sustainable and modern energy for all", before: "7.", after: ", as such services are an inte" }
+  - { id: 9winwzgj4lnjitldywa3vy1qz, name: "What energy is part of", quote: "the promotion of health and the prevention of morbidity and mortality, access to education, safe drinking water and sanitation, food security, nutrition", before: "the combating of inequality,", after: ", disaster risk reduction and" }
+  - { id: a9bpf4q05xwi5ti7png88dkzu, name: "Clean cooking by 2030", quote: "accelerate efforts to achieve universal access to clean cooking by 2030", before: "urther emphasizes the need to", after: ", including through formulatio" }
+  - { id: 4xtife850qurk85y87o40ea9j, name: "Data quality", quote: "a strong push on innovation, new technologies, capacity-building and quality data", before: "als, and agrees that, without", after: ", global efforts to achieve Go" }
+  - { id: 9jpmeu6xrplruot1sf2nhyofg, name: "Metering and payment", quote: "policy frameworks, including for metering and payment systems", before: "cess, such as by establishing", after: ", cost comparisons between gri" }
+  - { id: 5wnllhsalcjrv9qjy8ctll02a, name: Gas, quote: "the role that natural gas can play in supporting transitions towards lower-emission energy systems", before: "11. Recognizes", after: ", and calls upon Governments t" }
+  - { id: d2gpe2khnsausrxtlovgp15ls, name: "Battery storage", quote: "the vital role of energy storage, in particular battery energy storage", before: "12. Also recognizes", after: ", in supporting transitions to" }
+  - { id: cojn6a6tc3vi0d7i6p0cz4d9c, name: "Critical minerals", quote: "the sustainable expansion and transition of industries, including that of critical minerals", before: "technologies, while ensuring", after: ", and to facilitate technology" }
+  - { id: cbqlo4xcarmjdhocn4p7fmxzd, name: "Renewables beyond power", quote: "expand the use of renewable energy beyond the power sector", before: "14. Calls upon Governments to", after: ", taking into account national" }
+  - { id: de5q6kpvqc68bhwo3xdxpj9tq, name: "Smart grids", quote: "the prioritization of smart grid systems", before: "s, as appropriate, as well as", after: ", district energy systems and" }
+  - { id: d7q27xus2dz6erz36090os60o, name: "District heat", quote: "district energy systems and community energy plans", before: "zation of smart grid systems,", after: "to improve synergies among cl" }
+  - { id: 6iz2q2l5kmysvwjtvw6l1olok, name: "Better buildings", quote: "the retrofitting of existing buildings", before: "of energy management systems,", after: "and public procurement polici" }
+  - { id: 66617xbojapu910ocbvfi76el, name: "Infrastructure across borders", quote: "resilient and secure cross-border energy infrastructure", before: "17. Encourages efforts for", after: "and energy connectivity;" }
+  - { id: ewjc85kskjsmv4m8ksk4tunfv, name: "Transmission grid", quote: "support regional cross-border power grid connectivity", before: "ion and facilitate financing,", after: ", as appropriate, to advance e" }
+  - { id: 4zktd5gs5cbre2f3w0wetb1jn, name: "Decentralized solutions", quote: "incorporating decentralized clean and renewable energy solutions in energy planning", before: "appropriate, and to consider", after: ", as appropriate, and recogniz" }
+  - { id: dmt5but6pnmozybo27jnkn37s, name: "Planning across sectors", quote: "an integrated resource planning and management approach", before: "akeholders to use and promote", after: "in their energy strategies th" }
+  - { id: da03tpjpobdqd2siin8i15nxt, name: "Women in the energy sector", quote: "further advance equal pay and leadership and other opportunities for women in the energy sector", before: "mmes for women in the sector,", after: ", promote women’s full, equal" }
+  - { id: 1id43obzzpc8oavie9yblhdbl, name: "More and better work", quote: "create more and better employment opportunities for all, including young people and women", before: "improve energy efficiency and", after: ", in wage and self-employment;" }
+  - { id: 1v65ltlh11l7b6enxu9h4yslk, name: "Part of the climate plans", quote: "components of many countries’ nationally determined contributions under the Paris Agreement", before: "hancing energy efficiency are", after: "adopted under the United Nati" }
+  - { id: 27z73yv2dxmyzb704bgxiy5x3, name: "A grid that stands the weather", quote: "increasing the resilience of the energy sector to climate change", before: "also notes the importance of", after: ", which can be facilitated by" }
+  - { id: 89e57bafrtyd47v0e43xqghja, name: "Sharing technology", quote: "transfer of environmentally sound technologies to developing countries on mutually agreed terms", before: "dissemination, diffusion and", after: ", including concessional and p" }
+  - { id: 8m76pgk14q04scncklbe4fuut, name: "Working together", quote: "multi-stakeholder partnerships in ensuring access to affordable, reliable, sustainable and modern energy for all", before: "and relevant stakeholders to", after: ", and encourages coordination" }
+  - { id: 8z087lti6293f86i45mjnxa4s, name: "Fossil fuel subsidies", quote: "phasing out inefficient fossil fuel subsidies that encourage wasteful consumption", before: "market deployment, including", after: "while providing targeted supp" }
+  - { id: 1r0j8yfaz0spcraick41gl6pn, name: "Cleaner fossil techniques", quote: "advanced and cleaner fossil-fuel technologies", before: "rbon capture and storage, and", after: ", including technologies that" }
+  - { id: 23tkr3os0d1nzr7c3ba5t0pyi, name: "No one left behind", quote: "leave no one behind", before: "y heart of the 2030 Agenda to", after: "and commit to taking more tan" }
+  - { id: 0k3ly3pmm5l1oprcirf0zynd5, name: "The UN’s own buildings", quote: "promote renewable energy, energy efficiency and related sustainable practices in all United Nations facilities", before: "upon the Secretary-General to", after: "and operations around the wor" }
+verdicts:
+  - { id: cny4msefzhw2b1r0asdghrgxd, passage: 2solb78hzkznertjskx1czk7r, target: 7.a, direction: for, substance: partly, reason: "It names the decline and calls for more finance.", missing: "No amount and no date.", by: Agent, proposed: true }
+  - { id: 7l63tvo2xelg5z26ltieuhp04, passage: 19abya408qjsvstbczlj32606, target: "7.2", direction: for, substance: partly, reason: "It asks every government for a larger share.", missing: "No share is given.", by: Agent, proposed: true }
+  - { id: 3yt035lf01o8wn9iew1dm8a2v, passage: 9nv8rpd85a72ud6e0m4e0u8cx, target: "7.3", direction: for, substance: partly, reason: "It asks for a faster pace.", missing: "Target 7.3 asks for a doubling. That word stands only in paragraph 15, as a pace that is not met.", by: Agent, proposed: true }
+  - { id: 95s6vf40df3pqe5shk81r9mc2, passage: 2fvjt1ywmoxvqn17m3pkz06w8, target: "7.1", direction: for, substance: partly, reason: "It is the heart of the resolution.", missing: "It calls, it does not commit anyone.", by: Agent, proposed: true }
+  - { id: 0aksgos8lhts51yuvi0vlfevh, passage: 9winwzgj4lnjitldywa3vy1qz, target: "2.1", direction: named, reason: "It stands in a list of what energy is part of. Nothing follows for this target.", by: Agent, proposed: true }
+  - { id: 0ndtyu1pmu2qrxi0f2c14wu5g, passage: 9winwzgj4lnjitldywa3vy1qz, target: "3.8", direction: named, reason: "It stands in a list of what energy is part of. Nothing follows for this target.", by: Agent, proposed: true }
+  - { id: 6oss26h7ca6xxz1j4l0ddyzub, passage: 9winwzgj4lnjitldywa3vy1qz, target: "4.1", direction: named, reason: "It stands in a list of what energy is part of. Nothing follows for this target.", by: Agent, proposed: true }
+  - { id: 71ltkbqodmfwkyycvc6hqej36, passage: 9winwzgj4lnjitldywa3vy1qz, target: "6.1", direction: named, reason: "It stands in a list of what energy is part of. Nothing follows for this target.", by: Agent, proposed: true }
+  - { id: 5hjz8yatyv98yohgqzckxin5s, passage: a9bpf4q05xwi5ti7png88dkzu, target: "7.1", direction: for, substance: partly, reason: "Clean cooking is half of access to modern energy, and here there is a date.", by: Agent, proposed: true }
+  - { id: 54qxqt1cxj0absyb7f1fe17vt, passage: a9bpf4q05xwi5ti7png88dkzu, target: "3.9", direction: for, substance: partly, reason: "Smoke from cooking fires is a main cause of polluted air in homes.", missing: "The paragraph itself does not mention health.", by: Agent, proposed: true }
+  - { id: 7p7ldscs03dbq258ml523q07n, passage: 4xtife850qurk85y87o40ea9j, target: "17.18", direction: named, reason: "Data is called indispensable. Who gathers it is not said.", by: Agent, proposed: true }
+  - { id: 0h7wf4yghi44mgdqf9l7uu2pu, passage: 4xtife850qurk85y87o40ea9j, target: "9.5", direction: named, reason: "Innovation is asked for in one word.", by: Agent, proposed: true }
+  - { id: ese3149c5nhlprykvltcv49xa, passage: 9jpmeu6xrplruot1sf2nhyofg, target: "7.1", direction: for, substance: partly, reason: "Without a meter and a way to pay, a connection does not last.", by: Agent, proposed: true }
+  - { id: efl1iyzv4b8n2s1r4un8ioqof, passage: 9jpmeu6xrplruot1sf2nhyofg, target: 7.b, direction: for, substance: partly, reason: "Meters are part of the technology that has to be upgraded.", missing: "It is one example among many.", by: Agent, proposed: true }
+  - { id: 8n6dwphb32gaz24k3pnhzdfs9, passage: 5wnllhsalcjrv9qjy8ctll02a, target: "7.2", direction: against, substance: partly, reason: "Gas is not renewable. Room for it can slow the growth of what is.", missing: "It is meant as a step in between, without an end date.", by: Agent, proposed: true }
+  - { id: 8zzfeuqs4ep9lxnpn9yniuv28, passage: 5wnllhsalcjrv9qjy8ctll02a, target: "13.2", direction: against, substance: partly, reason: "It keeps a fossil fuel in the plans that should bring emissions down.", missing: "Where gas replaces coal, emissions fall at first.", by: Agent, proposed: true }
+  - { id: 56k4ikuw5hv2knacg5wp0twss, passage: d2gpe2khnsausrxtlovgp15ls, target: "7.2", direction: for, substance: partly, reason: "Storage lets the grid take in more wind and sun.", by: Agent, proposed: true }
+  - { id: 4tr30flf45m3xrr6wlljhchit, passage: d2gpe2khnsausrxtlovgp15ls, target: "9.4", direction: for, substance: partly, reason: "It upgrades the grid without more cable.", missing: "No goal for how much storage.", by: Agent, proposed: true }
+  - { id: alhsqajn4g2d2fo1xz49o67sa, passage: cojn6a6tc3vi0d7i6p0cz4d9c, target: "12.2", direction: named, reason: "“Sustainable expansion” is not explained.", by: Agent, proposed: true }
+  - { id: 3kahqdjvxzdpshq4noeu53izj, passage: cbqlo4xcarmjdhocn4p7fmxzd, target: "7.2", direction: for, substance: partly, reason: "Heat, industry and transport use more energy than the power sector.", by: Agent, proposed: true }
+  - { id: bhwqosd842dx3db73tjgyys26, passage: cbqlo4xcarmjdhocn4p7fmxzd, target: "9.4", direction: for, substance: partly, reason: "It asks industry to change over.", by: Agent, proposed: true }
+  - { id: 1anoy4l4xnu0bc6xtcnhqkl0s, passage: de5q6kpvqc68bhwo3xdxpj9tq, target: "7.3", direction: for, substance: partly, reason: "A grid that measures loses less and shifts the load.", by: Agent, proposed: true }
+  - { id: 0xunfzbnwbl1ogns9scc735qt, passage: de5q6kpvqc68bhwo3xdxpj9tq, target: "9.4", direction: for, substance: partly, reason: "It asks for an upgrade of infrastructure by name.", missing: "“As appropriate” leaves it open.", by: Agent, proposed: true }
+  - { id: 4omvt7p4di3dgajali0yfb93d, passage: d7q27xus2dz6erz36090os60o, target: "7.3", direction: for, substance: partly, reason: "Heat that is left over gets used.", by: Agent, proposed: true }
+  - { id: 51fxbcyleucc362g52c3ysodc, passage: d7q27xus2dz6erz36090os60o, target: "11.6", direction: for, substance: partly, reason: "It lowers what a city emits for heating.", missing: "Air quality is mentioned only in paragraph 22.", by: Agent, proposed: true }
+  - { id: 8kiqoeotnn214ll6yjbs100uu, passage: 6iz2q2l5kmysvwjtvw6l1olok, target: "7.3", direction: for, substance: partly, reason: "Buildings are among the largest users of energy.", by: Agent, proposed: true }
+  - { id: 3djjw568a9mkauowvv53vyoln, passage: 66617xbojapu910ocbvfi76el, target: "9.1", direction: for, substance: partly, reason: "The words of target 9.1 nearly return here.", missing: "One sentence, no means.", by: Agent, proposed: true }
+  - { id: 6zwnmv8w7mjrk6hl2sm5483iw, passage: ewjc85kskjsmv4m8ksk4tunfv, target: "9.1", direction: for, substance: partly, reason: "Linked grids help each other out.", by: Agent, proposed: true }
+  - { id: 6n3m4pzf6aasxayfj8azkqo8x, passage: ewjc85kskjsmv4m8ksk4tunfv, target: "17.6", direction: named, reason: "Cooperation between regions is asked for in general.", by: Agent, proposed: true }
+  - { id: f2c3wljzqqovv693ned52mll1, passage: 4zktd5gs5cbre2f3w0wetb1jn, target: 7.b, direction: for, substance: partly, reason: "Small systems reach places where the grid will not come.", by: Agent, proposed: true }
+  - { id: cs1f8pzm7s8xy88uxfbgsiwdu, passage: dmt5but6pnmozybo27jnkn37s, target: "17.14", direction: for, substance: partly, reason: "Energy, water, waste, air and food are weighed together.", by: Agent, proposed: true }
+  - { id: 7l28ggh0ueth4hckur4snhk4n, passage: da03tpjpobdqd2siin8i15nxt, target: "5.5", direction: for, substance: partly, reason: "It asks for women in leading positions.", by: Agent, proposed: true }
+  - { id: dmh6jswe8b4v9e0l4jrsuzvqu, passage: da03tpjpobdqd2siin8i15nxt, target: "8.5", direction: for, substance: partly, reason: "Equal pay is named.", by: Agent, proposed: true }
+  - { id: e3vxy4xfhaaxao7rumagw6aqv, passage: 1id43obzzpc8oavie9yblhdbl, target: "8.5", direction: for, substance: partly, reason: "It asks for better work, not only more.", missing: "What happens to work in coal and oil is not said.", by: Agent, proposed: true }
+  - { id: 4596tc8d5zgzpxrh9tsnyggfm, passage: 1v65ltlh11l7b6enxu9h4yslk, target: "13.2", direction: for, substance: partly, reason: "It ties energy to the climate plans of countries.", by: Agent, proposed: true }
+  - { id: 7q273r189sl7k1ujygbeyr5xt, passage: 27z73yv2dxmyzb704bgxiy5x3, target: "13.1", direction: for, substance: partly, reason: "Storms and heat also threaten the supply of energy.", by: Agent, proposed: true }
+  - { id: 0i2i53mwr7c0gbpdjxwlwx4h4, passage: 27z73yv2dxmyzb704bgxiy5x3, target: "9.1", direction: for, substance: partly, reason: "It asks for infrastructure that holds.", by: Agent, proposed: true }
+  - { id: a5gb82cauppytec43h1jj48xg, passage: 89e57bafrtyd47v0e43xqghja, target: "17.7", direction: for, substance: partly, reason: "It repeats the target almost word for word.", missing: "“On mutually agreed terms” leaves it to the owner.", by: Agent, proposed: true }
+  - { id: bu20ner76c5dhji4lr2nx20z7, passage: 8m76pgk14q04scncklbe4fuut, target: "17.16", direction: for, substance: partly, reason: "It asks the UN and partnerships to coordinate.", by: Agent, proposed: true }
+  - { id: 3rmkdog3n8092ryw7b2hlp44e, passage: 8z087lti6293f86i45mjnxa4s, target: 12.c, direction: for, substance: partly, reason: "It repeats the target, with support for the poor.", missing: "“As appropriate” leaves the pace to each country.", by: Agent, proposed: true }
+  - { id: 2uuzuvggisyash8sd5k0a1yst, passage: 1r0j8yfaz0spcraick41gl6pn, target: 7.a, direction: for, substance: partly, reason: "Target 7.a names these techniques itself.", by: Agent, proposed: true }
+  - { id: 37o1d0pxk579fcrxwpv5tje2s, passage: 1r0j8yfaz0spcraick41gl6pn, target: "13.2", direction: against, substance: partly, reason: "It keeps research money in fossil fuels.", by: Agent, proposed: true }
+  - { id: 81u6n4z1w6drm3re8mvpm5734, passage: 23tkr3os0d1nzr7c3ba5t0pyi, target: "10.2", direction: named, reason: "The promise is repeated, no step follows here.", by: Agent, proposed: true }
+  - { id: a347820akuv5yolbnjkids9lr, passage: 0k3ly3pmm5l1oprcirf0zynd5, target: "7.2", direction: for, substance: partly, reason: "The one place where the UN speaks of what it does itself.", missing: "“Where appropriate and economically viable.”", by: Agent, proposed: true }
+noConnection:
+  - { target: "1.1", by: Agent, proposed: true }
+  - { target: "1.2", by: Agent, proposed: true }
+  - { target: "1.3", by: Agent, proposed: true }
+  - { target: "1.4", by: Agent, proposed: true }
+  - { target: "1.5", by: Agent, proposed: true }
+  - { target: 1.a, by: Agent, proposed: true }
+  - { target: 1.b, by: Agent, proposed: true }
+  - { target: "2.2", by: Agent, proposed: true }
+  - { target: "2.3", by: Agent, proposed: true }
+  - { target: "2.4", by: Agent, proposed: true }
+  - { target: "2.5", by: Agent, proposed: true }
+  - { target: 2.a, by: Agent, proposed: true }
+  - { target: 2.b, by: Agent, proposed: true }
+  - { target: 2.c, by: Agent, proposed: true }
+  - { target: "3.1", by: Agent, proposed: true }
+  - { target: "3.2", by: Agent, proposed: true }
+  - { target: "3.3", by: Agent, proposed: true }
+  - { target: "3.4", by: Agent, proposed: true }
+  - { target: "3.5", by: Agent, proposed: true }
+  - { target: "3.6", by: Agent, proposed: true }
+  - { target: "3.7", by: Agent, proposed: true }
+  - { target: 3.a, by: Agent, proposed: true }
+  - { target: 3.b, by: Agent, proposed: true }
+  - { target: 3.c, by: Agent, proposed: true }
+  - { target: 3.d, by: Agent, proposed: true }
+  - { target: "4.2", by: Agent, proposed: true }
+  - { target: "4.3", by: Agent, proposed: true }
+  - { target: "4.4", by: Agent, proposed: true }
+  - { target: "4.5", by: Agent, proposed: true }
+  - { target: "4.6", by: Agent, proposed: true }
+  - { target: "4.7", by: Agent, proposed: true }
+  - { target: 4.a, by: Agent, proposed: true }
+  - { target: 4.b, by: Agent, proposed: true }
+  - { target: 4.c, by: Agent, proposed: true }
+  - { target: "5.1", by: Agent, proposed: true }
+  - { target: "5.2", by: Agent, proposed: true }
+  - { target: "5.3", by: Agent, proposed: true }
+  - { target: "5.4", by: Agent, proposed: true }
+  - { target: "5.6", by: Agent, proposed: true }
+  - { target: 5.a, by: Agent, proposed: true }
+  - { target: 5.b, by: Agent, proposed: true }
+  - { target: 5.c, by: Agent, proposed: true }
+  - { target: "6.2", by: Agent, proposed: true }
+  - { target: "6.3", by: Agent, proposed: true }
+  - { target: "6.4", by: Agent, proposed: true }
+  - { target: "6.5", by: Agent, proposed: true }
+  - { target: "6.6", by: Agent, proposed: true }
+  - { target: 6.a, by: Agent, proposed: true }
+  - { target: 6.b, by: Agent, proposed: true }
+  - { target: "8.1", by: Agent, proposed: true }
+  - { target: "8.2", by: Agent, proposed: true }
+  - { target: "8.3", by: Agent, proposed: true }
+  - { target: "8.4", by: Agent, proposed: true }
+  - { target: "8.6", by: Agent, proposed: true }
+  - { target: "8.7", by: Agent, proposed: true }
+  - { target: "8.8", by: Agent, proposed: true }
+  - { target: "8.9", by: Agent, proposed: true }
+  - { target: "8.10", by: Agent, proposed: true }
+  - { target: 8.a, by: Agent, proposed: true }
+  - { target: 8.b, by: Agent, proposed: true }
+  - { target: "9.2", by: Agent, proposed: true }
+  - { target: "9.3", by: Agent, proposed: true }
+  - { target: 9.a, by: Agent, proposed: true }
+  - { target: 9.b, by: Agent, proposed: true }
+  - { target: 9.c, by: Agent, proposed: true }
+  - { target: "10.1", by: Agent, proposed: true }
+  - { target: "10.3", by: Agent, proposed: true }
+  - { target: "10.4", by: Agent, proposed: true }
+  - { target: "10.5", by: Agent, proposed: true }
+  - { target: "10.6", by: Agent, proposed: true }
+  - { target: "10.7", by: Agent, proposed: true }
+  - { target: 10.a, by: Agent, proposed: true }
+  - { target: 10.b, by: Agent, proposed: true }
+  - { target: 10.c, by: Agent, proposed: true }
+  - { target: "11.1", by: Agent, proposed: true }
+  - { target: "11.2", by: Agent, proposed: true }
+  - { target: "11.3", by: Agent, proposed: true }
+  - { target: "11.4", by: Agent, proposed: true }
+  - { target: "11.5", by: Agent, proposed: true }
+  - { target: "11.7", by: Agent, proposed: true }
+  - { target: 11.a, by: Agent, proposed: true }
+  - { target: 11.b, by: Agent, proposed: true }
+  - { target: 11.c, by: Agent, proposed: true }
+  - { target: "12.1", by: Agent, proposed: true }
+  - { target: "12.3", by: Agent, proposed: true }
+  - { target: "12.4", by: Agent, proposed: true }
+  - { target: "12.5", by: Agent, proposed: true }
+  - { target: "12.6", by: Agent, proposed: true }
+  - { target: "12.7", by: Agent, proposed: true }
+  - { target: "12.8", by: Agent, proposed: true }
+  - { target: 12.a, by: Agent, proposed: true }
+  - { target: 12.b, by: Agent, proposed: true }
+  - { target: "13.3", by: Agent, proposed: true }
+  - { target: 13.a, by: Agent, proposed: true }
+  - { target: 13.b, by: Agent, proposed: true }
+  - { target: "14.1", by: Agent, proposed: true }
+  - { target: "14.2", by: Agent, proposed: true }
+  - { target: "14.3", by: Agent, proposed: true }
+  - { target: "14.4", by: Agent, proposed: true }
+  - { target: "14.5", by: Agent, proposed: true }
+  - { target: "14.6", by: Agent, proposed: true }
+  - { target: "14.7", by: Agent, proposed: true }
+  - { target: 14.a, by: Agent, proposed: true }
+  - { target: 14.b, by: Agent, proposed: true }
+  - { target: 14.c, by: Agent, proposed: true }
+  - { target: "15.1", by: Agent, proposed: true }
+  - { target: "15.2", by: Agent, proposed: true }
+  - { target: "15.3", by: Agent, proposed: true }
+  - { target: "15.4", by: Agent, proposed: true }
+  - { target: "15.5", by: Agent, proposed: true }
+  - { target: "15.6", by: Agent, proposed: true }
+  - { target: "15.7", by: Agent, proposed: true }
+  - { target: "15.8", by: Agent, proposed: true }
+  - { target: "15.9", by: Agent, proposed: true }
+  - { target: 15.a, by: Agent, proposed: true }
+  - { target: 15.b, by: Agent, proposed: true }
+  - { target: 15.c, by: Agent, proposed: true }
+  - { target: "16.1", by: Agent, proposed: true }
+  - { target: "16.2", by: Agent, proposed: true }
+  - { target: "16.3", by: Agent, proposed: true }
+  - { target: "16.4", by: Agent, proposed: true }
+  - { target: "16.5", by: Agent, proposed: true }
+  - { target: "16.6", by: Agent, proposed: true }
+  - { target: "16.7", by: Agent, proposed: true }
+  - { target: "16.8", by: Agent, proposed: true }
+  - { target: "16.9", by: Agent, proposed: true }
+  - { target: "16.10", by: Agent, proposed: true }
+  - { target: 16.a, by: Agent, proposed: true }
+  - { target: 16.b, by: Agent, proposed: true }
+  - { target: "17.1", by: Agent, proposed: true }
+  - { target: "17.2", by: Agent, proposed: true }
+  - { target: "17.3", by: Agent, proposed: true }
+  - { target: "17.4", by: Agent, proposed: true }
+  - { target: "17.5", by: Agent, proposed: true }
+  - { target: "17.8", by: Agent, proposed: true }
+  - { target: "17.9", by: Agent, proposed: true }
+  - { target: "17.10", by: Agent, proposed: true }
+  - { target: "17.11", by: Agent, proposed: true }
+  - { target: "17.12", by: Agent, proposed: true }
+  - { target: "17.13", by: Agent, proposed: true }
+  - { target: "17.15", by: Agent, proposed: true }
+  - { target: "17.17", by: Agent, proposed: true }
+  - { target: "17.19", by: Agent, proposed: true }
+linkedTargets: []
+tensions:
+  - { id: 37mkl60u05y3iyevqqmqw5hri, a: 7.a, b: "13.2", score: -1, reason: "Money for “cleaner fossil-fuel technologies” counts for 7.a, and keeps fossil fuels in the climate plans.", by: Agent, proposed: true }
+  - { id: 2utj30rcytp4vyi1zzgmjpyin, a: "7.3", b: "9.4", score: 2, reason: "A smart grid is both an upgrade of infrastructure and a way to waste less.", by: Agent, proposed: true }
+  - { id: 2i0hkvhrlxnd7tppti965ql74, a: "9.1", b: "13.1", score: 2, reason: "A grid built for heavier weather is reliable infrastructure and adaptation at once.", by: Agent, proposed: true }

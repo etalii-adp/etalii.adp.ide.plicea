@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/knowledge-sdg-evaluation/settings-schema.json",
+  "title": "SDG Evaluation",
+  "description": "What the .adp file of an SDG evaluation says of the element: its id, name, kind, icon and the colour of its icon. An SDG evaluation is kept as one file, <name>.sdge.adp, in YAML, which holds the evaluation after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-sdg-evaluation@0.0.1"
+    },
+    "document": {
+      "description": "The document that is evaluated, in Markdown, HTML or PDF, by its path from the folder this file is in. It is only read.",
+      "type": "string"
+    },
+    "passages": {
+      "description": "The passages of the document that are marked, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "quote"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the passage, its own within the file.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name of the passage, as a link to it shows.",
+            "type": "string"
+          },
+          "page": {
+            "description": "The page of a PDF file the passage is on, counted from 1.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "quote": {
+            "description": "The text of the passage, as the document holds it.",
+            "type": "string"
+          },
+          "before": {
+            "description": "The text right before the passage, by which it is found again where the document says its quote more than once.",
+            "type": "string"
+          },
+          "after": {
+            "description": "The text right after the passage, by which it is found again where the document says its quote more than once.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verdicts": {
+      "description": "What passages do for targets, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "passage",
+          "target",
+          "direction"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the verdict, its own within the file.",
+            "type": "string"
+          },
+          "passage": {
+            "description": "The passage, by its id.",
+            "type": "string"
+          },
+          "target": {
+            "description": "The number of the target, as 7.2 or 7.a.",
+            "type": "string",
+            "pattern": "^([1-9]|1[0-7])\\.([1-9][0-9]?|[a-d])$"
+          },
+          "direction": {
+            "description": "Whether the passage advances the target, works against it, or only names it.",
+            "enum": [
+              "for",
+              "against",
+              "named"
+            ]
+          },
+          "substance": {
+            "description": "How much of the target the passage covers.",
+            "enum": [
+              "fully",
+              "partly"
+            ]
+          },
+          "reason": {
+            "description": "Why.",
+            "type": "string"
+          },
+          "missing": {
+            "description": "What the passage leaves out for it to count fully.",
+            "type": "string"
+          },
+          "by": {
+            "description": "Who said it: the name of a person, or Agent.",
+            "type": "string"
+          },
+          "proposed": {
+            "description": "Whether it is only proposed, and waits for a person.",
+            "type": "boolean"
+          },
+          "accepted": {
+            "description": "Who accepted it, where it was proposed.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "noConnection": {
+      "description": "The targets the document has nothing to do with, one to a line. A target that is neither here nor in a verdict is not weighed yet.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "description": "The number of the target.",
+            "type": "string",
+            "pattern": "^([1-9]|1[0-7])\\.([1-9][0-9]?|[a-d])$"
+          },
+          "by": {
+            "description": "Who said it: the name of a person, or Agent.",
+            "type": "string"
+          },
+          "proposed": {
+            "description": "Whether it is only proposed, and waits for a person.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "linkedTargets": {
+      "description": "The targets items of other documents are linked with, each with the id of its links.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "target",
+          "id"
+        ],
+        "properties": {
+          "target": {
+            "description": "The number of the target.",
+            "type": "string",
+            "pattern": "^([1-9]|1[0-7])\\.([1-9][0-9]?|[a-d])$"
+          },
+          "id": {
+            "description": "The id its links are kept by.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tensions": {
+      "description": "How targets the document touches work on each other, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "a",
+          "b",
+          "score"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the tension, its own within the file.",
+            "type": "string"
+          },
+          "a": {
+            "description": "The number of the one target.",
+            "type": "string",
+            "pattern": "^([1-9]|1[0-7])\\.([1-9][0-9]?|[a-d])$"
+          },
+          "b": {
+            "description": "The number of the other target.",
+            "type": "string",
+            "pattern": "^([1-9]|1[0-7])\\.([1-9][0-9]?|[a-d])$"
+          },
+          "score": {
+            "description": "How they work on each other: from -3, the one makes the other impossible, to 3, the one cannot do without the other.",
+            "type": "integer",
+            "minimum": -3,
+            "maximum": 3
+          },
+          "reason": {
+            "description": "Why.",
+            "type": "string"
+          },
+          "source": {
+            "description": "Where that is documented.",
+            "type": "string"
+          },
+          "by": {
+            "description": "Who said it: the name of a person, or Agent.",
+            "type": "string"
+          },
+          "proposed": {
+            "description": "Whether it is only proposed, and waits for a person.",
+            "type": "boolean"
+          },
+          "accepted": {
+            "description": "Who accepted it, where it was proposed.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

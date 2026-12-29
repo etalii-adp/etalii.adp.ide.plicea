@@ -474,6 +474,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'knowledge-mind-map',
       'knowledge-org-structure',
       'knowledge-scribbles',
+      'knowledge-sdg-evaluation',
       'knowledge-tension-graph',
       'knowledge-timeline',
       'knowledge-wardley-map',

@@ -423,6 +423,18 @@ const IMAGES = [
     path: ['Documentation', 'Operations calendar'],
   },
   {
+    file: 'sdg-evaluation.png',
+    tools: ['knowledge-sdg-evaluation'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Energy resolution and the SDGs'],
+    ready: '#doc .sdg-ring .sdg-card',
+    act: async page => {
+      await page.locator('#doc .sdg-number[data-element="g:7"]').click();
+      /* the ring turns to the goal that opens */
+      await page.waitForTimeout(900);
+    },
+  },
+  {
     file: 'scribbles.png',
     tools: ['knowledge-scribbles'],
     example: 'Atlas Platform',

@@ -1066,6 +1066,40 @@ A field Plicea does not know is kept, and so is what the header holds. An entry 
 
 The day a week starts on, the view and what is searched for are how a person looks at a calendar, and never in the file: the first is a setting of the tool ([settings-schema.json](../src/tools/adp-users/knowledge-calendar/0.0.1/settings-schema.json)).
 
+### 19.4 An SDG evaluation: a file beside the document it weighs
+
+An SDG evaluation (`adp/knowledge-sdg-evaluation`) is one `<name>.sdge.adp` file. It says what one document of the project, in Markdown (`.md`, `.markdown`), HTML (`.html`, `.htm`) or PDF (`.pdf`), does for the 17 Sustainable Development Goals and their 169 targets. That document is only read; everything that is said of it is in this file:
+
+```yaml
+id: 7zd5klm9baty6e3wt4b4bt6x7
+name: "Energy resolution and the SDGs"
+kind: adp/knowledge-sdg-evaluation@0.0.1
+document: "a-res-80-142.md"
+passages:
+  - { id: 19abya408qjsvstbczlj32606, name: "More renewable energy", quote: "increase the global share of renewable energy", before: "ustainable and modern energy,", after: ", improve the inclusion of dev" }
+verdicts:
+  - { id: 7l63tvo2xelg5z26ltieuhp04, passage: 19abya408qjsvstbczlj32606, target: "7.2", direction: for, substance: partly, reason: "It asks every government for more.", missing: "It names no share and no year.", by: Agent, proposed: true }
+noConnection:
+  - { target: "14.1", by: Agent, proposed: true }
+linkedTargets: []
+tensions:
+  - { id: 2utj30rcytp4vyi1zzgmjpyin, a: "7.3", b: "9.4", score: 2, reason: "A smart grid is an upgrade and wastes less.", by: Agent, proposed: true }
+```
+
+| Field | What it holds |
+| --- | --- |
+| `document` | The path of the document from the folder this file is in; empty until one is chosen |
+| `passages` | The stretches of the document that were marked. A passage is found again by its `quote`, word for word, with a little of what stands `before` and `after` it to tell two of the same words apart, and by its `page` in a PDF file. Its `name` is what it is called here and in every document it is linked with |
+| `verdicts` | What somebody says a `passage` does for a `target` (its number, as `7.2`): the `direction` is `for`, `against` or `named`, the `substance` of the first two `fully` or `partly`, with a `reason` and what is `missing`. Two people who see the same pair differently each have a verdict |
+| `noConnection` | The targets that were weighed and that the document has nothing to do with. A target that is in no verdict and not here was not weighed yet |
+| `linkedTargets` | The id a target has once it is linked with an item of another document |
+| `tensions` | How two targets the document touches (`a`, `b`) work on each other: a `score` from -3 (the one makes the other impossible) to 3 (the one cannot do without the other), with a `reason` and a `source` |
+| `by`, `proposed`, `accepted` | Who said it. What the agent adds is `proposed: true` until a person accepts it, whose name is then `accepted` |
+
+A space, a line end and a hyphen at the end of a line make no difference in finding a quote. A passage whose words the document no longer holds, a verdict on a passage or a target that is not there, a document that is not there or cannot be read, and one whose name ends in none of the endings above are rows in the Problems. The goals and their targets are in no file: the tool holds them.
+
+The view, the goals and sections that are opened, the filters and what is searched for are how a person looks at an evaluation, and never in the file.
+
 ## 20. An image: a picture file as it is
 
 An image (`adp/document-image`) is one picture file, an element of its level: `.png` for a new one, and `.jpg`, `.jpeg`, `.bmp` or `.gif` where a file has one of those endings. Plicea keeps nothing of its own in it or beside it:

@@ -132,8 +132,7 @@
     "tool": "adp-users/requirements-hierarchical-designer",
     "reason": "A place of the page (the breadcrumbs) and a role of the kit that no tool writes itself.",
     "exports": [
-      "src/core/client/portal/tool/kit/controls/focus.ts#SPLITTER",
-      "src/core/client/portal/tool/kit/surface.tsx#After"
+      "src/core/client/portal/tool/kit/controls/focus.ts#SPLITTER"
     ]
   },
   "surface": {
