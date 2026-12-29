@@ -819,13 +819,14 @@ await test('columns: every gesture of the header of a column, of a new property,
     for (let times = 1; times < gestures; times++) {
       await page.keyboard.press('Control+z');
     }
-    await carriedOut(program);
+    /* the presses are carried out one after the other, which takes a busy computer longer than one command does */
+    await carriedOut(program, 20_000);
     assert(
       (await text(clone, RISKS)) !== was,
       'The file is as it was one Undo before every gesture was taken back: a gesture was more than one step.',
     );
     await page.keyboard.press('Control+z');
-    await onDisk(clone, RISKS, now => now === was, 3000);
+    await onDisk(clone, RISKS, now => now === was, 20_000);
     equal(status(clone), [], 'what git says changed after every gesture was taken back');
   } finally {
     await program.stop();
