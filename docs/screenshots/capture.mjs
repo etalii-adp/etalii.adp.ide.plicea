@@ -417,6 +417,12 @@ const IMAGES = [
     path: ['Documentation', 'What the meters may tell'],
   },
   {
+    file: 'calendar.png',
+    tools: ['knowledge-calendar'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Operations calendar'],
+  },
+  {
     file: 'scribbles.png',
     tools: ['knowledge-scribbles'],
     example: 'Atlas Platform',
