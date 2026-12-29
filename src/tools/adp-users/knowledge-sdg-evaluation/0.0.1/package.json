@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-knowledge-sdg-evaluation",
   "version": "0.0.1",
-  "description": "Weighs what a document says against the 17 Sustainable Development Goals and their 169 targets: as a table, on the document itself and as a ring.",
+  "description": "What a document does for the 17 Sustainable Development Goals and their 169 targets: which of its passages advance a target, which work against one, and which only name it.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -31,7 +31,6 @@
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-settings": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-hierarchy": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-links": ">=0.0.1 <1.0.0",

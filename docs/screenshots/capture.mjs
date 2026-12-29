@@ -423,6 +423,12 @@ const IMAGES = [
     path: ['Documentation', 'Operations calendar'],
   },
   {
+    file: 'values-compass.png',
+    tools: ['knowledge-values-compass'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'What guides our team'],
+  },
+  {
     file: 'sdg-evaluation.png',
     tools: ['knowledge-sdg-evaluation'],
     example: 'Atlas Platform',

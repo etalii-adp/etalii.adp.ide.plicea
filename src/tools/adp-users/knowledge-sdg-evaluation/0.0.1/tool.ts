@@ -20,7 +20,6 @@ export const needs = [
   { tool: 'ide-shell' },
   { tool: 'ide-settings' },
   { tool: 'ide-hierarchy' },
-  { tool: 'ide-io' },
   { tool: 'ide-problems' },
   { tool: 'ide-symbols' },
   { tool: 'ide-links' },

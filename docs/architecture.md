@@ -705,7 +705,7 @@ flowchart LR
   file --> fiWeb["Theme"]
   file --> fiSrc["TypeScript file · C# file · Python file · Source file"]
   file --> fiDep["Environment · Validation procedure"]
-  file --> fiKn["Mind map · Timeline · Dependency graph · Cascading dependency graph ·<br/>Tension Graph · Knowledge table · Gartner technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical requirement designer · Calendar · SDG evaluation"]
+  file --> fiKn["Mind map · Timeline · Dependency graph · Cascading dependency graph ·<br/>Tension Graph · Values Compass · SDG evaluation · Knowledge table · Gartner technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical requirement designer · Calendar"]
   file --> fiPl["Data store · Message channel · Platform service"]
   file --> fiDoc["Document"]
 ```
@@ -730,7 +730,7 @@ flowchart LR
   diagram --> dOnto["onto<br/>Ontology model"]
   diagram --> dGraph["graphview (tools/adp-users/data-graph-view, with library-graph-query)<br/>Graph view"]
   diagram --> dMap["geomap (tools/adp-users/analysis-map, with library-geo)<br/>Map view"]
-  diagram --> dKn["mind · timeline · deps · cascade · tension · sdg · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Cascading dependency graph · Tension Graph · SDG evaluation · Gartner technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
+  diagram --> dKn["mind · timeline · deps · cascade · tension · values · sdg · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Cascading dependency graph · Tension Graph · Values Compass · SDG evaluation · Gartner technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
 
   designer --> gForm["form (tools/base/library-designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
   designer --> gCheck["check (tools/base/library-designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
