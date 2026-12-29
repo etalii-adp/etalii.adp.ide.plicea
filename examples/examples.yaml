@@ -183,3 +183,11 @@ examples:
     parts: [ Tool builder, Leonida Scout, Mind map, Markdown ]
     summary: Your own tool · 3 areas, 4 items
     branch: main
+  - id: not-the-phone
+    field: think
+    folder: not-the-phone
+    about: Should Mia, thirteen, be on social media? Two people, one breakfast table.
+    icon: heart
+    parts: [ Values Compass, Mind map, Causal loops, Timeline, Knowledge table ]
+    summary: Knowledge · 1 area, 6 items
+    branch: main

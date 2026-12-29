@@ -187,6 +187,17 @@ test('what matters more never stands further out, no two names lie over each oth
   assert.equal(nth(doc.values, 0).id, 'D');
 });
 
+test('a value that was thought through has room for its mark beside its name, weighed or not', () => {
+  const widths = (doc: CompassDocument): number[] => laidOut(doc, standingsOf(doc)).values.map(one => one.width);
+  for (const doc of [compass('AB'), compass('AB', [['A', 'B', 'more']])]) {
+    const before = widths(doc);
+    nth(doc.values, 0).lacking = 'None of it';
+    const after = widths(doc);
+    assert.ok(nth(after, 0) >= nth(before, 0) + 12, 'the mark takes the room of the name');
+    assert.equal(nth(after, 1), nth(before, 1));
+  }
+});
+
 test('the ranking as text says what contradicts itself and what was written of a virtue', () => {
   const doc = compass('AB', [['A', 'B', 'more']]);
   nth(doc.values, 1).excess = 'Too\nmuch';
