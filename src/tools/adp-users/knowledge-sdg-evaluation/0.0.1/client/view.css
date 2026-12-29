@@ -880,29 +880,37 @@
   background: var(--hover);
 }
 
-/* ---- the legend, a layer over every view ---- */
+/* ---- the legend, a layer over every view, in its bottom right corner ---- */
 .sdg-legend-open,
 .sdg-legend {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
+  right: var(--sdg-legend-right, 10px);
+  bottom: calc(10px + var(--sdg-over-zoom, 0px) + var(--sdg-over-bulk, 0px) + var(--sdg-over-row, 0px));
   z-index: 6;
   border: 1px solid var(--line);
   border-radius: 7px;
   background: var(--bg);
   color: var(--fg);
 }
-.sdg-in-document :is(.sdg-legend, .sdg-legend-open),
-.sdg-in-mapping :is(.sdg-legend, .sdg-legend-open) {
-  right: 30px;
-  left: auto;
+/* beside the strip of marks of the Document, and beside the bar the Mapping scrolls by */
+.sdg-in-document {
+  --sdg-legend-right: 24px;
 }
-.sdg-in-mapping:has(.sdg-bulk) :is(.sdg-legend, .sdg-legend-open) {
-  bottom: 58px;
+.sdg-in-mapping {
+  --sdg-legend-right: 30px;
+}
+/* above the buttons that zoom, where a view has them: drawn in the view, or over the document area from their place
+   in it */
+.sdg-body:has(.cv-br),
+.sdg-body:has(:is(.surf, .sdg-strip) ~ .steady-at) {
+  --sdg-over-zoom: 42px;
+}
+.sdg-in-mapping:has(.sdg-bulk) {
+  --sdg-over-bulk: 46px;
 }
 /* above who takes part while the evaluation is shared */
-.sdg-body:has(#co-row) :is(.sdg-legend, .sdg-legend-open) {
-  bottom: 64px;
+.sdg-body:has(#co-row) {
+  --sdg-over-row: 52px;
 }
 .sdg-legend-open {
   display: grid;
@@ -970,15 +978,6 @@
 }
 .sdg-legend .k-part {
   opacity: 0.3;
-}
-.sdg-legend small {
-  display: block;
-  color: var(--muted);
-  font-size: 10.5px;
-  line-height: 1.3;
-}
-.sdg-legend a {
-  color: var(--link);
 }
 
 /* ---- choosing the document ---- */
