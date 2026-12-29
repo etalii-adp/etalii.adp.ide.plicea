@@ -25,6 +25,7 @@ import { addRowNamed, relateByIds } from '../../format/operations';
 import { type Outcome, activeView, addView, freshId, switchView } from '../../format/operations/views-and-filters';
 import { addItem, deleteRows } from '../../format/operations/rows';
 import { linkableFrom } from '../sheet/cells';
+import { followTable } from '../sheet/cells/related';
 import { leading, nth } from '../../../../../../core/platform/present';
 import { rowSheet } from './row-sheet';
 import { propertySheet } from './property-sheet';
@@ -214,6 +215,10 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
             );
           },
         };
+        /* a list of a relation that is open is drawn with it */
+        useEffect(() => {
+          followTable(table);
+        });
         return h(Table, table) as VNode;
       },
       empty: emptyTable,

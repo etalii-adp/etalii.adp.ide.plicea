@@ -3,6 +3,12 @@
 import type { AgentFunctionMeta } from '../../../../../../core/platform/service/agent';
 
 export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
+  read_hierarchy: {
+    title: 'Read a mind map node as indented text',
+    effect: { does: 'reads', repeatable: true },
+    when: 'Use it when a person wants a branch as a bulleted text to paste elsewhere.',
+    examples: [{ node: 'Holiday' }],
+  },
   add_node: {
     title: 'Add a mind map node',
     effect: { does: 'adds' },

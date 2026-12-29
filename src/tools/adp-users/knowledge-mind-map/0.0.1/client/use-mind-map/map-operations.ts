@@ -24,6 +24,7 @@ import {
   whyNotOut,
   whyNotUnder,
 } from '../../format/operations';
+import { hierarchyText } from '../../format/hierarchy-text';
 import { type Placed, type PlacedNote, laidOut } from '../laid-out';
 import {
   type Change,
@@ -120,6 +121,16 @@ export function makeMapOperations(
   const node = (path: string): DeepReadonly<MindNode> | undefined => (path ? nodeAt(doc, path) : undefined);
   /* the side of the central topic a node is drawn on: 1 to the right, -1 to the left, 0 for the topic */
   const sideOf = (path: string): number => laid.current.find(one => one.path === path)?.side ?? 1;
+  /* puts a node and everything under it on the clipboard as text; a browser may refuse it */
+  const copyHierarchy = async (of: DeepReadonly<MindNode>): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(hierarchyText(of));
+    } catch {
+      host.problems.failed(item, 'The hierarchy could not be put on the clipboard.');
+      return;
+    }
+    host.shell.toast('Copied the hierarchy');
+  };
   /* what can be done to a node, for its context menu */
   const actions = (path: string): MenuEntry[] => {
     const one = node(path);
@@ -186,6 +197,12 @@ export function makeMapOperations(
         action: () => {
           run(d => toggleFold(d, path));
         },
+      },
+      /* copying changes nothing, so it is there on a map that cannot be changed too */
+      {
+        label: 'Copy hierarchy',
+        icon: 'copy',
+        action: () => void copyHierarchy(one),
       },
       !root && '-',
       !root && {

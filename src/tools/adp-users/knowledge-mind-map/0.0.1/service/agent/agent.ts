@@ -53,8 +53,23 @@ import {
   setMapMode,
   whyNotUnder,
 } from '../../format/operations';
+import { hierarchyText } from '../../format/hierarchy-text';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
+
+const reading: ReadonlyArray<AgentFunction<Doc>> = [
+  fn(
+    'read_hierarchy',
+    'Answers the text of a node and of every node under it, folded ones too, as Copy hierarchy of its context menu puts it on the clipboard: a line for each node, further in for each level, behind the bullet of its level. It changes nothing and does not touch the clipboard.',
+    { node: { ...NODE, description: `${NODE.description} The central topic where none is given.` } },
+    [],
+    (doc, args) => {
+      const named = text(args, 'node', true);
+      const path = named ? nodeNamed(doc, named) : 'r';
+      return { said: hierarchyText(present(nodeAt(doc, path), 'nodeAt(doc, path)')) };
+    },
+  ),
+];
 
 const changing: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
@@ -270,7 +285,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
   }),
 ];
 
-export const functions: ReadonlyArray<AgentFunction<Doc>> = [...adding, ...changing];
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [...reading, ...adding, ...changing];
 
 const isDocument = (value: unknown): value is Doc =>
   typeof value === 'object' &&

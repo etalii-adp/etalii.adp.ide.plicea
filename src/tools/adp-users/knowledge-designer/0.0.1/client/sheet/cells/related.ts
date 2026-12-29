@@ -1,7 +1,8 @@
 /* The picker of a relation: the rows of the table it is to, or the items it may lead to, raised at the cell. */
 import type { TableShown } from '../../parts';
 import { type Property, type Choice, ITSELF, type Row, cellOf } from '../cells';
-import { h } from 'preact';
+import { type ComponentChild, h } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import { ItemIcon } from '../../../../../../../core/client/portal/tool/kit';
 import { itemsOf } from '../../linked';
 import { Picker } from './picker.tsx';
@@ -32,31 +33,67 @@ function relatedLines(shown: TableShown, property: Property): Choice[] {
   }));
 }
 
+/* the list that is open under a cell, told of the table as it is drawn again */
+let openList: ((shown: TableShown) => void) | null = null;
+/** Draws the list of a relation that is open anew with the table: what it offers may have come since it was opened, as
+    the rows of another table that was still on its way. */
+export const followTable = (shown: TableShown): void => openList?.(shown);
+
+/* The picker of a relation of a table, with what it can name as the table has it now. */
+const RelatedPicker = (props: {
+  shown: TableShown;
+  property: Property;
+  row: Row;
+  done: () => void;
+}): ComponentChild => {
+  const { property, row, done } = props;
+  const [shown, follow] = useState(props.shown);
+  useEffect(() => {
+    const own = (now: TableShown): void => {
+      if (now.item.id === shown.item.id) {
+        follow(now);
+      }
+    };
+    openList = own;
+    return () => {
+      if (openList === own) {
+        openList = null;
+      }
+    };
+  }, []);
+  const rows = shown.related(property).kind === 'rows';
+  const many = holdsMany(property);
+  return h(Picker, {
+    lines: relatedLines(shown, property),
+    holds: listOf(valueOf(row, property)),
+    many,
+    asks: rows ? 'Search for a row, or type a new one' : 'Search for an item',
+    none: many ? undefined : 'Nothing',
+    choose: (id, chosen) => {
+      shown.act(table => (chosen ? addItem : removeItem)(table, [row.id], property.id, id));
+    },
+    make: rows
+      ? name => {
+          const id = shown.makes(property, row.id, name);
+          return id ? { id, label: name } : undefined;
+        }
+      : undefined,
+    done,
+  });
+};
+
 /* The list of what a relation can name, under its cell, searched by what each shows as. A relation that holds one is
    given the one that is chosen; any other ticks what it holds. A name that is typed where it names rows of a table
    makes a row there. */
 export function pickRelated(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
-  const rows = shown.related(property).kind === 'rows';
-  const many = holdsMany(property);
   shown.host.shell.popup(
     () =>
-      h(Picker, {
-        lines: relatedLines(shown, property),
-        holds: listOf(valueOf(row, property)),
-        many,
-        asks: rows ? 'Search for a row, or type a new one' : 'Search for an item',
-        none: many ? undefined : 'Nothing',
-        choose: (id, chosen) => {
-          shown.act(table => (chosen ? addItem : removeItem)(table, [row.id], property.id, id));
-        },
-        make: rows
-          ? name => {
-              const id = shown.makes(property, row.id, name);
-              return id ? { id, label: name } : undefined;
-            }
-          : undefined,
+      h(RelatedPicker, {
+        shown,
+        property,
+        row,
         done: () => {
           shown.host.shell.closePopup();
           cell.focus();

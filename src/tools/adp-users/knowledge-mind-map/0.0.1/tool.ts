@@ -29,6 +29,7 @@ export const offered = 1;
 export const needs = [
   { tool: 'ide-shell' },
   { tool: 'ide-properties' },
+  { tool: 'ide-problems' },
   { tool: 'ide-symbols' },
   { tool: 'ide-links' },
   { tool: 'ide-collaboration' },
