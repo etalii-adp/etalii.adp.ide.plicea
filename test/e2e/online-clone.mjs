@@ -6,7 +6,7 @@
 import { build } from 'esbuild';
 import { toolSources } from '../../scripts/tools.mjs';
 import { execFileSync } from 'node:child_process';
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { join, resolve } from 'node:path';
@@ -122,24 +122,28 @@ export async function standIn() {
   await cp('examples', join(source, 'examples'), { recursive: true });
   const git = (...args) => execFileSync('git', args, { cwd: source, encoding: 'utf8' });
   git('init', '--quiet', '--initial-branch=develop');
-  git('add', '.');
-  git(
-    '-c',
-    'commit.gpgsign=false',
-    '-c',
-    'user.name=T',
-    '-c',
-    'user.email=t@e.t',
-    'commit',
-    '--quiet',
-    '-m',
-    'The examples as published',
-  );
-  const commit = git('rev-parse', 'HEAD').trim();
+  const published = message => {
+    git('add', '.');
+    const who = ['-c', 'commit.gpgsign=false', '-c', 'user.name=T', '-c', 'user.email=t@e.t'];
+    git(...who, 'commit', '--quiet', '-m', message);
+    return git('rev-parse', 'HEAD').trim();
+  };
+  /* a version from before the newest example, for a visitor who was here then */
+  const list = join(source, 'examples/examples.yaml');
+  const listed = await readFile(list, 'utf8');
+  const newest = listed.lastIndexOf('\n  - id: ');
+  const folder = /^ +folder: (.+)$/m.exec(listed.slice(newest))[1];
+  await writeFile(list, listed.slice(0, newest + 1));
+  await rm(join(source, 'examples', folder), { recursive: true });
+  const earlier = published('The examples as published before');
+  await writeFile(list, listed);
+  await cp(join('examples', folder), join(source, 'examples', folder), { recursive: true });
+  const commit = published('The examples as published');
   const served = await relayed(source, { hosts: 'github.com', upstreamOf: () => hosting.url });
   const relay = served.url.replace('/etalii-adp/etalii.adp.ide.plicea.git', '');
   return {
     commit,
+    earlier,
     relay,
     served,
     hosting,
@@ -403,6 +407,50 @@ export async function onlineWizard(context, site, newPage, stand) {
     'Smart Charging Strategy 2',
     'the copy that opens',
     30000,
+  );
+}
+
+/* A visitor who was here before the newest example was published comes back: the wizard offers it, and what they changed
+   and did not commit is still there (FR-022). */
+export async function onlineReturning(context, site, newPage, stand) {
+  const offered = async page => {
+    await page.goto(stand.address(site, 'wizard/', page.version));
+    await drawn(page);
+    await page.locator('.wz-ex').first().waitFor({ timeout: 30000 });
+    return page.locator('.wz-ex b').allInnerTexts();
+  };
+  const page = await newPage(context);
+  page.version = stand.earlier;
+  await signedUp(page, stand, site, { commit: stand.earlier });
+  const before = await offered(page);
+  await page.goto(stand.address(site, 'ide/', stand.earlier));
+  await drawn(page);
+  await expand(page, 'Atlas Platform');
+  await expand(page, 'Ingestion');
+  await row(page, 'Pipelines').click();
+  await page.keyboard.press('F2');
+  await typed(page, 'Pipelines of mine');
+  await page.keyboard.press('Enter');
+  await row(page, 'Pipelines of mine').waitFor();
+  await quiet(page, 20000);
+
+  page.version = stand.commit;
+  const after = await offered(page);
+  equal(after.slice(0, -1), before, 'the examples of before');
+  equal(after.at(-1), 'Four years left', 'the example that is new');
+  await page.goto(stand.address(site));
+  await drawn(page);
+  await expand(page, 'Atlas Platform');
+  await expand(page, 'Ingestion');
+  await row(page, 'Pipelines of mine').waitFor({ timeout: 30000 });
+  if (!(await page.locator('[data-panel="git"]').isVisible())) {
+    await page.locator('.stripe [data-tw="git"]').click();
+  }
+  await becomes(
+    async () => /The examples as published(?! before)/.test(await page.locator('[data-panel="git"]').innerText()),
+    true,
+    'the newest version in the log',
+    15000,
   );
 }
 

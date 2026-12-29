@@ -7,6 +7,9 @@ import { useRef, useLayoutEffect } from 'preact/hooks';
 
 const LINES = '.tx > .ac';
 
+/* the scrollbars that were put where the texts of their group are */
+const placed = new WeakSet<HTMLElement>();
+
 /* how far the texts of a group are moved across, kept on the element they are all in as --across */
 export function moveTo(room: HTMLElement, group: string, left: number, from?: HTMLElement): void {
   room.style.setProperty('--across', `${left}px`);
@@ -14,7 +17,18 @@ export function moveTo(room: HTMLElement, group: string, left: number, from?: HT
     if (bar !== from && bar.scrollLeft !== left) {
       bar.scrollLeft = left;
     }
+    placed.add(bar);
   }
+}
+
+/* How far the texts of a group are to be moved across when they are drawn again. A scrollbar says that it was moved
+   only with the next frame: one that stands elsewhere than it was put was moved by a person just before, and is
+   followed rather than put back. One at its start says nothing, as a document that was away has it there. */
+function leftOf(room: HTMLElement, group: string): number {
+  const kept = Number.parseFloat(room.style.getPropertyValue('--across')) || 0;
+  const bars = [...room.querySelectorAll<HTMLElement>(`.ac-bar[data-across="${group}"]`)];
+  const moved = bars.find(bar => placed.has(bar) && bar.scrollLeft > 0 && Math.abs(bar.scrollLeft - kept) > 1);
+  return moved ? moved.scrollLeft : kept;
 }
 
 /* the widest a line of the group is past the side it is shown in, in pixels: 0 where every line fits */
@@ -57,8 +71,8 @@ export function useAcross({ group, room }: { group: string; room: string }): {
     if (!own || !inner || !around) {
       return;
     }
+    const left = leftOf(around, group);
     inner.style.width = `${own.clientWidth + overflowOf(around)}px`;
-    const left = Number.parseFloat(around.style.getPropertyValue('--across')) || 0;
     const most = Math.max(0, inner.offsetWidth - own.clientWidth);
     moveTo(around, group, Math.min(left, most));
     /* the first scrollbar of the group takes the wheel for all of them */

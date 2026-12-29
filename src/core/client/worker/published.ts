@@ -4,19 +4,16 @@
    - none: the published commit is cloned, one commit deep, through the relay, and the visitor works on a branch of
      their own, `showcase`, made from it;
    - current: the clone already holds the page's commit, and nothing is asked of the network;
-   - updating: a newer commit is fetched, and the visitor's commits are replayed on it one by one, with what they had
-     not committed set aside before and put back after;
-   - differs: a replay met a conflict, so the visitor's branch stays exactly as it was and the record says so, until a
-     later replay succeeds or the visitor starts over.
-
-   git's work is done by the browser's git (cherry-pick, reset, patch and apply), so the replay is what the
-   program would do with git; only the clone and the fetch by a commit's id are isomorphic-git's calls of their own. */
+   - updating: a newer commit is fetched, and the visitor's commits and what they had not committed are put on it
+     (replay.ts);
+   - differs: the publication and the visitor changed the same part of a file, so that file is the visitor's, the rest
+     is the publication's, and the record says so until a newer publication or a start over. */
 import { nth, perhaps } from '../../platform/present';
 import { ignored } from '../../log';
 import git from 'isomorphic-git';
-import type { Git } from '../../git/port';
 import type { BrowserGitSettings, RunnerFs } from '../../git/browser';
 import { FIRST_VISIT, LATER_VISIT, patient } from './patient';
+import { replay } from './replay';
 
 /** The visitor's branch (data-model.md). This name, the database `plicea-showcase`, the record `showcase.json`, the
     worker's name and the visitor's address `visitor@showcase.plicea.net` are kept in visitors' browsers from before the
@@ -33,8 +30,10 @@ export interface CloneRecord {
   branch: typeof BRANCH;
   /** the oldest commit fetched so far */
   deepest: string;
-  /** set when a newer publication could not be placed under the visitor's work */
+  /** set where a file is the visitor's though the publication changed it too */
   differs?: boolean;
+  /** set while a newer publication is put under the visitor's work, and left where that did not finish */
+  begun?: boolean;
 }
 /** Who the visitor's commits are by until they say otherwise (FR-012). */
 /** The keys of the settings that name the author of the visitor's commits (FR-012): those of the Settings dialog's page
@@ -55,8 +54,6 @@ export interface Published {
   /** the relay that reaches it */
   through: string;
   headers?: Record<string, string>;
-  /** the browser's git on the same file system */
-  git: Git;
   /** the folder of the clone */
   dir: string;
   /** the file of the record */
@@ -65,7 +62,7 @@ export interface Published {
   waits?: readonly number[];
 }
 
-export type Outcome = 'cloned' | 'current' | 'updated' | 'differs';
+export type Outcome = 'cloned' | 'current' | 'updated';
 
 const text = (data: unknown): string =>
   typeof data === 'string' ? data : new TextDecoder().decode(data as Uint8Array);
@@ -131,79 +128,26 @@ async function cloneAt(p: Published, commit: string): Promise<CloneRecord> {
   return keep(p, { format: 1, published: commit, branch: BRANCH, deepest: commit });
 }
 
-/* the visitor's commits on their branch since the published one, the oldest first */
-async function visitorsCommits(p: Published, published: string): Promise<string[]> {
-  const head = await git.resolveRef({ fs: p.fs, dir: p.dir, ref: BRANCH });
-  const mine: string[] = [];
-  let at = head;
-  while (at !== published) {
-    const { commit } = await git.readCommit({ fs: p.fs, dir: p.dir, oid: at });
-    mine.push(at);
-    /* the visitor's own commits have one parent; a merge of theirs is replayed as its first line */
-    if (!commit.parent.length) {
-      break;
-    }
-    at = nth(commit.parent, 0);
-  }
-  return mine.reverse();
-}
-
-/* the files git tracks that differ from the last commit, staged or not */
-async function uncommitted(p: Published): Promise<string[]> {
-  const matrix = await git.statusMatrix({ fs: p.fs, dir: p.dir });
-  return matrix.filter(([, head, work, stage]) => head === 1 && (work !== 1 || stage !== 1)).map(([path]) => path);
-}
-
 async function replayOn(
   p: Published,
   record: CloneRecord,
   commit: string,
 ): Promise<{ outcome: Outcome; record: CloneRecord }> {
   await git.fetch({ ...at(p, LATER_VISIT), ref: commit, depth: 1, singleBranch: true, tags: false });
-  const head = await git.resolveRef({ fs: p.fs, dir: p.dir, ref: BRANCH });
-  const mine = await visitorsCommits(p, record.published);
-  /* what was not committed, set aside as a patch, as the program's shelf does */
-  const changed = await uncommitted(p);
-  const patch = changed.length ? await p.git.patch(p.dir, changed) : undefined;
-  const patchFile = `${p.record}.patch`;
-  if (patch?.length) {
-    await p.fs.promises.writeFile(patchFile, patch);
-  }
-  const putBack = async () => {
-    if (!patch?.length) {
-      return;
-    }
-    await p.git.apply(p.dir, patchFile).catch(ignored('client/worker/published'));
-    await p.fs.promises.rm(patchFile, { force: true });
-  };
-  await p.git.reset(p.dir, 'hard', head);
-  await p.git.switchDetached(p.dir, commit);
-  for (const oid of mine) {
-    try {
-      await p.git.cherryPick(p.dir, oid);
-    } catch {
-      /* a conflict: everything goes back as it was, and the record says the visitor's work differs */
-      await p.git.cherryPickGoing(p.dir, 'abort').catch(ignored('client/worker/published'));
-      await p.git.switch(p.dir, BRANCH);
-      await p.git.reset(p.dir, 'hard', head);
-      await putBack();
-      return { outcome: 'differs', record: await keep(p, { ...record, differs: true }) };
-    }
-  }
-  const replayed = await git.resolveRef({ fs: p.fs, dir: p.dir, ref: 'HEAD' });
-  await git.writeRef({ fs: p.fs, dir: p.dir, ref: `refs/heads/${BRANCH}`, value: replayed, force: true });
-  await git.writeRef({
+  /* said before the first file moves, and kept: a browser that closes halfway goes on from there */
+  await keep(p, { ...record, begun: true });
+  const { kept } = await replay({
     fs: p.fs,
     dir: p.dir,
-    ref: 'HEAD',
-    value: `refs/heads/${BRANCH}`,
-    symbolic: true,
-    force: true,
+    from: record.published,
+    to: commit,
+    branch: BRANCH,
+    published: PUBLISHED,
+    begun: !!record.begun,
+    aside: `${p.record}.patch`,
   });
-  await putBack();
-  await git.writeRef({ fs: p.fs, dir: p.dir, ref: `refs/heads/${PUBLISHED}`, value: commit, force: true });
   const next: CloneRecord = { format: 1, published: commit, branch: BRANCH, deepest: commit };
-  return { outcome: 'updated', record: await keep(p, next) };
+  return { outcome: 'updated', record: await keep(p, kept ? { ...next, differs: true } : next) };
 }
 
 /** Fetches `more` commits further back than the oldest one held, for the log (research R4: an absolute depth). */

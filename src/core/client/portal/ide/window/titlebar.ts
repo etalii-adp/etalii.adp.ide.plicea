@@ -24,15 +24,13 @@ import { undo } from '../undo';
 import { openSwitcher } from '../documents/switcher';
 import { present } from '../../../../platform/present';
 
-/* true while an answer of the storage takes long enough to say so */
-let waiting = false;
 /* what the status bar says of the storage, when it is not simply there */
 export const storageNote = (): string =>
   pageStorage().state === 'offline'
     ? 'Storage offline'
     : pageStorage().state === 'connecting'
       ? 'Connecting to the storage…'
-      : waiting
+      : pageStorage().waiting
         ? 'Waiting for the storage…'
         : pageStorage().notice;
 
@@ -279,10 +277,7 @@ export function mountTitlebar(): void {
     );
   };
 
-  pageStorage().onWaiting(on => {
-    waiting = on;
-    mine.changed();
-  });
+  pageStorage().onWaiting(mine.changed);
   pageStorage().onState(mine.changed);
   pageStorage().onNotice(mine.changed);
 

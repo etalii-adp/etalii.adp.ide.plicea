@@ -117,7 +117,6 @@ const made = () =>
     http,
     address: ADDRESS,
     through: relay + PATH,
-    git: browser,
     dir: '/plicea',
     settings: '/settings',
     opens: 'examples/atlas-platform',

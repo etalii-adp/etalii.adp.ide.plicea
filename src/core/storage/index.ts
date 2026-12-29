@@ -291,6 +291,9 @@ export class Storage {
     return this.link.startOver();
   }
   /* told when an answer takes long enough to say so, and when it is there */
+  get waiting(): boolean {
+    return this.link.waiting;
+  }
   onWaiting(listener: (waiting: boolean) => void): () => void {
     return this.link.onWaiting(listener);
   }

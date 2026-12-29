@@ -11,8 +11,8 @@ import type { Work } from './work';
 import { textOrder } from '../../platform/texts/order';
 import { nth } from '../../platform/present';
 
-/* the text a patch of one file makes of the text it was made from */
-function applyHunks(base: string, part: string): string {
+/** The text a patch of one file makes of the text it was made from. */
+export function applyHunks(base: string, part: string): string {
   const lines = base === '' ? [] : base.replace(/\n$/, '').split('\n');
   const endedBefore = base === '' || base.endsWith('\n');
   const out: string[] = [];
