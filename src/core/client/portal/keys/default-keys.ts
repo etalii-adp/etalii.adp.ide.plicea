@@ -62,6 +62,9 @@ export const DEFAULT_KEYS = {
      Open in Right Split from the Explorer */
   splitRight: 'Ctrl+\\',
   openInRightSplit: 'Shift+Enter',
+  /* the Switcher (ide/documents/switcher.ts), backwards with Shift: a browser keeps Ctrl+Tab to itself unless the page
+     is in full screen, so its window has a second key */
+  switcher: 'Ctrl+Tab, Alt+Q',
   /* the commands of the cells of a notebook (etalii.adp spec 123, FR-028), as Jupyter has them while cells are chosen
      rather than typed in; two presses written with a space between ("D D") are the same key twice in a row */
   cellAbove: 'A',
@@ -162,6 +165,7 @@ export const COMMAND_NAMES: Record<Command, string> = {
   contextMenu: 'Show Context Menu',
   splitRight: 'Split Right',
   openInRightSplit: 'Open in Right Split',
+  switcher: 'Switcher',
   cellAbove: 'Insert Cell Above',
   cellBelow: 'Insert Cell Below',
   deleteCells: 'Delete Cells',
