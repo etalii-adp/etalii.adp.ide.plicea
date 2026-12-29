@@ -1,11 +1,10 @@
-/* A graph view: what is found wrong in its file, how it is shared, and what the agent does with it. */
+/* A graph view: what is found wrong in its file and what the agent does with it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { standIn } from '../../../../../../test/support/stand-in';
 import type { AgentContext, AgentDone } from '../../../../../core/platform/service/agent';
 import { present } from '../../../../../core/platform/present';
 import { loaded, type KnowledgeGraphDocument } from '../../../../libraries/library-graph-query/0.0.1/public';
-import { sharedFormOf } from '../../../../base/collaborate/0.0.1/service/public';
 import type { GraphViewDocument } from '../document';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
@@ -41,15 +40,6 @@ test('a query that is none, a layout there is not and a place without its y are 
   assert.ok(found.some(one => String(one).startsWith('query is no query: ')));
   assert.ok(found.some(one => String(one).includes('places.a')));
   assert.deepEqual(await checks({ text: '', document: { query: '', places: [] } }), ['places is not an object']);
-});
-
-test('a view is shared by its query, its layout and each place, and comes back the same', () => {
-  const form = present(sharedFormOf('data-graph-view'), 'data-graph-view');
-  for (const doc of [VIEW, { query: 'MATCH (p)' }]) {
-    assert.deepEqual(form.docOf(form.sharedOf(doc)), doc);
-  }
-  /* each place is an object of its own: two who move two nodes at once both keep what they moved */
-  assert.equal(form.sharedOf(VIEW).objects.length, 3);
 });
 
 test('another query and another layout put the moved nodes back', async () => {

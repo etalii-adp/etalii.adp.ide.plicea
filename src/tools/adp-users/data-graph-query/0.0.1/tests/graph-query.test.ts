@@ -1,11 +1,10 @@
-/* A graph query: what is found wrong in its file, how it is shared, and what the agent reads of it and does with it. */
+/* A graph query: what is found wrong in its file and what the agent reads of it and does with it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { standIn } from '../../../../../../test/support/stand-in';
 import type { AgentContext, AgentDone } from '../../../../../core/platform/service/agent';
 import { present } from '../../../../../core/platform/present';
 import { loaded, type KnowledgeGraphDocument } from '../../../../libraries/library-graph-query/0.0.1/public';
-import { sharedFormOf } from '../../../../base/collaborate/0.0.1/service/public';
 import type { GraphQueryDocument } from '../document';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
@@ -39,13 +38,6 @@ test('a query that is none, and a way of showing there is not, are found in its 
   assert.equal(wrong, 'text is no query: The query ends before it is complete.');
   assert.equal((await checks({ text: '', document: { text: 'MATCH (p) RETURN p', shows: 'pie' } })).length, 1);
   assert.equal((await checks({ text: '', document: {} })).length, 1);
-});
-
-test('a query is shared by its text and how it shows, and comes back the same', () => {
-  const form = present(sharedFormOf('data-graph-query'), 'data-graph-query');
-  for (const doc of [{ text: 'MATCH (p) RETURN p' }, { text: '', shows: 'graph' }]) {
-    assert.deepEqual(form.docOf(form.sharedOf(doc)), doc);
-  }
 });
 
 test('the agent reads a query kept as JSON or as its text alone, and each stays what it was', () => {

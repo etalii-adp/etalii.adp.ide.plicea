@@ -94,8 +94,9 @@ export function recipesMade({
     );
     return question ? among.filter(size => !question.sizes?.length || question.sizes.includes(size)) : among;
   };
-  /* the kind of a file of a template whose ending no kind of its own has */
-  const OTHER = WIZARD.find(part => part.otherFile)?.otherFile ?? 'structure-file';
+  /* The kind of a file of a template whose ending no kind of its own has. Where the tool that brings it is taken away it
+     is the name of no kind, so that a recipe that needs it is not offered. */
+  const OTHER = WIZARD.find(part => part.otherFile)?.otherFile ?? ('' as KindName);
   /* what the elements of the recipes start with, by where each is (startPlace) */
   const STARTS = new Map<string, ElementStart>();
   const MAKING: WizardMaking = {
