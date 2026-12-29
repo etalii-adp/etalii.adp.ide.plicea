@@ -166,6 +166,34 @@ function kept(doc: Doc, list: DeepReadonly<TableFilter[]>, match: 'all' | 'any',
 
 /* ---- the sorts ---- */
 
+/* What a rollup shows as a number, so that two compare: a number, a share or a count of days by its number, and a day or
+   a moment by when it is; nothing for any other text. */
+const FIGURE = /^(-?\d+(?:\.\d+)?)(?:%| days?)?$/;
+
+const DATED = /^\d{4}-\d{2}-\d{2}(?:T.*)?$/;
+
+const figure = (text: string): number | undefined => {
+  const number = FIGURE.exec(text)?.[1];
+  const at = number === undefined ? (DATED.test(text) ? moment(text) : Number.NaN) : Number(number);
+  return Number.isNaN(at) ? undefined : at;
+};
+
+/* What each row is sorted by for a rollup, which holds nothing itself: the first of what it shows, as numbers where
+   every row that shows something shows one, and otherwise as a text ignoring case. A row it shows nothing for has none. */
+function rolledKeys(rows: readonly Row[], property: Property, named: Named): ReadonlyMap<string, string | number> {
+  const texts = rows.flatMap(row => {
+    const first = named.rolled?.(property, row)[0];
+    return first ? [[row.id, first] as const] : [];
+  });
+  const figures = texts.flatMap(([id, text]) => {
+    const number = figure(text);
+    return number === undefined ? [] : [[id, number] as const];
+  });
+  return new Map<string, string | number>(
+    figures.length === texts.length ? figures : texts.map(([id, text]) => [id, text.toLowerCase()] as const),
+  );
+}
+
 /* How the values two rows have for a property compare, by the sort of its type: a text ignoring case, numbers as
    numbers, unchecked first, moments in time, options in their order (by the first where a row has several), a
    relation by the title of the first related row, and a link by the name of its item. */
@@ -195,6 +223,10 @@ function compared(doc: Doc, a: Row, b: Row, property: Property, named: Named): n
   }
 }
 
+/* two keys of a rollup, which are both numbers or both texts */
+const inOrder = (left: TableValue | undefined = '', right: TableValue | undefined = ''): number =>
+  left < right ? -1 : left > right ? 1 : 0;
+
 /* The rows a view shows, in its order: those that pass its filter and hold what is searched for, by its sorts, the
    first first. A row without a value for a sort is last in both directions; a checkbox without a tick is unchecked.
    Rows the sorts do not tell apart stay in the order of the table. */
@@ -210,17 +242,23 @@ export function rowsIn(doc: Doc, view: View | undefined, search = '', named: Nam
   );
   const sorts = (view?.sorts ?? []).flatMap(sort => {
     const property = doc.properties.find(one => one.id === sort.property);
-    return property ? [{ property, descending: sort.direction === 'descending' }] : [];
+    if (!property) {
+      return [];
+    }
+    const keys = property.type === 'rollup' ? rolledKeys(rows, property, named) : undefined;
+    return [{ property, keys, descending: sort.direction === 'descending' }];
   });
   if (!sorts.length) {
     return rows;
   }
   return [...rows].sort((a, b) => {
-    for (const { property, descending } of sorts) {
-      const [none, other] =
-        property.type === 'checkbox' ? [false, false] : [isEmpty(valueOf(a, property)), isEmpty(valueOf(b, property))];
+    for (const { property, keys, descending } of sorts) {
+      const [left, right] = keys ? [keys.get(a.id), keys.get(b.id)] : [valueOf(a, property), valueOf(b, property)];
+      const [none, other] = property.type === 'checkbox' ? [false, false] : [isEmpty(left), isEmpty(right)];
       const order =
-        none || other ? Number(none) - Number(other) : compared(doc, a, b, property, named) * (descending ? -1 : 1);
+        none || other
+          ? Number(none) - Number(other)
+          : (keys ? inOrder(left, right) : compared(doc, a, b, property, named)) * (descending ? -1 : 1);
       if (order) {
         return order;
       }

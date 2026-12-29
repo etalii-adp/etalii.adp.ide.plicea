@@ -383,6 +383,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Busy doing nothing',
       'The missing tool',
       'Look again',
+      'Repair café',
     ],
     'the examples offered',
   );

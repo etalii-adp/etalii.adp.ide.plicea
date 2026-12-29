@@ -14,6 +14,7 @@ export {
   AI_WAVE,
   BUSY,
   LOOK_AGAIN,
+  REPAIR_CAFE,
   everyPart,
   examples,
   FIELD_SERVICE,

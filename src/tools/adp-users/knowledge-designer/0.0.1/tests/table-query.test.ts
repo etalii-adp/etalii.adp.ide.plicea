@@ -342,6 +342,24 @@ test('each type sorts in its order, and a row without a value is last in both di
   both('about', ['r3', 'r1', 'r2', 'r4', 'r5'], ['r1', 'r3', 'r2', 'r4', 'r5']);
 });
 
+test('a rollup sorts by what it shows: figures and days as such, texts ignoring case, a row it shows nothing for last', () => {
+  const doc = risks();
+  doc.properties.push({ id: 'rolled', name: 'Rolled', type: 'rollup' });
+  const order = (texts: Record<string, string[]>, direction?: 'descending'): string[] =>
+    rowsIn(doc, { id: 'v', name: 'V', sorts: [{ property: 'rolled', ...(direction ? { direction } : {}) }] }, '', {
+      ...named,
+      rolled: (_, row) => texts[row.id] ?? [],
+    }).map(row => row.id);
+  const numbers = { r1: ['10'], r2: ['9'], r4: ['-1.5'], r5: ['100'] };
+  assert.deepEqual(order(numbers), ['r4', 'r2', 'r1', 'r5', 'r3']);
+  assert.deepEqual(order(numbers, 'descending'), ['r5', 'r1', 'r2', 'r4', 'r3']);
+  assert.deepEqual(order({ r1: ['100%'], r2: ['20%'], r3: ['3%'] }), ['r3', 'r2', 'r1', 'r4', 'r5']);
+  assert.deepEqual(order({ r1: ['12 days'], r2: ['1 day'], r3: ['3 days'] }), ['r2', 'r3', 'r1', 'r4', 'r5']);
+  assert.deepEqual(order({ r1: ['2026-12-01'], r2: ['2025-12-31'] }), ['r2', 'r1', 'r3', 'r4', 'r5']);
+  /* one text among numbers makes them all texts */
+  assert.deepEqual(order({ r1: ['beta'], r2: ['Alpha', 'Zeta'], r3: ['10'] }), ['r3', 'r2', 'r1', 'r4', 'r5']);
+});
+
 test('the first sort sorts first, and a sort that names a property that is gone is left out', () => {
   assert.deepEqual(sorted({ property: 'handled' }, { property: 'chance', direction: 'descending' }), [
     'r3',

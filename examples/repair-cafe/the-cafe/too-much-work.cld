@@ -1,0 +1,27 @@
+variables:
+  - { id: 38qh01kmtojk2ltf6zliwvoc2, name: "Things waiting", x: 0, y: 10, inspect: empty }
+  - { id: 8epcyxpaaocq73vbe7oaxgb6o, name: Tiredness, x: 465, y: 320 }
+  - { id: 3pbz9ai2yskag78olf6hpf16m, name: "Hours per volunteer", x: 496, y: 8 }
+  - { id: 9z3xjzgifw90v8qlkeczdn2a8, name: Pressure, x: 246, y: -157 }
+  - { id: 3h87nihart8yw6gsx16f582pj, name: "Volunteers who stay", x: 12, y: 321 }
+  - { id: epgajkj144cbqeip57gn5dy1z, name: "Things brought in", x: -300, y: -110, pressure: 0.8 }
+  - { id: 8ux087dipjwipkrxjcxs2iyi0, name: "Ask for longer hours", x: 650, y: -110, pressure: 0 }
+  - { id: d4dcqwfyd8c84q373em78wadb, name: "Visitors who can repair", x: -330, y: 70 }
+  - { id: dtnym0rkk4gj4jdqnwa21e4k3, name: "Teach visitors", x: -310, y: 250, pressure: 0 }
+links:
+  - { from: 0, to: 3, sign: "+" }
+  - { from: 3, to: 2, sign: "+" }
+  - { from: 2, to: 0, sign: "-" }
+  - { from: 2, to: 1, sign: "+", delay: true }
+  - { from: 1, to: 4, sign: "-" }
+  - { from: 4, to: 0, sign: "-" }
+  - { from: 5, to: 0, sign: "+" }
+  - { from: 6, to: 2, sign: "+" }
+  - { from: 8, to: 7, sign: "+", delay: true }
+  - { from: 7, to: 0, sign: "-" }
+loops:
+  - { id: 2xbnzzc8otyvg96to3ft0vucs, name: "Work harder", type: B, x: 311, y: -50, members: [38qh01kmtojk2ltf6zliwvoc2, 9z3xjzgifw90v8qlkeczdn2a8, 3pbz9ai2yskag78olf6hpf16m] }
+  - { id: bkm3hijd7ro5w9cuw7se98ou5, name: "Burning out", type: R, x: 318, y: 192, members: [38qh01kmtojk2ltf6zliwvoc2, 9z3xjzgifw90v8qlkeczdn2a8, 3pbz9ai2yskag78olf6hpf16m, 8epcyxpaaocq73vbe7oaxgb6o, 3h87nihart8yw6gsx16f582pj] }
+scenarios:
+  - { id: 6mahm3bnil61u5copxdoszbkj, name: "Longer hours", values: [{ variable: 8ux087dipjwipkrxjcxs2iyi0, pressure: 1 }] }
+  - { id: 09pi4m7dmaa3guzguck0wd2kp, name: "Teach visitors", values: [{ variable: dtnym0rkk4gj4jdqnwa21e4k3, pressure: 1 }] }

@@ -123,6 +123,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/busy-doing-nothing',
       'examples/the-missing-tool',
       'examples/look-again',
+      'examples/repair-cafe',
     ],
     commit: '',
     userPortal: '../',

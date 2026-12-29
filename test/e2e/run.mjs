@@ -2095,7 +2095,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
         ),
       );
   assert(
-    (await page.locator('.wz-ex').count()) === 19 &&
+    (await page.locator('.wz-ex').count()) === 20 &&
       (await whole()) &&
       (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
       (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
@@ -6620,8 +6620,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again`,
-    'the wizard does not offer its nineteen examples',
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café`,
+    'the wizard does not offer its twenty examples',
   );
   /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
@@ -7751,6 +7751,38 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
     RISKS['no-tariff'],
   );
   is(await rolled(), ['2027-04-01']);
+  /* a view sorts by what a rollup shows, a row it shows nothing for last in both directions */
+  const earliest = () =>
+    tool
+      .locator('tbody tr[data-el]')
+      .evaluateAll(list => list.map(line => line.querySelector('.km-rollup')?.textContent ?? ''));
+  const inOrder = async (what, wanted) => {
+    await page
+      .waitForFunction(
+        expected =>
+          JSON.stringify(
+            [...document.querySelectorAll('#doc tbody tr[data-el]')].map(
+              line => line.querySelector('.km-rollup')?.textContent ?? '',
+            ),
+          ) === JSON.stringify(expected),
+        wanted,
+        { timeout: 3000 },
+      )
+      .catch(() => undefined);
+    is(await earliest(), wanted, what);
+  };
+  const dates = (await earliest()).filter(Boolean).sort();
+  assert(new Set(dates).size > 1, `The dates do not tell the rows apart: ${dates.join(' ')}`);
+  const nothing = Array.from({ length: (await earliest()).length - dates.length }, () => '');
+  await tool.locator('#km-settings').click();
+  await page.locator('body > .menu .mi', { hasText: 'Sort' }).click();
+  await tool.locator('.km-sort [data-drop="0"]').click();
+  await tool.locator('[data-add="sort"]').click();
+  await page.locator('body > .menu .mi', { hasText: 'Dates' }).click();
+  await inOrder('the rows sorted by a rollup', [...dates, ...nothing]);
+  await tool.locator('[data-direction="0"]').selectOption('descending');
+  await inOrder('the rows sorted by a rollup, descending', [...dates.toReversed(), ...nothing]);
+  await page.keyboard.press('Escape');
   /* of the row itself it shows the hierarchical name: here, of a row that is under none, its own name */
   await tool.locator('#km-property').click();
   await dialog.waitFor();
