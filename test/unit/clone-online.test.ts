@@ -123,6 +123,7 @@ before(async () => {
       'examples/just-one-wall',
       'examples/busy-doing-nothing',
       'examples/the-missing-tool',
+      'examples/look-again',
     ],
     commit: published,
     userPortal: '../',
