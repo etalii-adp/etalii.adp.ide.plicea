@@ -953,6 +953,7 @@ flows: []
 | Timeline | `<name>.tml` | The same file with JSON in it |
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
+| Tension Graph | `<name>.tg` | |
 | Gartner Technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
@@ -988,6 +989,34 @@ passages:
 | `passages[].kind` | `sentence`, `paragraph` or `text` |
 
 A passage has no place on the page in the file: it is found by what it says, on its page first and then on every other, whatever spaces, line ends and hyphens at a line end are between its words. So a newer edition of the PDF file can take the place of the old one, and each passage is where its words are now. One whose words are gone is kept, and is a row in the Problems, as is a PDF file that is not there, is none, or is locked with a password.
+
+### 19.2 A Tension Graph: what people want of the same values
+
+A Tension Graph (`adp/knowledge-tension-graph`) is one `<name>.tg` file, which holds the document alone:
+
+```yaml
+values:
+  - { id: 6f1p7x0c2m9k4d8s5t3w1y7zb, name: "Heating", low: "off", high: "full", at: 50 }
+  - { id: 2k8r5v1n7q0j3h6g9f4d8s1ax, name: "Energy bill", low: "low", high: "high", at: 50 }
+parties:
+  - { id: 9w3e6r1t8y5u2i7o0p4a1s6df, name: "Desk by the window" }
+  - { id: 4z7x1c9v5b2n8m3l6k0j7h2gq, name: "Budget", need: true }
+wishes:
+  - { id: 1q5w9e3r7t2y6u0i4o8p1a5sd, party: 9w3e6r1t8y5u2i7o0p4a1s6df, value: 6f1p7x0c2m9k4d8s5t3w1y7zb, wants: 80, room: 10, strength: 3, because: "It is cold there." }
+influences:
+  - { id: 7m2n6b0v4c8x3z9l5k1j6h2gf, from: 6f1p7x0c2m9k4d8s5t3w1y7zb, to: 2k8r5v1n7q0j3h6g9f4d8s1ax, effect: 70, certainty: known }
+attempts: []
+```
+
+| Key | What it holds |
+| --- | --- |
+| `values[]` | What the question is about, in their order round the wheel: `low` and `high` say what its two ends are, `at` where it is set, from 0 to 100, and `decided` is `true` where somebody decided it |
+| `parties[]` | Who has a stake; `need` is `true` for a need of the situation, which nobody speaks for |
+| `wishes[]` | What a party `wants` of a value, from 0 to 100, how much `room` it gives to both sides, from 0 to 50, its `strength`, from 1 to 5, and `because` of what |
+| `influences[]` | A value that follows from another: its `effect` in percent, from -100 to 100, its `certainty` (`known`, `likely` or `guess`), and who `claimed` it |
+| `attempts[]` | A setting that was kept: its `name` and its `settings`, a value and where it was |
+
+Who is satisfied, who is left out and where a value is that follows from others is worked out and never written. A wish, an influence or an attempt that names a value or a party that is not there is a warning in the Problems.
 
 ## 20. An image: a picture file as it is
 

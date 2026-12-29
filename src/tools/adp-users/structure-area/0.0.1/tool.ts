@@ -44,6 +44,7 @@ export const kind = {
     'timeline',
     'depgraph',
     'cascade',
+    'tension',
     'orgchart',
     'sankey',
     'abm',

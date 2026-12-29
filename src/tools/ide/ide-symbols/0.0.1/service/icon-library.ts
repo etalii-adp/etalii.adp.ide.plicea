@@ -115,6 +115,9 @@ export const libraryIcons: Record<string, string> = {
     circle(4, 3.75, 1) +
     circle(12, 8, 1) +
     circle(4, 12.25, 1),
+  tension:
+    circle(8, 8, 6.25) +
+    '<path d="M8 1.750v12.500M2.600 4.900l10.800 6.200M2.600 11.100l10.800-6.200"/><path d="M8 4.500l3.200 1.700-.7 3.200L8 12.200 6 9.200l-1.200-3z"/>',
   hypecycle: '<path d="M1.500 13.500c2 0 2.500-11 4-11s1.500 8.500 3.500 8.500 2.500-3 5.500-3.500M1.500 14.500h13"/>',
   hypegraph:
     '<path d="M1.500 2.500h6l1.500 1.500-1.500 1.500h-6zM5 7h7.500L14 8.500 12.500 10H5zM2.500 11.500h5L9 13l-1.500 1.500h-5zM4.500 2.500v3M9 7v3"/>',
@@ -225,7 +228,7 @@ const portfolio: Array<[category: string, icons: string]> = [
   ],
   [
     'Analysis',
-    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behaviour|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
+    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|tension:Tension Graph;wicked problem stakeholders conflict wishes trade-off|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behaviour|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
   ],
   [
     'Web and interface',

@@ -2148,7 +2148,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
   /* what a small switch is, is said while it has the focus */
   await front.locator('[data-opt="react"]').focus();
   assert((await page.locator('.wz-said').innerText()).length > 10, 'a switch does not say what it is');
-  /* all eleven tools of knowledge management are chosen, and the step still shows whole */
+  /* all twelve tools of knowledge management are chosen, and the step still shows whole */
   const knowledge = page.locator('.wz-q', { has: page.locator('legend b:text-is("Knowledge management")') });
   await knowledge.locator('[data-more]').click();
   for (const option of await knowledge.locator('.wz-opt').all()) {
@@ -2156,10 +2156,10 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
   }
   await knowledge.locator('[data-more]').click();
   assert(
-    (await knowledge.locator('.wz-sw.on').count()) === 11 &&
+    (await knowledge.locator('.wz-sw.on').count()) === 12 &&
       (await knowledge.locator('[data-more]').count()) === 0 &&
       (await fits()),
-    'eleven chosen tools of knowledge management do not show at once',
+    'twelve chosen tools of knowledge management do not show at once',
   );
   /* typing leaves what matches, of every question, by every word in any order and case */
   const all = await page.locator('.wz-q').count();
@@ -6515,6 +6515,7 @@ const KNOWLEDGE = [
   ['requirements', 'Requirements', 'Designer', 4],
   ['cascade', 'Failure cascade', 'Diagram', 4],
   ['orgchart', 'Organization structure', 'Diagram', 9],
+  ['tension', 'Tension Graph', 'Diagram', 6],
 ];
 /* opens an item of the Explorer and waits for its tool */
 const openTool = async (page, name) => {
@@ -6533,7 +6534,7 @@ const cutOff = page =>
     return [...surface.querySelectorAll('.kn')].filter(node => node.getBoundingClientRect().left < start).length;
   });
 
-await test('knowledge management: the wizard brings its eleven tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
+await test('knowledge management: the wizard brings its twelve tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
   const page = await newPage(context, errors);
   /* in the browser, where a project the wizard made is still there on the next page */
   await page.goto(site.url + 'projects/index.html?backend=browser');
@@ -6546,7 +6547,7 @@ await test('knowledge management: the wizard brings its eleven tools, each opens
   assert(
     (await question.locator('.wz-opt').evaluateAll(list => list.map(o => o.dataset.opt))).join() ===
       KNOWLEDGE.map(tool => 'km-' + tool[0]).join(),
-    'knowledge management does not offer its eleven tools',
+    'knowledge management does not offer its twelve tools',
   );
   assert(
     (await question.locator('.wz-opt.on').count()) === 0,

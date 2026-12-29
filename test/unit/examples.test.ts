@@ -94,13 +94,14 @@ const TOOLS: Array<[option: string, name: string, kind: string, holds: string]> 
   ['km-requirements', 'Requirements', 'requirements', '## Requirements'],
   ['km-cascade', 'Failure cascade', 'cascade', 'elements'],
   ['km-orgchart', 'Organization structure', 'orgchart', 'units'],
+  ['km-tension', 'Tension Graph', 'tension', 'values'],
 ];
-/* the nine tools the knowledge management example was made with: the cascading dependency graph and the organization
-   structure came after it */
-const EXAMPLE_TOOLS = TOOLS.filter(tool => tool[2] !== 'cascade' && tool[2] !== 'orgchart');
+/* the nine tools the knowledge management example was made with: the cascading dependency graph, the organization
+   structure and the Tension Graph came after it */
+const EXAMPLE_TOOLS = TOOLS.filter(tool => !['cascade', 'orgchart', 'tension'].includes(tool[2]));
 const copy = (name: string, exampleId: string) => ({ name, sizeId: '', optionIds: [], recipeIds: [], exampleId });
 
-test('the wizard asks about knowledge management for every kind of solution, and each of its eleven options brings one tool with a document to start from', async () => {
+test('the wizard asks about knowledge management for every kind of solution, and each of its twelve options brings one tool with a document to start from', async () => {
   const storage = await page();
   for (const size of storage.catalogue.sizes) {
     const question = storage.catalogue.questionsFor(size.id).find(asked => asked.title === 'Knowledge management');
