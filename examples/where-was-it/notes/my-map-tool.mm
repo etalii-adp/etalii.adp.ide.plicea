@@ -1,58 +1,56 @@
 {
   "root": {
-    "id": "57l1jcgwy0mcgl3i8eijwqpp4",
+    "id": "76gvdfj0vp1pocd3jbf8dgcym",
     "text": "My map tool",
     "children": [
       {
-        "id": "b0bk1lv3avlm59jpr4lwmx1y4",
+        "id": "e48580xecsgp9wx2lyo8uoh7w",
         "text": "Map",
         "children": [
           {
-            "id": "78275x32y7i64zrhirfkf1zb6",
-            "text": "My own sketch"
-          }
-        ]
-      },
-      {
-        "id": "4ie9wxd7849hmrj54ceu1pdoq",
-        "text": "Heights",
-        "children": [
+            "id": "50xq7nfn5f5xc1ve8cr9nj7ex",
+            "text": "The real one, every street"
+          },
           {
-            "id": "3tp1l3e2iex2l0esucux7cm0g",
+            "id": "7a8f7yw248rug9dwvbcj6jvjl",
             "text": "See it in 3D"
           }
         ]
       },
       {
-        "id": "bfjo5bdhjbugjqfq9yx74o5n9",
+        "id": "6tkkda8bb6cfhmo15hp6l8whw",
         "text": "Finds",
         "children": [
           {
-            "id": "aws21qtgx3x60j9ubgmfy13a6",
+            "id": "amcxyu0lyp5fmhvcnpa3m6gwe",
+            "text": "On top of the real map"
+          },
+          {
+            "id": "9hq7r8ha1ux9p7htnck4v4sfu",
             "text": "Seen it, or heard about it?"
           }
         ]
       },
       {
-        "id": "bcrfyanm5m3yqbajfe4j5vp8z",
+        "id": "4m351zfy0fmr9h0j4fohshc07",
         "text": "Routes",
         "children": [
           {
-            "id": "bgbw5934yw1xw5980wndjdgfd",
-            "text": "Car, boat, air"
+            "id": "dwhdnk8q7p8rslyuhncxrgta5",
+            "text": "Over the real roads"
           }
         ]
       },
       {
-        "id": "cshi3b2923cjgcmgksoxvaepa",
+        "id": "0e1dhen51b8tdoi1pdjrt6cyi",
         "text": "Ask",
         "children": [
           {
-            "id": "bcsas9plob6w9xoyc9fawhdnc",
-            "text": "What is near?"
+            "id": "3t435d2pf9nzs00qejtsdvz5p",
+            "text": "Where is this street?"
           },
           {
-            "id": "71b22jpkfcnn5o514ssfgomvz",
+            "id": "d08vbosjh8vsm645657msfp1m",
             "text": "What can I see from here?"
           }
         ]

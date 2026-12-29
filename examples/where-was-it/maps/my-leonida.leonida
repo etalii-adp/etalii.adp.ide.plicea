@@ -1,49 +1,27 @@
-wide: 12
-land:
-  - { id: a2pjvosy69i4lrxq7893hnl1m, name: Mainland, shore: [[235, 70], [330, 45], [430, 58], [540, 38], [650, 60], [730, 120], [752, 215], [790, 320], [815, 430], [846, 540], [872, 640], [880, 745], [862, 835], [808, 900], [730, 940], [650, 968], [570, 948], [505, 890], [452, 828], [402, 770], [372, 700], [318, 648], [240, 612], [165, 566], [118, 500], [136, 425], [196, 372], [212, 292], [180, 212], [178, 128]] }
-  - { id: 3jmst13fxh53z9vkzc139vlou, name: "Great Lake", lake: true, shore: [[575, 470], [640, 452], [690, 492], [694, 556], [648, 600], [588, 590], [552, 536]] }
-  - { id: 1a56ftphamr3mblbq3dy849ne, name: "Barrier island", shore: [[912, 690], [930, 720], [930, 790], [916, 838], [901, 838], [905, 780], [903, 720]] }
-  - { id: c8on75ug84ltpx0pzhkaw0zak, name: "First key", shore: [[700, 1002], [738, 990], [762, 1004], [742, 1030], [706, 1034]] }
-  - { id: 1m2t9d6tn0uoeg8vjnbi07oeo, name: "Long key", shore: [[590, 1046], [640, 1030], [672, 1046], [650, 1070], [604, 1080]] }
-  - { id: bm8vzohuc8fof7em0r98d9e25, name: "Middle key", shore: [[500, 1092], [544, 1078], [562, 1096], [536, 1118], [504, 1120]] }
-  - { id: 6vllyqnz3vp9rzf3zmjaaxnpd, name: "Little key", shore: [[424, 1126], [452, 1116], [466, 1132], [446, 1150], [424, 1148]] }
-  - { id: 3nqtcubl9zurpz9ipk0bubqhk, name: "Last key", shore: [[316, 1150], [362, 1136], [386, 1156], [366, 1186], [326, 1190], [304, 1172]] }
-regions:
-  - { id: 7l9rc027my2p8wk7p1wimhfk6, name: "Mount Kalaga", at: [450, 200], reach: 260 }
-  - { id: csld0012mbpclfuf0qgqjygpq, name: "Port Gellhorn", at: [235, 480], reach: 150 }
-  - { id: brcuwi9e20dyzn9v1yr8q70nv, name: Ambrosia, at: [520, 610], reach: 190 }
-  - { id: d4fxykdwqbeky4o0pgy37g7c0, name: Grassrivers, at: [560, 850], reach: 150 }
-  - { id: 2djgjdxreysj7bosxq9evvr1z, name: "Vice City", at: [820, 740], reach: 160 }
-  - { id: 34jtvimt6muljkmevnuwlcr2i, name: "Leonida Keys", at: [540, 1100], reach: 210 }
-heights:
-  - { id: 5eq24m6qgog1rq3d2xyn4144g, at: [400, 170], meters: 620, sure: seen }
-  - { id: dxt40coix293hp81z7e1m5f2i, at: [299, 228], meters: 330, sure: seen }
-  - { id: 5euzisnykpvqm6y5yjuqup3jo, at: [540, 231], meters: 280, sure: seen }
-  - { id: 14loo4lj3ujdyqtxebinwzqlu, at: [500, 130], meters: 410, sure: sketch }
-  - { id: cl2fg7bd5ic5xhhyx630i5ni0, at: [420, 320], meters: 140, sure: sketch }
-  - { id: cqfhpt2ji60ejva936cwgzy6x, at: [620, 200], meters: 120, sure: sketch }
-  - { id: ap2577jdae9fj9pkfd708hggo, at: [480, 640], meters: 35, sure: sketch }
-  - { id: 0buod6kaixcu06xbllmia2th6, at: [430, 520], meters: 60, sure: sketch }
-  - { id: 3tvjca9xrzi03wd37u8gi8e9y, at: [230, 490], meters: 25, sure: sketch }
-  - { id: 9m41mvanenc01kxy16rs8151k, at: [800, 720], meters: 8, sure: sketch }
-  - { id: 9uihb1u7hja2gkh1eh4beel95, at: [560, 850], meters: 3, sure: sketch }
-  - { id: eis6jbzfmuiszhan37a7psa8a, at: [640, 800], meters: 4, sure: sketch }
+wide: 12.6
+land: []
+regions: []
+heights: []
 places:
-  - { id: 0zpwgh6qug2d5r9fjzadoj6cq, sure: seen, note: "Huge. You see it from everywhere.", tall: 80, name: "Radio mast", kind: landmark, at: [300, 420] }
-  - { id: 3uiyepbzlqoppb661x9umej8y, sure: seen, note: "Close to the view. You hear the frogs.", name: "Frog lake", kind: landmark, at: [612, 462] }
-  - { id: 0egf6c4bwdpcd8lfqc24cke0n, sure: seen, note: "Good fishing.", stars: 4, name: "Old pier", kind: water, at: [640, 1040] }
-  - { id: bqinjqe6qqhlsfhynckhjz7c8, sure: seen, note: "By the gas station in the swamp.", name: Airboats, kind: vehicle, at: [600, 820] }
-  - { id: ar2a0nemqexdfqag15ffvi63l, sure: heard, when: night, note: "In the wetlands at night. Not checked.", name: Flamingos, kind: wildlife, at: [540, 860] }
-  - { id: 4blaxlh28ek6d9dho1sq6r55b, sure: seen, note: "Behind the marina, says Mila.", name: Seaplane, kind: vehicle, at: [850, 650] }
-  - { id: edue1uovnfy5n5btam6x5fpxq, sure: heard, note: "North of the long key. Heard it in a chat.", name: "Sunken boat", kind: secret, at: [630, 1010] }
-  - { id: di1f8jlodc4r09isprjjkskxu, sure: seen, name: "The lighthouse", kind: landmark, at: [918, 760], tall: 40 }
-  - { id: 84wybwlb1vthw27t3c6kor8z7, sure: seen, name: "The view", kind: viewpoint, at: [475, 280] }
-  - { id: 0zzt7t164htrapkuhnhvvtlyj, sure: seen, name: Stash, kind: stash, at: [700, 880] }
-  - { id: 9j78db29dl6rxmbb1mwdhka2g, sure: seen, name: Safehouse, kind: home, at: [330, 560] }
-  - { id: dlbpdq628427jfybnqs0y5s85, sure: seen, name: Event, kind: event, at: [770, 560] }
-  - { id: cuxro2xr3ho9b3395rbnpxiab, sure: seen, name: Wildlife, kind: wildlife, at: [472, 600] }
-  - { id: 394s4eoostwt4t7dpysu62gyo, sure: seen, name: Shop, kind: shop, at: [820, 790] }
+  - { id: ak0ruv7by8vs1jci7e8sv02pz, sure: seen, note: "In Little Cuba.", name: Safehouse, kind: home, at: [-1163, 111] }
+  - { id: 58if611sbv2jz4lbzscqvlob1, sure: seen, note: "On Maple Syrup Hill. You see it from everywhere.", tall: 80, name: "Radio mast", kind: landmark, at: [-5000, 6018] }
+  - { id: 3jawzo3gbclcjf149tyk4yjno, sure: seen, note: "Good fishing.", stars: 4, name: "Old pier", kind: water, at: [-2540, -5900] }
+  - { id: 7wpnuxfa2nb1ywic3yuvnf94u, sure: seen, note: "By the gas station in the swamp.", name: Airboats, kind: vehicle, at: [-4100, -2420] }
+  - { id: 64e0ehcsac055hir98o1vuwil, sure: heard, when: night, note: "In the wetlands at night. Not checked.", name: Flamingos, kind: wildlife, at: [-4500, -1500] }
+  - { id: 9zg88eue6nnd683bqw20wwy8v, sure: seen, note: "Behind the marina, says Mila.", name: Seaplane, kind: vehicle, at: [1400, -160] }
+  - { id: 8kunncurviprah305b31vwlht, sure: heard, note: "North of Key Lento. Heard it in a chat.", name: "Sunken boat", kind: secret, at: [-2300, -5450] }
+  - { id: 26qlafo4kjlcjr4om141yj5wh, sure: seen, name: "Frog lake", kind: landmark, at: [-4585, 5826] }
+  - { id: 19rz70f1ij1zq2oioxw3tub00, sure: seen, name: "The view", kind: viewpoint, at: [-4482, 6142] }
+  - { id: f4lowq3vbgrgn4muulajkmiel, sure: seen, name: Stash, kind: stash, at: [2001, 966] }
+  - { id: 53ukbx0usgxnpbt885sryzwki, sure: seen, name: Shop, kind: shop, at: [-6305, 3399] }
+  - { id: c1tu01nqvcmo8nb41cwrplncc, sure: seen, name: Event, kind: event, at: [-1041, -390] }
+  - { id: 0biu9w2wf0eunetujp80gc5gz, sure: seen, name: Wildlife, kind: wildlife, at: [-3076, -1035] }
+  - { id: 05a79dyegrjpd3zp8yyze6j4a, sure: seen, name: "Shop 2", kind: shop, at: [-2547, -3396] }
 routes:
-  - { id: 457pnwje503hb53rre2c2f833, name: "To The view", by: air, stops: [{ place: ar2a0nemqexdfqag15ffvi63l }, { place: 0zpwgh6qug2d5r9fjzadoj6cq }, { place: 84wybwlb1vthw27t3c6kor8z7 }] }
+  - { id: asudy4h2bigzrq7ef0aqseny2, name: "To The view", by: car, stops: [{ place: ak0ruv7by8vs1jci7e8sv02pz }, { place: 19rz70f1ij1zq2oioxw3tub00 }] }
 questions:
-  - { id: 1r6dgdpklnemx8ndclhfwjb5i, name: "height>200 sees:\"The lighthouse\" sees:Radio near:Frog<3", ask: "height>200 sees:\"The lighthouse\" sees:Radio near:Frog<3" }
+  - { id: 4y24eks6u2ttllc1bzqzsz6zg, name: "height>250 sees:Lighthouse sees:Radio near:Frog<1", ask: "height>250 sees:Lighthouse sees:Radio near:Frog<1" }
+base: "leonida"
+origin:
+  - -9900
+  - 9800

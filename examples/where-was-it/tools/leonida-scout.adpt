@@ -1,9 +1,9 @@
 builder: 1
 name: "Leonida Scout"
 tool: "games-leonida"
-version: "0.1.0"
+version: "0.2.0"
 is: "designer"
-about: "Keeps my own map of the game: heights, finds and routes, and finds a place back from what I saw there."
+about: "Keeps my own finds and routes on the real map of the game, and finds a place back from what I saw there."
 purpose: "map"
 keywords: []
 icon: "compass"
