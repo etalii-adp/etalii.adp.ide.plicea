@@ -21,6 +21,11 @@ export const LOOK: Look = { level: 'both', pick: {}, idle: true };
 /* how many compositions the Properties list: of a program with more, those with a problem */
 const LISTED = 24;
 
+/* An address of a project that has a folder of its own begins with that folder, and a file is opened by its path from
+   there: what the root is addressed by is taken off. */
+const withoutRoot = (root: string, address: string): string =>
+  root && address.startsWith(`${root}/`) ? address.slice(root.length + 1) : address;
+
 /** Where the file of the diagram is: the level whose folder it is in, and its name there; and what the paths of the source
     begin with, from the root folder of the project. */
 export function keptBeside(host: ToolHost, item: Item): { owner: Item; name: string; folder: string } {
@@ -28,7 +33,8 @@ export function keptBeside(host: ToolHost, item: Item): { owner: Item; name: str
   while (root.parent) {
     root = root.parent;
   }
-  const path = root === item ? '' : host.hierarchy.addressOf(root, item);
+  const path =
+    root === item ? '' : withoutRoot(host.hierarchy.addressOf(root, root), host.hierarchy.addressOf(root, item));
   const stored = host.hierarchy.kind(item.kind).stored;
   const cut = path.lastIndexOf('/');
   const above = cut < 0 ? '' : path.slice(0, cut);

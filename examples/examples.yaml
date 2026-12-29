@@ -151,3 +151,11 @@ examples:
     parts: [ Tool builder, Mind map, Music engraving, Structural formulas, Map data ]
     summary: Your own tool · 4 areas, 6 items
     branch: main
+  - id: look-again
+    field: think
+    folder: look-again
+    about: A cup of coffee, a sleepless night, a phone and an alarm, unfolded.
+    icon: bulb
+    parts: [ Mind map, Causal loops, Knowledge table, .NET dependencies ]
+    summary: Knowledge and software · 2 areas, 4 items
+    branch: main

@@ -13,6 +13,8 @@ import type { DependenciesLanguage } from '../language';
 import { along } from '../arranging/layout/order';
 import { laidOut } from '../arranging/layout/laid-out';
 import { analysisSaid } from '../said';
+import { keptBeside } from '../client/program-sheet';
+import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { standIn } from '../../../../../../test/support/stand-in';
 import { leading, nth, present } from '../../../../../core/platform/present';
 
@@ -302,4 +304,19 @@ test('the agent says where the cards stand, moves them, arranges them again and 
   assert.match(await run('refresh'), /as it was read on 2026-12-24/);
   assert.deepEqual(labels.length, 4);
   await assert.rejects(run('read_places', {}, { ...host, keeps: 'other/.dependencies.adp' }), /not calculated yet/);
+});
+
+test('a source file is opened by its path from the root of the project, also of a project with a folder of its own', () => {
+  const root = standIn<Item>({ id: 'root', kind: 'solution', children: [] });
+  const program = standIn<Item>({ id: 'program', kind: 'netproj', children: [], parent: root });
+  const host = (addresses: Record<string, string>): ToolHost =>
+    standIn<ToolHost>({
+      hierarchy: standIn<ToolHost['hierarchy']>({
+        addressOf: (_: Item, to: Item) => present(addresses[to.id], 'an address'),
+        kind: () => standIn<ReturnType<ToolHost['hierarchy']['kind']>>({ stored: '' }),
+      }),
+    });
+
+  assert.equal(keptBeside(host({ root: 'cafe', program: 'cafe/bookings' }), program).folder, 'bookings');
+  assert.equal(keptBeside(host({ root: '', program: 'bookings' }), program).folder, 'bookings');
 });

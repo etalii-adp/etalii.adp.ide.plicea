@@ -38,6 +38,7 @@ import {
   DO_NOT_TOUCH,
   ONE_WALL,
   MISSING_TOOL,
+  LOOK_AGAIN,
   typeOf,
   under,
 } from '../support/examples';
@@ -74,6 +75,7 @@ test('every example is a project that reads without an error, with the files a r
       ONE_WALL,
       BUSY,
       MISSING_TOOL,
+      LOOK_AGAIN,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),
