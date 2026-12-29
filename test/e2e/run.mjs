@@ -1989,7 +1989,9 @@ await test('wizard: a name that cannot be used is said while it is typed, Create
   await page.locator('#wz-name').focus();
   await page.keyboard.press('Control+A');
   await page.keyboard.type('Tide tables 2');
-  for (let tabs = 0; tabs < 40 && !(await create.evaluate(e => e === document.activeElement)); tabs++) {
+  /* every example of the first step is a stop on the way, so the walk grows with the examples: forty
+     stops were too few once there were twenty-one */
+  for (let tabs = 0; tabs < 80 && !(await create.evaluate(e => e === document.activeElement)); tabs++) {
     await page.keyboard.press('Tab');
   }
   assert(await create.evaluate(e => e === document.activeElement), 'Create Project is not reached with Tab');
