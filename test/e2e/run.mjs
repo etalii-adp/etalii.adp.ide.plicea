@@ -1984,12 +1984,12 @@ await test('wizard: a name that cannot be used is said while it is typed, Create
     'what stops the project does not lead to its step, or is not said there',
   );
   await page.locator('[data-host="none"]').click();
-  /* the keyboard alone: back to the first step, another name, and the project */
+  /* the keyboard alone: back to the first step, another name, and the project; every example is a stop of Tab on the way */
   await page.locator('.wz-step', { hasText: 'Project' }).click();
   await page.locator('#wz-name').focus();
   await page.keyboard.press('Control+A');
   await page.keyboard.type('Tide tables 2');
-  for (let tabs = 0; tabs < 40 && !(await create.evaluate(e => e === document.activeElement)); tabs++) {
+  for (let tabs = 0; tabs < 60 && !(await create.evaluate(e => e === document.activeElement)); tabs++) {
     await page.keyboard.press('Tab');
   }
   assert(await create.evaluate(e => e === document.activeElement), 'Create Project is not reached with Tab');

@@ -259,6 +259,8 @@ await test('the versions a project says itself are moved to the file', async ({ 
     await page.locator('#doc .np-notice button', { hasText: 'Move Versions Here' }).click();
     await onDisk(clone, PROPS, now => now.includes('Include="xunit" Version="2.9.4"'), 'the version is not moved');
     await onDisk(clone, TESTS, now => now.includes('Include="xunit" />'), 'the project still says its version');
+    /* the files are written before the page has read them again: a notice that stays fails this wait */
+    await page.locator('#doc .np-notice').first().waitFor({ state: 'detached' });
     equal(await page.locator('#doc .np-notice').count(), 0, 'the notices once it is moved');
   } finally {
     await program.stop();
