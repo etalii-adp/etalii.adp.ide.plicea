@@ -194,8 +194,8 @@ examples:
   - id: four-years-left
     field: think
     folder: four-years-left
-    about: 169 promises for 2030, and a report of the United Nations on what holds them back.
+    about: 169 promises for 2030, and what Eurostat counted in 2026 of the European Union's way there.
     icon: hourglass
-    parts: [ SDG evaluation, Mind map, Timeline, Knowledge table, Markdown ]
+    parts: [ SDG evaluation, PDF, Mind map, Timeline, Knowledge table ]
     summary: Knowledge · 1 area, 5 items
     branch: main

@@ -47,13 +47,6 @@ export const Legend = ({ of: { state } }: { of: SdgDrawn }): VNode => {
           </li>
         ))}
       </ul>
-      <small>
-        The goal icons are our own. This page has not been approved by the United Nations and does not reflect the views
-        of the United Nations or its officials or Member States.{' '}
-        <a href="https://www.un.org/sustainabledevelopment" target="_blank" rel="noopener noreferrer">
-          un.org/sustainabledevelopment
-        </a>
-      </small>
     </section>
   );
 };
