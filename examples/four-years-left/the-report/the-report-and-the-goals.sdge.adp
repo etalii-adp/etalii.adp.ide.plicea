@@ -1,82 +1,312 @@
 id: c2gtpbkj6hyk82ymnnx2xw0ni
 name: "The report and the goals"
 kind: adp/knowledge-sdg-evaluation@0.0.1
-document: "the-headlines-of-the-report.md"
+document: "sustainable-development-in-the-eu-2026.pdf"
 passages:
-  - { id: 7rjmijfaxkppfkrgsleaaqofh, name: "Extreme poverty", quote: "One in 10 people still lives in extreme poverty, and 2030 is unlikely to look different" }
-  - { id: 0cnm8098a473jv9bwm8fml4fn, name: "Social protection", quote: "Social protection is reaching a historic milestone, but coverage remains uneven across groups" }
-  - { id: bw1h3s49lmsavnhomin9tbpf9, name: "Aid for poverty", quote: "Aid for poverty reduction has slipped back to 2015 levels, with health grants taking the biggest hit" }
-  - { id: dxxfa7ibww25wdq7qeiwf3cr0, name: Hunger, quote: "Hunger and food insecurity are on the decline, but progress is too slow to achieve zero hunger by 2030" }
-  - { id: 5vo85bkw0po1mr6tgu1ljkinl, name: "Crisis and food", quote: "The Middle East crisis poses serious risks to global food security" }
-  - { id: 1sifihhx39g56o708bfontbgd, name: "Maternal health", quote: "Maternal health outcomes are improving, but women in the poorest and most fragile settings continue to be left behind" }
-  - { id: 1vzxn21c3qjbhmp4ungfi9z5s, name: HIV, quote: "Strong global gains against HIV are at risk from growing funding shortfalls" }
-  - { id: 8930ogseqfyo4tntc4m24o9y1, name: "Health aid", quote: "Declining health aid threatens progress in global health and preparedness" }
-  - { id: 57fxfpjkam3w3mp783ass4zad, name: School, quote: "While more children and youth are completing school, 273 million still lack access to education" }
-  - { id: 9wfiigg44y2nslif9d82tz75q, name: "School buildings", quote: "School infrastructure is improving, but one in five primary schools still lacks electricity or clean water" }
-  - { id: 8wbz65j3p9sryy81imqf8ssv0, name: "Violence against women", quote: "One in three women has experienced violence, a figure barely changed in 20 years" }
-  - { id: 5o4xuq3owpmna4v04nl5cd4c0, name: "Child marriage", quote: "Child marriage is declining, and in some countries so is female genital mutilation" }
-  - { id: 053vbw0dbk5duqy9l7br90kyh, name: Water, quote: "As billions gain access to safe drinking water, sanitation and hygiene, the poorest countries get left behind" }
-  - { id: 3hgfrqe4qtjqsmf995zp5lad2, name: Electricity, quote: "Electricity access reaches 92 per cent of the global population, but 655 million are still left behind" }
-  - { id: 6kqbt32es3bkbajbd9ud02pps, name: Renewables, quote: "Renewables expand across all sectors, with renewable electricity driving growth" }
-  - { id: 6mu1dm9yitf4agi40h03819lq, name: "Energy finance", quote: "Renewable energy finance remains inadequate, as support to vulnerable countries declines" }
-  - { id: 26rac7syllsiss5nids0bdfnl, name: Unemployment, quote: "Record-low unemployment figures obscure a deeper deficit of decent work" }
-  - { id: 50tli04pf2sc24shx6qaiorn1, name: "CO2 from energy", quote: "Global CO2 emissions from energy continue to rise, even as clean energy curbs further growth" }
-  - { id: 7bwhrni9fc8ncpzdyw1k7k5o2, name: Refugees, quote: "In a decade of rising conflict, refugee displacement has doubled" }
-  - { id: 9hhb7phr4jg54epb94hr5f1re, name: "Development funding", quote: "International development funding to developing countries has grown, but ODA’s share is shrinking" }
-  - { id: 129qt3hxrz8xbx905ggn29coc, name: Slums, quote: "Rising slum populations highlight urgent need for inclusive and accelerated housing action" }
-  - { id: 3k734i6gn2cv7p51p4ls657oh, name: "Fossil fuel subsidies", quote: "Fossil fuel subsidies decline but remain far above pre-pandemic levels" }
-  - { id: exr66hm35kquao6yrca99802l, name: "A hotter future", quote: "Current trends point to a hotter and more hazardous future" }
-  - { id: 09yu1lgbwlurxqfaejwujgvyj, name: "Climate finance", quote: "Climate finance tops $100 billion for the third straight year" }
-  - { id: 6zhr7dkistd3yn4v4bx4l0cib, name: Disasters, quote: "Lives are being saved, but rising exposure is driving disaster impacts higher" }
-  - { id: eby1cczgr7f3nfbs7ayqh492l, name: Oceans, quote: "Historic agreements and conservation achievements signal a turning point for ocean health" }
-  - { id: chimvyainwbmxglno46zuf40m, name: Forests, quote: "Sustainable forest management advances, but forest loss remains significant worldwide" }
-  - { id: aisvlwnic0009g44xc5sune38, name: "Conflict deaths", quote: "Civilian conflict deaths drop from record highs as regional crises and vulnerability persist" }
-  - { id: 2lo3o1izk7mamzo2ygyy25cna, name: "Drop in aid", quote: "Record drop in official aid underscores the need to diversify development finance" }
-  - { id: d150qsfg6j8uw3lrcld08jrha, name: Debt, quote: "Record debt and stagnant investment support continue to challenge developing economies" }
+  - { id: 57e7wpdd1j8ic9f61jyv3d1cn, name: "Five goals move fast", quote: "the EU has made significant progress towards five SDGs", page: 6 }
+  - { id: 1ckkq6l5ggkcgpv5powtzmiv4, name: "Partnerships stand still", quote: "no progress was observed for ‘Partnerships for the goals’ (SDG 17)", page: 6 }
+  - { id: aaw8vaz230ot8gz92xxupfmlp, name: "Why two goals fall back", quote: "due to biodiversity loss, water scarcity and deteriorating water quality", page: 6 }
+  - { id: 3f41kvf35aiinx9jpjm22cuba, name: "Poverty or social exclusion", quote: "At risk of poverty or social exclusion in 2024", page: 11 }
+  - { id: 2tw78b3b5ipi8kpyq6aakmkek, name: "Monetary poverty", quote: "Monetary poverty in 2024", page: 11 }
+  - { id: ab958t50761dj42g3vfx9wt2k, name: "Material deprivation", quote: "Material and social deprivation in 2024", page: 11 }
+  - { id: ex46xolye39xwgcse5wxmeedd, name: "Low work intensity", quote: "Low work intensity in 2024", page: 11 }
+  - { id: 0gp4p08wlqpk9vw8mg3o1cyog, name: "Working and still poor", quote: "In-work at-risk-ofpoverty rate in 2024", page: 11 }
+  - { id: 8ovsohj4tun16emp0rjtggh9j, name: "Depth of poverty", quote: "At-risk-of-poverty gap in 2024", page: 11 }
+  - { id: ey3nmy4egp1mouuh8eek301rj, name: "Housing costs", quote: "Housing cost overburden in 2024", page: 11 }
+  - { id: as0lzkcfxzowh0gzspo3uimaf, name: "Unmet medical need (poverty)", quote: "Unmet need for medical care in 2024", page: 11 }
+  - { id: a7864rqrypzwgbco8etcahyoa, name: "Housing deprivation", quote: "Housing deprivation in 2023", page: 11 }
+  - { id: 4atfsaxp411unvn6jt30njqtp, name: "Obesity (nutrition)", quote: "Obesity rate in 2025", page: 13 }
+  - { id: 9plg4vl8fb4b4ne9lbcu0oy5h, name: "Farm income", quote: "Agricultural real factor income in 2025", page: 13 }
+  - { id: 6tnobayqlf6ascmt6p3e7gwdt, name: "Farm research funding", quote: "Government support to agricultural R&D in 2024", page: 13 }
+  - { id: 11y7rvlm15yjt03behs5pcaf8, name: "Organic farming", quote: "Organic farming in 2024", page: 13 }
+  - { id: e0rtth3gvblu6pp5hg9cy2v2k, name: "Chemical pesticides", quote: "Use and risk of chemical pesticides in 2023", page: 13 }
+  - { id: 9rfm8k6oyxfr03u7m10mxa6f5, name: "Ammonia from farming", quote: "Ammonia emissions from agriculture in 2023", page: 13 }
+  - { id: 9yf3szqarbz5cis8mf82ioc6h, name: "Nitrate (farming)", quote: "Nitrate in groundwater in 2023", page: 13 }
+  - { id: eudb5avur4ju7b7whzjyj2s58, name: "Soil erosion (farming)", quote: "Area at risk of severe soil erosion by water in 2023", page: 13 }
+  - { id: 7kpzes0fycylrtcn37q1ofdei, name: "Farmland birds", quote: "Farmland bird index in 2024", page: 13 }
+  - { id: a3cnk114mlc5xxew99y4qu04i, name: "Healthy life years", quote: "Healthy life expectancy at birth in 2023", page: 15 }
+  - { id: 90ln3crmvdut8ohqngtdnkol6, name: "Self-perceived health", quote: "Self-perceived health in 2024", page: 15 }
+  - { id: 5ozvnw7j57h92uflepv6hn556, name: Smoking, quote: "Smoking prevalence in 2023", page: 15 }
+  - { id: bppiqm91xd3s25r26hlg2qzfk, name: "Obesity (health)", quote: "Obesity rate in 2025", page: 15 }
+  - { id: 3uggjpcpcd8vlg9zfyh77tzs9, name: "Noise (health)", quote: "Suffering from noise in 2023", page: 15 }
+  - { id: bplmdakdfcddvpd1m3vbh75yo, name: "Avoidable deaths", quote: "Avoidable mortality in 2023", page: 15 }
+  - { id: 8zamapp1vmg8gonghtbxkx0cs, name: "Fatal accidents at work", quote: "Fatal accidents at work in 2023", page: 15 }
+  - { id: 2i3ltjt8vtfn58luf21o2pkxy, name: "Road deaths", quote: "Road traffic deaths in 2024", page: 15 }
+  - { id: 7zgare69s3i3gkqb1wp1gnw7x, name: "Deaths from fine dust", quote: "Premature deaths due to PM2.5 exposure in 2023", page: 15 }
+  - { id: 24dkd3q5milu4xneygzv1g7ha, name: "Unmet medical need", quote: "Unmet need for medical care in 2024", page: 15 }
+  - { id: 5bnvnezckbr6ehmor3pblm2wr, name: Antibiotics, quote: "Consumption of antibiotics in 2024", page: 15 }
+  - { id: cckf2hap41dl11jtb6ydkqynr, name: "Low achievers in reading", quote: "Low achievers in reading in 2022", page: 17 }
+  - { id: 7e47uxryo1xlloksb4cb4bbud, name: "Low achievers in mathematics", quote: "Low achievers in mathematics in 2022", page: 17 }
+  - { id: 5uhk24wg4gvpmdwec34fxed7r, name: "Low achievers in science", quote: "Low achievers in science in 2022", page: 17 }
+  - { id: 32nuq7hw1klpfzcq0znjjktlg, name: "Early childhood education", quote: "Early childhood education in 2024", page: 17 }
+  - { id: 0qm37xg02bq7kbijt5rs6vzce, name: "Early school leavers", quote: "Early school leavers in 2025", page: 17 }
+  - { id: 2n62zb92s9vglidksiv0ybxw8, name: "Tertiary education", quote: "Tertiary educational attainment in 2025", page: 17 }
+  - { id: bvmbwkwpjoechxkdm44n8h7h3, name: "Adult learning", quote: "Adult learning in 2025", page: 17 }
+  - { id: 9s9rzo721cvbvg3npnnxbmyiz, name: "Digital skills", quote: "Adults with at least basic digital skills in 2025", page: 17 }
+  - { id: autzgetboal4skizmt700faxt, name: "Employment gap", quote: "Gender employment gap in 2025", page: 19 }
+  - { id: 7ma2lcmtjb7q96ci2l1xe95fk, name: "Pay gap", quote: "Gender pay gap in 2024", page: 19 }
+  - { id: 6hl98b7skfbfzcj0dg4rr9hc5, name: "Care keeps women from work", quote: "Gender gap for being outside the labour force due to caring responsibilities in 2025", page: 19 }
+  - { id: 34a9vrxhqh4i25hspww4zo1i2, name: "Violence to women", quote: "Physical and sexual violence to women in 2021", page: 19 }
+  - { id: bnhe8yo0r65k410ycu6qu7k6b, name: "School leavers, men and women", quote: "Gender gap for early school leavers in 2025", page: 19 }
+  - { id: 1ed74p9ubk772lhvqwizfy8rn, name: "Degrees, men and women", quote: "Gender gap for tertiary educational attainment in 2025", page: 19 }
+  - { id: d9twcm46v2n4vmrqenirso96q, name: "Women in parliaments", quote: "Women in parliaments in 2025", page: 19 }
+  - { id: 3ns00pa57mvlc1olfxqevlxch, name: "Women in senior management", quote: "Women in senior management in 2025", page: 19 }
+  - { id: efdkq5xco1psznrben5khebqf, name: "Pesticides in rivers", quote: "Pesticides in rivers in 2023", page: 21 }
+  - { id: d290txi7ke65wutwii1g5yaq2, name: "Oxygen demand in rivers", quote: "Biochemical oxygen demand in rivers in 2023", page: 21 }
+  - { id: 3fe9bcvab8jk69iipgvemxij3, name: "Nitrate in groundwater", quote: "Nitrate in groundwater in 2023", page: 21 }
+  - { id: c7spnugza5f26zujr7n1ybvxq, name: "Phosphate in rivers", quote: "Phosphate in rivers in 2023", page: 21 }
+  - { id: esh2288r8o8ut5d0t60me80kl, name: "Inland bathing water", quote: "Bathing water quality in 2024", page: 21 }
+  - { id: ada5tkar6xp0w4m3wscat4u0z, name: "Water exploitation", quote: "Water exploitation in 2023", page: 21 }
+  - { id: 99cf44k2c73qaaik5m8jys6ke, name: "Drought (water)", quote: "Drought impact on ecosystems in 2024", page: 21 }
+  - { id: 6nm8ediisgx3uwa299f3yd1lx, name: "Wastewater treatment", quote: "Population connected to wastewater treatment in 2023", page: 21 }
+  - { id: 1o7h2pvuq719alq1pamwrn70a, name: "Primary energy use", quote: "Primary energy consumption in 2024", page: 23 }
+  - { id: dknez2of2pmmffczaa73gkqdw, name: "Final energy use", quote: "Final energy consumption in 2024", page: 23 }
+  - { id: bv3v1y2gnfrh9ndsehno5csrr, name: "Household energy use", quote: "Energy consumption in households in 2024", page: 23 }
+  - { id: 695mt8otl3qebe7d2oyt5f4qv, name: "Energy productivity", quote: "Energy productivity in 2024", page: 23 }
+  - { id: 1kyqv9qiyiybnpl12rm5ikzy1, name: "Renewable energy", quote: "Renewable energy in 2024", page: 23 }
+  - { id: cj1diebyaulniihld38t4hcbv, name: "Energy imports", quote: "Energy import dependency in 2024", page: 23 }
+  - { id: cr2a4nci26vvqmeow1l5ktgzx, name: "Cold homes", quote: "Inability to keep home warm in 2024", page: 23 }
+  - { id: 85d7qpule1ir20a58gekhx8ay, name: "Employment rate", quote: "Employment rate in 2025", page: 25 }
+  - { id: 564hywg0xhthobk8oopnhjgs7, name: "Long-term unemployment", quote: "Long-term unemployment rate in 2025", page: 25 }
+  - { id: bccpwi16jpqp52uh2u97hth2m, name: "Young people without work or school", quote: "Not in employment, education or training in 2025", page: 25 }
+  - { id: 97arygo2zx1ln9e5zkfp8stlz, name: "Care keeps people from work", quote: "Persons outside the labour force due to caring responsibilities in 2025", page: 25 }
+  - { id: 0dhcbv3xihmm4gu3a8praripg, name: "GDP per person", quote: "Real GDP per capita in 2025", page: 25 }
+  - { id: 2h5bzfbmmpoommqhz6krljb9e, name: Investment, quote: "Investment share of GDP in 2025", page: 25 }
+  - { id: dk4fa5kyuqvfuiot3rxld9fq1, name: "Material footprint (growth)", quote: "Material footprint in 2024", page: 25 }
+  - { id: bk3qud509w18vyydpd4truog5, name: "Working poor (decent work)", quote: "In-work at-risk-ofpoverty rate in 2024", page: 25 }
+  - { id: 195ub74vnq1o9a8ndn4seaj8g, name: "Research spending", quote: "R&D expenditure in 2024", page: 27 }
+  - { id: 71r0imvpjy0mwotd8henjmk1i, name: Patents, quote: "Patent applications in 2025", page: 27 }
+  - { id: 0722f4mt4eni2srarlq7qx8ys, name: Researchers, quote: "R&D personnel in 2024", page: 27 }
+  - { id: 8jildj9ol2shwsz5j1zsl1dkf, name: "Clean manufacturing", quote: "Air emissions intensity of manufacturing for PM2.5 in 2023", page: 27 }
+  - { id: 0m0wrci0f34uwvdkrli23q8wh, name: "Green economy (industry)", quote: "Environmental goods and services in 2023", page: 27 }
+  - { id: 65jova7h2frya1wxyzeuwv83k, name: "Buses and trains", quote: "Collective inland passenger transport in 2023", page: 27 }
+  - { id: 644jnhdcwypz4h2lmq0ccnt6i, name: "Freight by rail and water", quote: "Rail and waterways inland freight transport in 2024", page: 27 }
+  - { id: 8nwu25d16e9wnzwy3ayqv7t9v, name: "Fast internet", quote: "High-speed internet connection in 2024", page: 27 }
+  - { id: acaakpwx2mzvqsrs3uf1sx788, name: "Richest and poorest fifth", quote: "Income quintile share ratio S80/S20 in 2024", page: 29 }
+  - { id: 2ctkvyuj8colzlukdkpoi4j81, name: "Income of the bottom 40 percent", quote: "Income share of the bottom 40 % of the population in 2024", page: 29 }
+  - { id: 2nek828td9wwmbcgb4oht1fvt, name: "Depth of poverty (inequality)", quote: "At-risk-of-poverty gap in 2024", page: 29 }
+  - { id: 2kkcvew1wop44fpk3hbnuhim2, name: "Town and country", quote: "Urban-rural gap for risk of poverty or social exclusion in 2024", page: 29 }
+  - { id: 3beyhijd20q7slympwdfzw7yx, name: "GDP between countries", quote: "Disparities in GDP per capita in 2025", page: 29 }
+  - { id: 0gmyiier2qgkgoks6lbnmme7g, name: "Household income between countries", quote: "Disparities in household income per capita in 2024", page: 29 }
+  - { id: c88ij1vkids9k4kqri5l5f9gc, name: "Asylum applications", quote: "Asylum applications in 2025", page: 29 }
+  - { id: 7s15b2zolf6605fnyqjp7jstf, name: "Poverty of non-EU citizens", quote: "Citizenship gap for monetary poverty in 2024", page: 29 }
+  - { id: 32pldastir04p1a079oy9ha8b, name: "School leavers among non-EU citizens", quote: "Citizenship gap for early school leavers in 2025", page: 29 }
+  - { id: e9l0m19op65g39nd1kwrardfl, name: "Young non-EU citizens without work or school", quote: "Citizenship gap for NEET rate in 2025", page: 29 }
+  - { id: 4fwiazvrdh8abtbiixxoikz9m, name: "Employment of non-EU citizens", quote: "Citizenship gap for employment rate in 2025", page: 29 }
+  - { id: 0801klcyu2fwkwoml53ywp0t7, name: "Road deaths (cities)", quote: "Road traffic deaths in 2024", page: 31 }
+  - { id: 7jdhmgrtu2zm9utebeeo2od9s, name: "Public transport", quote: "Collective inland passenger transport in 2023", page: 31 }
+  - { id: 17rbq7buo8b68tme8ricvosww, name: "Soil sealing (cities)", quote: "Soil sealing in 2021", page: 31 }
+  - { id: 771nn4baoehaggzfjrt6mw7dc, name: Recycling, quote: "Recycling of municipal waste in 2024", page: 31 }
+  - { id: 29en8xnkxy3paztx1okatgji1, name: "Housing deprivation (cities)", quote: "Housing deprivation in 2023", page: 31 }
+  - { id: 4lamthhptmjgmmaq9rohrr381, name: Noise, quote: "Suffering from noise in 2023", page: 31 }
+  - { id: a8zngnfrngw81qdyjom7cn0sg, name: "Fine dust in the air", quote: "Premature deaths due to PM2.5 exposure in 2023", page: 31 }
+  - { id: 1yd5uwrx9byqovq7xyag3u3tj, name: "Crime in the neighbourhood", quote: "Reported occurrence of crime in 2023", page: 31 }
+  - { id: 88ffh9kxg6qpz2k5ejwp5c5mg, name: "Housing costs in cities", quote: "Housing cost overburden in cities in 2024", page: 31 }
+  - { id: bozjuwfwwrsy1uztok924n4gl, name: "Material footprint", quote: "Material footprint in 2024", page: 33 }
+  - { id: 623h04rfjm3rfvgkznkf6aw4x, name: "Consumption footprint", quote: "Consumption footprint in 2024", page: 33 }
+  - { id: c0hufjk4lku2szr2ezjnpnd7l, name: "Hazardous chemicals", quote: "Consumption of hazardous chemicals in 2024", page: 33 }
+  - { id: a24bc9yuud7yqtfvrgkmmw5h4, name: "Energy productivity (consumption)", quote: "Energy productivity in 2024", page: 33 }
+  - { id: 6bd4bea4z4zz5f2rbdnyn3jk8, name: "Green economy", quote: "Environmental goods and services in 2023", page: 33 }
+  - { id: a6t0sxczvwvgmgeramzvs0ae4, name: "Circular material use", quote: "Circular material use rate in 2024", page: 33 }
+  - { id: 5ztng0co728832gi602apuf2g, name: Waste, quote: "Generation of waste in 2022", page: 33 }
+  - { id: 0sbaoy81p0pqbz33ngetpxa35, name: "Losses from weather extremes", quote: "Economic losses from weather- and climaterelated extremes in 2024", page: 35 }
+  - { id: 74yzqhnknvg8p9x08rlih1lc6, name: "Green bonds", quote: "Green bonds in 2024", page: 35 }
+  - { id: 507p9eddlp63mb93n42ldzzhu, name: "Climate finance", quote: "Climate-related expenditure in 2024", page: 35 }
+  - { id: f1v5pkyp0i1mfzo7vrcs80zj4, name: "Greenhouse gases", quote: "Net greenhouse gas emissions in 2024", page: 35 }
+  - { id: cbwanbs9qun5woznvixv8qt7t, name: "Carbon taken up by land and forest", quote: "GHG removals from land use and forestry in 2024", page: 35 }
+  - { id: 0piiguq9mslds9uyrwcl5jjcz, name: "Renewable energy (climate)", quote: "Renewable energy in 2024", page: 35 }
+  - { id: 01lpfe5zyhv9ufws4jydjj61r, name: "CO2 of new cars", quote: "Average CO2 emissions from new passenger cars in 2024", page: 35 }
+  - { id: 607k1keok5dckgoib5r8bi6wo, name: "Ocean acidity", quote: "Mean surface seawater acidity in 2025", page: 37 }
+  - { id: 7jnqhop68o0r4qvck4qb1l4q0, name: "Marine eutrophication", quote: "Marine eutrophication in 2025", page: 37 }
+  - { id: a9kr7bz3dd9m03dz76dtm4418, name: "Coastal bathing water", quote: "Bathing water quality in 2024", page: 37 }
+  - { id: ci2k1vcg79xbo2m4fpwjv6sb9, name: "Protected sea", quote: "Marine protected areas in 2023", page: 37 }
+  - { id: a51ik0de10p3z3siy8cl7xm5f, name: "Fish stocks", quote: "Trends in fish stock biomass in 2023", page: 37 }
+  - { id: 3m6csespajefc6mn7t7ttf5hq, name: "Fishing pressure", quote: "Trends in fishing pressure in 2023", page: 37 }
+  - { id: 7yfp3dukmgdkkt66dknnv2cws, name: "Protected land", quote: "Terrestrial protected areas in 2023", page: 39 }
+  - { id: dr0qm66rd87lyj9e0cyye4d2c, name: "Common birds", quote: "Common bird index in 2024", page: 39 }
+  - { id: 5ril55oe3ounwcfsfvqdcu730, name: "Grassland butterflies", quote: "Grassland butterfly index in 2024", page: 39 }
+  - { id: dbxfu53ocfxncgmn9ewdsgd0e, name: "Forest area", quote: "Forest area in 2023", page: 39 }
+  - { id: dycnykgeu5vqhr2gl05v005h0, name: "Oxygen demand (ecosystems)", quote: "Biochemical oxygen demand in rivers in 2023", page: 39 }
+  - { id: 4a0cihxr1si581htg4nppuama, name: "Phosphate (ecosystems)", quote: "Phosphate in rivers in 2023", page: 39 }
+  - { id: 31zv4qmau5xjnlyiu3f2do75e, name: "Soil erosion", quote: "Area at risk of severe soil erosion by water in 2023", page: 39 }
+  - { id: 594j288nkfbvtv0g82k0xqs97, name: Drought, quote: "Drought impact on ecosystems in 2024", page: 39 }
+  - { id: aey33qb9f7t57zlrh3igwpb61, name: "Soil sealing", quote: "Soil sealing in 2021", page: 39 }
+  - { id: cau83b8pd6sic8jr59utc079o, name: Homicide, quote: "Homicide rate in 2023", page: 41 }
+  - { id: 31bdpt10dgownbh3f1wmabdwp, name: "Crime, violence, vandalism", quote: "Reported occurrence of crime, violence or vandalism in 2023", page: 41 }
+  - { id: 3pyyx7i1aw6fzswf3im9bdfh2, name: "Human trafficking", quote: "Victims of human trafficking in 2024", page: 41 }
+  - { id: 3xpn89lie05vv0mbjdk2iltgu, name: Corruption, quote: "Corruption Perceptions Index in 2025", page: 41 }
+  - { id: ddmqo49kl5lrhrtqmhar9rfao, name: "Spending on courts", quote: "Expenditure on law courts in 2024", page: 41 }
+  - { id: 1zrh72zt5f6ukq1hk2dgubr1v, name: "Independent judges", quote: "Perceived independence of judiciary in 2025", page: 41 }
+  - { id: 5isqw27wi38leblhwr9e1vvwm, name: "Development aid", quote: "Official development assistance in 2024", page: 43 }
+  - { id: 1lrmo3fk3nik60k2u2gkpy2n1, name: "Money to developing countries", quote: "Financing to developing countries in 2024", page: 43 }
+  - { id: 6o9q7qm51ysalzgb11pkrcc7d, name: "Imports from the poorest countries", quote: "Imports from leastdeveloped countries in 2025", page: 43 }
+  - { id: 2q3qabjz08hrvalfbpnkmeeco, name: "Fast internet (technology)", quote: "High-speed internet connection in 2024", page: 43 }
+  - { id: 5phg415cv6njh1x0aosvx608r, name: "Government debt", quote: "General government gross debt in 2025", page: 43 }
+  - { id: 0tw9ot11pm6ycjdkll7kpjy1s, name: "Environmental taxes", quote: "Environmental taxes in 2024", page: 43 }
 verdicts:
-  - { id: 10n4yjp7np4eosf6dkjos7ryn, passage: 7rjmijfaxkppfkrgsleaaqofh, target: "1.1", direction: against, substance: partly, reason: "One in 10, and no change in sight for 2030.", by: Agent, proposed: true }
-  - { id: 7dpkglfv2v2a4j3suq9747fqy, passage: 0cnm8098a473jv9bwm8fml4fn, target: "1.3", direction: for, substance: partly, reason: "A historic milestone in coverage.", missing: "Coverage is uneven across groups.", by: Agent, accepted: "Sam Rivera" }
-  - { id: cas1xhadqycgb7dbg5r0kx1ia, passage: bw1h3s49lmsavnhomin9tbpf9, target: 1.a, direction: against, substance: partly, reason: "Aid for poverty reduction is back at 2015 levels.", by: Agent, accepted: "Sam Rivera" }
-  - { id: 3ancyf4uycqvzfxtdcsu2csjh, passage: bw1h3s49lmsavnhomin9tbpf9, target: "17.2", direction: against, substance: partly, reason: "Less aid, with health grants hit hardest.", by: Agent, accepted: "Sam Rivera" }
-  - { id: 7x4md9e6rib4dtg4xuvdefd1o, passage: dxxfa7ibww25wdq7qeiwf3cr0, target: "2.1", direction: for, substance: partly, reason: "Hunger is declining.", missing: "Too slow for zero hunger by 2030.", by: Agent, accepted: "Sam Rivera" }
-  - { id: 385pssvxqzrg8n55j4ilz1pdr, passage: 5vo85bkw0po1mr6tgu1ljkinl, target: "2.1", direction: against, substance: partly, reason: "A crisis that puts food security at risk.", by: Agent, proposed: true }
-  - { id: 8u34v4uqevxfwsnqo1tsekhj0, passage: 5vo85bkw0po1mr6tgu1ljkinl, target: "16.1", direction: against, substance: partly, reason: "Conflict is the cause named.", by: Agent, proposed: true }
-  - { id: 103g8p8jmbs8et8jljuohzgiw, passage: 1sifihhx39g56o708bfontbgd, target: "3.1", direction: for, substance: partly, reason: "Outcomes are improving.", missing: "Women in the poorest settings are left behind.", by: Agent, accepted: "Sam Rivera" }
-  - { id: 2agx6tpfuxgcwpvukn8c75jeh, passage: 1vzxn21c3qjbhmp4ungfi9z5s, target: "3.3", direction: for, substance: partly, reason: "Strong global gains.", missing: "The gains are at risk.", by: Agent, proposed: true }
-  - { id: 6n6w00ntxzlft1800yvz3k7w3, passage: 1vzxn21c3qjbhmp4ungfi9z5s, target: "17.2", direction: against, substance: partly, reason: "Funding shortfalls put the gains at risk.", by: Agent, proposed: true }
-  - { id: 83pb3zltep64ae65oyvhro541, passage: 8930ogseqfyo4tntc4m24o9y1, target: 3.d, direction: against, substance: partly, reason: "Preparedness is threatened.", by: Agent, proposed: true }
-  - { id: 7f5samp57nv9vz9hp4io2spv0, passage: 8930ogseqfyo4tntc4m24o9y1, target: "17.2", direction: against, substance: partly, reason: "Health aid is declining.", by: Agent, proposed: true }
-  - { id: em2yd5u8fzeasdcd7pvefkhkr, passage: 57fxfpjkam3w3mp783ass4zad, target: "4.1", direction: for, substance: partly, reason: "More children complete school.", missing: "273 million still lack access.", by: Agent, proposed: true }
-  - { id: bgjtak0kkr6aydd57anhp5mzf, passage: 9wfiigg44y2nslif9d82tz75q, target: 4.a, direction: for, substance: partly, reason: "Infrastructure is improving.", missing: "One in five schools lacks electricity or clean water.", by: Agent, proposed: true }
-  - { id: 2cibg9cq18lza33lutzjhrozc, passage: 8wbz65j3p9sryy81imqf8ssv0, target: "5.2", direction: against, substance: partly, reason: "Barely changed in 20 years.", by: Agent, proposed: true }
-  - { id: 8a14r6iwxljfgbjklh5mqndpc, passage: 5o4xuq3owpmna4v04nl5cd4c0, target: "5.3", direction: for, substance: partly, reason: "Both are declining.", missing: "Only in some countries.", by: Agent, proposed: true }
-  - { id: 28lvcc85k653y3ww677bmchhn, passage: 053vbw0dbk5duqy9l7br90kyh, target: "6.1", direction: for, substance: partly, reason: "Billions gain access to safe water.", missing: "The poorest countries get left behind.", by: Agent, proposed: true }
-  - { id: bdpoad2fo68j9ycv86i5ofrwz, passage: 053vbw0dbk5duqy9l7br90kyh, target: "6.2", direction: for, substance: partly, reason: "Sanitation and hygiene too.", missing: "The poorest countries get left behind.", by: Agent, proposed: true }
-  - { id: 1dr1et343r2djmj2reejrmib5, passage: 3hgfrqe4qtjqsmf995zp5lad2, target: "7.1", direction: for, substance: partly, reason: "92 percent of people have electricity.", missing: "655 million do not.", by: Agent, proposed: true }
-  - { id: ej7nqg1gtoietpfe8b7ugiv15, passage: 6kqbt32es3bkbajbd9ud02pps, target: "7.2", direction: for, substance: partly, reason: "Renewables expand in every sector.", by: Agent, proposed: true }
-  - { id: brgcmbdryxlbpijbxt865tt5r, passage: 6mu1dm9yitf4agi40h03819lq, target: 7.a, direction: against, substance: partly, reason: "Support to vulnerable countries declines.", by: Agent, proposed: true }
-  - { id: 6xk2i509im55ebb7w3mb0pli0, passage: 26rac7syllsiss5nids0bdfnl, target: "8.5", direction: against, substance: partly, reason: "Unemployment is at a record low.", by: Agent, accepted: Amara }
-  - { id: 6l8msxbkdrzw8bwoz737yp7ou, passage: 50tli04pf2sc24shx6qaiorn1, target: "9.4", direction: against, substance: partly, reason: "Emissions from energy keep rising.", by: Agent, proposed: true }
-  - { id: el67if1yqxumh7q1x74316kin, passage: 50tli04pf2sc24shx6qaiorn1, target: "13.2", direction: against, substance: partly, reason: "Emissions rise where they should fall.", by: Agent, proposed: true }
-  - { id: cos4kjwvw2zjn011ddw538jpg, passage: 7bwhrni9fc8ncpzdyw1k7k5o2, target: "10.7", direction: against, substance: partly, reason: "Displacement has doubled.", by: Agent, proposed: true }
-  - { id: 8u8vt28t79rhjzvzdip7lokb1, passage: 7bwhrni9fc8ncpzdyw1k7k5o2, target: "16.1", direction: against, substance: partly, reason: "A decade of rising conflict.", by: Agent, proposed: true }
-  - { id: e31frx3n66qtheoajc0sw18ox, passage: 9hhb7phr4jg54epb94hr5f1re, target: 10.b, direction: for, substance: partly, reason: "Funding to developing countries has grown.", missing: "The share of aid in it shrinks.", by: Agent, proposed: true }
-  - { id: 6kwe1mr35moi25iclnjymj89k, passage: 9hhb7phr4jg54epb94hr5f1re, target: "17.2", direction: against, substance: partly, reason: "The share of official aid is shrinking.", by: Agent, proposed: true }
-  - { id: 31ms3lspzjt8zoq4ufvd49uec, passage: 129qt3hxrz8xbx905ggn29coc, target: "11.1", direction: against, substance: partly, reason: "More people live in slums.", by: Agent, proposed: true }
-  - { id: aij55p5cxjpyj3bpxnz05t8yn, passage: 3k734i6gn2cv7p51p4ls657oh, target: 12.c, direction: against, substance: partly, reason: "Still far above the level before the pandemic.", by: Agent, proposed: true }
-  - { id: 1c7ehfh0cy1v3jpy4bspkdv1d, passage: 3k734i6gn2cv7p51p4ls657oh, target: "13.2", direction: against, substance: partly, reason: "Subsidies for what should be burned less.", by: Agent, proposed: true }
-  - { id: 6mrnxztpd5ygwo1p0uun26je8, passage: exr66hm35kquao6yrca99802l, target: "13.2", direction: against, substance: partly, reason: "The trend points the wrong way.", by: Agent, proposed: true }
-  - { id: 8rzybr9puzu2e99izfvbizu3t, passage: 09yu1lgbwlurxqfaejwujgvyj, target: 13.a, direction: for, substance: fully, reason: "Above $100 billion, three years running.", by: Agent, proposed: true }
-  - { id: 0ljr2hlb7v9s2nul4rthlos0i, passage: 6zhr7dkistd3yn4v4bx4l0cib, target: "13.1", direction: for, substance: partly, reason: "Lives are being saved.", missing: "Impacts keep growing.", by: Agent, proposed: true }
-  - { id: 642kl6i4no04a9qp829nk3boy, passage: 6zhr7dkistd3yn4v4bx4l0cib, target: "11.5", direction: for, substance: partly, reason: "Fewer deaths from disasters.", missing: "Exposure rises.", by: Agent, proposed: true }
-  - { id: 0y6fzeizgv4lai7xvywwg9ku4, passage: eby1cczgr7f3nfbs7ayqh492l, target: "14.5", direction: for, substance: partly, reason: "Conservation achievements.", by: Agent, proposed: true }
-  - { id: 1opk697b4e0ldvcjrlalpyx7z, passage: eby1cczgr7f3nfbs7ayqh492l, target: 14.c, direction: for, substance: partly, reason: "Historic agreements on the ocean.", by: Agent, proposed: true }
-  - { id: 3guhrnfsgye7fb7ys5bn0tpxa, passage: chimvyainwbmxglno46zuf40m, target: "15.2", direction: for, substance: partly, reason: "Forest management advances.", missing: "Forest loss remains significant.", by: Agent, proposed: true }
-  - { id: 67pbx3ckvprlfzwj3qsxeowyp, passage: aisvlwnic0009g44xc5sune38, target: "16.1", direction: for, substance: partly, reason: "Deaths drop from record highs.", missing: "Crises persist.", by: Agent, proposed: true }
-  - { id: 6q9bktlz9lcpwy29gipobq3qq, passage: 2lo3o1izk7mamzo2ygyy25cna, target: "17.2", direction: against, substance: partly, reason: "The largest drop in aid on record.", by: Agent, proposed: true }
-  - { id: dti4vs4duzyjyyo5mgesi896z, passage: d150qsfg6j8uw3lrcld08jrha, target: "17.4", direction: against, substance: partly, reason: "Record debt.", by: Agent, proposed: true }
-noConnection: []
+  - { id: 09y6wb8ctty7o4enwa4be6th6, passage: 57e7wpdd1j8ic9f61jyv3d1cn, target: "8.5", direction: for, substance: fully, reason: "Decent work and economic growth is the first of the five goals with significant progress.", missing: "A goal average; single indicators can still move the other way.", by: Agent, proposed: true }
+  - { id: 6g1hr3vkhb7y0loxnemcxqk26, passage: 1ckkq6l5ggkcgpv5powtzmiv4, target: "17.3", direction: named, reason: "Goal 17 is the one goal where the EU as a whole did not move.", by: Agent, accepted: "Sam Rivera" }
+  - { id: ammpq1dna0ic6dm5xn0c0azj5, passage: aaw8vaz230ot8gz92xxupfmlp, target: "15.5", direction: against, substance: fully, reason: "Biodiversity loss is the first reason given for moving away from goal 15.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 8742gxww8lj42ukvlimuyg5be, passage: aaw8vaz230ot8gz92xxupfmlp, target: "6.4", direction: against, substance: fully, reason: "Water scarcity is given as a reason for moving away from goal 6.", by: Agent, accepted: "Sam Rivera" }
+  - { id: cy7r0zq0gqd03hxu0ucziqgxq, passage: aaw8vaz230ot8gz92xxupfmlp, target: "6.3", direction: against, substance: fully, reason: "Deteriorating water quality is given as a reason for moving away from goal 6.", by: Agent, accepted: "Sam Rivera" }
+  - { id: dlh7gzidql3rwbt5x0ukzz9is, passage: 3f41kvf35aiinx9jpjm22cuba, target: "1.2", direction: against, substance: partly, reason: "93.3 million persons –2.4 % since 2019. Eurostat: insufficient progress towards the EU target.", missing: "EU target: 15 million fewer persons than in 2019 by 2030.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 7x04q2nlk4pd0wxq2l6m82q86, passage: 2tw78b3b5ipi8kpyq6aakmkek, target: "1.2", direction: named, reason: "72.1 million persons –0.2 % since 2019. Eurostat: no progress and no movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 6s0i5af2iwp1oryi46oqd1ms6, passage: ab958t50761dj42g3vfx9wt2k, target: "1.2", direction: for, substance: partly, reason: "27.5 million persons –1.7 % since 2019. Eurostat: moderate progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: euneym4og31am36g81z8prel4, passage: ex46xolye39xwgcse5wxmeedd, target: "8.5", direction: named, reason: "26.2 million persons –0.3 % since 2019. Eurostat: no progress and no movement away.", missing: "It counts households with little work, not the work that is on offer.", by: Agent, proposed: true }
+  - { id: 1hf5njdt31mgri369295w1zs4, passage: 0gp4p08wlqpk9vw8mg3o1cyog, target: "1.2", direction: for, substance: fully, reason: "8.2 % of employed persons aged 18 or over –0.9 percentage points since 2019. Eurostat: significant progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: etug3s3fp88qgzhpe1zjl8fk5, passage: 8ovsohj4tun16emp0rjtggh9j, target: "1.2", direction: for, substance: fully, reason: "22.7 % distance to poverty threshold –1.9 percentage points since 2019. Eurostat: significant progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: bqf4rg91nlokjp35sg5dmmqlv, passage: ey3nmy4egp1mouuh8eek301rj, target: "1.4", direction: for, substance: fully, reason: "8.2 % of population –1.2 percentage points since 2019. Eurostat: significant progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 0eay1s25unb288mg9u9o6bmfe, passage: as0lzkcfxzowh0gzspo3uimaf, target: "1.4", direction: against, substance: fully, reason: "2.5 % of population aged 16 or over +0.8 percentage points since 2019. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 2j0xrv36fj1mmksjot97tan98, passage: a7864rqrypzwgbco8etcahyoa, target: "1.4", direction: for, substance: fully, reason: "4.0 % of population –0.3 percentage points since 2018. Eurostat: significant progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 24u0fn9b2szydo5g7ogdqeeo8, passage: 4atfsaxp411unvn6jt30njqtp, target: "2.2", direction: for, substance: partly, reason: "16.3 % of population aged 18 or over –0.2 percentage points since 2019. Eurostat: moderate progress.", missing: "The target speaks of malnutrition in all its forms; the EU set measures only obesity.", by: Agent, proposed: true }
+  - { id: 98jebt5hwzz8vdc3utws1abb7, passage: 9plg4vl8fb4b4ne9lbcu0oy5h, target: "2.3", direction: for, substance: fully, reason: "121.4 index 2020 = 100 +25.0 index points since 2019. Eurostat: significant progress.", missing: "It is an average of all farms and does not single out small producers.", by: Agent, proposed: true }
+  - { id: 7y9ll4n36969dd5ui9h40d30v, passage: 6tnobayqlf6ascmt6p3e7gwdt, target: 2.a, direction: for, substance: fully, reason: "3.8 EUR billion +29.0 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 0zdz94l890tk2dzkk2y7qwy9y, passage: 11y7rvlm15yjt03behs5pcaf8, target: "2.4", direction: against, substance: partly, reason: "10.9 % of utilised agricultural area +2.4 percentage points since 2019. Eurostat: insufficient progress towards the EU target.", missing: "EU target: 25 % of utilised agricultural area by 2030.", by: Agent, proposed: true }
+  - { id: 380cy1znt1xyf349yifwahxz2, passage: e0rtth3gvblu6pp5hg9cy2v2k, target: "2.4", direction: for, substance: fully, reason: "42 index 2015–2017 = 100 –54 index points since 2018. Eurostat: on track to reach the EU target.", missing: "EU target: half the 2015-2017 level by 2030.", by: Agent, proposed: true }
+  - { id: 7fb8puf1hm8vr7tgts7oh9fip, passage: 9rfm8k6oyxfr03u7m10mxa6f5, target: "2.4", direction: for, substance: fully, reason: "3.1 million tonnes –11.7 % since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 7xr2e4ly042c0g0cr887gzzcl, passage: 9yf3szqarbz5cis8mf82ioc6h, target: "2.4", direction: for, substance: partly, reason: "18.1 mg NO3 per litre –2.7 % since 2018. Eurostat: moderate progress.", by: Agent, proposed: true }
+  - { id: bkniuf258othe8sns3laxa0am, passage: eudb5avur4ju7b7whzjyj2s58, target: "2.4", direction: for, substance: partly, reason: "5.1 % of the non-artificial erodible area –0.2 percentage points since 2016. Eurostat: moderate progress.", by: Agent, proposed: true }
+  - { id: 0vk9lvfvzc9wfi094xqx75bwv, passage: 7kpzes0fycylrtcn37q1ofdei, target: "15.5", direction: against, substance: fully, reason: "67.9 index 2000 = 100 –6.0 index points since 2019. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 0so4tf8t9yzgh5b51woknxp1c, passage: a3cnk114mlc5xxew99y4qu04i, target: "3.4", direction: named, reason: "75.3 years +0.3 years since 2018. Eurostat: no progress and no movement away.", by: Agent, proposed: true }
+  - { id: 8gf6dyhp3ojselsulwnvfbj15, passage: 90ln3crmvdut8ohqngtdnkol6, target: "3.4", direction: named, reason: "68.5 % of population aged 16 or over feeling in good or very good health –0.1 percentage points since 2019. Eurostat: no progress and no movement away.", by: Agent, proposed: true }
+  - { id: 0qxjymc5nae1xjoqz7n34x95v, passage: 5ozvnw7j57h92uflepv6hn556, target: 3.a, direction: for, substance: fully, reason: "24 % of population aged 15 or over –3.0 percentage points since 2017. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: a0mzlzs2kl71f2tw40qpmvko4, passage: bppiqm91xd3s25r26hlg2qzfk, target: "3.4", direction: for, substance: partly, reason: "16.3 % of population aged 18 or over –0.2 percentage points since 2019. Eurostat: moderate progress.", by: Agent, proposed: true }
+  - { id: bqarw4m2op38sc5jhae3tiaj7, passage: 3uggjpcpcd8vlg9zfyh77tzs9, target: "3.9", direction: named, reason: "18.1 % of population –0.1 percentage points since 2018. Eurostat: no progress and no movement away.", by: Agent, proposed: true }
+  - { id: 04in65ygu18eqwyxpcxb01ue5, passage: bplmdakdfcddvpd1m3vbh75yo, target: "3.4", direction: for, substance: fully, reason: "237.7 per 100 000 persons aged less than 75 -4.9 % since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: cnopqntiy2t4ymx64niaa9dow, passage: 8zamapp1vmg8gonghtbxkx0cs, target: "8.8", direction: for, substance: fully, reason: "1.63 per 100 000 workers –8.4 % since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 1i8fk2twgvfufuojybc1r9xcz, passage: 2i3ltjt8vtfn58luf21o2pkxy, target: "3.6", direction: against, substance: partly, reason: "4.4 per 100 000 persons –13.7 % since 2019. Eurostat: insufficient progress towards the EU target.", missing: "EU target: half the 2019 level. The year of the target, 2020, has passed.", by: Agent, proposed: true }
+  - { id: 6nd4qajlhf03bsayg6e9rdy0l, passage: 7zgare69s3i3gkqb1wp1gnw7x, target: "3.9", direction: for, substance: fully, reason: "41 per 100 000 persons –35.9 % since 2018. Eurostat: on track to reach the EU target.", missing: "EU target: 55 % below the 2005 level by 2030.", by: Agent, proposed: true }
+  - { id: 5rxn4bdqpaube01yml1xouvys, passage: 24dkd3q5milu4xneygzv1g7ha, target: "3.8", direction: against, substance: fully, reason: "2.5 % of population aged 16 or over +0.8 percentage points since 2019. Eurostat: significant movement away.", by: Agent, proposed: true }
+  - { id: cctgki2qkscsj8p84fztqto8a, passage: 5bnvnezckbr6ehmor3pblm2wr, target: 3.d, direction: against, substance: fully, reason: "20.3 defined daily doses per 1 000 inhabitants per day +2.0 % since 2019. Eurostat: movement away from the EU target.", missing: "EU target: 20 % below the 2019 level by 2030.", by: Agent, proposed: true }
+  - { id: eujpcmm1lxxnisq70obrlfecz, passage: cckf2hap41dl11jtb6ydkqynr, target: "4.6", direction: against, substance: fully, reason: "26.2 % of 15-year-old students +3.7 percentage points since 2018. Eurostat: movement away from the EU target.", missing: "EU target: 15 % of 15-year-old students by 2030.", by: Agent, proposed: true }
+  - { id: 2jbfb6etwp72g0l74c26vdcbu, passage: 7e47uxryo1xlloksb4cb4bbud, target: "4.6", direction: against, substance: fully, reason: "29.5 % of 15-year-old students +6.6 percentage points since 2018. Eurostat: movement away from the EU target.", missing: "EU target: 15 % of 15-year-old students by 2030.", by: Agent, proposed: true }
+  - { id: 960d49rh018n8459buczd99ms, passage: 5uhk24wg4gvpmdwec34fxed7r, target: "4.1", direction: against, substance: fully, reason: "24.2 % of 15-year-old students +1.9 percentage points since 2018. Eurostat: movement away from the EU target.", missing: "EU target: 15 % of 15-year-old students by 2030.", by: Agent, proposed: true }
+  - { id: 4yljz811klpoigt1jzm40j2tf, passage: 32nuq7hw1klpfzcq0znjjktlg, target: "4.2", direction: for, substance: fully, reason: "95.0 % of children aged 3 and over +1.8 percentage points since 2019. Eurostat: on track to reach the EU target.", missing: "EU target: 96 % of children aged 3 and over by 2030.", by: Agent, proposed: true }
+  - { id: bqbtculcjpjwglfy5hiags5oq, passage: 0qm37xg02bq7kbijt5rs6vzce, target: "4.1", direction: for, substance: fully, reason: "9.1 % of population aged 18 to 24 –1.0 percentage points since 2019. Eurostat: on track to reach the EU target.", missing: "EU target: 9 % of the population aged 18 to 24 by 2030.", by: Agent, proposed: true }
+  - { id: c9rd22f2ep5t2k3stutvtd6sw, passage: 2n62zb92s9vglidksiv0ybxw8, target: "4.3", direction: for, substance: fully, reason: "44.8 % of population aged 25 to 34 +5.2 percentage points since 2019. Eurostat: on track to reach the EU target.", missing: "EU target: 45 % of the population aged 25 to 34 by 2030.", by: Agent, proposed: true }
+  - { id: elkdj4j8uneq9ad4gie2jr4qt, passage: bvmbwkwpjoechxkdm44n8h7h3, target: "4.3", direction: for, substance: fully, reason: "13.7 % of population aged 25 to 64 +2.9 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 5mhkbbpmvrsd2zji2ak5hcsfs, passage: 9s9rzo721cvbvg3npnnxbmyiz, target: "4.4", direction: for, substance: partly, reason: "60.4 % of individuals aged 16 to 74 +6.5 percentage points since 2021. Eurostat: moderate progress towards the EU target.", missing: "EU target: 80 % of the population aged 16 to 74 by 2030.", by: Agent, proposed: true }
+  - { id: 8e04i1qtfe5y56y5vs52gd1l0, passage: autzgetboal4skizmt700faxt, target: "5.1", direction: against, substance: partly, reason: "9.6 pp, to the disadvantage of women –1.7 percentage points since 2019. Eurostat: insufficient progress towards the EU target.", missing: "EU target: half the 2019 level by 2030.", by: Agent, proposed: true }
+  - { id: 1e56fo4w7bwo3bbpy01cc2sz2, passage: 7ma2lcmtjb7q96ci2l1xe95fk, target: "8.5", direction: for, substance: fully, reason: "11.1 % of average gross hourly earnings of men –2.6 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: cq0j0o1p8o6sggxugvw3ycz6i, passage: 6hl98b7skfbfzcj0dg4rr9hc5, target: "5.4", direction: for, substance: fully, reason: "Pp, to the disadvantage of women –0.3 percentage points since 2021. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 5aq9ttegl40r0go6ualgf9tdr, passage: 34a9vrxhqh4i25hspww4zo1i2, target: "5.2", direction: named, reason: "30.7 % of women. Eurostat: no assessment possible.", missing: "One survey year, so no direction can be read.", by: Agent, proposed: true }
+  - { id: ckj0s7yavlgqgs84qb6hwqczf, passage: bnhe8yo0r65k410ycu6qu7k6b, target: "4.5", direction: for, substance: fully, reason: "3.1 pp, to the disadvantage of men –0.3 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 6lir9csn1d3rdv2vhtoq6f7sy, passage: 1ed74p9ubk772lhvqwizfy8rn, target: "4.5", direction: against, substance: partly, reason: "11.3 pp, to the disadvantage of men +0.5 percentage points since 2019. Eurostat: moderate movement away.", missing: "The gap is to the disadvantage of men, and it widens.", by: Agent, proposed: true }
+  - { id: atj8zz2abrr0a0o2s5takkuet, passage: d9twcm46v2n4vmrqenirso96q, target: "5.5", direction: for, substance: partly, reason: "33.6 % of seats +1.5 percentage points since 2019. Eurostat: moderate progress.", by: Agent, proposed: true }
+  - { id: c6f5ibbqrtr41ml9eod8449nl, passage: 3ns00pa57mvlc1olfxqevlxch, target: "5.5", direction: for, substance: fully, reason: "33.6 % of directors +6.9 percentage points since 2019. Eurostat: on track to reach the EU target.", missing: "EU target: 33 % of all director positions by 2026.", by: Agent, proposed: true }
+  - { id: dqyatt54xijvqf8724iwrw431, passage: efdkq5xco1psznrben5khebqf, target: "6.3", direction: against, substance: fully, reason: "23.3 % of reported waterbodies with pesticides exceeding thresholds +3.6 percentage points since 2018. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 0f7j8mwr0a86zk6bxcdhmjwiw, passage: d290txi7ke65wutwii1g5yaq2, target: "6.3", direction: for, substance: fully, reason: "2.24 mg O2 per litre –5.1 % since 2018. Eurostat: significant progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: ezqyt9or1a7kmcjjsq9snquy9, passage: 3fe9bcvab8jk69iipgvemxij3, target: "6.3", direction: for, substance: partly, reason: "18.1 mg NO3 per litre –2.7 % since 2018. Eurostat: moderate progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 211g79lvpsaru0wmi57zax4es, passage: c7spnugza5f26zujr7n1ybvxq, target: "6.3", direction: against, substance: fully, reason: "0.081 mg PO4 per litre +19.1 % since 2018. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 6xda6xreu37w3bgv2g7n8gbnu, passage: esh2288r8o8ut5d0t60me80kl, target: "6.6", direction: against, substance: partly, reason: "78.3 % of inland bathing waters with excellent quality –0.8 percentage points since 2019. Eurostat: moderate movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 9chfhgkuxdkl1apv9hmdl6ekh, passage: ada5tkar6xp0w4m3wscat4u0z, target: "6.4", direction: against, substance: fully, reason: "5.2 % of renewable water resources +0.7 percentage points since 2018. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: cuymer12l701lj8hfrr94ob81, passage: 99cf44k2c73qaaik5m8jys6ke, target: "6.4", direction: against, substance: fully, reason: "232 416 km² +19.6 % since 2019. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 5qgpcv2twnuyydlfdq133lj1k, passage: 6nm8ediisgx3uwa299f3yd1lx, target: "6.2", direction: for, substance: partly, reason: "80.7 % of population +0.7 percentage points since 2018. Eurostat: moderate progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 5t541la3jblcyl8ma4hjptlqy, passage: 1o7h2pvuq719alq1pamwrn70a, target: "7.3", direction: for, substance: partly, reason: "1 194 Mtoe –11.8 % since 2019. Eurostat: moderate progress towards the EU target.", missing: "EU target: 11.7 % below the 2020 projections by 2030.", by: Agent, proposed: true }
+  - { id: 8hby17phv8ktdm8gn68cmrnjq, passage: dknez2of2pmmffczaa73gkqdw, target: "7.3", direction: for, substance: partly, reason: "900 Mtoe –7.1 % since 2019. Eurostat: moderate progress towards the EU target.", missing: "EU target: 11.7 % below the 2020 projections by 2030.", by: Agent, proposed: true }
+  - { id: c28n3yjmqecbk18fazqvtq0wx, passage: bv3v1y2gnfrh9ndsehno5csrr, target: "7.3", direction: for, substance: fully, reason: "507 kgoe per capita –9.0 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 08j7go4uiidtfa15q5mwf3yu9, passage: 695mt8otl3qebe7d2oyt5f4qv, target: "7.3", direction: for, substance: fully, reason: "10.0 EUR per kgoe +19.0 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 64g7a5spi15ihvw8xskdpz97e, passage: 1kyqv9qiyiybnpl12rm5ikzy1, target: "7.2", direction: for, substance: partly, reason: "25.2 % of gross final energy consumption +5.4 percentage points since 2019. Eurostat: moderate progress towards the EU target.", missing: "EU target: 42.5 % of gross final energy consumption by 2030.", by: Agent, proposed: true }
+  - { id: 43g8p7yovifdwsl8pfsrsov66, passage: cj1diebyaulniihld38t4hcbv, target: "7.1", direction: for, substance: fully, reason: "57.3 % of imports in gross available energy –3.2 percentage points since 2019. Eurostat: significant progress.", missing: "Depending less on imports is the EU's own aim; the target speaks of access for people.", by: Agent, proposed: true }
+  - { id: 0ys412vf5chzhic22lgibjnfw, passage: cr2a4nci26vvqmeow1l5ktgzx, target: "7.1", direction: against, substance: fully, reason: "9.2 % of population +2.3 percentage points since 2019. Eurostat: significant movement away.", by: Agent, proposed: true }
+  - { id: 0pp7rbyawzuplxjdh6966qaq0, passage: 85d7qpule1ir20a58gekhx8ay, target: "8.5", direction: for, substance: fully, reason: "76.1 % of population aged 20 to 64 +3.4 percentage points since 2019. Eurostat: on track to reach the EU target.", missing: "EU target: 78 % of the population aged 20 to 64 by 2030.", by: Agent, proposed: true }
+  - { id: ev6nhmv0r3ghc9246o3gaqr6x, passage: 564hywg0xhthobk8oopnhjgs7, target: "8.5", direction: for, substance: fully, reason: "1.9 % of population in the labour force –0.8 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 3g0g0j3y0hg75qgpvfyybsump, passage: bccpwi16jpqp52uh2u97hth2m, target: "8.6", direction: for, substance: partly, reason: "11.0 % of population aged 15 to 29 –1.8 percentage points since 2019. Eurostat: moderate progress towards the EU target.", missing: "EU target: 9 % of the population aged 15 to 29 by 2030.", by: Agent, proposed: true }
+  - { id: 12o2mxi9634qjp42qa4jljyew, passage: 97arygo2zx1ln9e5zkfp8stlz, target: "8.5", direction: for, substance: fully, reason: "–0.1 percentage points since 2021. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 94gf9f71wtnxwzdxxp9flu41a, passage: 0dhcbv3xihmm4gu3a8praripg, target: "8.1", direction: for, substance: partly, reason: "34 110 EUR +5.7 % since 2019. Eurostat: moderate progress.", by: Agent, proposed: true }
+  - { id: 8p8ukw6y7coa543d84yrssaj9, passage: 2h5bzfbmmpoommqhz6krljb9e, target: "8.2", direction: against, substance: partly, reason: "21.7 % of GDP –0.7 percentage points since 2019. Eurostat: moderate movement away.", by: Agent, proposed: true }
+  - { id: f37ry67zq4ahoj760iop2w76s, passage: dk4fa5kyuqvfuiot3rxld9fq1, target: "8.4", direction: for, substance: fully, reason: "6.2 billion tonnes –7.1 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: ajppb9i1h9xqsoasgeu9m4mos, passage: bk3qud509w18vyydpd4truog5, target: "8.5", direction: for, substance: fully, reason: "8.2 % of employed persons aged 18 or over –0.9 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 6rpmxh3sojjarguxv9f79y4as, passage: 195ub74vnq1o9a8ndn4seaj8g, target: "9.5", direction: against, substance: partly, reason: "2.24 % of GDP +0.0 percentage points since 2019. Eurostat: insufficient progress towards the EU target.", missing: "EU target: 3 % of GDP by 2030.", by: Agent, proposed: true }
+  - { id: 9uht79b9fchrthw672uedkjwi, passage: 71r0imvpjy0mwotd8henjmk1i, target: "9.5", direction: for, substance: partly, reason: "70 089 applications to the EPO +3.1 % since 2019. Eurostat: moderate progress.", by: Agent, proposed: true }
+  - { id: 6kvpmxzlfg98wz03vda45domy, passage: 0722f4mt4eni2srarlq7qx8ys, target: "9.5", direction: for, substance: fully, reason: "1.59 % of population in the labour force +0.2 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 3vpf8u12lxsj7twbzy9rjzm6r, passage: 8jildj9ol2shwsz5j1zsl1dkf, target: "9.4", direction: for, substance: fully, reason: "Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 2sfozsnd18a1hhdaebwpor7kl, passage: 0m0wrci0f34uwvdkrli23q8wh, target: "9.4", direction: for, substance: fully, reason: "2.9 % of GDP +0.6 percentage points since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: bv4teehpx61560djz5l0e70fu, passage: 65jova7h2frya1wxyzeuwv83k, target: "9.1", direction: named, reason: "16.9 % of passenger- km –0.1 percentage points since 2018. Eurostat: no progress and no movement away.", by: Agent, proposed: true }
+  - { id: ebvisj9pqjq5v8wqjssgv2r61, passage: 644jnhdcwypz4h2lmq0ccnt6i, target: "9.1", direction: against, substance: fully, reason: "21.8 % of freight tonne-km –2.2 percentage points since 2019. Eurostat: significant movement away.", by: Agent, proposed: true }
+  - { id: 4pec85tiro1hsg9nmld9mbi1q, passage: 8nwu25d16e9wnzwy3ayqv7t9v, target: 9.c, direction: for, substance: fully, reason: "82.5 % of households +32.2 percentage points since 2019. Eurostat: on track to reach the EU target.", missing: "EU target: 100 % of households by 2030.", by: Agent, proposed: true }
+  - { id: 88nhyk3u26e76p7opuy1y3tmb, passage: acaakpwx2mzvqsrs3uf1sx788, target: "10.4", direction: for, substance: fully, reason: "4.66 –6.6 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 6qa0oks9p0y8ge3vpg872h7f0, passage: 2ctkvyuj8colzlukdkpoi4j81, target: "10.1", direction: for, substance: partly, reason: "21.8 % of income +0.4 percentage points since 2019. Eurostat: moderate progress.", by: Agent, proposed: true }
+  - { id: aqi2qzzw9ylqommd5bd76lcej, passage: 2nek828td9wwmbcgb4oht1fvt, target: "10.2", direction: for, substance: fully, reason: "22.7 % distance to poverty threshold –1.9 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 4e8qk7oam5ze404ngu0vwrq86, passage: 2kkcvew1wop44fpk3hbnuhim2, target: "10.2", direction: for, substance: fully, reason: "Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: ea2p74q31e6n3rx6xky4z32gk, passage: 3beyhijd20q7slympwdfzw7yx, target: "10.1", direction: against, substance: partly, reason: "40.1 coefficient of variation +0.5 percentage points since 2019. Eurostat: moderate movement away.", missing: "The target is about people within a country; this compares the countries of the EU.", by: Agent, proposed: true }
+  - { id: al7u6untfy8sd6dbguny15cry, passage: 0gmyiier2qgkgoks6lbnmme7g, target: "10.1", direction: for, substance: fully, reason: "20.7 coefficient of variation –3.7 percentage points since 2019. Eurostat: significant progress.", missing: "The target is about people within a country; this compares the countries of the EU.", by: Agent, proposed: true }
+  - { id: 5assp1o6cycrm6qf6rpy7sw19, passage: c88ij1vkids9k4kqri5l5f9gc, target: "10.7", direction: against, substance: fully, reason: "1 485 per million inhabitants +5.4 % since 2019. Eurostat: significant movement away.", missing: "More applications say little about how safe and orderly migration is.", by: Agent, proposed: true }
+  - { id: b6148ms6t3ffn1nglotm97yr8, passage: 7s15b2zolf6605fnyqjp7jstf, target: "10.2", direction: against, substance: fully, reason: "21.1 pp, to the disadvantage of non-EU citizens +1.1 percentage points since 2019. Eurostat: significant movement away.", by: Agent, proposed: true }
+  - { id: cyfvc053v7xwcmsbge0cbidw7, passage: 32pldastir04p1a079oy9ha8b, target: "4.5", direction: for, substance: fully, reason: "16.8 pp, to the disadvantage of non-EU citizens –1.1 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: acbd968l4usryjeqy8tvo71sq, passage: e9l0m19op65g39nd1kwrardfl, target: "8.6", direction: for, substance: fully, reason: "10.2 pp, to the disadvantage of non-EU citizens –2.2 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 9bge9s4d19o0y4kx2gblu37c1, passage: 4fwiazvrdh8abtbiixxoikz9m, target: "10.3", direction: for, substance: fully, reason: "11.8 pp, to the disadvantage of non-EU citizens –2.0 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 7lz7xaepsvu6ugax0sa8zwf5y, passage: 0801klcyu2fwkwoml53ywp0t7, target: "11.2", direction: against, substance: partly, reason: "19 934 persons –12.4 % since 2019. Eurostat: insufficient progress towards the EU target.", missing: "EU target: half the 2019 level. The year of the target, 2020, has passed.", by: Agent, proposed: true }
+  - { id: 99i6t36t89226c0qpvpi0q4mh, passage: 7jdhmgrtu2zm9utebeeo2od9s, target: "11.2", direction: named, reason: "16.9 % of passenger-km –0.1 percentage points since 2018. Eurostat: no progress and no movement away.", by: Agent, proposed: true }
+  - { id: af1d68p5he4hwy9cn8pnozdz6, passage: 17rbq7buo8b68tme8ricvosww, target: "11.3", direction: against, substance: partly, reason: "252.1 m² per inhabitant +1.3 % since 2018. Eurostat: moderate movement away.", by: Agent, proposed: true }
+  - { id: 21w36884e3rix5qnftv9s2mua, passage: 771nn4baoehaggzfjrt6mw7dc, target: "11.6", direction: against, substance: partly, reason: "48.1 % of total waste generated +0.9 percentage points since 2019. Eurostat: insufficient progress towards the EU target.", missing: "EU target: 60 % of municipal waste by 2030.", by: Agent, proposed: true }
+  - { id: 06e367ze4omze6sxu2aes9xls, passage: 29en8xnkxy3paztx1okatgji1, target: "11.1", direction: for, substance: fully, reason: "4.0 % of population –0.3 percentage points since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 6q0x208vgfwk74kn1k2blns0d, passage: 4lamthhptmjgmmaq9rohrr381, target: "11.6", direction: named, reason: "18.1 % of population –0.1 percentage points since 2018. Eurostat: no progress and no movement away.", by: Agent, proposed: true }
+  - { id: c5i9iqzyhkt0qahj5l846gfs0, passage: a8zngnfrngw81qdyjom7cn0sg, target: "11.6", direction: for, substance: fully, reason: "182 399 persons –36.4 % since 2018. Eurostat: on track to reach the EU target.", missing: "EU target: 55 % below the 2005 level by 2030.", by: Agent, proposed: true }
+  - { id: 0mm1m5phogt6v56gdykv4v0er, passage: 1yd5uwrx9byqovq7xyag3u3tj, target: "11.7", direction: for, substance: fully, reason: "10.0 % of population –1.5 percentage points since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 5bqfb4ghse5auztbs97lokwkk, passage: 88ffh9kxg6qpz2k5ejwp5c5mg, target: "11.1", direction: for, substance: fully, reason: "9.8 % of population –2.0 percentage points since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: b3j7f68pz2lp8gha07splvt8t, passage: bozjuwfwwrsy1uztok924n4gl, target: "12.2", direction: for, substance: fully, reason: "6.2 billion tonnes –7.1 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: bp0r0ctceuy1xxwgainl5btsy, passage: 623h04rfjm3rfvgkznkf6aw4x, target: "12.2", direction: for, substance: fully, reason: "3.2 transgression of planetary boundaries –4.8 % since 2019. Eurostat: significant progress.", missing: "It still stands at 3.2 times what the planet's boundaries allow.", by: Agent, proposed: true }
+  - { id: 62zmwqe59ezqjsu677jjfwzf8, passage: c0hufjk4lku2szr2ezjnpnd7l, target: "12.4", direction: for, substance: fully, reason: "170.7 million tonnes –19.9 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: exmlfamgd2mk5zn1xdqy83mbd, passage: a24bc9yuud7yqtfvrgkmmw5h4, target: "12.2", direction: for, substance: fully, reason: "10.0 EUR per kgoe +19.0 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 6cos6nvm23h6xej5v0eva1e4q, passage: 6bd4bea4z4zz5f2rbdnyn3jk8, target: "8.4", direction: for, substance: fully, reason: "2.9 % of GDP +0.6 percentage points since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 1ng070gdse28kl7vmn6oq34fq, passage: a6t0sxczvwvgmgeramzvs0ae4, target: "12.5", direction: against, substance: partly, reason: "12.2 % of material input for domestic use +1.1 percentage points since 2019. Eurostat: insufficient progress towards the EU target.", missing: "EU target: 24 % of material input by 2030.", by: Agent, proposed: true }
+  - { id: 9x31r5yyvl10e0gx0jym59ys8, passage: 5ztng0co728832gi602apuf2g, target: "12.5", direction: for, substance: fully, reason: "4 981 kg per capita –4.9 % since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: bylbuviezzi6hxki755u2i73x, passage: 0sbaoy81p0pqbz33ngetpxa35, target: "13.1", direction: against, substance: fully, reason: "Eurostat: significant movement away.", by: Agent, proposed: true }
+  - { id: do79ij3ez6vxyjz91pe12h465, passage: 74yzqhnknvg8p9x08rlih1lc6, target: 13.a, direction: for, substance: fully, reason: "6.9 % of total bond issuance +4.5 percentage points since 2019. Eurostat: significant progress.", missing: "The target counts money for developing countries; this counts bonds issued in the EU.", by: Agent, proposed: true }
+  - { id: a0msnmm4f5acvrw2shmpwkcx2, passage: 507p9eddlp63mb93n42ldzzhu, target: 13.a, direction: for, substance: fully, reason: "31.7 EUR billion +44.7 % since 2019. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: bs112wx4ikvo1cpdq33jgjjry, passage: f1v5pkyp0i1mfzo7vrcs80zj4, target: "13.2", direction: for, substance: partly, reason: "62.3 index 1990 = 100 –11.6 index points since 2019. Eurostat: moderate progress towards the EU target.", missing: "EU target: 55 % below the 1990 level by 2030.", by: Agent, proposed: true }
+  - { id: a7sxrjf0n48w6kj2jo38ajwgp, passage: cbwanbs9qun5woznvixv8qt7t, target: "15.2", direction: against, substance: fully, reason: "231.0 million tonnes CO2 eq. –2.2 % since 2019. Eurostat: movement away from the EU target.", missing: "EU target: 310 million tonnes of CO2 equivalent by 2030.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 3kz06fpxl4ec36cj6wa08sf71, passage: 0piiguq9mslds9uyrwcl5jjcz, target: "13.2", direction: for, substance: partly, reason: "25.2 % of gross final energy consumption +5.4 percentage points since 2019. Eurostat: moderate progress towards the EU target.", missing: "EU target: 42.5 % of gross final energy consumption by 2030.", by: Agent, proposed: true }
+  - { id: 34z79tpcbzbyjey87rtqcsp8w, passage: 01lpfe5zyhv9ufws4jydjj61r, target: "13.2", direction: for, substance: partly, reason: "Eurostat: moderate progress towards the EU target.", missing: "EU target: 49.5 g CO2 per km by 2030.", by: Agent, proposed: true }
+  - { id: b2ommr99camugn1upzzyqb1qz, passage: 607k1keok5dckgoib5r8bi6wo, target: "14.3", direction: against, substance: partly, reason: "8.76 nmol/l +3.0 % since 2019. Eurostat: moderate movement away.", by: Agent, proposed: true }
+  - { id: c62k0ijkntxtz4ryd622vjzyz, passage: 7jnqhop68o0r4qvck4qb1l4q0, target: "14.1", direction: against, substance: fully, reason: "0.38 % of exclusive economic zone +0.04 percentage points since 2019. Eurostat: significant movement away.", by: Agent, proposed: true }
+  - { id: 7qvpeio89lss0obgkki5zdy58, passage: a9kr7bz3dd9m03dz76dtm4418, target: "14.1", direction: named, reason: "88.8 % of coastal bathing waters with excellent quality +0.4 percentage points since 2019. Eurostat: no progress and no movement away.", by: Agent, proposed: true }
+  - { id: 1ec5gskc0xczhundlvg0wyda8, passage: ci2k1vcg79xbo2m4fpwjv6sb9, target: "14.5", direction: for, substance: partly, reason: "13.7 % of marine area +2.8 percentage points since 2019. Eurostat: moderate progress towards the EU target.", missing: "EU target: 30 % of marine area by 2030.", by: Agent, proposed: true }
+  - { id: 28kkenujhicppdajg9y8hdcv6, passage: a51ik0de10p3z3siy8cl7xm5f, target: "14.4", direction: for, substance: fully, reason: "123 index 2003 = 100 +7 index points since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 3dfm960ma3fesu8j3l93595iv, passage: 3m6csespajefc6mn7t7ttf5hq, target: "14.4", direction: for, substance: fully, reason: "0.85 model-based median value of fishing pressure (F/FMSY) –35.1 % since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: dy03syo7ne0dz87myqpck50cf, passage: 7yfp3dukmgdkkt66dknnv2cws, target: "15.1", direction: against, substance: partly, reason: "26.4 % of total area +0.8 percentage points since 2018. Eurostat: insufficient progress towards the EU target.", missing: "EU target: 30 % of land area by 2030.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 37lb64z7oojbv67fe23jv9eny, passage: dr0qm66rd87lyj9e0cyye4d2c, target: "15.5", direction: against, substance: partly, reason: "84.9 index 2000 = 100 –2.5 index points since 2019. Eurostat: moderate movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 2k2ne9zj0tjiuyjv6xjulxyrz, passage: 5ril55oe3ounwcfsfvqdcu730, target: "15.5", direction: against, substance: fully, reason: "52.7 index 1991 = 100 –9.3 index points since 2019. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 9keu7qn4t21x60pak2pt3zz15, passage: dbxfu53ocfxncgmn9ewdsgd0e, target: "15.2", direction: for, substance: partly, reason: "39.0 % of total area +0.6 percentage points since 2018. Eurostat: moderate progress.", missing: "Area says nothing of the state the forest is in.", by: Agent, accepted: "Sam Rivera" }
+  - { id: b3o0eab48ze8s4u3gy0bmp0la, passage: dycnykgeu5vqhr2gl05v005h0, target: "15.1", direction: for, substance: fully, reason: "2.24 mg O2 per litre –5.1 % since 2018. Eurostat: significant progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 9ip2qa94onvd66lw9k9ucj40g, passage: 4a0cihxr1si581htg4nppuama, target: "15.1", direction: against, substance: fully, reason: "0.081 mg PO4 per litre +19.1 % since 2018. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 2dk9xsqe90mnmq3h0miythvnm, passage: 31zv4qmau5xjnlyiu3f2do75e, target: "15.3", direction: for, substance: partly, reason: "190 087 km² –3.4 % since 2016. Eurostat: moderate progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 76biqe13ozsep4bz9o3m9dmg7, passage: 594j288nkfbvtv0g82k0xqs97, target: "15.3", direction: against, substance: fully, reason: "232 416 km² +19.6 % since 2019. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 6c3rlepquhb02yxj9rmp0ruor, passage: aey33qb9f7t57zlrh3igwpb61, target: "15.3", direction: against, substance: partly, reason: "252.1 m² per inhabitant +1.3 % since 2018. Eurostat: moderate movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 7tv9919t23uuexiqgyerfb8m1, passage: cau83b8pd6sic8jr59utc079o, target: "16.1", direction: for, substance: partly, reason: "0.65 per 100 000 persons –3.0 % since 2018. Eurostat: moderate progress.", by: Agent, proposed: true }
+  - { id: ba45szj3nep92vggbihdvgf3z, passage: 31bdpt10dgownbh3f1wmabdwp, target: "16.1", direction: for, substance: fully, reason: "10.0 % of population –1.5 percentage points since 2018. Eurostat: significant progress.", by: Agent, proposed: true }
+  - { id: 7my3ax9jjoqbg2m1qpwywgxqn, passage: 3pyyx7i1aw6fzswf3im9bdfh2, target: "16.2", direction: against, substance: fully, reason: "9 678 persons +24.4 % since 2019. Eurostat: significant movement away.", missing: "More registered victims can also mean that more are found.", by: Agent, proposed: true }
+  - { id: 0rw88dokh2dz6z0zildi8s1rt, passage: 3xpn89lie05vv0mbjdk2iltgu, target: "16.5", direction: against, substance: partly, reason: "62 score scale of 0 (highly corrupt) to 100 (very clean) –2 index points since 2019. Eurostat: moderate movement away.", by: Agent, proposed: true }
+  - { id: 25ha66z6orw3e8e79dgknc6cx, passage: ddmqo49kl5lrhrtqmhar9rfao, target: "16.3", direction: for, substance: fully, reason: "59 250 EUR million +30.7 % since 2019. Eurostat: significant progress.", missing: "Money spent is not yet justice done.", by: Agent, proposed: true }
+  - { id: 63k10gzsltx5ur3r0tsmeq3mc, passage: 1zrh72zt5f6ukq1hk2dgubr1v, target: "16.3", direction: named, reason: "54 % of population perceived it to be very good or fairly good 0.0 percentage points since 2019. Eurostat: no progress and no movement away.", by: Agent, proposed: true }
+  - { id: 3ikfqm889lgc1bnqsf2zssa9d, passage: 5isqw27wi38leblhwr9e1vvwm, target: "17.2", direction: for, substance: partly, reason: "0.50 % of gross national income +0.09 percentage points since 2019. Eurostat: moderate progress towards the EU target.", missing: "EU target: 0.7 % of gross national income by 2030.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 3frbmx4ibi0lsmx8kft7wm74c, passage: 1lrmo3fk3nik60k2u2gkpy2n1, target: "17.3", direction: against, substance: fully, reason: "120.6 EUR billion –21.9 % since 2019. Eurostat: significant movement away.", by: Agent, accepted: "Sam Rivera" }
+  - { id: d9mvx6c5afz4gij7agws9hot0, passage: 6o9q7qm51ysalzgb11pkrcc7d, target: "17.11", direction: for, substance: fully, reason: "2.28 % of total extra- EU imports +0.32 percentage points since 2019. Eurostat: significant progress.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 0mlzt820ac26u1ta5ynghq82j, passage: 2q3qabjz08hrvalfbpnkmeeco, target: "17.8", direction: for, substance: fully, reason: "82.5 % of households +32.2 percentage points since 2019. Eurostat: on track to reach the EU target.", missing: "EU target: 100 % of households by 2030. The target is about the least developed countries; this counts households in the EU.", by: Agent, accepted: "Sam Rivera" }
+  - { id: 9mbp21h5ikl6ezrbobuo2iz0k, passage: 5phg415cv6njh1x0aosvx608r, target: "17.13", direction: against, substance: partly, reason: "81.7 % of GDP +4.2 percentage points since 2019. Eurostat: moderate movement away.", missing: "The target is about stability in the world; this is the EU's own debt.", by: Agent, accepted: "Sam Rivera" }
+  - { id: bsw83da57f4z4lk57rinj1qjj, passage: 0tw9ot11pm6ycjdkll7kpjy1s, target: "17.1", direction: against, substance: fully, reason: "5.3 % of total tax revenues –1.2 percentage points since 2019. Eurostat: significant movement away.", missing: "The target is about tax collection in developing countries; this is the EU's own tax mix.", by: Agent, accepted: "Sam Rivera" }
+noConnection:
+  - { target: "1.1", by: Agent, proposed: true }
+  - { target: "2.1", by: Agent, proposed: true }
+  - { target: "2.5", by: Agent, proposed: true }
+  - { target: "3.1", by: Agent, proposed: true }
+  - { target: "3.2", by: Agent, proposed: true }
+  - { target: "3.3", by: Agent, proposed: true }
+  - { target: "3.7", by: Agent, proposed: true }
+  - { target: "6.1", by: Agent, proposed: true }
+  - { target: "11.4", by: Agent, proposed: true }
+  - { target: "14.6", by: Agent, proposed: true }
+  - { target: "14.7", by: Agent, proposed: true }
+  - { target: "15.7", by: Agent, proposed: true }
+  - { target: "15.8", by: Agent, proposed: true }
+  - { target: "16.9", by: Agent, proposed: true }
+  - { target: "17.6", by: Agent, proposed: true }
 linkedTargets: []
 tensions:
-  - { id: b7gfdm4jf968hm2qnba8mv4ud, a: "17.2", b: "3.3", score: 3, by: Agent, proposed: true, reason: "The report ties the gains against HIV to the funding that is now falling." }
-  - { id: aeu5ufat33jzmkmpef6dp5esc, a: "7.1", b: "13.2", score: -1, by: Agent, proposed: true, reason: "More electricity, while CO2 from energy keeps rising." }
+  - { id: 7c8rbsxo0ilzra6wbvjcpyymz, a: "8.1", b: "12.2", score: 1, reason: "GDP per person grows while the material footprint shrinks: for now growth and resource use come apart.", by: Agent, proposed: true }
+  - { id: bahmc9aq4zibf4gsclfgwcj91, a: "2.3", b: "15.5", score: -1, reason: "Farm income rises by a quarter while farmland birds keep declining.", by: Agent, proposed: true }
+  - { id: 5ncup4ssa7q630jgne86vcrm5, a: "7.1", b: "13.2", score: -1, reason: "Emissions fall, and more people cannot keep their home warm.", by: Agent, proposed: true }
+  - { id: 90eclx9oa12kcov7jk454onm5, a: "6.4", b: "13.1", score: 2, reason: "More drought and more water taken: each makes the other harder to bear.", by: Agent, proposed: true }
+  - { id: 0tpqhzp2jfoomadrtk32dkn38, a: "17.2", b: "17.3", score: 1, reason: "Aid as a share of income rose, yet all money to developing countries fell by a fifth.", by: Agent, proposed: true }
+  - { id: 453u002bw8w5l9kx61hmgzsgu, a: "7.2", b: "7.1", score: 2, reason: "More renewable energy goes with less dependence on imported energy.", by: Agent, proposed: true }
