@@ -47,7 +47,10 @@ export function repository(settings: BrowserGitSettings): Repository {
   const at = (dir: string) => ({ fs, dir, cache });
 
   const shallowOf = async (dir: string): Promise<Set<string>> => {
-    const text = (await fs.promises.readFile(`${dir}/.git/shallow`, 'utf8').catch(() => '')) as string;
+    const read = async (file: string) => String(await fs.promises.readFile(file, 'utf8').catch(() => ''));
+    /* a folder checked out beside the repository, as a linked component is, has a file .git that names where it is kept */
+    const elsewhere = /^gitdir: (.+)$/m.exec(await read(`${dir}/.git`))?.[1];
+    const text = await read(`${elsewhere ?? `${dir}/.git`}/shallow`);
     return new Set(text.split('\n').filter(Boolean));
   };
   const commits = new Map<string, Commit>();

@@ -44,6 +44,7 @@ import {
   onlineBlocked,
   onlineNewer,
   onlineRefused,
+  onlineReturning,
   onlineAccounts,
   onlineWorkspaces,
   onlineClone,
@@ -10587,6 +10588,9 @@ await test('online clone: two accounts of one browser sign up, out and in, each 
 });
 await test('online clone: the splash, offline and sign-in pages ask nothing of the repository, and an account is made without a start code', async (context, errors) => {
   await quietPages(context, site.url, one => newPage(one, errors), await standing());
+});
+await test('online clone: a visitor of an earlier version is offered the examples of the newest, and keeps what they changed', async (context, errors) => {
+  await onlineReturning(context, site.url, one => newPage(one, errors), await standing());
 });
 await test('online clone: the New Project wizard offers the examples of the clone, and a copy of one opens', async (context, errors) => {
   await onlineWizard(context, site.url, one => newPage(one, errors), await standing());

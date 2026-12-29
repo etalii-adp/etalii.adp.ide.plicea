@@ -74,6 +74,10 @@ export function useExamples(from: ExampleSource): void {
   source = from;
   loading = undefined;
 }
+/** Has the examples read again when they are next asked for: their files were brought to another version. */
+export function examplesChanged(): void {
+  loading = undefined;
+}
 const all = (): Promise<Map<string, Uint8Array>> =>
   (loading ??= source().catch((error: unknown) => {
     loading = undefined;

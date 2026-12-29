@@ -21,6 +21,7 @@ import { BEHIND, passing } from './patient';
 import { startedOn } from '../../service/workspace/stores/projects';
 import { examplesStart } from './examples-start';
 import { ignored, log } from '../../log';
+import { examplesChanged } from '../../service/workspace/examples';
 import { Refused } from '../../storage';
 import { CLONE_FAILED, portSocket, sayClosed, sayOpen } from '../../service/backends/worker/port-socket';
 import { adminFolders, administration } from './administration';
@@ -139,6 +140,7 @@ export function online(settings: OnlineSettings): Online {
           return workspace;
         }
         const { outcome, record } = await bringUp(published, settings.commit);
+        examplesChanged();
         await opens();
         /* a page that said the clone failed loads again once it hears this: what was cloned is kept first */
         if (asked) {

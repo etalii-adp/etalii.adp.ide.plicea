@@ -15,7 +15,6 @@ import { reasonOf } from '../../src/core/client/worker/online';
 import { patient } from '../../src/core/client/worker/patient';
 import { repeated } from '../../src/core/platform/texts/repeated';
 import { bringUp, type Published } from '../../src/core/client/worker/published';
-import { browserGit } from '../../src/core/git/browser';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 import { standIn } from '../support/stand-in';
@@ -67,7 +66,6 @@ function browser(waits: readonly number[] = [1, 1, 1]): Published {
     address: ADDRESS,
     through: served.url,
     headers,
-    git: browserGit({ fs, http, address: ADDRESS, through: served.url, headers }),
     dir: join(folder, 'plicea'),
     record: join(folder, 'settings', 'showcase.json'),
     waits,

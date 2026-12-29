@@ -285,9 +285,9 @@ export class CloneWire extends Wire {
   }
 }
 
-/** What the page says where the visitor's work could not be placed on a newer published version (FR-022). */
+/** What the page says where a file stayed the visitor's though a newer published version changed it too (FR-022). */
 export const DIFFERS =
-  'Your work here differs from the newest published version of the online version. File › Start Over takes that version.';
+  'Something you changed here was also changed in the newest published version, and yours was kept. File › Start Over takes the published version.';
 
 /* a first clone takes longer than a call: the page waits for it rather than counting the storage as offline */
 const CLONING: Partial<WireOptions> = { limitMs: 120_000, retryMs: [500, 1000, 2000, 4000, 8000] };
