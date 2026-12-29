@@ -159,6 +159,14 @@ examples:
     parts: [ Mind map, Causal loops, Knowledge table, .NET dependencies ]
     summary: Knowledge and software · 2 areas, 4 items
     branch: main
+  - id: repair-cafe
+    field: think
+    folder: repair-cafe
+    about: A repair café with too much work, in four tools, each from empty to finished.
+    icon: wrench
+    parts: [ Causal loops, Mind map, Knowledge tables, .NET dependencies ]
+    summary: Knowledge and software · 1 area, 1 .NET project
+    branch: main
   - id: turn-it-down
     field: think
     folder: turn-it-down
