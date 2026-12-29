@@ -612,7 +612,7 @@ test('in a storage that holds nothing yet a project is made to work in', async (
   assert.equal(project.status.problems.length, 0);
   const made = await project.solution.add(root, 'structure-group');
   assert.equal(present(root.children, 'root.children').at(-1), made.item);
-  const doc = await project.solution.add(made.item, 'doc');
+  const doc = await project.solution.add(made.item, 'document-markdown');
   project.content.doc(doc.item);
   await until(() => project.content.doc(doc.item) != null, 'the new document did not arrive');
   /* a new Markdown document starts with its name as a heading (spec 107) */
