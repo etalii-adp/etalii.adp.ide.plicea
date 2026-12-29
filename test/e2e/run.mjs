@@ -91,6 +91,20 @@ const rename = async (page, from, to) => {
   await typed(page, to);
   await page.keyboard.press('Enter');
 };
+/* where something is once it stands still: a score is drawn again just after an edit shows, so what was found a moment
+   ago may be gone from the page, or be somewhere else */
+const steadyBox = async locator => {
+  let before;
+  for (let wait = 0; wait < 100; wait++) {
+    const box = await locator.boundingBox();
+    if (box && before && ['x', 'y', 'width', 'height'].every(side => box[side] === before[side])) {
+      return box;
+    }
+    before = box;
+    await locator.page().waitForTimeout(100);
+  }
+  throw new Error(`${locator} does not stand still`);
+};
 const assert = (ok, what) => {
   if (!ok) {
     throw new Error(what);
@@ -11105,7 +11119,7 @@ await test('music: a person adds instruments to a new score from the context men
   const [above, second] = await page
     .locator(spaces)
     .evaluateAll(groups => groups.map(group => group.getAttribute('data-from')));
-  const empty = await page.locator(spaces).nth(1).locator('rect.vf-space').boundingBox();
+  const empty = await steadyBox(page.locator(spaces).nth(1).locator('rect.vf-space'));
   await page.mouse.click(empty.x + empty.width / 2, empty.y + empty.height / 2);
   /* the Cello's empty bar is picked after it was added, so wait until the click picked the Viola's */
   await page.waitForFunction(
@@ -11124,7 +11138,7 @@ await test('music: a person adds instruments to a new score from the context men
     'the first staff lost its empty bar',
   );
   /* the Cello is taken out again from the context menu of its empty bar */
-  const cello = await page.locator('#doc [data-page="0"] rect.vf-space').last().boundingBox();
+  const cello = await steadyBox(page.locator('#doc [data-page="0"] rect.vf-space').last());
   await page.mouse.click(cello.x + cello.width / 2, cello.y + cello.height / 2, { button: 'right' });
   await menuItem(page, 'Remove Instrument').click();
   await stavesAre(2, 'the Cello taken out');
@@ -11166,7 +11180,7 @@ await test('music: a person adds a guitar and drums to a new score from the cont
   await stavesAre(3);
   /* the empty bar of the drums is picked once they are added, and the notes typed there are drums */
   const notes = '#doc [data-page="0"] [data-from]:not([data-sign^="staff-"]):not(:has(rect.vf-space))';
-  const empty = await page.locator('#doc [data-page="0"] rect.vf-space').last().boundingBox();
+  const empty = await steadyBox(page.locator('#doc [data-page="0"] rect.vf-space').last());
   await page.mouse.click(empty.x + empty.width / 2, empty.y + empty.height / 2);
   await page.locator('#doc .me-picked:has(> rect.vf-space)').waitFor({ timeout: 10000 });
   for (let count = 1; count <= 4; count++) {
