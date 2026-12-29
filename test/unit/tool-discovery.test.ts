@@ -27,7 +27,7 @@ const NAMES = new Set(
   ),
 );
 /* what a person named a tool themselves, capitals and all (Peter, 2026-12-29) */
-const NAMED_BY_A_PERSON = new Set(['Tension Graph']);
+const NAMED_BY_A_PERSON = new Set(['Tension Graph', 'Values Compass']);
 /* the word that ends what a tool is called, where it says of which sort the tool is (etalii.adp's docs/terminology.md) */
 const SORTS: Readonly<Record<string, string>> = {
   diagram: 'Diagram',

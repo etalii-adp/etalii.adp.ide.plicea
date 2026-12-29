@@ -954,6 +954,7 @@ flows: []
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
 | Tension Graph | `<name>.tg` | |
+| Values Compass | `<name>.adp` | |
 | Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
@@ -1017,6 +1018,32 @@ attempts: []
 | `attempts[]` | A setting that was kept: its `name` and its `settings`, a value and where it was |
 
 Who is satisfied, who is left out and where a value is that follows from others is worked out and never written. A wish, an influence or an attempt that names a value or a party that is not there is a warning in the Problems.
+
+### 19.4 A Values Compass: values that are weighed two by two
+
+A Values Compass (`adp/knowledge-values-compass`) is one `<name>.adp` file, which says what it is and holds the document:
+
+```yaml
+id: dm4wibe9sbg79d90vaekjegpy
+name: "What guides me"
+kind: adp/knowledge-values-compass@0.0.1
+scale: "choice"
+reflect: 5
+values:
+  - { id: 3hnqtpu4oguyfqwj3zy699r82, name: Courage, lacking: Cowardice, excess: Recklessness }
+  - { id: 5zf8yvvdo7u6y39idokshfrui, name: Honesty }
+comparisons:
+  - { id: 2kqxa0tzychl9fz1l3feyj0ph, from: 3hnqtpu4oguyfqwj3zy699r82, to: 5zf8yvvdo7u6y39idokshfrui, by: more, because: "Without it courage serves nobody." }
+```
+
+| Key | What it holds |
+| --- | --- |
+| `scale` | What a comparison asks: `choice`, which of the two matters more, or `degrees`, also whether by much |
+| `reflect` | How many of the most valued are thought through as virtues, from 1 to 20 |
+| `values[]` | What is weighed, in their order round the compass, each with its `description`, and as a virtue what there is where there is too little of it (`lacking`) and too much (`excess`), the `situation` in which it counts and an `example`; all of these may be left out |
+| `comparisons[]` | An answer: `to` matters more than `from`, `by` as much as `more` or `much` says; they matter as much where it is `equal`, and `skipped` is no answer yet. `because` says why |
+
+Where a value stands, how many comparisons are left and which answers contradict each other is worked out and never written. A comparison that names a value that is not there, or two of the same values, is a warning in the Problems. Answers that contradict each other are none: the compass shows them in red and lists them.
 
 ## 20. An image: a picture file as it is
 

@@ -110,6 +110,7 @@ jobs:
               node test/e2e/mind-map-collaborate.mjs &&
               node test/e2e/cascading-collaborate.mjs &&
               node test/e2e/tension-graph.mjs &&
+              node test/e2e/values-compass.mjs &&
               node test/e2e/causal-loop-collaborate.mjs &&
               node test/e2e/table-collaborate.mjs &&
               node test/e2e/hierarchy-collaborate.mjs &&
