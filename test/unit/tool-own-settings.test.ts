@@ -15,14 +15,14 @@ import type { Opened } from '../../src/core/service/workspace/stores/opened';
 import { standIn } from '../support/stand-in';
 
 test('a setting a tool keeps for the person alone is set only by the person or the host instance', () => {
-  const key = 'toolOwn.claudeproject.claudeCommand';
+  const key = 'toolOwn.ai-anthropic-project.claudeCommand';
   assert.deepEqual(toolOwnSettingOf(key)?.levels, ['host', 'user']);
   assert.equal(settableAt(key, 'host'), true);
   assert.equal(settableAt(key, 'user'), true);
   assert.equal(settableAt(key, 'workspace'), false);
   assert.equal(settableAt(key, 'project'), false);
   assert.match(notSettableWhy(key, 'project'), /your own computer/);
-  assert.equal(toolOwnSettingOf('toolOwn.claudeproject.'), undefined);
+  assert.equal(toolOwnSettingOf('toolOwn.ai-anthropic-project.'), undefined);
   assert.equal(toolOwnSettingOf('toolOwn.Bad Kind.x'), undefined);
 });
 

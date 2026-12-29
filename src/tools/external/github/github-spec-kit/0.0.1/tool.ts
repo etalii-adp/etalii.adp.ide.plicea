@@ -4,13 +4,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../../core/platform/kind';
 
 export const kind = {
-  name: 'speckit',
-  called: 'github-spec-kit',
+  name: 'github-spec-kit',
+  formerly: ['speckit'],
   label: 'Spec Kit',
   icon: 'clipboard',
   colour: 'purple',
   stored: '.speckit.yaml',
-  tool: 'speckit',
+  tool: 'github-spec-kit',
   word: 'Designer',
   adopts: true,
   files: true,
@@ -22,15 +22,15 @@ export const kind = {
 export const at = 900;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'library-markdown', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
+  { tool: 'library-markdown' },
+  { tool: 'library-designers' },
+  { tool: 'ide-agent', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

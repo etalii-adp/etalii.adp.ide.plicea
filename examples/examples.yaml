@@ -28,7 +28,7 @@ examples:
     folder: field-service-app
     about: The mobile app field technicians work their day in, from the first idea to the stores.
     icon: phone
-    parts: [ Knowledge tables, Mind map, Causal loops, Scribbles, Gartner Technology radar, Wardley map, Requirements, Timeline, Dependency graph, Decision log, Prompt queue, Mobile app screens, Maps and map data, Cascading dependencies, Feature specs ]
+    parts: [ Knowledge tables, Mind map, Causal loops, Scribbles, Gartner technology radar, Wardley map, Requirements, Timeline, Dependency graph, Decision log, Prompt queue, Mobile app screens, Maps and map data, Cascading dependencies, Feature specs ]
     summary: Application · 6 areas, 41 items · 2 linked repositories
     branch: main
   - id: orchestral
@@ -124,7 +124,7 @@ examples:
     folder: do-not-touch
     about: A codebase you inherit, and one line to leave alone.
     icon: sailboat
-    parts: [ .NET solution, xUnit tests, Dependencies, Project canvases, Git History, Logbook ]
+    parts: [ .NET solution, xUnit tests, Dependencies, Project canvases, Git history, Logbook ]
     summary: Application · 3 areas, 1 .NET solution of 5 projects
     branch: main
   - id: just-one-wall
@@ -158,6 +158,14 @@ examples:
     icon: bulb
     parts: [ Mind map, Causal loops, Knowledge table, .NET dependencies ]
     summary: Knowledge and software · 2 areas, 4 items
+    branch: main
+  - id: repair-cafe
+    field: think
+    folder: repair-cafe
+    about: A repair café with too much work, in four tools, each from empty to finished.
+    icon: wrench
+    parts: [ Causal loops, Mind map, Knowledge tables, .NET dependencies ]
+    summary: Knowledge and software · 1 area, 1 .NET project
     branch: main
   - id: where-was-it
     field: software

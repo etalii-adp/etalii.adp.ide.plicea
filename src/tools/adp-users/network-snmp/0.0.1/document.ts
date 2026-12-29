@@ -1,4 +1,4 @@
-/* The document of SNMP Devices: the devices, what of them is watched, the settings they should have, the values that
+/* The document of SNMP devices: the devices, what of them is watched, the settings they should have, the values that
    were kept of them, and the objects that were read from MIB files beside the ones the tool knows. What a device
    answers now is never in it, and neither is a password: each person sets their own, which their Plicea keeps.
    Everything has an id, so that the changes of several people are told apart while the document is shared (spec 102). */
@@ -122,7 +122,7 @@ export interface MibObject {
 }
 
 export const emptyDocument = (): SnmpDocument => ({ snmp: 1, devices: [] });
-/** Whether a value is a document of SNMP Devices. */
+/** Whether a value is a document of SNMP devices. */
 export const isSnmpDocument = (value: unknown): value is SnmpDocument =>
   typeof value === 'object' && value !== null && Array.isArray((value as SnmpDocument).devices);
 /** Whether SNMPv3 is what a device speaks. */

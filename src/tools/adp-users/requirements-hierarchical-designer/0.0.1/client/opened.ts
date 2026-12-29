@@ -1,4 +1,4 @@
-/* The Hierarchical Requirement Designer as the document area shows it: the hierarchy surface of the standalone IDE
+/* The Hierarchical requirement designer as the document area shows it: the hierarchy surface of the standalone IDE
    (client/surface/), drawn from the Markdown file of an item and the registration beside it, as that designer keeps
    them (format/). A gesture of the surface is an operation of the designer's definition; it is applied to the texts
    here, and what it changed is saved as one command: the file, the registration, or both. Nothing is kept anywhere

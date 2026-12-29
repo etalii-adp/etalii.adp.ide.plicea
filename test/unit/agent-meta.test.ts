@@ -3,6 +3,7 @@
    arguments it takes; and how that reaches a model (its description) and a coding agent (MCP's title and tool
    annotations). None of it changes what a function does; the bounds a parameter tells are held, with the rest of it, by wrongArgs. */
 import { present } from '../../src/core/platform/present';
+import { functionsOf } from '../../src/core/platform/kind';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AgentParameters } from '../../src/core/platform/service/agent';
@@ -10,6 +11,7 @@ import { withMeta } from '../../src/core/platform/service/agent-kit';
 import { agentForms } from '../../src/core/loader/service/agents';
 import { userTools } from '../../src/core/loader/set';
 import { annotationsOf, toldOf } from '../../src/core/service/workspace/agent/tools/agent-tools';
+import type { AgentParameter } from '../../src/core/platform/service/agent';
 import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
 
 const withItem = (parameters: AgentParameters): AgentParameters => ({
@@ -41,15 +43,20 @@ test('every function a tool offers the agent has a title, says what calling it d
   }
 });
 
+const functionsOfAdded = (type: string): string => {
+  const added = userTools().added?.[type];
+  return added ? functionsOf(added) : type;
+};
+
 test('every function a tool without a kind offers the agent has a title, an effect, and examples that are arguments it takes', () => {
   const named = userTools().functions ?? [];
   assert.ok(
-    named.some(one => one.named.name === 'overpass'),
+    named.some(one => functionsOf(one.named) === 'overpass'),
     'OSM Overpass offers its query',
   );
   for (const one of named) {
     for (const fn of one.functions) {
-      const name = `${one.named.name}_${fn.name}`;
+      const name = `${functionsOf(one.named)}_${fn.name}`;
       assert.ok(/^[A-Za-z0-9_]+$/.test(name), `${name} is no name an API takes`);
       assert.ok(fn.meta.title.trim(), `${name} has no title`);
       assert.ok(['reads', 'adds', 'changes', 'removes'].includes(fn.meta.effect.does), `${name} says no effect`);
@@ -63,7 +70,7 @@ test('every function a tool without a kind offers the agent has a title, an effe
 test("every call of a tool's service the agent may make has a name an API takes, a title, an effect, and examples that are arguments it takes", () => {
   const offered = Object.entries(userTools().calls ?? {}).flatMap(([type, calls]) => {
     /* a tool without a kind that a person adds to an item is called by its own name */
-    const family = agentForms().find(([one]) => one === type)?.[1].name ?? userTools().added?.[type]?.name ?? type;
+    const family = agentForms().find(([one]) => one === type)?.[1].name ?? functionsOfAdded(type);
     return Object.entries(calls).flatMap(([name, one]) =>
       one.agent ? [{ name: `${one.agent.family ?? family}_${name}`, one }] : [],
     );
@@ -94,8 +101,8 @@ test("every call of a tool's service the agent may make has a name an API takes,
     'websocket_client_open',
     'tcp_client_say',
     'udp_client_heard',
-    'claudeproject_send',
-    'claudeproject_usage',
+    'claude_project_send',
+    'claude_project_usage',
     'sonar_run',
     'sonar_findings',
     'githistory_summary',
@@ -198,4 +205,35 @@ test('MCP’s tool annotations follow from what calling a function does', () => 
     idempotentHint: true,
     openWorldHint: false,
   });
+});
+
+/* One vocabulary for every function (docs/tools.md, The agent's words), so that what the agent learned of one tool
+   holds for the next. */
+const DOES_TO_A_PART = new Set(
+  'add change copy delete duplicate fold group move place remove rename resize set transpose turn unfold ungroup'.split(
+    ' ',
+  ),
+);
+/* every argument a function takes, also those of an object or of the entries of a list */
+const argumentsOf = (parameter: Pick<AgentParameter, 'properties' | 'items'>): string[] => [
+  ...Object.entries(parameter.properties ?? {}).flatMap(([name, one]) => [name, ...argumentsOf(one)]),
+  ...(parameter.items ? argumentsOf(parameter.items) : []),
+];
+
+test('the functions on a document speak one vocabulary: a verb with what it is done to, and arguments in words with _ between them', () => {
+  for (const [, form] of agentForms()) {
+    for (const one of form.functions) {
+      const name = `${form.name}_${one.name}`;
+      assert.match(name, /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/, `${name} is not in words with _ between them`);
+      assert.ok(!DOES_TO_A_PART.has(one.name), `${name} does not say what it is done to, as ${name}_element`);
+      /* a function of a document is given its item as an argument of that name */
+      assert.ok(!('item' in one.parameters.properties), `${name} names a parameter "item", as the document's own is`);
+      for (const argument of argumentsOf(one.parameters)) {
+        assert.match(argument, /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/, `${argument} of ${name} is not in words with _`);
+        assert.doesNotMatch(argument, /color/, `${argument} of ${name} says color, where every other says colour`);
+      }
+      const [first = ''] = Object.keys(one.parameters.properties);
+      assert.doesNotMatch(first, /^(?:id|ids|key|keys)$/, `${name} names an element by "${first}", not by what it is`);
+    }
+  }
 });

@@ -125,7 +125,7 @@ import { emptyDocument, isToolDocument, type Entry, type ToolDocument } from @'.
 
 export const form: Sharing = kit =>
   kit.partsForm<ToolDocument>({
-    kind: '@SHORT@',
+    kind: '@TOOL@',
     fileKind: 'adp/@TOOL@@@VERSION@',
     called: @Q_NAME@,
     isDocument: isToolDocument,

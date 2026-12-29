@@ -22,7 +22,7 @@ async function empty() {
 
 test('a component a person adds holds its settings and a source, and has nothing wrong', async () => {
   const { folder, project, text, ended, checked, found } = await empty();
-  const { item } = await project.solution.add(project.solution.root, 'tscomponent');
+  const { item } = await project.solution.add(project.solution.root, 'component-tscript');
   await ended(item);
   assert.deepEqual([checked(item)?.state, checked(item)?.by, found(item)], ['checked', 'TypeScript 6.0.3', []]);
   const at = 'new-typescript-component';

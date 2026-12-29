@@ -193,11 +193,11 @@ const withoutStartOver = trace =>
 
 /* The tools that run on a computer alone (runsOn in their tool.ts): the online version adds none of them, so its Toolbox
    has no entry for them and its New menu says why it adds none, where a hosted service offers both as any other tool */
-const LOCAL_TOOLS = { claudeproject: 'Claude Project Viewer', overpass: 'OSM Overpass' };
+const LOCAL_TOOLS = { 'ai-anthropic-project': 'Claude project viewer', 'data-gis-osm-overpass': 'OSM Overpass' };
 const button = (first, last) => new RegExp(`<button${first}(?:(?!</button>).)*${last}</button>`, 'gs');
 const LOCAL_ENTRIES = button(`[^>]* data-entry="kind:(?:${Object.keys(LOCAL_TOOLS).join('|')})"[^>]*>`, '');
 const LOCAL_ITEMS = button(' class="mi', `<span>(?:${Object.values(LOCAL_TOOLS).join('|')})</span>(?:(?!</button>).)*`);
-/* .NET Sonar Analysis adds the Analysis of the examples' .NET solution, with a run configuration of its own */
+/* .NET Sonar analysis adds the Analysis of the examples' .NET solution, with a run configuration of its own */
 const LOCAL_WAYS = button('[^>]* data-dm="analysis"[^>]*>', '');
 const CONFIGURATIONS = /(<span>All Configurations<\/span><span class="mi-hint">)\d+/g;
 /* a language tool whose language service is a program runs on a computer alone too: the status bar of a hosted service
@@ -2095,7 +2095,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
         ),
       );
   assert(
-    (await page.locator('.wz-ex').count()) === 20 &&
+    (await page.locator('.wz-ex').count()) === 21 &&
       (await whole()) &&
       (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
       (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
@@ -4878,7 +4878,8 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   );
   await toolbox(page);
   assert(
-    (await offeredFor(page)) === 'Atlas Platform Canvas' && (await offered(page)) === 'note kind:group kind:speckit',
+    (await offeredFor(page)) === 'Atlas Platform Canvas' &&
+      (await offered(page)) === 'note kind:structure-group kind:github-spec-kit',
     `the Toolbox of the root canvas offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   /* the head of the Toolbox reads as the head of the Properties does: a name in bold, and how it shows in grey */
@@ -4902,7 +4903,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   const area = await page.locator('#doc').boundingBox();
   const free = [area.x + 140, area.y + area.height - 60];
   /* an entry that is dragged follows the pointer, and the document area shows that it takes it */
-  await dragEntry(page, 'kind:group', free[0], free[1], true);
+  await dragEntry(page, 'kind:structure-group', free[0], free[1], true);
   const ghost = await page.locator('.tx-ghost').boundingBox();
   assert(
     ghost && Math.abs(ghost.x - free[0]) < 30 && Math.abs(ghost.y - free[1]) < 30,
@@ -4910,7 +4911,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   );
   assert(
     (await page.locator('#doc.tx-over').count()) === 1 &&
-      (await entry(page, 'kind:group').evaluate(e => e.classList.contains('drag'))),
+      (await entry(page, 'kind:structure-group').evaluate(e => e.classList.contains('drag'))),
     'the document area does not show that it takes what is dragged over it',
   );
   /* Escape gives it up */
@@ -4922,7 +4923,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await page.mouse.up();
   /* and so does letting go beside the document area */
   const tree = await page.locator('#tree').boundingBox();
-  await dragEntry(page, 'kind:group', tree.x + 60, tree.y + 200);
+  await dragEntry(page, 'kind:structure-group', tree.x + 60, tree.y + 200);
   await page.waitForTimeout(150);
   assert(
     Object.keys(await cardsAt(page)).length === Object.keys(was).length &&
@@ -4931,7 +4932,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   );
   /* let go over the canvas, the item is made there, and it is the selected item: its card is marked, and the Explorer
      and the status bar have it */
-  await dragEntry(page, 'kind:group', free[0], free[1]);
+  await dragEntry(page, 'kind:structure-group', free[0], free[1]);
   await page.locator('#doc .card.on .ch b:text-is("New group")').waitFor();
   const made = await page.locator('#doc .card.on').boundingBox();
   assert(
@@ -4948,7 +4949,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
     'adding from the Toolbox started a rename, or took the Toolbox away',
   );
   /* a double click adds one where the layout has it, selects it, and the canvas shows every card */
-  await entry(page, 'kind:group').dblclick();
+  await entry(page, 'kind:structure-group').dblclick();
   /* the card that was dropped is still the selected one until the new item is made and picked: it is the last card */
   await page.waitForFunction(
     count => {
@@ -5255,10 +5256,11 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
   await row(page, 'Pipelines').click();
   await page.locator('#dm [data-dm="table"]').click();
   assert(
-    (await offeredFor(page)) === 'Pipelines Contents' && (await offered(page)) === 'kind:pipeline kind:group',
+    (await offeredFor(page)) === 'Pipelines Contents' &&
+      (await offered(page)) === 'kind:data-pipeline kind:structure-group',
     `the Toolbox of a contents list offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
-  await entry(page, 'kind:pipeline').dblclick();
+  await entry(page, 'kind:data-pipeline').dblclick();
   await page.locator('#doc tr.on').waitFor();
   assert(
     (await page.locator('#doc tr.on td').first().innerText()) === 'New data pipeline' &&
@@ -6620,8 +6622,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Where was it`,
-    'the wizard does not offer its twenty examples',
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café,Where was it`,
+    'the wizard does not offer its twenty-one examples',
   );
   /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
@@ -7751,6 +7753,38 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
     RISKS['no-tariff'],
   );
   is(await rolled(), ['2027-04-01']);
+  /* a view sorts by what a rollup shows, a row it shows nothing for last in both directions */
+  const earliest = () =>
+    tool
+      .locator('tbody tr[data-el]')
+      .evaluateAll(list => list.map(line => line.querySelector('.km-rollup')?.textContent ?? ''));
+  const inOrder = async (what, wanted) => {
+    await page
+      .waitForFunction(
+        expected =>
+          JSON.stringify(
+            [...document.querySelectorAll('#doc tbody tr[data-el]')].map(
+              line => line.querySelector('.km-rollup')?.textContent ?? '',
+            ),
+          ) === JSON.stringify(expected),
+        wanted,
+        { timeout: 3000 },
+      )
+      .catch(() => undefined);
+    is(await earliest(), wanted, what);
+  };
+  const dates = (await earliest()).filter(Boolean).sort();
+  assert(new Set(dates).size > 1, `The dates do not tell the rows apart: ${dates.join(' ')}`);
+  const nothing = Array.from({ length: (await earliest()).length - dates.length }, () => '');
+  await tool.locator('#km-settings').click();
+  await page.locator('body > .menu .mi', { hasText: 'Sort' }).click();
+  await tool.locator('.km-sort [data-drop="0"]').click();
+  await tool.locator('[data-add="sort"]').click();
+  await page.locator('body > .menu .mi', { hasText: 'Dates' }).click();
+  await inOrder('the rows sorted by a rollup', [...dates, ...nothing]);
+  await tool.locator('[data-direction="0"]').selectOption('descending');
+  await inOrder('the rows sorted by a rollup, descending', [...dates.toReversed(), ...nothing]);
+  await page.keyboard.press('Escape');
   /* of the row itself it shows the hierarchical name: here, of a row that is under none, its own name */
   await tool.locator('#km-property').click();
   await dialog.waitFor();
@@ -8024,7 +8058,7 @@ await test('editing: every other tool of knowledge management is changed in the 
   await toolbox(page);
   await entry(page, 'node').dblclick();
   await mark(page, 'n.9').and(page.locator('.on')).waitFor();
-  await dragBy(page, page.locator('#doc .kx:has([data-el="n.9"]) .km-anchor.l'), -40, 160);
+  await dragBy(page, page.locator('#doc .kx:has([data-el="n.9"]) .deps-anchor.l'), -40, 160);
   /* the node it made is named in place, as a node that was just added is */
   await page.locator('#doc .km-edit').waitFor();
   await page.keyboard.press('Escape');
@@ -9229,10 +9263,10 @@ await test("maps: a map view chooses its base layer, which it keeps, and the Set
   /* the Settings name tiles of a person's own, which every map that chose none shows, with their credit */
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Maps"]').click();
-  await page.locator('[id="st-toolSettings.geodata.tiles"]').fill('https://tiles.example.org/{z}/{x}/{y}.png');
-  await page.locator('[id="st-toolSettings.geodata.credit"]').fill('© Example tiles');
-  await page.locator('[id="st-toolSettings.geodata.credit"]').press('Tab');
-  await page.locator('[id="st-toolSettings.geodata.base"]').selectOption('own');
+  await page.locator('[id="st-toolSettings.data-gis-geojson.tiles"]').fill('https://tiles.example.org/{z}/{x}/{y}.png');
+  await page.locator('[id="st-toolSettings.data-gis-geojson.credit"]').fill('© Example tiles');
+  await page.locator('[id="st-toolSettings.data-gis-geojson.credit"]').press('Tab');
+  await page.locator('[id="st-toolSettings.data-gis-geojson.base"]').selectOption('own');
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await expand(page, 'Map data');
@@ -9769,7 +9803,7 @@ const addScribbles = async (page, name) => {
   await row(page, 'Explore').dblclick();
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
-  await entry(page, 'kind:scribbles').dblclick();
+  await entry(page, 'kind:knowledge-scribbles').dblclick();
   await row(page, 'New scribbles').waitFor();
   await rename(page, 'New scribbles', name);
   await row(page, name).waitFor();
@@ -9830,7 +9864,7 @@ await test('scribbles: ways: the Toolbox offers Select and the five pens as ways
   await row(page, 'Explore').dblclick();
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
-  await entry(page, 'kind:scribbles').waitFor();
+  await entry(page, 'kind:knowledge-scribbles').waitFor();
   assert(
     (await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.dataset.way).join())) ===
       'select,relation' && (await page.locator('#toolbox [data-way="select"].on').count()) === 1,
@@ -9853,12 +9887,12 @@ await test('toolbox: what the Toolbox offers for another document starts at its 
       const [box, list] = [one.getBoundingClientRect(), document.querySelector('#toolbox').getBoundingClientRect()];
       return box.top >= list.top && box.bottom <= list.bottom;
     });
-  await entry(page, 'kind:scribbles').scrollIntoViewIfNeeded();
+  await entry(page, 'kind:knowledge-scribbles').scrollIntoViewIfNeeded();
   assert(
     (await scrolled()) > 0,
     'the Toolbox of a level shows Scribbles without being scrolled: the test shows nothing',
   );
-  await entry(page, 'kind:scribbles').dblclick();
+  await entry(page, 'kind:knowledge-scribbles').dblclick();
   await row(page, 'New scribbles').waitFor();
   await openTool(page, 'New scribbles');
   await page.locator('#toolbox [data-way="select"]').waitFor();
@@ -9877,7 +9911,7 @@ await test('toolbox: what the Toolbox offers for another document starts at its 
   assert((await scrolled()) === down, `adding a shape moved the list from ${down} to ${await scrolled()}`);
   /* and the level it came from starts at its top again */
   await page.locator('#tabs .tab', { hasText: 'Explore' }).click();
-  await entry(page, 'kind:scribbles').waitFor();
+  await entry(page, 'kind:knowledge-scribbles').waitFor();
   assert((await scrolled()) === 0, `the Toolbox of the level is scrolled down by ${await scrolled()}`);
 });
 
@@ -9888,7 +9922,7 @@ await test('scribbles: first stroke: a new person adds Scribbles from the Toolbo
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
   let actions = 0;
-  await entry(page, 'kind:scribbles').dblclick();
+  await entry(page, 'kind:knowledge-scribbles').dblclick();
   actions++;
   await row(page, 'New scribbles').waitFor();
   await row(page, 'New scribbles').dblclick();
@@ -10146,7 +10180,7 @@ await test('settings: a tool that is switched off for the project is not used, a
       (await page.locator('.st-seg .on').getAttribute('data-level')) === 'project',
       'the Tools page keeps its changes elsewhere than in the project',
     );
-    await page.locator('[id="st-tools.mindmap"]').setChecked(on);
+    await page.locator('[id="st-tools.knowledge-mind-map"]').setChecked(on);
     await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
     await page.locator('#settings').waitFor({ state: 'detached' });
   };
@@ -10167,8 +10201,8 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   await ready(page);
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Tools"]').click();
-  assert(await page.locator('[id="st-tools.mindmap"]').isChecked(), 'the mind map is off');
-  for (const name of ['claudeproject', 'overpass']) {
+  assert(await page.locator('[id="st-tools.knowledge-mind-map"]').isChecked(), 'the mind map is off');
+  for (const name of ['ai-anthropic-project', 'data-gis-osm-overpass']) {
     const toggle = page.locator(`[id="st-tools.${name}"]`);
     assert(!(await toggle.isChecked()), `${name} is on in the online version`);
     assert(await toggle.isDisabled(), `${name} can be switched on in the online version`);
@@ -10179,10 +10213,13 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
      in the file of its ontology and is no kind of its own here, so it has no row */
   const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
-  assert((await marks.count()) === 18, `${await marks.count()} tools are tagged showcase, and not 18`);
-  await page.locator('.st-row[data-key="tools.schema"] .st-tag').hover();
+  assert((await marks.count()) === 23, `${await marks.count()} tools are tagged showcase, and not 23`);
+  await page.locator('.st-row[data-key="tools.data-schema"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
-  assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-tag').count()), 'the mind map has a tag');
+  assert(
+    !(await page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-tag').count()),
+    'the mind map has a tag',
+  );
   /* the icons beside a tool's name, why it cannot be switched and the warning that its settings cannot be set here,
      stand after the name and one after the other, whichever level is chosen */
   let both = 0;
@@ -10204,8 +10241,8 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   assert(both, 'no tool shows two icons, so nothing was measured');
   /* the tool of a data source can be switched off, and a data source then still opens, as its text; a query is text in
      the code editor and has no row */
-  assert(!(await page.locator('[id="st-tools.code"]').count()), 'the SQL query has a row on Tools');
-  await page.locator('[id="st-tools.source"]').uncheck();
+  assert(!(await page.locator('[id="st-tools.data-query-sql"]').count()), 'the SQL query has a row on Tools');
+  await page.locator('[id="st-tools.data-source"]').uncheck();
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await expand(page, 'Ingestion');
@@ -10229,19 +10266,21 @@ await test('settings: the version of each tool is Latest unless a level says oth
     await page.keyboard.press('Control+Alt+s');
     await page.locator('.st-page[data-page="Tools"]').click();
   };
-  const version = page.locator('[id="st-toolVersions.mindmap"]');
+  const version = page.locator('[id="st-toolVersions.knowledge-mind-map"]');
   /* the version is chosen on the row of the switch of the mind map, beside it */
-  const from = page.locator('.st-row[data-key="tools.mindmap"] .st-from');
+  const from = page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-from');
   const versionFrom = () => from.getAttribute('data-from-beside');
   await open();
-  await page.locator('.st-row[data-key="tools.mindmap"] [id="st-toolVersions.mindmap"]').waitFor();
+  await page
+    .locator('.st-row[data-key="tools.knowledge-mind-map"] [id="st-toolVersions.knowledge-mind-map"]')
+    .waitFor();
   equal(await version.inputValue(), 'latest', 'the version of the mind map where no level sets it');
   equal(await versionFrom(), 'Default', 'where the version of the mind map comes from where no level sets it');
   equal(await from.innerText(), 'Default', 'what the row of the mind map says it comes from where no level sets it');
   /* a tool that is switched off has no version to choose */
-  await page.locator('[id="st-tools.mindmap"]').setChecked(false);
+  await page.locator('[id="st-tools.knowledge-mind-map"]').setChecked(false);
   assert(await version.isDisabled(), 'the version of the mind map can be chosen while the mind map is switched off');
-  await page.locator('[id="st-tools.mindmap"]').setChecked(true);
+  await page.locator('[id="st-tools.knowledge-mind-map"]').setChecked(true);
   assert(await version.isEnabled(), 'the version of the mind map cannot be chosen once it is switched on again');
   const choices = await version.locator('option').allInnerTexts();
   assert(choices.includes('Latest') && choices.includes('Latest preview'), `the versions offered are ${choices}`);
@@ -10254,9 +10293,9 @@ await test('settings: the version of each tool is Latest unless a level says oth
   equal(await from.innerText(), 'Project', 'what the row of the mind map says it comes from once the project sets it');
   /* the field that searches finds every version by its word */
   await page.locator('#st-q').fill('version');
-  await page.locator('.st-both[data-key="toolVersions.mindmap"]').waitFor();
+  await page.locator('.st-both[data-key="toolVersions.knowledge-mind-map"]').waitFor();
   await page.locator('#st-q').fill('');
-  await page.locator('.st-row[data-key="tools.mindmap"] .st-reset').click();
+  await page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-reset').click();
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await open();
@@ -10732,7 +10771,7 @@ await test('diagrams: the Wardley map, the timeline, the technology radar and th
   }
 });
 
-/* a score of the Arts in the online version, opened in the Music Engraving Designer and drawn */
+/* a score of the Arts in the online version, opened in the Music engraving designer and drawn */
 const openScore = async (page, group) => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
@@ -10913,7 +10952,7 @@ await test('music: a person new to Plicea makes a new score in the Arts and fill
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await chooseNew(page, 'Music Engraving Designer');
+  await chooseNew(page, 'Music engraving designer');
   await typed(page, 'Tune');
   await page.keyboard.press('Enter');
   await row(page, 'Tune').waitFor();
@@ -10944,7 +10983,7 @@ await test('music: a person new to Plicea makes a new score in the Arts and fill
   await more(before);
   /* on another new score, a note name typed with nothing selected fills its first bar too */
   await row(page, 'Arts').click({ button: 'right' });
-  await chooseNew(page, 'Music Engraving Designer');
+  await chooseNew(page, 'Music engraving designer');
   await typed(page, 'Song');
   await page.keyboard.press('Enter');
   await row(page, 'Song').waitFor();
@@ -10965,7 +11004,7 @@ await test('music: a person adds instruments to a new score from the context men
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await chooseNew(page, 'Music Engraving Designer');
+  await chooseNew(page, 'Music engraving designer');
   await typed(page, 'Quartet');
   await page.keyboard.press('Enter');
   await row(page, 'Quartet').waitFor();
@@ -11036,7 +11075,7 @@ await test('music: a person adds a guitar and drums to a new score from the cont
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Arts').click({ button: 'right' });
-  await chooseNew(page, 'Music Engraving Designer');
+  await chooseNew(page, 'Music engraving designer');
   await typed(page, 'Band');
   await page.keyboard.press('Enter');
   await row(page, 'Band').waitFor();

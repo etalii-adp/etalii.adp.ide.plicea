@@ -1,4 +1,4 @@
-/* The binary USD Scene: what a new one starts with is a package OpenUSD wrote, whose layer is a crate file, and it is
+/* The binary USD scene: what a new one starts with is a package OpenUSD wrote, whose layer is a crate file, and it is
    read as OpenUSD wrote it; its checks find nothing wrong in it; and the agent reads it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

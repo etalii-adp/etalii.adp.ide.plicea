@@ -1,4 +1,4 @@
-/* What the page of the .NET Package Management asks its service (etalii.adp spec 119, tool calls): what nuget.org says
+/* What the page of the .NET package management asks its service (etalii.adp spec 119, tool calls): what nuget.org says
    of the packages it lists (packages), of one version of one (details) and of what a person searches (search), what the
    last restore brought along (brought), and a restore itself, with the dotnet CLI (library-dotnet's restoreCall). What
    the versions came to is kept for the person, so that the agent's list_updates can say it (kept.ts). The agent asks the

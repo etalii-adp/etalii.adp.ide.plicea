@@ -1,4 +1,4 @@
-/* The Jupyter Notebook Editor in a browser (etalii.adp spec 123): node test/e2e/notebook.mjs
+/* The Jupyter notebook editor in a browser (etalii.adp spec 123): node test/e2e/notebook.mjs
 
    The example notebook opens as its column of cells, its Markdown and its stored outputs, with the HTML table in a
    frame of its own; the keys of Jupyter's command mode add a cell below (B), take a cell into typing (Enter) and out

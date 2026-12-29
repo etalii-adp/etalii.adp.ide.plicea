@@ -7,14 +7,14 @@
 import type { ToolAddedTo, ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const needs = [
-  { tool: 'code-python-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-python-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-tests', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-python', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'code-python-solution' },
+  { tool: 'code-python-project' },
+  { tool: 'structure-group' },
+  { tool: 'structure-area' },
+  { tool: 'library-code-tests' },
+  { tool: 'library-python' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-io' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
@@ -29,7 +29,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: 'Python Tests',
+  label: 'Python tests',
   kinds: ['adp/code-python-solution', 'adp/code-python-project', 'adp/structure-group', 'adp/structure-area'],
 } as const satisfies ToolAddedTo;
 

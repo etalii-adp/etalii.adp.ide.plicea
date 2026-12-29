@@ -1,11 +1,12 @@
 /* The items of a project, their kinds and links, and what is said of its people, commits and files. */
-import type { Point } from '../../platform/shapes';
+import type { KindName, Point } from '../../platform/shapes';
 
-export type { Point };
-export type KindName = string;
+export type { KindName, Point };
+
 /* a tool of the document area, as a kind of item that opens in one names it (the tool.ts of the tool's folder);
-   the tools are the catalogue's, and no list of them is kept here */
-export type ToolName = string;
+   the tools are the catalogue's, and no list of them is kept here. It is the id of the tool; or what several kinds
+   share, the text editor or a designer of library-designers. */
+export type ToolName = KindName | 'code' | 'form' | 'check' | 'flow';
 export type ToolWord = 'Diagram' | 'Designer' | 'Editor';
 
 export interface KindInfo {
@@ -116,7 +117,7 @@ export interface Item {
   readonly colour?: string | undefined;
   /* the keys its kind lets the entry of its file carry, with their values (etalii.adp spec 117, FR-016) */
   readonly entryKeys?: Readonly<Record<string, string>> | undefined;
-  /* the tools added to it, as the .NET XUnit Tests to a solution: each the type of a tool without a version, as
+  /* the tools added to it, as the .NET xUnit tests to a solution: each the type of a tool without a version, as
      adp/code-net-tests-xunit; the ways they add show on it alone */
   readonly tools?: readonly string[] | undefined;
   /* made and not yet given content */

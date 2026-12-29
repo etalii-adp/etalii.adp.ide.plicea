@@ -17,7 +17,6 @@ interface KeptOntology {
 const height = (entity: EntityContent): number => 38 + entity.attrs.length * 19;
 
 export const form: InsideForm<OntologyDocument, Item> = {
-  holds: 'entity',
   heldIn: file =>
     Object.entries((file as KeptOntology).entities).map(([id, entity]) => ({
       id,

@@ -1,4 +1,4 @@
-/* The Rust Dependencies tool: what its reader finds in programs that make their structs by hand, in one crate and in a
+/* The Rust dependencies tool: what its reader finds in programs that make their structs by hand, in one crate and in a
    workspace. Nothing is built. */
 import assert from 'node:assert/strict';
 import { readFile, rm } from 'node:fs/promises';

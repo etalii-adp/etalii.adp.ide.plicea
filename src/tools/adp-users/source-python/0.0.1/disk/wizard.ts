@@ -2,13 +2,14 @@
    they are of. */
 import { texts } from 'folder-texts:./templates';
 import type { WizardPart } from '../../../../../core/platform/kind/wizard';
+import type { WizardTemplate } from '../../../../../core/platform/kind';
 
 /* a pyproject.toml is kept by a solution and by a project alike, so a template says which each folder is */
-const workspaceOf = (...packages: string[]): Record<string, string> => ({
-  '': 'pysln',
-  ...Object.fromEntries(packages.map(name => [`packages/${name}`, 'pyproj'])),
+const workspaceOf = (...packages: string[]): NonNullable<WizardTemplate['kinds']> => ({
+  '': 'code-python-solution',
+  ...Object.fromEntries(packages.map(name => [`packages/${name}`, 'code-python-project' as const])),
 });
-const PROJECT = { '': 'pyproj' };
+const PROJECT = { '': 'code-python-project' } as const;
 const TESTS = ['adp/code-python-tests'];
 
 /* what its builds leave behind */
@@ -21,9 +22,9 @@ export const wizard = {
       label: 'Python',
       about: 'Services, tools and data work in Python',
       short: 'Python',
-      console: 'pyproj',
-      project: 'pyproj',
-      file: 'python',
+      console: 'code-python-project',
+      project: 'code-python-project',
+      file: 'source-python',
       main: '__main__.py',
       named: word => word.toLowerCase().replace(/ /g, '_') + '.py',
       port: 5083,

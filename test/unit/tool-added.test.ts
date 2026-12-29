@@ -46,7 +46,7 @@ test('a tool Plicea does not come with is added by its package, and is gone with
     /* without a place that has it, it is not there */
     const without = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS });
     await without.start();
-    assert.ok(!userTools().kinds.some(kind => kind.name === 'testnote'));
+    assert.ok(!userTools().kinds.some(kind => kind.name === 'test-note'));
     /* nor in the New Project wizard, which proposes nothing for its words (etalii.adp spec 127, FR-021) */
     assert.ok(!wizardTools().some(tool => tool.id === 'test-note'));
     assert.deepEqual(proposed('tuning a zither'), []);
@@ -55,8 +55,8 @@ test('a tool Plicea does not come with is added by its package, and is gone with
     const tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS });
     await tools.start();
     /* every project has it at its newest release, the catalogue lists it, and its forms read its files */
-    assert.ok(userTools().kinds.some(kind => kind.name === 'testnote'));
-    assert.ok(catalogue().kinds.some(kind => kind.name === 'testnote'));
+    assert.ok(userTools().kinds.some(kind => kind.name === 'test-note'));
+    assert.ok(catalogue().kinds.some(kind => kind.name === 'test-note'));
     assert.ok(userTools().forms['adp/test-note']);
     /* and the wizard offers it, with nothing of the wizard changed for it: in the field its purpose is of, by its own
        sentence, proposed for its own words, and kept it brings one item of its kind (FR-019 to FR-021, SC-006) */
@@ -69,12 +69,12 @@ test('a tool Plicea does not come with is added by its package, and is gone with
     const recipe = wizardRecipes().find(one => one.id === offered?.recipe);
     assert.deepEqual(
       [recipe?.needs, recipe?.elements?.map(element => element.kind)],
-      [[offered?.option], ['testnote']],
+      [[offered?.option], ['test-note']],
     );
     await tools.follow('project', project);
     const row = tools.versionsOf('project').find(one => one.tool === 'test-note');
     assert.deepEqual([row?.version, row?.loaded], ['0.2.0', true]);
-    assert.ok(tools.within('project', () => userTools().kinds.some(kind => kind.name === 'testnote')));
+    assert.ok(tools.within('project', () => userTools().kinds.some(kind => kind.name === 'test-note')));
     /* the pages load its code from the program */
     assert.ok(tools.fileOf(`plicea-tools/${encodeURIComponent('test-note@0.2.0')}/tool.json`)?.length);
     assert.deepEqual(

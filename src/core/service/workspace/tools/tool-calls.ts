@@ -5,6 +5,7 @@
    say them for that person, data of its own kept in the program's data folder for that person, and the pages that show
    an item of its kind in the project, to tell of a change. Nothing here answers a secret: a tool's answer goes to a
    page, and a tool that put a key in one would put it there itself. */
+import type { KindName } from '../../../platform/shapes';
 import { Refused } from '../../../storage/backend';
 import { Tools } from '../../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../../loader/set';
@@ -58,13 +59,13 @@ function addedCall(
     Object.hasOwn(served, name) &&
     (file === undefined || servesFile(serving.serves, file))
   ) {
-    return { call: served[name] as ToolCall, tool: { called: asked.replace(/^adp\//, ''), name: serving.name } };
+    return { call: served[name] as ToolCall, tool: { name: asked.replace(/^adp\//, '') as KindName } };
   }
   for (const type of toolsAdded(node)) {
     const called = added?.[type];
     const of = calls?.[type];
     if ((!asked || asked === type) && called && of && Object.hasOwn(of, name)) {
-      return { call: of[name] as ToolCall, tool: { called: type.replace(/^adp\//, ''), name: called.name } };
+      return { call: of[name] as ToolCall, tool: { name: type.replace(/^adp\//, '') as KindName } };
     }
   }
   return undefined;
@@ -94,7 +95,7 @@ export function serveToolCalls(workspace: Workspace): void {
       }
       const name = project.disk.kind(node)?.name;
       const kind = name ? userTools().kinds.find(one => one.name === name) : undefined;
-      const own = kind && !request.tool ? userTools().calls?.[`adp/${kind.called}`]?.[request.name] : undefined;
+      const own = kind && !request.tool ? userTools().calls?.[`adp/${kind.name}`]?.[request.name] : undefined;
       /* the tool of its kind answers first, and then those that were added to it, which have no kind of their own */
       const file = (args as { file?: unknown }).file;
       const added = own ? undefined : addedCall(node, request.name, request.tool, file);

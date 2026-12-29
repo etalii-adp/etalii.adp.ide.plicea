@@ -63,13 +63,13 @@ test('the agent changes notes, marks and headers where it says, and nothing else
     value: 'crescendo',
   });
   assert.match(present(hairpin.document, 'hairpin.document'), /g4\\< a b \| c2\.\\!/);
-  const up = run(SCORE, 'transpose', { from: 1, to: 1, steps: 1 });
+  const up = run(SCORE, 'transpose_bars', { from: 1, to: 1, steps: 1 });
   assert.match(
     present(up.document, 'up.document'),
     /a4 b c \| c2\./,
     'steps of the key, the octaves kept as the relative music reads',
   );
-  const rests = run(SCORE, 'remove', {
+  const rests = run(SCORE, 'remove_notes', {
     staff: 1,
     from: { bar: 1, index: 2 },
     to: { bar: 1, index: 3 },

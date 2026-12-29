@@ -3,7 +3,6 @@ import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core
 
 export const kind = {
   name: 'admin-users',
-  called: 'admin-users',
   label: 'Users',
   icon: 'users',
   colour: 'teal',
@@ -15,10 +14,10 @@ export const kind = {
 export const at = 20;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'admin-user', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-symbols' },
+  { tool: 'admin-user' },
 ] as const satisfies readonly ToolNeed[];
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

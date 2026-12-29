@@ -1,4 +1,4 @@
-# Claude Project Viewer
+# Claude project viewer
 
 A designer that shows the threads of a Claude Code project, so that a team reads what was asked of Claude and what it did, beside the rest of the solution.
 

@@ -22,7 +22,7 @@ export const RunBar = ({
   configurations: readonly string[];
   configuration: string;
   choose: (configuration: string) => void;
-  /* whether there is a program to start; tests are run by .NET XUnit Tests where a person added it */
+  /* whether there is a program to start; tests are run by .NET xUnit tests where a person added it */
   runnable: boolean;
   /* where a solution chooses which project runs, Run and Debug say so themselves */
   run: () => void;

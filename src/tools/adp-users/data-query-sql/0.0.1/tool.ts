@@ -3,9 +3,8 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'code',
-  called: 'data-query-sql',
-  formerly: ['analysis-query'],
+  name: 'data-query-sql',
+  formerly: ['code', 'analysis-query'],
   label: 'SQL query',
   icon: 'code',
   colour: 'yellow',
@@ -21,10 +20,10 @@ export const kind = {
 export const at = 131;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'library-designers' },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

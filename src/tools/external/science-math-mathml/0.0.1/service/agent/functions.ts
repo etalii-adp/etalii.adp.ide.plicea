@@ -50,10 +50,10 @@ const cards: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'move',
+    'move_parts',
     'Moves cards and frames by a distance in pixels; a frame takes its cards along.',
     {
-      ids: {
+      parts: {
         type: 'array',
         items: { type: 'string' },
         minItems: 1,
@@ -63,9 +63,9 @@ const cards: ReadonlyArray<AgentFunction<Doc>> = [
       dx: { type: 'number', description: 'Across, in pixels, to the right.' },
       dy: { type: 'number', description: 'Down, in pixels.' },
     },
-    ['ids', 'dx', 'dy'],
+    ['parts', 'dx', 'dy'],
     (doc, args) => {
-      const ids = textsArg(args, 'ids');
+      const ids = textsArg(args, 'parts');
       const dx = numberArg(args, 'dx') ?? 0;
       const dy = numberArg(args, 'dy') ?? 0;
       return changed(doc, 'Move', sheet => {
@@ -135,10 +135,10 @@ const cards: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'remove',
+    'remove_parts',
     'Takes cards, steps and frames away: a card whose last step goes goes too; a frame that goes leaves its cards.',
     {
-      ids: {
+      parts: {
         type: 'array',
         items: { type: 'string' },
         minItems: 1,
@@ -146,9 +146,9 @@ const cards: ReadonlyArray<AgentFunction<Doc>> = [
         description: 'Cards, steps and frames, by their ids.',
       },
     },
-    ['ids'],
+    ['parts'],
     (doc, args) => {
-      const ids = textsArg(args, 'ids');
+      const ids = textsArg(args, 'parts');
       return changed(doc, 'Remove', sheet => {
         for (const id of ids) {
           if (!cardOf(sheet, id) && !stepOf(sheet, id) && !sheet.frames.some(frame => frame.id === id)) {

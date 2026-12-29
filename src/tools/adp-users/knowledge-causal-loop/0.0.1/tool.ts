@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'causalloop',
-  called: 'knowledge-causal-loop',
+  name: 'knowledge-causal-loop',
+  formerly: ['causalloop'],
   label: 'Causal loop diagram',
   icon: 'causalloop',
   colour: 'red',
   stored: '.cld',
-  tool: 'loops',
+  tool: 'knowledge-causal-loop',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],
@@ -27,16 +27,16 @@ export const at = 440;
 export const offered = 9;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-properties' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-links' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
+  { tool: 'ide-hierarchy' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

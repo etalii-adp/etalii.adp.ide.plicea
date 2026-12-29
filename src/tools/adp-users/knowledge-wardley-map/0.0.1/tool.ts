@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'wardley',
-  called: 'knowledge-wardley-map',
+  name: 'knowledge-wardley-map',
+  formerly: ['wardley'],
   label: 'Wardley map',
   icon: 'wardley',
   colour: 'green',
   stored: '.owm',
-  tool: 'wardley',
+  tool: 'knowledge-wardley-map',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],
@@ -27,13 +27,13 @@ export const at = 430;
 export const offered = 8;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-properties' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-links' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

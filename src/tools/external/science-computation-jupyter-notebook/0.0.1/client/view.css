@@ -366,7 +366,7 @@
   max-width: 100%;
   margin: 4px 10px;
   /* a picture with a clear background is read on a light ground in either appearance */
-  background: #fff;
+  background: var(--page);
   border-radius: 2px;
 }
 .jn-html {

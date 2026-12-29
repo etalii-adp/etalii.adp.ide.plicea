@@ -14,6 +14,7 @@ import type { AgentLevel } from '../../../storage/rules/names-and-paths';
 import { Refused } from '../../../storage/backend';
 import { hostSecretsFile, keepSecret, secretNamesIn } from './secrets';
 import { Layer, Layers, LayersSnapshotSchema } from '../../../storage/gen/adp/storage/v1/layers_pb';
+import { settingsNow } from '../../../platform/formerly';
 import { present } from '../../../platform/present';
 
 /* the names of the files the levels are kept in */
@@ -36,9 +37,11 @@ export async function levelIn(file: string): Promise<Record<string, string>> {
   if (!kept || typeof kept !== 'object' || Array.isArray(kept)) {
     return {};
   }
-  return Object.fromEntries(
-    Object.entries(kept as Record<string, unknown>).flatMap(([key, value]) =>
-      value === undefined || value === null ? [] : [[key, JSON.stringify(value)]],
+  return settingsNow(
+    Object.fromEntries(
+      Object.entries(kept as Record<string, unknown>).flatMap(([key, value]) =>
+        value === undefined || value === null ? [] : [[key, JSON.stringify(value)]],
+      ),
     ),
   );
 }

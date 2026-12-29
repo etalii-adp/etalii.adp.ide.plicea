@@ -23,8 +23,8 @@ async function hosting() {
         drawing: { objects: [{ id: 'aaaaaaaaaa', text: 'a' }] },
       }),
       write: () => Promise.resolve(undefined),
-      trail: () => [{ name: 'Sketch', kind: 'testnote' }],
-      tools: () => [{ kind: 'testnote', version: '0.1.0' }],
+      trail: () => [{ name: 'Sketch', kind: 'test-note' }],
+      tools: () => [{ kind: 'test-note', version: '0.1.0' }],
       asked: name => {
         asked.push(name);
         return Promise.resolve('the tool');
@@ -42,7 +42,7 @@ function guest({ room, host, link }: Awaited<ReturnType<typeof hosting>>, asks =
   const collaboration = new GuestCollaboration(
     room.join(),
     host.hostKey,
-    kind => (has.tool && kind === 'testnote' ? noteForm : undefined),
+    kind => (has.tool && kind === 'test-note' ? noteForm : undefined),
     {
       drawing: () => void told.shown++,
       refused: (_code, message) => void told.refused.push(message),
@@ -57,7 +57,7 @@ test('a page is told what it lacks with the version the host runs, and nothing i
   const at = await hosting();
   const { collaboration, told, has } = guest(at);
   await settle();
-  assert.deepEqual(told, { lacking: [{ kind: 'testnote', version: '0.1.0' }], shown: 0, refused: [] });
+  assert.deepEqual(told, { lacking: [{ kind: 'test-note', version: '0.1.0' }], shown: 0, refused: [] });
   assert.deepEqual(at.asked, []);
   /* a change of the host meanwhile neither shows nor asks again */
   const changed = { id: 'aaaaaaaaaa', text: 'b' };
@@ -87,7 +87,7 @@ test('a page that goes on without the tool, or takes none in, is refused as befo
 });
 
 test('the host answers with the tool of the item that is shared, whatever kind a guest names', async () => {
-  const item = standIn<Item>({ kind: 'testnote' });
+  const item = standIn<Item>({ kind: 'test-note' });
   const asked: string[] = [];
   const page = standIn<SharedPage>({
     toolSent: (kind: string) => {
@@ -97,6 +97,6 @@ test('the host answers with the tool of the item that is shared, whatever kind a
   });
   const shares = { form: noteForm, doc: {} };
   assert.equal(await answered(page, item, shares, TOOL, '{"kind":"another"}'), '[]');
-  assert.deepEqual(asked, ['testnote']);
+  assert.deepEqual(asked, ['test-note']);
   await assert.rejects(answered(standIn<SharedPage>({}), item, shares, TOOL, '{}'), /does not share that/);
 });

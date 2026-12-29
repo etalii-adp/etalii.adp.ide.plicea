@@ -17,7 +17,7 @@ const EMPTY_TREE: MindTree = { root: { text: 'Central topic' } };
 /* A mind map's file is JSON of its tree, which a guest's page reads as the host's does. A guest is welcomed with its
    nodes, orders and all, so that both hold the same nodes and a node that is moved goes to the same place in both. */
 export const form: SharedForm = {
-  kind: 'mindmap',
+  kind: 'knowledge-mind-map',
   fileKind: 'adp/knowledge-mind-map@0.0.1',
   called: 'mind map',
   lines: MIND_LINES,

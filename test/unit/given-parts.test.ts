@@ -42,9 +42,9 @@ test('git has its tool windows and commands only while the tool that serves it i
 test('a part for the tools of some kinds is there only while one of them is', () => {
   says(standIn<Portal>({ parts: [debug] }));
   assert.deepEqual(windows(), [], 'before the kinds are known');
-  kindsAre(() => [kind('mindmap')]);
+  kindsAre(() => [kind('knowledge-mind-map')]);
   assert.deepEqual(windows(), [], 'where none is of its kinds');
-  kindsAre(() => [kind('mindmap'), kind('netproj', ['.cs'])]);
+  kindsAre(() => [kind('knowledge-mind-map'), kind('code-net-project', ['.cs'])]);
   assert.deepEqual(windows(), ['debug']);
 });
 
@@ -52,7 +52,7 @@ test('looking a part up for an item goes through the kinds only where the part i
   let asked = 0;
   kindsAre(() => {
     asked++;
-    return [kind('netproj', ['.cs'])];
+    return [kind('code-net-project', ['.cs'])];
   });
   const git = standIn<PagePart>({ uses: 'git', git: {} });
   const commit = standIn<PagePart>({ uses: 'git', commit: {} });

@@ -705,7 +705,7 @@ flowchart LR
   file --> fiWeb["Theme"]
   file --> fiSrc["TypeScript file · C# file · Python file · Source file"]
   file --> fiDep["Environment · Validation procedure"]
-  file --> fiKn["Mind map · Timeline · Dependency graph · Cascading dependency graph ·<br/>Knowledge table · Gartner Technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical Requirement Designer"]
+  file --> fiKn["Mind map · Timeline · Dependency graph · Cascading dependency graph ·<br/>Knowledge table · Gartner technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical requirement designer"]
   file --> fiPl["Data store · Message channel · Platform service"]
   file --> fiDoc["Document"]
 ```
@@ -730,11 +730,11 @@ flowchart LR
   diagram --> dOnto["onto<br/>Ontology model"]
   diagram --> dGraph["graphview (tools/adp-users/data-graph-view, with library-graph-query)<br/>Graph view"]
   diagram --> dMap["geomap (tools/adp-users/analysis-map, with library-geo)<br/>Map view"]
-  diagram --> dKn["mind · timeline · deps · cascade · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Cascading dependency graph · Gartner Technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
+  diagram --> dKn["mind · timeline · deps · cascade · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Cascading dependency graph · Gartner technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
 
   designer --> gForm["form (tools/base/library-designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
   designer --> gCheck["check (tools/base/library-designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
-  designer --> gOwn["entity · schema · page · kgraph · geodata · table · reqs<br/>Entity type · Schema · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical Requirement Designer"]
+  designer --> gOwn["entity · schema · page · kgraph · geodata · table · reqs<br/>Entity type · Schema · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical requirement designer"]
 
   editor --> eCode["code (tools/base/library-designers/code, drawn by portal/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
   editor --> eGq["graphquery (portal/ide/tools/code + library-graph-query)<br/>Graph query"]

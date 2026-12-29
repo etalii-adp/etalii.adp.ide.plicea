@@ -3,6 +3,7 @@
    that the hierarchy holds. Which programs a project has is worked out from its pyproject.toml and the names of its
    Python files (../targets.ts). A program is chosen by a value that holds the path of its pyproject.toml from the item's
    folder (empty for the item's own) and its name. */
+import type { KindName } from '../../../../../core/platform/shapes';
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { debugItem } from '../../../../ide/ide-debug/0.0.1/client/public';
 import { PYTHON_DEBUGS } from '../debugging/debugs';
@@ -14,9 +15,9 @@ import { argumentsOf } from './looked';
 import { pythonOf, stateOf } from './runner';
 
 /** The kind of a Python file of the hierarchy. */
-export const PYTHON_FILE = 'python';
+export const PYTHON_FILE = 'source-python';
 /* the kinds whose items are the folder of a pyproject.toml, each of which holds its own files */
-const PROJECT_KINDS: readonly string[] = ['pysln', 'pyproj'];
+const PROJECT_KINDS: readonly string[] = ['code-python-solution', 'code-python-project'];
 
 /** A project the item holds: the path of its pyproject.toml from the item's folder (empty for the item's own), its name,
     what it holds and its programs; the item of the hierarchy it is, where it is one. */
@@ -83,7 +84,7 @@ const heldProject = (host: ToolHost, item: Item, read: Pyproject, path: string):
 export const ownProject = (host: ToolHost, item: Item, read: Pyproject): HeldProject[] =>
   read.fields ? [heldProject(host, item, read, '')] : [];
 /** The projects of the hierarchy, of a kind, that a workspace holds, each by its path from the workspace's folder. */
-export function workspaceProjects(host: ToolHost, item: Item, read: Pyproject, kind: string): HeldProject[] {
+export function workspaceProjects(host: ToolHost, item: Item, read: Pyproject, kind: KindName): HeldProject[] {
   const { workspace } = read;
   if (!workspace) {
     return [];

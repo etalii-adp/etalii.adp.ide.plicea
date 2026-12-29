@@ -39,7 +39,7 @@ const edit = (text: string, args: Record<string, unknown>): string =>
 
 test('two people changing notes on different staves at once both keep what they changed', () => {
   const music = formOfSharing(form);
-  assert.equal(music.kind, 'music-engraving');
+  assert.equal(music.kind, 'arts-music-engraving');
   const start = music.sharedOf(SCORE);
   assert.equal(music.docOf(start), SCORE, 'the text is shared to the character');
   /* the host makes the violin's second note a quarter tone higher; a guest, from the score as it was, the cello's

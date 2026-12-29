@@ -1,4 +1,4 @@
-/* The glTF Model: what a new model starts with is an asset with nothing wrong in it, its checks say what is wrong in a
+/* The glTF model: what a new model starts with is an asset with nothing wrong in it, its checks say what is wrong in a
    file with its line, and the agent changes a model by the keys of its parts. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -33,8 +33,8 @@ test('the agent reads a new model and renames a node of it', () => {
   const doc = agent.read(newExampleFile());
   assert.match(agent.describe(doc), /- nodes\/0 "Crate"/);
   const done = present(
-    agent.functions.find(one => one.name === 'rename'),
-    'rename',
+    agent.functions.find(one => one.name === 'rename_part'),
+    'rename_part',
   ).run(doc, { part: 'nodes/0', name: 'Box' }, {}) as { document?: typeof doc };
   const text = agent.write(present(done.document, 'document'), newExampleFile());
   assert.match(agent.describe(agent.read(text)), /- nodes\/0 "Box"/);

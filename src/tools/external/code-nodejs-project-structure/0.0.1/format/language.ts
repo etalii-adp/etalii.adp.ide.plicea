@@ -5,7 +5,7 @@ import type { StructureLanguage } from '../../../../libraries/library-project-st
 import { typesInSource } from './source';
 
 export const language: StructureLanguage = {
-  kind: 'nodestructure',
+  kind: 'code-nodejs-project-structure',
   fileKind: 'adp/code-nodejs-project-structure@0.0.1',
   name: 'TypeScript',
   project: 'a Node.js project',
@@ -14,7 +14,7 @@ export const language: StructureLanguage = {
     { title: 'Modules and functions', forms: ['module', 'function'] },
   ],
   files: {
-    kinds: ['typescript'],
+    kinds: ['source-tscript'],
     endings: ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'],
     /* what is installed, what a build and a run of the tests make, and what only describes a package without types */
     made: /(^|\/)(node_modules|dist|build|out|coverage|\.next|\.nuxt|\.turbo)\/|(?:\.d\.[cm]?ts$)/i,

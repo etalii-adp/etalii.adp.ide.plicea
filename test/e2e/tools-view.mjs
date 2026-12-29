@@ -54,7 +54,7 @@ for (const theme of ['dark', 'light']) {
     await page.waitForFunction(() => document.documentElement.classList.contains('drawn'), null, { timeout: 30_000 });
     await open();
     await go('Tools');
-    await page.locator('.st-row[data-key="tools.mindmap"]').waitFor();
+    await page.locator('.st-row[data-key="tools.knowledge-mind-map"]').waitFor();
     const listed = await page.locator('.st-rows [data-key^="tools."].st-row').count();
     assert(!(await structured.count()), 'the Tools are not one list to begin with');
     assert(!(await page.locator('.st-subpage').count()), 'the Standard view has pages below Tools');
@@ -111,11 +111,11 @@ for (const theme of ['dark', 'light']) {
     await shot('category');
 
     await field.fill('roadmap');
-    await tool('timeline').waitFor();
+    await tool('knowledge-timeline').waitFor();
     assert(!(await tool('markdown').count()), 'a tool that is not found shows');
     await shot('found');
     /* a click on a word finds the tools that share it */
-    await tool('timeline').locator('.st-chip', { hasText: 'milestones' }).click();
+    await tool('knowledge-timeline').locator('.st-chip', { hasText: 'milestones' }).click();
     assert((await field.inputValue()) === 'milestones', 'a click on a keyword does not find by it');
     /* the dialog's own field finds the tools of every category, and going back to one shows all of its tools */
     await search.fill('showcase');
@@ -127,7 +127,7 @@ for (const theme of ['dark', 'light']) {
     await page.locator('.st-clear').click();
     assert((await field.inputValue()) === '', 'Show all leaves what was typed');
     await page.locator('[data-filter="Editor"]').click();
-    assert(!(await tool('mindmap').count()), 'a diagram shows among the editors');
+    assert(!(await tool('knowledge-mind-map').count()), 'a diagram shows among the editors');
     await page.locator('[data-filter="Editor"]').click();
 
     /* a tool can do what it does in the list */
@@ -137,20 +137,26 @@ for (const theme of ['dark', 'light']) {
     assert(await page.locator('.st-levels [data-level="user"].on').count(), 'another category changes the level');
     assert((await field.inputValue()) === '', 'a category shows what was sought in another');
     await category('think');
-    await page.locator('[id="st-tools.mindmap"]').uncheck();
-    assert(await page.locator('[id="st-toolVersions.mindmap"]').isDisabled(), 'a tool that is off has a version');
+    await page.locator('[id="st-tools.knowledge-mind-map"]').uncheck();
+    assert(
+      await page.locator('[id="st-toolVersions.knowledge-mind-map"]').isDisabled(),
+      'a tool that is off has a version',
+    );
     await ok();
 
     await open();
     await go('Tools');
     await category('think');
     await page.locator('[data-filter="off"]').click();
-    await tool('mindmap').waitFor();
-    assert(!(await page.locator('[id="st-tools.mindmap"]').isChecked()), 'the tool that was switched off is on');
+    await tool('knowledge-mind-map').waitFor();
+    assert(
+      !(await page.locator('[id="st-tools.knowledge-mind-map"]').isChecked()),
+      'the tool that was switched off is on',
+    );
     await go('Features');
     await view.selectOption('standard');
     await go('Tools');
-    await page.locator('.st-row[data-key="tools.mindmap"]').waitFor();
+    await page.locator('.st-row[data-key="tools.knowledge-mind-map"]').waitFor();
     assert(!(await structured.count()), 'Standard does not bring the list back');
     assert(!errors.length, errors.join('\n'));
     console.log(`ok - ${name}`);

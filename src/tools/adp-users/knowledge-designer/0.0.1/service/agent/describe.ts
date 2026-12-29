@@ -115,7 +115,7 @@ export function rollupArgs(
 ): { via?: string; shows?: string; nameFrom?: string; calculate?: TableCalculation | '' } {
   const via = textArg(args, 'via', true);
   const shows = typeof args.shows === 'string' ? args.shows : undefined;
-  const nameFrom = typeof args.nameFrom === 'string' ? args.nameFrom.trim() : undefined;
+  const nameFrom = typeof args.name_from === 'string' ? args.name_from.trim() : undefined;
   /* what names a row is a property of this table, found by its name too, where the rows are of this table */
   const from = via || was?.via;
   const fetched =

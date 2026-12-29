@@ -16,8 +16,8 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
   fn(
     'assign_type',
     'Say of which type elements are.',
-    { ids: IDS, type: { type: 'string', description: 'The id of the type; of no type where it is left out.' } },
-    ['ids'],
+    { elements: IDS, type: { type: 'string', description: 'The id of the type; of no type where it is left out.' } },
+    ['elements'],
     (text, args) =>
       changed(text, 'Assign a type', edit => {
         edit.assignType(idsArg(args), textArg(args, 'type', true) || undefined);
@@ -54,16 +54,19 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
     'set_parameter',
     'Add a parameter of the project, or change it. Every measure and every other parameter whose formula names it follows.',
     {
-      name: { type: 'string', description: 'Its name: letters, digits and _, starting with a letter, as WallHeight.' },
+      parameter: {
+        type: 'string',
+        description: 'Its name: letters, digits and _, starting with a letter, as WallHeight.',
+      },
       value: { type: 'number', description: 'Its value, a length in metres. Give this or a formula.' },
       formula: VALUE.formula,
       plain_number: { type: 'boolean', description: 'True where it is a number and no length, as a count of steps.' },
     },
-    ['name'],
+    ['parameter'],
     (text, args) =>
       changed(text, 'Set a parameter', edit => {
         const to = measured(args);
-        edit.setParameter(textArg(args, 'name'), {
+        edit.setParameter(textArg(args, 'parameter'), {
           ...(typeof to === 'number' ? { value: to } : { formula: to }),
           ...(typeof args.plain_number === 'boolean' ? { length: !args.plain_number } : {}),
         });
@@ -73,37 +76,37 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
     'rename_parameter',
     'Give a parameter another name, in every formula too.',
     {
-      name: { type: 'string', description: 'The name it has.' },
-      to: { type: 'string', description: 'The name it gets.' },
+      parameter: { type: 'string', description: 'The name it has.' },
+      name: { type: 'string', description: 'The name it gets.' },
     },
-    ['name', 'to'],
+    ['parameter', 'name'],
     (text, args) =>
       changed(text, 'Rename a parameter', edit => {
-        edit.renameParameter(textArg(args, 'name'), textArg(args, 'to'));
+        edit.renameParameter(textArg(args, 'parameter'), textArg(args, 'name'));
       }),
   ),
   fn(
     'remove_parameter',
     'Remove a parameter that no formula uses.',
-    { name: { type: 'string', description: 'Its name.' } },
-    ['name'],
+    { parameter: { type: 'string', description: 'Its name.' } },
+    ['parameter'],
     (text, args) =>
       changed(text, 'Remove a parameter', edit => {
-        edit.removeParameter(textArg(args, 'name'));
+        edit.removeParameter(textArg(args, 'parameter'));
       }),
   ),
   fn(
     'set_property',
     'Set a property of an element, a storey or a type in one of its property sets, which is made where it is not there. Give one of text, number and yes.',
     {
-      id: ID,
+      element: ID,
       set: { type: 'string', description: 'The property set, as Pset_WallCommon.' },
-      name: { type: 'string', description: 'The property, as FireRating.' },
+      property: { type: 'string', description: 'The property, as FireRating.' },
       text: { type: 'string', description: 'Its value where it is a text.' },
       number: { type: 'number', description: 'Its value where it is a number.' },
       yes: { type: 'boolean', description: 'Its value where it is true or false.' },
     },
-    ['id', 'set', 'name'],
+    ['element', 'set', 'property'],
     (text, args) =>
       changed(text, 'Set a property', edit => {
         const values = [args.text, args.number, args.yes].filter(
@@ -114,21 +117,21 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
         if (value === undefined || values.length > 1) {
           throw new Error('Give one of text, number and yes.');
         }
-        edit.setProperty(textArg(args, 'id'), textArg(args, 'set'), textArg(args, 'name'), value);
+        edit.setProperty(textArg(args, 'element'), textArg(args, 'set'), textArg(args, 'property'), value);
       }),
   ),
   fn(
     'remove_property',
     'Remove a property of an element, a storey or a type.',
     {
-      id: ID,
+      element: ID,
       set: { type: 'string', description: 'The property set it is in.' },
-      name: { type: 'string', description: 'The property.' },
+      property: { type: 'string', description: 'The property.' },
     },
-    ['id', 'set', 'name'],
+    ['element', 'set', 'property'],
     (text, args) =>
       changed(text, 'Remove a property', edit => {
-        edit.removeProperty(textArg(args, 'id'), textArg(args, 'set'), textArg(args, 'name'));
+        edit.removeProperty(textArg(args, 'element'), textArg(args, 'set'), textArg(args, 'property'));
       }),
   ),
   fn(
@@ -146,10 +149,10 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
     'assign_material',
     'Say what elements, or all elements of a type, are made of.',
     {
-      ids: { ...IDS, description: 'The ids of the elements or types.' },
+      elements: { ...IDS, description: 'The ids of the elements or types.' },
       material: { type: 'string', description: 'The id of the material; nothing is said where it is left out.' },
     },
-    ['ids'],
+    ['elements'],
     (text, args) =>
       changed(text, 'Assign a material', edit => {
         edit.assignMaterial(idsArg(args), textArg(args, 'material', true) || undefined);
@@ -158,11 +161,11 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
   fn(
     'remove_material_or_type',
     'Remove a material or a type. The elements that had it stay.',
-    { id: { type: 'string', description: 'The id of the material or the type.' } },
-    ['id'],
+    { material_or_type: { type: 'string', description: 'The id of the material or the type.' } },
+    ['material_or_type'],
     (text, args) =>
       changed(text, 'Remove a material or a type', edit => {
-        const id = textArg(args, 'id');
+        const id = textArg(args, 'material_or_type');
         if (edit.entity(id).type === 'IfcMaterial') {
           edit.removeMaterial(id);
         } else {

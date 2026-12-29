@@ -11,7 +11,7 @@ import { OUTAGE_TRIAGE } from '../abm-example';
 import { present } from '../../../../../../core/platform/present';
 
 test('a behavior model is shared as its text, under the kind of the diagram', () => {
-  const form = sharedFormOf('abm');
+  const form = sharedFormOf('ai-agent-behavior-modelling');
   assert.equal(form?.fileKind, 'adp/ai-agent-behavior-modelling@0.0.1');
 });
 

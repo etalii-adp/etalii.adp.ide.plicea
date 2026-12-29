@@ -394,3 +394,48 @@
 .no-grid .sc {
   background-image: none;
 }
+
+/* The Switcher (documents/switcher/switcher.tsx): the open documents in a popup in the middle of the window. */
+.menu.switcher {
+  width: min(420px, calc(100vw - 32px));
+  max-width: none;
+  padding: 6px 0 0;
+}
+.switcher .mhead {
+  padding: 4px 14px 6px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.switcher-list {
+  max-height: min(420px, calc(100vh - 160px));
+  overflow-y: auto;
+  padding: 0 6px 6px;
+  outline: none;
+}
+.switcher .mi {
+  cursor: pointer;
+}
+.switcher .mi:hover {
+  background: var(--hover);
+}
+.switcher .mi.on {
+  background: var(--sel);
+}
+.switcher-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.switcher-path {
+  min-height: 27px;
+  padding: 5px 14px 6px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the document has the focus as a whole after the Switcher opened it */
+.doc:focus {
+  outline: none;
+}

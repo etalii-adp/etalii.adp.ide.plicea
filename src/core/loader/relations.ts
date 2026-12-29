@@ -8,7 +8,7 @@ import { systemPlacement, type Holding } from './system';
 
 /* what each kind says it holds beside what it accepts, by its type without a version */
 const HOLDING = (): ReadonlyMap<string, Holding> =>
-  new Map(allTools().flatMap(set => set.kinds.map((kind): [string, Holding] => [`adp/${kind.called}`, kind])));
+  new Map(allTools().flatMap(set => set.kinds.map((kind): [string, Holding] => [`adp/${kind.name}`, kind])));
 
 /* whether an element of one kind can be placed in an element of another, by the types of their kinds with or without a
    version, where the level it goes in accepts the tools it does (their types without a version); where nothing is

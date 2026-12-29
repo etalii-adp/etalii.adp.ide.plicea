@@ -1,6 +1,6 @@
 # Reports
 
-What Plicea's report tools share: the designer a report is made in, the charts it draws, the table its data is kept in, and what the agent can do with it. RDL Report and JRXML Report are both made with it, so that they work the same.
+What Plicea's report tools share: the designer a report is made in, the charts it draws, the table its data is kept in, and what the agent can do with it. RDL report and JRXML report are both made with it, so that they work the same.
 
 ![A report made with this library: a line chart, a column chart and a pie over a table of the same data](reporting-jrxml.png)
 

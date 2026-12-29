@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/code-net-project/settings-schema.json",
-  "title": ".NET Project",
-  "description": "The settings of a .NET project of the .NET Project tool, as its .adp file keeps them. It is kept as the folder of its project file, which is named after the folder (Atlas.Grid/Atlas.Grid.csproj), and this file is the .adp in that folder: it holds the C# files and folders of the project as its elements. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "title": ".NET project",
+  "description": "The settings of a .NET project of the .NET project tool, as its .adp file keeps them. It is kept as the folder of its project file, which is named after the folder (Atlas.Grid/Atlas.Grid.csproj), and this file is the .adp in that folder: it holds the C# files and folders of the project as its elements. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",
   "allOf": [
     {

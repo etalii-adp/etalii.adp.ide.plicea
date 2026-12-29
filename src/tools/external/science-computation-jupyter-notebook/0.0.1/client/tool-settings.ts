@@ -1,4 +1,4 @@
-/* The settings of the Jupyter Notebook Editor, in its settings panel (Settings > Tools, under its row), each kept at the
+/* The settings of the Jupyter notebook editor, in its settings panel (Settings > Tools, under its row), each kept at the
    level that is chosen there, the most specific one that sets it holding (etalii.adp spec 123):
    - whether the cells may change the files of the notebook's folder (FR-044): what a run changed in a file it was
      handed is written back after the run, as one step of Undo, only while this is on; it is off until a person turns

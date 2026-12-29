@@ -10,6 +10,7 @@ import {
   EVERYONE_IS_RIGHT,
   BUSY,
   LOOK_AGAIN,
+  REPAIR_CAFE,
   everyPart,
   examples,
   FIELD_SERVICE,
@@ -65,6 +66,8 @@ test('the examples hold their thirty-three knowledge tables, each an element of 
     [ONE_WALL, 'one-wall/does-it-still-hold.adp', 'Does it still hold'],
     [BUSY, 'thinking/what-github-wrote-down.adp', 'What GitHub wrote down'],
     [LOOK_AGAIN, 'everyday/what-a-phone-is-made-of.adp', 'What a phone is made of'],
+    [REPAIR_CAFE, 'the-cafe/repairs.adp', 'Repairs'],
+    [REPAIR_CAFE, 'the-cafe/volunteers.adp', 'Volunteers'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)

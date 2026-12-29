@@ -9,15 +9,16 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'pythonlang',
+  name: 'language-python',
+  formerly: ['pythonlang'],
   label: 'Python language',
   serves: ['.py', '.pyi'],
 } as const satisfies ToolNamed;
 
 /* the IDE's part for languages, which keeps its sessions, starts its program and tells Problems what it finds */
 export const needs = [
-  { tool: 'ide-language', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-color-schemes', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-language' },
+  { tool: 'library-color-schemes' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its service reaches beyond the project (ide-io): ty, which it starts, and the host its publisher's files are

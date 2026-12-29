@@ -1,5 +1,5 @@
 /* What a format of reports says of itself, which the designer (client/), the agent functions, the checks and the links
-   (backend/) of its tool are made of: how its file is read, how a report is laid out with its data, and how each change
+   (service/) of its tool are made of: how its file is read, how a report is laid out with its data, and how each change
    is written in its text. Every change is made in the text by splices, so what it is not about stays as another program
    wrote it. */
 import type { ChartKind } from '../chart/kinds';

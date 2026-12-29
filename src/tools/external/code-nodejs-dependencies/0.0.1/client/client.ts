@@ -12,5 +12,5 @@ import { view } from './view';
 const KINDS = [solution.name, project.name, group.name, area.name, file.name] as const;
 
 export const tool = {
-  adds: KINDS.map((kind): AddedWay => ({ kind, way: 'dependencies', view, added: 'TypeScript Dependencies' })),
+  adds: KINDS.map((kind): AddedWay => ({ kind, way: 'dependencies', view, added: 'TypeScript dependencies' })),
 } satisfies ToolClient;

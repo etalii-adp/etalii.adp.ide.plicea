@@ -15,7 +15,7 @@ import type { AddedWay, ToolClient } from @'../../../../../core/client/contract/
 import { addedTo } from @'../tool';
 import { view } from @'./view';
 
-const KINDS: readonly string[] = @KINDS@;
+const KINDS: ReadonlyArray<AddedWay['kind']> = @KINDS@;
 
 const adds: readonly AddedWay[] = KINDS.map(kind => ({
   kind,

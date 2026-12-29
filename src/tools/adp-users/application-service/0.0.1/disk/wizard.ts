@@ -18,12 +18,16 @@ export const wizard = {
         elements: [
           level(
             `${language.short} service`,
-            'service',
-            ['group', language.project, 'schema'],
+            'application-service',
+            ['structure-group', language.project, 'data-schema'],
             [
               template(language.texts, language.templates.service),
-              begun('Try the API', 'netrest', calls(`{{port-${language.id}}}`)),
-              group('Contracts', ['schema'], [begun('Task', 'schema', TASK), begun('New task', 'schema', NEW_TASK)]),
+              begun('Try the API', 'network-client-rest', calls(`{{port-${language.id}}}`)),
+              group(
+                'Contracts',
+                ['data-schema'],
+                [begun('Task', 'data-schema', TASK), begun('New task', 'data-schema', NEW_TASK)],
+              ),
             ],
           ),
         ],
@@ -40,8 +44,8 @@ export const wizard = {
         elements: [
           level(
             `${language.short} worker`,
-            'service',
-            ['group', language.project, 'schema'],
+            'application-service',
+            ['structure-group', language.project, 'data-schema'],
             [template(language.texts, language.templates.worker)],
           ),
         ],
@@ -58,8 +62,8 @@ export const wizard = {
       elements: [
         level(
           'API gateway',
-          'service',
-          ['group', 'schema'],
+          'application-service',
+          ['structure-group', 'data-schema'],
           [template(texts, { from: 'gateway', name: 'Gateway', folder: 'gateway' })],
         ),
       ],

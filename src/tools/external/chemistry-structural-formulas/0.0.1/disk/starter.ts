@@ -1,5 +1,5 @@
 /* What a new structural formula starts with: where a person adds one, a molecule of ethanol, drawn and titled, to show
-   what the designer is for; where the agent adds one, a file of the Chemical Markup Language with no molecules yet,
+   what the diagram is for; where the agent adds one, a file of the Chemical Markup Language with no molecules yet,
    which it fills itself. */
 const EMPTY = '<?xml version="1.0" encoding="UTF-8"?>\n<cml xmlns="http://www.xml-cml.org/schema">\n</cml>\n';
 

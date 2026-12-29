@@ -4,15 +4,15 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'usd-binary',
-  called: 'scene-usd-binary',
-  label: 'USD Scene (binary)',
+  name: 'scene-usd-binary',
+  formerly: ['usd-binary'],
+  label: 'USD scene (binary)',
   icon: 'globe',
   colour: 'teal',
   stored: '.usdz',
   /* a crate file by itself, and a .usd file, which is a crate file or text, are looked at the same way */
   also: ['.usdc', '.usd'],
-  tool: 'usd-binary',
+  tool: 'scene-usd-binary',
   word: 'Designer',
   files: true,
   binary: true,
@@ -25,11 +25,11 @@ export const at = 574;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'library-scene', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'library-scene' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

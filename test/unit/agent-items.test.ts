@@ -55,7 +55,7 @@ async function idAt(path: string): Promise<string> {
 }
 /* a new group at the root, for what a test changes */
 async function group(name: string): Promise<string> {
-  const { changed } = await run('add_item', { parent: opened.disk.root.id, kind: 'group', name });
+  const { changed } = await run('add_item', { parent: opened.disk.root.id, kind: 'structure-group', name });
   assert.ok(changed?.[0]);
   return changed[0];
 }
@@ -81,13 +81,13 @@ test('what can be added to a level is chosen by name or label, and nothing else 
   const item = await group('Choices');
   const kinds = async () => (/Kinds that can be added to it: (.*)/.exec(await read(item))?.[1] ?? '').split(', ');
   const was = await kinds();
-  assert.ok(was.includes('group') && !was.includes('mindmap'), was.join());
+  assert.ok(was.includes('structure-group') && !was.includes('knowledge-mind-map'), was.join());
   const done = await run('set_accepted_kinds', { item, accept: ['Mind map'] });
-  assert.match(done.said, /accepts now: .*mindmap/);
-  assert.deepEqual((await kinds()).sort(), [...was, 'mindmap'].sort());
-  await run('set_accepted_kinds', { item, refuse: ['mindmap'] });
+  assert.match(done.said, /accepts now: .*knowledge-mind-map/);
+  assert.deepEqual((await kinds()).sort(), [...was, 'knowledge-mind-map'].sort());
+  await run('set_accepted_kinds', { item, refuse: ['knowledge-mind-map'] });
   assert.deepEqual(await kinds(), was);
-  await wrong('set_accepted_kinds', { item, refuse: ['group'] }, /no kind "group" to choose/);
+  await wrong('set_accepted_kinds', { item, refuse: ['structure-group'] }, /no kind "structure-group" to choose/);
   await wrong('set_accepted_kinds', { item, accept: ['spaceship'] }, /no kind "spaceship"/);
   await wrong('set_accepted_kinds', { item }, /"accept", to "refuse" or both/);
 });
@@ -102,12 +102,12 @@ test('a tool is added to an item that can have it and removed again', async () =
   await run('remove_tool', { item, tool: label });
   assert.match(await read(item), /Tools added to it: none/);
   await wrong('remove_tool', { item, tool: label }, /none of the tools/);
-  await wrong('add_tool', { item, tool: 'Git History' }, /none of the tools/);
+  await wrong('add_tool', { item, tool: 'Git history' }, /none of the tools/);
 });
 
 test('an item is deleted with what it holds, and Undo brings it back', async () => {
   const item = await group('Going');
-  await run('add_item', { parent: item, kind: 'group', name: 'Inside' });
+  await run('add_item', { parent: item, kind: 'structure-group', name: 'Inside' });
   const { path } = opened.disk.node(item) ?? { path: '' };
   assert.ok(existsSync(join(folder, path)));
   assert.match((await run('remove_item', { item })).said, /Deleted Going and its 1 items/);

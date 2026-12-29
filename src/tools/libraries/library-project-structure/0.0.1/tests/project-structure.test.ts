@@ -37,7 +37,7 @@ const typesIn = (text: string): SourceDeclaration[] =>
       };
     });
 const language: StructureLanguage = {
-  kind: 'planstructure',
+  kind: 'plan-structure',
   fileKind: 'adp/plan-structure@0.0.1',
   name: 'Plan',
   project: 'a plan',

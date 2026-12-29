@@ -24,9 +24,9 @@ import { isWayOut } from './checks-outside.mjs';
 import { GIVES_TOOLS } from './checks-imports.mjs';
 
 /* What only the storage may use: what a browser keeps, and every way of reaching a network or another tab. A WebSocket
-   that a sentence speaks of, as the name of the WebSocket Client does, is no use of one. */
+   that a sentence speaks of, as the name of the WebSocket client does, is no use of one. */
 const KEPT =
-  /\b(localStorage|sessionStorage|indexedDB|(?<!\ba )WebSocket(?! Client\b)|BroadcastChannel|EventSource|XMLHttpRequest)\b|(?<![.\w])fetch\(|navigator\.(locks|storage|sendBeacon)/g;
+  /\b(localStorage|sessionStorage|indexedDB|(?<!\ba )WebSocket(?! [Cc]lient\b)|BroadcastChannel|EventSource|XMLHttpRequest)\b|(?<![.\w])fetch\(|navigator\.(locks|storage|sendBeacon)/g;
 /* The modules of the storage a page may import: the stores, what is kept in this browser, the making of ids, and what
    a page and the storage both go by: the rules of the hierarchy, and small things done to a text. */
 /* what the kit alone reads of the storage besides: what the changelists and a push of every backend share, and a

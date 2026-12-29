@@ -1,13 +1,13 @@
-/* A file of Chemical Markup Language (CML) as the designer reads it: its molecules, each with its atoms and the bonds
+/* A file of Chemical Markup Language (CML) as the diagram reads it: its molecules, each with its atoms and the bonds
    between them, and where each of them is written in the text, so that every change is a splice of that text alone
    (write.ts). Read with saxes, which says where a text stops being well-formed XML: such a text is a fault at its line
-   and column, and the designer keeps showing the last structure it could read.
+   and column, and the diagram keeps showing the last structure it could read.
 
    CML writes the atoms of a molecule in its atomArray and its bonds in its bondArray, each as an element of its own
    (<atom id="a1" elementType="C" x2="0" y2="0"/>, <bond atomRefs2="a1 a2" order="2"/>), or, in its compact form, as
    lists in the attributes of the array itself (<atomArray atomID="a1 a2" elementType="C O"/>). Both are read. An atom
    has its place in two dimensions (x2, y2), or else in three (x3, y3), which are drawn seen from above; one with
-   neither is placed by the designer. What CML holds beside atoms and bonds (names, properties, reactions, spectra,
+   neither is placed by the diagram. What CML holds beside atoms and bonds (names, properties, reactions, spectra,
    foreign elements) is kept in the text and never read, but for a molecule's name. */
 import { present, nonEmpty } from '../../../../../core/platform/present';
 

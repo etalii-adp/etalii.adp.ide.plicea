@@ -6,13 +6,18 @@
 import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 /* what its settings are kept under and its functions begin with, and what Settings > Tools call it */
-export const named = { name: 'overpass', label: 'OSM Overpass' } as const satisfies ToolNamed;
+export const named = {
+  name: 'data-gis-osm-overpass',
+  formerly: ['overpass'],
+  says: 'overpass',
+  label: 'OSM Overpass',
+} as const satisfies ToolNamed;
 
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-io' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-agent', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its service reaches beyond the project (ide-io): the hosts of the endpoints it comes with (endpoints.ts,

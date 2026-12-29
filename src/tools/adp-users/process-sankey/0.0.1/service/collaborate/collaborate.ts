@@ -15,7 +15,7 @@ import { form as disk } from '../../disk/disk';
 
 export const form: Sharing = kit =>
   kit.jsonForm<SankeyDocument, SankeyObject>({
-    kind: 'sankey',
+    kind: 'process-sankey',
     fileKind: 'adp/process-sankey@0.0.1',
     called: 'Sankey diagram',
     lines: SANKEY_LINES,

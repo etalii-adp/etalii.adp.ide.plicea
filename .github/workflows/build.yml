@@ -389,7 +389,7 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         run: npm run test:large
 
-  # LilyPond 2.26.0 engraves every example score and construct score of the Music Engraving Designer with
+  # LilyPond 2.26.0 engraves every example score and construct score of the Music engraving designer with
   # tests/reference/dump.ly, and what it placed where must be what is committed in tests/reference/json, which the unit
   # tests compare the designer with (etalii.adp spec 120, FR-040); and it engraves what every kind of edit leaves of a
   # score (tests/music-edits-lilypond.test.ts, SC-006). LilyPond runs here only, never in Plicea; it is taken from its
@@ -443,7 +443,7 @@ jobs:
           LILYPOND: ${{ runner.temp }}/lilypond-2.26.0/bin/lilypond
         run: node test/unit/run.mjs music-edits-lilypond
 
-  # nbformat itself checks every notebook of the Jupyter Notebook Editor's corpus and invalid set, and what it finds must
+  # nbformat itself checks every notebook of the Jupyter notebook editor's corpus and invalid set, and what it finds must
   # be what is committed in tests/reference/findings.json, which the unit tests compare the editor's own check with
   # (etalii.adp spec 123, FR-018). Python and nbformat run here only, never in Plicea. On a pull request it runs when
   # the tool or this file changed.

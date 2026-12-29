@@ -60,7 +60,7 @@ const view = (): MapDocument => ({
 });
 
 test('GeoJSON data is its features and back, each property a member of its own, and a feature whose id is taken gets another', () => {
-  assert.equal(sharedFormOf('geodata')?.fileKind, 'adp/data-gis-geojson@0.0.1');
+  assert.equal(sharedFormOf('data-gis-geojson')?.fileKind, 'adp/data-gis-geojson@0.0.1');
   const shared = geoSharedOf(data());
   assert.deepEqual(geoDocOf(shared), data());
   assert.deepEqual(
@@ -104,7 +104,7 @@ test('GeoJSON data is its features and back, each property a member of its own, 
 });
 
 test('a map view is its map and its layers and back, a layer without an id gets one, and a layer moved up is the one object that changes', () => {
-  assert.equal(sharedFormOf('geomap')?.fileKind, 'adp/analysis-map@0.0.1');
+  assert.equal(sharedFormOf('analysis-map')?.fileKind, 'adp/analysis-map@0.0.1');
   const shared = mapSharedOf(ordersOf, view());
   assert.deepEqual(mapDocOf(shared), view());
   assert.deepEqual(
@@ -126,7 +126,7 @@ test('a map view is its map and its layers and back, a layer without an id gets 
   assert.equal(mapNeedsIds(bare), true);
   assert.equal(mapNeedsIds(mapDocOf(mapSharedOf(ordersOf, bare))), false);
   assert.deepEqual(mapData(view()), ['data000001']);
-  assert.deepEqual(sharedFormOf('geomap')?.companions?.(view()), ['data000001']);
+  assert.deepEqual(sharedFormOf('analysis-map')?.companions?.(view()), ['data000001']);
 });
 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
@@ -142,9 +142,9 @@ const find = (from: Item, id: string): Item | undefined =>
   from.id === id ? from : (from.children ?? []).map(child => find(child, id)).find(Boolean);
 
 test('a map view is shared with the GeoJSON data of its layers: a guest draws in the data and changes a layer, and sees a layer the host adds with its data', async () => {
-  const map = item('map0000001', 'Grid map', 'geomap');
-  const shown = item('data000001', 'Transformers', 'geodata');
-  const other = item('data000002', 'Substations', 'geodata');
+  const map = item('map0000001', 'Grid map', 'analysis-map');
+  const shown = item('data000001', 'Transformers', 'data-gis-geojson');
+  const other = item('data000002', 'Substations', 'data-gis-geojson');
   const root = item('root000000', 'Atlas Platform', 'structure-solution', [
     item('maps000000', 'Maps', 'group', [map]),
     item('dats000000', 'Map data', 'group', [shown, other]),

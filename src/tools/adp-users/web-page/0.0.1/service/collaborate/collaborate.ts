@@ -32,7 +32,7 @@ function docOf(parts: readonly DocumentPart[]): PageDocument {
 
 export const form: Sharing = kit =>
   kit.partsForm<PageDocument>({
-    kind: 'page',
+    kind: 'web-page',
     fileKind: 'adp/web-page@0.0.1',
     called: 'Web page',
     isDocument,

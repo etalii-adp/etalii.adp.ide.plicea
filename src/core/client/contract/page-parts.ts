@@ -1,4 +1,5 @@
 /* What a tool says to the page: its problems, its Git, its language help, its views and settings. */
+import type { KindName } from '../../platform/shapes';
 import type {
   DocMode,
   FailedStep,
@@ -259,30 +260,30 @@ export interface RunConfiguration {
 }
 /* the views of a tool set (src/core/loader/client/page-views.ts) */
 export interface ToolViews {
-  viewOf: (kind: string) => Tool | undefined;
+  viewOf: (kind: KindName) => Tool | undefined;
   /* the ways a kind shows in, those its own tool shows and after them those other tools add to it; with an item, only
      the ways of the tools added to it (Item.tools) among those that show only where they were added */
-  showsOf: (kind: string, item?: Item) => readonly ShownWay[];
+  showsOf: (kind: KindName, item?: Item) => readonly ShownWay[];
   /* what draws a way another tool adds to a kind (ToolClient.adds), where it is one; a page whose tools add none says
      nothing */
-  addedOf?: (kind: string, way: ShownWay, item?: Item) => Tool | undefined;
+  addedOf?: (kind: KindName, way: ShownWay, item?: Item) => Tool | undefined;
   /* the folder of the tool that adds a way to a kind, where another tool adds it */
-  addedByOf?: (kind: string, way: ShownWay, item?: Item) => string | undefined;
+  addedByOf?: (kind: KindName, way: ShownWay, item?: Item) => string | undefined;
   /* the tools a person can add to an item (AddedWay.added), each by its type and the name they add it by; a page whose
      tools add none says nothing */
   addableTo?: (item: Item) => readonly AddableTool[];
   /* of whatever document the tool has: the tool reads its own */
   // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
-  keptOf: (kind: string) => KeptView<any> | undefined;
-  ownTextOf: (kind: string) => boolean;
-  textFileOf: (kind: string) => string | undefined;
+  keptOf: (kind: KindName) => KeptView<any> | undefined;
+  ownTextOf: (kind: KindName) => boolean;
+  textFileOf: (kind: KindName) => string | undefined;
   /* the small picture on the card of an item on a canvas, where its tool draws one of its own */
-  thumbOf: (kind: string) => (() => VNode) | undefined;
+  thumbOf: (kind: KindName) => (() => VNode) | undefined;
   /* what the tool of a kind shows at the right of the breadcrumbs while an item of it shows on the canvas of a level
      (ToolClient.beside), where it has any; a page whose tools have none says nothing */
-  besideOf?: (kind: string) => ((props: { item: Item; host: ToolHost }) => VNode | null) | undefined;
+  besideOf?: (kind: KindName) => ((props: { item: Item; host: ToolHost }) => VNode | null) | undefined;
   /* the settings of the tool of a kind, where it has any; a page whose tools have none says nothing */
-  settingsOf?: (kind: string) => readonly ToolSetting[];
+  settingsOf?: (kind: KindName) => readonly ToolSetting[];
   /* the tools without a kind that have settings of their own, as OSM Overpass, each with what it is called and its
      settings, as far as they came; a page whose tools have none says nothing */
   namedTools?: () => readonly NamedSettings[];
@@ -292,11 +293,11 @@ export interface ToolViews {
      project runs none of as well */
   looks?: () => readonly ServedLook[];
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
-  menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
+  menuOf?: (kind: KindName) => (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the run configurations the items of a kind offer the title bar, where its tool offers any */
-  runsOf?: (kind: string) => ((items: readonly Item[], host: ToolHost) => readonly RunConfiguration[]) | undefined;
+  runsOf?: (kind: KindName) => ((items: readonly Item[], host: ToolHost) => readonly RunConfiguration[]) | undefined;
   /* the kinds other tools offer run configurations for, as far as those tools came */
-  runsAddedTo?: () => readonly string[];
+  runsAddedTo?: () => readonly KindName[];
 }
 /* a tool a person can add to an item: its type without a version, and its name as they add it */
 export interface AddableTool {

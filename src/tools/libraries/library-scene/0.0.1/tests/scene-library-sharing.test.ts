@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { base64Of, bytesOf } from '../../../../../core/platform/texts/base64';
-import { gltfFiles, MOST_SHARED, sentGlb, sharedWithout, usdFiles, wholeGlb } from '../backend/sharing';
+import { gltfFiles, MOST_SHARED, sentGlb, sharedWithout, usdFiles, wholeGlb } from '../service/sharing';
 import { glbOf, glbParts, gltfOf } from '../gltf/read';
 import { LAYER, triangle, triangleGlb } from './samples';
 import { nth, present } from '../../../../../core/platform/present';

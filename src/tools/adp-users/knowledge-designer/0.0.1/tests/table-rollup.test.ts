@@ -86,21 +86,21 @@ const reach: Reach = {
     {
       itemId: OWN,
       name: 'Work',
-      kind: 'table',
+      kind: 'knowledge-designer',
       path: [],
       items: [{ key: LINK_ID, id: LINK_ID, name: 'Build', path: [], uses: 1 }],
     },
     {
       itemId: TEAM,
       name: 'Team',
-      kind: 'table',
+      kind: 'knowledge-designer',
       path: [],
       items: [{ key: LINK_ID, id: LINK_ID, name: 'Cy', path: [], uses: 1 }],
     },
     {
       itemId: MAP,
       name: 'Ideas',
-      kind: 'mindmap',
+      kind: 'knowledge-mind-map',
       path: [],
       items: [
         { key: 'n1', id: 'n1', name: 'Pairing', path: [], uses: 1 },

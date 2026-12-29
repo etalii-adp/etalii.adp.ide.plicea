@@ -27,7 +27,7 @@ const REAL = KINDS.filter(
     kind.tool &&
     kind.tool !== 'code' &&
     typeof kind.stored === 'string' &&
-    (kind.stored !== SETTINGS_FILE || textFormOf(`adp/${kind.called}@0.0.1`)),
+    (kind.stored !== SETTINGS_FILE || textFormOf(`adp/${kind.name}@0.0.1`)),
 );
 /* every file under a folder, by its path */
 function filesUnder(folder: string): string[] {
@@ -43,11 +43,11 @@ const filesOf = (kind: ToolKind, files: readonly string[]): string[] =>
       file.endsWith(kind.stored as string) &&
       !file.endsWith('/.adp') &&
       (!(kind.stored as string).endsWith(SETTINGS_FILE) ||
-        readFileSync(file, 'utf8').includes(`\nkind: adp/${kind.called}@`)),
+        readFileSync(file, 'utf8').includes(`\nkind: adp/${kind.name}@`)),
   );
 /* the document of a real file of a kind, and the text its tool writes over it: YAML, or JSON where the kind has no form
    of its own */
-const formOf = (kind: ToolKind) => textFormOf(`adp/${kind.called}@0.0.1`);
+const formOf = (kind: ToolKind) => textFormOf(`adp/${kind.name}@0.0.1`);
 const readFrom = (kind: ToolKind, text: string): unknown => formOf(kind)?.read(text) ?? JSON.parse(text);
 const laidOut = (kind: ToolKind, document: unknown, was: string): string =>
   formOf(kind)?.write(document as AdpDocument, was) ?? JSON.stringify(document, null, 2) + '\n';
@@ -56,7 +56,7 @@ const laidOut = (kind: ToolKind, document: unknown, was: string): string =>
    on disk reads (as a drawing whose file holds every type of object while its tool draws them one after the other), and
    so may one kept in a file of its folder, as a knowledge graph. */
 test('every kind whose tool reads real files that are JSON or YAML says what its tool reads, and only an .adp of its own or the files of a folder besides', () => {
-  const real = new Set(REAL.map(kind => kind.name));
+  const real = new Set<string>(REAL.map(kind => kind.name));
   for (const kind of real) {
     assert.ok(Object.hasOwn(READS, kind), kind);
   }
@@ -80,8 +80,8 @@ test('every file of the examples that such a tool reads is read by it, and is la
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
      two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the tool that is made with the Tool builder, the story of a scene, the two project structures of the Atlas Grid and those of its outages and its meters, the five of its service checks, the nine of
-     the Field Service App, the Wardley maps, technology radars, hype cycle graphs, graph views and graph queries, and the fifty-two of the projects of the videos */
-  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 111);
+     the Field Service App, the Wardley maps, technology radars, hype cycle graphs, graph views and graph queries, and the fifty-seven of the projects of the videos */
+  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 114);
 });
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {
@@ -129,7 +129,7 @@ const refusals = (name: string, right: unknown, wrong: Array<[change: Change, fa
 
 test('a mind map is a central topic with a text, and branches that are nodes', () => {
   refusals(
-    'mindmap',
+    'knowledge-mind-map',
     { root: { text: 'Topic', note: 'A note', children: [{ text: 'One' }, { text: 'Two', children: [] }] } },
     [
       [without('root'), 'root is missing'],
@@ -151,7 +151,7 @@ test('a mind map is a central topic with a text, and branches that are nodes', (
 
 test('a dependency graph is nodes placed on rows and the dependencies between them, by their ids', () => {
   refusals(
-    'depgraph',
+    'knowledge-dependency-graph',
     {
       elements: [
         { id: 'a', label: 'A', x: 0, row: 0, state: 'done', owner: 'Ana', link: 'an id' },
@@ -174,7 +174,7 @@ test('a dependency graph is nodes placed on rows and the dependencies between th
 
 test('an organization structure is units, each maybe under another, and the lines between them, by their ids', () => {
   refusals(
-    'orgchart',
+    'knowledge-org-structure',
     {
       units: [
         { id: 'a', name: 'Acme', type: 'organization', lead: 'Ada', about: 'Makes things', link: 'an id' },
@@ -196,7 +196,7 @@ test('an organization structure is units, each maybe under another, and the line
 
 test('a Sankey diagram is its version, nodes by their ids and the flows between them, each maybe with a value', () => {
   refusals(
-    'sankey',
+    'process-sankey',
     {
       sankey: 1,
       format: '{value} GWh',
@@ -223,7 +223,7 @@ test('a Sankey diagram is its version, nodes by their ids and the flows between 
 
 test('a causal loop diagram is variables, the links between them and loops', () => {
   refusals(
-    'causalloop',
+    'knowledge-causal-loop',
     {
       variables: [
         { name: 'Demand', x: 0, y: 0, link: 'an id' },
@@ -251,7 +251,7 @@ test('a map view is layers with a name and a colour', () => {
     zoom: 11,
     shows: 'map',
   };
-  refusals('geomap', right, [
+  refusals('analysis-map', right, [
     [without('layers'), 'layers is missing'],
     [having('layers', {}), 'layers is not a list'],
     [having('layers[0]', 'Feeders'), 'layers[0] is not an object'],
@@ -265,7 +265,7 @@ test('a map view is layers with a name and a colour', () => {
     [having('zoom', 'near'), 'zoom is not a number'],
     [having('shows', 'list'), 'shows is not "map" or "table"'],
   ]);
-  assert.equal(present(READS.geomap, 'READS.geomap')({ layers: [] }), undefined);
+  assert.equal(present(READS['analysis-map'], "READS['analysis-map']")({ layers: [] }), undefined);
 });
 
 test('GeoJSON data is a collection of features with an id, a geometry and properties', () => {
@@ -308,7 +308,7 @@ test('GeoJSON data is a collection of features with an id, a geometry and proper
       },
     ],
   };
-  refusals('geodata', right, [
+  refusals('data-gis-geojson', right, [
     [without('type'), 'type is missing'],
     [having('type', 'Feature'), 'type is not "FeatureCollection"'],
     [without('features'), 'features is missing'],

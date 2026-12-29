@@ -1,4 +1,4 @@
-/* The WebSocket Client against a server on this computer: a request that is sent once, and a connection a person talks
+/* The WebSocket client against a server on this computer: a request that is sent once, and a connection a person talks
    over. */
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';

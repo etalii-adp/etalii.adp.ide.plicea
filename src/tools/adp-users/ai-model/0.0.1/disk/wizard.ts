@@ -23,9 +23,9 @@ export const wizard = {
       elements: [
         group(
           'Models',
-          ['model'],
+          ['ai-model'],
           [
-            begun('First model', 'model', {
+            begun('First model', 'ai-model', {
               sections: [
                 [
                   'Model',
@@ -48,9 +48,9 @@ export const wizard = {
         ),
         group(
           'Evaluations',
-          ['evalset'],
+          ['ai-evaluation-set'],
           [
-            begun('Backtest', 'evalset', {
+            begun('Backtest', 'ai-evaluation-set', {
               rows: [
                 ['The last month, learned from the months before', 'Not run', 'Data science'],
                 ['Tasks without a day', 'Not run', 'Data science'],
@@ -59,7 +59,11 @@ export const wizard = {
             }),
           ],
         ),
-        group('Notebooks', ['jupyter-notebook'], [item('Exploration', 'jupyter-notebook')]),
+        group(
+          'Notebooks',
+          ['science-computation-jupyter-notebook'],
+          [item('Exploration', 'science-computation-jupyter-notebook')],
+        ),
       ],
       at: 54,
     },

@@ -74,7 +74,7 @@ for (const theme of ['light', 'dark']) {
       await shoot(page, `colors-${theme}`);
 
       /* a click on a piece of the sample chooses its element, which gets a color of its own */
-      const panel = await panelOf(page, 'adplang');
+      const panel = await panelOf(page, 'language-adp');
       const shipped = await editing(panel);
       equal(shipped, theme === 'light' ? 'Light' : 'Islands Dark', 'the scheme of the theme');
       equal(await button(panel, 'Restore Defaults').isDisabled(), true, 'nothing to take back');
@@ -101,7 +101,7 @@ for (const theme of ['light', 'dark']) {
       equal(await colorOf(page, 'kind'), 'rgb(192, 32, 64)', 'the open text at once');
 
       /* taken back, then read from the file as a scheme of its own, which the theme gets */
-      await panelOf(page, 'adplang');
+      await panelOf(page, 'language-adp');
       await button(panel, 'Restore Defaults').click();
       await panel
         .locator('.cs-file')
@@ -115,7 +115,7 @@ for (const theme of ['light', 'dark']) {
       equal(await colorOf(page, 'kind'), 'rgb(192, 32, 64)', 'the scheme that was read');
 
       /* a copy gets a name, with the keys of its field, and is taken away again */
-      await panelOf(page, 'adplang');
+      await panelOf(page, 'language-adp');
       await button(panel, 'Duplicate').click();
       const copied = await editing(panel);
       await button(panel, 'Rename').click();

@@ -7,18 +7,18 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'pysln',
-  called: 'code-python-solution',
-  label: 'Python Solution',
+  name: 'code-python-solution',
+  formerly: ['pysln'],
+  label: 'Python solution',
   icon: 'layers',
   colour: 'blue',
   /* the folder of its pyproject.toml: the pyproject.toml is the document, and the projects, folders and files the folder
      holds are under it */
   stored: ['./pyproject.toml'],
-  takes: ['pyproj', 'python'],
+  takes: ['code-python-project', 'source-python'],
   holdsFiles: true,
   holdsGroups: true,
-  tool: 'pysln',
+  tool: 'code-python-solution',
   word: 'Designer',
   files: true,
   text: true,
@@ -30,18 +30,18 @@ export const kind = {
   outputs: true,
 } as const satisfies ToolKind;
 
-/* where it stands in the catalogue, among the kinds of its set: before the Python Project it holds */
+/* where it stands in the catalogue, among the kinds of its set: before the Python project it holds */
 export const at = 482;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-python', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-collaboration' },
+  { tool: 'library-code-designer' },
+  { tool: 'library-python' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 /* what it reaches beyond the project's files: Python, by each name it goes by and that of the virtual environment, and
    uv, which install, compile, test, run and debug the projects of the solution */

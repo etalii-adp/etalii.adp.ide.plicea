@@ -49,7 +49,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   },
   move_cards: { title: 'Move cards', effect: { does: 'changes' } },
   frame_cards: { title: 'Frame cards', effect: { does: 'adds' } },
-  remove: { title: 'Remove cards, steps or frames', effect: { does: 'removes' } },
+  remove_parts: { title: 'Remove cards, steps or frames', effect: { does: 'removes' } },
   set_card: { title: 'Label or mark a card', effect: { does: 'changes' } },
   set_frame: { title: 'Change a frame', effect: { does: 'changes' } },
 };

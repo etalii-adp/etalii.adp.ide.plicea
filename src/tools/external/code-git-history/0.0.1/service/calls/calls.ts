@@ -1,4 +1,4 @@
-/* What the page of the Git History tool asks of its service: the course of the history of the repository an item is, a
+/* What the page of the Git history tool asks of its service: the course of the history of the repository an item is, a
    part of its commits with what they changed, and the files there were at a moment; and what the agent a person set may
    ask of it (githistory_summary): who worked on it, and which files changed most, in words. All of it is read from the
    clone (ToolServiceHost.repository), and nothing is kept but the order of the commits, for the histories that were

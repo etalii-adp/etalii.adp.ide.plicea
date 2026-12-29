@@ -9,7 +9,7 @@ import { pagePortal, says, type Portal } from '../../src/core/client/portal/ide/
 import type { Item, PageSharing } from '../../src/core/client/portal/tool/kit';
 import { standIn } from '../support/stand-in';
 
-const item = standIn<Item>({ id: 'n', name: 'Notes', kind: 'scribbles' });
+const item = standIn<Item>({ id: 'n', name: 'Notes', kind: 'knowledge-scribbles' });
 
 test('a page given no part that shares offers no Collaborate and shares nothing', async () => {
   says(standIn<Portal>({ parts: [] }));

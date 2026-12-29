@@ -43,7 +43,7 @@
       ]
     },
     "tools": {
-      "description": "The tools added to an element, as the .NET XUnit Tests to a solution, a project or a folder of tests: each named as a tool is, once. The ways each adds show on that element alone.",
+      "description": "The tools added to an element, as the .NET xUnit tests to a solution, a project or a folder of tests: each named as a tool is, once. The ways each adds show on that element alone.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/tool"

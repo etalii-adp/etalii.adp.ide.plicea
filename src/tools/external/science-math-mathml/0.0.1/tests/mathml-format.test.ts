@@ -182,9 +182,9 @@ test('the agent writes a derivation step by step, branches, folds and reads it b
   const tree = run(doc, 'read_formula', { step: present(card.steps[0], 'card.steps[0]').id, as: 'tree' }).said;
   assert.match(tree, /\[0\] msup|\[0\] sup/);
   doc = present(
-    run(doc, 'fold', { step: present(card.steps[0], 'card.steps[0]').id, path: [], start: 0, end: 4, name: 'P' })
+    run(doc, 'fold_term', { step: present(card.steps[0], 'card.steps[0]').id, path: [], start: 0, end: 4, name: 'P' })
       .document,
-    "run(doc, 'fold', { step: present(card.steps[0], 'card.ste...",
+    "run(doc, 'fold_term', { step: present(card.steps[0], 'card.ste...",
   );
   assert.match(run(doc, 'read_sheet', {}).said, /folds: P = /);
   doc = present(

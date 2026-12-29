@@ -1,5 +1,5 @@
-/* The lint rules of our own that hold what the architecture principles ask (docs/typescript-architecture-principles.md
-   in etalii.adp) of one file. What they ask of the files together is held by scripts/checks.mjs. */
+/* The lint rules of our own that hold what the architecture principles ask (etalii.adp's
+   docs/typescript-architecture-principles.md) of one file. What they ask of the files together is held by scripts/checks.mjs. */
 
 /* whether an expression is nothing: undefined, null or void 0 */
 const isNothing = node =>

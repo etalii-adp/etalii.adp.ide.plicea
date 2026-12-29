@@ -1,4 +1,4 @@
-/* What the Hierarchical Requirement Designer offers the agent a person set (src/core/platform/service/agent.ts): the
+/* What the Hierarchical requirement designer offers the agent a person set (src/core/platform/service/agent.ts): the
    document in words, its items and requirements as the hierarchy they make with the assessments about them, and the
    functions that add, change, move and take away entries and assessments, as a person does them on the page. Each is
    an operation of the designer's definition, applied to the text of the file as the page applies it (format/

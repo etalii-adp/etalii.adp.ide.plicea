@@ -1,4 +1,4 @@
-/* The USD Scene: what a new scene starts with is a layer with nothing wrong in it, its checks say what is wrong in a
+/* The USD scene: what a new scene starts with is a layer with nothing wrong in it, its checks say what is wrong in a
    file on its line, and the agent changes a scene by the paths of its prims. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

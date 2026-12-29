@@ -12,13 +12,13 @@ import { kind } from '../tool';
 import { standIn } from '../../../../../../test/support/stand-in';
 import { present } from '../../../../../core/platform/present';
 
-const reads = present(userTools().reads.ruststructure, 'userTools().reads.ruststructure');
+const reads = present(userTools().reads['code-rust-project-structure'], 'userTools().reads.rust');
 const SOURCE = 'pub struct Hub { pub name: String }\n';
 const files = { bytes: () => Promise.resolve(new TextEncoder().encode(SOURCE)) };
 
 test('the language names the kind of the tool, and a new canvas is one it reads', () => {
   assert.equal(language.kind, kind.name);
-  assert.equal(language.fileKind, `adp/${kind.called}@0.0.1`);
+  assert.equal(language.fileKind, `adp/${kind.name}@0.0.1`);
   assert.equal(reads(newExampleFile()), undefined);
   assert.equal(reads(newEmptyFile()), undefined);
 });

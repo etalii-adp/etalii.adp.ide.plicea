@@ -1,4 +1,4 @@
-/* The REST API Client against a server on this computer: what it sends, what it says came back, and when that is valid. */
+/* The REST API client against a server on this computer: what it sends, what it says came back, and when that is valid. */
 import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';

@@ -24,3 +24,8 @@ export interface PlaneView {
   y: number;
   k: number;
 }
+
+/* What a kind is called: what it belongs to and what it is, with hyphens between (knowledge-mind-map). It is the one id
+   of a tool: the name of its folder, what an item of it says its kind is, its type after adp/, and what its settings
+   are kept under. */
+export type KindName = `${string}-${string}`;

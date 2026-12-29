@@ -29,7 +29,7 @@ const OLD = [
 ].join('\n');
 
 test('the former name of GeoJSON data is the kind it is now', () => {
-  assert.equal(kind.called, 'data-gis-geojson');
+  assert.equal(kind.name, 'data-gis-geojson');
   assert.equal(typeNow('adp/data-geojson@0.0.1'), 'adp/data-gis-geojson@0.0.1');
   assert.equal(typeNow('adp/data-geojson'), 'adp/data-gis-geojson');
   assert.equal(toolOf('adp/data-geojson@0.0.1'), 'adp/data-gis-geojson');

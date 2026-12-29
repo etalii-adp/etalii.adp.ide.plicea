@@ -1,4 +1,4 @@
-/* What keeps the Scene Story's tool from reading a document: its header, and shots, interactions and effects that each
+/* What keeps the Scene story's tool from reading a document: its header, and shots, interactions and effects that each
    have an id and a name. A camera or a prim the scene does not have, and a kind of effect that is none, are no fault
    here: they are read, and listed in the Problems (the story's checks in the scene library). */
 import {

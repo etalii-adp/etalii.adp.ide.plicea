@@ -64,7 +64,7 @@ export function atomAttributes(atom: Atom): Array<[string, string | undefined]> 
   return [
     ['id', atom.id],
     ['elementType', atom.element],
-    /* an atom its file gives no place keeps having none until the designer placed it */
+    /* an atom its file gives no place keeps having none until the diagram placed it */
     ['x2', atom.unplaced ? undefined : coordinate(atom.x)],
     ['y2', atom.unplaced ? undefined : coordinate(atom.y)],
     ['formalCharge', atom.charge ? String(atom.charge) : undefined],

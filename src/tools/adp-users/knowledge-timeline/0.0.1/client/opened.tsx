@@ -76,7 +76,7 @@ const TimeGrid = (props: { laid: Laid }): VNode => {
   const [left, across] = [GRID.margin / 2, width - GRID.margin];
   return (
     <svg class="km-grid" aria-hidden="true">
-      <rect class="km-sheet" x={left} y={GRID.margin / 2} width={across} height={height - GRID.margin} rx="10" />
+      <rect class="time-sheet" x={left} y={GRID.margin / 2} width={across} height={height - GRID.margin} rx="10" />
       {bands.map(y => (
         <rect key={'b' + y} class="km-band" x={left} y={y} width={across} height={GRID.row} />
       ))}
@@ -301,14 +301,14 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                   ) : (
                     <>
                       <span
-                        class="km-anchor km-begin"
+                        class="time-anchor km-begin"
                         title="Drag to an element that leads to this one"
                         onPointerDown={event => {
                           relateFrom(event, i, true);
                         }}
                       ></span>
                       <span
-                        class="km-anchor km-end"
+                        class="time-anchor km-end"
                         title="Drag to an element this one leads to"
                         onPointerDown={event => {
                           relateFrom(event, i, false);
@@ -319,12 +319,12 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                   {lone === i && !box.moment && !locked ? (
                     <>
                       <span
-                        class="km-grip km-grip-begin"
+                        class="time-grip time-grip-begin"
                         title="Drag to change when it begins"
                         onPointerDown={grip(i, 'begin')}
                       ></span>
                       <span
-                        class="km-grip km-grip-end"
+                        class="time-grip time-grip-end"
                         title="Drag to change when it ends"
                         onPointerDown={grip(i, 'end')}
                       ></span>

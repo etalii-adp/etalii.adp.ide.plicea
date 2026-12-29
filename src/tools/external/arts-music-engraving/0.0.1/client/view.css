@@ -1,4 +1,4 @@
-/* What the Music Engraving Designer draws inside the document area (etalii.adp spec 120, FR-024): the pages of sheet
+/* What the Music engraving designer draws inside the document area (etalii.adp spec 120, FR-024): the pages of sheet
    music on the colours of a page of the IDE, their ink the page's text colour, around them the document area's own.
    Every colour is one of the IDE's own, by its name. */
 .me {

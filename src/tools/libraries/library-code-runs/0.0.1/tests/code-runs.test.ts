@@ -8,8 +8,8 @@ import { doingOf, runRecord, type RunState } from '../client/runs';
 import { countsOf, type Counted, type Diagnostic, type Result } from '../results';
 
 const nothing = (): void => undefined;
-const meter: Item = { id: 'meter', name: 'Meter', kind: 'code', parent: null };
-const source: Item = { id: 'source', name: 'meter.py', kind: 'python', parent: meter };
+const meter: Item = { id: 'meter', name: 'Meter', kind: 'data-query-sql', parent: null };
+const source: Item = { id: 'source', name: 'meter.py', kind: 'source-python', parent: meter };
 
 /* a page whose service answers what it is given, and what it was told */
 function pageWith(answers: Record<string, unknown>) {

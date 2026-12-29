@@ -7,6 +7,7 @@
    is read, its tool is loaded, and its tool says what its items offer; a kind whose tool offers none is started as the
    project starts it (project.status.run), without Debug. Which one is chosen and which ran last is kept in this browser
    for the project, as Rider keeps them in the workspace of a person. What this draws is in runs.tsx. */
+import type { KindName } from '../../../../platform/shapes';
 import { h } from 'preact';
 import { ignored } from '../../../../log';
 import { looks } from '../../../../storage';
@@ -41,7 +42,7 @@ const keep = (change: Kept): void => {
 };
 
 /* what the project starts by itself, for a kind whose tool offers no configurations */
-const startedBy = (kind: string): RunConfiguration[] =>
+const startedBy = (kind: KindName): RunConfiguration[] =>
   ofKind(kind).map(item => ({
     id: item.id,
     label: item.name,
@@ -56,7 +57,7 @@ export async function configurations(): Promise<RunConfiguration[]> {
   await readOfKind(...started);
   const present = started.filter(kind => ofKind(kind).length);
   await pagePortal().loadKinds?.(present);
-  /* the kinds a tool added to items offers configurations for, as .NET XUnit Tests on a folder: only the items it was
+  /* the kinds a tool added to items offers configurations for, as .NET xUnit tests on a folder: only the items it was
      added to are offered them */
   const others = (pagePortal().views.runsAddedTo?.() ?? []).filter(kind => !started.includes(kind));
   await readOfKind(...others);

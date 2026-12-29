@@ -118,8 +118,8 @@ function groupOf(crate: TestCrate, test: FoundTest): { label: string; dim: strin
 
 export const language: TestLanguage<FoundTest, TestResult> = {
   owners: [
-    { kind: solution.name, type: `adp/${solution.called}` },
-    { kind: project.name, type: `adp/${project.called}` },
+    { kind: solution.name, type: `adp/${solution.name}` },
+    { kind: project.name, type: `adp/${project.name}` },
   ],
   discover: async (host, { item }) => (await host.service.call<Discovered>(item, 'discover')).crates,
   held: heldOf,

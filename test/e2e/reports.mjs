@@ -79,8 +79,8 @@ await test('the reports of the example show their charts, tables and texts', asy
 });
 
 for (const [label, start] of [
-  ['RDL Report', '<Report'],
-  ['JRXML Report', '<jasperReport'],
+  ['RDL report', '<Report'],
+  ['JRXML report', '<jasperReport'],
 ]) {
   await test(`a new ${label} is drawn, changed and undone`, async page => {
     await row(page, 'Documentation').click({ button: 'right' });

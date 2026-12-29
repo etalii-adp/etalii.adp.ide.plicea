@@ -4,14 +4,14 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'structural-formula',
-  called: 'chemistry-structural-formulas',
-  label: 'Chemistry Structural Formula Designer',
+  name: 'chemistry-structural-formulas',
+  formerly: ['structural-formula'],
+  label: 'Chemistry structural formula',
   icon: 'molecule',
   colour: 'teal',
   stored: '.cml',
-  tool: 'structural-formula',
-  word: 'Designer',
+  tool: 'chemistry-structural-formulas',
+  word: 'Diagram',
   files: true,
   text: true,
 } as const satisfies ToolKind;
@@ -21,12 +21,12 @@ export const at = 456;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-links' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

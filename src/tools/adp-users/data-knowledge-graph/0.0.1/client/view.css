@@ -53,36 +53,3 @@
 .kg-plane g.on text {
   fill: var(--fg);
 }
-/* the tables of a knowledge graph */
-.kg-sheet {
-  width: auto;
-  min-width: 100%;
-}
-.kg-sheet td,
-.kg-sheet th {
-  border-right: 1px solid var(--line);
-}
-.kg-sheet td {
-  height: 32px;
-}
-.kg-sheet td.ttl {
-  font-weight: 600;
-  min-width: 200px;
-}
-.kg-sheet td.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.kg-sheet td .sq {
-  display: inline-block;
-  margin-right: 7px;
-}
-.kg-sheet td .i {
-  width: 13px;
-  height: 13px;
-  color: var(--dim);
-  margin: 0 6px;
-}
-.kg-sheet .pill + .pill {
-  margin-left: 5px;
-}

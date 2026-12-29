@@ -1,4 +1,4 @@
-/* What the page knows of the Hierarchical Requirement Designer before it opens: the ways it shows in and the small
+/* What the page knows of the Hierarchical requirement designer before it opens: the ways it shows in and the small
    picture of its cards. The designer itself (opened.ts) is loaded the first time a requirement document is drawn. */
 import { later } from '../../../../../core/client/portal/tool/kit';
 

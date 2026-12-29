@@ -189,7 +189,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'move',
+    'move_elements',
     'Moves elements: by so far (dx and dy), or together to a place, which their top left corner then has (x and y).',
     {
       elements: ELEMENTS,
@@ -210,7 +210,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       }),
   ),
   fn(
-    'resize',
+    'resize_elements',
     'Resizes elements together, their top left corner staying where it is. With only a width or only a height they keep their proportions.',
     { elements: ELEMENTS, width: number('Their width then.'), height: number('Their height then.') },
     ['elements'],
@@ -228,7 +228,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       }),
   ),
   fn(
-    'turn',
+    'turn_elements',
     'Turns elements about their middle, or flips them.',
     {
       elements: ELEMENTS,
@@ -252,7 +252,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       }),
   ),
   fn(
-    'arrange',
+    'arrange_elements',
     'Orders elements among those of their group (front, forward, backward, back), or lines them up: with each other where there are several, with the page where there is one; or puts the same room between three or more.',
     {
       elements: ELEMENTS,
@@ -275,7 +275,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'group',
+    'group_elements',
     'Puts elements that are in the same group together in a group of their own.',
     { elements: ELEMENTS, name: { type: 'string', maxLength: 200, description: 'What the group is called.' } },
     ['elements'],
@@ -285,7 +285,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'ungroup',
+    'ungroup_element',
     'Takes a group away and leaves what it held, looking the same.',
     { element: ELEMENT },
     ['element'],
@@ -340,7 +340,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'duplicate',
+    'duplicate_elements',
     'Copies elements, each copy so far from what it is a copy of.',
     { elements: ELEMENTS, dx: number('How far to the right.'), dy: number('How far down.') },
     ['elements', 'dx', 'dy'],
@@ -350,10 +350,16 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       return changed(doc, now.text, 'Copy elements', `Copied: ${madeSaid(now)}.`);
     },
   ),
-  fn('remove', 'Removes elements, a group with all it holds.', { elements: ELEMENTS }, ['elements'], (doc, args) => {
-    const keys = keysArg(changeable(doc), args, 'elements');
-    return changed(doc, without(doc, keys), 'Remove elements', `Removed ${keys.join(', ')}.`);
-  }),
+  fn(
+    'remove_elements',
+    'Removes elements, a group with all it holds.',
+    { elements: ELEMENTS },
+    ['elements'],
+    (doc, args) => {
+      const keys = keysArg(changeable(doc), args, 'elements');
+      return changed(doc, without(doc, keys), 'Remove elements', `Removed ${keys.join(', ')}.`);
+    },
+  ),
   fn(
     'set_page',
     'Sets the part of the plane the page of the drawing shows, or fits it to what is drawn, with room around it.',

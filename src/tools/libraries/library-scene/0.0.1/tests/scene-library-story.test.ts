@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';
-import { sceneKnown } from '../backend/describe-story';
+import { sceneKnown } from '../service/describe-story';
 import { STORYLINE } from '../client/adapters/story-adapter/story-sheets';
 import { storyAdapter } from '../client/adapters/story-adapter';
 import {

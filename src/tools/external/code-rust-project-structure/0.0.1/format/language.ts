@@ -4,7 +4,7 @@ import type { StructureLanguage } from '../../../../libraries/library-project-st
 import { typesInSource } from './source';
 
 export const language: StructureLanguage = {
-  kind: 'ruststructure',
+  kind: 'code-rust-project-structure',
   fileKind: 'adp/code-rust-project-structure@0.0.1',
   name: 'Rust',
   project: 'a Rust project',
@@ -12,7 +12,7 @@ export const language: StructureLanguage = {
     { title: 'Rust types', forms: ['struct', 'enum', 'trait', 'type', 'union'] },
     { title: 'Modules and functions', forms: ['module', 'function'] },
   ],
-  files: { kinds: ['rust'], endings: ['.rs'], made: /(^|\/)target\//i },
+  files: { kinds: ['source-rust'], endings: ['.rs'], made: /(^|\/)target\//i },
   typesIn: typesInSource,
   around: { called: 'Module', none: 'That of its file' },
   basesOf: form =>

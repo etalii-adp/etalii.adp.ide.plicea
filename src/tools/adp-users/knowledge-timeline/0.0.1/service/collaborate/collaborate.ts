@@ -9,7 +9,7 @@ import { form as disk } from '../../disk/disk';
 
 export const form: Sharing = kit =>
   kit.jsonForm<TimelineDocument, TimelineObject>({
-    kind: 'timeline',
+    kind: 'knowledge-timeline',
     fileKind: 'adp/knowledge-timeline@0.0.1',
     called: 'timeline',
     lines: TIMELINE_LINES,

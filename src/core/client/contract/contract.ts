@@ -166,7 +166,7 @@ export interface HostHierarchy {
      where any of them changed meanwhile. Answers the versions in the order given. */
   saveFiles: (writes: readonly SavedText[], label?: string) => Promise<readonly string[]>;
   /* adds an item of a kind under another, as a command to carry out with act */
-  add: (parent: Item, kind: string, folder?: string, file?: string) => Promise<Added>;
+  add: (parent: Item, kind: KindName, folder?: string, file?: string) => Promise<Added>;
   /* sets a key the kind of a file item lets its entry in the .adp carry (an empty value takes it away), as a command to
      carry out with act: one step of Undo, as the Properties' rows of such keys set it (etalii.adp spec 117, FR-028) */
   setEntryKey: (item: Item, key: string, value: string) => Promise<Done>;
@@ -185,7 +185,7 @@ export interface HostHierarchy {
   /* the relative address of an item's file from the folder of another's, as byPath reads it back */
   addressOf: (from: Item, to: Item) => string;
   everyItem: () => readonly Item[];
-  ofKind: (kind: string) => Item[];
+  ofKind: (kind: KindName) => Item[];
   ofTool: (tool: ToolName) => readonly Item[];
   /* the repository a link reads, as it is named */
   repositoryOf: (link: NonNullable<Item['link']>) => string;
@@ -216,7 +216,7 @@ export interface HostSymbols {
 export interface HostSettings {
   /* what holds of a setting of the tool of a kind (ToolSetting), at the most specific level that sets it, or its
      default; undefined for a setting the tool does not have */
-  setting: (kind: string, key: string) => string | boolean | undefined;
+  setting: (kind: KindName, key: string) => string | boolean | undefined;
   /* opens the Settings dialog at the tools, searched for these words, as the label of the tool that asks for a setting
      of its own, at the level of the person; `kept` is called once what they changed there is kept */
   open: (words: string, kept?: () => void) => void;

@@ -1,4 +1,4 @@
-/* The Music Engraving Designer (etalii.adp spec 120): the score is the text of its file, read with the files it
+/* The Music engraving designer (etalii.adp spec 120): the score is the text of its file, read with the files it
    includes, and shown as the pages of sheet music its engraver lays out (opened.tsx). Which book shows, how its pages
    show, the zoom and the page in sight are kept as the page keeps the look of a document. A new score starts as the
    starter says (disk/starter.ts). */

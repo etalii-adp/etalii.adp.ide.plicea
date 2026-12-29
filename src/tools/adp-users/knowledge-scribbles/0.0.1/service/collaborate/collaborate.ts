@@ -13,7 +13,7 @@ export const LINES: Lines = {
 };
 
 export const form: SharedForm = {
-  kind: 'scribbles',
+  kind: 'knowledge-scribbles',
   fileKind: 'adp/knowledge-scribbles@0.0.1',
   called: 'drawing',
   lines: LINES,

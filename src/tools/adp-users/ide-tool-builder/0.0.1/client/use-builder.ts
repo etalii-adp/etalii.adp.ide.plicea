@@ -56,7 +56,7 @@ export function useBuilder(shown: BuilderShown, dialogs: Dialogs): BuilderPage {
     void look();
   }, [item.id, JSON.stringify(shown.doc)]);
   useEffect(() => {
-    const type = `adp/${itself.kind.called}`;
+    const type = `adp/${itself.kind.name}`;
     const mine = (body: unknown): body is { item: string; came: Came } => (body as { item?: string }).item === item.id;
     const stops = [
       host.service.on(type, CAME, body => {

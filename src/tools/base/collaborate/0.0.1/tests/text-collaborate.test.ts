@@ -59,6 +59,13 @@ test('two people typing in one block at once both keep every character they type
   /* one changed nothing */
   assert.equal(mergedText(was, was, 'The fox.'), 'The fox.');
 
+  /* one takes away an element and the other changes the next, which begins like it: as in a drawing on one line */
+  const text = (x: string, y: number): string => `<text x="${x}" y="${y}">T</text>`;
+  const drawn = `<svg>${text('40', 110)}${text('40', 170)}</svg>`;
+  const [taken, moved] = [`<svg>${text('40', 170)}</svg>`, `<svg>${text('40', 110)}${text('140.8', 170)}</svg>`];
+  assert.equal(mergedText(drawn, taken, moved), `<svg>${text('140.8', 170)}</svg>`);
+  assert.equal(mergedText(drawn, moved, taken), `<svg>${text('140.8', 170)}</svg>`);
+
   /* a thousand random pairs of changes: no character either inserted is lost */
   let seed = 7;
   const random = (most: number): number => (((seed = (seed * 1103515245 + 12345) % 2147483648) % most) + most) % most;
@@ -142,7 +149,7 @@ test("Undo of a participant's typing takes back only those words, where another 
    that away: the HTML document of the browser test lost the host's words and the break between two paragraphs
    (2026-12-09). */
 test("a guest's page that writes on a text from before the host's typing reached it keeps the host's words", async () => {
-  const form = textForm('page', 'adp/document-html@0.0.1', 'HTML document');
+  const form = textForm('web-page', 'adp/document-html@0.0.1', 'HTML document');
   const identity: DocumentIdentity = { header: [], id: 'html0000', name: 'Release notes', kind: form.fileKind };
   const room = new Room();
   let drawing: Shared = form.sharedOf('<p>Typed by Ana.</p>\n<p>Q4 numbers.</p>\n');
@@ -155,7 +162,7 @@ test("a guest's page that writes on a text from before the host's typing reached
         drawing = next;
         return Promise.resolve();
       },
-      trail: () => [{ name: 'Release notes', kind: 'page' }],
+      trail: () => [{ name: 'Release notes', kind: 'web-page' }],
       wait: async () => {
         /* not needed here */
       },

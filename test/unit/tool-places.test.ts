@@ -93,6 +93,10 @@ test('the example tools are tagged showcase, the C# language preview, and no oth
       'ai-evaluation-set: showcase',
       'ai-model: showcase',
       'ai-prompt: showcase',
+      'application-mobile: showcase',
+      'application-project: showcase',
+      'application-service: showcase',
+      'application-web: showcase',
       'component-web: showcase',
       'data-entity: showcase',
       'data-ontology: showcase',
@@ -109,6 +113,7 @@ test('the example tools are tagged showcase, the C# language preview, and no oth
       'platform-service: showcase',
       'quality-procedure: showcase',
       'quality-test-suite: showcase',
+      'source-file: showcase',
       'web-theme: showcase',
     ],
   );

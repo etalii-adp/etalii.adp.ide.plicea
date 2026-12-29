@@ -3,14 +3,14 @@ import { present } from '../../../../../../core/platform/present';
 import { type Structure, type Molecule, type Atom, type Bond, bondLengthOf } from '../model';
 import { placeMissing } from '../place-missing';
 
-/* what the designer calls an atom, a bond and a molecule: a letter, the molecule's id and the atom's or bond's */
+/* what the diagram calls an atom, a bond and a molecule: a letter, the molecule's id and the atom's or bond's */
 export const atomKey = (molecule: string, atom: string): string => `a:${molecule}/${atom}`;
 
 export const bondKey = (molecule: string, bond: string): string => `b:${molecule}/${bond}`;
 
 export const moleculeKey = (molecule: string): string => `m:${molecule}`;
 
-/** What an element of the designer names: an atom, a bond or a molecule, by the molecule's id and its own. */
+/** What an element of the diagram names: an atom, a bond or a molecule, by the molecule's id and its own. */
 export function partsOf(key: string): { what: 'atom' | 'bond' | 'molecule'; molecule: string; id: string } | undefined {
   const found = /^([abm]):([^/\s]+)(?:\/(\S+))?$/.exec(key);
   if (!found) {
@@ -69,13 +69,13 @@ export const atomIds = (structure: Structure): string[] =>
 export const bondIds = (structure: Structure): string[] =>
   structure.molecules.flatMap(one => one.bonds.map(bond => bond.id));
 
-/** The molecule an element of the designer is part of, where it is one. */
+/** The molecule an element of the diagram is part of, where it is one. */
 export function moleculeOfKey(structure: Structure, key: string): Molecule | undefined {
   const parts = partsOf(key);
   return parts ? structure.molecules.find(one => one.id === parts.molecule) : undefined;
 }
 
-/** The atom of an element of the designer, where it names one. */
+/** The atom of an element of the diagram, where it names one. */
 export function atomOfKey(structure: Structure, key: string): { molecule: Molecule; atom: Atom } | undefined {
   const parts = partsOf(key);
   if (parts?.what !== 'atom') {
@@ -87,7 +87,7 @@ export function atomOfKey(structure: Structure, key: string): { molecule: Molecu
   return molecule && atom ? { molecule, atom } : undefined;
 }
 
-/** The bond of an element of the designer, where it names one. */
+/** The bond of an element of the diagram, where it names one. */
 export function bondOfKey(structure: Structure, key: string): { molecule: Molecule; bond: Bond } | undefined {
   const parts = partsOf(key);
   if (parts?.what !== 'bond') {

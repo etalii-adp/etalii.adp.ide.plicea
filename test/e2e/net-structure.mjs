@@ -273,4 +273,4 @@ await test('a note that is added before the canvas has come is added to what is 
 });
 
 await browser.close();
-process.exit(done('.NET C# Project Structure walks'));
+process.exit(done('.NET C# project structure walks'));

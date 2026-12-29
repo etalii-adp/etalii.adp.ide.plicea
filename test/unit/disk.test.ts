@@ -648,8 +648,8 @@ test('a level is what its .adp enters, then the folders and the files nobody ent
       ['Outage report', 'adp/data-query-sql@0.0.1', 'outage-report.sql', false, true, 'chart', 'red'],
       ['Zeta', 'adp/structure-group@0.0.1', 'zeta', true, true, undefined, undefined],
       /* the longest ending decides: a prompt, not a document */
-      ['ask', kindNamed('prompt').type, 'ask.prompt.md', false, false, undefined, undefined],
-      ['plan', kindNamed('doc').type, 'plan.md', false, false, undefined, undefined],
+      ['ask', kindNamed('ai-prompt').type, 'ask.prompt.md', false, false, undefined, undefined],
+      ['plan', kindNamed('document-markdown').type, 'plan.md', false, false, undefined, undefined],
     ],
   );
   assert.deepEqual(read.items.map(item => item.id).slice(0, 3), [A, B, D]);
@@ -1017,7 +1017,7 @@ test('two readings of a level differ by what was created, renamed, entered, dele
   /* entered: gone under the id made from its path, new under the id it was given */
   const entered = group(C, 'Data', [
     ...level.children,
-    { id: N, file: 'plan.md', name: 'Plan', kind: kindNamed('doc').type },
+    { id: N, file: 'plan.md', name: 'Plan', kind: kindNamed('document-markdown').type },
   ]);
   const given = changesOf(before, readLevel('data', entered, listing, CATALOGUE));
   assert.deepEqual(
@@ -1190,7 +1190,7 @@ test('a whole project is read from the text of its files: its folders, its files
       ['setup.sql', 'adp/structure-file@0.0.1', 'setup.sql', true, undefined, '-- before anything\n', false],
       ['Flow', 'adp/data-pipeline@0.0.1', 'flow', true, undefined, undefined, true],
       /* a file nobody entered is of the kind its ending names */
-      ['plan', kindNamed('doc').type, 'plan.md', false, undefined, '# Plan\n', false],
+      ['plan', kindNamed('document-markdown').type, 'plan.md', false, undefined, '# Plan\n', false],
     ],
   );
   /* a file of no kind is beside the elements, and so is every file of a folder that is no element, by its path */
@@ -1267,7 +1267,7 @@ test('a project whose files are wrong is read as far as it goes, with what is wr
 test('a level takes what its .adp says, or what its kind names, or what any folder takes', () => {
   const said = { ...group(A, 'Data'), accepts: ['adp/data-pipeline', 'adp/data-query-sql@0.0.1'] };
   assert.deepEqual(takenBy(said, CATALOGUE, TAKEN), ['adp/data-pipeline', 'adp/data-query-sql']);
-  assert.deepEqual(takenBy(settingsFor(A, 'Map', kindNamed('tscomponent').type), CATALOGUE, TAKEN), [
+  assert.deepEqual(takenBy(settingsFor(A, 'Map', kindNamed('component-tscript').type), CATALOGUE, TAKEN), [
     'adp/structure-group',
     'adp/source-tscript',
   ]);
@@ -1277,7 +1277,7 @@ test('a level takes what its .adp says, or what its kind names, or what any fold
   assert.equal(takenBy(group(A, 'Data'), CATALOGUE), undefined);
 
   /* the files beside the elements that would read as an element, and are therefore entered as plain files */
-  const component = settingsFor(A, 'Map', kindNamed('tscomponent').type);
+  const component = settingsFor(A, 'Map', kindNamed('component-tscript').type);
   assert.deepEqual(
     plainFiles(['README.md', 'setup.ts', 'picture.png', 'vite.config.ts'], component, CATALOGUE, TAKEN),
     ['setup.ts', 'vite.config.ts'],
@@ -1294,9 +1294,9 @@ test('a kind kept as the files of a folder has those files for itself, and of th
   assert.deepEqual(unentered(pipeline, inFlow), []);
   /* its own files stay its own whatever the level is said to take */
   assert.deepEqual(unentered(pipeline, inFlow, ['adp/data-query-sql']), ['other.sql']);
-  const graph = settingsFor(A, 'Graph', kindNamed('kgraph').type);
-  const inGraph = files('.adp', 'graph.adp', `a${kindNamed('graphview').storedSuffix}`, 'c.sql', 'd.md');
-  assert.deepEqual(unentered(graph, inGraph), [`a${kindNamed('graphview').storedSuffix}`]);
+  const graph = settingsFor(A, 'Graph', kindNamed('data-knowledge-graph').type);
+  const inGraph = files('.adp', 'graph.adp', `a${kindNamed('data-graph-view').storedSuffix}`, 'c.sql', 'd.md');
+  assert.deepEqual(unentered(graph, inGraph), [`a${kindNamed('data-graph-view').storedSuffix}`]);
   assert.deepEqual(readLevel('', graph, inGraph, CATALOGUE).files, ['.adp', 'c.sql', 'd.md', 'graph.adp']);
   /* a group takes any kind when nobody says what it takes */
   assert.deepEqual(unentered(group(A, 'Data'), files('.adp', 'c.sql', 'd.md')), ['c.sql', 'd.md']);

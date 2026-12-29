@@ -1,6 +1,6 @@
-# REST API Client
+# REST API client
 
-A REST API Client keeps the requests of a REST API with your project, sends them, and says whether what came back is valid by the checks you give each one.
+A REST API client keeps the requests of a REST API with your project, sends them, and says whether what came back is valid by the checks you give each one.
 
 ![A saved request with its parameters, and below it the answer in JSON with every check that it holds](network-client-rest.png)
 

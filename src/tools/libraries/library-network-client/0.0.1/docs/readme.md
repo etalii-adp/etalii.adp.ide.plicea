@@ -11,7 +11,7 @@ What Plicea's network clients share: the page with the saved requests, the reque
 - Name variables as `{{name}}` in any text of a request, with secrets that stay in a person's own Plicea.
 - Send once and disconnect, or stay connected and talk, with a log of what went over the network.
 
-The REST API Client, the WebSocket Client, the gRPC Client, the TCP Client and the UDP Client are each their protocol and what sends it, on top of this library.
+The REST API client, the WebSocket client, the gRPC client, the TCP client and the UDP client are each their protocol and what sends it, on top of this library.
 
 ---
 

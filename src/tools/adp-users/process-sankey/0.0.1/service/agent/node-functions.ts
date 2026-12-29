@@ -181,7 +181,7 @@ export const nodes: ReadonlyArray<AgentFunction<Doc>> = [
       }
       said.push(...setColumn(node, args), ...setTexts(node, args, NODE_TEXTS));
       if (!said.length) {
-        throw new Error('Say what to change: name, color, note, format, column, description or link.');
+        throw new Error('Say what to change: name, colour, note, format, column, description or link.');
       }
       return { document: doc, said: `Changed "${was}": ${said.join(', ')}.`, label: `Change ${was}` };
     },

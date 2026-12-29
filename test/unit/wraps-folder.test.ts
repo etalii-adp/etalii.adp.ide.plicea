@@ -9,12 +9,12 @@ import type { Settings } from '../../src/core/platform/adp-file';
 import { keptName, keptNames, wrapsFolder } from '../../src/core/storage/rules/names-and-paths';
 
 const PROJECT: KindOnDisk = {
-  name: 'netproj',
+  name: 'code-net-project',
   type: 'adp/code-net-project@0.0.1',
   storedSuffix: '',
   storedFiles: ['*.csproj'],
   storedInside: false,
-  takes: ['csharp', 'msbuild'],
+  takes: ['source-csharp', 'msbuild'],
 };
 /* a kind of any file of MSBuild, which the project takes: its own project file is still never one */
 const MSBUILD: KindOnDisk = {
@@ -25,29 +25,29 @@ const MSBUILD: KindOnDisk = {
   storedInside: false,
 };
 const CSHARP: KindOnDisk = {
-  name: 'csharp',
+  name: 'source-csharp',
   type: 'adp/source-csharp@0.0.1',
   storedSuffix: '.cs',
   storedFiles: [],
   storedInside: false,
 };
 const SOLUTION: KindOnDisk = {
-  name: 'netsln',
+  name: 'code-net-solution',
   type: 'adp/code-net-solution@0.0.1',
   storedSuffix: '',
   storedFiles: ['*.slnx'],
   storedInside: false,
-  takes: ['netproj', 'netpkgs'],
+  takes: ['code-net-project', 'code-net-packages'],
 };
 const PACKAGES: KindOnDisk = {
-  name: 'netpkgs',
+  name: 'code-net-packages',
   type: 'adp/code-net-packages@0.0.1',
   storedSuffix: 'Directory.Packages.props',
   storedFiles: [],
   storedInside: false,
 };
 const AREA: KindOnDisk = {
-  name: 'area',
+  name: 'structure-area',
   type: 'adp/structure-area@0.0.1',
   storedSuffix: '',
   storedFiles: [],

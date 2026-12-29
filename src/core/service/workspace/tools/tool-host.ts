@@ -67,7 +67,7 @@ export const programsOf = (workspace: Workspace, name: string): string =>
 
 /** The tool a call is of: its folder, and the name its settings are kept under, which is its kind's, or its own where
     it has none (ToolNamed). */
-export type CalledTool = Pick<ToolKind, 'called' | 'name'>;
+export type CalledTool = Pick<ToolKind, 'name'>;
 
 /* the most a file may hold to be read as a text for a tool */
 const MOST_TEXT = 2_000_000;
@@ -140,11 +140,11 @@ export async function toolServiceHost(
   /* the call it is handed for, where it is one: what a tool writes is a command of the person who made it */
   call?: Call,
 ): Promise<ToolServiceHost> {
-  const type = `adp/${kind.called}`;
+  const type = `adp/${kind.name}`;
   const keeps = userTools().added?.[type]?.keeps;
   const levels = await toolLevelsFor(workspace, account, project, kind.name);
   if (!levels.on) {
-    throw new Refused('invalid', `${kind.called} is switched off on Settings > Tools.`);
+    throw new Refused('invalid', `${kind.name} is switched off on Settings > Tools.`);
   }
   const own = (prefix: string, key: string): string => `${prefix}.${kind.name}.${key}`;
   const keptFile = (keptName: string): string => {
@@ -152,7 +152,7 @@ export async function toolServiceHost(
     if (refused) {
       throw new Refused('invalid', refused);
     }
-    return join(workspace.folders.data, 'tools', kind.called, account.id, ...keptName.split('/'));
+    return join(workspace.folders.data, 'tools', kind.name, account.id, ...keptName.split('/'));
   };
   const settingOf = async (name: string, key: string): Promise<string | boolean | undefined> =>
     settingIn(await toolSettingsFor(workspace, account, project, name), key);
@@ -199,11 +199,11 @@ export async function toolServiceHost(
     },
     checked: waitMs => project.checks.checked(node.id, waitMs),
     found: (source, files) => {
-      project.told.told(kind.called, source, files);
+      project.told.told(kind.name, source, files);
     },
     follows: (changed, closed) => project.told.follow(changed, closed),
     forgets: source => {
-      project.told.forget(kind.called, source);
+      project.told.forget(kind.name, source);
     },
     offered: toolOffer(),
     ...(toolOffer().online
@@ -215,7 +215,7 @@ export async function toolServiceHost(
             return folder;
           },
         }),
-    worker: workersFor(kind.called, project.disk.id),
+    worker: workersFor(kind.name, project.disk.id),
     settingsSchemas: () => allTools().flatMap(set => set.settingsSchemas ?? []),
     text: async address => {
       if (!address || address.startsWith('/') || address.split('/').includes('..')) {

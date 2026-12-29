@@ -42,7 +42,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
   if (!doc?.nodes.length || !laid) {
     return (
       <div
-        class="sk-empty"
+        class="sankey-empty"
         style="display:contents"
         onContextMenu={event => {
           event.preventDefault();
@@ -57,7 +57,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
   }
   /* the field a name is typed in, in place of a node's name */
   const field = (element: string, label: string): VNode => (
-    <NameField naming={diagram} element={element} name={label} typed={diagram.typedIn} look="sk-edit" />
+    <NameField naming={diagram} element={element} name={label} typed={diagram.typedIn} look="sankey-edit" />
   );
   return (
     <div
@@ -94,7 +94,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
           menu={diagram.menu}
         >
           <div
-            class={'dg sankey' + (diagram.relating ? ' relating' : '') + (dragging ? ' sk-moving' : '')}
+            class={'dg sankey' + (diagram.relating ? ' relating' : '') + (dragging ? ' sankey-moving' : '')}
             ref={diagram.plane}
             style={`width:${laid.width}px;height:${laid.height}px`}
             onPointerMove={diagram.pointed}
@@ -109,7 +109,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
                 return (
                   <path
                     key={band.id}
-                    class={'sk-band' + (on ? ' on' : '') + (finding ? ' sk-warning' : '')}
+                    class={'sankey-band' + (on ? ' on' : '') + (finding ? ' sankey-warning' : '')}
                     style={`fill:${look.paint}`}
                     data-link={`f.${band.at}`}
                     d={band.d}
@@ -122,7 +122,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
               {diagram.band ? <path class="band" d={diagram.band} /> : ''}
               {dragging ? (
                 <path
-                  class="sk-slot"
+                  class="sankey-slot"
                   d={`M${(present(laid.byNode.get(dragging.at), 'laid.byNode.get(dragging.at)').x - 12).toFixed(1)} ${dragging.slot.toFixed(1)}h${GEOMETRY.width + 24}`}
                 />
               ) : (
@@ -138,7 +138,12 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
               return (
                 <div
                   key={node.id}
-                  class={'kx sk-node sk-' + look.side + (finding ? ' sk-warning' : '') + (moved ? ' sk-dragged' : '')}
+                  class={
+                    'kx sankey-node sk-' +
+                    look.side +
+                    (finding ? ' sankey-warning' : '') +
+                    (moved ? ' sankey-dragged' : '')
+                  }
                   title={finding?.message ?? look.tooltip}
                   data-node={i}
                   data-item={node.id}
@@ -146,7 +151,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
                   onPointerDown={diagram.pressNode(i)}
                 >
                   <button
-                    class={'sk-bar' + (selecting.on(`n.${i}`) ? ' on' : '')}
+                    class={'sankey-bar' + (selecting.on(`n.${i}`) ? ' on' : '')}
                     data-el={`n.${i}`}
                     aria-label={look.name}
                     onDblClick={() => {
@@ -156,7 +161,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
                     }}
                   />
                   <div
-                    class="sk-label"
+                    class="sankey-label"
                     onDblClick={() => {
                       if (!locked) {
                         diagram.rename(`n.${i}`);
@@ -166,18 +171,18 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
                     {renaming === `n.${i}` ? (
                       field(`n.${i}`, node.name)
                     ) : (
-                      <span class="sk-name">
+                      <span class="sankey-name">
                         <ItemLabel host={host} item={item} linkKey={node.id} name={look.name} />
                       </span>
                     )}
-                    <span class="sk-value">{look.value}</span>
-                    {look.note ? <span class="sk-note">{look.note}</span> : ''}
+                    <span class="sankey-value">{look.value}</span>
+                    {look.note ? <span class="sankey-note">{look.note}</span> : ''}
                     <Leads host={host} to={named(node.link)} open={open} short />
                   </div>
                 </div>
               );
             })}
-            {diagram.refused ? <div class="sk-refused">{diagram.refused}</div> : ''}
+            {diagram.refused ? <div class="sankey-refused">{diagram.refused}</div> : ''}
             <Others shared={shared} boxOf={diagram.boxOf} />
           </div>
         </Surface>

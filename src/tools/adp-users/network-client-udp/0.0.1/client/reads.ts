@@ -1,4 +1,4 @@
-/* What keeps the UDP Client from reading a document: its requests, each with the fields of the protocol, and its
+/* What keeps the UDP client from reading a document: its requests, each with the fields of the protocol, and its
    variables. */
 import { readsOf } from '../../../../libraries/library-network-client/0.0.1/public';
 import { protocol } from '../format/protocol';

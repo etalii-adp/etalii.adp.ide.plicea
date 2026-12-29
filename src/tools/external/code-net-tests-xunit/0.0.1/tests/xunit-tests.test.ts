@@ -12,9 +12,9 @@ const { discover, ownersOf, resultsAt, runTests } = tests;
 
 const item = (id: string, kind: string, parent: Item | null): Item => standIn<Item>({ id, name: id, kind, parent });
 const folder = item('tests-folder', 'group', null);
-const grid = item('grid', 'netproj', folder);
-const app = item('app', 'netproj', folder);
-const elsewhere = item('elsewhere', 'netproj', null);
+const grid = item('grid', 'code-net-project', folder);
+const app = item('app', 'code-net-project', folder);
+const elsewhere = item('elsewhere', 'code-net-project', null);
 
 const found = (name: string, method: string) => ({
   fullName: `Atlas.${name}Tests.${method}`,
@@ -48,7 +48,8 @@ const host = standIn<ToolHost>({
   },
   /* the .NET settings say Release */
   settings: {
-    setting: (tool: string, key: string) => (tool === 'dotnet' && key === 'configuration' ? 'Release' : undefined),
+    setting: (tool: string, key: string) =>
+      tool === 'library-dotnet' && key === 'configuration' ? 'Release' : undefined,
   },
   service: {
     on: () => () => {

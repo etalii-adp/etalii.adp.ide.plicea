@@ -21,7 +21,7 @@ const UNREAD = 'The knowledge table cannot be read.';
    (disk/disk.ts). A guest is welcomed with its objects, orders and all, so that both hold the same rows in the same
    order. */
 export const form: Sharing = kit => ({
-  kind: 'knowledgetable',
+  kind: 'knowledge-designer',
   fileKind: 'adp/knowledge-designer@0.0.1',
   called: 'knowledge table',
   lines: TABLE_LINES,

@@ -31,25 +31,25 @@ test('the agent builds a house that follows its parameters', async () => {
     text = done.text;
     return done.made;
   };
-  does('set_parameter', { name: 'WallHeight', value: 2.6 });
+  does('set_parameter', { parameter: 'WallHeight', value: 2.6 });
   const type = does('add_type', { kind: 'wall', name: 'Log wall' });
   does('set_type_measure', { type, measure: 'Height', formula: 'WallHeight' });
   const wall = does('add_wall', { start: { x: 0, y: 0 }, end: { x: 5, y: 0 }, name: 'Front', type });
   does('add_wall', { start: { x: 5, y: 0 }, end: { x: 5, y: 4 }, name: 'Side', type });
   const door = does('add_opening', { kind: 'door', wall, along: 2.5, name: 'Door' });
   const upper = does('add_storey', { name: 'Loft', elevation: 2.6 });
-  does('set_elevation', { id: upper, formula: 'WallHeight' });
-  does('set_parameter', { name: 'WallHeight', value: 3 });
+  does('set_elevation', { storey: upper, formula: 'WallHeight' });
+  does('set_parameter', { parameter: 'WallHeight', value: 3 });
   assert.match(agent.describe(agent.read(text)), /Storey \d+ "Loft" at 3 m \(=WallHeight\)/);
   const elements = elementsOf(modelOf(text));
   assert.equal(elements.length, 3);
   assert.equal(elements.find(one => one.id === wall)?.dims.Height, 3);
   assert.equal(elements.find(one => one.id === door)?.host, wall);
-  assert.match(run(text, 'read_element', { id: wall }).said, /Wall \(IfcWall\) "Front": .*Height 3/);
+  assert.match(run(text, 'read_element', { element: wall }).said, /Wall \(IfcWall\) "Front": .*Height 3/);
   assert.deepEqual(await checked({ text }), []);
 
   /* a wall is removed with the door that is in it */
-  does('remove_elements', { ids: [wall] });
+  does('remove_elements', { elements: [wall] });
   assert.deepEqual(
     elementsOf(modelOf(text)).map(one => one.name),
     ['Side'],
@@ -58,9 +58,9 @@ test('the agent builds a house that follows its parameters', async () => {
 
 test('the agent is told in words what cannot be', () => {
   const text = exampleModel('House');
-  assert.throws(() => run(text, 'read_element', { id: '99999' }), /Nothing in the model has the id 99999/);
-  assert.throws(() => run(text, 'set_measure', { id: '1', measure: 'Height' }), /a value or a formula/);
-  assert.throws(() => run(text, 'set_parameter', { name: 'A', formula: 'B + 1' }), /there is no parameter B/);
+  assert.throws(() => run(text, 'read_element', { element: '99999' }), /Nothing in the model has the id 99999/);
+  assert.throws(() => run(text, 'set_measure', { element: '1', measure: 'Height' }), /a value or a formula/);
+  assert.throws(() => run(text, 'set_parameter', { parameter: 'A', formula: 'B + 1' }), /there is no parameter B/);
 });
 
 test('the checks say what is wrong with its line', async () => {

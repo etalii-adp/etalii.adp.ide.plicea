@@ -44,7 +44,7 @@ test('the agent adds a unit under another, and the chart it was given stays', ()
   const doc = present(done.document, 'done.document');
   const grace = nth(doc.units, unitOf(doc, nth(doc.units, 2).id));
   assert.deepEqual([grace.name, grace.type, grace.parent, grace.role], ['Grace', 'person', 'eng', 'Engineer']);
-  assert.equal(present(READS.orgchart, 'READS.orgchart')(doc), undefined);
+  assert.equal(present(READS['knowledge-org-structure'], "READS['knowledge-org-structure']")(doc), undefined);
   assert.throws(() => run(START, 'add_unit', { name: 'X', type: 'boss' }), /type is one of/);
   assert.throws(() => run(START, 'add_unit', { name: 'X', type: 'team', under: 'Nobody' }), /No unit is called/);
 });

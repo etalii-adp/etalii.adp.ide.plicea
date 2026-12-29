@@ -1,4 +1,4 @@
-/* What the Agent Behavior Modelling diagram offers the agent (service/agent/agent.ts), Link (service/items/items.ts)
+/* What the Agent behavior modelling diagram offers the agent (service/agent/agent.ts), Link (service/items/items.ts)
    and the Problems (service/checks/checks.ts): the model in words, the functions that change it as the diagram's own
    edits do, each answering a new text and refusing a mistake in words before anything changes; its nodes as Link lists
    them, with the id a linked one shares kept on the file's line of links; and what is found wrong with the file, at
@@ -188,7 +188,7 @@ test('what is wrong with the file is found at its lines, and a file beside it th
     /^bug-fixer\.adp is not the registration of this behavior model/,
   );
   assert.deepEqual(await checks(standIn({ text: '# Agent\n', name: 'a.md' })), []);
-  assert.ok(userTools().checks?.abm);
+  assert.ok(userTools().checks?.['ai-agent-behavior-modelling']);
 });
 
 test('the agent arranges the diagram, which changes the registration beside the file alone', () => {

@@ -1,4 +1,4 @@
-/* The graph of the Git log and the labels on its commits (src/core/client/portal/ide/git-graph.ts), from commits alone. */
+/* The graph of the Git log and the labels on its commits (src/tools/ide/ide-git/0.0.1/client/git-graph.ts), from commits alone. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { commitKey, graphOf, labelsOf, rowFinder, ROW_HEIGHT } from '../client/git-graph';

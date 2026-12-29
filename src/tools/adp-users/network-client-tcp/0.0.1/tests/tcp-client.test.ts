@@ -1,4 +1,4 @@
-/* The TCP Client against a server on this computer that answers each line it is sent. */
+/* The TCP client against a server on this computer that answers each line it is sent. */
 import assert from 'node:assert/strict';
 import { createServer, type AddressInfo, type Server } from 'node:net';
 import { after, before, test } from 'node:test';

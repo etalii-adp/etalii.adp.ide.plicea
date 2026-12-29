@@ -7,6 +7,7 @@ import { close, decide, renderDisabled, show } from './document-area/decide';
 import { levelOf, openDoc } from '../open';
 import { byId, rootItem } from '../model';
 import { activeGroupId, closeGroup, inactiveGroups, splitEntries } from './splits';
+import { mountSwitcher } from './switcher';
 import { sharing, sharingShown, tabsShared } from '../sharing';
 import { settledLayout } from './split-layout';
 import { pagePortal } from '../window/portal';
@@ -139,6 +140,7 @@ export function mountDocumentArea(): void {
   });
   mountFollowing(openDoc);
   mountSplits();
+  mountSwitcher();
   /* what failed while it was drawn is drawn afresh (dom.ts, Guarded) and said in the Problems, once for each message */
   tellDrawFailures(error => {
     const message = `Part of the window failed to draw and was drawn again: ${error instanceof Error ? error.message : String(error)}`;

@@ -4,11 +4,11 @@
 import { toolOf } from '../platform/kind';
 
 /* the names of the system kinds, as an item says its kind is */
-export const SOLUTION = 'solution';
-export const AREA = 'area';
-export const GROUP = 'group';
-export const FILE = 'file';
-export const LINK = 'link';
+export const SOLUTION = 'structure-solution';
+export const AREA = 'structure-area';
+export const GROUP = 'structure-group';
+export const FILE = 'structure-file';
+export const LINK = 'structure-link';
 /* the root of a data folder, the one project of the administration portal (spec 101), and what it is made of: its
    users, each user, a user's workspace and a repository in it. The administration portal is a fixed structure, so these
    are system tools too (modularity analysis F4). */

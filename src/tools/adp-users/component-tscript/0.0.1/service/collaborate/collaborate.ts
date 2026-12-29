@@ -3,4 +3,4 @@
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { kind } from '../../tool';
 
-export const form: Sharing = kit => kit.canvasForm(kind.name, `adp/${kind.called}@0.0.1`, 'component');
+export const form: Sharing = kit => kit.canvasForm(kind.name, `adp/${kind.name}@0.0.1`, 'component');

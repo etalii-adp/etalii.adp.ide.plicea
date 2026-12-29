@@ -12,7 +12,7 @@ import { nth } from '../../../../../../core/platform/present';
 export async function documentOf(host: ToolServiceHost): Promise<SnmpDocument> {
   const read = host.document ? form.text.read(await host.document()) : undefined;
   if (!isSnmpDocument(read)) {
-    throw new Error('SNMP Devices cannot read its document: it has no list of devices.');
+    throw new Error('SNMP devices cannot read its document: it has no list of devices.');
   }
   return read;
 }

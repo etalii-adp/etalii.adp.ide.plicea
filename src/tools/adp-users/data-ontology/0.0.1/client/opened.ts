@@ -53,7 +53,7 @@ function fromText(host: ToolHost, item: Item): { entities: Item[]; relations: Re
   const entities = Object.entries(doc?.entities ?? {}).map(([id, content]): Item => ({
     id,
     name: (content as { name?: string }).name ?? id,
-    kind: 'entity',
+    kind: 'data-entity',
     parent: item,
     attributes: content.attrs,
     required: content.req ?? content.attrs.map((_, i) => i < 2),

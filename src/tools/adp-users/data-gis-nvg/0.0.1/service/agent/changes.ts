@@ -28,10 +28,10 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'move_element',
     'Moves an element as a whole, so that its first place (its point, its centre or the first place of its line) comes at a place; the rest of it goes along. A group is moved with everything in it.',
-    { key: KEY, to: { ...PLACE, description: 'Where its first place goes: longitude and latitude in degrees.' } },
-    ['key', 'to'],
+    { element: KEY, to: { ...PLACE, description: 'Where its first place goes: longitude and latitude in degrees.' } },
+    ['element', 'to'],
     (before, args) => {
-      const element = elementAt(readable(before), textArg(args, 'key'));
+      const element = elementAt(readable(before), textArg(args, 'element'));
       const [x, y] = placeArg(args.to, 'to');
       const shapes = shapesOf(element);
       const from = shapes[0]?.places[0];
@@ -55,7 +55,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     'set_places',
     'Gives a line, an area, a corridor or several points (multipoint) other places in the place of those it has, or moves one of them.',
     {
-      key: KEY,
+      element: KEY,
       places: {
         type: 'array',
         items: PLACE,
@@ -65,9 +65,9 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       },
       at: { type: 'integer', minimum: 1, description: 'To move one place alone: which one, the first being 1.' },
     },
-    ['key', 'places'],
+    ['element', 'places'],
     (before, args) => {
-      const element = elementAt(readable(before), textArg(args, 'key'));
+      const element = elementAt(readable(before), textArg(args, 'element'));
       const fewest = FEWEST[element.type];
       if (!fewest) {
         throw new Error(`A ${element.type} goes through no places: move it with move_element.`);
@@ -97,7 +97,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     'set_measures',
     'Changes the measures of a circle (r), an ellipse or a rect (rx, ry, rotation), an arcband (minr, maxr, startangle, endangle) or a corridor (width). What is left out stays.',
     {
-      key: KEY,
+      element: KEY,
       r: { type: 'number', description: 'The radius, in metres.' },
       rx: { type: 'number', description: 'Half the width (east), in metres.' },
       ry: { type: 'number', description: 'Half the height (north), in metres.' },
@@ -113,11 +113,11 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       endangle: { type: 'number', minimum: 0, maximum: 360, description: 'Where it ends, in degrees from north.' },
       width: { type: 'number', description: 'The width, in metres.' },
     },
-    ['key'],
+    ['element'],
     (before, args) => {
-      const element = elementAt(readable(before), textArg(args, 'key'));
+      const element = elementAt(readable(before), textArg(args, 'element'));
       const has = MEASURED[element.type] ?? [];
-      const given = Object.keys(args).filter(name => !['key', 'item'].includes(name)) as Measure[];
+      const given = Object.keys(args).filter(name => !['element', 'item'].includes(name)) as Measure[];
       const stray = given.find(name => !has.includes(name));
       if (stray || !given.length) {
         throw new Error(`A ${element.type} has the measures: ${has.join(', ') || 'none'}.`);

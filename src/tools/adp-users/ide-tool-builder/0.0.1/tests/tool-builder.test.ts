@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { USUAL_RANGE } from '../../../../../core/platform/kind';
 import { nth } from '../../../../../core/platform/present';
 import { type Applies, type BuilderDocument, newDocument, RANGE, type ToolIs } from '../document';
 import { form } from '../disk/disk';
@@ -142,10 +143,10 @@ test('a new version keeps the old one, and code that is there is never written o
   await assert.rejects(project.make('start_code'), /There is code in/);
   await project.make('new_version', {});
   assert.equal(project.adpt().version, '0.0.2');
-  assert.ok(project.files.has('Tools/versions/0.0.1/tool.ts'));
+  assert.ok(project.files.has('Tools/versions-tool/0.0.1/tool.ts'));
   assert.match(
-    project.files.get('Tools/versions/0.0.2/service/collaborate/collaborate.ts') ?? '',
-    /adp\/versions@0\.0\.2/,
+    project.files.get('Tools/versions-tool/0.0.2/service/collaborate/collaborate.ts') ?? '',
+    /adp\/versions-tool@0\.0\.2/,
   );
   await whole(project);
 });
@@ -154,7 +155,7 @@ test('a tool Plicea comes with is copied as one of its own, and as a new version
   const derived = projectOf({ ...newDocument('Milestones'), about: 'Milestones on a line.' });
   await derived.make('copy_tool', { tool: 'knowledge-timeline', as: 'derived' });
   const doc = derived.adpt();
-  assert.deepEqual([doc.name, doc.tool, doc.from?.tool], ['Milestones', 'milestones', 'knowledge-timeline']);
+  assert.deepEqual([doc.name, doc.tool, doc.from?.tool], ['Milestones', 'milestones-tool', 'knowledge-timeline']);
   assert.deepEqual((await derived.make<BuiltSaid>('load')).findings, []);
   assert.ok(derived.loaded);
 
@@ -225,6 +226,8 @@ test('every file the guide shows is code that works', async () => {
   const project = projectOf(made('My tool', 'designer', ending('.mine.yaml')));
   await project.make('start_code');
   const doc = project.adpt();
+  /* its worker takes nothing of Plicea, so it says the usual range itself */
+  assert.equal(RANGE, USUAL_RANGE);
   doc.needs.push({ tool: 'library-toml', range: RANGE });
   project.files.set('Tools/my-tool.adpt', form.text.write(doc));
   const text = readFileSync('src/tools/adp-users/ide-tool-builder/0.0.1/docs/writing-a-tool.md', 'utf8');

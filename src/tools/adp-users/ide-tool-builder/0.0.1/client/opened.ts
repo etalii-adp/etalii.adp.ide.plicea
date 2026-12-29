@@ -57,7 +57,7 @@ export function sheet(
                   }),
                 locked,
               ),
-              hint: 'As >=0.0.1 <1.0.0, ^1.2.0 or 1.x',
+              hint: 'As ^1.2.0, 1.x or >=0.3.0 <1.0.0',
             },
           ],
           [

@@ -8,8 +8,9 @@ import { portalIfSaid } from '../../window/portal';
 import { toolKinds } from '../../kinds';
 import { LOCATION_COLUMNS, LOCATION_KEYS, TOOL_LOCATIONS } from '../../app/tool-locations';
 import { LATEST, LATEST_PREVIEW, chosenVersion } from '../../../../../loader/tool-sets';
-import { compareVersions } from '../../../../../loader/package-said';
+import { compareVersions, needSaid } from '../../../../../loader/package-said';
 import type { ToolSetting } from '../../../../contract/types';
+import type { ToolNeed } from '../../../../../platform/kind';
 import { TOOL_OWN_PREFIX, TOOL_SECRET_PREFIX } from '../../../../../storage/rules';
 import { present } from '../../../../../platform/present';
 
@@ -41,7 +42,7 @@ function tagOf(tool: string): Tag | undefined {
 export function foundByOf(name: string, tool: string): FoundBy {
   const said = projectIfOpen()?.layers.toolDiscoveries[tool];
   const { kinds, words } = pageStorage().catalogue;
-  const kind = Object.hasOwn(kinds, name) ? kinds[name] : undefined;
+  const kind = Object.values(kinds).find(one => one.name === name);
   const word = kind?.tool ? words[kind.tool] : undefined;
   const ending = endingOf(kind?.stored);
   return {
@@ -208,9 +209,9 @@ function needsNote(tool: string): { note?: string; tip: string } {
 }
 /* the tools a tool needs, one to a line with the versions of it that fit, those it can do without after them: what the
    tooltip on its name on Tools says */
-export function needsTip(needs: ReadonlyArray<{ tool: string; range: string; optional?: boolean }>): string {
+export function needsTip(needs: readonly ToolNeed[]): string {
   const listed = (optional: boolean): string[] =>
-    needs.filter(one => !!one.optional === optional).map(need => `${need.tool} ${need.range}`);
+    needs.filter(one => !!one.optional === optional).map(need => needSaid(need));
   const required = listed(false);
   const optional = listed(true);
   return [

@@ -6,7 +6,7 @@ import { emptyDocument, isToolDocument, type ToolDocument } from '../../document
 
 export const form: Sharing = kit =>
   kit.partsForm<ToolDocument>({
-    kind: 'gamesrubics',
+    kind: 'games-rubics',
     fileKind: 'adp/games-rubics@0.1.0',
     called: 'Rubics Cube solver',
     isDocument: isToolDocument,

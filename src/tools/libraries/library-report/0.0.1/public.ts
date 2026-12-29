@@ -1,6 +1,6 @@
 /* What the reporting tools may use of this library beside its designer (client/public.ts): a report as every format of
    one is read, its data, its expressions, its charts and its pages, the splices its text is changed by, and what the
-   services of the tools are made of (backend/). */
+   services of the tools are made of (service/). */
 export {
   compared,
   dated,
@@ -144,4 +144,4 @@ export {
   tag,
   under,
 } from './format/markup';
-export { reportAgent, reportChecks, reportItems } from './backend/public';
+export { reportAgent, reportChecks, reportItems } from './service/public';

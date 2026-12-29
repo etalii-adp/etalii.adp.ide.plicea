@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'knowledgetable',
-  called: 'knowledge-designer',
+  name: 'knowledge-designer',
+  formerly: ['knowledgetable'],
   label: 'Knowledge table',
   icon: 'sheet',
   colour: 'yellow',
   stored: '.adp',
-  tool: 'table',
+  tool: 'knowledge-designer',
   word: 'Designer',
   files: true,
   areas: ['Knowledge management'],
@@ -27,16 +27,16 @@ export const at = 390;
 export const offered = 4;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-filter-bar', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-links' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
+  { tool: 'ide-settings' },
+  { tool: 'library-filter-bar' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

@@ -17,6 +17,7 @@ import {
   needSaid,
   needsGiven,
   packageRefused,
+  saidNow,
 } from '../../../../loader/package-said';
 import { git } from '../../../../git/port';
 import { EVERY_PLACE } from '../../../../platform/kind';
@@ -43,7 +44,7 @@ export abstract class LoadedTools extends ChosenTools {
     const { statements } = this.given;
     return (
       this.isOwn(one) &&
-      (this.kinds().some(kind => kind.called === one.tool) || !!statements.named?.[one.tool]) &&
+      (this.kinds().some(kind => kind.name === one.tool) || !!statements.named?.[one.tool]) &&
       this.ownAtStart.get(basename(present(one.folder, 'one.folder'))) === one.hash
     );
   }
@@ -189,7 +190,7 @@ export abstract class LoadedTools extends ChosenTools {
     }
     /* what it needs of a tool no project runs in another version than the one Plicea comes with, as the system tools:
        refused before its code runs where that version does not fit */
-    const changing = new Set(this.kinds().map(kind => kind.called));
+    const changing = new Set<string>(this.kinds().map(kind => kind.name));
     for (const need of needsGiven(read.needs)) {
       if (!need.optional && !changing.has(need.tool) && !fits(need, COMES_WITH)) {
         throw new Error(`it needs ${needSaid(need)}, and ${need.tool} ${COMES_WITH} runs.`);
@@ -209,7 +210,8 @@ export abstract class LoadedTools extends ChosenTools {
       tool?: LoadedTool['shared'];
     };
     /* a tool of a kind says so */
-    if (!made.tool || (made.tool.kind && made.tool.kind.called !== one.tool)) {
+    const shared = made.tool && saidNow(one.tool, made.tool);
+    if (!shared || (shared.kind && shared.kind.name !== one.tool)) {
       throw new Error(`its code is no tool ${one.tool}.`);
     }
     const held = { folder, package: read };
@@ -220,7 +222,7 @@ export abstract class LoadedTools extends ChosenTools {
       tool: one.tool,
       version: one.version,
       holds: {
-        kinds: made.tool.kind ? [made.tool.kind.name] : [],
+        kinds: shared.kind ? [shared.kind.name] : [],
         faces,
         functions: (made.service?.functions ?? []).map(each => each.name),
         files: [folder],
@@ -238,7 +240,7 @@ export abstract class LoadedTools extends ChosenTools {
     });
     return {
       package: read,
-      shared: made.tool,
+      shared,
       ...(made.service ? { service: made.service } : {}),
       ...(made.reads ? { reads: made.reads } : {}),
       ...(read.worker ? { worker: { tool: one.tool, key, file: inFolder(folder, read.worker) } } : {}),

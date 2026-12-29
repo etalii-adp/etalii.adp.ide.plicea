@@ -114,7 +114,7 @@ function sent(text: string): string {
 type Identity = Extract<Welcomed, { identity: unknown }>['identity'];
 const UNREAD = 'The image cannot be read.';
 export const form: SharedForm = {
-  kind: 'image-document',
+  kind: 'document-image',
   fileKind: 'adp/document-image@0.0.1',
   called: 'image',
   lines: LINES,

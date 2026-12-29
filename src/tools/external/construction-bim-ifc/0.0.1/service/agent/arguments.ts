@@ -68,9 +68,9 @@ export const needed = (args: Args, name: string): number => {
 };
 /** The ids of the elements the agent names. */
 export function idsArg(args: Args): string[] {
-  const ids = textsArg(args, 'ids');
+  const ids = textsArg(args, 'elements');
   if (!ids.length) {
-    throw new Error('ids names one element at least.');
+    throw new Error('elements names one element at least.');
   }
   return ids;
 }

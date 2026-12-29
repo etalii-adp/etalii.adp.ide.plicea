@@ -22,7 +22,7 @@ function docOf(parts: readonly DocumentPart[]): GraphQueryDocument {
 
 export const form: Sharing = kit =>
   kit.partsForm<GraphQueryDocument>({
-    kind: 'graphquery',
+    kind: 'data-graph-query',
     fileKind: 'adp/data-graph-query@0.0.1',
     called: 'Graph query',
     isDocument,

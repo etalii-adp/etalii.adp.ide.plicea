@@ -1,4 +1,4 @@
-/* What the page of SNMP Devices looks like (page.ts works out everything it draws): the devices at the left and, of the
+/* What the page of SNMP devices looks like (page.ts works out everything it draws): the devices at the left and, of the
    one that is chosen, a title that says how it answered over its tabs, each drawn by a file of its own. */
 import type { VNode } from 'preact';
 import {
@@ -154,7 +154,7 @@ const DevicePane = ({ p, device }: { p: SnmpPage; device: Device }): VNode => (
   </section>
 );
 
-/** The page of SNMP Devices. */
+/** The page of SNMP devices. */
 export const SnmpDevices = (shown: SnmpShown): VNode => {
   const p = useSnmp(shown, dialogs);
   return (

@@ -3,16 +3,20 @@
    it (src/core/platform/kind.ts, ToolNeed):
 
      export const needs = [
-       { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-       { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0', optional: true },
+       { tool: 'ide-shell' },
+       { tool: 'ide-collaboration', optional: true },
+       { tool: 'library-geo', range: '^1.2.0' },
      ] as const satisfies readonly ToolNeed[];
 
    Each need names a tool by its folder, the versions of it that fit as an npm semantic version range (range,
-   https://docs.npmjs.com/cli/v6/using-npm/semver), and whether the tool runs without it (optional). Code that several tools share is a
+   https://docs.npmjs.com/cli/v6/using-npm/semver) where they are not the usual ones (USUAL_RANGE), and whether the tool runs without it (optional). Code that several tools share is a
    tool of its own too, without a kind (library-geo, library-graph-query), which they need as any other. */
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { readTextNow } from './files.mjs';
+
+/* the versions that fit a need that says no range (src/core/platform/kind.ts, USUAL_RANGE): a package says it out */
+export const USUAL_RANGE = '>=0.0.1 <1.0.0';
 
 /* the text of a list that a file exports under a name, from its [ to its matching ] */
 function listText(text, name) {
@@ -31,7 +35,7 @@ function listText(text, name) {
   throw new Error(`export const ${name} = [ is not closed`);
 }
 
-/* the needs a statement's text says, each { tool, range, optional? }; a need that is no such object is refused */
+/* the needs a statement's text says, each { tool, range, optional? }, with the usual range where it says none; a need that is no such object is refused */
 export function needsIn(text) {
   const list = listText(text, 'needs');
   if (list === undefined) {
@@ -43,18 +47,18 @@ export function needsIn(text) {
     for (const m of body.matchAll(/\b(\w+):\s*(?:'([^']*)'|(true))/g)) {
       need[m[1]] = m[2] ?? true;
     }
-    if (typeof need.tool !== 'string' || typeof need.range !== 'string') {
-      throw new Error(`a need says no tool and range: {${body}}`);
+    if (typeof need.tool !== 'string' || !['string', 'undefined'].includes(typeof need.range)) {
+      throw new Error(`a need says no tool, or a range that is no text: {${body}}`);
     }
     needs.push({
       tool: need.tool,
-      range: need.range,
+      range: need.range ?? USUAL_RANGE,
       ...(need.optional === true ? { optional: true } : {}),
     });
     return '';
   });
   if (rest.replace(/[\s,]/g, '')) {
-    throw new Error(`the needs hold what is no { tool, range } of a tool: ${rest.trim()}`);
+    throw new Error(`the needs hold what is no { tool } of a tool: ${rest.trim()}`);
   }
   return needs;
 }

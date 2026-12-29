@@ -13,7 +13,7 @@ import { cargoCalls } from '../public';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const skip = process.platform === 'win32';
-const tool = { kind: { called: 'code-rust-project' }, io: { commands: ['cargo'] } };
+const tool = { kind: { name: 'code-rust-project' }, io: { commands: ['cargo'] } };
 const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 let root = '';
 before(async () => {
@@ -35,7 +35,7 @@ async function started(
     item: 'one',
     push: () => undefined,
     settingOf: (of: string, key: string) =>
-      Promise.resolve(of === 'cargo' ? { program: root, ...settings }[key] : undefined),
+      Promise.resolve(of === 'library-rust' ? { program: root, ...settings }[key] : undefined),
     where: { root, file: join(root, 'Cargo.toml') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,

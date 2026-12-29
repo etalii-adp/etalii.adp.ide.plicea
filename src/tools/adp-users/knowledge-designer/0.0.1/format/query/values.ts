@@ -112,6 +112,8 @@ export interface Named {
   item: (id: string) => string | undefined;
   /* an item of the document a relation names items of, by its id there, or the key Link knew it by */
   element?: (property: Property, id: string) => string | undefined;
+  /* what a rollup shows for a row (rollup.ts), which no cell holds */
+  rolled?: (property: Property, row: Row) => readonly string[];
 }
 
 /* for a table that is looked at by itself: it names nothing outside it */

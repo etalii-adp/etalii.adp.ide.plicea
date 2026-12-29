@@ -40,7 +40,7 @@ export const Elements = (props: {
         ''
       )}
       <div class={'scroll' + (stale ? ' stale' : '')}>
-        <table class="grid kg-sheet" id="nvg-elements">
+        <table class="grid sheet-lines" id="nvg-elements">
           <thead>
             <tr>
               <th>Type</th>

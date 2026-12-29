@@ -142,7 +142,7 @@ export async function saveShared(page: SharedPage, owner: Item, path: string, te
 /* ---- the plain files of a level that is shared ------------------------------------------------------------------------ */
 
 /* the kind a plain file is shared as: a file of source is one file of any ending, which is edited as text */
-export const PLAIN_FILE = 'srcfile';
+export const PLAIN_FILE = 'source-file';
 /* the longest text of one that is shared, in characters */
 export const MOST_PLAIN_TEXT = 400_000;
 /* A file that is not shared though it is under what is: one that is hidden or in a folder that is, as .env and .git, and

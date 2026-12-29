@@ -1,4 +1,4 @@
-/* What the page knows of the Claude Project Viewer before it opens: the ways it shows in and the small picture of its
+/* What the page knows of the Claude project viewer before it opens: the ways it shows in and the small picture of its
    cards. The viewer itself (opened.ts) is loaded the first time one is drawn. */
 import { later } from '../../../../../core/client/portal/tool/kit';
 

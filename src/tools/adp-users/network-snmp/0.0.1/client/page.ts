@@ -1,4 +1,4 @@
-/* The page of SNMP Devices: the devices at the left, each with whether it answers; and of the one that is chosen what it
+/* The page of SNMP devices: the devices at the left, each with whether it answers; and of the one that is chosen what it
    is and what of it is watched, its interfaces, all of its objects, the settings it should have beside those it has,
    what was changed on it, and how it is reached.
 

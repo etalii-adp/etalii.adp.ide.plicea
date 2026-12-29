@@ -1,4 +1,5 @@
 /* The tabs of the views, the bar of a view and one condition of its filter. */
+import { momentField } from '../sheet/cells/moments';
 import { type Of, type TableShown, dragAmong, menuUnder, signOf, typedIn, wasDragged } from '../parts';
 import type { Doc } from './relations';
 import type { VNode } from 'preact';
@@ -278,10 +279,20 @@ export const Condition = (props: Of & { at: readonly number[]; condition: DeepRe
             }
           }}
         />
+      ) : property.type === 'date' || property.type === 'time' ? (
+        <input
+          class="in"
+          type={property.type}
+          aria-label={label}
+          data-value={key}
+          {...momentField(first, moment => {
+            set(moment);
+            return true;
+          })}
+        />
       ) : (
         <input
           class="in"
-          {...(property.type === 'date' ? { type: 'date' } : property.type === 'time' ? { type: 'time' } : {})}
           aria-label={label}
           data-value={key}
           value={first}

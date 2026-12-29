@@ -15,7 +15,7 @@ const DOCUMENTS = [
   {
     itemId: 'map00001',
     name: 'Options',
-    kind: 'mindmap',
+    kind: 'knowledge-mind-map',
     path: ['Explore'],
     items: [
       { key: 'n1', id: 'n1', name: 'Shift the load', path: ['Charging'], what: '', uses: 2 },
@@ -25,7 +25,7 @@ const DOCUMENTS = [
   {
     itemId: 'loop0001',
     name: 'Loops',
-    kind: 'causal-loop',
+    kind: 'knowledge-causal-loop',
     path: [],
     items: [{ key: '@v.0', id: '', name: 'Load', path: [], what: 'Variable', uses: 0 }],
   },
@@ -55,7 +55,7 @@ const toolsWith = () => {
 test('find_items lists the items that can be linked, by document, and by name where asked', async () => {
   const { named } = toolsWith();
   const all = (await named('find_items').run({})).said;
-  assert.match(all, /^Explore \/ Options \(document map00001, mindmap\):/);
+  assert.match(all, /^Explore \/ Options \(document map00001, knowledge-mind-map\):/);
   assert.match(all, /- "Shift the load" key n1, linked in 2 documents, under Charging/);
   assert.match(all, /- "Load" \(Variable\) key @v\.0/);
   const some = (await named('find_items').run({ name: 'LOAD' })).said;

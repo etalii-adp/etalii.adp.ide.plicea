@@ -1,4 +1,4 @@
-/* What a new gRPC Client starts with: a call that can be sent at once, to a public service that says what its methods are
+/* What a new gRPC client starts with: a call that can be sent at once, to a public service that says what its methods are
    itself (server reflection). */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { NetDocument } from '../../../../libraries/library-network-client/0.0.1/disk/public';

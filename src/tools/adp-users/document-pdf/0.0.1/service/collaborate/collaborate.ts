@@ -9,7 +9,7 @@ import { form as disk } from '../../disk/disk';
 
 export const form: Sharing = kit =>
   kit.jsonForm<PdfDocument, PdfObject>({
-    kind: 'pdf',
+    kind: 'document-pdf',
     fileKind: 'adp/document-pdf@0.0.1',
     called: 'PDF document',
     lines: PDF_LINES,

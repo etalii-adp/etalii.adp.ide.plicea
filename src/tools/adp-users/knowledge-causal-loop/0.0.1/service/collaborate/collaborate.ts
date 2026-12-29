@@ -18,7 +18,7 @@ const EMPTY: LoopsDocument = { variables: [], links: [], loops: [] };
 /* A causal loop diagram's file is YAML of its document, which a guest's page reads as the host's does. A guest is
    welcomed with its objects, so that both hold the same ids and the same order of the variables. */
 export const form: SharedForm = {
-  kind: 'causalloop',
+  kind: 'knowledge-causal-loop',
   fileKind: 'adp/knowledge-causal-loop@0.0.1',
   called: 'causal loop diagram',
   lines: LOOPS_LINES,

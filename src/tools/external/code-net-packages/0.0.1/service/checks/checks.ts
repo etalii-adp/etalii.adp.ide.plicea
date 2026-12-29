@@ -2,7 +2,7 @@
    readPackagesProps): where it is no well-formed XML or its root is no Project, a package without an id or a version or
    with its version said twice, as errors; a PackageReference, which belongs in a project, and versions that hold for
    nothing because nobody turned central package management on, as warnings. Each is said on the line it is written on.
-   What is wrong between a project and this file is said of the project (the .NET Project's checks). */
+   What is wrong between a project and this file is said of the project (the .NET project's checks). */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { PACKAGES_PROPS, readPackagesProps } from '../../../../../libraries/library-dotnet/0.0.1/public';
 import { ignored } from '../../../../../../core/log';

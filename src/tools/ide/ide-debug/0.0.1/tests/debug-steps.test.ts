@@ -13,7 +13,7 @@ import { debugItem } from '../client/public';
 import { reachOf } from '../client/reach';
 import { standIn } from '../../../../../../test/support/stand-in';
 
-const item = standIn<Item>({ id: 'cli', name: 'cli', kind: 'pyproj', parent: null });
+const item = standIn<Item>({ id: 'cli', name: 'cli', kind: 'code-python-project', parent: null });
 
 /* what the window is told of a step, where the program stops before the step is answered, or after */
 async function toldOfStep(stopsFirst: boolean): Promise<string[]> {

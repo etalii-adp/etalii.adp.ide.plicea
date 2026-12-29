@@ -2,32 +2,32 @@
    (ide/css/knowledge.css): a node is a bar in its colour with its name, value and note beside it, before the bar in the
    first column and after it elsewhere; a flow is a see-through band in its colour, so that bands that cross both show,
    and the bars at its ends stay the strongest mark. */
-.sankey > svg path.sk-band {
+.sankey > svg path.sankey-band {
   stroke: none;
   fill-opacity: 0.42;
   pointer-events: visiblePainted;
   cursor: pointer;
   transition: fill-opacity 0.12s;
 }
-.sankey > svg path.sk-band:hover {
+.sankey > svg path.sankey-band:hover {
   fill-opacity: 0.62;
 }
-.sankey > svg path.sk-band.on {
+.sankey > svg path.sankey-band.on {
   fill-opacity: 0.7;
   stroke: var(--accent);
   stroke-width: 1.5;
 }
-.sankey > svg path.sk-band.sk-warning {
+.sankey > svg path.sankey-band.sankey-warning {
   stroke: var(--yellow);
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }
 /* a node: its bar, which is what is selected and dragged, and its words beside it */
-.sankey .sk-node {
+.sankey .sankey-node {
   display: block;
   touch-action: none;
 }
-.sankey .sk-bar {
+.sankey .sankey-bar {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -40,12 +40,12 @@
   background: currentColor;
   cursor: grab;
 }
-.sankey .sk-bar.on {
+.sankey .sankey-bar.on {
   box-shadow:
     0 0 0 2px var(--editor),
     0 0 0 4px var(--accent);
 }
-.sankey .sk-label {
+.sankey .sankey-label {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -60,46 +60,46 @@
     0 0 3px var(--editor),
     0 0 3px var(--editor);
 }
-.sankey .sk-right .sk-label {
+.sankey .sankey-right .sankey-label {
   left: calc(100% + 8px);
   align-items: flex-start;
 }
-.sankey .sk-left .sk-label {
+.sankey .sankey-left .sankey-label {
   right: calc(100% + 8px);
   align-items: flex-end;
   text-align: right;
 }
-.sankey .sk-label > * {
+.sankey .sankey-label > * {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sankey .sk-name {
+.sankey .sankey-name {
   font-weight: 600;
 }
-.sankey .sk-value {
+.sankey .sankey-value {
   color: var(--muted);
 }
-.sankey .sk-note {
+.sankey .sankey-note {
   color: var(--muted);
   font-size: 11px;
 }
 /* a node dragged up or down its column, and the line that shows where it lands once it is let go */
-.sankey .sk-dragged {
+.sankey .sankey-dragged {
   z-index: 5;
   opacity: 0.7;
 }
-.sankey > svg path.sk-slot {
+.sankey > svg path.sankey-slot {
   stroke: var(--accent);
   stroke-width: 2;
   stroke-dasharray: 4 3;
 }
-.sankey.relating .sk-bar {
+.sankey.relating .sankey-bar {
   cursor: crosshair;
 }
 /* the name of a node, typed in place */
-.sankey .sk-edit {
+.sankey .sankey-edit {
   width: 100%;
   height: 22px;
   padding: 0 6px;
@@ -111,7 +111,7 @@
   outline: 0;
 }
 /* what a gesture that was let go was refused for */
-.sk-refused {
+.sankey-refused {
   position: absolute;
   left: 8px;
   top: 4px;
@@ -124,7 +124,7 @@
   pointer-events: none;
 }
 /* what is wrong: a node with no id or one held twice */
-.sankey .sk-warning .sk-bar {
+.sankey .sankey-warning .sankey-bar {
   outline: 2px dashed var(--yellow);
   outline-offset: 2px;
 }

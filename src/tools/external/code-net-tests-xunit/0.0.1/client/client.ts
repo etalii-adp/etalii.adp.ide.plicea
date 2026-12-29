@@ -13,5 +13,5 @@ import { addedTests } from '../../../../libraries/library-code-tests/0.0.1/clien
 const KINDS = [solution.name, project.name, group.name, area.name] as const;
 
 export const tool = {
-  adds: addedTests({ kinds: KINDS, name: '.NET XUnit Tests', id: 'tests', load: () => import('./tests') }),
+  adds: addedTests({ kinds: KINDS, name: '.NET xUnit tests', id: 'tests', load: () => import('./tests') }),
 } satisfies ToolClient;

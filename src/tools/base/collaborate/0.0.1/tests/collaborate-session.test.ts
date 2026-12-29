@@ -45,8 +45,8 @@ async function hosting(objects: TestNote[] = [shape('aaaaaaaaaa')]) {
         return Promise.resolve();
       },
       trail: () => [
-        { name: 'Atlas Platform', kind: 'solution' },
-        { name: 'Sketch', kind: 'testnote' },
+        { name: 'Atlas Platform', kind: 'structure-solution' },
+        { name: 'Sketch', kind: 'test-note' },
       ],
       now: () => clock,
       wait: ms => {
@@ -356,8 +356,8 @@ async function hostingVersion(version: string) {
       form: noteForm,
       drawing: () => ({ identity: IDENTITY, drawing: { objects: [shape('aaaaaaaaaa')] } }),
       write: () => Promise.resolve(undefined),
-      trail: () => [{ name: 'Sketch', kind: 'testnote' }],
-      tools: () => [{ kind: 'testnote', version: running.version }],
+      trail: () => [{ name: 'Sketch', kind: 'test-note' }],
+      tools: () => [{ kind: 'test-note', version: running.version }],
     },
     'Peter',
   );
@@ -370,7 +370,7 @@ function guestWith(room: Room, host: HostCollaboration, link: string, own: strin
   const collaboration = new GuestCollaboration(room.join(), host.hostKey, sharedFormOf, {
     drawing: drawing => void (told.drawing = drawing),
     refused: (code, message) => void told.refused.push({ code, message }),
-    runs: kind => (kind === 'testnote' ? own : undefined),
+    runs: kind => (kind === 'test-note' ? own : undefined),
   });
   collaboration.join(link, 'Ana');
   return { collaboration, told };

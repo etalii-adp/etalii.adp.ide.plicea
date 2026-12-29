@@ -1,4 +1,4 @@
-/* Git History in the program, as a person uses it: they open a repository Plicea holds nothing of but its root, add the
+/* Git history in the program, as a person uses it: they open a repository Plicea holds nothing of but its root, add the
    tool to it, watch its history play, go to another day on the timeline, look at it another way and move it by hand,
    which is a way of its own, and take the tool away again. With SCREENSHOT=<file> it takes the image of the tool
    instead, as node test/e2e/git-history.mjs (docs/screenshots/readme.md). */
@@ -64,7 +64,7 @@ await test('the history of a repository is played in a view of it, followed or b
     const page = await newPage(context, errors);
     await inIde(page, program, folder);
 
-    await chosen(page, 'Add Tool', 'Git History');
+    await chosen(page, 'Add Tool', 'Git history');
     await row(page, 'Grid services').dblclick();
     await page.locator('button:has-text("History")').first().click();
     await read(page);
@@ -118,7 +118,7 @@ await test('the history of a repository is played in a view of it, followed or b
     await page.locator('#doc .gh-canvas').press(' ');
     await page.locator('#doc .gh[data-playing="false"]').waitFor();
 
-    await chosen(page, 'Remove Tool', 'Git History');
+    await chosen(page, 'Remove Tool', 'Git history');
     await page.locator('#doc .gh').waitFor({ state: 'detached' });
     assert(!(await readFile(join(folder, '.adp'), 'utf8')).includes('code-git-history'), 'the tool is taken away');
   } finally {
@@ -127,4 +127,4 @@ await test('the history of a repository is played in a view of it, followed or b
 });
 
 await browser.close();
-process.exit(done('Git History walks'));
+process.exit(done('Git history walks'));

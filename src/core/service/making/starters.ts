@@ -48,9 +48,7 @@ export function newFolderOf(kind: string, name: string, empty = false): NewFolde
   return Object.hasOwn(all, kind) ? present(all[kind], 'all[kind]')(name, empty ? 'agent' : 'person') : undefined;
 }
 
-/* a web page, by the name of its kind */
-const PAGE = 'page';
-/* What the wizard's plan gives a new item: the starter of its kind, and nothing for a web page, whose files are
-   written from its folder form as a new page. */
+/* What the wizard's plan gives a new item: the starter of its kind, and nothing for a kind that is kept as the files of a
+   folder in a form of its tool's own, as a web page, whose files are written from that form as those of a new one. */
 export const keptStarterOf = (kind: string, name: string): string | undefined =>
-  kind === PAGE ? undefined : starterOf(kind, name);
+  Object.hasOwn(userTools().folders, kind) ? undefined : starterOf(kind, name);
