@@ -466,6 +466,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'github-actions',
       'github-spec-kit',
       'ide-tool-builder',
+      'knowledge-calendar',
       'knowledge-cascading-dependency-graph',
       'knowledge-causal-loop',
       'knowledge-dependency-graph',

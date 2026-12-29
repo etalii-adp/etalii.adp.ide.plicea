@@ -170,7 +170,7 @@ export const Field = ({ control, label }: { control: PropField; label: string })
   </span>
 );
 
-/* a field typed into: a text, a number or a date and a time */
+/* a field typed into: a text, a number, a date or a date and a time */
 const Input = ({ control, label }: { control: PropField; label: string }): VNode => (
   <input
     class="in"

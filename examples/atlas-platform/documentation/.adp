@@ -3,7 +3,7 @@ id: 412udvm22k0yc8b4i2md7ny14
 name: "Documentation"
 kind: adp/structure-area@0.0.1
 icon: book
-accepts: [adp/document-markdown, adp/document-html, adp/document-pdf, adp/document-svg, adp/document-image, adp/knowledge-mind-map, adp/knowledge-causal-loop, adp/knowledge-tension-graph, adp/knowledge-values-compass, adp/knowledge-scribbles, adp/knowledge-designer, adp/content-bookmark-website, adp/source-json, adp/source-yaml, adp/source-css, adp/structure-group]
+accepts: [adp/document-markdown, adp/document-html, adp/document-pdf, adp/document-svg, adp/document-image, adp/knowledge-mind-map, adp/knowledge-causal-loop, adp/knowledge-tension-graph, adp/knowledge-calendar, adp/knowledge-values-compass, adp/knowledge-scribbles, adp/knowledge-designer, adp/content-bookmark-website, adp/source-json, adp/source-yaml, adp/source-css, adp/structure-group]
 children:
   - { id: eys6us22wtg3n0km9fv9smb7q, file: architecture-overview.md, name: "Architecture overview", kind: adp/document-markdown@0.0.1 }
   - { id: 54zrw7zqtjdmt4wlb2bouksn3, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown@0.0.1 }
@@ -12,6 +12,7 @@ children:
   - { id: hvi3bww6vpt11k1fddn2i49yu, file: data-quality-dynamics.cld, name: "Data quality dynamics", kind: adp/knowledge-causal-loop@0.0.1 }
   - { id: bm2z6r3iggp94ab33a09ujkg6, file: what-the-meters-may-tell.tg, name: "What the meters may tell", kind: adp/knowledge-tension-graph@0.0.1 }
   - { id: 0ytd552q8qh9maryevvghxic6, file: what-guides-our-team.adp }
+  - { id: 0o91jrvmxdigzjmfunlqy4v9u, file: operations-calendar.xcl, name: "Operations calendar", kind: adp/knowledge-calendar@0.0.1 }
   - { id: 65b0r53a5c968xq9j5cptnxxa, file: smart-grid.url, name: "Smart grid", kind: adp/content-bookmark-website@0.0.1 }
   - { id: 36wyujie6fnwnzp5t6cnxyrdj, file: adp-documentation.url, name: "ADP documentation", kind: adp/content-bookmark-website@0.0.1 }
   - { id: c3h4uradglho8pxqbgl8adzff, file: data-quality-policy.adp }

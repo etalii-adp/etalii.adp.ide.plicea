@@ -1,0 +1,164 @@
+---
+title: Operations calendar
+description: What the people who run the Atlas platform do, and when.
+---
+
+Times are those of Utrecht.
+
+## Stand-up
+
+- id: f1s86lk1mwv1l3fc23uqwkyrv
+- start: 2026-09-07 09:15
+- end: 2026-09-07 09:30
+- repeats: weekly on Monday, Tuesday, Wednesday, Thursday
+- colour: blue
+- icon: users
+- tags: team
+
+What is done, what comes next, and what is in the way.
+
+## Data quality review
+
+- id: esx9kx8oulkebo2dsr8vcwhed
+- start: 2026-09-08 10:00
+- end: 2026-09-08 11:00
+- repeats: weekly on Tuesday
+- colour: green
+- icon: check
+- tags: data, team
+- link: 9h8srngt2etb4rxtaj6va0uus
+
+The readings that failed a rule last week, and which rule was right.
+
+## Load forecast refresh
+
+- id: 8634l9pildepqw1p1mefnqzsw
+- start: 2026-09-08 10:30
+- end: 2026-09-08 12:00
+- repeats: weekly on Tuesday
+- colour: purple
+- icon: gauge
+- tags: forecast
+
+Runs beside the review: the forecast is trained again on the readings of the week before.
+
+## Architecture hour
+
+- id: 9e0s43m09osr84a2wyqixfuw9
+- start: 2026-09-10 13:30
+- end: 2026-09-10 14:30
+- repeats: every 2 weeks on Thursday
+- skips: 2026-12-31
+- colour: teal
+- icon: building
+- tags: architecture, team
+
+One open decision at a time. Bring a **drawing**, not a slide.
+
+## On call: Utrecht
+
+- id: 976eb72ft8rxnrxc3hkptu96t
+- start: 2026-09-07
+- end: 2026-09-13
+- repeats: every 2 weeks
+- colour: orange
+- icon: phone
+- tags: on call
+
+The Utrecht team takes the calls of the night and the weekend.
+
+## On call: Zwolle
+
+- id: c9n8je1u0aitxrijz8ve3b1l1
+- start: 2026-09-14
+- end: 2026-09-20
+- repeats: every 2 weeks
+- colour: yellow
+- icon: phone
+- tags: on call
+
+The Zwolle team takes the calls of the night and the weekend.
+
+## Patch night
+
+- id: 5cmz9c2f8nj6ribtiel1m67c6
+- start: 2026-09-16 22:00
+- end: 2026-09-17 02:00
+- repeats: monthly on the third Wednesday
+- colour: red
+- icon: zap
+- tags: maintenance
+
+Production is patched. Readings that come in meanwhile wait in the queue and are taken in after it.
+
+- Tell the control room before it starts.
+- Watch the queue until it is empty.
+
+## Substation inspection
+
+- id: a9u1q7qmo2oc2gauvhutstbfx
+- start: 2026-09-25 08:30
+- end: 2026-09-25 12:00
+- repeats: monthly on the last Friday
+- colour: orange
+- icon: pylon
+- tags: field, maintenance
+
+A walk through one substation with the people who keep it, to see what the readings do not say.
+
+## Cost review
+
+- id: 0azqfbkdnw72bv1695lojq81t
+- start: 2026-10-01 15:00
+- end: 2026-10-01 16:00
+- repeats: every 3 months
+- colour: muted
+- icon: receipt
+- tags: finance
+
+What the platform cost in the last quarter, by region.
+
+## Security audit
+
+- id: 56q8hpbi2dpnbw6f9h7akzcxp
+- start: 2027-01-18
+- end: 2027-01-22
+- colour: red
+- icon: gate
+- tags: audit
+
+The auditors read the logs of the last quarter. Audit logging starts in February, so expect questions on it.
+
+## Release 1.0
+
+- id: ddsv2mhx22qxvt1ubonqp5bty
+- start: 2027-02-16
+- end: 2027-02-16
+- colour: green
+- icon: flag
+- tags: release
+
+The first release every region can use. The same milestone stands on the platform roadmap.
+
+## Winter peak
+
+- id: 8ylt83wlol1b25sevswol2osi
+- start: 2026-12-14
+- end: 2027-02-12
+- colour: purple
+- icon: gauge
+- tags: grid
+
+The weeks with the highest load. No change of the ingestion goes to production without a way back.
+
+## Emergency drill
+
+- id: enp15x4sgnftqv7dkqdmavfva
+- start: 2026-11-04 14:00
+- end: 2026-11-04 16:00
+- repeats: yearly
+- colour: red
+- icon: megaphone
+- tags: maintenance, team
+
+Half of the platform is switched off on purpose.

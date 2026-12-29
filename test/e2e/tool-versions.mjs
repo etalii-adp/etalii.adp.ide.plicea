@@ -65,7 +65,7 @@ await test('a version of a tool in a folder the host instance names is listed, r
        works with, one tool to a line (src/core/platform/kind.ts, ToolNeed) */
     const needs = await page.locator('label[for="st-tools.knowledge-mind-map"][title]').getAttribute('title');
     if (
-      !/^Tool id: knowledge-mind-map\n\nNeeds:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(
+      !/^Tool id: knowledge-mind-map\n\nNeeds:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-problems >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(
         needs ?? '',
       )
     ) {

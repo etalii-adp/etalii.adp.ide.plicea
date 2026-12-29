@@ -954,6 +954,7 @@ flows: []
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
 | Tension Graph | `<name>.tg` | |
+| Calendar | `<name>.xcl` | |
 | Values Compass | `<name>.adp` | |
 | Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
@@ -1018,6 +1019,53 @@ attempts: []
 | `attempts[]` | A setting that was kept: its `name` and its `settings`, a value and where it was |
 
 Who is satisfied, who is left out and where a value is that follows from others is worked out and never written. A wish, an influence or an attempt that names a value or a party that is not there is a warning in the Problems.
+
+### 19.3 A calendar: Markdown with a header
+
+A calendar (`adp/knowledge-calendar`) is one `<name>.xcl` file. It is Markdown: a header between two lines of `---`, any text, and then every entry under a heading of the second level, which is its title. The list right under the heading holds what the entry has, and what follows the list is its description:
+
+```markdown
+---
+title: Operations calendar
+description: What the people who run the platform do, and when.
+---
+
+Times are those of Utrecht.
+
+## Stand-up
+
+- id: f1s86lk1mwv1l3fc23uqwkyrv
+- start: 2027-01-04 09:15
+- end: 2027-01-04 09:30
+- repeats: weekly on Monday, Wednesday until 2027-06-30
+- skips: 2027-01-06
+- colour: blue
+- icon: users
+- tags: team
+
+What is done, what comes next, and what is in the way.
+
+## Security audit
+
+- id: 6f1p7x0c2m9k4d8s5t3w1y7zb
+- start: 2027-01-18
+- end: 2027-01-22
+```
+
+| Field | What it holds |
+| --- | --- |
+| `id` | What the entry is called by, whatever its title is: a ShortGuid of 25 characters. An entry a person types without one gets one with the first change of it |
+| `start`, `end` | A day (`2027-01-18`) for an entry of entire days, whose end is the last day of it, or a day and a time (`2027-01-04 09:15`). Without an `end` it takes that day, or an hour. Times are those of the place the calendar is about: the file names no time zone |
+| `repeats` | How it recurs: `daily`, `weekly`, `monthly` or `yearly`, or `every 2 weeks`; then `on Monday, Friday` for weeks or `on the last Friday` for months; then `until 2027-06-30` or `for 5 times`. A month without the day is passed over |
+| `skips` | The days on which an entry that recurs is left out, with a comma between two |
+| `colour` | `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` |
+| `icon` | The name of an icon of Plicea |
+| `tags` | Words the entry is found by, with a comma between two |
+| `link` | The id of the item of the project it leads to |
+
+A field Plicea does not know is kept, and so is what the header holds. An entry that is not changed keeps the lines a person gave it. A line of a description that starts with `## ` is written `\## `. A time or a rule that cannot be read, an entry that ends before it starts, and a colour that is none of these are rows in the Problems.
+
+The day a week starts on, the view and what is searched for are how a person looks at a calendar, and never in the file: the first is a setting of the tool ([settings-schema.json](../src/tools/adp-users/knowledge-calendar/0.0.1/settings-schema.json)).
 
 ### 19.4 A Values Compass: values that are weighed two by two
 
