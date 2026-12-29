@@ -10,6 +10,7 @@ import {
   EVERYONE_IS_RIGHT,
   BUSY,
   LOOK_AGAIN,
+  NOT_THE_PHONE,
   REPAIR_CAFE,
   everyPart,
   examples,
@@ -30,7 +31,7 @@ import { present } from '../../../../../core/platform/present';
 
 /* the knowledge tables of the examples: three in the project that opens, five in the knowledge management example
    four in the field service app and twenty-one in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
-test('the examples hold their thirty-three knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
+test('the examples hold their thirty-four knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
   const tables: Array<[string, string, string]> = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
@@ -68,6 +69,7 @@ test('the examples hold their thirty-three knowledge tables, each an element of 
     [LOOK_AGAIN, 'everyday/what-a-phone-is-made-of.adp', 'What a phone is made of'],
     [REPAIR_CAFE, 'the-cafe/repairs.adp', 'Repairs'],
     [REPAIR_CAFE, 'the-cafe/volunteers.adp', 'Volunteers'],
+    [NOT_THE_PHONE, 'the-breakfast-table/what-was-measured.adp', 'What was measured'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)
