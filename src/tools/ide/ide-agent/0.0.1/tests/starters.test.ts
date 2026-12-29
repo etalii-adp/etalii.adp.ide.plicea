@@ -29,8 +29,8 @@ test('the questions a new conversation offers are answered from what the documen
     answered(project, await project.agent.ask(text, '', about));
   const [overview, connect, unknown, affect, diagram] = leading(STARTERS, 5);
   const outages = named(project, 'Data quality dynamics');
-  assert.match((await ask(overview)).text, / holds 542 items under Ingestion, /);
-  assert.match((await ask(overview, outages)).text, / holds 542 items under Ingestion, /);
+  assert.match((await ask(overview)).text, / holds 544 items under Ingestion, /);
+  assert.match((await ask(overview, outages)).text, / holds 544 items under Ingestion, /);
   const connected = await ask(connect);
   assert.match(connected.text, /items are shared by more than one document of .*\n- .+: .+, .+ and .+\n/);
   assert.ok(connected.items.length > 2);

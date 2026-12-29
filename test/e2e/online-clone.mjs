@@ -387,6 +387,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Turn it down',
       'Where was it',
       'Not the phone',
+      'Four years left',
     ],
     'the examples offered',
   );

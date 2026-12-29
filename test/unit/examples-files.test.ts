@@ -43,6 +43,7 @@ import {
   TURN_DOWN,
   WHERE_WAS_IT,
   NOT_THE_PHONE,
+  FOUR_YEARS,
   typeOf,
   under,
 } from '../support/examples';
@@ -84,6 +85,7 @@ test('every example is a project that reads without an error, with the files a r
       TURN_DOWN,
       WHERE_WAS_IT,
       NOT_THE_PHONE,
+      FOUR_YEARS,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

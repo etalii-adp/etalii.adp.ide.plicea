@@ -22,7 +22,7 @@ const NAMED = USER_STATEMENTS.named ?? {};
 const isFound = (said: Partial<ToolShared>): boolean => !said.system && !said.kind?.system;
 /* the names, and the letters that stand for one, that keep their capital wherever they stand in what a tool is called */
 const NAMES = new Set(
-  '.NET ADP AI API BIM C# CSS GLB GeoJSON GraphQL HTML JRXML JSON KQL Kit LilyPond Markdown NATO OSM OWL Overpass PDF PromQL REST RDL SNMP SPARQL SQL SVG Sonar TypeScript USD YAML Vector Graphics Actions'.split(
+  '.NET ADP AI API BIM C# CSS GLB GeoJSON GraphQL HTML JRXML JSON KQL Kit LilyPond Markdown NATO OSM OWL Overpass PDF PromQL REST RDL SDG SNMP SPARQL SQL SVG Sonar TypeScript USD YAML Vector Graphics Actions'.split(
     ' ',
   ),
 );

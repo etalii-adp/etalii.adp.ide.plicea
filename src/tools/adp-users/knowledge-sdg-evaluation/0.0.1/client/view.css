@@ -1,0 +1,1065 @@
+/* What an SDG evaluation draws inside the document area: the Mapping, a table of the passages against the goals; the
+   Document, with the passages marked in it; and the Ring, with the targets round the passages. What a passage does is
+   green (advances), red (works against) or grey (only named) in all three, and what the agent proposed has a dashed
+   outline until somebody accepts it. */
+.sdg {
+  --sdg-names: 300px;
+}
+.sdg .d-for,
+.sdg .t-for,
+.sdg .k-for {
+  --c: var(--green);
+}
+.sdg .d-against,
+.sdg .t-against,
+.sdg .k-against {
+  --c: var(--red);
+}
+.sdg .d-named,
+.sdg .t-named,
+.sdg .t-bare,
+.sdg .k-named {
+  --c: var(--muted);
+}
+.sdg .t-both {
+  --c: var(--yellow);
+}
+.sdg-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.sdg-anchors {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.sdg-pill[aria-pressed='true'],
+#sdg-tensions[aria-pressed='true'] {
+  background: var(--sel);
+  border-color: var(--accent);
+}
+.sdg-goal {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sdg-share {
+  display: flex;
+  gap: 1px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--grid);
+  text-decoration: none;
+}
+.sdg-share i {
+  background: var(--c);
+}
+.sdg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  padding: 0 5px 0 3px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.sdg-chip .i {
+  width: 12px;
+  height: 12px;
+  color: var(--c);
+}
+.sdg-chip.proposed {
+  outline: 1px dashed var(--accent);
+}
+.sdg-chip.on {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* ---- the Mapping ---- */
+.sdg-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: 0;
+  background: var(--editor);
+}
+.sdg-top {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  min-width: 100%;
+  background: var(--editor);
+}
+.sdg-heads,
+.sdg-row {
+  display: flex;
+}
+.sdg-rows {
+  position: relative;
+  min-width: 100%;
+}
+.sdg-row {
+  position: absolute;
+  left: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--line);
+  background: var(--editor);
+}
+.sdg-row.whole {
+  position: static;
+  border-bottom: 1px solid var(--ctl);
+}
+.sdg-row.section {
+  background: var(--bg);
+}
+.sdg-row.on,
+.sdg-row.on .sdg-name {
+  background: var(--sel);
+}
+.sdg-name {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: var(--sdg-names);
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-right: 1px solid var(--ctl);
+  background: inherit;
+}
+.sdg-heads .sdg-name {
+  align-items: flex-end;
+  padding-bottom: 7px;
+  background: var(--editor);
+}
+.sdg-name small {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sdg-name input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.sdg-called {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sdg-row.section .sdg-called {
+  flex: 0 1 auto;
+  font-weight: 600;
+}
+.sdg-called.lost {
+  color: var(--red);
+  text-decoration: line-through;
+}
+.sdg-edit {
+  flex: 1;
+  min-width: 0;
+}
+.sdg-fold {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.sdg-fold[aria-expanded='false'] .i,
+.sdg-card.many .ib .i {
+  transform: rotate(-90deg);
+}
+.sdg-head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 36px;
+  height: 206px;
+  box-sizing: border-box;
+  padding-bottom: 5px;
+  border-right: 1px solid var(--line);
+}
+.sdg-head span {
+  max-height: 150px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.sdg-head b {
+  min-width: 24px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1px solid var(--ctl);
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.sdg-head.target b {
+  border-color: transparent;
+  font-size: 11.5px;
+}
+.sdg-head.left b {
+  border-style: dashed;
+  border-color: var(--ctl);
+}
+.sdg-head:hover,
+.sdg-head.on {
+  background: var(--hover);
+}
+.sdg-head.on b {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.sdg-head:hover span {
+  color: var(--fg);
+}
+.sdg-head.target,
+.sdg-cell.target {
+  background-color: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.sdg-head.first,
+.sdg-cell.first {
+  border-left: 1px solid var(--accent);
+}
+.sdg-head.last,
+.sdg-cell.last {
+  border-right-color: var(--accent);
+}
+.sdg-cell {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 36px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--line);
+}
+.sdg-cell .plus {
+  color: var(--muted);
+  font-style: normal;
+  opacity: 0;
+}
+.sdg-cell:hover .plus {
+  opacity: 1;
+}
+.sdg-row.passage .sdg-cell:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.sdg-cell > b {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 20px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  color: var(--c);
+}
+.sdg-cell > b.fully {
+  background: var(--c);
+  color: var(--editor);
+}
+.sdg-cell:has(b + b) > b {
+  width: 15px;
+}
+.sdg-cell > b .i {
+  width: 14px;
+  height: 14px;
+}
+.sdg-cell.proposed > b {
+  outline: 1.5px dashed var(--accent);
+  outline-offset: -1px;
+}
+.sdg-cell.on {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.sdg-cell .two {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  color: var(--purple);
+  font: 600 10px var(--ui);
+}
+.sdg-cell.added {
+  flex-direction: column;
+  gap: 3px;
+}
+.sdg-cell.added > b {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+}
+.sdg-cell.added.proposed > b {
+  outline: 0;
+  color: var(--link);
+}
+.sdg-cell.added .sdg-share {
+  width: 24px;
+}
+.sdg-none {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 40px;
+  color: var(--muted);
+}
+.sdg-bulk {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-top: 1px solid var(--accent);
+  background: var(--sel);
+}
+.sdg-bulk > * {
+  flex: none;
+}
+.sdg-bulk .in {
+  width: 130px;
+}
+
+/* ---- the Document ---- */
+.sdg-reading {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--editor);
+}
+.sdg-outline {
+  flex: none;
+  width: 220px;
+  box-sizing: border-box;
+  padding: 44px 0 20px 6px;
+  overflow: auto;
+  font-size: 13px;
+}
+.sdg-outline button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 5px;
+  text-align: left;
+}
+.sdg-outline button:hover {
+  background: var(--hover);
+}
+.sdg-outline .first {
+  font-weight: 600;
+}
+.sdg-outline span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sdg-outline small {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.sdg-outline .sdg-share {
+  grid-column: 1 / -1;
+  height: 3px;
+}
+.sdg-paper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  outline: 0;
+}
+.sdg-paper article {
+  max-width: 1160px;
+  margin: auto;
+  padding: 40px 14px 90px 24px;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.sdg-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 0 26px;
+}
+.sdg-block > aside {
+  padding-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  user-select: none;
+}
+.sdg-block + .sdg-block p {
+  margin-top: 12px;
+}
+.sdg-paper :is(h1, h2, h3, h4, p, blockquote, pre) {
+  margin: 0;
+}
+.sdg-paper h1 {
+  margin-bottom: 6px;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.sdg-paper h2 {
+  margin-top: 22px;
+  font-size: 18px;
+}
+.sdg-paper :is(h3, h4) {
+  margin-top: 18px;
+  font-size: 16px;
+}
+.sdg-paper .li {
+  position: relative;
+  margin: 4px 0;
+  padding-left: 22px;
+}
+.sdg-paper .li::before {
+  position: absolute;
+  left: 7px;
+  color: var(--muted);
+  content: '•';
+}
+.sdg-paper blockquote {
+  margin: 12px 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+.sdg-paper pre {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--bg);
+  font: 13px/1.5 var(--mono);
+  white-space: pre-wrap;
+}
+.sdg-paper mark {
+  padding: 1px 0;
+  border-bottom: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+.sdg-paper mark.on {
+  background: color-mix(in srgb, var(--c) 42%, transparent);
+}
+.sdg-note {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.sdg-note.on {
+  background: var(--sel);
+}
+.sdg-note > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sdg-note > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+}
+.sdg-note em {
+  color: var(--muted);
+  font-style: normal;
+}
+.sdg-mark {
+  position: absolute;
+  z-index: 5;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+}
+.sdg-strip {
+  position: relative;
+  flex: none;
+  width: 14px;
+  border-left: 1px solid var(--line);
+}
+.sdg-strip i {
+  position: absolute;
+  right: 2px;
+  left: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--c);
+  cursor: pointer;
+}
+/* the pages of a PDF file */
+.sdg-paper.print {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 44px 16px 80px;
+  background: var(--bg);
+}
+.sdg-sheet {
+  display: flex;
+  flex: none;
+  gap: 16px;
+}
+.sdg-sheet > aside {
+  position: relative;
+  flex: none;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.sdg-print {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.sdg-ink canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sdg-ink,
+.sdg-marks,
+.sdg-letters {
+  position: absolute;
+  inset: 0;
+}
+.sdg-marks i {
+  position: absolute;
+  border-bottom: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 26%, transparent);
+  mix-blend-mode: multiply;
+}
+.sdg-marks i.on {
+  background: color-mix(in srgb, var(--c) 48%, transparent);
+}
+.sdg-letters {
+  line-height: 1;
+  user-select: text;
+}
+.sdg-letters span {
+  position: absolute;
+  color: transparent;
+  font-family: sans-serif;
+  white-space: pre;
+  transform-origin: 0 0;
+  cursor: text;
+}
+.sdg-letters ::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* ---- the Ring ---- */
+.sdg-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sdg-ring svg text {
+  font-family: var(--ui);
+}
+.sdg-ring .faint {
+  opacity: 0.16;
+}
+.sdg-ring .sdg-ground {
+  fill: var(--grid);
+  stroke: none;
+  pointer-events: none;
+}
+.sdg-ring .sdg-ground.open {
+  fill: none;
+  stroke: var(--ctl);
+  stroke-dasharray: 2 3;
+}
+.sdg-ring .sdg-ground.none {
+  fill: color-mix(in srgb, var(--ctl) 70%, transparent);
+  stroke: none;
+}
+.sdg-ring .sdg-ground.none.proposed {
+  fill: color-mix(in srgb, var(--ctl) 35%, transparent);
+}
+.sdg-ring .sdg-fill {
+  fill: var(--c);
+  stroke: none;
+  pointer-events: none;
+}
+.sdg-ring .sdg-fill.proposed {
+  fill: color-mix(in srgb, var(--c) 45%, transparent);
+  stroke: var(--accent);
+  stroke-dasharray: 3 2;
+}
+.sdg-ring .sdg-chosen {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.sdg-ring .sdg-hit {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+}
+.sdg-ring .sdg-hit.aim {
+  cursor: crosshair;
+}
+.sdg-ring .sdg-number {
+  cursor: pointer;
+  pointer-events: all;
+}
+.sdg-ring .sdg-number rect {
+  fill: var(--bg);
+  stroke: var(--ctl);
+  stroke-width: 1;
+}
+.sdg-ring .sdg-number:hover rect {
+  stroke: var(--accent);
+}
+.sdg-ring .sdg-number.left rect {
+  stroke-dasharray: 3 3;
+}
+.sdg-ring .sdg-number.on rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.sdg-ring .sdg-number text {
+  fill: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sdg-ring .sdg-number g {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.sdg-ring .sdg-number.on text {
+  fill: #fff;
+}
+.sdg-ring .sdg-number.on g {
+  stroke: #fff;
+}
+.sdg-ring .sdg-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.sdg-ring .sdg-line.d-named {
+  stroke-dasharray: 1 5;
+}
+.sdg-ring .sdg-line.proposed {
+  stroke-dasharray: 6 4;
+}
+.sdg-ring .sdg-line.many {
+  opacity: 0.75;
+}
+.sdg-ring .sdg-over {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+.sdg-ring .sdg-tension {
+  cursor: pointer;
+  pointer-events: all;
+}
+.sdg-ring .sdg-tension.hinders {
+  --c: var(--red);
+}
+.sdg-ring .sdg-tension.helps {
+  --c: var(--green);
+}
+.sdg-ring .sdg-tension.neither {
+  --c: var(--muted);
+}
+.sdg-ring .sdg-tension circle {
+  fill: var(--editor);
+  stroke: var(--c);
+  stroke-width: 1.5;
+}
+.sdg-ring .sdg-tension.on circle {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.sdg-ring .sdg-tension text {
+  fill: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sdg-ring .sdg-leader {
+  fill: none;
+  stroke: var(--ctl);
+  pointer-events: none;
+}
+.sdg-ring .sdg-label {
+  fill: var(--fg);
+  font-size: 14px;
+  cursor: pointer;
+  pointer-events: all;
+}
+.sdg-ring .sdg-label tspan {
+  font-weight: 600;
+}
+.sdg-ring .sdg-label.on {
+  fill: var(--link);
+}
+.sdg-ring .sdg-label.quiet {
+  fill: var(--muted);
+}
+.sdg-ring .sdg-band {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+.sdg-card {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid var(--ctl);
+  border-radius: 7px;
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.3;
+  translate: -50% -50%;
+  touch-action: none;
+  cursor: pointer;
+}
+.sdg-card > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.sdg-card.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.sdg-card.bare,
+.sdg-card.lost {
+  border-style: dashed;
+}
+.sdg-card.lost {
+  border-color: var(--red);
+}
+.sdg-card.faint {
+  opacity: 0.3;
+}
+.sdg-card.many {
+  padding-bottom: 9px;
+}
+.sdg-card.many > span {
+  display: block;
+  padding-right: 18px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sdg-card.many small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.sdg-card.many .ib {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+}
+.sdg-card.many .sdg-share {
+  margin-top: 5px;
+}
+.sdg-port {
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--editor);
+  translate: 0 -50%;
+  cursor: crosshair;
+  opacity: 0;
+}
+.sdg-card:hover .sdg-port,
+.sdg-card.on .sdg-port {
+  opacity: 1;
+}
+.sdg-start {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+  translate: -50% -50%;
+}
+.sdg-refused {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.sdg-step {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted);
+}
+.sdg-step .i {
+  flex: none;
+}
+.sdg-step button {
+  overflow: hidden;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sdg-step button:hover {
+  background: var(--hover);
+}
+
+/* ---- the legend, a layer over every view ---- */
+.sdg-legend-open,
+.sdg-legend {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 6;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.sdg-in-document :is(.sdg-legend, .sdg-legend-open),
+.sdg-in-mapping :is(.sdg-legend, .sdg-legend-open) {
+  right: 30px;
+  left: auto;
+}
+.sdg-in-mapping:has(.sdg-bulk) :is(.sdg-legend, .sdg-legend-open) {
+  bottom: 58px;
+}
+/* above who takes part while the evaluation is shared */
+.sdg-body:has(#co-row) :is(.sdg-legend, .sdg-legend-open) {
+  bottom: 64px;
+}
+.sdg-legend-open {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.sdg-legend-open:hover {
+  background: var(--hover);
+}
+.sdg-legend-open svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+.sdg-legend {
+  width: 280px;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 6px 10px 8px;
+  font-size: 12.5px;
+}
+.sdg-legend header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sdg-legend ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  margin: 2px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.sdg-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.sdg-legend li i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 3px;
+  background: var(--c);
+}
+.sdg-legend .k-named {
+  height: 5px;
+}
+.sdg-legend .k-none {
+  background: var(--ctl);
+}
+.sdg-legend .k-open {
+  border: 1.5px dashed var(--ctl);
+  background: none;
+}
+.sdg-legend .k-proposed {
+  border: 1.5px dashed var(--accent);
+  background: none;
+}
+.sdg-legend .k-part {
+  opacity: 0.3;
+}
+.sdg-legend small {
+  display: block;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+.sdg-legend a {
+  color: var(--link);
+}
+
+/* ---- choosing the document ---- */
+.sdg-choose {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  overflow: auto;
+  background: var(--editor);
+}
+.sdg-choose.over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+}
+.sdg-choose-in {
+  max-width: 460px;
+  padding: 24px;
+}
+.sdg-choose-in h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.sdg-choose-in p {
+  color: var(--muted);
+}
+.sdg-why {
+  color: var(--red) !important;
+}
+.sdg-add {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+.sdg-add input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sdg-files {
+  max-height: 260px;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.sdg-files .btn {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 4px;
+  justify-content: flex-start;
+}
+.sdg-files span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .sdg {
+    --sdg-names: 220px;
+  }
+  .sdg-outline {
+    display: none;
+  }
+  .sdg-block {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 0 14px;
+  }
+}
+.sdg-ring .sdg-number g * {
+  fill: none;
+  stroke: inherit;
+  stroke-width: inherit;
+}
+.sdg-ring .sdg-ground.open,
+.sdg-ring .sdg-leader {
+  stroke-width: 1;
+}
+/* in Tensions the passages step back, and what is under them is pressed */
+.sdg-ring.tensions .sdg-card {
+  pointer-events: none;
+}

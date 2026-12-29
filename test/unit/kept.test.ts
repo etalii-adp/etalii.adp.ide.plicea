@@ -125,6 +125,7 @@ test('a document that is an .adp of its own is its file as it is, of every kind 
     'knowledge-designer',
     'knowledge-org-structure',
     'knowledge-scribbles',
+    'knowledge-sdg-evaluation',
     'knowledge-values-compass',
     'network-client-grpc',
     'network-client-rest',
