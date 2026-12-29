@@ -384,6 +384,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'The missing tool',
       'Look again',
       'Repair café',
+      'Turn it down',
       'Where was it',
     ],
     'the examples offered',

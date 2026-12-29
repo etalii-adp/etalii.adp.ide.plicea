@@ -1,0 +1,14 @@
+variables:
+  - { id: 24vzosftji0b9n77zpc56j2m8, name: "Early closing", x: 330, y: 120 }
+  - { id: 8s135tmvt8ktkhipt6ad47y40, name: "Everyone leaves at once", x: 620, y: 240 }
+  - { id: 1ryn8m1uzhqf8k9koefbpvcg1, name: "Noise in the street", x: 470, y: 430 }
+  - { id: dsknyr7c3xuyxnm3n5sczmfuf, name: Complaints, x: 180, y: 430 }
+  - { id: 0nzp5f5ij4oqjsf94rlm8bxjq, name: "A last hour, softer", x: 800, y: 80 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 3, sign: "+" }
+  - { from: 3, to: 0, sign: "+", delay: true }
+  - { from: 4, to: 1, sign: "-" }
+loops:
+  - { id: 2k4jhk6u390onocbk09mij54g, name: "The fix that feeds it", type: R, x: 479, y: 320, members: [24vzosftji0b9n77zpc56j2m8, 8s135tmvt8ktkhipt6ad47y40, 1ryn8m1uzhqf8k9koefbpvcg1, dsknyr7c3xuyxnm3n5sczmfuf] }

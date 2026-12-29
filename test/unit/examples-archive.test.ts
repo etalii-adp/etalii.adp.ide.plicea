@@ -272,6 +272,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['the-missing-tool', 'The missing tool', 'main'],
       ['look-again', 'Look again', 'main'],
       ['repair-cafe', 'Repair café', 'main'],
+      ['turn-it-down', 'Turn it down', 'main'],
       ['where-was-it', 'Where was it', 'main'],
     ],
   );

@@ -1984,7 +1984,7 @@ await test('wizard: a name that cannot be used is said while it is typed, Create
     'what stops the project does not lead to its step, or is not said there',
   );
   await page.locator('[data-host="none"]').click();
-  /* the keyboard alone: back to the first step, another name, and the project */
+  /* the keyboard alone: back to the first step, another name, and the project; every example is a stop of Tab on the way */
   await page.locator('.wz-step', { hasText: 'Project' }).click();
   await page.locator('#wz-name').focus();
   await page.keyboard.press('Control+A');
@@ -2097,7 +2097,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
         ),
       );
   assert(
-    (await page.locator('.wz-ex').count()) === 21 &&
+    (await page.locator('.wz-ex').count()) === 22 &&
       (await whole()) &&
       (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
       (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
@@ -2150,7 +2150,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
   /* what a small switch is, is said while it has the focus */
   await front.locator('[data-opt="react"]').focus();
   assert((await page.locator('.wz-said').innerText()).length > 10, 'a switch does not say what it is');
-  /* all eleven tools of knowledge management are chosen, and the step still shows whole */
+  /* all twelve tools of knowledge management are chosen, and the step still shows whole */
   const knowledge = page.locator('.wz-q', { has: page.locator('legend b:text-is("Knowledge management")') });
   await knowledge.locator('[data-more]').click();
   for (const option of await knowledge.locator('.wz-opt').all()) {
@@ -2158,10 +2158,10 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
   }
   await knowledge.locator('[data-more]').click();
   assert(
-    (await knowledge.locator('.wz-sw.on').count()) === 11 &&
+    (await knowledge.locator('.wz-sw.on').count()) === 12 &&
       (await knowledge.locator('[data-more]').count()) === 0 &&
       (await fits()),
-    'eleven chosen tools of knowledge management do not show at once',
+    'twelve chosen tools of knowledge management do not show at once',
   );
   /* typing leaves what matches, of every question, by every word in any order and case */
   const all = await page.locator('.wz-q').count();
@@ -6519,6 +6519,7 @@ const KNOWLEDGE = [
   ['requirements', 'Requirements', 'Designer', 4],
   ['cascade', 'Failure cascade', 'Diagram', 4],
   ['orgchart', 'Organization structure', 'Diagram', 9],
+  ['tension', 'Tension Graph', 'Diagram', 6],
 ];
 /* opens an item of the Explorer and waits for its tool */
 const openTool = async (page, name) => {
@@ -6537,7 +6538,7 @@ const cutOff = page =>
     return [...surface.querySelectorAll('.kn')].filter(node => node.getBoundingClientRect().left < start).length;
   });
 
-await test('knowledge management: the wizard brings its eleven tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
+await test('knowledge management: the wizard brings its twelve tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
   const page = await newPage(context, errors);
   /* in the browser, where a project the wizard made is still there on the next page */
   await page.goto(site.url + 'projects/index.html?backend=browser');
@@ -6550,7 +6551,7 @@ await test('knowledge management: the wizard brings its eleven tools, each opens
   assert(
     (await question.locator('.wz-opt').evaluateAll(list => list.map(o => o.dataset.opt))).join() ===
       KNOWLEDGE.map(tool => 'km-' + tool[0]).join(),
-    'knowledge management does not offer its eleven tools',
+    'knowledge management does not offer its twelve tools',
   );
   assert(
     (await question.locator('.wz-opt.on').count()) === 0,
@@ -6624,8 +6625,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café,Where was it`,
-    'the wizard does not offer its twenty-one examples',
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café,Turn it down,Where was it`,
+    'the wizard does not offer its twenty-two examples',
   );
   /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */

@@ -291,16 +291,19 @@ test('a worker that starts on nothing has a workspace without a project, and no 
 test('with the loopback’s faults around its connection, a lost question and a lost answer are said, and a cut is got over', async () => {
   const shown = worker(join(into, 'four'), 'nothing');
   const faults = noFaults();
-  const page = pageOn(shown, faults);
-  const name = async (): Promise<string | undefined> => (await page.wire.call(Identity.method.read, {})).user?.name;
+  /* an answer that comes may take its time, on a computer that is busy with other tests as well; only one that is lost
+     is waited for shortly */
+  const page = pageOn(shown, faults, { limitMs: 10_000 });
+  const name = async (limitMs = 10_000): Promise<string | undefined> =>
+    (await page.wire.call(Identity.method.read, {}, { limitMs })).user?.name;
   assert.equal(await name(), PERSON.name);
   /* a question that is lost, and an answer that is lost, are a storage that does not answer; asked again, it does */
   faults.loseRequests = 1;
-  await assert.rejects(name(), Unreachable);
+  await assert.rejects(name(300), Unreachable);
   assert.equal(faults.loseRequests, 0);
   assert.equal(await name(), PERSON.name);
   faults.loseAnswers = 1;
-  await assert.rejects(name(), Unreachable);
+  await assert.rejects(name(300), Unreachable);
   assert.equal(faults.loseAnswers, 0);
   assert.equal(await name(), PERSON.name);
   faults.cut();

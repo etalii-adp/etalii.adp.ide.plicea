@@ -411,6 +411,12 @@ const IMAGES = [
     path: ['Quality', 'Outage impact'],
   },
   {
+    file: 'tension-graph.png',
+    tools: ['knowledge-tension-graph'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'What the meters may tell'],
+  },
+  {
     file: 'scribbles.png',
     tools: ['knowledge-scribbles'],
     example: 'Atlas Platform',

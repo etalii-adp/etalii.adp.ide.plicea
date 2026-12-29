@@ -50,6 +50,7 @@ export const [
   MISSING_TOOL,
   LOOK_AGAIN,
   REPAIR_CAFE,
+  TURN_DOWN,
   WHERE_WAS_IT,
 ] = [
   folderOf('atlas'),
@@ -72,6 +73,7 @@ export const [
   folderOf('the-missing-tool'),
   folderOf('look-again'),
   folderOf('repair-cafe'),
+  folderOf('turn-it-down'),
   folderOf('where-was-it'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
