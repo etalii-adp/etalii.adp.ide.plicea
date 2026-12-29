@@ -54,7 +54,10 @@ test('every tool a person finds says what it is for, in one sentence and with ke
   const tools = Object.entries(NAMED).filter(([, said]) => isFound(said));
   assert.ok(tools.length > 80, `${tools.length} tools`);
   for (const [tool, { discovery }] of tools) {
-    assert.ok(discovery, `${tool} says nothing a person finds it by (discovery of its tool.ts, docs/tool-statement.md)`);
+    assert.ok(
+      discovery,
+      `${tool} says nothing a person finds it by (discovery of its tool.ts, docs/tool-statement.md)`,
+    );
     assert.ok(Object.hasOwn(PURPOSES, discovery.purpose), `${tool} is for ${discovery.purpose}`);
     assert.match(discovery.about, /^[A-Z].{10,110}\.$/, `${tool} says what it does in one short sentence`);
     assert.ok(discovery.keywords.length >= 2 && discovery.keywords.length <= 8, `${tool} has 2 to 8 keywords`);
