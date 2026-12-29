@@ -221,7 +221,10 @@ test('a repository of very many folders comes to rest without shaking', () => {
   assert.ok(turned / frames < folders.length / 100, `${Math.round(turned / frames)} folders turn back in each frame`);
 });
 
-test('nothing moves on for ever: a scene that is held comes to rest, everything where a number says', () => {
+test('nothing moves on for ever: a scene that is held comes to rest, everything where a number says', t => {
+  /* folders are arranged for as long as may be waited for: with the clock held that is until they are still, so that a
+     busy computer does not end with another arrangement, in which two folders can lie over each other */
+  t.mock.timers.enable({ apis: ['Date'] });
   const scene = new Scene();
   scene.hold(Array.from({ length: 300 }, (_, at) => ({ path: `f${at % 20}/g${at % 7}/${at}.ts`, size: at * 40 })));
   for (let frame = 0; frame < 2000 && scene.moving; frame++) {
