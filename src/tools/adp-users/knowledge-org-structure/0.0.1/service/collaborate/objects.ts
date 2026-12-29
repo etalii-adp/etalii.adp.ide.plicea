@@ -7,7 +7,7 @@
 import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { OrgDocument, OrgLine, OrgUnit } from '../../document';
-import { freeId, LINE_TYPE_NAMES, UNIT_TYPES } from '../../client/operations';
+import { freeId, LINE_TYPE_NAMES, UNIT_TYPES } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 
 /* a unit (`u.` and its id) and a line (`l.` and its id), each with the number of its place in its list */

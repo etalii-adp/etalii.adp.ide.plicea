@@ -199,9 +199,9 @@ const IMAGES = [
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Loss Explorer'],
     view: 'tests',
-    ready: '#doc .tool.xt .xt-row.xt-test',
+    ready: '#doc .tool.ct .ct-row.ct-test',
     act: async page => {
-      await page.locator('#doc .xt-row.xt-test').nth(4).click();
+      await page.locator('#doc .ct-row.ct-test').nth(4).click();
     },
   },
   {
@@ -332,9 +332,9 @@ const IMAGES = [
     example: 'Atlas Platform',
     path: ['Applications', 'Outage Dashboard', 'atlas-outages'],
     view: 'tests',
-    ready: '#doc .tool.nt .nt-row.nt-test',
+    ready: '#doc .tool.ct .ct-row.ct-test',
     act: async page => {
-      await page.locator('#doc .nt-row.nt-test').nth(2).click();
+      await page.locator('#doc .ct-row.ct-test').nth(2).click();
     },
   },
   {
@@ -364,9 +364,9 @@ const IMAGES = [
     example: 'Atlas Platform',
     path: ['Applications', 'Smart Meter Hub', 'atlas-meters'],
     view: 'tests',
-    ready: '#doc .tool.rt .rt-row.rt-test',
+    ready: '#doc .tool.ct .ct-row.ct-test',
     act: async page => {
-      await page.locator('#doc .rt-row.rt-test').nth(1).click();
+      await page.locator('#doc .ct-row.ct-test').nth(1).click();
     },
   },
   {
@@ -393,9 +393,9 @@ const IMAGES = [
     example: 'Atlas Platform',
     path: ['Applications', 'Load Forecast Studio'],
     view: 'tests',
-    ready: '#doc .pt-row.pt-test',
+    ready: '#doc .ct-row.ct-test',
     act: async page => {
-      await page.locator('#doc .pt-row.pt-test').nth(1).click();
+      await page.locator('#doc .ct-row.ct-test').nth(1).click();
     },
   },
   {

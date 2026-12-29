@@ -16,23 +16,22 @@
    Every change is made in the text of the file by splices (format/write.ts), as one step of Undo, so the file is read
    by any other program of CML as it was, and two people who share it change it together as text (spec 102). */
 import {
-  type Collaborator,
-  type Doing,
   type HeldSelect,
   type KeyScope,
-  type MenuEntry,
   type Presence,
   type Shown,
   type Tool,
   type ToolboxGroup,
   idsOf,
   toolBy,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { CmlBox } from '../document';
 import { type RefObject, type VNode, h } from 'preact';
 import { newEmptyFile } from '../disk/starter';
 import { WAYS, wayOf } from './toolbox';
-import { edited, readOf, saidOf } from './shared';
+import { edited, readOf, saidOf } from '../format/shared';
 import { type Target, usedOn } from './operations';
 import { atomsOfKeys, removeParts } from '../format/edit';
 import { followElements } from './follow';
@@ -43,15 +42,6 @@ import type { Point } from '../format/layout';
 import { type Drawing, type DrawnMolecule, drawingOf, fromPlane } from './structure/geometry';
 import { present } from '../../../../../core/platform/present';
 import { atomKey, partsOf } from '../format/edit/parts';
-
-/* what a structural formula asks of a collaboration, for the document it shows (spec 102) */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /* the props the template is drawn with */
 export type FormulaShown = Shown<CmlBox> & { together?: Together; groups: readonly ToolboxGroup[] };
@@ -73,17 +63,7 @@ export const viewWith = ({
         h(StructuralFormula, {
           ...given,
           groups,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }) as VNode,
       empty: () => ({ text: newEmptyFile() }),
       onto: 'the structural formula',
@@ -207,7 +187,6 @@ export type DrawnStructuralFormula =
       erasing: boolean;
       framed: DrawnMolecule[];
       shared: Presence | null;
-      others: readonly Collaborator[];
       held: HeldSelect;
       plane: RefObject<HTMLDivElement | null>;
       press: (key: string) => (event: PointerEvent) => void;

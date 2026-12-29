@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ALIGNS, FONTS, WEIGHTS } from '../document';
-import { memoBack, WEIGHT_VALUES, writtenAs } from '../client/objects';
+import { memoBack } from '../client/objects';
+import { WEIGHT_VALUES, writtenAs } from '../client/objects/letters';
 import { nth } from '../../../../../core/platform/present';
 
 const FOLDER = 'src/tools/adp-users/knowledge-scribbles/0.0.1/client';

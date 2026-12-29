@@ -5,24 +5,25 @@ import {
   type HeldSelect,
   type Item,
   type Live,
-  type MenuEntry,
   type Point,
-  type Presence,
   RELATION,
   type Selecting,
   type ToolHost,
   addsToSelection,
-  middleOf,
   onPlane,
   relate,
   selectingOf,
-  showMiddle,
   take,
   thingAt,
   useHeldSelect,
   useLive,
+  type Together,
+  useFindings,
+  useSelectionTold,
+  useSharing,
+  type Sharing,
 } from '../../../../../../core/client/portal/tool/kit';
-import { type Doc, type Together, documentOf } from '../opened';
+import { type Doc, documentOf } from '../opened';
 import { type Dispatch, type StateUpdater, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { type FoundTypes, typesOf, watchTypes } from '../types';
 import type { Banding } from '../drawn-structure';
@@ -34,7 +35,7 @@ import type { StructureDocument, StructureElement } from '../../document';
 import type { RefObject } from 'preact';
 
 /** What the other parts of the page take from here. */
-export interface StructureState {
+export interface StructureState extends Sharing {
   readonly selectedNote: DeepReadonly<StructureElement> | undefined;
   readonly selecting: Selecting;
   readonly doc: DeepReadonly<Doc>;
@@ -43,7 +44,6 @@ export interface StructureState {
   readonly startOn: (id: string) => (event: PointerEvent) => void;
   readonly no: 'The canvas cannot be changed.' | null;
   readonly run: (operation: (d: Doc) => string, typing?: boolean) => void;
-  readonly offered: () => MenuEntry[];
   readonly rename: Dispatch<StateUpdater<string | null>>;
   readonly renamingNow: RefObject<string | null>;
   readonly renaming: string | null;
@@ -57,8 +57,6 @@ export interface StructureState {
   readonly boxes: ReadonlyMap<string, Box>;
   readonly curves: ReadonlyMap<string, Curve>;
   readonly types: FoundTypes;
-  readonly shared: Presence | null;
-  readonly looked: () => void;
   readonly held: HeldSelect;
   readonly relating: boolean;
   readonly band: Banding | null;
@@ -70,7 +68,7 @@ export interface StructureState {
     height: number;
   };
   readonly placeOf: (x: number, y: number) => Point;
-  readonly findingOf: Map<string, string>;
+  readonly findingOf: ReadonlyMap<string, string>;
   readonly connect: (event: PointerEvent, from: End) => void;
 }
 
@@ -123,13 +121,6 @@ export function useStructureState({
       ),
     [item.id],
   );
-  useEffect(
-    () =>
-      together.watch(() => {
-        again(times => times + 1);
-      }),
-    [item.id],
-  );
   /* a Markdown document that a note shows comes later too */
   useEffect(
     () =>
@@ -138,9 +129,10 @@ export function useStructureState({
       }),
     [item.id],
   );
-  const shared = together.presence();
   const types = typesOf(host, item);
   const plane = useRef<HTMLDivElement>(null);
+  const sharing = useSharing(together, item, plane);
+  const { shared } = sharing;
   /* the figure or arrow whose label is typed in place, as it is this moment too: Enter ends it before the page is drawn
      again, and the blur of the field that follows then names nothing */
   const [renaming, rename] = useState<string | null>(null);
@@ -182,31 +174,7 @@ export function useStructureState({
     return { x: Math.round(on.x - moved.x), y: Math.round(on.y - moved.y) };
   };
   /* what this page marked, told to the others while the canvas is shared: elements and arrows by their ids */
-  useEffect(() => {
-    if (shared) {
-      together.report({ selection: [...selecting.ids] });
-    }
-  }, [!!shared, picked]);
-  const followed = shared?.following?.view;
-  useLayoutEffect(() => {
-    const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) {
-      showMiddle(surface, item.id, followed);
-    }
-  }, [followed?.x, followed?.y]);
-  const looked = (): void => {
-    if (!shared) {
-      return;
-    }
-    requestAnimationFrame(() => {
-      const surface = plane.current?.closest<HTMLElement>('.surf');
-      const view = surface && middleOf(surface);
-      if (view) {
-        together.report({ view });
-      }
-    });
-  };
-  useEffect(looked, [!!shared]);
+  useSelectionTold(together, shared, selecting.ids);
   /* what is wrong with the canvas is listed in the Problems window while it shows: in itself, and a type its source no
      longer has */
   const findings = [
@@ -222,24 +190,9 @@ export function useStructureState({
         )),
   ];
   const findingOf = new Map(findings.map(finding => [finding.id, finding.message]));
-  const told = findings.map(finding => `${finding.id} ${finding.message}`).join('\n');
-  useEffect(() => {
-    host.problems.report(
-      item,
-      findings.map(finding => ({
-        severity: 'warning',
-        message: finding.message,
-        select: () => {
-          pick(finding.id);
-        },
-      })),
-    );
-  }, [item.id, told]);
-  useEffect(
-    () => () => {
-      host.problems.report(item, []);
-    },
-    [item.id],
+  useFindings(
+    { host, item, pick },
+    findings.map(({ id, message }) => ({ message, element: id })),
   );
   /* changes the document and marks what the change answers; typing starts in what it added */
   const run = (operation: (d: Doc) => string, typing = false): void => {
@@ -255,10 +208,6 @@ export function useStructureState({
         rename(next);
       }
     });
-  };
-  const offered = (): MenuEntry[] => {
-    const entry = together.offer();
-    return entry ? ['-', entry] : [];
   };
   /* the notes, as every canvas has them; one of a Markdown document shows the text of that file, and is written there */
   const selectedNote = selecting.ids.length === 1 ? elementOf(doc, nth(selecting.ids, 0)) : undefined;
@@ -351,6 +300,7 @@ export function useStructureState({
     };
   }
   return {
+    ...sharing,
     selectedNote,
     selecting,
     doc,
@@ -359,7 +309,6 @@ export function useStructureState({
     startOn,
     no,
     run,
-    offered,
     rename,
     renamingNow,
     renaming,
@@ -368,8 +317,6 @@ export function useStructureState({
     boxes,
     curves,
     types,
-    shared,
-    looked,
     held,
     relating,
     band,

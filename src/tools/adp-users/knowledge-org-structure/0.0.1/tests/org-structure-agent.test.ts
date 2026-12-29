@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { OrgDocument } from '../document';
-import { findingsOf } from '../client/folds-lines-and-findings';
-import { unitOf } from '../client/operations';
+import { findingsOf } from '../format/folds-lines-and-findings';
+import { unitOf } from '../format/operations';
 import { userTools } from '../../../../../core/loader/set';
 import { nth, present } from '../../../../../core/platform/present';
 

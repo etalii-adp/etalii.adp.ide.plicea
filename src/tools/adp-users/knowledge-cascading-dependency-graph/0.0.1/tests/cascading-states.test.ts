@@ -1,10 +1,10 @@
-/* How the state of every element of a cascading dependency graph is worked out (client/cascade.ts): the share of its
+/* How the state of every element of a cascading dependency graph is worked out (format/cascade.ts): the share of its
    inputs that are still healthy, all of them 100%, against its knockout and warning thresholds (lower holds out longer); a critical element always red;
    an element without inputs green; and a graph that runs in a circle worked out to the same states in any order. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CascadingDocument, CascadingElement } from '../document';
-import { cascade, whySaid } from '../client/cascade';
+import { cascade, whySaid } from '../format/cascade';
 import { nth, present } from '../../../../../core/platform/present';
 
 const element = (id: string, more: Partial<CascadingElement> = {}): CascadingElement => ({

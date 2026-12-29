@@ -1,22 +1,12 @@
 /* Where the nodes and the notes of a mind map stand. */
-import type { DeepReadonly, Doing, MenuEntry, Presence } from '../../../../../core/client/portal/tool/kit';
+import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
 import { LINK_ICON_WIDTH } from '../../../../ide/ide-links/0.0.1/client/public';
 import { sizeOf } from './sizes';
-import { COLOURS, mapMode } from './operations';
+import { COLOURS, mapMode } from '../format/operations';
 import { nth } from '../../../../../core/platform/present';
 
 export const named = (word: string): string => nth(word, 0).toUpperCase() + word.slice(1);
-
-/* what a mind map asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  /* the entry "Collaborate" of its context menus, where the page offers one */
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /* the room between two nodes under each other, the room between a node and its branches, and the margin around the
    diagram; how high a node is comes of its text mode (sizes.ts) */

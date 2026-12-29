@@ -18,7 +18,7 @@ import {
   removeNote,
   setMapMode,
   setMode,
-} from './operations';
+} from '../format/operations';
 import {
   type DeepReadonly,
   type Shown,
@@ -28,9 +28,11 @@ import {
   removes,
   toolBy,
   typed,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode } from '../document';
-import { type Together, besides, laidOut, named } from './laid-out';
+import { besides, laidOut, named } from './laid-out';
 import { followNodes } from './follow';
 import type { VNode } from 'preact';
 import { noteMark, noteMarked } from './notes';
@@ -50,17 +52,7 @@ export const viewWith = ({
       View: shown =>
         MindMap({
           ...shown,
-          together: {
-            offer: () => host.collaboration.offer(shown.item),
-            presence: () => host.collaboration.presence(shown.item),
-            watch: changed => host.collaboration.watch(shown.item, changed),
-            report: what => {
-              host.collaboration.report(shown.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(shown.item, id);
-            },
-          },
+          together: togetherOf(host, shown.item),
         }),
       empty: () => ({ root: { id: newNodeId(), text: 'Central topic' } }),
       follow: followNodes,

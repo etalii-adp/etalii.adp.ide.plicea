@@ -6,7 +6,7 @@ import { behind, foundAt, tools } from './checks-shared.mjs';
 
 /* pages of their own that a tool writes as files, copied unchanged from where they are made: their scripts run in the
    page a person opens from the file, never in Plicea's, so what they draw is no template's */
-const OWN_PAGES = new Set(['src/tools/adp-users/knowledge-causal-loop-visualization/client/flow-page/template.ts']);
+const OWN_PAGES = new Set(['src/tools/adp-users/knowledge-causal-loop-visualization/format/flow-page/template.ts']);
 
 /* What a script draws is in the template file beside it. A script that sets the HTML of an element itself draws without
    one. */

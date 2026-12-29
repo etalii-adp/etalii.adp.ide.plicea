@@ -7,18 +7,21 @@ import {
   type HeldSelect,
   type Item,
   type MenuEntry,
-  type Presence,
   SELECT,
   type Selecting,
   type ToolHost,
   type ToolboxGroup,
   selectingOf,
-  showMiddle,
   useFollowed,
   useHeldSelect,
+  type Together,
+  useFindings,
+  useSelectionTold,
+  useSharing,
+  type Sharing,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { SvgBox } from '../../document';
-import { type Live, type SvgShown, type Together, type Typing, asksNoPicture, movedLive } from '../opened';
+import { type Live, type SvgShown, type Typing, asksNoPicture, movedLive } from '../opened';
 import type { Anchor } from '../drawing/draw';
 import { IDENTITY, type Point, inverse, times, writeTransform } from '../../format/matrix';
 import { type ReadSvg, measuredBy, readOf } from '../shared';
@@ -29,7 +32,7 @@ import type { SvgFinding } from '../../format/findings';
 import type { RefObject } from 'preact';
 
 /** What the other parts of the page take from here. */
-export interface SvgState {
+export interface SvgState extends Omit<Sharing, 'pointed'> {
   readonly doc: { readonly text: string } | null;
   readonly read: ReadSvg | null;
   readonly host: ToolHost;
@@ -58,7 +61,6 @@ export interface SvgState {
   readonly live: Live | null;
   readonly mark: (value: { key: string; segment: number } | null) => void;
   readonly typing: Typing | null;
-  readonly shared: Presence | null;
   readonly together: Together | undefined;
   readonly text: string;
   readonly marked: { key: string; segment: number } | null;
@@ -72,16 +74,9 @@ export interface SvgState {
 /** What the page of an SVG drawing keeps: what is selected, dragged and typed, and what the others look at. */
 export function useSvgState(shown: SvgShown): SvgState {
   const { host, item, doc, picked, pick, locked, change, way, choose, together, groups } = shown;
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(times => times + 1);
-      }),
-    [item.id],
-  );
-  const shared = together?.presence() ?? null;
   const plane = useRef<HTMLDivElement>(null);
+  const sharing = useSharing(together, item, plane);
+  const { shared } = sharing;
   const sheet = useRef<HTMLDivElement>(null);
   const paper = useRef<Paper | null>(null);
   /* what is selected as it was drawn last, which a change that is still being kept looks at */
@@ -115,40 +110,15 @@ export function useSvgState(shown: SvgShown): SvgState {
   const read = doc ? readOf(doc.text) : null;
   const document = read?.document;
   const findings = read?.findings ?? [];
-  useEffect(() => {
-    host.problems.report(
-      item,
-      findings.map(({ severity, message, line, element }) => ({
-        severity,
-        message: `${message} (line ${line})`,
-        ...(element === undefined
-          ? {}
-          : {
-              select: () => {
-                pick(element);
-              },
-            }),
-      })),
-    );
-  });
-  useEffect(
-    () => () => {
-      host.problems.report(item, []);
-    },
-    [item.id],
+  useFindings(
+    { host, item, pick },
+    findings.map(({ severity, message, line, element }) => ({
+      severity,
+      message: `${message} (line ${line})`,
+      element,
+    })),
   );
-  useEffect(() => {
-    if (shared) {
-      together?.report({ selection: [...selecting.ids] });
-    }
-  }, [!!shared, picked]);
-  const followed = shared?.following?.view;
-  useLayoutEffect(() => {
-    const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) {
-      showMiddle(surface, item.id, followed);
-    }
-  }, [followed?.x, followed?.y]);
+  useSelectionTold(together, shared, selecting.ids);
   /* the drawing is drawn before what lies over it is measured; what is dragged is shown where it would go */
   const text = doc?.text ?? '';
   useLayoutEffect(() => {
@@ -208,6 +178,7 @@ export function useSvgState(shown: SvgShown): SvgState {
     mark(null);
   }, [way, item.id]);
   return {
+    ...sharing,
     doc,
     read,
     host,
@@ -236,7 +207,6 @@ export function useSvgState(shown: SvgShown): SvgState {
     live,
     mark,
     typing,
-    shared,
     together,
     text,
     marked,

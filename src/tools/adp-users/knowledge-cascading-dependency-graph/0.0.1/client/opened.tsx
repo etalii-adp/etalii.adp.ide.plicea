@@ -18,22 +18,22 @@
    who takes part at the bottom, and a click on one of them follows where that one looks. */
 import type { VNode } from 'preact';
 import type { CascadingDocument } from '../document';
-import { BOX, toggleCritical } from './operations';
-import { STATES, whySaid } from './cascade';
+import { BOX, toggleCritical } from '../format/operations';
+import { STATES, whySaid } from '../format/cascade';
 import {
   Arrow,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
-  onPlane,
   type Shown,
   keyScope,
+  type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, colourOf } from './opened';
+import { viewWith, colourOf } from './opened';
 import { useCascading } from './use-cascading';
 import { namesIn } from '../../../../../core/platform/fields';
 import { nth } from '../../../../../core/platform/present';
@@ -79,7 +79,6 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     shared,
     renaming,
     rename,
-    renamingNow,
     plane,
     band,
     refused,
@@ -88,6 +87,9 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     run,
     everything,
     boxes,
@@ -103,37 +105,10 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     connect,
     pressElement,
     boxOf,
-    others,
   } = shown;
 
   const field = (element: string, name: string): VNode => (
-    <input
-      class="cdg-edit"
-      defaultValue={name}
-      aria-label="Name"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.stopPropagation();
-          typed(element, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          renamingNow.current = null;
-          rename(null);
-        } else {
-          event.stopPropagation();
-        }
-      }}
-      onBlur={event => {
-        if (renamingNow.current === element) {
-          typed(element, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={shown} element={element} name={name} typed={typed} look="cdg-edit" />
   );
   return (
     <div
@@ -149,11 +124,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -188,16 +159,8 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
             class={'dg cdg' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
             onPointerDownCapture={() => {
               if (refused) {
                 refuse(null);
@@ -321,17 +284,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
               );
             })}
             {refused ? <div class="cdg-refused">{refused}</div> : ''}
-            {shared ? (
-              <svg class="cdg-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}

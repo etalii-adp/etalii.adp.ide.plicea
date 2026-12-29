@@ -1,18 +1,18 @@
 import {
-  type Doing,
   type Item,
   type MenuEntry,
-  type Presence,
   type Tool,
   type ToolHost,
   draw,
+  type Together,
+  togetherOf,
 } from '../../../../../../core/client/portal/tool/kit';
-import { ticked } from './tasks';
+import { ticked } from '../format/tasks';
 import { type SharedSpecKit, type SpecKitDocument, sharedOfText, sharedText } from '../document';
 import { type VNode, h } from 'preact';
 import { present } from '../../../../../../core/platform/present';
 import { highlight } from '../../../../../base/library-designers/0.0.1/client/public';
-import type { Stage, Tab } from './project';
+import type { Stage, Tab } from '../format/project';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */
@@ -64,18 +64,6 @@ async function tick(host: ToolHost, owner: Item, path: string, lines: readonly n
   }
   host.shell.redraw();
 }
-
-const togetherOf = (host: ToolHost, item: Item): Together => ({
-  offer: () => host.collaboration.offer(item),
-  presence: () => host.collaboration.presence(item),
-  watch: changed => host.collaboration.watch(item, changed),
-  report: what => {
-    host.collaboration.report(item, what);
-  },
-  follow: id => {
-    host.collaboration.follow(item, id);
-  },
-});
 
 /* A Spec Kit item as a guest's page holds it, where it is shared: its files are those the host sent, and a tick is a
    change of its document, which the host saves. */
@@ -212,16 +200,6 @@ export interface SpecKitPage {
   keep: (look: Look) => void;
   /* the collaboration on the item, where the page offers one (spec 102) */
   together?: Together;
-}
-
-/* what the page offers of a collaboration on the item: the entry "Collaborate" of its context menu, what the others
-   are doing, and telling them what this page does */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
 }
 
 export const VIEWS = [

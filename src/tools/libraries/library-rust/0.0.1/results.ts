@@ -2,6 +2,7 @@
    from the JSON lines cargo writes with --message-format=json, what cargo itself refuses (a Cargo.toml it cannot
    read), and the results of the tests from what the test harness of Rust writes: each test by its path, its outcome,
    and of one that failed where it panicked, its message and what it wrote. */
+import { countsOf, type Outcome } from '../../library-code-runs/0.0.1/public';
 
 /** An error or warning of a build, where its file says it. */
 export interface BuildDiagnostic {
@@ -140,7 +141,7 @@ export function refusalOf(errors: string): BuildDiagnostic | null {
 }
 
 /** What came of one test. */
-export type Outcome = 'passed' | 'failed' | 'skipped';
+export type { Outcome };
 export interface TestResult {
   /* its full name: the target it is of (targets.ts, binaryOf) and its path, with a space between */
   readonly name: string;
@@ -172,10 +173,7 @@ export function partsOfName(fullName: string): { readonly binary: string; readon
 
 /** The counts of a run's results. */
 export const runOf = (results: readonly TestResult[], ms = 0): TestRun => ({
-  results,
-  passed: results.filter(one => one.outcome === 'passed').length,
-  failed: results.filter(one => one.outcome === 'failed').length,
-  skipped: results.filter(one => one.outcome === 'skipped').length,
+  ...countsOf(results),
   ms,
 });
 

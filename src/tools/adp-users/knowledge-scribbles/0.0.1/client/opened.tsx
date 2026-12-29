@@ -51,15 +51,15 @@ import type { ScribblesDocument, ScribblesObject } from '../document';
 import { Objects } from './objects.tsx';
 import type { VNode } from 'preact';
 import { liveOf } from './live';
-import { boundsOf, shapeAt, under } from './geometry';
+import { boundsOf, shapeAt, under } from '../format/geometry';
 import { type Left, type Pens, type Selects, type Texts, type Together, viewWith } from './opened/view-with';
 import { useLayers } from './opened/use-layers';
 import { useScribbles } from './opened/use-scribbles';
-import { colourOf } from './objects';
+import { colourOf } from './objects/letters';
 import { Anchors, Ends, Framed } from './opened/framed.tsx';
 import { CLICK, LIMITS, reachOf } from './opened';
 import { MEMO, SELECT } from './ways';
-import { dashesOf, said } from './geometry/traced';
+import { dashesOf, said } from '../format/geometry/traced';
 import { LinkIcon } from '../../../../ide/ide-links/0.0.1/client/public';
 import { nonZero, nth } from '../../../../../core/platform/present';
 

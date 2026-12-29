@@ -4,7 +4,7 @@ import { type FilePart, type Followed, type Named, followParts } from '../../../
 import type { CmlBox } from '../document';
 import type { CmlAtom, CmlBond } from '../format/read';
 import type { Target } from './operations';
-import { readOf } from './shared';
+import { readOf } from '../format/shared';
 import { atomKey, bondKey, moleculeKey } from '../format/edit/parts';
 
 export const followElements: Followed<CmlBox> = followParts<CmlBox>(({ text }) => {

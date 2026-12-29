@@ -14,10 +14,8 @@
    What is wrong in the file, and what of it is not shown here, is listed in the Problems. */
 import {
   type Collaborator,
-  type Doing,
   type HeldSelect,
   type KeyScope,
-  type MenuEntry,
   type Named,
   type Presence,
   type Shown,
@@ -25,6 +23,8 @@ import {
   type ToolboxGroup,
   pickedOf,
   toolBy,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { SvgBox } from '../document';
 import { type RefObject, type VNode, h } from 'preact';
@@ -44,14 +44,6 @@ import type { Placed } from './drawing/paper';
 import { type Handle, handleAt, handlesOf } from './operations';
 import type { PathPoint } from '../format/path-points';
 
-/* what an SVG drawing asks of a collaboration, for the document it shows (spec 102) */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 /* the props the template is drawn with */
 export type SvgShown = Shown<SvgBox> & { together?: Together; groups: readonly ToolboxGroup[] };
 
@@ -72,17 +64,7 @@ export const viewWith = ({
         h(SvgDrawing, {
           ...given,
           groups,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }) as VNode,
       empty: () => ({ text: newEmptyFile() }),
       onto: 'the drawing',

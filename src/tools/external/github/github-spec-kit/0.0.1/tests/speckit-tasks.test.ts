@@ -2,7 +2,7 @@
    and 5). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { promptOf, readTasks, ticked } from '../client/tasks';
+import { promptOf, readTasks, ticked } from '../format/tasks';
 import { nth } from '../../../../../../core/platform/present';
 
 const TASKS = [

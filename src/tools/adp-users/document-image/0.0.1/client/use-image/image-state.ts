@@ -1,7 +1,7 @@
 /* The picture that is open on its stage, what is selected on it, and how it is looked at. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Stage } from '../stage-class';
-import { type ImageShown, type Together, colourKept, useSession } from '../opened';
+import { type ImageShown, colourKept, useSession } from '../opened';
 import { type Look, NOTHING } from '../drawn-image';
 import {
   type Item,
@@ -12,8 +12,10 @@ import {
   idsOf,
   pickedOf,
   useHeldSelect,
+  type Together,
+  usePresence,
 } from '../../../../../../core/client/portal/tool/kit';
-import { MARK_LABELS, type Size, addMark, changeMark, crop, removeMarks, turnedSize } from '../operations';
+import { MARK_LABELS, type Size, addMark, changeMark, crop, removeMarks, turnedSize } from '../../format/operations';
 import type { Box, ImageDocument } from '../../document';
 import type { StageSays } from '../stage';
 import { fabric } from '../../../../../libraries/library-image/0.0.1/client/public';
@@ -68,15 +70,7 @@ export function useImageState(props: ImageShown): ImageState {
   const ready = !!worked;
   const draws = !session.moves;
   /* drawn again when what the others do in a collaboration of it changes */
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(count => count + 1);
-      }),
-    [item.id],
-  );
-  const shared = together?.presence() ?? null;
+  const shared = usePresence(together, item.id);
   const selected = useMemo(() => idsOf(picked).filter(id => doc.marks.some(mark => mark.id === id)), [picked, doc]);
   useEffect(() => {
     if (shared) {

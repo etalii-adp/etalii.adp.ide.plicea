@@ -12,25 +12,24 @@
    otherwise; an arrow that is selected alone has its two ends as handles, which lead it to another variable. */
 import type { VNode } from 'preact';
 import type { CausalLoopDocument } from '../document';
-import { below } from './operations';
-import { BOX } from './layout';
+import { below } from '../format/operations';
+import { BOX } from '../format/layout';
 import {
   Arrow,
   ArrowEnds,
   Leads,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
-  onPlane,
   type Shown,
   keyScope,
+  type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, CANVAS } from './opened';
-import type { Together } from './canvas-of';
 import { useCausalLoops } from './use-causal-loops';
 import { nth, present } from '../../../../../core/platform/present';
 
@@ -66,7 +65,6 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     shared,
     renaming,
     rename,
-    renamingNow,
     plane,
     band,
     relating,
@@ -75,6 +73,9 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     everything,
     boxes,
     arrows,
@@ -93,38 +94,11 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     loneLink,
     loneDrawn,
     boxOf,
-    others,
   } = shown;
 
   /* the field a name is typed in, in place of an element */
   const field = (element: string, name: string): VNode => (
-    <input
-      class="km-edit"
-      /* the name it starts with, not a value it is held to: the diagram is drawn again whenever another person moves
-         or changes something, and a value would put back the name the person is typing over */
-      defaultValue={name}
-      aria-label="Name"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.stopPropagation();
-          typed(element, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          renamingNow.current = null;
-          rename(null);
-        }
-      }}
-      onBlur={event => {
-        if (renamingNow.current === element) {
-          typed(element, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={shown} element={element} name={name} typed={typed} look="km-edit" />
   );
   return (
     <div
@@ -140,12 +114,7 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.km-loop,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -182,16 +151,8 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
             class={'dg km-loops' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
           >
             <svg>
               <Arrow />
@@ -344,17 +305,7 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
             ) : (
               ''
             )}
-            {shared ? (
-              <svg class="km-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}

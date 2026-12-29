@@ -13,7 +13,7 @@ import {
 import { newExampleFile } from '../disk/starter';
 import type { CascadingDocument } from '../document';
 import { followElements } from '../client/follow';
-import { rename } from '../client/operations';
+import { rename } from '../format/operations';
 
 /* the order of a list, as collaborate numbers it: what kept its id keeps its number, and what is new goes after */
 const ordersOf = (ids: readonly string[], was: ReadonlyMap<string, number>): number[] => {

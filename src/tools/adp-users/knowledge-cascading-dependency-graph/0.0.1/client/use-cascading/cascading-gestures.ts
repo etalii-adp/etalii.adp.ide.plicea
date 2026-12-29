@@ -1,7 +1,6 @@
 /* The layout of a cascading dependency graph, and its menus, keys and mouse. */
 import {
   type Change,
-  type Collaborator,
   type DeepReadonly,
   type Item,
   KEYS,
@@ -19,7 +18,7 @@ import {
   thingAt,
 } from '../../../../../../core/client/portal/tool/kit';
 import { type Line, type Placed, across, laidOut } from '../layout';
-import { type Cascaded, cascade } from '../cascade';
+import { type Cascaded, cascade } from '../../format/cascade';
 import { ARROWS, GREEN, WAYS } from '../opened';
 import {
   BOX,
@@ -35,7 +34,7 @@ import {
   rename as renameElement,
   toggleCritical,
   turn,
-} from '../operations';
+} from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 import { followElements } from '../follow';
 import type { CascadingDocument } from '../../document';
@@ -49,14 +48,13 @@ export interface CascadingGesturesParts {
   readonly height: number;
   readonly stateOf: (id: string) => Cascaded;
   readonly placeOf: (x: number, y: number) => Point;
-  readonly findingOf: Map<string, Finding>;
+  readonly findingOf: ReadonlyMap<string, Finding>;
   readonly actions: (element: string) => MenuEntry[];
   readonly typed: (element: string, text: string) => void;
   readonly keys: KeyScope;
   readonly connect: (event: PointerEvent, at: number, out: boolean) => void;
   readonly pressElement: (at: number) => (event: PointerEvent) => void;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly others: readonly Collaborator[];
 }
 
 /* what it is handed */
@@ -88,7 +86,6 @@ export function makeCascadingGestures(
     drawBand,
     refuse,
     relating,
-    shared,
   }: CascadingState,
 ): CascadingGesturesParts {
   const { boxes, lines, moved, width, height } = laidOut(doc);
@@ -322,7 +319,6 @@ export function makeCascadingGestures(
       ? { x: line.bounds.x, y: line.bounds.y - 6, width: line.bounds.width, height: line.bounds.height + 12 }
       : undefined;
   };
-  const others = shared?.others ?? [];
   return {
     boxes,
     lines,
@@ -337,6 +333,5 @@ export function makeCascadingGestures(
     connect,
     pressElement,
     boxOf,
-    others,
   };
 }

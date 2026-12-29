@@ -23,17 +23,17 @@ export function useStructuralFormula({
   groups,
 }: FormulaShown): DrawnStructuralFormula {
   const formulaState = useFormulaState({ together, item, doc, way, locked, choose, picked, pick, change, host });
-  const { read, moving, plane, selecting, held, shared, band } = formulaState;
+  const { read, moving, plane, selecting, held, shared, band, pointed, away, looked, unfollow } = formulaState;
   if (!doc || !read) {
     return { stop: 0 as const };
   }
   const formulaGestures = makeFormulaGestures(
-    { locked, way, change, host, item, picked, pick, doc, together, read },
+    { locked, way, change, host, item, picked, pick, doc, read },
     formulaState,
   );
   const { chosen, drawn, press, whole, clicked, over } = formulaGestures;
-  const { framed, keys, menu, pointed, away, looked, unfollow, boxOf } = makeFormulaOperations(
-    { doc, locked, groups, choose, host, item, pick, together, read },
+  const { framed, keys, menu, boxOf } = makeFormulaOperations(
+    { doc, locked, groups, choose, host, item, pick, read },
     formulaState,
     formulaGestures,
   );
@@ -48,7 +48,6 @@ export function useStructuralFormula({
     erasing: chosen.what === ERASE,
     framed,
     shared,
-    others: shared?.others ?? [],
     held,
     plane,
     press,

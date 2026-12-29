@@ -1,17 +1,17 @@
 /* Pressing on a Scribbles canvas, and finishing what was drawn there. */
 import { type Acting, CLICK, type Pointers, type Rubbing, SNAP, begins, changeOf, ties } from '../../opened';
-import { endOn, under } from '../../geometry';
-import { touched } from '../../geometry/touched';
+import { endOn, under } from '../../../format/geometry';
+import { touched } from '../../../format/geometry/touched';
 import {
   addsToSelection,
   joined as besides,
   menuAfterPress,
   moveButton,
 } from '../../../../../../../core/client/portal/tool/kit';
-import { addLine, setBend, setEnd } from '../../operations/looks-and-lines';
+import { addLine, setBend, setEnd } from '../../../format/operations/looks-and-lines';
 import { ignored } from '../../../../../../../core/log';
 import { type Eraser, MEMO, SELECT } from '../../ways';
-import type { LineLook } from '../../operations/shapes';
+import type { LineLook } from '../../../format/operations/shapes';
 import type { ScribblesDocument, ScribblesEnd } from '../../../document';
 import type { Deed } from '../words-of-scribbles';
 import type { ScribblesChosen } from './scribbles-chosen';

@@ -19,7 +19,7 @@ export interface SankeyNode {
   id: string;
   /* what its label says; its id where it is empty */
   name: string;
-  /* a word of the palette (client/operations.ts, PALETTE) or a colour written as #rrggbb; grey where none */
+  /* a word of the palette (format/operations.ts, PALETTE) or a colour written as #rrggbb; grey where none */
   color?: string;
   /* a line shown under its value */
   note?: string;

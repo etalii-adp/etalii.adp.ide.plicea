@@ -2,7 +2,7 @@
 import { followElements } from '../follow';
 import { COLOURS, OFFERED, TYPES, type TableShown } from '../parts';
 import { type VNode, h } from 'preact';
-import { type Shown, type Tool, toolBy } from '../../../../../../core/client/portal/tool/kit';
+import { type Shown, type Tool, toolBy, togetherOf } from '../../../../../../core/client/portal/tool/kit';
 import type { KnowledgeTableDocument, TablePropertyKind } from '../../document';
 import {
   type Doc,
@@ -15,16 +15,15 @@ import {
   removing,
   showsView,
   tables,
-  togetherOf,
   viewOf,
 } from './relations';
 import { useLinked, withElements } from '../linked';
 import { addRow, aheadOf, attempted } from './property-rows';
 import { keptIds } from '../../../../../../core/platform/ids';
 import { useEffect } from 'preact/hooks';
-import { addRowNamed, relateByIds } from '../operations';
-import { type Outcome, activeView, addView, freshId, switchView } from '../operations/views-and-filters';
-import { addItem, deleteRows } from '../operations/rows';
+import { addRowNamed, relateByIds } from '../../format/operations';
+import { type Outcome, activeView, addView, freshId, switchView } from '../../format/operations/views-and-filters';
+import { addItem, deleteRows } from '../../format/operations/rows';
 import { linkableFrom } from '../sheet/cells';
 import { leading, nth } from '../../../../../../core/platform/present';
 import { rowSheet } from './row-sheet';

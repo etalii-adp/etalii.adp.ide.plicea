@@ -2,7 +2,7 @@
    the entries of one state (Prepared, Processing, Processed), and a search of the type and the prompt, ignoring case
    (Peter, 2026-12-12: the tabs take the place of the filter's conditions). It is a person's view of the queue: it is
    never written into the file, and the page keeps it in the browser by the queue's item. */
-import type { Entry, EntryState, Queue } from './queue';
+import type { Entry, EntryState, Queue } from '../format/queue';
 
 export type QueueTab = 'all' | EntryState;
 /* how the Type column orders the rows: as the file has them, or by type, up or down */

@@ -36,7 +36,7 @@ import {
   removeNode,
   turn,
   whyNotDependency,
-} from '../../client/operations';
+} from '../../format/operations';
 import { leading, nth } from '../../../../../../core/platform/present';
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [

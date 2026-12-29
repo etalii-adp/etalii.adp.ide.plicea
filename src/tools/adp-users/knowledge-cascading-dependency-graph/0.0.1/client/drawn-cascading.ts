@@ -1,6 +1,5 @@
 /* What is handed to the drawing of a cascading dependency graph. */
 import type {
-  Collaborator,
   DeepReadonly,
   HeldSelect,
   Item,
@@ -9,14 +8,14 @@ import type {
   Point,
   Presence,
   ToolHost,
+  Together,
 } from '../../../../../core/client/portal/tool/kit';
-import type { Together } from './opened';
 import type { CascadingDocument } from '../document';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Line, Placed } from './layout';
-import type { Cascaded } from './cascade';
-import type { Finding } from './operations';
+import type { Cascaded } from '../format/cascade';
+import type { Finding } from '../format/operations';
 
 /* what Cascading is drawn with (useCascading) */
 export type DrawnCascading =
@@ -53,6 +52,9 @@ export type DrawnCascading =
         key: (event: KeyboardEvent) => boolean;
       };
       looked: () => void;
+      pointed: (event: PointerEvent) => void;
+      away: () => void;
+      unfollow: (event: PointerEvent) => void;
       run: (operation: (doc: CascadingDocument) => string, typing?: boolean) => void;
       everything: (place: Point) => MenuEntry[];
       boxes: Placed[];
@@ -61,12 +63,11 @@ export type DrawnCascading =
       height: number;
       stateOf: (id: string) => Cascaded;
       placeOf: (x: number, y: number) => Point;
-      findingOf: Map<string, Finding>;
+      findingOf: ReadonlyMap<string, Finding>;
       actions: (element: string) => MenuEntry[];
       typed: (element: string, text: string) => void;
       keys: KeyScope;
       connect: (event: PointerEvent, at: number, out: boolean) => void;
       pressElement: (at: number) => (event: PointerEvent) => void;
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-      others: readonly Collaborator[];
     };

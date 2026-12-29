@@ -6,7 +6,7 @@
 import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { TimelineDocument } from '../../document';
-import { isId, newId } from '../../client/operations';
+import { isId, newId } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 
 export type TimelineObject =

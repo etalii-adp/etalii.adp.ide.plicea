@@ -13,13 +13,12 @@ import { SheetPlane } from '../sheet.tsx';
 import type { Step } from '../../public';
 import {
   LevelHead,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
   type Tool,
   type ToolboxGroup,
   keyScope,
+  Others,
 } from '../../../../../../core/client/portal/tool/kit';
 import { sheetTool } from './editor';
 
@@ -41,7 +40,7 @@ const DrawnSheetView = ({ form, look, ...shown }: SheetShown & { form: SheetForm
   if (f.stop === 0) {
     return <div class={`tool ${name}`}></div>;
   }
-  const { sheet, origin, shared, others } = f;
+  const { sheet, origin, shared } = f;
   const { width, height } = origin;
   /* the cards shown as one of the views of the form are drawn as such: their steps as code */
   const asText = sheet.cards.filter(card => f.viewOf(card.id) !== 'notation');
@@ -105,17 +104,7 @@ const DrawnSheetView = ({ form, look, ...shown }: SheetShown & { form: SheetForm
               </div>
             ))}
             {f.empty ? <div class="mm-hint">{look.hint}</div> : null}
-            {shared ? (
-              <svg class={`${name}-others`} id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(f.boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={f.boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={f.follow} /> : null}

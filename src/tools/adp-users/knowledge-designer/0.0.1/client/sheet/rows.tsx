@@ -3,12 +3,12 @@
    which says how many, sets one property for all of them, deletes them and clears the selection; and the line of the
    calculations under the rows, and under those of every group. */
 import type { VNode } from 'preact';
-import { moveRow } from '../operations/rows';
-import { calculate, removeCalculation } from '../operations';
-import { SORTED } from '../operations/property-types';
+import { moveRow } from '../../format/operations/rows';
+import { calculate, removeCalculation } from '../../format/operations';
+import { SORTED } from '../../format/operations/property-types';
 import type { ColumnLook } from './columns';
 import { dragAmong, menuUnder, wasDragged, type Of } from '../parts';
-import { calculated, calculationsOf } from '../query';
+import { calculated, calculationsOf } from '../../format/query';
 import type { MenuEntry } from '../../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { type Property, type Row, beforeOf, rowLines, calledOf, useRowLead, useSums, settersOf } from './rows';

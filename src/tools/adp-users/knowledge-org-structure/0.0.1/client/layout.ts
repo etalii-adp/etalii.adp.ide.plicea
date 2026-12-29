@@ -6,7 +6,7 @@
    units that face each other. Nothing here draws. */
 import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { OrgDocument } from '../document';
-import { treeOf, under, unitOf } from './operations';
+import { treeOf, under, unitOf } from '../format/operations';
 import { nth, present } from '../../../../../core/platform/present';
 
 /* a unit is 184 by 56; units side by side are 20 apart, and a unit is 48 above the units under it */

@@ -245,8 +245,3 @@
   font-size: 12px;
   pointer-events: none;
 }
-/* what the others do while the workflow is shared (spec 102): above the cards, and in the way of no pointer */
-.gha > svg.gha-others {
-  z-index: 4;
-  pointer-events: none;
-}

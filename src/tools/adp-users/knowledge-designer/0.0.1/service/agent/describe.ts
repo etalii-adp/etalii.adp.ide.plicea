@@ -12,7 +12,7 @@ import {
   type TableProperty,
 } from '../../document';
 import { textArg } from '../../../../../../core/platform/service/agent-kit';
-import { holdsMany, titleOf } from '../../client/query/values';
+import { holdsMany, titleOf } from '../../format/query/values';
 
 /* the most rows the table in words lists */
 const MOST_ROWS = 500;

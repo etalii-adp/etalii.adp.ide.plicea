@@ -1,4 +1,5 @@
 /* What the page of a prompt queue keeps, and the operations on its prompts. */
+import { usePresence } from '../../../../../../core/client/portal/tool/kit';
 import { type Dispatch, type StateUpdater, useEffect, useRef, useState } from 'preact/hooks';
 import {
   type Entry,
@@ -10,10 +11,10 @@ import {
   movedEntries,
   readQueue,
   removedEntries,
-} from '../queue';
+} from '../../format/queue';
 import { type QueueFilter, STATE_NAMES, filtering, shownOf, sorting } from '../filter';
-import { type QueuePage, type Together, entries, prompts, sharedId } from '../opened';
-import type { Collaborator, MenuEntry, Presence } from '../../../../../../core/client/portal/tool/kit';
+import { type QueuePage, entries, prompts, sharedId } from '../opened';
+import type { Collaborator, MenuEntry, Presence, Together } from '../../../../../../core/client/portal/tool/kit';
 import { leading } from '../../../../../../core/platform/present';
 import type { RefObject } from 'preact';
 
@@ -92,15 +93,7 @@ export function useQueueState(page: QueuePage): QueueState {
   const list = useRef<HTMLDivElement>(null);
   /* the others, where the queue is shared: drawn again as they come and go, told what this page selects */
   const { together } = page;
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(times => times + 1);
-      }),
-    [together],
-  );
-  const shared = together?.presence() ?? null;
+  const shared = usePresence(together, together);
   useEffect(() => {
     if (shared) {
       together?.report({ selection: selected.map(sharedId) });

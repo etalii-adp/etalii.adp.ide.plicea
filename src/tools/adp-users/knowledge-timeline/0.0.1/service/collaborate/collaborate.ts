@@ -3,7 +3,7 @@
    network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { isTimeline, TIMELINE_LINES, timelineDocOf, timelineSharedOf, type TimelineObject } from './objects';
-import { needsIds } from '../../client/operations';
+import { needsIds } from '../../format/operations';
 import type { TimelineDocument } from '../../document';
 import { form as disk } from '../../disk/disk';
 

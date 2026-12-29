@@ -73,13 +73,6 @@
   height: 22px;
   border-radius: 6px;
 }
-/* what the others do while the diagram is shared (spec 102): above the variables, and in the way of no pointer */
-.km-loops > svg.km-others {
-  z-index: 4;
-}
-.km-loops .km-others path {
-  opacity: 1;
-}
 /* the dashed lines from the mark of a loop that is held down to the middle of each arrow it runs through */
 .km-loops line.km-pull {
   stroke: var(--accent);

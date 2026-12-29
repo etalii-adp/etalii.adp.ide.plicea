@@ -86,10 +86,10 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
 
     /* the tests of every project, in the view the example adds */
     await page.locator('button:has-text("Tests")').first().click();
-    await page.locator('#doc .pt-row.pt-test').first().waitFor(LONG);
+    await page.locator('#doc .ct-row.ct-test').first().waitFor(LONG);
     await shot(page, '5-tests');
     await page.getByRole('button', { name: 'Run All' }).click();
-    const counts = page.locator('#doc .pt-counts');
+    const counts = page.locator('#doc .ct-counts');
     await counts.filter({ hasText: /76 passed/ }).waitFor(LONG);
     await shot(page, '6-tested');
     assert(/0 failed/.test(await counts.innerText()), 'no test failed');
@@ -182,9 +182,9 @@ await test('a Python project of its own is installed, compiled, run and tested',
     await shot(page, 'collector-3-run');
 
     await page.locator('button:has-text("Tests")').first().click();
-    await page.locator('#doc .pt-row.pt-test').first().waitFor(LONG);
+    await page.locator('#doc .ct-row.ct-test').first().waitFor(LONG);
     await page.getByRole('button', { name: 'Run All' }).click();
-    const counts = page.locator('#doc .pt-counts');
+    const counts = page.locator('#doc .ct-counts');
     await counts.filter({ hasText: /46 passed/ }).waitFor(LONG);
     assert(/0 failed/.test(await counts.innerText()), 'no test failed');
     await shot(page, 'collector-4-tested');

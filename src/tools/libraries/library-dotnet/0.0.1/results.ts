@@ -3,6 +3,7 @@
    and the results of the tests from the Visual Studio test results file (.trx) the TRX logger writes, which every test
    framework of .NET writes the same way: each test by its name, its outcome, how long it took, and of one that failed
    its message and stack trace. */
+import type { Outcome } from '../../library-code-runs/0.0.1/public';
 import { attributeOf, elementsOf, readXml, textOf, type XmlElement } from '../../library-xml/0.0.1/public';
 import { present, nonEmpty } from '../../../../core/platform/present';
 
@@ -61,7 +62,7 @@ export function diagnosticsOf(output: string): BuildDiagnostic[] {
 }
 
 /** What came of one test. */
-export type Outcome = 'passed' | 'failed' | 'skipped';
+export type { Outcome };
 export interface TestResult {
   /* the name the runner reports it under: Namespace.Class.Method, and the arguments of a theory's case after it */
   readonly name: string;

@@ -23,8 +23,8 @@ export function useSankey({
   const sankeyState = useSankeyState({
     together,
     item,
-    naming,
-    name,
+    renaming: naming,
+    rename: name,
     way,
     locked,
     choose,
@@ -50,22 +50,23 @@ export function useSankey({
     refused,
     findingOf,
     looked,
+    pointed,
+    away,
+    unfollow,
   } = sankeyState;
   const sankeyOperations = makeSankeyOperations({ doc, host, item, locked, change }, sankeyState);
-  const { laid, typedIn, stopTyping } = sankeyOperations;
-  const { keys, menu, pressNode, boxOf, pointed, away, unfollow } = makeSankeyGestures(
-    { locked, choose, doc, pick, picked, host, together },
+  const { laid, typedIn } = sankeyOperations;
+  const { keys, menu, pressNode, boxOf } = makeSankeyGestures(
+    { locked, choose, doc, pick, picked, host },
     sankeyState,
     sankeyOperations,
   );
   return {
     laid,
     shared,
-    others: shared?.others ?? [],
     renaming,
     rename,
     typedIn,
-    stopTyping,
     renamingNow,
     plane,
     band,

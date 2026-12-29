@@ -1,7 +1,7 @@
 /* What the canvas of an SVG drawing does: drawing, choosing, moving, sizing and typing. */
 import { type DrawnSvgDrawing, type SvgShown, pageHandles, toPageMatrix, topKeys } from './opened';
 import { IDENTITY, writeTransform } from '../format/matrix';
-import { SELECT, joined, middleOf as sightOf, pickedOf } from '../../../../../core/client/portal/tool/kit';
+import { SELECT, joined, pickedOf } from '../../../../../core/client/portal/tool/kit';
 import { isGroup, nameOf } from '../format/read';
 import { POINTS, drawsNew } from './toolbox';
 import { turnHandle } from './operations';
@@ -32,6 +32,9 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
     live,
     typing,
     shared,
+    away,
+    looked,
+    unfollow,
     together,
     sheet,
   } = svgState;
@@ -126,28 +129,9 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
       type(null);
     },
     pointed,
-    away: () => {
-      if (shared) {
-        together?.report({ pointer: null });
-      }
-    },
-    looked: () => {
-      if (shared) {
-        requestAnimationFrame(() => {
-          const surface = plane.current?.closest<HTMLElement>('.surf');
-          const at = surface && sightOf(surface);
-          if (at) {
-            together?.report({ view: at });
-          }
-        });
-      }
-    },
-    /* a page that moves its surface itself follows no one */
-    unfollow: (event: PointerEvent) => {
-      if (shared?.following && !(event.target as Element).closest('.co-row')) {
-        together?.follow(null);
-      }
-    },
+    away,
+    looked,
+    unfollow,
     follow: (id: string | null) => together?.follow(id),
     pageBox,
   };

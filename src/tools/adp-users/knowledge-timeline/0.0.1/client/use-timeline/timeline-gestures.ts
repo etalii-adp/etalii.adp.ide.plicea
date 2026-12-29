@@ -1,9 +1,8 @@
 /* Where the events of a timeline stand, and the mouse on them. */
 import { GRID, type Laid, type Placed, placed } from '../layout';
-import type { Finding } from '../arrange-and-check';
+import type { Finding } from '../../format/arrange-and-check';
 import {
   type Change,
-  type Collaborator,
   type DeepReadonly,
   type Point,
   type ToolHost,
@@ -15,12 +14,12 @@ import {
   take,
   thingAt,
 } from '../../../../../../core/client/portal/tool/kit';
-import { SELF, addRelated, elementAt, elementKey, placeOfId, relate, resize } from '../operations';
+import { SELF, addRelated, elementAt, elementKey, placeOfId, relate, resize } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 import { connectionPath, into, outOf } from '../opened';
 import { followElements } from '../follow';
 import type { TimelineDocument, TimelineElement } from '../../document';
-import { hasClock, readTime, textLike } from '../times';
+import { hasClock, readTime, textLike } from '../../format/times';
 import type { TimelineState } from './timeline-state';
 
 /** What the other parts of the page take from here. */
@@ -32,7 +31,7 @@ export interface TimelineGesturesParts {
     readonly label?: string;
   }>;
   readonly boxes: Placed[];
-  readonly findingOf: Map<string, Finding>;
+  readonly findingOf: ReadonlyMap<string, Finding>;
   readonly placeOf: (x: number, y: number) => { time: number; row: number };
   readonly typed: (key: string, text: string) => void;
   readonly relateFrom: (event: PointerEvent, at: number, backwards: boolean) => void;
@@ -42,7 +41,6 @@ export interface TimelineGesturesParts {
   readonly hint: (element: DeepReadonly<TimelineElement>) => string;
   readonly lone: number;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly others: readonly Collaborator[];
 }
 
 /* what it is handed */
@@ -59,20 +57,7 @@ interface TimelineGesturesPartsGiven {
 /** Where the events of a timeline stand, and the mouse on them. */
 export function makeTimelineGestures(
   { locked, change, pick, host, kept, doc, laid }: TimelineGesturesPartsGiven,
-  {
-    findings,
-    plane,
-    renamingNow,
-    rename,
-    drawnNow,
-    run,
-    drawBand,
-    selecting,
-    renaming,
-    relating,
-    live,
-    shared,
-  }: TimelineState,
+  { findings, plane, renamingNow, rename, drawnNow, run, drawBand, selecting, renaming, relating, live }: TimelineState,
 ): TimelineGesturesParts {
   const boxes = doc.elements.map(element => placed(laid, element));
   const connections = doc.connections ?? [];
@@ -226,7 +211,6 @@ export function makeTimelineGestures(
     const box = nth(boxes, at);
     return { x: box.left - 4, y: box.middle - GRID.box / 2 - 4, width: box.right - box.left + 8, height: GRID.box + 8 };
   };
-  const others = shared?.others ?? [];
   return {
     connections,
     boxes,
@@ -240,6 +224,5 @@ export function makeTimelineGestures(
     hint,
     lone,
     boxOf,
-    others,
   };
 }

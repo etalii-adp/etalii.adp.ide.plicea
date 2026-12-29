@@ -4,15 +4,14 @@
    splice of the text of the .yml file (format/edit.ts) through the editor of the page, one step of Undo. */
 import type { RefObject, VNode } from 'preact';
 import {
-  type Collaborator,
-  type Doing,
   type HeldSelect,
   type KeyScope,
-  type MenuEntry,
   type Presence,
   type Shown,
   type Tool,
   toolBy,
+  type Together,
+  togetherOf,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { WorkflowBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
@@ -44,17 +43,7 @@ export const viewWith = ({ WorkflowCanvas }: { WorkflowCanvas: (props: WorkflowS
       View: given =>
         WorkflowCanvas({
           ...given,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }),
       empty: () => ({ text: newEmptyFile('Workflow') }),
       follow: followElements,
@@ -78,14 +67,6 @@ export const viewWith = ({ WorkflowCanvas }: { WorkflowCanvas: (props: WorkflowS
 
 /* ---- what the canvas works out and does while it shows: its template (opened.tsx) draws what this answers ------- */
 
-/* what a canvas asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 /* the props the template is drawn with */
 export type WorkflowShown = Shown<WorkflowBox> & { together?: Together };
 
@@ -131,12 +112,10 @@ export interface DrawnWorkflow {
   workflow: Workflow;
   laid: Laid;
   shared: Presence | null;
-  others: readonly Collaborator[];
   renaming: string | null;
   rename: (element: string | null) => void;
   nameOf: (element: string) => string;
   typedIn: (element: string, name: string) => void;
-  stopTyping: () => void;
   renamingNow: RefObject<string | null>;
   plane: RefObject<HTMLDivElement | null>;
   band: string | null;
@@ -153,7 +132,7 @@ export interface DrawnWorkflow {
     band: (elements: readonly string[], adds: boolean) => void;
     key: (event: KeyboardEvent) => boolean;
   };
-  findingOf: Map<string, Finding>;
+  findingOf: ReadonlyMap<string, Finding>;
   keys: KeyScope;
   menu: (event: MouseEvent) => void;
   press: (element: string, job?: string, step?: Step) => (event: PointerEvent) => void;

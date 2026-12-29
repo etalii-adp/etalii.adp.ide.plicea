@@ -89,14 +89,6 @@
   opacity: 1;
 }
 
-/* what the others do while the mind map is shared (spec 102): above the nodes, and in the way of no pointer */
-.km-mind > svg.km-others {
-  z-index: 4;
-}
-.km-mind .km-others path {
-  opacity: 1;
-}
-
 /* The text modes of a node (document.ts): compact cuts what it says short on one line, expanded shows all of it on one
    line, and multiline wraps it, with the line breaks it was typed with, as high as that takes. */
 .km-mind .kn[data-mode='multiline'] {

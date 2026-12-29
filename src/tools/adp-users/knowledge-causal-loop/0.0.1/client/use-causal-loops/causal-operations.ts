@@ -1,4 +1,4 @@
-/* What a person does with a causal loop diagram, by its menus and its keys, and what is wrong in it. */
+/* What a person does with a causal loop diagram, by its menus and its keys. */
 import {
   type Change,
   type DeepReadonly,
@@ -9,7 +9,7 @@ import {
   type ToolHost,
   canvasKeys,
 } from '../../../../../../core/client/portal/tool/kit';
-import { type Finding, cycleKey, cycleName, findingsOf, idsOfCycle, loopState } from '../loops';
+import { cycleKey, cycleName, idsOfCycle, loopState } from '../../format/loops';
 import {
   flipCurve,
   invertLink,
@@ -19,8 +19,7 @@ import {
   removeVariable,
   setLoopCycle,
   unturnable,
-} from '../operations';
-import { useEffect } from 'preact/hooks';
+} from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 import { WAYS } from '../opened';
 import type { CausalLoopDocument } from '../../document';
@@ -29,7 +28,6 @@ import type { CausalState } from './causal-state';
 
 /** What the other parts of the page take from here. */
 export interface CausalOperations {
-  readonly findingOf: Map<string, Finding>;
   readonly pulledArrows: number[];
   readonly actions: (element: string) => MenuEntry[];
   readonly typed: (element: string, text: string) => void;
@@ -40,16 +38,15 @@ export interface CausalOperations {
 interface CausalOperationsGiven {
   readonly host: ToolHost;
   readonly item: Item;
-  readonly pick: (element: string) => void;
   readonly locked: boolean;
   readonly change: Change<CausalLoopDocument>;
   readonly choose: ((way: string) => void) | undefined;
   readonly doc: DeepReadonly<CausalLoopDocument>;
 }
 
-/** What a person does with a causal loop diagram, by its menus and its keys, and what is wrong in it. */
-export function useCausalOperations(
-  { host, item, pick, locked, change, choose, doc }: CausalOperationsGiven,
+/** What a person does with a causal loop diagram, by its menus and its keys. */
+export function makeCausalOperations(
+  { host, item, locked, change, choose, doc }: CausalOperationsGiven,
   { cycles, causes }: CausalLayoutParts,
   { no, run, pulling, selecting, offered, rename, renamingNow, renaming }: CausalState,
 ): CausalOperations {
@@ -78,33 +75,6 @@ export function useCausalOperations(
       },
     ];
   };
-  /* what is wrong with the diagram, and what with each element of it */
-  const findings = findingsOf(doc);
-  const findingOf = new Map<string, Finding>();
-  for (const finding of findings) {
-    if (!findingOf.has(finding.element)) {
-      findingOf.set(finding.element, finding);
-    }
-  }
-  /* they are listed in the Problems tool window while the diagram shows, and picking one there selects what it is about */
-  useEffect(() => {
-    host.problems.report(
-      item,
-      findings.map(finding => ({
-        severity: finding.severity,
-        message: finding.message,
-        select: () => {
-          pick(finding.element);
-        },
-      })),
-    );
-  });
-  useEffect(
-    () => () => {
-      host.problems.report(item, []);
-    },
-    [item.id],
-  );
   /* the dashed lines from the mark of the loop that is held down to the middle of each arrow it runs through */
   const pulled = pulling !== null && doc.loops[pulling] ? loopState(doc, pulling) : null;
   const pulledArrows = pulled ? [...(pulled.links ?? []), ...pulled.against] : [];
@@ -290,5 +260,5 @@ export function useCausalOperations(
   };
   /* the keys of the diagram, as every canvas has them (keys.ts) */
   const keys = canvasKeys({ selecting, actions, renaming, ways: WAYS, locked, choose });
-  return { findingOf, pulledArrows, actions, typed, keys };
+  return { pulledArrows, actions, typed, keys };
 }

@@ -13,7 +13,7 @@ import {
   setMatch,
   ungroup,
   unsetGroup,
-} from '../operations/groups-and-columns';
+} from '../../format/operations/groups-and-columns';
 import {
   type Outcome,
   addCondition,
@@ -23,7 +23,7 @@ import {
   removeCondition,
   removeSort,
   setSortDirection,
-} from '../operations/views-and-filters';
+} from '../../format/operations/views-and-filters';
 import { GONE_PROPERTY, propertiesAs } from './drawn-table';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { Condition } from './condition.tsx';
@@ -31,8 +31,8 @@ import { Handle } from '../parts.tsx';
 import type { Property } from './property-rows';
 import { moveAmong, useEditorPopup } from './use-editor-popup';
 import { nth } from '../../../../../../core/platform/present';
-import { comparisonsOf } from '../query/rows';
-import { NO_VALUE, type TableGroup, groupable } from '../query/groups';
+import { comparisonsOf } from '../../format/query/rows';
+import { NO_VALUE, type TableGroup, groupable } from '../../format/query/groups';
 
 /* The conditions of a view, or of a group of them: whether all have to match or any one is enough, each condition
    and each group in it, and what adds one. A group is in a group as deep as the table allows, and no deeper. */

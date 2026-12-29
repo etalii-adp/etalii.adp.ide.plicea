@@ -5,18 +5,19 @@ import type {
   KeyScope,
   MenuEntry,
   Presence,
+  Together,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { KnowledgeTableDocument, TableFilter, TableOperator, TableRow } from '../../document';
 import type { Doc } from './relations';
 import type { Property } from './property-rows';
-import type { Compared, Outcome } from '../operations/views-and-filters';
-import { type Of, type TableShown, type Together, type View, signOf } from '../parts';
+import type { Compared, Outcome } from '../../format/operations/views-and-filters';
+import { type Of, type TableShown, type View, signOf } from '../parts';
 import type { RefObject, VNode } from 'preact';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { ColumnLook } from '../sheet/columns';
-import { KEYS, type Named, type TableValue, held, listOf, saidOf } from '../query/values';
-import { comparesNothing } from '../query/rows';
-import type { NestedRow, TableGroup } from '../query/groups';
+import { KEYS, type Named, type TableValue, held, listOf, saidOf } from '../../format/query/values';
+import { comparesNothing } from '../../format/query/rows';
+import type { NestedRow, TableGroup } from '../../format/query/groups';
 
 export type Row = DeepReadonly<TableRow>;
 

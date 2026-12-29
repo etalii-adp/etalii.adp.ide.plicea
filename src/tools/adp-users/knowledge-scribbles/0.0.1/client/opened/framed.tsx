@@ -1,11 +1,11 @@
 /* The frame around what is chosen, the ends of a line, and where it can be tied. */
-import { type Frame, HANDLES } from '../geometry/touched';
+import { type Frame, HANDLES } from '../../format/geometry/touched';
 import type { VNode } from 'preact';
 import { ANCHOR, useEnds, useFramed } from '../opened';
-import { said } from '../geometry/traced';
-import { handleAt } from '../geometry/erased';
+import { said } from '../../format/geometry/traced';
+import { handleAt } from '../../format/geometry/erased';
 import { DEFAULTS, type ScribblesLine, type ScribblesShape } from '../../document';
-import { type Among, anchorsOf } from '../geometry';
+import { type Among, anchorsOf } from '../../format/geometry';
 
 /* The frame of what is selected (research R13): around its box, as far from it as the line of a single stroke reaches
    and a little more, turned as the frame is, and as thin at every zoom. With handles it has eight that scale it, at

@@ -1,5 +1,6 @@
 /* What the storage says of links, conversations and how the documents of a window are shown. */
 import type { Item } from './items';
+export type { DeepReadonly } from '../../platform/shapes';
 
 /* one thing said in a conversation with the agent: by the user or by the agent, about which items, and for the agent
    what it did to get there */
@@ -111,14 +112,3 @@ export interface WindowState {
   /* the tool windows that show as a document of the document area, in place of their place among the docks */
   documentWindows: string[];
 }
-
-/* a document as a tool reads it: nothing in it can be written to; a tool that changes one makes a copy and hands it to
-   the store */
-export type DeepReadonly<T> =
-  T extends Array<infer E>
-    ? number extends T['length']
-      ? ReadonlyArray<DeepReadonly<E>>
-      : { readonly [K in keyof T]: DeepReadonly<T[K]> }
-    : T extends object
-      ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
-      : T;

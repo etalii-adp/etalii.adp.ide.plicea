@@ -9,7 +9,7 @@ import {
   type LinkableItem,
 } from '../../../../../../core/platform/service/items';
 import type { TimelineDocument } from '../../document';
-import { isId } from '../../client/operations';
+import { isId } from '../../format/operations';
 import { agent } from '../agent/agent';
 
 type Doc = TimelineDocument;

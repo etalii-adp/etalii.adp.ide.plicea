@@ -10,11 +10,11 @@ import type {
   Presence,
   StickyView,
   ToolHost,
+  Together,
 } from '../../../../../core/client/portal/tool/kit';
 import type { StructureDocument } from '../document';
 import type { FoundTypes } from './types';
 import type { RefObject } from 'preact';
-import type { Together } from './opened';
 import type { Box, Curve } from './layout';
 import type { End } from '../operations';
 
@@ -38,6 +38,9 @@ export interface DrawnStructure {
   shared: Presence | null;
   together: Together;
   looked: () => void;
+  pointed: (event: PointerEvent) => void;
+  away: () => void;
+  unfollow: (event: PointerEvent) => void;
   held: HeldSelect;
   relating: boolean;
   band: Banding | null;
@@ -61,7 +64,7 @@ export interface DrawnStructure {
     height: number;
   };
   placeOf: (x: number, y: number) => Point;
-  findingOf: Map<string, string>;
+  findingOf: ReadonlyMap<string, string>;
   everything: (place: Point) => MenuEntry[];
   actions: (id: string) => MenuEntry[];
   connect: (event: PointerEvent, from: End) => void;

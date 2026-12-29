@@ -14,9 +14,7 @@
    not about stays as another program wrote it, and people who share a report change it together as text (spec 102).
    What is wrong in the file, and what of it cannot be worked out, is listed in the Problems. */
 import {
-  type Doing,
   type KeyScope,
-  type MenuEntry,
   type Named,
   type Point,
   type Presence,
@@ -27,6 +25,8 @@ import {
   type selectingOf,
   toolBy,
   type useHeldSelect,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import { type ReportBox, saidOf } from './properties';
 import type { ReportFormat } from '../format/format';
@@ -40,14 +40,6 @@ import { followItems, movedKey } from './follow';
 import { useEffect, useState } from 'preact/hooks';
 import { ignored } from '../../../../../core/log';
 
-/* what a report asks of a collaboration, for the document it shows (spec 102) */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 export type ReportShown = Shown<ReportBox> & {
   together?: Together;
   groups: readonly ToolboxGroup[];
@@ -92,17 +84,7 @@ export const designerWith =
             ...given,
             format,
             groups,
-            together: {
-              offer: () => host.collaboration.offer(given.item),
-              presence: () => host.collaboration.presence(given.item),
-              watch: changed => host.collaboration.watch(given.item, changed),
-              report: what => {
-                host.collaboration.report(given.item, what);
-              },
-              follow: id => {
-                host.collaboration.follow(given.item, id);
-              },
-            },
+            together: togetherOf(host, given.item),
           }) as VNode,
         empty: () => ({ text: empty() }),
         onto: 'the report',

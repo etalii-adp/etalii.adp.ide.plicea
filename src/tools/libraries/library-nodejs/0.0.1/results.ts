@@ -3,6 +3,7 @@
    a person, "src/outages.ts:12:5 - error TS2322: ..."), and the results of the tests from the JUnit XML the test runner
    of Node.js writes with --test-reporter=junit: each test by the names of its suites and its own, its outcome, how long
    it took, and of one that failed its message and stack. */
+import { countsOf, type Outcome } from '../../library-code-runs/0.0.1/public';
 import { attributeOf, elementsOf, readXml, textOf, type XmlElement } from '../../library-xml/0.0.1/public';
 import { JOIN } from './tests-source';
 import { nth, present } from '../../../../core/platform/present';
@@ -54,7 +55,7 @@ export function diagnosticsOf(output: string): BuildDiagnostic[] {
 }
 
 /** What came of one test. */
-export type Outcome = 'passed' | 'failed' | 'skipped';
+export type { Outcome };
 export interface TestResult {
   /* the names of its suites and its own, joined by " > " (tests-source.ts, JOIN) */
   readonly name: string;
@@ -72,12 +73,7 @@ export interface TestRun {
 }
 
 /** The counts of a run's results. */
-export const runOf = (results: readonly TestResult[]): TestRun => ({
-  results,
-  passed: results.filter(one => one.outcome === 'passed').length,
-  failed: results.filter(one => one.outcome === 'failed').length,
-  skipped: results.filter(one => one.outcome === 'skipped').length,
-});
+export const runOf = (results: readonly TestResult[]): TestRun => countsOf(results);
 
 const childOf = (element: XmlElement, name: string): XmlElement | undefined =>
   elementsOf(element).find(one => one.local === name);

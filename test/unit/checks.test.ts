@@ -16,6 +16,7 @@ import {
   toolSideIn,
   sharedFoldersIn,
   outsideToolsIn,
+  editsIn,
   generatedIn,
 } from '../../scripts/checks.mjs';
 import { foldersIn, MOST_FILES } from '../../scripts/checks-folders.mjs';
@@ -521,6 +522,24 @@ test('what the tool side of the contract imports, to the end, holds nothing of t
     nth(toolSideIn(texts), 0),
     /^src\/core\/client\/contract\/contract\.ts: imports \.\.\/portal\/ide\/model; it imports types alone/,
   );
+});
+
+test('what a tool does behind the storage, in its format or on a disk reaches nothing of its pages', () => {
+  const tool = 'src/tools/adp-users/x/';
+  const allowed = {
+    [tool + 'service/agent/agent.ts']: "import { add } from '../../format/operations';\n",
+    [tool + 'format/operations.ts']: "import type { Doc } from '../document';\n",
+    [tool + 'client/opened.tsx']: "import { add } from '../format/operations';\nimport { a } from './kept';\n",
+    [tool + 'tool.ts']: "import { kind } from './client/kind';\n",
+  };
+  assert.deepEqual(editsIn(allowed), []);
+  const refused = editsIn({
+    [tool + 'service/agent/agent.ts']: "import { add } from '../../client/operations';\n",
+    [tool + 'format/operations.ts']: "import type { Point } from '../client/place';\n",
+    [tool + 'service/calls/one.ts']: "import { add } from '../../../y/client/public';\n",
+  });
+  assert.equal(refused.length, 3);
+  assert.match(nth(refused, 0), /^src\/tools\/adp-users\/x\/service\/agent\/agent\.ts: imports .*format\/ folder$/);
 });
 
 test('a declaration of a tool that the storage reads imports nothing of a page', () => {

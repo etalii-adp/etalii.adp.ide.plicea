@@ -3,7 +3,7 @@ import { KEPT, type Look } from '../opened';
 import type { VNode } from 'preact';
 import type { Known, SpecKitShown } from '../use-spec-kit-view';
 import { Bar, TaskRow } from '../task-row.tsx';
-import type { Task, TaskFile } from '../tasks';
+import type { Task, TaskFile } from '../../format/tasks';
 import { Dropdown, type MenuEntry } from '../../../../../../../core/client/portal/tool/kit';
 import { leading } from '../../../../../../../core/platform/present';
 

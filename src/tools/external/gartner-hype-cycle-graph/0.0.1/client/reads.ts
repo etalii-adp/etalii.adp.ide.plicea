@@ -13,7 +13,7 @@ import {
   text,
   type Fault,
 } from '../../../../../core/platform/client/reading';
-import { isMonth } from './months';
+import { isMonth } from '../format/months';
 
 /* a month, as "2027-03": the diagram places everything by it, so one that does not read has no place */
 const month = (value: unknown, path: string): Fault | undefined =>

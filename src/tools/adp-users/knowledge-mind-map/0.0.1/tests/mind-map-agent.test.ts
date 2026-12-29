@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { MindMapDocument, MindNode } from '../document';
-import { nodeAt } from '../client/operations';
+import { nodeAt } from '../format/operations';
 import { userTools } from '../../../../../core/loader/set';
 import { nth, present } from '../../../../../core/platform/present';
 

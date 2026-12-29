@@ -20,13 +20,12 @@ import {
   type ScribblesText,
   type ScribblesWords,
 } from '../document';
-import { brushOutline, dashesOf, said, smoothPath } from './geometry/traced';
-import { stacked, type Among } from './geometry';
-import { type Primitive, type Stretched, stretched } from './primitives/primitives';
+import { brushOutline, dashesOf, said, smoothPath } from '../format/geometry/traced';
+import { stacked, type Among } from '../format/geometry';
+import { type Primitive, type Stretched, stretched } from '../../../../libraries/library-shapes/0.0.1/public';
 import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import {
   placed,
-  type Written,
   type Typed,
   untold,
   memoBack,
@@ -43,6 +42,7 @@ import {
   useStroke,
   useShape,
 } from './objects';
+import type { Written } from './objects/letters';
 
 /* The text of an object while it is typed: the element it is drawn in, which the browser edits as plain text. What it
    says is put into it once, and nothing draws it again while it is typed in. Escape leaves it, and so does the focus

@@ -15,12 +15,12 @@ import {
   rollupArgs,
   rollupText,
 } from './describe';
-import { createRelation, setRelationLimit, setRelationShows, setRelationTarget } from '../../client/operations/rows';
-import { addOption, addProperty, deleteProperty, renameProperty } from '../../client/operations/properties';
+import { createRelation, setRelationLimit, setRelationShows, setRelationTarget } from '../../format/operations/rows';
+import { addOption, addProperty, deleteProperty, renameProperty } from '../../format/operations/properties';
 import { present } from '../../../../../../core/platform/present';
-import { setRollup } from '../../client/operations';
-import { changePropertyType, deleteOption } from '../../client/operations/property-types';
-import { UNNAMED } from '../../client/query/values';
+import { setRollup } from '../../format/operations';
+import { changePropertyType, deleteOption } from '../../format/operations/property-types';
+import { UNNAMED } from '../../format/query/values';
 
 export const properties: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

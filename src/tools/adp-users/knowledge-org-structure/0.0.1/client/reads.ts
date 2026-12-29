@@ -11,7 +11,7 @@ import {
   oneOf,
   text,
 } from '../../../../../core/platform/client/reading';
-import { LINE_TYPE_NAMES, UNIT_TYPES } from './operations';
+import { LINE_TYPE_NAMES, UNIT_TYPES } from '../format/operations';
 
 const TYPE = oneOf(...UNIT_TYPES);
 const LINE = oneOf(...LINE_TYPE_NAMES);

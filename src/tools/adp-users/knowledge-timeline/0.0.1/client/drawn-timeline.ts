@@ -2,7 +2,6 @@
 import { type Laid, type Placed, type Tick, ticks } from './layout';
 import type { RefObject } from 'preact';
 import {
-  type Collaborator,
   type DeepReadonly,
   type HeldSelect,
   type Item,
@@ -12,11 +11,11 @@ import {
   type ToolHost,
   placeOver,
   useZoom,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { type Dispatch, type StateUpdater, useLayoutEffect, useRef } from 'preact/hooks';
-import type { Together } from './opened';
 import type { TimelineDocument, TimelineElement } from '../document';
-import type { Finding } from './arrange-and-check';
+import type { Finding } from '../format/arrange-and-check';
 
 /* what TimeRuler shows and what its events do, worked out before it is drawn */
 export function useTimeRuler({ laid }: { laid: Laid }): {
@@ -126,6 +125,9 @@ export type DrawnTimeline =
         key: (event: KeyboardEvent) => boolean;
       };
       looked: () => void;
+      pointed: (event: PointerEvent) => void;
+      away: () => void;
+      unfollow: (event: PointerEvent) => void;
       no: string | null;
       run: (operation: (doc: TimelineDocument) => string, typing?: boolean) => void;
       offered: () => MenuEntry[];
@@ -138,7 +140,7 @@ export type DrawnTimeline =
         readonly to: string;
         readonly label?: string;
       }>;
-      findingOf: Map<string, Finding>;
+      findingOf: ReadonlyMap<string, Finding>;
       placeOf: (x: number, y: number) => { time: number; row: number };
       typed: (key: string, text: string) => void;
       relateFrom: (event: PointerEvent, at: number, backwards: boolean) => void;
@@ -148,7 +150,6 @@ export type DrawnTimeline =
       hint: (element: DeepReadonly<TimelineElement>) => string;
       lone: number;
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-      others: readonly Collaborator[];
       actions: (key: string) => MenuEntry[];
       keys: KeyScope;
     };

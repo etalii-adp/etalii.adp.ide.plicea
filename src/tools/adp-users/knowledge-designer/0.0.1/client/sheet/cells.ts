@@ -10,10 +10,10 @@ import {
   pressed,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { KnowledgeTableDocument, TableProperty, TableRow } from '../../document';
-import type { Outcome } from '../operations/views-and-filters';
+import type { Outcome } from '../../format/operations/views-and-filters';
 import type { ComponentChild } from 'preact';
 import type { TableShown, Related } from '../parts';
-import { type TableValue, valueOf } from '../query/values';
+import { type TableValue, valueOf } from '../../format/query/values';
 
 export type Property = DeepReadonly<TableProperty>;
 

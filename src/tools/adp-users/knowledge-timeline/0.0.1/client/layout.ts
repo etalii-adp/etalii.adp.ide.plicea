@@ -4,8 +4,8 @@
    chooses how often it says a time from how wide the time is drawn, so that what it says neither crowds nor vanishes,
    and says it on round times, never on offsets from its edge. Nothing here draws. */
 import type { TimelineDocument } from '../document';
-import { beginOf, finishOf, spanOf } from './operations';
-import { DAY, monthShort, today } from './times';
+import { beginOf, finishOf, spanOf } from '../format/operations';
+import { DAY, monthShort, today } from '../format/times';
 import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../core/platform/present';
 

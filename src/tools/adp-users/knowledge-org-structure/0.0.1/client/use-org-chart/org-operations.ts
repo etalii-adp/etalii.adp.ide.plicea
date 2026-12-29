@@ -22,8 +22,8 @@ import {
   under,
   whyNotAmong,
   whyNotUnder,
-} from '../operations';
-import { foldAll, toggleFold, turnLine } from '../folds-lines-and-findings';
+} from '../../format/operations';
+import { foldAll, toggleFold, turnLine } from '../../format/folds-lines-and-findings';
 import { nth } from '../../../../../../core/platform/present';
 import { type OrgShown, lineEntries } from '../drawn-org-chart';
 import type { OrgState } from './org-state';
@@ -36,32 +36,13 @@ export interface OrgOperationsParts {
 }
 
 /* what it is handed */
-interface OrgOperationsPartsGiven extends Pick<OrgShown, 'locked' | 'change' | 'picked' | 'doc' | 'host' | 'item'> {
-  readonly together: OrgShown['together'];
-}
+type OrgOperationsPartsGiven = Pick<OrgShown, 'picked' | 'doc' | 'host' | 'item'>;
 
 /** What a person does with the units of an organization structure, by its menus. */
 export function makeOrgOperations(
-  { locked, change, together, picked, doc, host, item }: OrgOperationsPartsGiven,
-  { no, selecting, rename }: OrgState,
+  { picked, doc, host, item }: OrgOperationsPartsGiven,
+  { no, run, offered, selecting, rename }: OrgState,
 ): OrgOperationsParts {
-  /* changes the document and marks what the change answers; typing starts in what it added */
-  const run = (operation: (doc: OrgDocument) => string, typing = false): void => {
-    if (locked) {
-      return;
-    }
-    let next = '';
-    void change(
-      doc => void (next = operation(doc)),
-      () => next,
-      typing,
-    );
-  };
-  /* the entry Collaborate, where the page offers it */
-  const offered = (): MenuEntry[] => {
-    const entry = together?.offer();
-    return entry ? ['-', entry] : [];
-  };
   /* a submenu of every type of unit, each adding one as made says */
   const typesMenu = (made: (type: UnitKind) => (doc: OrgDocument) => string): MenuEntry[] =>
     namesIn(SORTS).flatMap((sort, i) => [

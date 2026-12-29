@@ -10,9 +10,9 @@ import {
   type TablePropertyKind,
   type TableView,
 } from '../document';
-import * as on from '../client/operations';
+import * as on from '../format/operations';
 import { nth, present } from '../../../../../core/platform/present';
-import type { Named } from '../client/query/values';
+import type { Named } from '../format/query/values';
 
 /* a table of risks: a view with nothing of its own, and one with everything a view can have */
 const risks = (): KnowledgeTableDocument => ({

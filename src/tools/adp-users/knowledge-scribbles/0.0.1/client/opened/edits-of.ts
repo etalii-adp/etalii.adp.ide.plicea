@@ -33,16 +33,26 @@ import {
   wayIcon,
   wayName,
 } from '../ways';
-import { type Added, type Look, addShape } from '../operations/shapes';
+import { type Added, type Look, addShape } from '../../format/operations/shapes';
 import { lookRows } from './look-rows';
-import type { SharedLook } from '../operations/looks-and-lines';
-import { type AsLines, PASTE_STEP, backward, copied, duplicate, forward, paste, toBack, toFront } from '../operations';
+import type { SharedLook } from '../../format/operations/looks-and-lines';
+import {
+  type AsLines,
+  PASTE_STEP,
+  backward,
+  copied,
+  duplicate,
+  forward,
+  paste,
+  toBack,
+  toFront,
+} from '../../format/operations';
 import { objectLines, objectsOf } from '../../disk/disk';
 import type { ScribblesDocument } from '../../document';
 import { SHAPED, called, namedIn, written } from './words-of-scribbles';
-import { primitiveOf, primitivesBy, spelled } from '../primitives/primitives';
+import { primitiveOf, primitivesBy, spelled } from '../../../../../libraries/library-shapes/0.0.1/public';
 import { Sketch } from '../objects.tsx';
-import { remove } from '../operations/move-and-erase';
+import { remove } from '../../format/operations/move-and-erase';
 import { leading } from '../../../../../../core/platform/present';
 
 /* the sheet of the area eraser: how large its circle is, across, in pixels of the screen */

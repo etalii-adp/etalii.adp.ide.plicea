@@ -17,7 +17,7 @@ import {
 import type { GeoSource } from '../../../../libraries/library-geo/0.0.1/public';
 import { kind as geodata } from '../../../data-gis-geojson/0.0.1/public';
 import type { MapDocument, MapLayer } from '../document';
-import { keep, loaded, ready } from './filter';
+import { keep, loaded, ready } from '../format/filter';
 
 type Feature = DeepReadonly<GeoFeature>;
 

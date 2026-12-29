@@ -1,7 +1,6 @@
 /* What an open mind map shows and does, kept while it is open. */
-import type { Shown } from '../../../../../core/client/portal/tool/kit';
+import type { Shown, Together } from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument } from '../document';
-import type { Together } from './laid-out';
 import type { DrawnMindMap } from './drawn-mind-map';
 import { useMapState } from './use-mind-map/map-state';
 import { makeMapOperations } from './use-mind-map/map-operations';
@@ -24,13 +23,26 @@ export function useMindMap({
   rename: name,
 }: Shown<MindMapDocument> & { together?: Together }): DrawnMindMap {
   const mapState = useMapState({ together, item, naming, name, change, picked, doc, pick, locked, host });
-  const { dragging, linked, shared, focusing, renamingNow, rename, renaming, notes, plane, looked } = mapState;
+  const {
+    dragging,
+    linked,
+    shared,
+    focusing,
+    renamingNow,
+    rename,
+    renaming,
+    notes,
+    plane,
+    looked,
+    pointed,
+    away,
+    unfollow,
+  } = mapState;
   if (!doc?.root) {
     return { stop: 0 as const, up };
   }
-  const mapOperations = makeMapOperations({ doc, together, pick, locked, change, host, item, picked }, mapState);
-  const { actions, moving, onto, nodes, placedNotes, width, height, others, boxOf, run, typed, everything } =
-    mapOperations;
+  const mapOperations = makeMapOperations({ doc, pick, locked, change, host, item, picked }, mapState);
+  const { actions, moving, onto, nodes, placedNotes, width, height, boxOf, run, typed, everything } = mapOperations;
   const { keys, press } = makeMapKeys({ picked, doc, change, locked }, mapState, mapOperations);
   return {
     stop: 1 as const,
@@ -52,6 +64,9 @@ export function useMindMap({
     plane,
     notes,
     looked,
+    pointed,
+    away,
+    unfollow,
     linked,
     moving,
     onto,
@@ -59,7 +74,6 @@ export function useMindMap({
     placedNotes,
     width,
     height,
-    others,
     boxOf,
     run,
     typed,

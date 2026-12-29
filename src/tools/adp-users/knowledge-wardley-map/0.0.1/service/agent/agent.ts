@@ -15,7 +15,7 @@ import {
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
 import type { WardleyComponent, WardleyDocument } from '../../document';
-import { removeComponent, stageOf } from '../../client/operations';
+import { addComponent, addNeed, joined, removeComponent, removeNeed, stageOf } from '../../format/operations';
 import { meta } from './meta';
 import { nth } from '../../../../../../core/platform/present';
 
@@ -91,10 +91,10 @@ function need(doc: Doc, from: string, to: string): void {
   if (one === other) {
     throw new Error('A component does not need itself.');
   }
-  if (doc.needs.some(([a, b]) => (a === one && b === other) || (a === other && b === one))) {
+  if (joined(doc, one, other)) {
     throw new Error(`${names(doc, [one, other])} are joined already.`);
   }
-  doc.needs.push([one, other]);
+  addNeed(doc, one, other);
 }
 
 /* What the agent is told of the document: its components from the user down, each with what it needs. */
@@ -155,7 +155,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         free(doc, name);
         const made: WardleyComponent = { name, visibility: 0.5, evolution: 0.5 };
         set(made, given);
-        doc.components.push(made);
+        addComponent(doc, made);
         needs.push(
           ...(Array.isArray(given.needs) ? given.needs : []).map((to): [string, string] => [name, String(to)]),
         );
@@ -243,11 +243,9 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const [one, other] = [placeOf(doc, textArg(args, 'component')), placeOf(doc, textArg(args, 'needs'))];
-      const left = doc.needs.filter(([a, b]) => !(a === one && b === other));
-      if (left.length === doc.needs.length) {
+      if (!removeNeed(doc, one, other)) {
         throw new Error(`"${nth(doc.components, one).name}" does not need "${nth(doc.components, other).name}".`);
       }
-      doc.needs = left;
       return { document: doc, said: 'It needs it no longer.', label: 'Remove need' };
     },
   ),

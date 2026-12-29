@@ -1,4 +1,4 @@
-/* An image: turning, mirroring and cropping it with what is drawn on it (client/operations.ts), its changes put into the
+/* An image: turning, mirroring and cropping it with what is drawn on it (format/operations.ts), its changes put into the
    file one after another (client/sessions.ts), what the service finds wrong in one (service/checks/checks.ts), what it
    offers the agent (service/agent/agent.ts), and the example of the Atlas. */
 import assert from 'node:assert/strict';
@@ -28,7 +28,7 @@ import {
   turnedSize,
   turnQuarter,
   type Size,
-} from '../client/operations';
+} from '../format/operations';
 import { sessionOf, type Making, type Session } from '../client/sessions';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { untouched, type Mark } from '../document';

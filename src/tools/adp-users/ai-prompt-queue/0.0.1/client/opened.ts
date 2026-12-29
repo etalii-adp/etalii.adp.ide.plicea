@@ -1,17 +1,16 @@
 import {
-  type Doing,
   type Edits,
-  type Item,
   type MenuEntry,
-  type Presence,
   type Tool,
   type ToolHost,
   draw,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import { type RefObject, type VNode, h } from 'preact';
 import type { PromptQueueDocument } from '../document';
 import { type QueueFilter, filterOf, widthOf } from './filter';
-import type { EntryState } from './queue';
+import type { EntryState } from '../format/queue';
 import { shortGuidOf } from '../../../../../core/platform/ids';
 import { type Dispatch, type StateUpdater, useState } from 'preact/hooks';
 import { ignored } from '../../../../../core/log';
@@ -25,18 +24,6 @@ const takes = (host: ToolHost, what: () => Edits): void => {
     )(error);
   }
 };
-
-const togetherOf = (host: ToolHost, item: Item): Together => ({
-  offer: () => host.collaboration.offer(item),
-  presence: () => host.collaboration.presence(item),
-  watch: changed => host.collaboration.watch(item, changed),
-  report: what => {
-    host.collaboration.report(item, what);
-  },
-  follow: id => {
-    host.collaboration.follow(item, id);
-  },
-});
 
 /* the names the tab and search, and the width of the Type column, of a queue are kept under in this browser */
 const LOOK = (id: string): string => `prompt-queue-filter-${id}`;
@@ -113,16 +100,6 @@ export interface QueuePage {
   edits: (edits: () => Edits) => void;
   /* the collaboration on the queue, where the page offers one (spec 102) */
   together?: Together;
-}
-
-/* what the page offers of a collaboration on the queue: the entry "Collaborate" of its context menu, what the others
-   are doing, and telling them what this page does */
-export interface Together {
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
 }
 
 /* the icon, the colour and the name of each state */

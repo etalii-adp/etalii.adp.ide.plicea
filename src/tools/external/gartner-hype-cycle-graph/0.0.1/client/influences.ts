@@ -1,7 +1,8 @@
 /* What pushes a trend along the hype cycle, and the phases of the curve. */
-import type { HypeGraphDocument } from '../document';
+import type { HypeGraphDocument, HypeGraphInfluence } from '../document';
 import type { Choice, DeepReadonly, PropGroup, Sheets } from '../../../../../core/client/portal/tool/kit';
-import { isMonth, monthOf } from './months';
+import { isMonth, monthOf } from '../format/months';
+import { addInfluence, removeInfluence } from '../format/operations';
 import { nth } from '../../../../../core/platform/present';
 
 export type Trend = HypeGraphDocument['trends'][number];
@@ -23,6 +24,8 @@ export const influences = (
   const by = doc.influences.filter(influence => from === 'trend' && influence.to === at);
   const named = (list: readonly number[]): Choice[] =>
     list.filter(other => doc.trends[other]).map(other => [String(other), nth(doc.trends, other).name]);
+  const leading = (other: string): HypeGraphInfluence =>
+    from === 'trend' ? { trend: at, to: Number(other) } : { trigger: at, to: Number(other) };
   const others = doc.trends.map((_, other) => other).filter(other => !(from === 'trend' && other === at));
   return [
     'Influences',
@@ -33,17 +36,12 @@ export const influences = (
           many: named(to),
           options: named(others.filter(other => !to.includes(other))),
           add: other =>
-            void change(
-              doc =>
-                void doc.influences.push(
-                  from === 'trend' ? { trend: at, to: Number(other) } : { trigger: at, to: Number(other) },
-                ),
-            ),
+            void change(doc => {
+              addInfluence(doc, leading(other));
+            }),
           remove: other =>
             void change(doc => {
-              doc.influences = doc.influences.filter(
-                influence => !(influence[from] === at && influence.to === Number(other)),
-              );
+              removeInfluence(doc, leading(other));
             }),
           lock: locked,
         },

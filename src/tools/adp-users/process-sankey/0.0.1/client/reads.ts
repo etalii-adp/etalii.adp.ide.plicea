@@ -1,6 +1,6 @@
 /* What keeps the Sankey diagram's tool from reading a document: its header, its nodes, each with an id and a name, and
    its flows, each naming its two nodes by their ids. A value that is not one the diagram can draw, as a colour it does
-   not know or a column of 0, is no fault: it is read, and listed in the Problems (client/operations.ts, findingsOf). */
+   not know or a column of 0, is no fault: it is read, and listed in the Problems (format/operations.ts, findingsOf). */
 import {
   document,
   first,

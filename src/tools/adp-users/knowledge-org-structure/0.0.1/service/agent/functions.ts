@@ -36,8 +36,8 @@ import {
   under,
   unitOf,
   whyNotUnder,
-} from '../../client/operations';
-import { addLine, turnLine, whyNotLine } from '../../client/folds-lines-and-findings';
+} from '../../format/operations';
+import { addLine, turnLine, whyNotLine } from '../../format/folds-lines-and-findings';
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(

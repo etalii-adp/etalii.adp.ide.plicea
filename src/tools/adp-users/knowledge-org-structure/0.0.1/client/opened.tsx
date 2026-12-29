@@ -22,24 +22,25 @@ import {
   Leads,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
   type Shown,
   keyScope,
+  type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { BOX } from './layout';
 import { lineColour, lookOf } from './look-of';
 import { useOrgChart } from './use-org-chart';
-import { viewWith, type Together } from './opened';
+import { viewWith } from './opened';
 import { nth } from '../../../../../core/platform/present';
 
 export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): VNode => {
   const { host, item, doc, named, open, locked, up } = props;
   const chart = useOrgChart(props);
-  const { laid, selecting, findingOf, renaming, dragging, others, shared } = chart;
+  const { laid, selecting, findingOf, renaming, dragging, shared } = chart;
   if (!doc?.units.length || !laid) {
     return (
       <div
@@ -58,34 +59,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
   }
   /* the field a name is typed in, in place of a unit's or over a line's middle */
   const field = (element: string, label: string): VNode => (
-    <input
-      class="org-edit"
-      /* the name it starts with, not a value it is held to: the chart is drawn again whenever another person changes
-         something, and a value would put back the name the person is typing over */
-      defaultValue={label}
-      aria-label="Name"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.stopPropagation();
-          chart.typedIn(element, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          chart.stopTyping();
-        } else {
-          event.stopPropagation();
-        }
-      }}
-      onBlur={event => {
-        if (chart.renamingNow.current === element) {
-          chart.typedIn(element, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={chart} element={element} name={label} typed={chart.typedIn} look="org-edit" />
   );
   return (
     <div
@@ -278,17 +252,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
               ''
             )}
             {chart.refused ? <div class="org-refused">{chart.refused}</div> : ''}
-            {shared ? (
-              <svg class="org-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(chart.boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={chart.boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={chart.follow} /> : null}

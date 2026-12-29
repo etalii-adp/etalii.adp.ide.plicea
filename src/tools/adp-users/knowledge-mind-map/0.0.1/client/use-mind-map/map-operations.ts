@@ -23,11 +23,10 @@ import {
   whyNotIn,
   whyNotOut,
   whyNotUnder,
-} from '../operations';
-import { type Placed, type PlacedNote, type Together, laidOut } from '../laid-out';
+} from '../../format/operations';
+import { type Placed, type PlacedNote, laidOut } from '../laid-out';
 import {
   type Change,
-  type Collaborator,
   type DeepReadonly,
   type Item,
   KEYS,
@@ -50,7 +49,6 @@ export interface MapOperationsParts {
   readonly placedNotes: PlacedNote[];
   readonly width: number;
   readonly height: number;
-  readonly others: readonly Collaborator[];
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
   readonly run: (operation: (doc: MindMapDocument) => string, typing?: boolean) => void;
   readonly typed: (path: string, text: string) => void;
@@ -60,7 +58,6 @@ export interface MapOperationsParts {
 /* what it is handed */
 interface MapOperationsPartsGiven {
   readonly doc: DeepReadonly<MindMapDocument>;
-  readonly together: Together | undefined;
   readonly pick: (element: string) => void;
   readonly locked: boolean;
   readonly change: Change<MindMapDocument>;
@@ -71,24 +68,17 @@ interface MapOperationsPartsGiven {
 
 /** Where the nodes of a mind map stand, and what a person does with them by its menus. */
 export function makeMapOperations(
-  { doc, together, pick, locked, change, host, item, picked }: MapOperationsPartsGiven,
-  { dragging, linked, laid, shared, focusing, again, renamingNow, rename }: MapState,
+  { doc, pick, locked, change, host, item, picked }: MapOperationsPartsGiven,
+  { dragging, linked, laid, focusing, again, renamingNow, rename, offered }: MapState,
 ): MapOperationsParts {
   const drawn = dragging?.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
   const moving = dragging?.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
   const onto = dragging?.of === doc ? (dragging.onto ?? '') : '';
   const { nodes, notes: placedNotes, origin, width, height } = laidOut(drawn, linked);
   laid.current = nodes;
-  /* the others' marked nodes, where they show */
-  const others = shared?.others ?? [];
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
     const one = nodes.find(placed => placed.node.id === id) ?? placedNotes.find(placed => placed.note.id === id);
     return one && { x: one.x, y: one.y, width: one.width, height: one.height };
-  };
-  /* the entry Collaborate, where the page offers it */
-  const offered = (): MenuEntry[] => {
-    const entry = together?.offer();
-    return entry ? ['-', entry] : [];
   };
   /* marks a node and gives it the focus */
   const mark = (path: string): void => {
@@ -334,7 +324,6 @@ export function makeMapOperations(
     placedNotes,
     width,
     height,
-    others,
     boxOf,
     run,
     typed,

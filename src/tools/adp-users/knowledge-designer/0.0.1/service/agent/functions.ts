@@ -10,15 +10,15 @@ import {
   textArg,
   textsArg,
 } from '../../../../../../core/platform/service/agent-kit';
-import { addRow } from '../../client/operations/property-types';
-import { deleteRows, removeItem, setText } from '../../client/operations/rows';
+import { addRow } from '../../format/operations/property-types';
+import { deleteRows, removeItem, setText } from '../../format/operations/rows';
 import { present } from '../../../../../../core/platform/present';
-import { addProperty } from '../../client/operations/properties';
+import { addProperty } from '../../format/operations/properties';
 import { VALUE, VALUES } from './describe';
-import { addView, renameView } from '../../client/operations/views-and-filters';
+import { addView, renameView } from '../../format/operations/views-and-filters';
 import { viewFunctions } from './views';
 import { properties } from './property-functions';
-import { titleIn, titleOf } from '../../client/query/values';
+import { titleIn, titleOf } from '../../format/query/values';
 
 const rowsAndViews: ReadonlyArray<AgentFunction<Doc>> = [
   fn(

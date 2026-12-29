@@ -1,11 +1,11 @@
 /* The popup an editor of the view opens in. */
 import type { Of } from '../parts';
-import { moveGroup } from '../operations/groups-and-columns';
+import { moveGroup } from '../../format/operations/groups-and-columns';
 import type { RefObject, VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { nth, present } from '../../../../../../core/platform/present';
 import { SETTINGS } from './drawn-table';
-import type { TableGroup } from '../query/groups';
+import type { TableGroup } from '../../format/query/groups';
 
 /* a group goes a place up or down among the groups that show: after the one two before it, or after the next */
 export const moveAmong = (

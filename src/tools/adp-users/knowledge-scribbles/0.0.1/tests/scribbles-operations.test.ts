@@ -1,4 +1,4 @@
-/* The operations of a drawing (src/tools/adp-users/knowledge-scribbles/0.0.1/client/operations.ts): one function a gesture, from a
+/* The operations of a drawing (src/tools/adp-users/knowledge-scribbles/0.0.1/format/operations.ts): one function a gesture, from a
    drawing to a drawing. A stroke that is drawn gets an id no object of the document has, lies over all others, or
    under them when a highlighter drew it, and is kept as its box and its points counted from it. The look of a stroke
    is changed and its points are left. What is selected, of any types together, is moved, scaled, turned, given
@@ -17,9 +17,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { objectLines, objectsOf, readScribbles, writeScribbles } from '../disk/disk';
 import type { ScribblesDocument, ScribblesObject, ScribblesShape, ScribblesStroke, ScribblesText } from '../document';
-import { primitives, spelled } from '../client/primitives/primitives';
-import { amongOf, endAt, routeOf } from '../client/geometry';
-import type { Measure } from '../client/geometry/erased';
+import { primitives, spelled } from '../../../../libraries/library-shapes/0.0.1/public';
+import { amongOf, endAt, routeOf } from '../format/geometry';
+import type { Measure } from '../format/geometry/erased';
 import {
   addLabel,
   addMemo,
@@ -30,10 +30,10 @@ import {
   scale,
   setText,
   turn,
-} from '../client/operations/move-and-erase';
-import { addLine, setBend, setEnd, setEnds, setLook, setRoute, sharedLook } from '../client/operations/looks-and-lines';
-import { addShape, addStroke, objectId } from '../client/operations/shapes';
-import { backward, copied, cut, duplicate, forward, paste, toBack, toFront } from '../client/operations';
+} from '../format/operations/move-and-erase';
+import { addLine, setBend, setEnd, setEnds, setLook, setRoute, sharedLook } from '../format/operations/looks-and-lines';
+import { addShape, addStroke, objectId } from '../format/operations/shapes';
+import { backward, copied, cut, duplicate, forward, paste, toBack, toFront } from '../format/operations';
 import { leading, nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 

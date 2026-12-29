@@ -2,9 +2,9 @@
 import type { TableShown } from '../../parts';
 import type { ComponentChildren, VNode } from 'preact';
 import { pressedIn } from '../use-table';
-import { keyOfRow, linkedId } from '../../query/values';
-import type { NestedRow } from '../../query/groups';
-import { setGroup, unsetGroup } from '../../operations/groups-and-columns';
+import { keyOfRow, linkedId } from '../../../format/query/values';
+import type { NestedRow } from '../../../format/query/groups';
+import { setGroup, unsetGroup } from '../../../format/operations/groups-and-columns';
 import { ico } from '../../../../../../ide/ide-symbols/0.0.1/client/public';
 import type { Row, SheetShown } from '../drawn-table';
 import { Cell } from '../../sheet/cells.tsx';

@@ -1,6 +1,5 @@
 /* What the template of an organization structure is given to draw. */
 import type {
-  Collaborator,
   DeepReadonly,
   HeldSelect,
   KeyScope,
@@ -8,11 +7,11 @@ import type {
   Point,
   Presence,
   Shown,
+  Together,
 } from '../../../../../core/client/portal/tool/kit';
 import type { OrgDocument } from '../document';
-import { LINE_TYPES, LINE_TYPE_NAMES, childrenOf, linesOf, parentOf, topsOf } from './operations';
-import { type Finding, addLine, whyNotLine } from './folds-lines-and-findings';
-import type { Together } from './opened';
+import { LINE_TYPES, LINE_TYPE_NAMES, childrenOf, linesOf, parentOf, topsOf } from '../format/operations';
+import { type Finding, addLine, whyNotLine } from '../format/folds-lines-and-findings';
 import type { Laid } from './layout';
 import type { RefObject } from 'preact';
 
@@ -67,11 +66,9 @@ export interface Dragging {
 export interface DrawnOrgChart {
   laid: Laid | null;
   shared: Presence | null;
-  others: readonly Collaborator[];
   renaming: string | null;
   rename: (element: string | null) => void;
   typedIn: (element: string, text: string) => void;
-  stopTyping: () => void;
   renamingNow: RefObject<string | null>;
   plane: RefObject<HTMLDivElement | null>;
   band: string | null;
@@ -87,7 +84,7 @@ export interface DrawnOrgChart {
     band: (elements: readonly string[], adds: boolean) => void;
     key: (event: KeyboardEvent) => boolean;
   };
-  findingOf: Map<string, Finding>;
+  findingOf: ReadonlyMap<string, Finding>;
   keys: KeyScope;
   menu: (event: MouseEvent) => void;
   everything: () => MenuEntry[];

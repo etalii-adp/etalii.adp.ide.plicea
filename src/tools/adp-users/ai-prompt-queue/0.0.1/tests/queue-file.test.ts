@@ -17,7 +17,7 @@ import {
   removedEntries,
   typesOf,
   writtenType,
-} from '../client/queue';
+} from '../format/queue';
 import { newExampleFile } from '../disk/starter';
 import { EXAMPLE } from './queue-example';
 import { nth } from '../../../../../core/platform/present';

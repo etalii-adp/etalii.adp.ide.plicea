@@ -22,13 +22,13 @@ import { testsIn } from './checks-tests.mjs';
 import { answersIn, gitReadsIn, isomorphicGitIn, keptIn, openedIn, programGitIn } from './checks-storage.mjs';
 import { exampleNames, exampleNamesIn, kindNamesIn, toolNames } from './checks-names.mjs';
 import { drawnIn, partWritesIn, partsIn, repaintsIn, templatesIn } from './checks-drawing.mjs';
-import { declarationsIn, generatedIn, outsideToolsIn, sharedFoldersIn, toolSideIn } from './checks-tools.mjs';
+import { declarationsIn, editsIn, generatedIn, outsideToolsIn, sharedFoldersIn, toolSideIn } from './checks-tools.mjs';
 import { cyclesIn, layersIn, twoWayIn } from './checks-layers.mjs';
 import { coreReachesIn, crossingsIn } from './checks-boundary.mjs';
 
 /* the checks the tests ask one by one */
 export { exampleNames, kindNamesIn, toolNames } from './checks-names.mjs';
-export { declarationsIn, generatedIn, outsideToolsIn, sharedFoldersIn, toolSideIn } from './checks-tools.mjs';
+export { declarationsIn, editsIn, generatedIn, outsideToolsIn, sharedFoldersIn, toolSideIn } from './checks-tools.mjs';
 export { cyclesIn, layersIn, twoWayIn } from './checks-layers.mjs';
 export { coreReachesIn, crossingsIn } from './checks-boundary.mjs';
 
@@ -159,6 +159,7 @@ export async function checkBoundary() {
     ...copiesIn(texts),
     ...declarationsIn(texts),
     ...toolSideIn(texts),
+    ...editsIn(texts),
     ...sharedFoldersIn(texts),
     ...outsideToolsIn(texts),
     ...generatedIn([...Object.keys(texts), ...(await files('test/support/tools'))]),

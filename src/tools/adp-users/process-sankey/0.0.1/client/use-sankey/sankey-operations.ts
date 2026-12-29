@@ -11,11 +11,11 @@ import {
   whyNotAmong,
   whyNotFlow,
   whyNotLess,
-} from '../operations';
+} from '../../format/operations';
 import { setColour } from '../diagram-group';
 import { nth } from '../../../../../../core/platform/present';
-import { type Laid, laidOut } from '../arranging/layout';
-import { relabel } from '../arranging/thickness-and-findings';
+import { type Laid, laidOut } from '../../format/arranging/layout';
+import { relabel } from '../../format/arranging/thickness-and-findings';
 import type { SankeyShown } from '../opened';
 import type { SankeyState } from './sankey-state';
 
@@ -24,7 +24,6 @@ export interface SankeyOperations {
   readonly actions: (element: string) => MenuEntry[];
   readonly laid: Laid | null;
   readonly typedIn: (element: string, text: string) => void;
-  readonly stopTyping: () => void;
 }
 
 /* what it is handed */
@@ -240,10 +239,6 @@ export function makeSankeyOperations(
       relabel(d, element, text);
     });
   };
-  const stopTyping = (): void => {
-    renamingNow.current = null;
-    rename(null);
-  };
   const laid = doc ? laidOut(doc) : null;
-  return { actions, laid, typedIn, stopTyping };
+  return { actions, laid, typedIn };
 }

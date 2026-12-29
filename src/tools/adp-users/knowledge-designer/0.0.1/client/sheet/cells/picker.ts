@@ -3,10 +3,10 @@ import { type TableShown, colourOf, COLOURS } from '../../parts';
 import { type Property, type Row, cellOf } from '../cells';
 import { h } from 'preact';
 import { Picker } from './picker.tsx';
-import { addItem, removeItem, setOption, setNewOption } from '../../operations/rows';
+import { addItem, removeItem, setOption, setNewOption } from '../../../format/operations/rows';
 import { nth } from '../../../../../../../core/platform/present';
 import { ProjectPicker } from '../../../../../../ide/ide-links/0.0.1/client/public';
-import { listOf, valueOf, keyOfRow } from '../../query/values';
+import { listOf, valueOf, keyOfRow } from '../../../format/query/values';
 
 /* The list of the options of a selection or a multiple selection, under its cell. */
 export function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {

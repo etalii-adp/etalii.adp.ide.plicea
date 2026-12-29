@@ -128,10 +128,3 @@
   outline: 2px dashed var(--yellow);
   outline-offset: 2px;
 }
-/* what the others do while the diagram is shared (spec 102): above the nodes, and in the way of no pointer */
-.sankey > svg.sk-others {
-  z-index: 4;
-}
-.sankey .sk-others path {
-  opacity: 1;
-}

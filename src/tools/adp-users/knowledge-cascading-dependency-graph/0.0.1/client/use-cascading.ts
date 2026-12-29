@@ -1,7 +1,6 @@
 /* What the canvas of a cascading dependency graph does: choosing, dragging and linking. */
-import type { Shown } from '../../../../../core/client/portal/tool/kit';
+import type { Shown, Together } from '../../../../../core/client/portal/tool/kit';
 import type { CascadingDocument } from '../document';
-import type { Together } from './opened';
 import type { DrawnCascading } from './drawn-cascading';
 import { useCascadingState } from './use-cascading/cascading-state';
 import { makeCascadingGestures } from './use-cascading/cascading-gestures';
@@ -23,11 +22,11 @@ export function useCascading({
   rename: name,
 }: Shown<CascadingDocument> & { together?: Together }): DrawnCascading {
   const cascadingState = useCascadingState({
-    kept,
+    doc: kept,
     together,
     item,
-    naming,
-    name,
+    renaming: naming,
+    rename: name,
     way,
     locked,
     choose,
@@ -52,6 +51,9 @@ export function useCascading({
     refused,
     held,
     looked,
+    pointed,
+    away,
+    unfollow,
   } = cascadingState;
   if (!doc?.elements.length) {
     return { stop: 0 as const, host, up, everything };
@@ -70,7 +72,6 @@ export function useCascading({
     connect,
     pressElement,
     boxOf,
-    others,
   } = makeCascadingGestures({ host, item, locked, change, choose, picked, pick, doc }, cascadingState);
   return {
     stop: 1 as const,
@@ -93,6 +94,9 @@ export function useCascading({
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     run,
     everything,
     boxes,
@@ -108,6 +112,5 @@ export function useCascading({
     connect,
     pressElement,
     boxOf,
-    others,
   };
 }

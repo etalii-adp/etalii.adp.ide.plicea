@@ -43,14 +43,10 @@ export interface ReportActionsParts {
 
 /** The menus and the keys of a report, and the frame around what is selected. */
 export function makeReportActions(
-  { together, groups, format, report, pick, host, item, latest, typing, locked, choose, selecting, live }: ReportState,
+  { offered, groups, format, report, pick, host, item, latest, typing, locked, choose, selecting, live }: ReportState,
   { run, no, ids, only, addAt, placeOf, selectedBox, spotOf, hit, going, movedBy, chainOf, spots }: ReportSurfaceParts,
   { typeIn, copyable }: ReportShapingParts,
 ): ReportActionsParts {
-  const offered = (): MenuEntry[] => {
-    const entry = together?.offer();
-    return entry ? ['-', entry] : [];
-  };
   const chartEntries = (one: Item): MenuEntry[] => {
     const { chart } = one;
     if (!chart) {

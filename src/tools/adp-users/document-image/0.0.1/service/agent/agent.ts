@@ -47,7 +47,7 @@ import {
   lineFor,
   type ColourName,
   type Size,
-} from '../../client/operations';
+} from '../../format/operations';
 import { EFFECTS, MARK_KINDS, type Effect } from '../../document';
 import { earlierImage } from '../../format/earlier';
 import { meta } from './meta';

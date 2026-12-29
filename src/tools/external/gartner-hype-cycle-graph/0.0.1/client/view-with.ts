@@ -5,42 +5,49 @@ import {
   type Point,
   type PropField,
   type Shown,
+  type Together,
   type Tool,
   choice,
   placesOf,
   removes,
+  togetherOf,
   toolBy,
   typed,
 } from '../../../../../core/client/portal/tool/kit';
 import type { HypeGraphDocument } from '../document';
-import { newShortGuid } from '../../../../../core/platform/ids';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
-import { without } from './operations';
-import { isMonth, monthName, monthOf, monthText } from './months';
+import { addTrend, addTrigger, removeTrend, removeTrigger } from '../format/operations';
+import { isMonth, monthName, monthOf, monthText } from '../format/months';
 import { ENDS, PHASES, type Trend, YEARS, influences, phasesOf } from './influences';
 import { nth } from '../../../../../core/platform/present';
 
+/** Takes trends and triggers away with what they influence, from the last to the first so that the places of the
+    others hold. */
+export function removeElements(doc: HypeGraphDocument, elements: readonly string[]): void {
+  for (const at of placesOf(elements, 't.')) {
+    removeTrend(doc, at);
+  }
+  for (const at of placesOf(elements, 'g.')) {
+    removeTrigger(doc, at);
+  }
+}
+
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
-export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocument>) => VNode }): Tool =>
+export const viewWith = ({
+  HypeGraph,
+}: {
+  HypeGraph: (props: Shown<HypeGraphDocument> & { together?: Together }) => VNode;
+}): Tool =>
   toolBy(host =>
     host.shell.editor<HypeGraphDocument>({
-      View: HypeGraph,
+      View: given => HypeGraph({ ...given, together: togetherOf(host, given.item) }),
       empty: () => ({ trends: [], triggers: [], influences: [] }),
       follow: followElements,
       /* several can be selected: every trend and trigger by Select All, and Delete takes what is selected away */
       selection: {
         all: doc => [...doc.trends.map((_, at) => `t.${at}`), ...doc.triggers.map((_, at) => `g.${at}`)],
-        remove: (doc, elements) => {
-          for (const at of placesOf(elements, 't.')) {
-            doc.trends.splice(at, 1);
-            doc.influences = without(doc.influences, 'trend', at);
-          }
-          for (const at of placesOf(elements, 'g.')) {
-            doc.triggers.splice(at, 1);
-            doc.influences = without(doc.influences, 'trigger', at);
-          }
-        },
+        remove: removeElements,
       },
       offers: [
         {
@@ -68,18 +75,15 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
               }
             : { month: new Date().getFullYear() * 12, row: 0 };
         if (entry === 'trigger') {
-          return `g.${doc.triggers.push({ id: newShortGuid(), name: 'New trigger', at: monthText(place.month), row: place.row }) - 1}`;
+          return `g.${addTrigger(doc, { name: 'New trigger', at: monthText(place.month), row: place.row })}`;
         }
-        return `t.${
-          doc.trends.push({
-            id: newShortGuid(),
-            name: 'New trend',
-            start: monthText(place.month),
-            stop: monthText(place.month + YEARS * 12 - 1),
-            row: place.row,
-            phases: 4,
-          }) - 1
-        }`;
+        return `t.${addTrend(doc, {
+          name: 'New trend',
+          start: monthText(place.month),
+          stop: monthText(place.month + YEARS * 12 - 1),
+          row: place.row,
+          phases: 4,
+        })}`;
       },
       sheet: (doc, element, sheets) => {
         const [what, place] = element.split('.');
@@ -131,8 +135,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                     'trigger',
                     () =>
                       void change(doc => {
-                        doc.triggers.splice(at, 1);
-                        doc.influences = without(doc.influences, 'trigger', at);
+                        removeTrigger(doc, at);
                       }, ''),
                     locked,
                   ),
@@ -290,8 +293,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
               'trend',
               () =>
                 void change(doc => {
-                  doc.trends.splice(at, 1);
-                  doc.influences = without(doc.influences, 'trend', at);
+                  removeTrend(doc, at);
                 }, ''),
               locked,
             ),

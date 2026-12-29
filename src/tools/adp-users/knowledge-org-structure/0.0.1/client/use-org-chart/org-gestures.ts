@@ -1,5 +1,5 @@
 /* The keys and the mouse on an organization structure: naming, relating and moving its units. */
-import { addLine, elementOfId, relabel, whyNotLine } from '../folds-lines-and-findings';
+import { addLine, elementOfId, relabel, whyNotLine } from '../../format/folds-lines-and-findings';
 import {
   type KeyScope,
   addsToSelection,
@@ -13,7 +13,7 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import { WAYS } from '../opened';
 import { type Dragging, type OrgShown, STILL, walked } from '../drawn-org-chart';
-import { moveUnder, parentOf, topsOf, whyNotUnder } from '../operations';
+import { moveUnder, parentOf, topsOf, whyNotUnder } from '../../format/operations';
 import { BOX, type Laid, laidOut, toPoint } from '../layout';
 import { followElements } from '../follow';
 import { nth } from '../../../../../../core/platform/present';
@@ -24,39 +24,21 @@ import type { OrgOperationsParts } from './org-operations';
 export interface OrgGesturesParts {
   readonly laid: Laid | null;
   readonly typedIn: (element: string, text: string) => void;
-  readonly stopTyping: () => void;
   readonly keys: KeyScope;
   readonly menu: (event: MouseEvent) => void;
   readonly pressUnit: (at: number) => (event: PointerEvent) => void;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly pointed: (event: PointerEvent) => void;
-  readonly away: () => void;
-  readonly unfollow: (event: PointerEvent) => void;
 }
 
 /* what it is handed */
 interface OrgGesturesPartsGiven extends Pick<OrgShown, 'doc' | 'locked' | 'change' | 'pick' | 'picked' | 'host'> {
   readonly choose: OrgShown['choose'];
-  readonly together: OrgShown['together'];
 }
 
 /** The keys and the mouse on an organization structure: naming, relating and moving its units. */
 export function makeOrgGestures(
-  { doc, locked, change, choose, pick, picked, host, together }: OrgGesturesPartsGiven,
-  {
-    renamingNow,
-    rename,
-    selecting,
-    renaming,
-    drawnNow,
-    plane,
-    drawBand,
-    refuse,
-    drag,
-    held,
-    relating,
-    shared,
-  }: OrgState,
+  { doc, locked, change, choose, pick, picked, host }: OrgGesturesPartsGiven,
+  { renamingNow, rename, selecting, renaming, drawnNow, plane, drawBand, refuse, drag, held, relating }: OrgState,
   { actions, run, everything }: OrgOperationsParts,
 ): OrgGesturesParts {
   /* the name typed in place is the element's name or label */
@@ -74,10 +56,6 @@ export function makeOrgGestures(
     void change(d => {
       relabel(d, element, text);
     });
-  };
-  const stopTyping = (): void => {
-    renamingNow.current = null;
-    rename(null);
   };
   /* the keys of the chart, as every canvas has them (keys.ts), and the arrows, which walk the chart */
   const keys = canvasKeys({
@@ -266,22 +244,5 @@ export function makeOrgGestures(
     }
     host.shell.menu(element ? actions(element) : everything(), event.clientX, event.clientY);
   };
-  /* the pointer of this page, told to the others while the chart is shared */
-  const pointed = (event: PointerEvent): void => {
-    if (shared) {
-      together?.report({ pointer: onPlane(event.currentTarget as Element, { x: event.clientX, y: event.clientY }) });
-    }
-  };
-  const away = (): void => {
-    if (shared) {
-      together?.report({ pointer: null });
-    }
-  };
-  /* a page that moves its surface itself follows no one */
-  const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
-      together?.follow(null);
-    }
-  };
-  return { laid, typedIn, stopTyping, keys, menu, pressUnit, boxOf, pointed, away, unfollow };
+  return { laid, typedIn, keys, menu, pressUnit, boxOf };
 }

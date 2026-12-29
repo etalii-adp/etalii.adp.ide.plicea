@@ -1,6 +1,5 @@
 /* What the template of a causal loop diagram is given to draw. */
 import type {
-  Collaborator,
   DeepReadonly,
   HeldSelect,
   Item,
@@ -9,12 +8,12 @@ import type {
   Point,
   Presence,
   ToolHost,
+  Together,
 } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument } from '../document';
-import type { Together } from './canvas-of';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
-import type { Finding } from './loops';
+import type { Finding } from '../format/loops';
 
 /* what CausalLoops is drawn with (useCausalLoops) */
 export type DrawnCausalLoops =
@@ -54,6 +53,9 @@ export type DrawnCausalLoops =
         key: (event: KeyboardEvent) => boolean;
       };
       looked: () => void;
+      pointed: (event: PointerEvent) => void;
+      away: () => void;
+      unfollow: (event: PointerEvent) => void;
       everything: (place: Point) => MenuEntry[];
       boxes: Array<{ width: number; x: number; y: number; w: number; h: number }>;
       arrows: Array<{
@@ -69,7 +71,7 @@ export type DrawnCausalLoops =
       width: number;
       height: number;
       placeOf: (event: MouseEvent) => Point;
-      findingOf: Map<string, Finding>;
+      findingOf: ReadonlyMap<string, Finding>;
       pulledArrows: number[];
       actions: (element: string) => MenuEntry[];
       typed: (element: string, text: string) => void;
@@ -96,5 +98,4 @@ export type DrawnCausalLoops =
         side: 1 | -1;
       } | null;
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-      others: readonly Collaborator[];
     };

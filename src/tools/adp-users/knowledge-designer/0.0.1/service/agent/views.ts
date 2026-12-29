@@ -1,6 +1,6 @@
 /* The functions with which the agent shows a knowledge table as a person does from its page: the sorts, the filter, the
    groups and the columns of a view, the views themselves, and the order of rows, properties and options. They are the
-   operations the page carries out (client/operations.ts). What a view shows is told to the agent in words (viewText). */
+   operations the page carries out (format/operations.ts). What a view shows is told to the agent in words (viewText). */
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { type Doc, PROPERTY, ROWS, change, done, optionOf, propertyAt, rowAt } from './parts';
 import { agentFunction as fn, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
@@ -31,13 +31,13 @@ import {
   setMatch,
   unfreeze,
   ungroup,
-} from '../../client/operations/groups-and-columns';
-import { addSort, deleteView, duplicateView, moveView, switchView } from '../../client/operations/views-and-filters';
-import { calculationsOf } from '../../client/query';
-import { calculate, removeCalculation, setParentRelation } from '../../client/operations';
+} from '../../format/operations/groups-and-columns';
+import { addSort, deleteView, duplicateView, moveView, switchView } from '../../format/operations/views-and-filters';
+import { calculationsOf } from '../../format/query';
+import { calculate, removeCalculation, setParentRelation } from '../../format/operations';
 import { CALCULATIONS, COLOURS, type TableCalculation } from '../../document';
-import { SORTED } from '../../client/operations/property-types';
-import { moveRow } from '../../client/operations/rows';
+import { SORTED } from '../../format/operations/property-types';
+import { moveRow } from '../../format/operations/rows';
 import { present } from '../../../../../../core/platform/present';
 import {
   duplicateProperty,
@@ -45,9 +45,9 @@ import {
   moveProperty,
   recolourOption,
   renameOption,
-} from '../../client/operations/properties';
-import { optionName, titleOf } from '../../client/query/values';
-import { groupable } from '../../client/query/groups';
+} from '../../format/operations/properties';
+import { optionName, titleOf } from '../../format/query/values';
+import { groupable } from '../../format/query/groups';
 
 /** The functions of how a knowledge table is shown and ordered. */
 export const viewFunctions: ReadonlyArray<AgentFunction<Doc>> = [

@@ -16,9 +16,10 @@ import {
   type ToolHost,
   ZoomBar,
   keyScope,
+  type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import type { PdfDocument } from '../document';
-import { GAP, LEAST, MOST, STEP, type Together, viewWith } from './opened';
+import { GAP, LEAST, MOST, STEP, viewWith } from './opened';
 import type { VNode } from 'preact';
 import { usePdf } from './use-pdf';
 import { ItemLabel, useLinkedKeys } from '../../../../ide/ide-links/0.0.1/client/public';

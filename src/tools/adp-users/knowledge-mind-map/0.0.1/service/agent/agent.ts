@@ -52,7 +52,7 @@ import {
   removeNote,
   setMapMode,
   whyNotUnder,
-} from '../../client/operations';
+} from '../../format/operations';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
 

@@ -17,9 +17,6 @@ export interface AbmGestures {
   readonly menu: (event: MouseEvent) => void;
   readonly pressNode: (id: string) => (event: PointerEvent) => void;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly pointed: (event: PointerEvent) => void;
-  readonly away: () => void;
-  readonly unfollow: (event: PointerEvent) => void;
 }
 
 /** The mouse on the surface of an agent behavior model: moving, relating and pointing at its elements. */
@@ -46,8 +43,6 @@ export function useAbmGestures(
     renaming,
     relating,
     host,
-    shared,
-    together,
   }: AbmState,
   { actions, everything }: AbmOperationsParts,
 ): AbmGestures {
@@ -215,20 +210,5 @@ export function useAbmGestures(
     }
     host.shell.menu(element ? actions(element) : everything(), event.clientX, event.clientY);
   };
-  const pointed = (event: PointerEvent): void => {
-    if (shared) {
-      together?.report({ pointer: onPlane(event.currentTarget as Element, { x: event.clientX, y: event.clientY }) });
-    }
-  };
-  const away = (): void => {
-    if (shared) {
-      together?.report({ pointer: null });
-    }
-  };
-  const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
-      together?.follow(null);
-    }
-  };
-  return { laid, menu, pressNode, boxOf, pointed, away, unfollow };
+  return { laid, menu, pressNode, boxOf };
 }

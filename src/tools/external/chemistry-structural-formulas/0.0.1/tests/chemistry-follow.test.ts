@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { followElements } from '../client/follow';
-import { readOf } from '../client/shared';
+import { readOf } from '../format/shared';
 import { present } from '../../../../../core/platform/present';
 import { atomKey, atomOfKey, bondKey, moleculeKey } from '../format/edit/parts';
 

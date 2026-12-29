@@ -1,6 +1,6 @@
 /* What the canvas of a structure does: choosing, dragging, linking and editing its elements. */
-import type { Shown } from '../../../../../core/client/portal/tool/kit';
-import type { Doc, Together } from './opened';
+import type { Shown, Together } from '../../../../../core/client/portal/tool/kit';
+import type { Doc } from './opened';
 import type { StructureLanguage } from '../language';
 import type { DrawnStructure } from './drawn-structure';
 import { useStructureState } from './use-structure/structure-state';
@@ -46,6 +46,9 @@ export function useStructure({
     types,
     shared,
     looked,
+    pointed,
+    away,
+    unfollow,
     held,
     relating,
     band,
@@ -72,6 +75,9 @@ export function useStructure({
     shared,
     together,
     looked,
+    pointed,
+    away,
+    unfollow,
     held,
     relating,
     band,

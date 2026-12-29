@@ -16,7 +16,7 @@ import {
   wholeFrom,
   type Check,
 } from '../../../../../../core/platform/service/checking';
-import { COLOURS, NOTE_COLOURS, NOTE_SIZE, TEXT_MODES } from '../../client/operations';
+import { COLOURS, NOTE_COLOURS, NOTE_SIZE, TEXT_MODES } from '../../format/operations';
 
 /* a date (2027-03-01), a month (2027-03) or a date and a time of day (2027-03-01T14:30:00), at offset zero */
 const time = textLike(

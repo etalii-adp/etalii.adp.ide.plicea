@@ -14,7 +14,7 @@ import {
 import { SYMBOLS } from '../format/elements';
 import type { CmlBox } from '../document';
 import type { Structure } from '../format/model';
-import { edited, saidOf } from './shared';
+import { edited, saidOf } from '../format/shared';
 import { cleanUp, flipParts, hideHydrogens, rotateParts, showHydrogens } from '../format/edit';
 import { present } from '../../../../../core/platform/present';
 import { partsOf } from '../format/edit/parts';

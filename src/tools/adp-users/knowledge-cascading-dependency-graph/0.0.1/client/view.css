@@ -119,9 +119,3 @@
 .cdg path.cdg-line.cdg-warning {
   stroke-dasharray: 5 4;
 }
-.cdg > svg.cdg-others {
-  z-index: 4;
-}
-.cdg .cdg-others path {
-  opacity: 1;
-}

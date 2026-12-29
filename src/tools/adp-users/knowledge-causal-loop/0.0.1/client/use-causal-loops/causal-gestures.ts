@@ -1,7 +1,6 @@
 /* The mouse on a causal loop diagram: relating variables, and how the others are shown. */
 import {
   type Change,
-  type Collaborator,
   type DeepReadonly,
   type Point,
   addsToSelection,
@@ -10,10 +9,10 @@ import {
   relate,
   thingAt,
 } from '../../../../../../core/client/portal/tool/kit';
-import { BOX, type Drawn, arrow } from '../layout';
+import { BOX, type Drawn, arrow } from '../../format/layout';
 import { nth } from '../../../../../../core/platform/present';
 import { followShown } from '../follow';
-import { setEnd } from '../operations';
+import { setEnd } from '../../format/operations';
 import type { CausalLoopDocument } from '../../document';
 import type { CausalState } from './causal-state';
 import type { CausalLayoutParts } from './causal-layout';
@@ -34,7 +33,6 @@ export interface CausalGesturesParts {
     | undefined;
   readonly loneDrawn: Drawn | null;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly others: readonly Collaborator[];
 }
 
 /* what it is handed */
@@ -49,7 +47,7 @@ interface CausalGesturesPartsGiven {
 /** The mouse on a causal loop diagram: relating variables, and how the others are shown. */
 export function makeCausalGestures(
   { change, locked, pick, picked, doc }: CausalGesturesPartsGiven,
-  { plane, drawnNow, drawBand, selecting, renaming, relating, shared }: CausalState,
+  { plane, drawnNow, drawBand, selecting, renaming, relating }: CausalState,
   { moved, boxes, arrows }: CausalLayoutParts,
 ): CausalGesturesParts {
   /* where a point of the page is on the diagram, as the arrows are drawn */
@@ -134,6 +132,5 @@ export function makeCausalGestures(
     const loop = doc.loops.find(one => one.id === id);
     return loop && { x: moved.x + loop.x - 30, y: moved.y + loop.y - 16, width: 60, height: 44 };
   };
-  const others = shared?.others ?? [];
-  return { relateFrom, pressVariable, lone, loneLink, loneDrawn, boxOf, others };
+  return { relateFrom, pressVariable, lone, loneLink, loneDrawn, boxOf };
 }

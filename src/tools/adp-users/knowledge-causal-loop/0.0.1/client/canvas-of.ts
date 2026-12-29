@@ -2,10 +2,7 @@
 import {
   type Choice,
   type DeepReadonly,
-  type Doing,
-  type MenuEntry,
   type Point,
-  type Presence,
   type PropGroup,
   type PropRow,
   type PropSheet,
@@ -16,8 +13,14 @@ import {
   typed,
 } from '../../../../../core/client/portal/tool/kit';
 import type { CausalLoopDocument, CausalScenario } from '../document';
-import { type ScenarioDelta, changeInScenario, deltaText, deltasOf, revertDelta } from './scenarios/scenario-deltas';
-import { setScenarioImpact, setScenarioLink, setScenarioPressure } from './scenarios/scenario-edits';
+import {
+  type ScenarioDelta,
+  changeInScenario,
+  deltaText,
+  deltasOf,
+  revertDelta,
+} from '../format/scenarios/scenario-deltas';
+import { setScenarioImpact, setScenarioLink, setScenarioPressure } from '../format/scenarios/scenario-edits';
 import {
   IMPACTS,
   addScenario,
@@ -29,8 +32,8 @@ import {
   selectScenario,
   selectedScenario,
   setPressure,
-} from './operations';
-import { laidOut } from './layout';
+} from '../format/operations';
+import { laidOut } from '../format/layout';
 import { nth } from '../../../../../core/platform/present';
 
 /* a value stepped through a list, with a button on each side of it */
@@ -302,13 +305,3 @@ export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point
   const { moved } = laidOut(doc);
   return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
 };
-
-/* what a causal loop diagram asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  /* the entry "Collaborate" of its context menus, where the page offers one */
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}

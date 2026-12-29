@@ -1,13 +1,13 @@
-/* The route of a dependency's line: the four of Scribbles, kept in the file and in a shared graph, changed in the
-   Properties' way and by the agent, and drawn by Scribbles' routes from the facing sides of the two boxes. */
+/* The route of a dependency's line: the four of the shapes library, kept in the file and in a shared graph, changed in the
+   Properties' way and by the agent, and drawn by the shapes library from the facing sides of the two boxes. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readCascading, writeCascading } from '../disk/disk';
 import { ROUTES } from '../disk/values';
-import { ROUTES as SCRIBBLES_ROUTES } from '../../../knowledge-scribbles/0.0.1/client/public';
+import { ROUTES as SHAPES_ROUTES } from '../../../../libraries/library-shapes/0.0.1/public';
 import { cascadingDocOf, cascadingOfLine, cascadingSharedOf, lineOfCascading } from '../service/collaborate/objects';
 import { agent } from '../service/agent/agent';
-import { setRoute } from '../client/operations';
+import { setRoute } from '../format/operations';
 import { laidOut, routedLine } from '../client/layout';
 import type { CascadingDocument } from '../document';
 import { nth, present } from '../../../../../core/platform/present';
@@ -25,8 +25,8 @@ const graph = (): CascadingDocument => ({
 });
 const ordersOf = (ids: readonly string[]): number[] => ids.map((_, at) => at + 1);
 
-test('the routes are the ones Scribbles draws a connection line along', () => {
-  assert.deepEqual([...ROUTES], [...SCRIBBLES_ROUTES]);
+test('the routes are the ones of the shapes library', () => {
+  assert.deepEqual([...ROUTES], [...SHAPES_ROUTES]);
 });
 
 test('a route is kept in the file, straight as none, and one that is no route is refused with its line', () => {

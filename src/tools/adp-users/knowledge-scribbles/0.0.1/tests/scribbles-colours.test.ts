@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PALETTE } from '../document';
-import { colourOf } from '../client/objects';
+import { colourOf } from '../client/objects/letters';
 import { leading, nth, present } from '../../../../../core/platform/present';
 
 /* the token the surface of a drawing has as its colour (.sc in src/tools/adp-users/knowledge-scribbles/0.0.1/client/tools.css) */

@@ -10,10 +10,10 @@ import {
   parentOf,
   topsOf,
   unitOf,
-} from '../../client/operations';
+} from '../../format/operations';
 import { leading, nth, perhaps } from '../../../../../../core/platform/present';
 import { drop } from '../../../../../../core/platform/drop';
-import { findingsOf } from '../../client/folds-lines-and-findings';
+import { findingsOf } from '../../format/folds-lines-and-findings';
 
 export type Doc = OrgDocument;
 export type Args = Readonly<Record<string, unknown>>;

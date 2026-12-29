@@ -9,14 +9,7 @@
    of who takes part at the bottom. Everything this draws is worked out in opened.ts (useStructuralFormula) and
    geometry.ts. */
 import type { VNode } from 'preact';
-import {
-  keyScope,
-  LevelHead,
-  PointerMark,
-  PresenceRow,
-  SelectionFrame,
-  Surface,
-} from '../../../../../core/client/portal/tool/kit';
+import { keyScope, LevelHead, PresenceRow, Surface, Others } from '../../../../../core/client/portal/tool/kit';
 import { toolboxGroups } from './toolbox.tsx';
 import { useStructuralFormula } from './use-structural-formula';
 import { viewWith, type FormulaShown } from './opened';
@@ -27,7 +20,7 @@ export const StructuralFormula = (props: FormulaShown): VNode => {
   if (f.stop === 0) {
     return <div class="tool cml"></div>;
   }
-  const { drawn, selecting, band, others, shared } = f;
+  const { drawn, selecting, band, shared } = f;
   return (
     <div
       class="tool cml"
@@ -204,17 +197,7 @@ export const StructuralFormula = (props: FormulaShown): VNode => {
                 molecule by its name or SMILES.
               </div>
             ) : null}
-            {shared ? (
-              <svg class="cml-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(f.boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={f.boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={f.follow} /> : null}

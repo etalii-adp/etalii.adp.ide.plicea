@@ -3,7 +3,7 @@ import { counted } from '../opened';
 import type { VNode } from 'preact';
 import type { Known, SpecKitShown } from '../use-spec-kit-view';
 import { Bar, Reading, Source, StageChip } from '../task-row.tsx';
-import { type Document, TABS, type Tab } from '../project';
+import { type Document, TABS, type Tab } from '../../format/project';
 import { Tab as TabButton, TabStrip } from '../../../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../../../ide/ide-symbols/0.0.1/client/public';
 import { TaskList, TaskTools } from './tasks.tsx';

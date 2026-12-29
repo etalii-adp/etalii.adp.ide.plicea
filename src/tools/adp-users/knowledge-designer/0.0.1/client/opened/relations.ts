@@ -1,12 +1,12 @@
 /* What the page knows of the other tables a relation leads to, and what removing a row or a property takes along. */
 import type { Choice, DeepReadonly, Item, ToolHost } from '../../../../../../core/client/portal/tool/kit';
 import { type KnowledgeTableDocument, PROJECT, type TableProperty, type TableRow } from '../../document';
-import { activeView } from '../operations/views-and-filters';
-import type { Related, TableShown } from '../parts';
+import { activeView } from '../../format/operations/views-and-filters';
+import type { Related } from '../parts';
 import { type Linked, itemsOf, lastLinked, withElements } from '../linked';
 import { h } from 'preact';
 import { type Reach, rolledUp } from '../rollup';
-import { type Named, UNNAMED, rowNamed, shownAs } from '../query/values';
+import { type Named, UNNAMED, rowNamed, shownAs } from '../../format/query/values';
 
 export type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -35,18 +35,6 @@ export const viewOf = (item: Item, doc: Doc | null | undefined, locked = false):
     doc.views.findIndex(one => one.id === id),
   );
 };
-
-export const togetherOf = (host: ToolHost, item: Item): NonNullable<TableShown['together']> => ({
-  offer: () => host.collaboration.offer(item),
-  presence: () => host.collaboration.presence(item),
-  watch: changed => host.collaboration.watch(item, changed),
-  report: what => {
-    host.collaboration.report(item, what);
-  },
-  follow: id => {
-    host.collaboration.follow(item, id);
-  },
-});
 
 /* the tables of the project: the items a relation can name rows of */
 export const tables = (host: ToolHost): readonly Item[] => host.hierarchy.ofTool('table');

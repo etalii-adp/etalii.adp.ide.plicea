@@ -9,13 +9,19 @@ import {
   projectOf,
   rootOf,
   stageOf,
-} from './project';
-import { type Task, type TaskFile, promptOf, readTasks } from './tasks';
+} from '../format/project';
+import { type Task, type TaskFile, promptOf, readTasks } from '../format/tasks';
 import type { Root } from 'mdast';
 import { type Heading, headingsOf, treeOf } from '../../../../../base/library-markdown/0.0.1/client/public';
-import { type Dispatch, type StateUpdater, useEffect, useMemo, useState } from 'preact/hooks';
-import type { Look, SpecKitPage, Together } from './opened';
-import { KEYS, type KeyScope, type Presence } from '../../../../../../core/client/portal/tool/kit';
+import { type Dispatch, type StateUpdater, useMemo, useState } from 'preact/hooks';
+import type { Look, SpecKitPage } from './opened';
+import {
+  KEYS,
+  type KeyScope,
+  type Presence,
+  type Together,
+  usePresence,
+} from '../../../../../../core/client/portal/tool/kit';
 import { nth, present } from '../../../../../../core/platform/present';
 
 export const percent = (done: number, all: number): number => (all ? Math.round((done / all) * 100) : 0);
@@ -141,15 +147,7 @@ export function useSpecKitView(props: { page: SpecKitPage }): DrawnSpecKitView {
   });
   /* the others, where the item is shared: drawn again as they come and go */
   const { together } = page;
-  const [, again] = useState(0);
-  useEffect(
-    () =>
-      together?.watch(() => {
-        again(times => times + 1);
-      }),
-    [together],
-  );
-  const shared = together?.presence() ?? null;
+  const shared = usePresence(together, together);
   /* the context menu of the designer outside what has one of its own: Collaborate, where the page offers it */
   const menuOfDesigner = (event: MouseEvent): void => {
     if ((event.target as Element | null)?.closest('input,textarea,select,.sk-task')) {

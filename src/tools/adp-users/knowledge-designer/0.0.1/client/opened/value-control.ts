@@ -12,7 +12,7 @@ import { type Doc, relatedTo, rowShown } from './relations';
 import type { TableProperty } from '../../document';
 import { itemsOf, lastLinked } from '../linked';
 import { present } from '../../../../../../core/platform/present';
-import { type TableValue, holdsMany, listOf, optionName, textOf } from '../query/values';
+import { type TableValue, holdsMany, listOf, optionName, textOf } from '../../format/query/values';
 
 /* the control that changes the value a row has for a property, in the Properties */
 export function valueControl(

@@ -23,7 +23,7 @@ import {
   refusedSaid,
   textArg,
 } from '../../../../../../core/platform/service/agent-kit';
-import { addFlow, addNode, labelOf, nodeOf, whyNotFlow } from '../../client/operations';
+import { addFlow, addNode, labelOf, nodeOf, whyNotFlow } from '../../format/operations';
 import type { SankeyFlow } from '../../document';
 import { leading, nth } from '../../../../../../core/platform/present';
 

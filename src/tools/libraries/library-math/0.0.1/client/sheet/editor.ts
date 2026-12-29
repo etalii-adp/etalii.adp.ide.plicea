@@ -6,7 +6,7 @@ import { typedInto } from './typing-in';
 import { severalOf, sheetOf } from './properties';
 import { type VNode, h } from 'preact';
 import { addCard, besideAll, removed, stepOf, withFormula } from '../../public';
-import { type Tool, type ToolboxGroup, toolBy } from '../../../../../../core/client/portal/tool/kit';
+import { type Tool, type ToolboxGroup, toolBy, togetherOf } from '../../../../../../core/client/portal/tool/kit';
 
 /* a file with an entry of the Toolbox added: at the end of the step that is selected alone, else on a new card; with the
    step it is in */
@@ -40,17 +40,7 @@ export const sheetTool = (form: SheetForm, { Sheet, groups: offered, search }: S
         h(Sheet, {
           ...given,
           groups,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }) as VNode,
       empty: () => ({ text: form.newFile() }),
       onto: 'the sheet',

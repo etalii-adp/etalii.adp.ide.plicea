@@ -4,9 +4,10 @@ import { type ComponentChild, type FunctionComponent, type VNode, h } from 'prea
 import { useMemo } from 'preact/hooks';
 import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import type { ScribblesObject } from '../../document';
-import { type Among, amongOf, overlaid } from '../geometry';
-import { sizedBy } from '../geometry/erased';
-import { type Typed, measure } from '../objects';
+import { type Among, amongOf, overlaid } from '../../format/geometry';
+import { sizedBy } from '../../format/geometry/erased';
+import type { Typed } from '../objects';
+import { measure } from '../objects/letters';
 
 /* the component that draws objects, which the template hands over */
 type Objects = FunctionComponent<{

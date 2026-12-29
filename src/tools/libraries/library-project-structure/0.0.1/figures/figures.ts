@@ -1,8 +1,8 @@
 /* The figures of the canvas: what a type of the source and what a person puts beside it is drawn as. Each is a drawing described as
-   Scribbles describes its shapes: forms in a box of 100 by 100, the anchors an arrow attaches to and the part a name is
-   written in. The shapes of a flowchart are Scribbles' own; those of UML are here, and the design patterns are in
+   the shapes library describes its shapes: forms in a box of 100 by 100, the anchors an arrow attaches to and the part a name is
+   written in. The shapes of a flowchart are that library's; those of UML are here, and the design patterns are in
    patterns.ts. An element names its figure as <group>/<id>, so neither is ever changed. */
-import { BOX_ANCHORS, anchorsAt, FLOWCHART, type Form } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
+import { BOX_ANCHORS, anchorsAt, FLOWCHART, type Form } from '../../../../libraries/library-shapes/0.0.1/public';
 import type { TypeForm } from '../source';
 import type { Figure } from '../definition';
 import { PATTERNS } from './patterns';

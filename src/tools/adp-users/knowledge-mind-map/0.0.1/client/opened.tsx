@@ -10,25 +10,24 @@
    of them follows where that one looks. */
 import { h, type VNode } from 'preact';
 import type { MindMapDocument } from '../document';
-import { colourCss, NOTE_COLOURS, toggleFold } from './operations';
+import { colourCss, NOTE_COLOURS, toggleFold } from '../format/operations';
 import {
   StickyNotes,
   Leads,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
   curve,
   curveLeft,
   onPlane,
   keyScope,
   type Shown,
+  type Together,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, cutShort, centred } from './opened';
-import type { Together } from './laid-out';
 import { useMindMap } from './use-mind-map';
 
 export const MindMap = (props: Shown<MindMapDocument> & { together?: Together }): VNode => {
@@ -60,6 +59,9 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     plane,
     notes,
     looked,
+    pointed,
+    away,
+    unfollow,
     linked,
     moving,
     onto,
@@ -67,7 +69,6 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     placedNotes,
     width,
     height,
-    others,
     boxOf,
     run,
     typed,
@@ -82,12 +83,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.km-fold,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -111,16 +107,8 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             class={'dg km-mind' + (dragging ? ' km-moving' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
           >
             <svg>
               {nodes.map(({ from, side, x, y, width: nodeWidth, colour, path, height }) =>
@@ -245,17 +233,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
               ),
             )}
             <StickyNotes notes={placedNotes} of={notes} colours={NOTE_COLOURS} />
-            {shared ? (
-              <svg class="km-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}

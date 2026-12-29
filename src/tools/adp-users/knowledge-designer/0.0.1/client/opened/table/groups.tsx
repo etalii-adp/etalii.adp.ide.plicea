@@ -1,10 +1,10 @@
 /* What stands between the rows of a knowledge table: the headings of its groups and the lines that add a row. */
 import type { SheetShown } from '../drawn-table';
 import type { VNode } from 'preact';
-import type { TableGroup } from '../../query/groups';
-import { setGroup, unsetGroup } from '../../operations/groups-and-columns';
+import type { TableGroup } from '../../../format/query/groups';
+import { setGroup, unsetGroup } from '../../../format/operations/groups-and-columns';
 import { ico } from '../../../../../../ide/ide-symbols/0.0.1/client/public';
-import { addRow } from '../../operations/property-types';
+import { addRow } from '../../../format/operations/property-types';
 import { moveAmong } from '../use-editor-popup';
 import { GroupLabel } from '../editors.tsx';
 

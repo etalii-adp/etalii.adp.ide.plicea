@@ -5,7 +5,7 @@ import {
   type ScribblesLine,
   type ScribblesObject,
 } from '../document';
-import { eraseArea, eraseStrokes, move as moveBy, scale, turn } from './operations/move-and-erase';
+import { eraseArea, eraseStrokes, move as moveBy, scale, turn } from '../format/operations/move-and-erase';
 import {
   type DeepReadonly,
   type HeldSelect,
@@ -17,17 +17,18 @@ import {
   zoomedAround,
 } from '../../../../../core/client/portal/tool/kit';
 import { leading, present } from '../../../../../core/platform/present';
-import type { Frame, Handle } from './geometry/touched';
+import type { Frame, Handle } from '../format/geometry/touched';
 import type { Deed } from './opened/words-of-scribbles';
-import { PEN_LOOKS, said, tenth } from './geometry/traced';
-import { type Typed, measure } from './objects';
-import { handleAt, scaling } from './geometry/erased';
-import { type Among, routeOf } from './geometry';
-import type { Route } from './routes';
+import { PEN_LOOKS, said, tenth } from '../format/geometry/traced';
+import type { Typed } from './objects';
+import { measure } from './objects/letters';
+import { handleAt, scaling } from '../format/geometry/erased';
+import { type Among, routeOf } from '../format/geometry';
+import type { Route } from '../../../../libraries/library-shapes/0.0.1/public';
 import type { Eraser, PenLook } from './ways';
 import type { RefObject } from 'preact';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { TextLook } from './operations/shapes';
+import type { TextLook } from '../format/operations/shapes';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
 export const LIMITS = { least: 0.1, most: 8 } as const;

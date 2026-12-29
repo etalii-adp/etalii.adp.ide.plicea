@@ -2,7 +2,7 @@
    passage has, under the page it is on; and one that was linked and updated elsewhere takes its id and its name here
    too. */
 import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../../core/platform/service/items';
-import { KIND_LABELS } from '../../client/operations';
+import { KIND_LABELS } from '../../format/operations';
 import type { PdfDocument } from '../../document';
 import { agent } from '../agent/agent';
 

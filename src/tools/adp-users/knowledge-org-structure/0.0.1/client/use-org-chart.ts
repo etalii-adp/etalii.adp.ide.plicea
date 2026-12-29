@@ -1,6 +1,6 @@
 /* What an open organization structure shows and does, kept while it is open. */
 import type { DrawnOrgChart, OrgShown } from './drawn-org-chart';
-import { toggleFold } from './folds-lines-and-findings';
+import { toggleFold } from '../format/folds-lines-and-findings';
 import { useOrgState } from './use-org-chart/org-state';
 import { makeOrgOperations } from './use-org-chart/org-operations';
 import { makeOrgGestures } from './use-org-chart/org-gestures';
@@ -20,7 +20,20 @@ export function useOrgChart({
   renaming: naming,
   rename: name,
 }: OrgShown): DrawnOrgChart {
-  const orgState = useOrgState({ together, item, naming, name, way, locked, choose, picked, pick, change, doc, host });
+  const orgState = useOrgState({
+    together,
+    item,
+    renaming: naming,
+    rename: name,
+    way,
+    locked,
+    choose,
+    picked,
+    pick,
+    change,
+    doc,
+    host,
+  });
   const {
     selecting,
     rename,
@@ -36,22 +49,23 @@ export function useOrgChart({
     refused,
     findingOf,
     looked,
+    pointed,
+    away,
+    unfollow,
   } = orgState;
-  const orgOperations = makeOrgOperations({ locked, change, together, picked, doc, host, item }, orgState);
+  const orgOperations = makeOrgOperations({ picked, doc, host, item }, orgState);
   const { run, everything } = orgOperations;
-  const { laid, typedIn, stopTyping, keys, menu, pressUnit, boxOf, pointed, away, unfollow } = makeOrgGestures(
-    { doc, locked, change, choose, pick, picked, host, together },
+  const { laid, typedIn, keys, menu, pressUnit, boxOf } = makeOrgGestures(
+    { doc, locked, change, choose, pick, picked, host },
     orgState,
     orgOperations,
   );
   return {
     laid,
     shared,
-    others: shared?.others ?? [],
     renaming,
     rename,
     typedIn,
-    stopTyping,
     renamingNow,
     plane,
     band,

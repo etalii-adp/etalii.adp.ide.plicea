@@ -13,6 +13,7 @@ export function coreReachesIn(texts: Texts, allowed: object): string[];
 export function crossingsIn(texts: Texts, allowed: object): string[];
 export function cyclesIn(texts: Texts): string[];
 export function declarationsIn(texts: Texts): string[];
+export function editsIn(texts: Texts): string[];
 export function exampleNames(): Promise<string[]>;
 export function findingsIn(file: string, source: string, names: readonly string[]): string[];
 export function generatedIn(paths: readonly string[]): string[];

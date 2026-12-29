@@ -15,12 +15,19 @@ import {
   textsArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import { isMonth, monthOf } from '../../client/months';
-import { without } from '../../client/operations';
+import { isMonth, monthOf } from '../../format/months';
+import {
+  addInfluence,
+  addTrend,
+  addTrigger,
+  removeInfluence,
+  removeTrend,
+  removeTrigger,
+} from '../../format/operations';
 import { form } from '../../disk/disk';
 import type { HypeGraphDocument, HypeGraphInfluence, HypeGraphTrend, HypeGraphTrigger } from '../../document';
 import { meta } from './meta';
-import { leading, nth } from '../../../../../../core/platform/present';
+import { nth } from '../../../../../../core/platform/present';
 
 type Doc = HypeGraphDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -142,14 +149,10 @@ function influenceOf(doc: Doc, args: Args): HypeGraphInfluence {
   }
   return { trend, to };
 }
-const isSame = (a: HypeGraphInfluence, b: HypeGraphInfluence): boolean =>
-  a.to === b.to && a.trend === b.trend && a.trigger === b.trigger;
 function influence(doc: Doc, args: Args): void {
-  const made = influenceOf(doc, args);
-  if (doc.influences.some(one => isSame(one, made))) {
+  if (!addInfluence(doc, influenceOf(doc, args))) {
     throw new Error('That influence is there already.');
   }
-  doc.influences.push(made);
 }
 
 /* What the agent is told of the document: its trends, its triggers and its influences. */
@@ -198,7 +201,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         free(doc, name);
         const made: HypeGraphTrend = { name, start: '', stop: '', row: lastRow(doc), phases: 4 };
         setTrend(made, given);
-        doc.trends.push(made);
+        addTrend(doc, made);
       });
       return {
         document: doc,
@@ -232,8 +235,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = trendOf(doc, textArg(args, 'trend'));
-      const [gone] = leading(doc.trends.splice(at, 1), 1);
-      doc.influences = without(doc.influences, 'trend', at);
+      const gone = nth(doc.trends, at);
+      removeTrend(doc, at);
       return { document: doc, said: `Removed "${gone.name}".`, label: `Remove ${gone.name}` };
     },
   ),
@@ -248,7 +251,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       free(doc, name);
       const made: HypeGraphTrigger = { name, at: '', row: lastRow(doc) };
       setTrigger(made, args);
-      doc.triggers.push(made);
+      addTrigger(doc, made);
       return { document: doc, said: `Added "${name}".`, label: `Add ${name}` };
     },
   ),
@@ -277,8 +280,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = triggerOf(doc, textArg(args, 'trigger'));
-      const [gone] = leading(doc.triggers.splice(at, 1), 1);
-      doc.influences = without(doc.influences, 'trigger', at);
+      const gone = nth(doc.triggers, at);
+      removeTrigger(doc, at);
       return { document: doc, said: `Removed "${gone.name}".`, label: `Remove ${gone.name}` };
     },
   ),
@@ -324,12 +327,9 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['from', 'to'],
     (before, args) => {
       const doc = copyOf(before);
-      const gone = influenceOf(doc, args);
-      const left = doc.influences.filter(one => !isSame(one, gone));
-      if (left.length === doc.influences.length) {
+      if (!removeInfluence(doc, influenceOf(doc, args))) {
         throw new Error('There is no such influence.');
       }
-      doc.influences = left;
       return { document: doc, said: 'Removed the influence.', label: 'Remove influence' };
     },
   ),

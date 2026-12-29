@@ -4,17 +4,16 @@ import {
   ArrowEnds,
   type DeepReadonly,
   LevelHead,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   type Shown,
   StickyNotes,
   Surface,
   keyScope,
-  onPlane,
+  type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import type { FigureElement, StructureDocument, TypeElement } from '../document';
-import type { Together } from './opened';
 import type { StructureLanguage } from '../language';
 import type { VNode } from 'preact';
 import { useStructure } from './use-structure';
@@ -34,30 +33,7 @@ export const Structure = (
 
   /* the field a label is typed in, over a figure or the middle of an arrow */
   const field = (id: string, label: string): VNode => (
-    <input
-      class="ns-edit"
-      defaultValue={label}
-      aria-label="Label"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        event.stopPropagation();
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          s.labelTyped(id, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          s.renamingNow.current = null;
-          s.rename(null);
-        }
-      }}
-      onBlur={event => {
-        if (s.renamingNow.current === id) {
-          s.labelTyped(id, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={s} element={id} name={label} typed={s.labelTyped} look="ns-edit" label="Label" />
   );
   /* the anchors of an element, over it: an arrow starts at one and arrives at one */
   const anchors = (one: DeepReadonly<StructureDocument['elements'][number]>): VNode | '' =>
@@ -161,12 +137,7 @@ export const Structure = (
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.ns-el,.note,.co-row')) {
-            together.follow(null);
-          }
-        }}
+        onPointerDown={s.unfollow}
         onPointerUp={s.looked}
         onWheel={s.looked}
         onClick={s.looked}
@@ -202,16 +173,8 @@ export const Structure = (
             class={'dg ns' + (s.relating ? ' relating' : '') + (band ? ' linking' : '')}
             ref={s.plane}
             style={`width:${empty ? 480 : laid.width}px;height:${empty ? 240 : laid.height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together.report({ pointer: null });
-              }
-            }}
+            onPointerMove={s.pointed}
+            onPointerLeave={s.away}
           >
             {empty ? (
               <p class="ns-empty">
@@ -322,17 +285,7 @@ export const Structure = (
             ) : (
               ''
             )}
-            {shared ? (
-              <svg class="km-others" id="co-others">
-                {shared.others.map(who => {
-                  const box = who.selection.map(s.boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {shared.others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={s.boxOf} />
           </div>
         </Surface>
         {shared ? (

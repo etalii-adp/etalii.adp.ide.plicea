@@ -1,12 +1,12 @@
-/* What a person does to a Sankey diagram (client/operations.ts) and how it is drawn (client/layout.ts): a node's column
+/* What a person does to a Sankey diagram (format/operations.ts) and how it is drawn (client/layout.ts): a node's column
    follows from its flows, its bar is as tall as what flows through it, a new flow carries what its node still has to
    pass on, and what the diagram refuses or reports is said in the words of the standalone host's Sankey diagram. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SankeyDocument } from '../document';
-import { crossingsOf } from '../client/arranging/arranged-order';
-import { GEOMETRY } from '../client/arranging/geometry';
-import { laidOut } from '../client/arranging/layout';
+import { crossingsOf } from '../format/arranging/arranged-order';
+import { GEOMETRY } from '../format/arranging/geometry';
+import { laidOut } from '../format/arranging/layout';
 import {
   addFlow,
   addNode,
@@ -20,7 +20,7 @@ import {
   whyNotArrange,
   whyNotFlow,
   whyNotLess,
-} from '../client/operations';
+} from '../format/operations';
 import {
   arrange,
   elementsOf,
@@ -28,7 +28,7 @@ import {
   relabel,
   scaleThickness,
   whyNotThicker,
-} from '../client/arranging/thickness-and-findings';
+} from '../format/arranging/thickness-and-findings';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { userTools } from '../../../../../core/loader/set';
 import { leading, nth, present } from '../../../../../core/platform/present';

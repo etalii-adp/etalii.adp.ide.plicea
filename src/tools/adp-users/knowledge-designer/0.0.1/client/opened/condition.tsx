@@ -13,14 +13,14 @@ import {
   removeCondition,
   removeSort,
   setCondition,
-} from '../operations/views-and-filters';
+} from '../../format/operations/views-and-filters';
 import { COMPARES, type Editing, GONE_PROPERTY, TITLE_STAYS, comparedOf, saysOf } from './drawn-table';
 import type { KnowledgeTableDocument, TableCondition, TableOperator } from '../../document';
 import { ConditionLine, FilterItem } from '../../../../../libraries/library-filter-bar/0.0.1/client/public';
-import { setColumn } from '../operations/groups-and-columns';
+import { setColumn } from '../../format/operations/groups-and-columns';
 import { nth } from '../../../../../../core/platform/present';
-import { held } from '../query/values';
-import { comparesNothing, comparisonsOf } from '../query/rows';
+import { held } from '../../format/query/values';
+import { comparesNothing, comparisonsOf } from '../../format/query/rows';
 
 /* The tabs of the views, which end in the button that adds one. A press on the tab of another view shows that view,
    and a press on the tab of the view that shows opens its menu; a tab is dragged to another place among the tabs, and

@@ -4,7 +4,7 @@
    that a node at a negative place shows too. Nothing here draws. */
 import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import type { DependencyDocument } from '../document';
-import { BOX, nodeOf, ROW } from './operations';
+import { BOX, nodeOf, ROW } from '../format/operations';
 import { nth } from '../../../../../core/platform/present';
 
 /* the margin around the graph */

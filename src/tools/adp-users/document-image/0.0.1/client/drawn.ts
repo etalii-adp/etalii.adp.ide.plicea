@@ -9,7 +9,7 @@ import {
 } from '../../../../libraries/library-image/0.0.1/client/public';
 import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { Effect, ImageDocument, Mark } from '../document';
-import { ARROW_HEAD, ARROW_SPREAD, asItIs, LINE_HEIGHT, shownBox, turnedSize } from './operations';
+import { ARROW_HEAD, ARROW_SPREAD, asItIs, LINE_HEIGHT, shownBox, turnedSize } from '../format/operations';
 import type { Worked } from './sessions';
 
 export type Drawable = DeepReadonly<ImageDocument>;

@@ -14,11 +14,11 @@ import {
   textArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import { PHASES, phaseOf, PLATEAUS } from '../../client/operations';
+import { addTrend, PHASES, phaseOf, PLATEAUS, removeTrend } from '../../format/operations';
 import { form } from '../../disk/disk';
 import type { HypeCycleDocument, HypeTrend, Plateau } from '../../document';
 import { meta } from './meta';
-import { leading, nth } from '../../../../../../core/platform/present';
+import { nth } from '../../../../../../core/platform/present';
 
 type Doc = HypeCycleDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -116,7 +116,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         free(doc, name);
         const made: HypeTrend = { name, at: 0, plateau: '5 to 10 years' };
         set(made, given);
-        doc.trends.push(made);
+        addTrend(doc, made);
       });
       return {
         document: doc,
@@ -152,7 +152,9 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn('remove_trend', 'Takes a trend off the radar.', { trend: TREND }, ['trend'], (before, args) => {
     const doc = copyOf(before);
-    const [gone] = leading(doc.trends.splice(placeOf(doc, textArg(args, 'trend')), 1), 1);
+    const at = placeOf(doc, textArg(args, 'trend'));
+    const gone = nth(doc.trends, at);
+    removeTrend(doc, at);
     return { document: doc, said: `Removed "${gone.name}".`, label: `Remove ${gone.name}` };
   }),
 ];

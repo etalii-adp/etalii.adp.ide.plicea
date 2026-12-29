@@ -3,7 +3,7 @@
    and its name here too, with the units under it and the lines that name it. */
 import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../../core/platform/service/items';
 import type { OrgDocument } from '../../document';
-import { above } from '../../client/operations';
+import { above } from '../../format/operations';
 import { agent } from '../agent/agent';
 import { nth } from '../../../../../../core/platform/present';
 

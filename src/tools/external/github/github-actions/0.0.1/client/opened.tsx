@@ -17,10 +17,10 @@ import {
   keyScope,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
+  Others,
+  NameField,
 } from '../../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { ItemLabel } from '../../../../../ide/ide-links/0.0.1/client/public';
@@ -34,32 +34,8 @@ import { iconOfEvent } from './ways';
 import { marksOf, placed, type Canvas } from './opened-shared';
 
 /* the name of something, typed in place */
-const NameField = ({ canvas, element }: { canvas: Canvas; element: string }): VNode => (
-  <input
-    class="gha-edit"
-    /* the name it starts with, not a value it is held to: the canvas is drawn again whenever another person changes
-       something */
-    defaultValue={canvas.nameOf(element)}
-    aria-label="Name"
-    onPointerDown={event => {
-      event.stopPropagation();
-    }}
-    onKeyDown={event => {
-      event.stopPropagation();
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        canvas.typedIn(element, event.currentTarget.value);
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        canvas.stopTyping();
-      }
-    }}
-    onBlur={event => {
-      if (canvas.renamingNow.current === element) {
-        canvas.typedIn(element, event.currentTarget.value);
-      }
-    }}
-  />
+const Named = ({ canvas, element }: { canvas: Canvas; element: string }): VNode => (
+  <NameField naming={canvas} element={element} name={canvas.nameOf(element)} typed={canvas.typedIn} look="gha-edit" />
 );
 
 const Head = ({
@@ -83,7 +59,7 @@ const Head = ({
 }): VNode => (
   <div class={'gha-head' + marksOf(canvas, element)} style={`height:${CARD.head}px`}>
     {canvas.renaming === element ? (
-      <NameField canvas={canvas} element={element} />
+      <Named canvas={canvas} element={element} />
     ) : (
       <button
         class="gha-press"
@@ -199,7 +175,7 @@ const JobCard = ({ canvas, card, props }: { canvas: Canvas; card: Card; props: W
         const moved = dragged === element && canvas.dragging;
         return canvas.renaming === element ? (
           <div key={step.at} class="gha-row" style={`height:${CARD.row}px`}>
-            <NameField canvas={canvas} element={element} />
+            <Named canvas={canvas} element={element} />
           </div>
         ) : (
           <button
@@ -242,7 +218,7 @@ const JobCard = ({ canvas, card, props }: { canvas: Canvas; card: Card; props: W
 export const WorkflowCanvas = (props: WorkflowShown): VNode => {
   const { item, locked, up } = props;
   const canvas = useWorkflow(props);
-  const { workflow, laid, selecting, others, shared } = canvas;
+  const { workflow, laid, selecting, shared } = canvas;
   if (workflow.broken !== undefined) {
     return (
       <Nothing
@@ -334,17 +310,7 @@ export const WorkflowCanvas = (props: WorkflowShown): VNode => {
               />
             ) : null}
             {canvas.refused ? <div class="gha-refused">{canvas.refused}</div> : null}
-            {shared ? (
-              <svg class="gha-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(canvas.boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={canvas.boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={canvas.follow} /> : null}

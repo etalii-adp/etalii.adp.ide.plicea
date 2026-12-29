@@ -1,0 +1,83 @@
+/* What the Tests view draws inside the document area beside the bar of library-code-designer: the counts, the tree of
+   projects, classes and tests with their marks, and the details of the test that is chosen in the editor's monospaced
+   text. */
+.tool.ct {
+  display: flex;
+  flex-direction: column;
+}
+.ct-counts {
+  display: flex;
+  gap: 14px;
+  padding: 4px 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.ct-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ct-tree {
+  padding: 4px 0;
+}
+.ct-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px;
+  cursor: default;
+}
+.ct-row:hover {
+  background: var(--hover);
+}
+.ct-row.on {
+  background: var(--sel);
+}
+.ct-row.ct-group {
+  padding-left: 30px;
+}
+.ct-row.ct-test {
+  padding-left: 48px;
+}
+.ct-project .ct-label {
+  font-weight: 600;
+}
+.ct-mark {
+  display: inline-flex;
+}
+.ct-dim {
+  color: var(--dim);
+}
+.ct-took {
+  margin-left: auto;
+  color: var(--muted);
+}
+.ct-none {
+  padding: 8px 12px;
+  color: var(--muted);
+}
+.ct-details {
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+}
+.ct-name,
+.ct-case {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.ct-details pre {
+  margin: 6px 0;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.ct-message {
+  color: var(--red);
+}
+.ct-stack,
+.ct-output {
+  color: var(--muted);
+}

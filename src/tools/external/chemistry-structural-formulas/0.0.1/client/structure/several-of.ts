@@ -2,7 +2,7 @@
 import type { DeepReadonly, Named, PropGroup, Sheets } from '../../../../../../core/client/portal/tool/kit';
 import type { CmlBox } from '../../document';
 import { type Falsy, changeBy, shapeGroups } from '../properties';
-import { readOf } from '../shared';
+import { readOf } from '../../format/shared';
 import { atomsOfKeys } from '../../format/edit';
 import { formulaOf } from '../../format/chemistry';
 import { present } from '../../../../../../core/platform/present';

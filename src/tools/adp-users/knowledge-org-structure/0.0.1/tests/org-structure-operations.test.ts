@@ -1,4 +1,4 @@
-/* What a person does to an organization structure (client/operations.ts) and how it is laid out (client/layout.ts):
+/* What a person does to an organization structure (format/operations.ts) and how it is laid out (client/layout.ts):
    units composed under each other, moved, taken away with or without what is under them, the lines beside the
    hierarchy, what is wrong with a chart, and an org chart in which no two units overlap. */
 import assert from 'node:assert/strict';
@@ -17,8 +17,8 @@ import {
   under,
   unitOf,
   whyNotUnder,
-} from '../client/operations';
-import { addLine, findingsOf, foldAll, toggleFold, whyNotLine } from '../client/folds-lines-and-findings';
+} from '../format/operations';
+import { addLine, findingsOf, foldAll, toggleFold, whyNotLine } from '../format/folds-lines-and-findings';
 import { BOX, laidOut } from '../client/layout';
 import { newExampleFile } from '../disk/starter';
 import { walked } from '../client/drawn-org-chart';

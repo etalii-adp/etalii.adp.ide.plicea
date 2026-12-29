@@ -19,22 +19,22 @@
    who takes part at the bottom, and a click on one of them follows where that one looks. */
 import type { VNode } from 'preact';
 import type { DependencyDocument } from '../document';
-import { BOX, STATES } from './operations';
+import { BOX, STATES } from '../format/operations';
 import {
   Arrow,
   Leads,
   LevelHead,
   Nothing,
-  PointerMark,
   PresenceRow,
-  SelectionFrame,
   Surface,
-  onPlane,
   type Shown,
   keyScope,
+  type Together,
+  NameField,
+  Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, stateOf, colourOf } from './opened';
+import { viewWith, stateOf, colourOf } from './opened';
 import { useDependencies } from './use-dependencies';
 import { namesIn } from '../../../../../core/platform/fields';
 import { nth } from '../../../../../core/platform/present';
@@ -82,7 +82,6 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
     shared,
     renaming,
     rename,
-    renamingNow,
     plane,
     band,
     refused,
@@ -91,6 +90,9 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
     held,
     selecting,
     looked,
+    pointed,
+    away,
+    unfollow,
     everything,
     boxes,
     curves,
@@ -104,40 +106,11 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
     connect,
     pressNode,
     boxOf,
-    others,
   } = shown;
 
   /* the field a label is typed in, in place of a node's or over a dependency's middle */
   const field = (element: string, label: string): VNode => (
-    <input
-      class="km-edit"
-      /* the label it starts with, not a value it is held to: the graph is drawn again whenever another person moves
-         or changes something, and a value would put back the label the person is typing over */
-      defaultValue={label}
-      aria-label="Label"
-      onPointerDown={event => {
-        event.stopPropagation();
-      }}
-      onKeyDown={event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          event.stopPropagation();
-          typed(element, event.currentTarget.value);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          renamingNow.current = null;
-          rename(null);
-        } else {
-          event.stopPropagation();
-        }
-      }}
-      onBlur={event => {
-        if (renamingNow.current === element) {
-          typed(element, event.currentTarget.value);
-        }
-      }}
-    />
+    <NameField naming={shown} element={element} name={label} typed={typed} look="km-edit" label="Label" />
   );
   return (
     <div
@@ -153,12 +126,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
       <div
         class="tbody"
         role="presentation"
-        onPointerDown={event => {
-          /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
-            together?.follow(null);
-          }
-        }}
+        onPointerDown={unfollow}
         onPointerUp={looked}
         onWheel={looked}
         onClick={looked}
@@ -193,16 +161,8 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
             class={'dg km-deps' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
-            onPointerMove={event => {
-              if (shared) {
-                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
-              }
-            }}
-            onPointerLeave={() => {
-              if (shared) {
-                together?.report({ pointer: null });
-              }
-            }}
+            onPointerMove={pointed}
+            onPointerLeave={away}
             onPointerDownCapture={() => {
               if (refused) {
                 refuse(null);
@@ -339,17 +299,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
               );
             })}
             {refused ? <div class="km-refused">{refused}</div> : ''}
-            {shared ? (
-              <svg class="km-others" id="co-others">
-                {others.map(who => {
-                  const box = who.selection.map(boxOf).find(found => found);
-                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-                })}
-                {others.map(who => (
-                  <PointerMark who={who} k={1} />
-                ))}
-              </svg>
-            ) : null}
+            <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}

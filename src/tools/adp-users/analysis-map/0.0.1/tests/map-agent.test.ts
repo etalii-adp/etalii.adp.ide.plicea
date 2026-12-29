@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
-import { loaded } from '../client/filter';
+import { loaded } from '../format/filter';
 import { present } from '../../../../../core/platform/present';
 
 const run = (doc: ReturnType<typeof agent.read>, name: string, args: Record<string, unknown>) => {

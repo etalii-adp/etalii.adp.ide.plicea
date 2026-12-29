@@ -17,7 +17,7 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import type { GraphValue, KnowledgeGraphDocument } from '../document';
 import { kind } from '../tool';
-import { removeNode } from './operations';
+import { removeNode } from '../format/operations';
 import { ask, loaded, ready, type Found } from '../../../../libraries/library-graph-query/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 import { drop } from '../../../../../core/platform/drop';

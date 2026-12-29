@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ScribblesShape } from '../document';
-import { dashesOf } from '../client/geometry/traced';
+import { dashesOf } from '../format/geometry/traced';
 import { shapeLook } from '../client/objects';
-import { primitives, spelled } from '../client/primitives/primitives';
+import { primitives, spelled } from '../../../../libraries/library-shapes/0.0.1/public';
 
 const shape = (primitive: string, more: Partial<ScribblesShape> = {}): ScribblesShape => ({
   id: 'a000000001',

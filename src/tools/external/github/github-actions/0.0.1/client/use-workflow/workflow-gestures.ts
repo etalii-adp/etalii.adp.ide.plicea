@@ -27,9 +27,6 @@ export interface WorkflowGesturesParts {
   readonly connect: (event: PointerEvent, id: string) => void;
   readonly under: (event: MouseEvent, entries: MenuEntry[]) => void;
   readonly boxOf: (element: string) => { x: number; y: number; width: number; height: number } | undefined;
-  readonly pointed: (event: PointerEvent) => void;
-  readonly away: () => void;
-  readonly unfollow: (event: PointerEvent) => void;
 }
 
 /** The keys and the mouse on the canvas of a workflow. */
@@ -50,8 +47,6 @@ export function makeWorkflowGestures(
     relating,
     dragging,
     host,
-    shared,
-    together,
   }: WorkflowState,
   { actions, run, everything }: WorkflowOperationsParts,
 ): WorkflowGesturesParts {
@@ -196,20 +191,5 @@ export function makeWorkflowGestures(
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
     host.shell.menu(entries, box.left, box.bottom + 2);
   };
-  const pointed = (event: PointerEvent): void => {
-    if (shared) {
-      together?.report({ pointer: onPlane(event.currentTarget as Element, { x: event.clientX, y: event.clientY }) });
-    }
-  };
-  const away = (): void => {
-    if (shared) {
-      together?.report({ pointer: null });
-    }
-  };
-  const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.gha-card,.co-row')) {
-      together?.follow(null);
-    }
-  };
-  return { landing, keys, menu, press, connect, under, boxOf, pointed, away, unfollow };
+  return { landing, keys, menu, press, connect, under, boxOf };
 }

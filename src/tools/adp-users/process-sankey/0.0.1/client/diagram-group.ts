@@ -11,7 +11,7 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import type { SankeyDocument } from '../document';
 import { drop } from '../../../../../core/platform/drop';
-import { COLOURS, DEFAULT_COLOUR, PALETTE, flowColourOf, isHex } from './operations';
+import { COLOURS, DEFAULT_COLOUR, PALETTE, flowColourOf, isHex } from '../format/operations';
 import { nth, present } from '../../../../../core/platform/present';
 
 export type Read = DeepReadonly<SankeyDocument>;

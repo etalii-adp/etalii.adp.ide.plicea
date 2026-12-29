@@ -1,9 +1,9 @@
 /* One task of a feature, one stage and one card, as they look. */
 import type { ComponentChildren, VNode } from 'preact';
 import { type Known, MARKS, useBar, useCard, useMarks, useReading, useTaskRow } from './use-spec-kit-view';
-import { type Feature, STAGES, type Stage, TABS, resolved } from './project';
+import { type Feature, STAGES, type Stage, TABS, resolved } from '../format/project';
 import { Markdown } from '../../../../../base/library-markdown/0.0.1/client/public';
-import type { Task } from './tasks';
+import type { Task } from '../format/tasks';
 
 /* How far a feature is, as a bar. */
 export function Bar(props: { done: number; all: number; small?: boolean }): VNode {

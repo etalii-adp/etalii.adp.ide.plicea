@@ -2,8 +2,8 @@
    sections 1 to 3). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { companionOf, headOf, projectOf, resolved, rootOf, stageOf } from '../client/project';
-import { readTasks } from '../client/tasks';
+import { companionOf, headOf, projectOf, resolved, rootOf, stageOf } from '../format/project';
+import { readTasks } from '../format/tasks';
 import { newExampleFile } from '../disk/starter';
 import { leading, nth } from '../../../../../../core/platform/present';
 

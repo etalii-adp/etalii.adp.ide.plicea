@@ -3,9 +3,6 @@
    of a node and of a flow, each with the keys of the whole diagram. */
 import {
   type Choice,
-  type Doing,
-  type MenuEntry,
-  type Presence,
   type PropRow,
   type Shown,
   type Tool,
@@ -16,11 +13,13 @@ import {
   removes,
   toolBy,
   typed,
+  type Together,
+  togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { SankeyDocument } from '../document';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
-import { elementsOf } from './arranging/thickness-and-findings';
+import { elementsOf } from '../format/arranging/thickness-and-findings';
 import {
   addFlow,
   addNode,
@@ -35,9 +34,9 @@ import {
   stepValue,
   throughOf,
   whyNotFlow,
-} from './operations';
+} from '../format/operations';
 import { colourRows, diagramGroup, setColour, setText } from './diagram-group';
-import { laidOut } from './arranging/layout';
+import { laidOut } from '../format/arranging/layout';
 import { nth } from '../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
@@ -51,17 +50,7 @@ export const viewWith = ({
       View: given =>
         SankeyDiagram({
           ...given,
-          together: {
-            offer: () => host.collaboration.offer(given.item),
-            presence: () => host.collaboration.presence(given.item),
-            watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => {
-              host.collaboration.report(given.item, what);
-            },
-            follow: id => {
-              host.collaboration.follow(given.item, id);
-            },
-          },
+          together: togetherOf(host, given.item),
         }),
       empty: () => ({ sankey: 1, nodes: [], flows: [] }),
       follow: followElements,
@@ -359,16 +348,6 @@ export const viewWith = ({
       },
     }),
   );
-
-/* what a diagram asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
-export interface Together {
-  /* the entry "Collaborate" of its context menus, where the page offers one */
-  offer: () => MenuEntry | null;
-  presence: () => Presence | null;
-  watch: (changed: () => void) => () => void;
-  report: (what: Doing) => void;
-  follow: (id: string | null) => void;
-}
 
 /* the Toolbox: a node */
 export const OFFERS: readonly ToolboxGroup[] = [

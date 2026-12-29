@@ -1,7 +1,7 @@
 /* What the agent is told of a dependency graph, and how it names a node and lays them out. */
 import type { DependencyDocument, DependencyState } from '../../document';
 import { namedIn, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
-import { STATES, STEP, addDependency, findingsOf, nodeOf, whyNotDependency } from '../../client/operations';
+import { STATES, STEP, addDependency, findingsOf, nodeOf, whyNotDependency } from '../../format/operations';
 import { drop } from '../../../../../../core/platform/drop';
 import { nth } from '../../../../../../core/platform/present';
 
