@@ -122,6 +122,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/just-one-wall',
       'examples/busy-doing-nothing',
       'examples/the-missing-tool',
+      'examples/look-again',
     ],
     commit: '',
     userPortal: '../',
