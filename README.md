@@ -18,6 +18,8 @@ npm start
 
 `npm run service` starts the program that serves the same pages on a person's own computer to its browser, and `npm run application` starts the same program in the window of the desktop app (`src/desktop/run.mjs`, which installs Electron in `src/desktop/` the first time); both build what is behind first and take a folder after `--`. The program has accounts and a sign-in of its own (see [The program](docs/program.md#the-program)). It lists the folders a person opened as projects, shows what is in them (the hierarchy as the project's own files hold it, and each document as its text), changes their files, and commits what was changed with the git of the computer.
 
+`npm run performance` measures how Plicea answers while a person uses it, from outside the pages (see [How fast Plicea answers](docs/performance.md)).
+
 ## Downloads
 
 The Build workflow makes three outputs of every change to `develop`:

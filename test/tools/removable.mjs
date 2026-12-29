@@ -48,6 +48,7 @@ const SIDES = new Set(['library-designers']);
 /* what the tests of test/unit/ read of the other folders of test/ */
 const TEST_READS = [
   'test/coverage',
+  'test/performance',
   'test/e2e/allowed.d.mts',
   'test/e2e/allowed.mjs',
   'test/errors',

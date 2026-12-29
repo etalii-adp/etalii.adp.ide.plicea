@@ -1,0 +1,76 @@
+# Measures how Plicea answers while a person uses it (test/performance/run.mjs) on this branch beside another, develop
+# where none is given: how long documents take to open, a key or a drag to be drawn, and what one of two people does to be
+# seen by the other. Both are built and measured in turn on one runner, since the figures of two runners say nothing
+# beside each other. Started by hand only (or with `gh workflow run performance.yml`), on any branch, and never a required
+# check: it says what is slow and what changed, and fails only where a step cannot be done. The summary of the run is the
+# report, and the artifact `performance` holds it with the lowest and highest round of every figure.
+name: Performance
+
+on:
+  workflow_dispatch:
+    inputs:
+      against:
+        description: 'The branch, tag or whole commit it is compared with'
+        required: true
+        default: 'develop'
+        type: string
+      rounds:
+        description: 'How many times each is measured'
+        required: true
+        default: '3'
+        type: string
+      slow:
+        description: "How many times slower the page's own work is made, as on a small laptop (1 for as it is)"
+        required: true
+        default: '1'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: plicea
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.against }}
+          path: against
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Build both
+        run: |
+          for one in plicea against; do
+            (cd "$one" && npm ci && npm run build)
+          done
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('plicea/package-lock.json') }}
+      - name: Install the browser the measurement drives
+        timeout-minutes: 18
+        working-directory: plicea
+        run: bash .github/install-browser.sh
+      - name: Measure both in turn
+        working-directory: plicea
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+          SLOW: ${{ inputs.slow }}
+        run: npm run performance -- --against ../against/dist/pages --rounds "$ROUNDS" --slow "$SLOW"
+      - name: Show the report
+        if: always()
+        working-directory: plicea
+        run: if [ -f test/out/performance/report.md ]; then cat test/out/performance/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: performance
+          path: plicea/test/out/performance
+          if-no-files-found: warn
