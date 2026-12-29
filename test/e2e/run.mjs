@@ -1989,7 +1989,9 @@ await test('wizard: a name that cannot be used is said while it is typed, Create
   await page.locator('#wz-name').focus();
   await page.keyboard.press('Control+A');
   await page.keyboard.type('Tide tables 2');
-  for (let tabs = 0; tabs < 40 && !(await create.evaluate(e => e === document.activeElement)); tabs++) {
+  /* every example of the first step is a stop on the way, so the walk grows with the examples: forty
+     stops were too few once there were twenty-one */
+  for (let tabs = 0; tabs < 80 && !(await create.evaluate(e => e === document.activeElement)); tabs++) {
     await page.keyboard.press('Tab');
   }
   assert(await create.evaluate(e => e === document.activeElement), 'Create Project is not reached with Tab');
@@ -2095,7 +2097,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
         ),
       );
   assert(
-    (await page.locator('.wz-ex').count()) === 20 &&
+    (await page.locator('.wz-ex').count()) === 21 &&
       (await whole()) &&
       (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
       (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
@@ -6622,8 +6624,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café`,
-    'the wizard does not offer its twenty examples',
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café,Where was it`,
+    'the wizard does not offer its twenty-one examples',
   );
   /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */

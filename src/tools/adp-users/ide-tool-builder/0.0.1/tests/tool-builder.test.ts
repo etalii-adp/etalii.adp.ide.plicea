@@ -63,6 +63,7 @@ for (const [name, is, applies] of SHAPES) {
 const EXAMPLES = [
   ['Atlas Platform', 'examples/atlas-platform/components/plicea-tools', 'switching-plan.adpt', 'switching-plan'],
   ['The missing tool', 'examples/the-missing-tool/tools', 'rubics-cube-solver.adpt', 'games-rubics'],
+  ['Where was it', 'examples/where-was-it/tools', 'leonida-scout.adpt', 'games-leonida'],
 ] as const;
 for (const [example, folder, adpt, tool] of EXAMPLES) {
   test(`the tool of the example ${example} checks, passes its tests, and is built and loaded`, async () => {
