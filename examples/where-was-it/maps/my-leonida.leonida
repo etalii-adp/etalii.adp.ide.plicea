@@ -1,0 +1,27 @@
+wide: 12.6
+land: []
+regions: []
+heights: []
+places:
+  - { id: ak0ruv7by8vs1jci7e8sv02pz, sure: seen, note: "In Little Cuba.", name: Safehouse, kind: home, at: [-1163, 111] }
+  - { id: 58if611sbv2jz4lbzscqvlob1, sure: seen, note: "On Maple Syrup Hill. You see it from everywhere.", tall: 80, name: "Radio mast", kind: landmark, at: [-5000, 6018] }
+  - { id: 3jawzo3gbclcjf149tyk4yjno, sure: seen, note: "Good fishing.", stars: 4, name: "Old pier", kind: water, at: [-2540, -5900] }
+  - { id: 7wpnuxfa2nb1ywic3yuvnf94u, sure: seen, note: "By the gas station in the swamp.", name: Airboats, kind: vehicle, at: [-4100, -2420] }
+  - { id: 64e0ehcsac055hir98o1vuwil, sure: heard, when: night, note: "In the wetlands at night. Not checked.", name: Flamingos, kind: wildlife, at: [-4500, -1500] }
+  - { id: 9zg88eue6nnd683bqw20wwy8v, sure: seen, note: "Behind the marina, says Mila.", name: Seaplane, kind: vehicle, at: [1400, -160] }
+  - { id: 8kunncurviprah305b31vwlht, sure: heard, note: "North of Key Lento. Heard it in a chat.", name: "Sunken boat", kind: secret, at: [-2300, -5450] }
+  - { id: 26qlafo4kjlcjr4om141yj5wh, sure: seen, name: "Frog lake", kind: landmark, at: [-4585, 5826] }
+  - { id: 19rz70f1ij1zq2oioxw3tub00, sure: seen, name: "The view", kind: viewpoint, at: [-4482, 6142] }
+  - { id: f4lowq3vbgrgn4muulajkmiel, sure: seen, name: Stash, kind: stash, at: [2001, 966] }
+  - { id: 53ukbx0usgxnpbt885sryzwki, sure: seen, name: Shop, kind: shop, at: [-6305, 3399] }
+  - { id: c1tu01nqvcmo8nb41cwrplncc, sure: seen, name: Event, kind: event, at: [-1041, -390] }
+  - { id: 0biu9w2wf0eunetujp80gc5gz, sure: seen, name: Wildlife, kind: wildlife, at: [-3076, -1035] }
+  - { id: 05a79dyegrjpd3zp8yyze6j4a, sure: seen, name: "Shop 2", kind: shop, at: [-2547, -3396] }
+routes:
+  - { id: asudy4h2bigzrq7ef0aqseny2, name: "To The view", by: car, stops: [{ place: ak0ruv7by8vs1jci7e8sv02pz }, { place: 19rz70f1ij1zq2oioxw3tub00 }] }
+questions:
+  - { id: 4y24eks6u2ttllc1bzqzsz6zg, name: "height>250 sees:Lighthouse sees:Radio near:Frog<1", ask: "height>250 sees:Lighthouse sees:Radio near:Frog<1" }
+base: "leonida"
+origin:
+  - -9900
+  - 9800

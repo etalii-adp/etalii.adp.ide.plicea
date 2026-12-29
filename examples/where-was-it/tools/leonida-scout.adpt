@@ -1,0 +1,30 @@
+builder: 1
+name: "Leonida Scout"
+tool: "games-leonida"
+version: "0.2.0"
+is: "designer"
+about: "Keeps my own finds and routes on the real map of the game, and finds a place back from what I saw there."
+purpose: "map"
+keywords: []
+icon: "compass"
+colour: "purple"
+applies:
+  to: file
+  file: ".leonida"
+  everywhere: true
+  adopts: true
+runsOn:
+  - web
+  - local
+needs:
+  - { tool: ide-shell, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-hierarchy, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-properties, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-problems, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-settings, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-symbols, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-collaboration, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-agent, range: ">=0.0.1 <1.0.0", optional: true }
+  - { tool: collaborate, range: ">=0.0.1 <1.0.0", optional: true }
+  - { tool: library-scene, range: ">=0.0.1 <1.0.0" }
+  - { tool: ide-toolbox, range: ">=0.0.1 <1.0.0" }

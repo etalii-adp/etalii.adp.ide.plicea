@@ -125,6 +125,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/look-again',
       'examples/repair-cafe',
       'examples/turn-it-down',
+      'examples/where-was-it',
     ],
     commit: '',
     userPortal: '../',

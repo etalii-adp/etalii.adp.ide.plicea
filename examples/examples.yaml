@@ -175,3 +175,11 @@ examples:
     parts: [ Mind map, Tension Graph, Causal loops, Timeline ]
     summary: Knowledge · 1 area, 4 items
     branch: main
+  - id: where-was-it
+    field: software
+    folder: where-was-it
+    about: A view you lost in a game, and the map tool that finds it back.
+    icon: compass
+    parts: [ Tool builder, Leonida Scout, Mind map, Markdown ]
+    summary: Your own tool · 3 areas, 4 items
+    branch: main
