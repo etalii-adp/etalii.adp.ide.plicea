@@ -13,7 +13,7 @@ const partsOf = (doc: HypeCycleDocument): DocumentPart[] =>
 
 export const form: Sharing = kit =>
   kit.partsForm<HypeCycleDocument>({
-    kind: 'hypecycle',
+    kind: 'gartner-technology-radar',
     fileKind: 'adp/gartner-technology-radar@0.0.1',
     called: 'Technology radar',
     isDocument,

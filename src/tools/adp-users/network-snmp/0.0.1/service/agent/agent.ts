@@ -1,4 +1,4 @@
-/* What SNMP Devices offers the agent a person set: the document in words, and the functions that change it as a person
+/* What SNMP devices offers the agent a person set: the document in words, and the functions that change it as a person
    does on the page: its devices, what is watched, the settings that are wanted, and the MIB files. Reading a device,
    comparing it and applying the settings are calls of the service (service/calls/calls.ts). What the agent cannot do is
    allow changes on a device and set a password: a person does both. Nothing here reaches a device. */
@@ -346,7 +346,7 @@ export const agent: AgentForm<Doc> = {
   read: source => {
     const doc = form.text.read(source);
     if (!isSnmpDocument(doc)) {
-      throw new Error('SNMP Devices has a list of devices.');
+      throw new Error('SNMP devices has a list of devices.');
     }
     return doc;
   },

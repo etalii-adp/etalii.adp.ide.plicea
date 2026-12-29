@@ -1,4 +1,4 @@
-/* A repository with a history that is made up, for the tests and the image of the Git History tool: the files of the
+/* A repository with a history that is made up, for the tests and the image of the Git history tool: the files of the
    applications among the examples, added folder after folder and revised by people who do not exist, over a year. It is
    the same each time, and git reads it in one go (git fast-import). */
 import { execFileSync } from 'node:child_process';

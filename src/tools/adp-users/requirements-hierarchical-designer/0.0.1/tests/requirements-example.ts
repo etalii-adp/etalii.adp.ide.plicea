@@ -1,5 +1,5 @@
 /* The web shop of the standalone IDE's examples, as the Atlas Platform holds it: the document the tests of the
-   Hierarchical Requirement Designer read, with the registration beside it. The tests run from the repository's
+   Hierarchical requirement designer read, with the registration beside it. The tests run from the repository's
    folder. */
 import { readFileSync } from 'node:fs';
 

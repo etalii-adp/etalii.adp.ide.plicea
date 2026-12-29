@@ -16,7 +16,7 @@ import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { loopbackOf, networkOf, processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { chatterOf, fileUrlOf, nodeCalls, pathOfUrl, valueOf } from '../public';
 
-const tool = { kind: { called: 'code-nodejs-project' }, io: { commands: ['node'], loopback: true as const } };
+const tool = { kind: { name: 'code-nodejs-project' }, io: { commands: ['node'], loopback: true as const } };
 const MAIN = [
   'const start: number = 2;',
   'function twice(n: number): number {',

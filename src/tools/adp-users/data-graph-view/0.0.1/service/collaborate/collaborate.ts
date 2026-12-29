@@ -26,7 +26,7 @@ function docOf(parts: readonly DocumentPart[]): GraphViewDocument {
 
 export const form: Sharing = kit =>
   kit.partsForm<GraphViewDocument>({
-    kind: 'graphview',
+    kind: 'data-graph-view',
     fileKind: 'adp/data-graph-view@0.0.1',
     called: 'Graph view',
     isDocument,

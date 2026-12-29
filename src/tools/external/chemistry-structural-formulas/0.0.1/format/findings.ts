@@ -1,9 +1,9 @@
-/* What is wrong in a file of CML, each where it is written and as the element of the designer it is about, so that the
+/* What is wrong in a file of CML, each where it is written and as the element of the diagram it is about, so that the
    service lists it in the Problems whenever the file changes (service/checks) and a pick there selects what it is
    about. An error is where the file breaks CML: it is no well-formed XML, its root is no cml or molecule, an atom names
    no element or has the id of another, a bond names an atom its molecule does not have or joins an atom with itself.
    A warning is what a chemist would correct: an atom with more bonds than its element takes, a bond order CML does not
-   know, two bonds between the same atoms, and an atom with no place, which the designer places. */
+   know, two bonds between the same atoms, and an atom with no place, which the diagram places. */
 import { atomProblem } from './chemistry';
 import { structureOf } from './model';
 import { placeOf, type CmlDocument } from './read';
@@ -16,7 +16,7 @@ export interface CmlFinding {
   readonly severity: 'error' | 'warning';
   readonly line: number;
   readonly column: number;
-  /* the element of the designer it is about, where it is one */
+  /* the element of the diagram it is about, where it is one */
   readonly element?: string;
 }
 
@@ -89,7 +89,7 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
       if (atom.x === undefined) {
         found.push({
           message:
-            'The atom has no place in two dimensions (x2 and y2): the designer places it, and writes the place once the molecule is changed or cleaned up.',
+            'The atom has no place in two dimensions (x2 and y2): the diagram places it, and writes the place once the molecule is changed or cleaned up.',
           severity: 'warning',
           ...where,
           element,

@@ -17,7 +17,7 @@ import { form } from '../../service/collaborate/collaborate';
 
 test('two people changing different items at once both keep what they changed', () => {
   const report = formOfSharing(form);
-  assert.equal(report.kind, 'rdl-report');
+  assert.equal(report.kind, 'reporting-rdl');
   const text = newExampleFile('Quarter figures');
   const start = report.sharedOf(text);
   assert.equal(report.docOf(start), text, 'the text is shared to the character');

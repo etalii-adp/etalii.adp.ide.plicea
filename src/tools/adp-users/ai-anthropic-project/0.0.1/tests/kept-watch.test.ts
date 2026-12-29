@@ -1,4 +1,4 @@
-/* What the Claude Project Viewer keeps and follows (etalii.adp spec 119, T029, SC-003): two viewers of one item share
+/* What the Claude project viewer keeps and follows (etalii.adp spec 119, T029, SC-003): two viewers of one item share
    one watch; a session file that grew is read on from where it was read last, and what was kept before is kept with
    it; and a change to a session reaches the page well within 10 seconds, for local Claude Code projects and for
    Managed Agents. */

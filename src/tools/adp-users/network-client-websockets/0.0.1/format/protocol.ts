@@ -6,11 +6,11 @@ import { asText } from '../../../../../core/platform/texts/as-text';
 
 export const protocol: Protocol = {
   type: 'adp/network-client-websockets',
-  kind: 'netws',
-  label: 'WebSocket Client',
+  kind: 'network-client-websockets',
+  label: 'WebSocket client',
   agent: 'websocket_client',
   about:
-    'A WebSocket Client holds saved requests over a WebSocket: each an address with its subprotocols and headers, the messages it sends, and how many messages it waits for, with the checks that say when what came back is valid.',
+    'A WebSocket client holds saved requests over a WebSocket: each an address with its subprotocols and headers, the messages it sends, and how many messages it waits for, with the checks that say when what came back is valid.',
   fields: [
     {
       key: 'url',

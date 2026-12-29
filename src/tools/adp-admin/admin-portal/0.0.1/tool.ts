@@ -3,7 +3,6 @@ import type { ToolKind, ToolPlace, ToolShared } from '../../../../core/platform/
 
 export const kind = {
   name: 'admin-portal',
-  called: 'admin-portal',
   label: 'Administration',
   icon: 'shield',
   colour: 'blue',

@@ -1,4 +1,4 @@
-# .NET C# Project Structure
+# .NET C# project structure
 
 A diagram of how the C# code of a .NET project fits together: its classes, interfaces, enums, records and other types on a canvas, beside the shapes of UML and flowcharts, the design patterns and your own notes.
 

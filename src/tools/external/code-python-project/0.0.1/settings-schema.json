@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/code-python-project/settings-schema.json",
-  "title": "Python Project",
-  "description": "The settings of a Python project of the Python Project tool, as its .adp file keeps them. It is kept as the folder of its pyproject.toml, and this file is the .adp in that folder: it holds the Python files and folders of the project as its elements. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "title": "Python project",
+  "description": "The settings of a Python project of the Python project tool, as its .adp file keeps them. It is kept as the folder of its pyproject.toml, and this file is the .adp in that folder: it holds the Python files and folders of the project as its elements. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",
   "allOf": [
     {

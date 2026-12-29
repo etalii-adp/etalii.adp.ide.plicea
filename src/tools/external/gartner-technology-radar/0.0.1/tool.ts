@@ -2,21 +2,20 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'hypecycle',
-  called: 'gartner-technology-radar',
-  formerly: ['knowledge-technology-radar'],
-  label: 'Gartner Technology radar',
+  name: 'gartner-technology-radar',
+  formerly: ['hypecycle', 'knowledge-technology-radar'],
+  label: 'Gartner technology radar',
   icon: 'hypecycle',
   colour: 'orange',
   stored: '.radar',
   also: ['.radar.yaml'],
-  tool: 'hype',
+  tool: 'gartner-technology-radar',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],
   offer: {
     id: 'hypecycle',
-    option: 'Gartner Technology radar',
+    option: 'Gartner technology radar',
     about: 'How far along the curve of the hype each technology is',
     item: 'Technology radar',
     itemAbout: 'Where each technology is on the curve of the hype.',
@@ -29,14 +28,14 @@ export const at = 410;
 export const offered = 7;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-properties' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-links' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

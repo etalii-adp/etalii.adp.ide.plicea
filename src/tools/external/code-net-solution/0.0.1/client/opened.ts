@@ -46,9 +46,9 @@ import { newEmptyFile } from '../disk/starter';
 import { nonEmpty } from '../../../../../core/platform/present';
 
 /** The type the service of the tool is called by, for what it tells of running programs. */
-export const TYPE = `adp/${kind.called}`;
+export const TYPE = `adp/${kind.name}`;
 /** The kind of the projects a solution holds. */
-const PROJECT_KIND = 'netproj';
+const PROJECT_KIND = 'code-net-project';
 
 /** The pages of the designer, in the order of their tabs. */
 export const PAGES = ['Projects', 'Folders', 'Configurations'] as const;

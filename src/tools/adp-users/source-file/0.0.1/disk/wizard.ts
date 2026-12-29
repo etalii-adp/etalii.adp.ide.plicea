@@ -11,14 +11,14 @@ const pascal = (words: string): string =>
     .join('');
 const snake = (words: string): string => words.toLowerCase().replace(/ /g, '_');
 /* neither has a project tool of its own */
-const PROJECT = { '': 'srcproject' };
-const plain = { console: 'srcproject', project: 'srcproject', file: 'srcfile' };
+const PROJECT = { '': 'application-project' } as const;
+const plain = { console: 'application-project', project: 'application-project', file: 'source-file' } as const;
 
 /* what Maven leaves behind; Go leaves nothing in the project */
 const BUILT = ['target/'];
 
 export const wizard = {
-  otherFile: 'srcfile',
+  otherFile: 'source-file',
   languages: [
     {
       id: 'java',

@@ -22,7 +22,7 @@ const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
 const SERVER = resolve('src/tools/ide/ide-language/0.0.1/tests/server.mjs');
-const PROGRAM = '.st-row[data-key="toolOwn.pythonlang.program"]';
+const PROGRAM = '.st-row[data-key="toolOwn.language-python.program"]';
 /* the status bar's entry of the language, once it says exactly this */
 const status = (page, says) => page.locator(`#st-language:text-is("${says}")`);
 /* the tab of the document that shows, once it is this one */
@@ -30,11 +30,11 @@ const tab = (page, name) => page.locator(`#tabs .tab.on .tab-name:text-is("${nam
 const settingsOpen = async page => {
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Tools"]').click();
-  const fold = page.locator('.st-row[data-key="tools.pythonlang"] .st-fold');
+  const fold = page.locator('.st-row[data-key="tools.language-python"] .st-fold');
   if ((await fold.getAttribute('aria-expanded')) !== 'true') {
     await fold.click();
   }
-  await page.locator('.st-row[data-key="tools.pythonlang"]').evaluate(one => one.scrollIntoView());
+  await page.locator('.st-row[data-key="tools.language-python"]').evaluate(one => one.scrollIntoView());
 };
 const ok = async page => {
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
@@ -117,7 +117,7 @@ if (process.platform !== 'win32') {
 
       /* a ty the person names: the panel says which it is before OK, and nothing is offered then */
       await page.locator('.st-levels [data-level="user"]').click();
-      const path = page.locator('[id="st-toolOwn.pythonlang.program"]');
+      const path = page.locator('[id="st-toolOwn.language-python.program"]');
       await path.fill(bin);
       await path.press('Tab');
       await page.locator(`${PROGRAM} .st-found`, { hasText: `ty 1.5.0, ${join(bin, 'ty')}` }).waitFor();
@@ -300,7 +300,7 @@ if (process.platform !== 'win32') {
 
       /* switched off, it is stopped and says so */
       await settingsOpen(page);
-      await page.locator('[id="st-toolSettings.pythonlang.on"]').uncheck();
+      await page.locator('[id="st-toolSettings.language-python.on"]').uncheck();
       await ok(page);
       await status(page, 'Python language: off').waitFor();
     } finally {

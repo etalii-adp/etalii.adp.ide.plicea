@@ -5,6 +5,7 @@
    id of the document would be taken for its own value. A function whose parameters are wrong is left out of what the
    agent is offered, and Problems says which and why (stores/status.ts), so that one wrong function does not stop the
    agent. */
+import { functionsOf } from '../../../platform/kind';
 import type { AgentParameters } from '../../../platform/service/agent';
 import { agentForms } from '../../../loader/service/agents';
 import { userTools } from '../../../loader/set';
@@ -117,7 +118,7 @@ export function agentFunctionFaults(): ReadonlyArray<{ readonly name: string; re
     for (const fn of one.functions) {
       const faults = schemaFaults(fn.parameters);
       if (faults.length) {
-        found.push({ name: `${one.named.name}_${fn.name}`, faults });
+        found.push({ name: `${functionsOf(one.named)}_${fn.name}`, faults });
       }
     }
   }

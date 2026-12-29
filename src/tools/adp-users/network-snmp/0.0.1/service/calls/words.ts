@@ -1,4 +1,4 @@
-/* What the calls of SNMP Devices answer, in words for the agent: the objects by the names the document knows them by, and
+/* What the calls of SNMP devices answer, in words for the agent: the objects by the names the document knows them by, and
    the devices by theirs. */
 import type { Held, MibObject, SnmpDocument } from '../../document';
 import type { Applied, Change, Compared } from '../../format/changes';

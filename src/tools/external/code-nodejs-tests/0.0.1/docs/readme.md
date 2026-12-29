@@ -1,4 +1,4 @@
-# Node.JS Tests
+# Node.js tests
 
 The tests of a Node.js solution, project, group or area: the tests that the test runner of Node.js (`node --test`) finds in TypeScript and JavaScript files, gathered from everything below where you add the tool, run and shown with their results.
 

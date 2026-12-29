@@ -141,7 +141,7 @@ test('adding and renaming show in the views, and a name that is taken is refused
   const { project } = await page();
   const pipelines = named(project, 'Pipelines');
   const count = present(pipelines.children, 'pipelines.children').length;
-  const made = await project.solution.add(pipelines, 'pipeline');
+  const made = await project.solution.add(pipelines, 'data-pipeline');
   assert.equal(present(pipelines.children, 'pipelines.children').at(-1), made.item);
   assert.equal(present(pipelines.children, 'pipelines.children').length, count + 1);
   await until(() => made.item.vcs === 'U', 'what was added does not show as new to git');
@@ -250,7 +250,7 @@ test('a second page hears of a change once, and a write on what is no longer the
   assert.equal((await refused(two.project.content.write(theirs, stale))).code, 'conflict');
   await until(() => two.project.content.doc(theirs) !== undefined, 'it is not read again');
 
-  const added = await one.project.solution.add(named(one.project, 'Pipelines'), 'pipeline');
+  const added = await one.project.solution.add(named(one.project, 'Pipelines'), 'data-pipeline');
   await until(
     () => two.project.solution.byId(added.item.id)?.name === added.item.name,
     'the second page did not hear of the new item',
@@ -332,7 +332,7 @@ test('the notes of a level show on its item, for the page that changed them and 
 test('a commit takes the chosen files and clears their marks, and what a push would send is read, rejected, updated and sent', async () => {
   const { project } = await page();
   const pipelines = named(project, 'Pipelines');
-  await project.solution.add(pipelines, 'pipeline');
+  await project.solution.add(pipelines, 'data-pipeline');
   assert.notEqual(project.history.undoLabel, '');
   const files = project.git.changes.flatMap(c => c.files.map(f => ({ item: c.item, file: f.file })));
   const keep = present(files.pop(), 'files.pop()');
@@ -610,9 +610,9 @@ test('in a storage that holds nothing yet a project is made to work in', async (
   const project = await opened(storage, nth(storage.projects.list, 0).id);
   const root = project.solution.root;
   assert.equal(project.status.problems.length, 0);
-  const made = await project.solution.add(root, 'group');
+  const made = await project.solution.add(root, 'structure-group');
   assert.equal(present(root.children, 'root.children').at(-1), made.item);
-  const doc = await project.solution.add(made.item, 'doc');
+  const doc = await project.solution.add(made.item, 'document-markdown');
   project.content.doc(doc.item);
   await until(() => project.content.doc(doc.item) != null, 'the new document did not arrive');
   /* a new Markdown document starts with its name as a heading (spec 107) */

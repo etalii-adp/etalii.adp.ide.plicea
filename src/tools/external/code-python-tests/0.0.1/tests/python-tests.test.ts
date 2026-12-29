@@ -2,6 +2,7 @@
    the projects), what each owner's service finds is listed together, a run's results are given to the tests they are of
    by their full names, a test that ran for several values is listed as its cases, and Run Failed asks each owner to run
    only the tests of its own that failed. */
+import type { KindName } from '../../../../../core/platform/shapes';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
@@ -16,14 +17,14 @@ import { standIn } from '../../../../../../test/support/stand-in';
 
 const { discover, ownersOf, projectsAt, resultsAt, runTests, tookAt } = tests;
 
-const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
-const area = item('area', 'area', null);
-const forecast = item('forecast', 'pysln', area);
-const packages = item('packages', 'group', area);
-const readings = item('readings', 'pyproj', packages);
-const loose = item('loose', 'group', null);
-const cli = item('cli', 'pyproj', loose);
-const service = item('service', 'pyproj', loose);
+const item = (id: string, kind: KindName, parent: Item | null): Item => ({ id, name: id, kind, parent });
+const area = item('area', 'structure-area', null);
+const forecast = item('forecast', 'code-python-solution', area);
+const packages = item('packages', 'structure-group', area);
+const readings = item('readings', 'code-python-project', packages);
+const loose = item('loose', 'structure-group', null);
+const cli = item('cli', 'code-python-project', loose);
+const service = item('service', 'code-python-project', loose);
 
 const FILE = 'packages/readings/tests/test_readings.py';
 const SUMS = `${FILE}::test_sums`;

@@ -1,4 +1,4 @@
-# RDL Report
+# RDL report
 
 A designer for reports made of your data: pages with charts, tables and figures, kept in the report files that SQL Server Reporting Services, Report Builder and Power BI read.
 

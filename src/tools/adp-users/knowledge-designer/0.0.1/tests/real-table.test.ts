@@ -103,10 +103,10 @@ test('a knowledge table of a clone is an element by what its own file says, ente
     'Loose ends | loos0000 | ',
   ]);
   const risks = await item('knowledge/risks.adp');
-  assert.equal(risks.kind, 'knowledgetable');
+  assert.equal(risks.kind, 'knowledge-designer');
   assert.deepEqual([errors(), warnings()], [[], []]);
   /* its tool reads real files: it is handed the table, without the lines that say what the item is */
-  assert.equal(storage.catalogue.kind(risks.kind).tool, 'table');
+  assert.equal(storage.catalogue.kind(risks.kind).tool, 'knowledge-designer');
   const read = readTable(RISKS);
   assert.ok('table' in read);
   assert.deepEqual(await doc(risks), read.table);
@@ -121,7 +121,7 @@ test('each of the four tables of a clone of the Smart Charging Strategy example 
   for (const name of ['technologies', 'stakeholders', 'milestones', 'risks']) {
     const path = `knowledge/${name}.adp`;
     const table = await item(path);
-    assert.equal(storage.catalogue.kind(table.kind).tool, 'table', name);
+    assert.equal(storage.catalogue.kind(table.kind).tool, 'knowledge-designer', name);
     const read = readTable(await onDisk(path));
     assert.ok('table' in read, name);
     const shown = await doc(table);
@@ -435,7 +435,7 @@ test('a table whose file is read-only on disk is read, and what its tool writes 
 
 test('Add makes one new file that says what the table is and one new line of its level, and Undo takes both back', async () => {
   const { git, project, item, onDisk, there, lines, staged } = await shop();
-  const { item: added } = await project.solution.add(await item('side'), 'knowledgetable');
+  const { item: added } = await project.solution.add(await item('side'), 'knowledge-designer');
   assert.equal(added.name, 'New knowledge table');
   const file = await onDisk('side/new-knowledge-table.adp');
   assert.ok(
@@ -457,7 +457,9 @@ test('Add makes one new file that says what the table is and one new line of its
   };
   assert.deepEqual(
     shaped(read.table),
-    shaped(present(STARTERS.knowledgetable, 'STARTERS.knowledgetable').newExampleFile('New knowledge table')),
+    shaped(
+      present(STARTERS['knowledge-designer'], "STARTERS['knowledge-designer']").newExampleFile('New knowledge table'),
+    ),
   );
   assert.equal(writeTable(read.identity, read.table), file);
   assert.deepEqual(lines('side/.adp'), [`+children:`, `+  - { id: ${added.id}, file: new-knowledge-table.adp }`]);
@@ -709,10 +711,10 @@ test('a file that cannot be read as a table is an error in the words of the form
 
 test('what a page held as the text of a file that could not be read is the table once the item is a table again, whichever of the two the page was told of first', async () => {
   /* a page's store of documents on a storage that answers one file, whose item is a file of no kind for now */
-  const item = { id: 'risk0000', name: 'risks.adp', kind: 'file' };
+  const item = { id: 'risk0000', name: 'risks.adp', kind: 'structure-file' };
   const kinds: Record<string, object> = {
     file: { tool: 'code', stored: '' },
-    knowledgetable: { tool: 'table', stored: '.adp' },
+    'knowledge-designer': { tool: 'knowledge-designer', stored: '.adp' },
   };
   let asked = 0;
   const link = {
@@ -738,7 +740,7 @@ test('what a page held as the text of a file that could not be read is the table
   await until('The text of the file', () => content.text(item as Item) === RISKS);
   assert.equal(content.doc(item as Item), null);
   /* then the hierarchy says that it is a table, and nothing more is said of its document */
-  item.kind = 'knowledgetable';
+  item.kind = 'knowledge-designer';
   assert.deepEqual(
     content.doc<KnowledgeTableDocument>(item as Item)?.rows.map(row => row.id),
     ['r1', 'r2'],
@@ -746,7 +748,7 @@ test('what a page held as the text of a file that could not be read is the table
   assert.equal(content.text(item as Item), RISKS);
   assert.equal(asked, 1);
   /* and the other way round: a table that can no longer be read is its text, and no table */
-  item.kind = 'file';
+  item.kind = 'structure-file';
   assert.equal(content.doc(item as Item), null);
   assert.equal(content.text(item as Item), RISKS);
 });
@@ -774,7 +776,7 @@ test('a project that holds a table and whose .gitattributes lacks the line of a 
   await none.item('side');
   await none.project.status.load();
   assert.deepEqual(none.warnings(), []);
-  await none.project.solution.add(await none.item('side'), 'knowledgetable');
+  await none.project.solution.add(await none.item('side'), 'knowledge-designer');
   await until('The warning once a table is there', () => none.warnings().length === 1);
   assert.equal(present(none.warnings()[0], 'none.warnings()[0]').message, says);
   void [project, item, level];

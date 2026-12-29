@@ -37,9 +37,9 @@ import type { PackageBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
 
 /** The type the service of the tool is called by, for what it tells of running scripts. */
-export const TYPE = `adp/${kind.called}`;
+export const TYPE = `adp/${kind.name}`;
 /** The kind of the packages a solution holds. */
-const PACKAGE_KIND = 'nodeproj';
+const PACKAGE_KIND = 'code-nodejs-project';
 
 /** The pages of the designer, in the order of their tabs. */
 export const PAGES = ['Workspaces', 'Package', 'Scripts', 'Dependencies'] as const;

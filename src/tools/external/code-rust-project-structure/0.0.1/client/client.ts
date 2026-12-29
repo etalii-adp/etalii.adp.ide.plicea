@@ -7,7 +7,7 @@ import { kind as project } from '../../../code-rust-project/0.0.1/public';
 import { view, shows, thumb, ofProject } from './view';
 
 const adds: readonly AddedWay[] = [
-  { kind: project.name, way: 'structure', view: ofProject, added: 'Rust Project Structure' },
+  { kind: project.name, way: 'structure', view: ofProject, added: 'Rust project structure' },
 ];
 
 export const tool = { view, shows, thumb, adds } satisfies ToolClient;

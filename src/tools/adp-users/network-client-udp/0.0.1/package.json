@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-udp",
   "version": "0.0.1",
-  "description": "A UDP Client keeps the datagrams you send to a service over UDP, sends them, and says whether what comes back is valid by the checks you give.",
+  "description": "A UDP client keeps the datagrams you send to a service over UDP, sends them, and says whether what comes back is valid by the checks you give.",
   "keywords": [
     "plicea",
     "plicea-tool",

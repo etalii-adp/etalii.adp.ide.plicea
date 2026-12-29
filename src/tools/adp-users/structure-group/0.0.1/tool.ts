@@ -2,11 +2,10 @@
 import type { ToolKind, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'group',
-  called: 'structure-group',
+  name: 'structure-group',
   /* a C# console application and a Python project were a folder of source files and groups on a canvas, which a group is
-     too; one that is built is a .NET Project or a Python Project (Peter, 2026-12-22) */
-  formerly: ['application-console-csharp', 'application-project-python'],
+     too; one that is built is a .NET project or a Python project (Peter, 2026-12-22) */
+  formerly: ['group', 'application-console-csharp', 'application-project-python'],
   label: 'Group',
   icon: 'folder',
   colour: 'muted',

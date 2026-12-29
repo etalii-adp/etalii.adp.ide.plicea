@@ -54,7 +54,7 @@ function docOf(parts: readonly DocumentPart[]): WardleyDocument {
 
 export const form: Sharing = kit =>
   kit.partsForm<WardleyDocument>({
-    kind: 'wardley',
+    kind: 'knowledge-wardley-map',
     fileKind: 'adp/knowledge-wardley-map@0.0.1',
     called: 'Wardley map',
     isDocument,

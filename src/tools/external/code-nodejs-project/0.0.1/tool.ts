@@ -7,18 +7,18 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'nodeproj',
-  called: 'code-nodejs-project',
-  label: 'Node.JS Project',
+  name: 'code-nodejs-project',
+  formerly: ['nodeproj'],
+  label: 'Node.js project',
   icon: 'package',
   colour: 'green',
   /* the folder of its package.json, as WebStorm's and Visual Studio Code's views show a package: the package.json is the
      document, and the TypeScript files and folders it holds are under it */
   stored: ['./package.json'],
-  takes: ['typescript', 'nodestructure'],
+  takes: ['source-tscript', 'code-nodejs-project-structure'],
   holdsFiles: true,
   holdsGroups: true,
-  tool: 'nodeproj',
+  tool: 'code-nodejs-project',
   word: 'Designer',
   files: true,
   text: true,
@@ -36,12 +36,12 @@ export const at = 475;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-nodejs', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-collaboration' },
+  { tool: 'library-code-designer' },
+  { tool: 'library-nodejs' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 /* what it reaches beyond the project's files: Node.js, which installs (with npm, pnpm or yarn), builds, tests and runs
    the package, and the inspector of the program it debugs, at a port of the loopback */

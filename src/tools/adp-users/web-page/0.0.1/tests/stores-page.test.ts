@@ -22,13 +22,13 @@ test('a component of the project is made of TypeScript files that each have thei
   );
   assert.ok(
     present(named(project, 'Components').accepts, "named(project, 'Components').accepts").includes(component.kind) &&
-      present(component.accepts, 'component.accepts').includes('typescript'),
+      present(component.accepts, 'component.accepts').includes('source-tscript'),
     'a TypeScript component cannot be added where this one is, or takes no TypeScript files',
   );
   /* what it is made of: items for its source files, with the files beside them that a package has */
   const below = (x: Item): Item[] => [x, ...(x.children ?? []).flatMap(below)];
   const parts = below(component);
-  const sources = parts.filter(x => x.kind === 'typescript');
+  const sources = parts.filter(x => x.kind === 'source-tscript');
   assert.ok(
     sources.some(x => present(x.file, 'x.file').endsWith('.ts')) &&
       sources.some(x => present(x.file, 'x.file').endsWith('.tsx')) &&

@@ -1,5 +1,5 @@
 // tag: real git
-/* The Git History tool: the order and the course of a history, the speed it is played at, how files are packed and
+/* The Git history tool: the order and the course of a history, the speed it is played at, how files are packed and
    folders laid out, what a scene does with a commit, and what the service answers of a real repository, to its page
    and to the agent. */
 import assert from 'node:assert/strict';

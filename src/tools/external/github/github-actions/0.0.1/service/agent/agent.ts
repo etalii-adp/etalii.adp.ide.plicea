@@ -151,7 +151,7 @@ const functions: ReadonlyArray<AgentFunction<string>> = [
     'add_job',
     'Adds a job after the last one, with its steps in their order, or with uses a job that calls another workflow and has no steps.',
     {
-      id: { type: 'string', description: 'Its id: letters, digits, - and _, starting with a letter or _.' },
+      job: { type: 'string', description: 'Its id: letters, digits, - and _, starting with a letter or _.' },
       ...JOB_PARTS,
       uses: {
         type: 'string',
@@ -163,9 +163,9 @@ const functions: ReadonlyArray<AgentFunction<string>> = [
         items: { type: 'object', properties: STEP_PARTS, required: [] },
       },
     },
-    ['id'],
+    ['job'],
     (before, args) => {
-      const id = textArg(args, 'id');
+      const id = textArg(args, 'job');
       const uses = textArg(args, 'uses', true);
       const steps = args.steps ?? [];
       if (!Array.isArray(steps)) {

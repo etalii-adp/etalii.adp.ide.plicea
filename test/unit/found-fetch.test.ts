@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { NOTES, page, until, withNotes } from '../support/stores';
 
-const TOOL = 'testlanguage';
+const TOOL = 'test-language';
 const refused = (asked: Promise<unknown>): Promise<string> =>
   asked.then(
     () => assert.fail('it was not refused'),
@@ -25,7 +25,7 @@ test('a setting offers to fetch its program, tells how far the fetch is, and tak
 
   const told: Array<[number, number]> = [];
   const program = await project.tools.fetch(TOOL, 'program', {}, (done, of) => told.push([done, of]));
-  assert.match(program, /tools[\\/]testlanguage[\\/]programs[\\/]sample-1\.0[\\/]bin[\\/]sample$/);
+  assert.match(program, /tools[\\/]test-language[\\/]programs[\\/]sample-1\.0[\\/]bin[\\/]sample$/);
   assert.equal(readFileSync(program, 'utf8'), '#!/bin/sh\necho sample 1.0\n');
   if (process.platform !== 'win32') {
     assert.ok(statSync(program).mode & 0o100, 'the program is not one the system runs');

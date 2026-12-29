@@ -2,13 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'graphquery',
-  called: 'data-graph-query',
+  name: 'data-graph-query',
+  formerly: ['graphquery'],
   label: 'Graph query',
   icon: 'search',
   colour: 'purple',
   stored: '.gql',
-  tool: 'graphquery',
+  tool: 'data-graph-query',
   word: 'Editor',
   files: true,
 } as const satisfies ToolKind;
@@ -18,14 +18,14 @@ export const at = 130;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'data-knowledge-graph', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-graph-query', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'data-knowledge-graph' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-symbols' },
+  { tool: 'library-graph-query' },
+  { tool: 'library-designers' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

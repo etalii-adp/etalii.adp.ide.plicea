@@ -1,0 +1,129 @@
+/* What a rich view draws (the kit's RichText): the bar of formats, and the blocks of the document, each typed in where
+   it is read. The HTML document draws with the same classes. */
+.rich {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.rich > .scroll {
+  flex: 1;
+  min-height: 0;
+}
+.rich-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+/* the bar of formats, or why the document cannot be changed: drawn over the document, out of what a tween moves, with
+   the background and the border of the controls of a canvas */
+.rich-head {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  max-width: calc(100% - 20px);
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  z-index: 3;
+}
+/* the document starts below the bar that is drawn over it */
+.rich > .scroll {
+  padding-top: 44px;
+}
+.rich-button {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--fg);
+  font: 12px var(--sans, inherit);
+  cursor: pointer;
+}
+.rich-button:hover {
+  background: var(--hover);
+}
+.rich-bold {
+  font-weight: 700;
+}
+.rich-italic {
+  font-style: italic;
+}
+.rich-strike {
+  text-decoration: line-through;
+}
+.rich-code,
+.rich-pre {
+  font-family: var(--mono);
+}
+.rich-locked {
+  padding: 4px 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.prose.rich-doc {
+  max-width: 76ch;
+  padding: 20px 24px 60px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.rich-block-row {
+  position: relative;
+}
+/* a very large document: a block out of sight is not laid out or painted until it comes near */
+.rich-many .rich-block-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2.5em;
+}
+.rich-block {
+  outline: none;
+  border-radius: 3px;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+.rich-block[contenteditable='true']:focus-within {
+  background: color-mix(in srgb, var(--hover) 35%, transparent);
+}
+.rich-fixed {
+  cursor: default;
+}
+.rich-fixed:hover {
+  box-shadow: inset 2px 0 0 var(--dim);
+}
+.rich-keep,
+.rich-alt {
+  color: var(--dim);
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+/* the others in a shared document (spec 107, FR-037): their carets and selections over the block they are in */
+.rich-carets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rich-caret {
+  position: absolute;
+  border-left: 2px solid;
+}
+.rich-caret-name {
+  position: absolute;
+  left: -2px;
+  bottom: 100%;
+  padding: 0 4px;
+  border-radius: 3px 3px 3px 0;
+  color: #fff;
+  font: 500 10px/14px var(--sans, sans-serif);
+  white-space: nowrap;
+}
+.rich-caret-band {
+  position: absolute;
+  opacity: 0.25;
+}
+.rich-collaborate {
+  margin-left: auto;
+  width: auto;
+  padding: 0 8px;
+}

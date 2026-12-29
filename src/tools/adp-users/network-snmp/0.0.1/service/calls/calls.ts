@@ -1,4 +1,4 @@
-/* What the page of SNMP Devices asks its service, and the agent too: to read objects of a device and all there is under
+/* What the page of SNMP devices asks its service, and the agent too: to read objects of a device and all there is under
    one, to compare the settings the document wants with what the devices say, to make the devices so, and to take a change
    back on the device or make it again. A device is changed only where a person allowed it for that device (writes), and
    after every change it is read again, since some devices say yes and keep what they had. */

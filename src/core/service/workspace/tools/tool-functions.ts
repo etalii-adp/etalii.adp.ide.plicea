@@ -2,6 +2,7 @@
    the agent a person set is offered them (agent/tools.ts): named after the tool, held to their parameters there, and
    handed what the tool may reach for the person the agent works for. A tool a level switched off on Settings > Tools
    offers none. Nothing here tells the agent a secret: a function is answered with what it says. */
+import { functionsOf } from '../../../platform/kind';
 import { userTools } from '../../../loader/set';
 import type { ToolFunctionHost } from '../../../platform/service/functions';
 import type { Account } from '../accounts';
@@ -47,7 +48,7 @@ export async function namedFunctionTools(
     };
     for (const fn of one.functions) {
       tools.push({
-        name: `${name}_${fn.name}`,
+        name: `${functionsOf(one.named)}_${fn.name}`,
         title: fn.meta.title,
         effect: fn.meta.effect,
         family: name,

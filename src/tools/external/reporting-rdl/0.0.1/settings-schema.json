@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/reporting-rdl/settings-schema.json",
-  "title": "RDL Report",
+  "title": "RDL report",
   "description": "The settings of an RDL report, as the .adp file of its level keeps them: its file, *.rdl, holds only the report, so it has no folder of its own, and its id and name are its entry in the level.",
   "type": "object",
   "allOf": [

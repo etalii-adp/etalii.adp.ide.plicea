@@ -9,12 +9,12 @@ import { mergedValue } from '../service/parts-form';
 import { sharedFormOf } from '../service/forms';
 
 const KINDS = [
-  ['wardley', '.owm'],
-  ['hypecycle', '.radar'],
-  ['hypegraph', '.ghg'],
-  ['graphview', '.gview'],
-  ['graphquery', '.gql'],
-  ['kgraph', 'graph.adp'],
+  ['knowledge-wardley-map', '.owm'],
+  ['gartner-technology-radar', '.radar'],
+  ['gartner-hype-cycle-graph', '.ghg'],
+  ['data-graph-view', '.gview'],
+  ['data-graph-query', '.gql'],
+  ['data-knowledge-graph', 'graph.adp'],
 ] as const;
 const files = readdirSync('examples', { recursive: true, encoding: 'utf8' });
 

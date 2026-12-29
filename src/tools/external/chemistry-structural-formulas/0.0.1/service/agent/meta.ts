@@ -28,8 +28,8 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'adds' },
     examples: [{ smiles: 'C(=O)O', atom: 'a1' }],
   },
-  remove: { title: 'Remove atoms, bonds or molecules', effect: { does: 'removes' } },
-  arrange: {
+  remove_elements: { title: 'Remove atoms, bonds or molecules', effect: { does: 'removes' } },
+  arrange_molecule: {
     title: 'Clean up, flip, turn or move a molecule',
     effect: { does: 'changes' },
     when: 'Use clean_up after building a molecule from atoms and rings, so that every bond has one length and every ring is regular.',

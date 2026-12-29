@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-tcp",
   "version": "0.0.1",
-  "description": "A TCP Client keeps what you send to a service over a TCP connection, sends it, and says whether what comes back is valid by the checks you give.",
+  "description": "A TCP client keeps what you send to a service over a TCP connection, sends it, and says whether what comes back is valid by the checks you give.",
   "keywords": [
     "plicea",
     "plicea-tool",

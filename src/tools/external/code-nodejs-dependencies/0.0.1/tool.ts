@@ -16,19 +16,20 @@ import type {
 
 /* what its functions of the agent begin with, what Settings > Tools call it, and the file it keeps of each item */
 export const named = {
-  name: 'nodejsdependencies',
-  label: 'TypeScript Dependencies',
+  name: 'code-nodejs-dependencies',
+  formerly: ['nodejsdependencies'],
+  label: 'TypeScript dependencies',
   keeps: '.dependencies.adp',
 } as const satisfies ToolNamed;
 
 /* the kinds it adds its view to, and the library whose diagram it is */
 export const needs = [
-  { tool: 'source-tscript', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-nodejs-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-nodejs-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dependencies', range: '>=0.0.1 <1.0.0' },
+  { tool: 'source-tscript' },
+  { tool: 'code-nodejs-solution' },
+  { tool: 'code-nodejs-project' },
+  { tool: 'structure-group' },
+  { tool: 'structure-area' },
+  { tool: 'library-dependencies' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
@@ -43,7 +44,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: 'TypeScript Dependencies',
+  label: 'TypeScript dependencies',
   kinds: [
     'adp/code-nodejs-solution',
     'adp/code-nodejs-project',

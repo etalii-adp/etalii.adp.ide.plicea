@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-websockets",
   "version": "0.0.1",
-  "description": "A WebSocket Client keeps the messages you send to a service over a WebSocket, sends them, and says whether what comes back is valid by the checks you give.",
+  "description": "A WebSocket client keeps the messages you send to a service over a WebSocket, sends them, and says whether what comes back is valid by the checks you give.",
   "keywords": [
     "plicea",
     "plicea-tool",

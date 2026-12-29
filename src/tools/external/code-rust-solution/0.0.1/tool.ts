@@ -4,18 +4,18 @@
    dependencies, or as its text. Every change is written into the TOML in place, so the file stays what cargo and a
    person wrote. It is built and checked, its tests are run, and the programs of its crates are run, from the run
    configurations of the title bar and the bar of its designer, with the cargo of the computer the program runs on
-   (Peter, 2026-12-21). In the family Code, beside the Rust Project. */
+   (Peter, 2026-12-21). In the family Code, beside the Rust project. */
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'rustsln',
-  called: 'code-rust-solution',
-  label: 'Rust Solution',
+  name: 'code-rust-solution',
+  formerly: ['rustsln'],
+  label: 'Rust solution',
   icon: 'layers',
   colour: 'red',
   /* the one name its file has */
   stored: 'Cargo.toml',
-  tool: 'rustsln',
+  tool: 'code-rust-solution',
   word: 'Designer',
   files: true,
   text: true,
@@ -26,19 +26,19 @@ export const kind = {
   outputs: true,
 } as const satisfies ToolKind;
 
-/* where it stands in the catalogue, among the kinds of its set: after the Node.js tools, before the Rust Project it
+/* where it stands in the catalogue, among the kinds of its set: after the Node.js tools, before the Rust project it
    holds */
 export const at = 477;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-rust', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-collaboration' },
+  { tool: 'library-code-designer' },
+  { tool: 'library-rust' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 /* what it reaches beyond the project's files: cargo, which builds, checks, tests and runs the
    crates of the workspace */

@@ -1,4 +1,4 @@
-/* A Scene Story shared with others (spec 102): its shots, interactions and effects as objects with ids and the scene
+/* A Scene story shared with others (spec 102): its shots, interactions and effects as objects with ids and the scene
    it names one object more, a shot whose caption changed the only object that changes, two shots added by two people
    both kept, and a story whose ids cannot be shared given new ones, with what named a shot naming it still. */
 import assert from 'node:assert/strict';

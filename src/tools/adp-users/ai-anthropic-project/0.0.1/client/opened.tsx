@@ -1,4 +1,4 @@
-/* What the Claude Project Viewer draws (etalii.adp spec 119, FR-014 to FR-031): nothing but where a project is chosen
+/* What the Claude project viewer draws (etalii.adp spec 119, FR-014 to FR-031): nothing but where a project is chosen
    while none is; once one is, its threads on the left, which a search narrows, and the chosen thread's conversation on
    the right, its text drawn as Markdown reads, a tool's call folded, and its links followed (links.ts). Under the
    conversation the prompt: the model a message is answered with, Send, and the plan's usage and limits. The list is as
@@ -181,7 +181,7 @@ export const ProjectView = (props: ProjectProps): VNode => {
     return (
       <div class="cp cp-empty" data-no-key="">
         <p class="cp-hint">
-          Set the key of the {SOURCES[props.source] ?? 'chosen source'} in Settings, under Tools, Claude Project Viewer.
+          Set the key of the {SOURCES[props.source] ?? 'chosen source'} in Settings, under Tools, Claude project viewer.
         </p>
       </div>
     );

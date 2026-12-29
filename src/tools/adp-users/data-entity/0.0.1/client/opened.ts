@@ -54,7 +54,7 @@ export const viewWith =
     const required = entity.required ?? attributes.map((_, i) => i < 2);
     /* the ontology it is defined in, by its name: an ontology is the tool this one is made of (needs, tool.ts) */
     const definedIn = entity.definedIn
-      ? host.hierarchy.ofTool('onto').find(item => item.name === entity.definedIn)
+      ? host.hierarchy.ofTool('data-ontology').find(item => item.name === entity.definedIn)
       : undefined;
     const types = host.hierarchy.options('attribute-types');
     /* adds an attribute of a data type and puts the caret in its name, to give it one */

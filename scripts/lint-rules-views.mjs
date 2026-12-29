@@ -1,5 +1,5 @@
 /* The lint rules of our own that hold what the architecture principles ask of a template, a .tsx file
-   (docs/typescript-architecture-principles.md in etalii.adp, the category VIEW; README.md, "Templates"). */
+   (etalii.adp's docs/typescript-architecture-principles.md, the category VIEW; README.md, "Templates"). */
 
 const isTemplate = context => context.filename.endsWith('.tsx');
 /* what a component is called: neither a helper, which begins with a small letter, nor a constant, all in capitals */

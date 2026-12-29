@@ -2,6 +2,7 @@
    as WebStorm's npm tool window and Visual Studio Code's NPM Scripts list them: those of its own package.json, and those
    of the packages of its workspaces, each named with its package. A script is chosen by a value that holds the path of
    its package.json from the item's folder (empty for the item's own) and its name. */
+import type { KindName } from '../../../../../core/platform/shapes';
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { packageNameOf, readPackageJson } from '../read-package-json';
 import { workspaceTakes } from '../package-json';
@@ -45,7 +46,7 @@ const textOf = (host: ToolHost, item: Item): string | undefined => {
 
 /** The packages of the hierarchy of a kind that the workspaces of a solution take, each by its path from the
     solution's folder. */
-export function workspacePackages(host: ToolHost, item: Item, read: PackageJson, kind: string): OfferedPackage[] {
+export function workspacePackages(host: ToolHost, item: Item, read: PackageJson, kind: KindName): OfferedPackage[] {
   return host.hierarchy
     .ofKind(kind)
     .filter(one => one.id !== item.id)

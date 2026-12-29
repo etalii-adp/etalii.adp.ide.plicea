@@ -10,13 +10,12 @@ import type {
 
 /* the kind of item it is */
 export const kind = {
-  name: 'gamesrubics',
-  called: 'games-rubics',
+  name: 'games-rubics',
   label: 'Rubics Cube solver',
   icon: 'cube',
   colour: 'orange',
   stored: '.rubics',
-  tool: 'gamesrubics',
+  tool: 'games-rubics',
   word: 'Designer',
   files: true,
   everywhere: true,

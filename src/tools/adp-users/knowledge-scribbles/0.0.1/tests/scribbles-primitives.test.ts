@@ -1,5 +1,5 @@
 /* The primitives a shape of a drawing is made of, as descriptions (spec 100, research R10;
-   src/tools/adp-users/library-shapes/0.0.1/primitives/primitives.ts and one file a group beside it): what the tool offers, and
+   src/tools/libraries/library-shapes/0.0.1/primitives/primitives.ts and one file a group beside it): what the tool offers, and
    the rules every description keeps, so that one more is one more description and nothing else. */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -483,7 +483,7 @@ test('a primitive that no file of the tool names, described here and handed to t
   const [were, basics] = [primitives().length, nth(primitivesBy(), 0).primitives.length];
   assert.equal(primitiveOf(NAME), undefined);
   assert.equal(addShape(EMPTY, NAME, [200, 200]).doc, EMPTY);
-  assert.ok(present(READS.scribbles, 'READS.scribbles')(drawing(NAME)));
+  assert.ok(present(READS['knowledge-scribbles'], "READS['knowledge-scribbles']")(drawing(NAME)));
   assert.deepEqual(endOn(drawing(NAME).objects, 40, 60, 0), { x: 40, y: 60 });
 
   addPrimitive(kite);
@@ -544,7 +544,7 @@ test('a primitive that no file of the tool names, described here and handed to t
     );
     assert.ok('drawing' in read, 'error' in read ? read.error : '');
     assert.deepEqual(read.drawing, looked);
-    assert.equal(present(READS.scribbles, 'READS.scribbles')(read.drawing), undefined);
+    assert.equal(present(READS['knowledge-scribbles'], "READS['knowledge-scribbles']")(read.drawing), undefined);
     /* it has what a connection line is attached to: an anchor point on each of its sides */
     assert.deepEqual(
       kite.anchors.map(anchor => anchor.id),
@@ -574,5 +574,5 @@ test('a primitive that no file of the tool names, described here and handed to t
   /* taken out again the tool is as it was */
   assert.equal(primitives().length, were);
   assert.equal(primitiveOf(NAME), undefined);
-  assert.ok(present(READS.scribbles, 'READS.scribbles')(drawing(NAME)));
+  assert.ok(present(READS['knowledge-scribbles'], "READS['knowledge-scribbles']")(drawing(NAME)));
 });

@@ -6,11 +6,11 @@ import { asText } from '../../../../../core/platform/texts/as-text';
 
 export const protocol: Protocol = {
   type: 'adp/network-client-tcp',
-  kind: 'nettcp',
-  label: 'TCP Client',
+  kind: 'network-client-tcp',
+  label: 'TCP client',
   agent: 'tcp_client',
   about:
-    'A TCP Client holds saved requests over a TCP connection: each a host and a port, with or without TLS, what it sends as text or bytes, and when its answer is complete, with the checks that say when it is valid.',
+    'A TCP client holds saved requests over a TCP connection: each a host and a port, with or without TLS, what it sends as text or bytes, and when its answer is complete, with the checks that say when it is valid.',
   fields: [
     {
       key: 'host',

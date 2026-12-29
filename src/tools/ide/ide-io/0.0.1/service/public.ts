@@ -132,11 +132,11 @@ export interface IoOffer {
 
 /* what a tool declares it reaches, as its tool.ts says */
 export interface Declaring {
-  readonly kind?: { readonly called: string };
+  readonly kind?: { readonly name: string };
   readonly named?: { readonly label: string };
   readonly io?: ToolIo;
 }
-export const nameOf = (tool: Declaring): string => tool.kind?.called ?? tool.named?.label ?? 'a tool';
+export const nameOf = (tool: Declaring): string => tool.kind?.name ?? tool.named?.label ?? 'a tool';
 
 /* what a command answered */
 export interface Ran {

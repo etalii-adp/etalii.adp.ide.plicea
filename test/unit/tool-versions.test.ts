@@ -207,8 +207,8 @@ test('the places tools are found in are never set by a project, and the versions
     assert.notEqual(notSettableWhy(key, 'project'), '', key);
     assert.equal(settableAt(key, 'workspace'), true, key);
   }
-  assert.equal(settableAt('toolVersions.mindmap', 'user'), false);
-  assert.equal(settableAt('toolVersions.mindmap', 'project'), true);
+  assert.equal(settableAt('toolVersions.knowledge-mind-map', 'user'), false);
+  assert.equal(settableAt('toolVersions.knowledge-mind-map', 'project'), true);
   assert.equal(levelledValueRefused(TOOL_FOLDERS, '/home/me/tools\n~/more\nC:\\tools'), '');
   assert.notEqual(levelledValueRefused(TOOL_FOLDERS, 'tools'), '');
   assert.equal(levelledValueRefused(TOOL_REPOSITORIES, 'https://github.com/someone/tools'), '');
@@ -247,11 +247,11 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     await mkdir(other);
     await writeFile(
       join(chose, 'adp-settings.yaml'),
-      'toolVersions.mindmap: "0.2.0"\ntoolVersions.causalloop: latest-preview\ntoolVersions.timeline: "9.9.9"\n',
+      'toolVersions.knowledge-mind-map: "0.2.0"\ntoolVersions.causalloop: latest-preview\ntoolVersions.timeline: "9.9.9"\n',
     );
     /* the other keeps the mind map Plicea comes with; Latest would be the newest release found, 0.2.0, and the causal
        loop's Latest stays the one Plicea comes with, as only a preview of it is found */
-    await writeFile(join(other, 'adp-settings.yaml'), 'toolVersions.mindmap: "0.0.1"\n');
+    await writeFile(join(other, 'adp-settings.yaml'), 'toolVersions.knowledge-mind-map: "0.0.1"\n');
     const told: string[] = [];
     const tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS }, id => told.push(id));
     await tools.follow('chose', chose);
@@ -288,9 +288,9 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     );
 
     /* a call for a project is answered with its own set: the kind of the loaded version, another object */
-    const bundled = userTools().kinds.find(kind => kind.name === 'mindmap');
-    const own = tools.within('chose', () => userTools().kinds.find(kind => kind.name === 'mindmap'));
-    const others = tools.within('other', () => userTools().kinds.find(kind => kind.name === 'mindmap'));
+    const bundled = userTools().kinds.find(kind => kind.name === 'knowledge-mind-map');
+    const own = tools.within('chose', () => userTools().kinds.find(kind => kind.name === 'knowledge-mind-map'));
+    const others = tools.within('other', () => userTools().kinds.find(kind => kind.name === 'knowledge-mind-map'));
     assert.equal(others, bundled);
     assert.notEqual(own, bundled);
     assert.deepEqual(own, bundled);
@@ -320,7 +320,7 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     );
     await writeFile(
       join(other, 'adp-settings.yaml'),
-      'toolVersions.mindmap: "0.0.1"\ntoolVersions.timeline: "0.4.0"\n',
+      'toolVersions.knowledge-mind-map: "0.0.1"\ntoolVersions.timeline: "0.4.0"\n',
     );
     /* a program that looks at the places afresh */
     const afresh = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS });
@@ -351,7 +351,7 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     await writeFile(join(scribbles, 'service.js'), 'globalThis.scribblesRan = true;\nexport const tool = {};\n');
     await writeFile(
       join(other, 'adp-settings.yaml'),
-      'toolVersions.mindmap: "0.0.1"\ntoolVersions.scribbles: "0.5.0"\n',
+      'toolVersions.knowledge-mind-map: "0.0.1"\ntoolVersions.scribbles: "0.5.0"\n',
     );
     const taking = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS });
     await taking.follow('other', other);

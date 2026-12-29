@@ -34,7 +34,7 @@ const diagram = (): CausalLoopDocument => ({
 });
 
 test('a causal loop diagram is its objects and back, and a variable or loop without an id gets one', () => {
-  assert.equal(sharedFormOf('causalloop'), form);
+  assert.equal(sharedFormOf('knowledge-causal-loop'), form);
   const shared = loopsSharedOf(diagram());
   assert.deepEqual(loopsDocOf(shared), diagram());
   assert.deepEqual(
@@ -99,7 +99,7 @@ test("Undo of a loop's type puts the type back", () => {
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const LOOPS = standIn<Item>({ id: 'loop000000', name: 'Dynamics', kind: 'causalloop', parent: ROOT });
+const LOOPS = standIn<Item>({ id: 'loop000000', name: 'Dynamics', kind: 'knowledge-causal-loop', parent: ROOT });
 
 function page(start: CausalLoopDocument) {
   const room = new Room();

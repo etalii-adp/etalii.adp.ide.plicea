@@ -64,12 +64,12 @@ test('the pages have the views of the tools that can be taken away only once a k
   /* a page has no gatherer of the tools: what it has of them is what their source says (src/core/loader/client/page-tools.ts,
      page-views.ts), from their packages on a page and from their folders here */
   assert.ok(!existsSync('src/tools/adp-users/_client'));
-  assert.equal(SHOWN.has('mindmap'), false);
-  assert.ok(TOOLS_SHOWN.has('mindmap'));
+  assert.equal(SHOWN.has('knowledge-mind-map'), false);
+  assert.ok(TOOLS_SHOWN.has('knowledge-mind-map'));
   /* the tools without a kind, which add ways to the kinds of others, come with the first tool that comes */
   assert.equal(ADDING.length, 0);
-  assert.equal(await loadKinds(['mindmap']), true);
-  assert.ok(SHOWN.get('mindmap')?.view);
+  assert.equal(await loadKinds(['knowledge-mind-map']), true);
+  assert.ok(SHOWN.get('knowledge-mind-map')?.view);
   /* each adds ways, or is called by a name of its own and brings only its settings, as OSM Overpass */
   assert.ok(
     ADDING.some(tool => tool.adds?.length) && ADDING.every(tool => Boolean(tool.adds?.length || tool.named)),
@@ -81,11 +81,11 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
   const view = (): void => undefined;
   const tests = standIn<ToolClient>({
-    adds: (['netproj', 'group'] as const).map(kind => ({
+    adds: (['code-net-project', 'structure-group'] as const).map(kind => ({
       kind,
       way: 'tests' as const,
       view,
-      added: '.NET XUnit Tests',
+      added: '.NET xUnit tests',
       tool: 'adp/code-net-tests-xunit',
       menu: () => [{ label: 'Run Tests', action: () => undefined }],
       runs: (items: ReadonlyArray<{ id: string; name: string }>) =>
@@ -93,36 +93,38 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
     })),
   });
   const shown = new ShownTools(
-    [['netproj', tool(['designer'])]],
-    new Map([['netproj', () => Promise.resolve(tool(['designer']))]]),
+    [['code-net-project', tool(['designer'])]],
+    new Map([['code-net-project', () => Promise.resolve(tool(['designer']))]]),
     () => Promise.resolve([tests]),
   );
-  await shown.want(['netproj']);
+  await shown.want(['code-net-project']);
   const views = viewsOf(standIn({ shown }));
   const item = (kind: string, tools?: string[]) =>
     standIn<Item>({ id: `${kind}-${tools ? 'on' : 'off'}`, name: kind, kind, tools });
-  const on = item('netproj', ['adp/code-net-tests-xunit']);
-  const off = item('netproj');
-  assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
-  assert.deepEqual(views.showsOf('netproj', off), ['designer']);
-  assert.equal(views.addedOf('netproj', 'tests', on), view);
-  assert.equal(views.addedOf('netproj', 'tests', off), undefined);
-  assert.deepEqual(views.addableTo(off), [{ tool: 'adp/code-net-tests-xunit', label: '.NET XUnit Tests' }]);
+  const on = item('code-net-project', ['adp/code-net-tests-xunit']);
+  const off = item('code-net-project');
+  assert.deepEqual(views.showsOf('code-net-project', on), ['designer', 'tests']);
+  assert.deepEqual(views.showsOf('code-net-project', off), ['designer']);
+  assert.equal(views.addedOf('code-net-project', 'tests', on), view);
+  assert.equal(views.addedOf('code-net-project', 'tests', off), undefined);
+  assert.deepEqual(views.addableTo(off), [{ tool: 'adp/code-net-tests-xunit', label: '.NET xUnit tests' }]);
   assert.deepEqual(
     views
-      .menuOf('netproj')(on, standIn())
+      .menuOf('code-net-project')(on, standIn())
       .map(entry => (entry as { label: string }).label),
     ['Run Tests'],
   );
-  assert.deepEqual(views.menuOf('netproj')(off, standIn()), []);
+  assert.deepEqual(views.menuOf('code-net-project')(off, standIn()), []);
   assert.deepEqual(
-    present(views.runsOf('netproj'), "views.runsOf('netproj')")([on, off], standIn()).map(one => one.label),
-    ['Tests in netproj'],
+    present(views.runsOf('code-net-project'), "views.runsOf('code-net-project')")([on, off], standIn()).map(
+      one => one.label,
+    ),
+    ['Tests in code-net-project'],
   );
   /* a group has no tool of its own: the page draws it, and what is added to it shows all the same */
-  assert.deepEqual(views.showsOf('group', item('group', ['adp/code-net-tests-xunit'])), ['tests']);
-  assert.deepEqual(views.showsOf('group', item('group')), []);
-  assert.deepEqual([...views.runsAddedTo()].sort(), ['group', 'netproj']);
+  assert.deepEqual(views.showsOf('structure-group', item('structure-group', ['adp/code-net-tests-xunit'])), ['tests']);
+  assert.deepEqual(views.showsOf('structure-group', item('structure-group')), []);
+  assert.deepEqual([...views.runsAddedTo()].sort(), ['code-net-project', 'structure-group']);
 });
 
 test('a tool without a kind that the project runs none of adds nothing: no way, no tool to add, no run configurations', async () => {
@@ -130,7 +132,7 @@ test('a tool without a kind that the project runs none of adds nothing: no way, 
   const tests = standIn<ToolClient>({
     adds: [
       {
-        kind: 'netproj',
+        kind: 'code-net-project',
         way: 'tests',
         view: () => undefined,
         added: 'Tests',
@@ -140,43 +142,51 @@ test('a tool without a kind that the project runs none of adds nothing: no way, 
     ],
   });
   const shown = new ShownTools(
-    [['netproj', tool(['designer'])]],
-    new Map([['netproj', () => Promise.resolve(tool(['designer']))]]),
+    [['code-net-project', tool(['designer'])]],
+    new Map([['code-net-project', () => Promise.resolve(tool(['designer']))]]),
     () => Promise.resolve([tests]),
   );
   shown.adderOf.set(tests, 'code-net-tests-xunit');
-  await shown.want(['netproj']);
+  await shown.want(['code-net-project']);
   const views = viewsOf(standIn({ shown }));
-  const on = standIn<Item>({ id: 'on', name: 'on', kind: 'netproj', tools: ['adp/code-net-tests-xunit'] });
-  assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
-  assert.equal(views.addedByOf('netproj', 'tests', on), 'code-net-tests-xunit');
+  const on = standIn<Item>({ id: 'on', name: 'on', kind: 'code-net-project', tools: ['adp/code-net-tests-xunit'] });
+  assert.deepEqual(views.showsOf('code-net-project', on), ['designer', 'tests']);
+  assert.equal(views.addedByOf('code-net-project', 'tests', on), 'code-net-tests-xunit');
   try {
     assert.equal(switchToolsOff(new Set(['code-net-tests-xunit'])), true);
-    assert.deepEqual(views.showsOf('netproj', on), ['designer']);
+    assert.deepEqual(views.showsOf('code-net-project', on), ['designer']);
     assert.deepEqual(views.addableTo(on), []);
     assert.deepEqual(views.runsAddedTo(), []);
   } finally {
     switchToolsOff(new Set());
   }
-  assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
+  assert.deepEqual(views.showsOf('code-net-project', on), ['designer', 'tests']);
 });
 
 test('a version of a tool without a kind that a project runs shows in place of the one Plicea comes with, and that one again once it runs no more', async () => {
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
   const adds = (label: string) =>
     standIn<ToolClient>({
-      adds: [{ kind: 'netproj', way: 'tests', view: () => undefined, added: label, tool: 'adp/code-net-tests-xunit' }],
+      adds: [
+        {
+          kind: 'code-net-project',
+          way: 'tests',
+          view: () => undefined,
+          added: label,
+          tool: 'adp/code-net-tests-xunit',
+        },
+      ],
     });
   const bundled = adds('Tests');
   const shown = new ShownTools(
-    [['netproj', tool(['designer'])]],
-    new Map([['netproj', () => Promise.resolve(tool(['designer']))]]),
+    [['code-net-project', tool(['designer'])]],
+    new Map([['code-net-project', () => Promise.resolve(tool(['designer']))]]),
     () => Promise.resolve([bundled]),
   );
   shown.adderOf.set(bundled, 'code-net-tests-xunit');
-  await shown.want(['netproj']);
+  await shown.want(['code-net-project']);
   const views = viewsOf(standIn({ shown }));
-  const item = standIn<Item>({ id: 'off', name: 'off', kind: 'netproj' });
+  const item = standIn<Item>({ id: 'off', name: 'off', kind: 'code-net-project' });
   assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests' }]);
   shown.placeAdders(new Map([['code-net-tests-xunit', adds('Tests, changed')]]));
   assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests, changed' }]);
@@ -189,22 +199,22 @@ test('a tool of a kind may add ways to the kinds of others: the ways alone come 
   const client: ToolClient = {
     view,
     shows: ['text', 'structure'],
-    adds: [{ kind: 'netproj', way: 'structure', view, added: 'Structure' }],
+    adds: [{ kind: 'code-net-project', way: 'structure', view, added: 'Structure' }],
   };
   const tools = new PageTools();
   tools.say([
     {
       tool: 'code-net-project-structure',
-      kind: { name: 'netstructure', called: 'code-net-project-structure' },
+      kind: { name: 'code-net-project-structure' },
       adds: true,
       client: () => Promise.resolve(client),
     },
   ]);
-  assert.equal(await tools.shown.want(['netstructure']), true);
-  assert.equal(tools.shown.of('netstructure')?.view, view);
+  assert.equal(await tools.shown.want(['code-net-project-structure']), true);
+  assert.equal(tools.shown.of('code-net-project-structure')?.view, view);
   assert.deepEqual(
     tools.shown.adding.map(one => [one.view, one.adds?.map(way => [way.kind, way.way, way.tool])]),
-    [[undefined, [['netproj', 'structure', 'adp/code-net-project-structure']]]],
+    [[undefined, [['code-net-project', 'structure', 'adp/code-net-project-structure']]]],
   );
 });
 
@@ -212,23 +222,23 @@ test('a way a tool adds to every Git repository shows on the project and on a li
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
   const view = (): void => undefined;
   const history = standIn<ToolClient>({
-    adds: [{ kind: REPOSITORY, way: 'history' as const, view, added: 'Git History', tool: 'adp/code-git-history' }],
+    adds: [{ kind: REPOSITORY, way: 'history' as const, view, added: 'Git history', tool: 'adp/code-git-history' }],
   });
   const shown = new ShownTools([], new Map(), () => Promise.resolve([history]));
   /* the tools without a kind come for a project that holds nothing but its root as well */
   assert.equal(await shown.want(['solution']), true);
   const views = viewsOf(standIn({ shown }));
-  const root = { id: 'root', name: 'root', kind: 'solution', parent: null };
+  const root = { id: 'root', name: 'root', kind: 'structure-solution', parent: null };
   const on = (item: object) => standIn<Item>({ ...item, tools: ['adp/code-git-history'] });
-  const link = { id: 'link', name: 'link', kind: 'link', parent: root, link: { project: 'other' } };
-  const group = { id: 'group', name: 'group', kind: 'group', parent: root };
-  const offered = [{ tool: 'adp/code-git-history', label: 'Git History' }];
+  const link = { id: 'link', name: 'link', kind: 'structure-link', parent: root, link: { project: 'other' } };
+  const group = { id: 'group', name: 'group', kind: 'structure-group', parent: root };
+  const offered = [{ tool: 'adp/code-git-history', label: 'Git history' }];
   assert.deepEqual(views.addableTo(root as never), offered);
   assert.deepEqual(views.addableTo(link as never), offered);
   assert.deepEqual(views.addableTo(group as never), []);
-  assert.deepEqual(views.showsOf('solution', root as never), []);
-  assert.deepEqual(views.showsOf('solution', on(root)), ['history']);
-  assert.deepEqual(views.showsOf('link', on(link)), ['history']);
-  assert.deepEqual(views.showsOf('group', on(group)), []);
-  assert.equal(views.addedOf('solution', 'history', on(root)), view);
+  assert.deepEqual(views.showsOf('structure-solution', root as never), []);
+  assert.deepEqual(views.showsOf('structure-solution', on(root)), ['history']);
+  assert.deepEqual(views.showsOf('structure-link', on(link)), ['history']);
+  assert.deepEqual(views.showsOf('structure-group', on(group)), []);
+  assert.equal(views.addedOf('structure-solution', 'history', on(root)), view);
 });

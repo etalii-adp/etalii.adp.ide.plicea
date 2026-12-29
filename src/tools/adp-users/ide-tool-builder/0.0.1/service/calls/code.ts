@@ -4,7 +4,7 @@ import type { ToolServiceHost } from '../../../../../../core/platform/service/to
 import { form } from '../../disk/disk';
 import { type BuilderDocument, codeFolder, shortOf, whole } from '../../document';
 import { CHANGED } from '../../format/answers';
-import { findingsOf, isBuilderDocument, isToolId, isVersion } from '../../format/findings';
+import { findingsOf, isBuilderDocument, isOwnId, isVersion } from '../../format/findings';
 import { writtenFiles } from '../../format/statement';
 import type { Asked, CodeFinding, KnownTool, Texts, ToolCode } from '../../format/work';
 
@@ -35,7 +35,7 @@ export async function workOf(host: ToolServiceHost): Promise<Work> {
     throw new Error('The Tool builder cannot read this file: it says no name, no tool or not what it is applied to.');
   }
   const doc = whole(read);
-  if (!isToolId(doc.tool) || !isVersion(doc.version)) {
+  if (!isOwnId(doc.tool) || !isVersion(doc.version)) {
     throw new Error(
       `"${doc.tool}" at "${doc.version}" is no tool and version a folder can be named by. Correct those first.`,
     );
@@ -144,10 +144,10 @@ export async function codeOf(
       });
     }
   }
-  const twin = tools.find(one => one.kind === shortOf(doc) && one.tool !== doc.tool);
+  const twin = tools.find(one => one.says === shortOf(doc) && one.tool !== doc.tool);
   if (twin) {
     wrong.push({
-      message: `"${shortOf(doc)}" is the short name of ${twin.tool} already, and Plicea runs one tool of a name: give it another.`,
+      message: `The agent functions of ${twin.tool} begin with "${shortOf(doc)}" already: have those of this tool begin with another word.`,
       severity: 'error',
     });
   }

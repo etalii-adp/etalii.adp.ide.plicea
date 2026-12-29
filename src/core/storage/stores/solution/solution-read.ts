@@ -1,4 +1,5 @@
 /* Holds the hierarchy as far as it was read, and searches it. */
+import type { KindName } from '../../../platform/shapes';
 import type { Item } from '../../views';
 import { type Live, type Search, depth } from '../search';
 import { type Children, type Flow, type Item as Kept, Solution } from '../../gen/adp/storage/v1/solution_pb';
@@ -236,20 +237,21 @@ export abstract class ReadSolution {
   protected take(items: Kept[]): void {
     for (const item of items) {
       const known = this.live.get(item.id);
-      const live: Live = known ?? this.gone.get(item.id) ?? { id: item.id, name: '', kind: '', parent: null };
+      const live: Live = known ??
+        this.gone.get(item.id) ?? { id: item.id, name: '', kind: item.kind as KindName, parent: null };
       if (!known) {
         this.news = true;
       }
       this.gone.delete(item.id);
       this.live.set(item.id, live);
       live.name = item.name;
-      live.kind = item.kind;
+      live.kind = item.kind as KindName;
       live.icon = item.icon || undefined;
       live.colour = item.colour || undefined;
       live.entryKeys = Object.keys(item.entryKeys).length ? { ...item.entryKeys } : undefined;
       live.tools = item.tools.length ? [...item.tools] : undefined;
       live.fresh = item.fresh || undefined;
-      live.accepts = item.accepts.length ? item.accepts : undefined;
+      live.accepts = item.accepts.length ? (item.accepts as KindName[]) : undefined;
       live.link = item.link
         ? {
             repo: item.link.repository,

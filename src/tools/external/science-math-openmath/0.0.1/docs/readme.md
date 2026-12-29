@@ -1,4 +1,4 @@
-# OpenMath Designer
+# OpenMath designer
 
 A designer for mathematics by what it means: formulas typed as they are written on paper, kept as OpenMath, the standard that says what each symbol of a formula is by its content dictionary. Formulas lie on cards placed freely on an infinite canvas, as derivations aligned on their relation signs, with branches, definitions and frames, all in one file of OpenMath.
 

@@ -2,7 +2,7 @@
    was is imported by the way from where it is now, and what names the tool names the new one. */
 import type { Texts } from './work';
 
-/** A tool by where its code is: its id, its version, the short name of its kind, and its folder in Plicea's sources. */
+/** A tool by where its code is: its id, its version, what the names of its agent functions begin with, and its folder in Plicea's sources. */
 export interface Placed {
   readonly tool: string;
   readonly version: string;
@@ -47,7 +47,8 @@ export function renamed(files: Texts, from: Placed, to: Placed): Renamed {
   const moved = from.folder !== to.folder;
   const type = new RegExp(String.raw`\badp/${escaped(from.tool)}(?![\w-])(?:@\d+\.\d+\.\d+)?`, 'g');
   const plainType = `adp/${from.tool}`;
-  const short = new RegExp(String.raw`\b(kind|name|family): '${escaped(from.short)}'`, 'g');
+  const short = new RegExp(String.raw`\b(name|family): '${escaped(from.short)}'`, 'g');
+  const kind = new RegExp(String.raw`\bkind: '${escaped(from.tool)}'`, 'g');
   const mention = new RegExp(String.raw`(?<![\w-])(?:${escaped(from.tool)}|'${escaped(from.short)}')(?![\w-])`);
   const isOther = from.tool !== to.tool;
   const mentions: string[] = [];
@@ -63,7 +64,7 @@ export function renamed(files: Texts, from: Placed, to: Placed): Renamed {
     }
     now = now.replace(type, found => (found === plainType ? `adp/${to.tool}` : `adp/${to.tool}@${to.version}`));
     if (isOther && /^service\/(?:collaborate|agent|calls)\//.test(path)) {
-      now = now.replace(short, `$1: '${to.short}'`);
+      now = now.replace(short, `$1: '${to.short}'`).replace(kind, `kind: '${to.tool}'`);
     }
     if (isOther) {
       now.split('\n').forEach((line, at) => {

@@ -13,8 +13,6 @@ export interface HeldItem {
 /* D is its document as its tool reads it, and I an item of the hierarchy as the pages hold one (Item, src/core/storage/views.ts) */
 /* oxlint-disable-next-line typescript/no-explicit-any -- the program and the pages hold the forms of every tool, and hand each their own items */
 export interface InsideForm<D = unknown, I = any> {
-  /* the kind of the items it holds, by its name */
-  readonly holds: string;
   /* the items the file of a document names, in its order */
   heldIn: (file: unknown) => readonly HeldItem[];
   /* the document as its file keeps it, which names the items it holds as well (nameOf gives an item's name), and

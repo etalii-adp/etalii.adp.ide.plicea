@@ -2,13 +2,12 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../../src/core/platform/kind';
 
 export const kind = {
-  name: 'testnote',
-  called: 'test-note',
+  name: 'test-note',
   label: 'Test note',
   icon: 'doc',
   colour: 'muted',
   stored: '.adp',
-  tool: 'testnote',
+  tool: 'test-note',
   word: 'Designer',
   files: true,
 } as const satisfies ToolKind;
@@ -17,9 +16,9 @@ export const kind = {
 export const at = 10;
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed) */
 export const needs = [
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-settings' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

@@ -6,8 +6,8 @@ import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/
 
 /* what it shows is git storage's, and without it it shows no git */
 export const needs = [
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'git-storage', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-symbols' },
+  { tool: 'git-storage', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

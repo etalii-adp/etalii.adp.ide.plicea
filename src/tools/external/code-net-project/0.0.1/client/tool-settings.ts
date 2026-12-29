@@ -1,4 +1,4 @@
-/* The settings of the .NET Project, in its settings panel (Settings > Tools, under its row): the debugger its programs
+/* The settings of the .NET project, in its settings panel (Settings > Tools, under its row): the debugger its programs
    are debugged with. It names a program on the person's own computer, so only the person or the host instance sets it
    (etalii.adp spec 119, FR-010c). */
 import type { ToolSetting } from '../../../../../core/client/portal/tool/kit';

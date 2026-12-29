@@ -6,7 +6,7 @@ What Plicea draws music with: staves, clefs, keys, notes, rests, beams, slurs, m
 
 ## What you can do
 
-- See a score engraved in the Music Engraving Designer.
+- See a score engraved in the Music engraving designer.
 
 ---
 

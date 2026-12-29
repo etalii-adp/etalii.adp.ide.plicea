@@ -228,7 +228,7 @@ test('a loaded version brings its own worker, and a tool that is switched off ha
   const said = { tool: 'test-note', version: '0.2.0', plicea: 'dev' };
   const loaded = {
     package: said,
-    shared: standIn<Statements['shared'][number]>({ kind: TESTS.kinds.find(kind => kind.called === 'test-note') }),
+    shared: standIn<Statements['shared'][number]>({ kind: TESTS.kinds.find(kind => kind.name === 'test-note') }),
     worker: { tool: 'test-note', key: 'test-note@0.2.0@here#1', file: '/tools/worker.js' },
   };
   const statements = { shared: [loaded.shared], served: [] };

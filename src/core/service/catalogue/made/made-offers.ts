@@ -1,4 +1,5 @@
 /* The kinds of a project the wizard offers, with their sizes, languages and options. */
+import type { KindName } from '../../../platform/shapes';
 import { userTools } from '../../../loader/set';
 import { GROUP } from '../../../loader/system';
 import type { Question, Size } from '../wizard-shapes';
@@ -7,7 +8,7 @@ import { SOFTWARE, type WizardLanguage, type WizardOption, type WizardPart } fro
 
 /** What the rest of it takes of this. */
 export interface OffersMadeParts {
-  readonly accepting: (area: string, ...named: string[]) => string[];
+  readonly accepting: (area: string, ...named: KindName[]) => KindName[];
   readonly QUESTIONS: Question[];
   readonly WIZARD: readonly WizardPart[];
   readonly all: string[];
@@ -15,8 +16,7 @@ export interface OffersMadeParts {
   readonly KINDS: readonly ToolKind[];
   readonly OFFERED: Array<{
     offer: ToolOffer;
-    name: string;
-    called: string;
+    name: KindName;
     formerly?: readonly string[];
     label: string;
     icon: string;
@@ -25,7 +25,7 @@ export interface OffersMadeParts {
     also?: readonly string[];
     tool?: string;
     word?: ToolWord;
-    takes?: readonly string[];
+    takes?: readonly KindName[];
     system?: true;
     holdsFiles?: true;
     holdsGroups?: true;
@@ -54,7 +54,7 @@ export function offersMade(): OffersMadeParts {
   const OFFERED = userTools().offered.flatMap(kind => (kind.offer ? [{ ...kind, offer: kind.offer }] : []));
   const WIZARD = userTools().wizard;
   /* the kinds an area takes: those it names, and those whose tools say they go in it (tool.ts, areas), and groups */
-  const accepting = (area: string, ...named: string[]): string[] => [
+  const accepting = (area: string, ...named: KindName[]): KindName[] => [
     ...named,
     ...KINDS.filter(kind => kind.areas?.includes(area)).map(kind => kind.name),
     GROUP,

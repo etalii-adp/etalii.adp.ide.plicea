@@ -1,4 +1,4 @@
-/* SNMP Devices in a browser on the program: node test/e2e/snmp.mjs [name]. On the network devices of the Atlas Platform,
+/* SNMP devices in a browser on the program: node test/e2e/snmp.mjs [name]. On the network devices of the Atlas Platform,
    whose device is a small switch of the test here, its interfaces and values are shown; a name is set, undone and set
    again in the document; it is applied to the device after what will change was shown, and undone on the device; and a
    device that does not answer is in the Problems. It needs dist/ (npm run build).
@@ -56,7 +56,7 @@ async function until(is, what) {
 const onDisk = (file, is, what) => until(async () => is(await readFile(file, 'utf8')), what);
 
 if (process.env.SCREENSHOTS) {
-  await test('the images of SNMP Devices', async ({ errors }) => {
+  await test('the images of SNMP devices', async ({ errors }) => {
     const device = await snmpDevice(switchOf(24));
     /* traffic that comes and goes, so that its lines say something */
     let turn = 0;
@@ -125,7 +125,7 @@ if (process.env.SCREENSHOTS) {
     }
   });
   await browser.close();
-  process.exit(done('images of SNMP Devices'));
+  process.exit(done('images of SNMP devices'));
 }
 
 await test('a device is shown, its name set, undone, applied and undone on the device', async ({ another, errors }) => {
@@ -244,4 +244,4 @@ await test('a device that does not answer is in the Problems, and its secrets ar
   }
 });
 await browser.close();
-process.exit(done('tests of SNMP Devices'));
+process.exit(done('tests of SNMP devices'));

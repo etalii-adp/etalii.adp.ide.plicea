@@ -28,7 +28,7 @@ import { kind as solution } from '../../../code-nodejs-solution/0.0.1/public';
 import { kind as project } from '../../../code-nodejs-project/0.0.1/public';
 
 /* the kind of a TypeScript file of the hierarchy */
-const TYPESCRIPT = 'typescript';
+const TYPESCRIPT = 'source-tscript';
 /* a document of the hierarchy as its text: a package.json is read as its text; undefined while it is on its way */
 const textOf = (host: ToolHost, item: Item): string | undefined => {
   const doc = host.hierarchy.doc<unknown>(item);
@@ -121,8 +121,8 @@ function heldOf(host: ToolHost, owner: Owner): TestPackage[] | undefined {
 
 export const language: TestLanguage<FoundTest, TestResult> = {
   owners: [
-    { kind: solution.name, type: `adp/${solution.called}` },
-    { kind: project.name, type: `adp/${project.called}` },
+    { kind: solution.name, type: `adp/${solution.name}` },
+    { kind: project.name, type: `adp/${project.name}` },
   ],
   discover: async (host, { item }) => (await host.service.call<Discovered>(item, 'discover')).packages,
   held: heldOf,

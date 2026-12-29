@@ -12,19 +12,19 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
    its bar of actions draws, the record its runs are kept in, the settings its page reads, ide-io, which
    runs python, and ide-debug, whose sessions its programs are debugged in */
 export const needs = [
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-runs', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-toml', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-code-designer' },
+  { tool: 'library-code-runs' },
+  { tool: 'library-toml' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-debug' },
+  { tool: 'ide-console' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under (python is the kind of a Python file), and what Settings > Tools call it */
-export const named = { name: 'pythonenv', label: 'Python' } as const satisfies ToolNamed;
+export const named = { name: 'library-python', formerly: ['pythonenv'], label: 'Python' } as const satisfies ToolNamed;
 
 /* what it runs itself: python, by each name it goes by, to say which one its settings lead to, and uv; each tool made of
    it declares them again */

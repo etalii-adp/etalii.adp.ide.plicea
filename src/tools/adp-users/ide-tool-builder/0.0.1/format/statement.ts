@@ -2,7 +2,7 @@
    package.json. The Tool builder writes both each time the code is made, copied, checked or built, so that nobody changes
    them by hand and the .adpt file says it all. */
 import type { BuilderDocument } from '../document';
-import { shortOf } from '../document';
+import { RANGE, shortOf } from '../document';
 import { literal, quoted } from './literal';
 
 const WORDS = { diagram: 'Diagram', designer: 'Designer', editor: 'Editor' } as const;
@@ -16,17 +16,15 @@ export function kindOf(doc: BuilderDocument): Record<string, unknown> | undefine
   if (applies.to !== 'file' && applies.to !== 'folder') {
     return undefined;
   }
-  const short = shortOf(doc);
   const stored = applies.to === 'file' ? applies.file : filled(applies.holds);
   return {
-    name: short,
-    called: doc.tool,
+    name: doc.tool,
     label: doc.name,
     icon: doc.icon,
     colour: doc.colour,
     ...(stored ? { stored } : {}),
     ...(filled(applies.also) ? { also: applies.also } : {}),
-    ...(doc.is === 'none' ? {} : { tool: short, word: WORDS[doc.is] }),
+    ...(doc.is === 'none' ? {} : { tool: doc.tool, word: WORDS[doc.is] }),
     ...(filled(applies.takes) ? { takes: applies.takes } : {}),
     ...(stored ? { files: true } : {}),
     ...(applies.text ? { text: true } : {}),
@@ -62,7 +60,8 @@ function partsOf(doc: BuilderDocument): Part[] {
   } else if (!label) {
     add('named', 'ToolNamed', 'what its settings and its functions of the agent go by', {
       ...(more.named as object | undefined),
-      name: shortOf(doc),
+      name: doc.tool,
+      says: shortOf(doc),
       label: doc.name,
     });
   }
@@ -72,7 +71,9 @@ function partsOf(doc: BuilderDocument): Part[] {
       kinds: doc.applies.kinds ?? [],
     });
   }
-  add('needs', 'ToolNeed', 'the tools it is made with', doc.needs, 'readonly ToolNeed[]');
+  /* a range is said where it is not the usual one, as in every tool Plicea comes with */
+  const needs = doc.needs.map(({ range, ...need }) => (range === RANGE ? need : { ...need, range }));
+  add('needs', 'ToolNeed', 'the tools it is made with', needs, 'readonly ToolNeed[]');
   add('io', 'ToolIo', "what its service reaches beyond the project's files", doc.reaches);
   add('discovery', 'ToolDiscovery', 'what a person finds it by', {
     purpose: doc.purpose,

@@ -1,2 +1,2 @@
-/* What an item of SNMP Devices is opened in: its page. */
+/* What an item of SNMP devices is opened in: its page. */
 export { view } from './page.tsx';

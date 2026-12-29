@@ -4,6 +4,7 @@
    keeps no command of the history (research R8), and the breadcrumb of the document. A change of the document that the
    collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here draws: the panel (panel.ts)
    and the presence a tool draws (presence.ts) read it. */
+import type { KindName } from '../../../../../core/platform/shapes';
 import type { Item, SharedPage } from '../../../../../core/client/portal/tool/kit';
 import { sharedFormOf, sharedKinds } from '../service/forms';
 import {
@@ -48,7 +49,7 @@ export const TICK_MS = 5_000;
    what a guest is told before it is welcomed (HostSide, `tools`) */
 export function toolsOf(page: Page, kinds: readonly string[]): SharedTool[] {
   return [...new Set(kinds)].flatMap(kind => {
-    const version = page.toolVersion?.(kind);
+    const version = page.toolVersion?.(kind as KindName);
     return version ? [{ kind, version }] : [];
   });
 }

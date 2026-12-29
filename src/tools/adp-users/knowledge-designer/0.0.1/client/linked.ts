@@ -20,7 +20,7 @@ export type Linked = readonly LinkableDocument[];
    fetches from the rows a row is linked with: the rows of a knowledge table are read from it, and need no reading of
    every document after each change */
 const asks = (host: ToolHost, doc: Doc): boolean => {
-  const tables = new Set(host.hierarchy.ofTool('table').map(one => one.id));
+  const tables = new Set(host.hierarchy.ofTool('knowledge-designer').map(one => one.id));
   return doc.properties.some(
     property =>
       (property.type === 'relation' &&

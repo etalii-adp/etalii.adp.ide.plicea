@@ -7,9 +7,11 @@ import { userTools } from '../../src/core/loader/set';
 
 /* what is checked in another way, by the kind it is of; a line goes away with its reason */
 const CHECKED_ELSEWHERE: Readonly<Record<string, string>> = {
-  entity: 'an entity type is held in the file of its ontology model, whose tool checks it',
-  page: 'a web page is three files, which the service reads together (src/core/service/workspace/project/page.ts)',
-  scribbles: 'its tool reads a drawing strictly: whatever is wrong in one is an error of the file (disk/disk.ts)',
+  'data-entity': 'an entity type is held in the file of its ontology model, whose tool checks it',
+  'web-page':
+    'a web page is three files, which the service reads together (src/core/service/workspace/project/page.ts)',
+  'knowledge-scribbles':
+    'its tool reads a drawing strictly: whatever is wrong in one is an error of the file (disk/disk.ts)',
 };
 /* a kind of text the tool shows as it is: its format is a language's, whose own tool finds what is wrong in it */
 const isText = (kind: { tool?: string; text?: boolean }): boolean => kind.tool === 'code' || !!kind.text;
@@ -40,9 +42,9 @@ test('a form, a checklist and a diagram of steps are checked, with where and in 
       ],
     ],
   };
-  assert.deepEqual(await check('source', right), []);
+  assert.deepEqual(await check('data-source', right), []);
   assert.deepEqual(
-    await check('source', {
+    await check('data-source', {
       sections: [
         [
           'Data',
@@ -63,14 +65,14 @@ test('a form, a checklist and a diagram of steps are checked, with where and in 
     ],
   );
   assert.deepEqual(
-    await check('testsuite', { rows: [['A', 'Passed', 'QA'], ['B', 'Maybe', 'QA'], ['C']], lastRun: '' }),
+    await check('quality-test-suite', { rows: [['A', 'Passed', 'QA'], ['B', 'Maybe', 'QA'], ['C']], lastRun: '' }),
     [
       'rows[1][1] is not "Passed" or "Failed" or "Not run"',
       'rows[2] is not a row: what is checked, its result and who does it',
     ],
   );
   assert.deepEqual(
-    await check('release', {
+    await check('deployment-release', {
       nodes: [
         { n: 'Build', t: 'Stage', x: 0, y: 0 },
         { n: 'X', t: 'Sink', x: 1, y: 0 },
@@ -79,19 +81,19 @@ test('a form, a checklist and a diagram of steps are checked, with where and in 
     }),
     ['nodes[1].t is not "Stage" or "Gate" or "Deploy" or "Test"', 'edges[0][1] is no step: there are 2'],
   );
-  assert.deepEqual(await check('agent', undefined), ['it does not read as a document of its tool']);
+  assert.deepEqual(await check('ai-agent', undefined), ['it does not read as a document of its tool']);
 });
 
 test('an ontology model and a knowledge graph name only what is there', async () => {
   assert.deepEqual(
-    await check('ontology', {
+    await check('data-ontology', {
       entities: { a: { name: 'User', attrs: ['email: text'] }, b: { attrs: [] } },
       relations: [['a', 'c', 'has']],
     }),
     ['entities.b.name is missing', 'relations[0][1] names the entity type "c", which is not there'],
   );
   assert.deepEqual(
-    await check('kgraph', {
+    await check('data-knowledge-graph', {
       types: [{ name: 'Region', colour: 'blue', properties: [] }],
       relations: [{ name: 'contains', from: 'Region', to: 'Site' }],
       nodes: [

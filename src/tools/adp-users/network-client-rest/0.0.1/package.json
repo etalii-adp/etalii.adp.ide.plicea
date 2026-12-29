@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-rest",
   "version": "0.0.1",
-  "description": "A REST API Client keeps the requests of a REST API with your project, sends them, and says whether what came back is valid by the checks you give each one.",
+  "description": "A REST API client keeps the requests of a REST API with your project, sends them, and says whether what came back is valid by the checks you give each one.",
   "keywords": [
     "plicea",
     "plicea-tool",

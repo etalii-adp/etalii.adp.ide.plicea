@@ -8,11 +8,11 @@ import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed) */
 export const needs = [
-  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-debug' },
+  { tool: 'ide-io' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-shell' },
 ] as const satisfies readonly ToolNeed[];
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

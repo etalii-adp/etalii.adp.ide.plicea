@@ -263,6 +263,8 @@ const worker = await build({
   entryPoints: [`${src}/worker/main.ts`],
   format: 'esm',
   platform: 'browser',
+  /* a worker has no document: a package that has code of its own for one is taken as that (micromark's names of characters) */
+  conditions: ['worker', 'module'],
   inject: [`${shims}/process.ts`],
   define: versioned,
   alias: {
@@ -371,7 +373,7 @@ if (heavy.length) {
 /* The pages that open no project stay light as well (modularity analysis F1): what they load before they ask for more
    holds no tool's folder, no backend and no parser of the forms on disk. The backend a visit uses is loaded when the
    page connects (client/portal/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). The
-   icons every page draws are the one tool's they may load: the IDE's symbols (src/tools/ide/ide-symbols/client/ and its
+   icons every page draws are the one tool's they may load: the IDE's symbols (src/tools/ide/ide-symbols/0.0.1/client/ and its
    colours, which the page is handed at startup by given/symbols.ts). */
 const loadedFirst = entry => {
   const seen = new Set();

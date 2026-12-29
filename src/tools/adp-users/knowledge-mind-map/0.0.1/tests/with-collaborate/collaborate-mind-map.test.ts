@@ -182,7 +182,7 @@ test('two nodes each moved under the other at once are both kept, alike everywhe
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const MAP = standIn<Item>({ id: 'mmap000000', name: 'Ideas', kind: 'mindmap', parent: ROOT });
+const MAP = standIn<Item>({ id: 'mmap000000', name: 'Ideas', kind: 'knowledge-mind-map', parent: ROOT });
 
 /* a page that holds one mind map in memory, as its file does: JSON of its tree, read anew after each write */
 function page(start: MindTree) {
@@ -272,6 +272,6 @@ test('a name typed in a mind map another changed meanwhile lands on the branch i
   assert.equal(followNodes(drawn, now).at('r.0.0'), undefined);
   const after = structuredClone(drawn);
   nth(present(after.root.children, 'after.root.children'), 2).text = 'Named';
-  const form = present(sharedFormOf('mindmap'), "sharedFormOf('mindmap')");
+  const form = present(sharedFormOf('knowledge-mind-map'), "sharedFormOf('knowledge-mind-map')");
   assert.deepEqual(under(mergedDocument(form, drawn, now, after) as MindTree), ['Of another', 'Named', 'D']);
 });

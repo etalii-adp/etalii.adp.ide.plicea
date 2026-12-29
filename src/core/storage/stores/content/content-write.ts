@@ -1,4 +1,5 @@
 /* Writes documents and files, and reads again what changed. */
+import type { KindName } from '../../../platform/shapes';
 import type { Item } from '../../views';
 import type { Done, ItemInDocument, LinkableDocument } from '../../views/documents';
 import { Content } from '../../gen/adp/storage/v1/content_pb';
@@ -167,7 +168,7 @@ export abstract class WrittenContent extends ReadContent {
     return read.documents.map(one => ({
       itemId: one.itemId,
       name: one.name,
-      kind: one.kind,
+      kind: one.kind as KindName,
       path: [...one.path],
       items: one.items.map(item => ({
         key: item.key,

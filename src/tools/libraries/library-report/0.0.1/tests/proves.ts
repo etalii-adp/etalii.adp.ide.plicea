@@ -290,7 +290,7 @@ export function proofsOf({
     assert.equal(format.read(doc).items.get(chart.key)?.chart?.kind, 'bar');
     doc = after(doc, 'set_rows', { data: 'Sales', rows: [['Leiden', '7']], add: true });
     assert.equal(format.read(doc).data[0]?.sheet?.rows.length, 3);
-    doc = after(doc, 'remove', { items: [chart.key] });
+    doc = after(doc, 'remove_items', { items: [chart.key] });
     assert.equal(format.read(doc).items.has(chart.key), false);
   });
 

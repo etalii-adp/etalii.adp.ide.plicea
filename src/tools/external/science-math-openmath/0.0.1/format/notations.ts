@@ -1,4 +1,4 @@
-/* How the OpenMath Designer draws each symbol of the content dictionaries it carries, and reads typed signs and words
+/* How the OpenMath designer draws each symbol of the content dictionaries it carries, and reads typed signs and words
    back as symbols (etalii.adp spec 122, FR-011, FR-027, FR-028, R3). The forms are those of the shared library
    (library-math/notation.ts); this table says which symbol takes which. Precedences, from loose to tight: binders 1,
    equivalence 2, implication 3, or 4, and 5, not 6, relations 10, set union 20, intersection 21, set difference 22,

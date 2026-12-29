@@ -72,7 +72,7 @@ const plain = (doc: unknown): unknown => {
 };
 
 test('a knowledge table is its objects and back, and a line it cannot hold is refused', () => {
-  const form = present(sharedFormOf('knowledgetable'), "sharedFormOf('knowledgetable')");
+  const form = present(sharedFormOf('knowledge-designer'), "sharedFormOf('knowledge-designer')");
   assert.equal(form.fileKind, 'adp/knowledge-designer@0.0.1');
   const shared = tableSharedOf(ordersOf, table());
   assert.deepEqual(plain(tableDocOf(shared)), plain(table()));
@@ -157,7 +157,7 @@ test('two people who change two cells of one row both keep their change, and Und
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const TABLE = standIn<Item>({ id: 'tabl000000', name: 'Technologies', kind: 'knowledgetable', parent: ROOT });
+const TABLE = standIn<Item>({ id: 'tabl000000', name: 'Technologies', kind: 'knowledge-designer', parent: ROOT });
 
 function page(start: KnowledgeTableDocument) {
   const room = new Room();
@@ -205,7 +205,10 @@ test('a knowledge table is shared: Collaborate is offered on it, and every page 
   const ana = guest(host.room, link, 'Ana');
   const bo = guest(host.room, link, 'Bo');
   await settle();
-  assert.equal(ana.told.kind, present(sharedFormOf('knowledgetable'), "sharedFormOf('knowledgetable')").fileKind);
+  assert.equal(
+    ana.told.kind,
+    present(sharedFormOf('knowledge-designer'), "sharedFormOf('knowledge-designer')").fileKind,
+  );
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames Hydrogen while Bo adds a row and the host moves Smart meters to the top */
   const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));

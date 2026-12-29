@@ -2,4 +2,4 @@
    so that two who type in two places keep both. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.sourceForm('prompt', 'adp/ai-prompt@0.0.1', 'Prompt');
+export const form: Sharing = kit => kit.sourceForm('ai-prompt', 'adp/ai-prompt@0.0.1', 'Prompt');

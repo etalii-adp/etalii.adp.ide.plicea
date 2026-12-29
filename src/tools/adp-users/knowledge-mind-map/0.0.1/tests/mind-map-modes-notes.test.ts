@@ -150,10 +150,15 @@ test('a map with modes and notes is read; a mode or a note the tool cannot read 
   doc.mode = 'expanded';
   nth(present(doc.root.children, 'doc.root.children'), 0).mode = 'multiline';
   addNote(doc, { x: 1, y: 2 }, { text: 'x' });
-  assert.equal(present(READS.mindmap, 'READS.mindmap')(doc), undefined);
-  assert.match(String(present(READS.mindmap, 'READS.mindmap')({ ...doc, mode: 'tiny' })), /mode/);
+  assert.equal(present(READS['knowledge-mind-map'], "READS['knowledge-mind-map']")(doc), undefined);
   assert.match(
-    String(present(READS.mindmap, 'READS.mindmap')({ ...doc, notes: [{ id: 'n', text: 'x' }] })),
+    String(present(READS['knowledge-mind-map'], "READS['knowledge-mind-map']")({ ...doc, mode: 'tiny' })),
+    /mode/,
+  );
+  assert.match(
+    String(
+      present(READS['knowledge-mind-map'], "READS['knowledge-mind-map']")({ ...doc, notes: [{ id: 'n', text: 'x' }] }),
+    ),
     /notes\[0\]\.colour/,
   );
 });

@@ -7,11 +7,11 @@ import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../..
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the Console, which shows what a run writes, and
    the faces of the page that the runs report through */
 export const needs = [
-  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-console' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-io' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-shell' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what Settings > Tools call it */

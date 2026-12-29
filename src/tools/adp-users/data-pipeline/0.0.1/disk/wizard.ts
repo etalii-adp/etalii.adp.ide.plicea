@@ -21,12 +21,12 @@ export const wizard = {
       needs: ['lakehouse'],
       about: 'Data that comes in from sources, through pipelines, into tables for analysis.',
       elements: [
-        group('Sources', ['source']),
+        group('Sources', ['data-source']),
         group(
           'Pipelines',
-          ['pipeline'],
+          ['data-pipeline'],
           [
-            begun('First ingestion', 'pipeline', {
+            begun('First ingestion', 'data-pipeline', {
               nodes: [
                 { n: 'Read the tasks', t: 'Source', x: 0, y: 0 },
                 { n: 'Check their fields', t: 'Validate', x: 1, y: 0 },
@@ -41,7 +41,7 @@ export const wizard = {
             }),
           ],
         ),
-        group('Tables', ['schema']),
+        group('Tables', ['data-schema']),
       ],
       at: 33,
     },

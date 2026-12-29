@@ -42,7 +42,7 @@ test("the NVG version of the tool's settings is what a file whose entry says non
   const said = () => warnings().map(warning => warning.message);
   await until('The warning of the version', () => said().some(one => one.includes('holds the schema of 2.0.2 only')));
   /* the project's level sets the version: the file is checked again though it is not another */
-  await project.layers.set('project', 'toolSettings.nvg.version', '2.0.2');
+  await project.layers.set('project', 'toolSettings.data-gis-nvg.version', '2.0.2');
   await until('The warning of the setting', () =>
     said().some(one => one.includes('the NVG version of the settings is 2.0.2')),
   );
@@ -53,7 +53,7 @@ test("the NVG version of the tool's settings is what a file whose entry says non
   assert.ok(!said().some(one => one.includes('the NVG version of the settings')));
   /* taken away from the level and the entry, the file goes by the version it says again */
   await typed('data/.adp', level(''));
-  await project.layers.set('project', 'toolSettings.nvg.version', undefined);
+  await project.layers.set('project', 'toolSettings.data-gis-nvg.version', undefined);
   await until('The warning of the version again', () =>
     said().some(one => one.includes('holds the schema of 2.0.2 only')),
   );

@@ -2,7 +2,7 @@
 
 A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/098-hosted-knowledge-designer/contracts/table-file.md), and section 13, the file of a Scribbles document, as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
 
-The modules under `src/core/disk/`, with the `disk/` folders of the tools under `src/tools/` for the documents of one tool, read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
+The modules under `src/core/disk/`, with the `disk/` folders of the tools under `src/tools/` for the documents of one tool, read and write this form, and know neither Node nor a page: the storage in the page and the program that serves a real folder both use them. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
 
 ## 1. A project
 
@@ -117,7 +117,7 @@ Rules:
 - A writer adds a new entry as the last line of the list. It rewrites no other line.
 - A `kind` or an `accepts` that names a kind as it was called before (its tool's `formerly`, as `adp/data-geojson` for `adp/data-gis-geojson`) is read as that kind, with no error, and is written as the kind is called now the next time the file is written.
 - The keys of its kind are the properties of `$defs/entry` of the settings schema of its tool (the tool's `settings-schema.json`), as a NATO Vector Graphics file keeps the version of NVG it is read as: `- { id: …, file: outage-response.nvg, name: "Outage response", kind: adp/data-gis-nvg@0.0.1, nvg: 2.0.2 }`. Only a file element carries them, each a text, and only the keys its kind names: any other key is an error (section 9), as a value the schema does not allow is. A writer writes them after `colour`, in the order the schema lists them, and a change of one rewrites the line of that entry alone. Properties shows a row for each, and an empty value takes the key out.
-- The tools added to an element are tools that add a way to show it in, as .NET XUnit Tests adds Tests to a .NET solution, a .NET project, a group or an area, .NET Sonar Analysis adds Analysis to a .NET solution or a .NET project, and .NET C# Project Structure, whose canvases are elements of a kind of its own, adds Canvas to a .NET project: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `colour` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-net-solution@0.0.1, tools: [adp/code-net-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
+- The tools added to an element are tools that add a way to show it in, as .NET xUnit tests adds Tests to a .NET solution, a .NET project, a group or an area, .NET Sonar analysis adds Analysis to a .NET solution or a .NET project, and .NET C# project structure, whose canvases are elements of a kind of its own, adds Canvas to a .NET project: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `colour` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-net-solution@0.0.1, tools: [adp/code-net-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
 - A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
 - A file beside the elements that has the ending of a kind the level takes **MUST** be entered as a plain file, since it would read as an element of that kind otherwise. Another file beside the elements is entered only to give it a place among the files.
 
@@ -234,7 +234,7 @@ A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder
 
 A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
 
-A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/core/disk/table.ts` reads and writes it.
+A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/tools/adp-users/knowledge-designer/0.0.1/disk/disk.ts` reads and writes it.
 
 ### 11.1 The document
 
@@ -395,7 +395,7 @@ A web page is a folder element of the kind `adp/web-page` (section 4): its level
 | `page.html` | What the page shows: its sections, as HTML (12.3) | A browser, and the page tool |
 | `page.css` | How the page looks, as CSS (12.4) | A browser, through the `link` of `page.html`, and the page tool |
 
-What a section shows **MUST** be in `page.html` and nowhere else, and how it looks in `page.css` and nowhere else. A file `page.ded` is no file of a web page: where a folder still holds one it is a file beside the page's own, and is text. `src/core/disk/page.ts` makes the page of the three files and writes `page.html`, and `src/core/disk/page-html.ts` reads `page.html`.
+What a section shows **MUST** be in `page.html` and nowhere else, and how it looks in `page.css` and nowhere else. A file `page.ded` is no file of a web page: where a folder still holds one it is a file beside the page's own, and is text. `src/tools/adp-users/web-page/0.0.1/disk/disk.ts` makes the page of the three files and writes `page.html`, and `src/tools/adp-users/web-page/0.0.1/disk/html.ts` reads `page.html`.
 
 ### 12.2 `.adp`: the metadata of a page
 
@@ -555,7 +555,7 @@ What the program that serves a real folder does with a page:
 
 ## 13. A Scribbles document: a drawing that is an `.adp` of its own
 
-A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/core/disk/scribbles.ts` reads and writes it, with the values a key takes in `src/core/disk/scribbles-values.ts`.
+A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/tools/adp-users/knowledge-scribbles/0.0.1/disk/disk.ts` reads and writes it, with the values a key takes in `src/tools/adp-users/knowledge-scribbles/0.0.1/disk/values.ts`.
 
 ### 13.1 The file, and how a level names it
 
@@ -907,7 +907,7 @@ The state of each element is worked out from the file and never written: a criti
 
 ## 18. A requirement document: a Markdown file with its registration beside it
 
-A document of the Hierarchical Requirement Designer (`adp/requirements-hierarchical-designer@0.0.1`) is the two files the designer `etalii/hierarchical-requirement` of ADP keeps, in the form its definition gives ([`definitions/designers/hierarchical-requirement.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/hierarchical-requirement.md)), so the same files open in every host that has the designer. `src/tools/adp-users/requirements-hierarchical-designer/0.0.1/format/` reads and writes them.
+A document of the Hierarchical requirement designer (`adp/requirements-hierarchical-designer@0.0.1`) is the two files the designer `etalii/hierarchical-requirement` of ADP keeps, in the form its definition gives ([`definitions/designers/hierarchical-requirement.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/hierarchical-requirement.md)), so the same files open in every host that has the designer. `src/tools/adp-users/requirements-hierarchical-designer/0.0.1/format/` reads and writes them.
 
 | File | Holds |
 | --- | --- |
@@ -948,19 +948,19 @@ flows: []
 | Scene story | `<name>.adp`, beside the scene it names | |
 | Organization structure | `<name>.adp` | `<name>.org.json`, JSON |
 | PDF document | `<name>.adp`, beside its PDF file | `<name>.pdf.json`, JSON |
-| .NET C# Project Structure | `<name>.structure.adp` | `<name>.netstructure`, JSON |
-| Node.JS Project Structure, Rust Project Structure | `<name>.structure.adp`, whose `kind` says which of the three it is | |
+| .NET C# project structure | `<name>.structure.adp` | `<name>.netstructure`, JSON |
+| Node.js project structure, Rust project structure | `<name>.structure.adp`, whose `kind` says which of the three it is | |
 | Timeline | `<name>.tml` | The same file with JSON in it |
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
 | Tension Graph | `<name>.tg` | |
-| Gartner Technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
+| Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
 | Knowledge graph | `graph.adp` in its folder, whose own `.adp` says what it is | `graph.yaml` in its folder, with JSON in it |
 | Data source, Environment, Data store, Message channel, Platform service | `<name>.source.yaml`, `.env.yaml`, `.store.yaml`, `.channel.yaml` and `.service.yaml` | The same file with JSON in it |
-| REST API Client, WebSocket Client, gRPC Client, TCP Client, UDP Client | `<name>.adp` | |
-| SNMP Devices | `<name>.adp` | |
+| REST API client, WebSocket client, gRPC client, TCP client, UDP client | `<name>.adp` | |
+| SNMP devices | `<name>.adp` | |
 | Test suite | `suite.yaml` in its folder, whose own `.adp` says what it is | The same file with JSON in it |
 
 A file with an older ending keeps its name, and one ending in `.skv`, `.org.json`, `.pdf.json` or `.netstructure` stays JSON; any other is written as YAML with its first change.
@@ -1087,7 +1087,7 @@ A binary USD scene (`adp/scene-usd-binary`) is one `.usdz`, `.usdc` or `.usd` fi
 
 ## 24. A building information model: an IFC file as it is
 
-A BIM Model (`adp/construction-bim-ifc`) is one IFC file, an element of its level: an `.ifc` file, the text form of STEP (ISO 10303-21), or an `.ifcxml` file, the same model as XML. A new one is an `.ifc` file of IFC4; a file of IFC2x3 or IFC4x3 stays what it is. Plicea adds no file beside it and nothing to the format:
+A BIM model (`adp/construction-bim-ifc`) is one IFC file, an element of its level: an `.ifc` file, the text form of STEP (ISO 10303-21), or an `.ifcxml` file, the same model as XML. A new one is an `.ifc` file of IFC4; a file of IFC2x3 or IFC4x3 stays what it is. Plicea adds no file beside it and nothing to the format:
 
 - An element is known by the number of its entity in the file (`#120`) while it is open, and by its `GlobalId` to other programs. Both stay as they are.
 - A change is written over just the entities it concerns. The rest of the file, with its comments and what another program keeps in it, stays to the character. New entities come after the last one, one a line; in ifcXML what is added comes at the end of the document.

@@ -1,5 +1,5 @@
 /* The flow page of a causal loop diagram (etalii.adp specs 074 and 082): one self-contained web page that animates the
-   diagram as flows of influence. Copied from etalii.adp.ide.vscode (src/core/plugins/cld-flow-page/template.ts),
+   diagram as flows of influence. Copied from etalii.adp.ide.vscode (etalii.adp.ide.vscode/src/core/plugins/cld-flow-page/template.ts),
    which copies it from etalii.adp.ide.desktop, as PROVENANCE.md records, and extended here for the Inspection
    heatmap, the scenarios of the diagram and the impact its variables carry (features/cld-inspection-scenarios):
    the extension goes to the desktop host, to arrive here with a newer copy, as PROVENANCE.md records. Do not edit

@@ -16,7 +16,7 @@ import { newEmptyFile } from '../../disk/starter';
 
 export const form: Sharing = kit =>
   kit.jsonForm<TensionDocument, TensionObject>({
-    kind: 'tension',
+    kind: 'knowledge-tension-graph',
     fileKind: 'adp/knowledge-tension-graph@0.0.1',
     called: 'tension graph',
     lines: TENSION_LINES,

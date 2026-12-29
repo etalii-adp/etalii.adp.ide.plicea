@@ -44,7 +44,7 @@ test('a package put in a watched folder while the program runs adds its tool, an
     );
     await tools.start();
     await tools.follow('project', project);
-    const has = () => userTools().kinds.some(kind => kind.name === 'testnote');
+    const has = () => userTools().kinds.some(kind => kind.name === 'test-note');
     const runs = () =>
       present(tools, 'tools')
         .versionsOf('project')
@@ -55,7 +55,7 @@ test('a package put in a watched folder while the program runs adds its tool, an
     told.length = 0;
     await cp(made, join(places, 'test-note'), { recursive: true });
     await until('the tool is added once its package is in the folder', () => has() && runs());
-    assert.ok(catalogue().kinds.some(kind => kind.name === 'testnote'));
+    assert.ok(catalogue().kinds.some(kind => kind.name === 'test-note'));
     assert.ok(tools.within('project', () => userTools().forms['adp/test-note']));
     assert.ok(told.includes('project'), 'the pages of the project are told');
     assert.equal(changed, 1);

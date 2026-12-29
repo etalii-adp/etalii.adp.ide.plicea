@@ -6,7 +6,7 @@ import { emptyDocument, isToolDocument, type Step, type ToolDocument } from '../
 
 export const form: Sharing = kit =>
   kit.partsForm<ToolDocument>({
-    kind: 'switchingplan',
+    kind: 'switching-plan',
     fileKind: 'adp/switching-plan@0.1.0',
     called: 'Switching plan',
     isDocument: isToolDocument,

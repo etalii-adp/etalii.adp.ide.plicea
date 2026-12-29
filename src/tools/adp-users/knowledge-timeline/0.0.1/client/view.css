@@ -8,7 +8,7 @@
   cursor: crosshair;
 }
 /* What lies behind the elements: the sheet the timeline is drawn on, every other row a shade darker. */
-.km-time .km-grid .km-sheet {
+.km-time .km-grid .time-sheet {
   fill: var(--editor);
   stroke: var(--ctl);
 }
@@ -93,7 +93,7 @@
 }
 /* the dots a connection is drawn from: at the begin and at the end of an element, where the pointer rests on it or it
    is selected */
-.km-anchor {
+.time-anchor {
   position: absolute;
   top: 50%;
   width: 9px;
@@ -108,26 +108,26 @@
   /* over the grips of a selected period, which stay to be taken above and below it */
   z-index: 3;
 }
-.km-anchor.km-begin {
+.time-anchor.km-begin {
   left: -6px;
 }
-.km-anchor.km-end {
+.time-anchor.km-end {
   right: -6px;
 }
-.km-moment .km-anchor.km-begin {
+.km-moment .time-anchor.km-begin {
   left: -7px;
 }
-.km-moment .km-anchor.km-end {
+.km-moment .time-anchor.km-end {
   left: 12px;
   right: auto;
 }
-.km-time .kx:hover .km-anchor,
-.km-time .kx.km-on .km-anchor,
-.km-time.relating .km-anchor {
+.km-time .kx:hover .time-anchor,
+.km-time .kx.km-on .time-anchor,
+.km-time.relating .time-anchor {
   opacity: 1;
 }
 /* the grips of a selected period, which move its begin or its end */
-.km-time .km-grip {
+.km-time .time-grip {
   position: absolute;
   top: 3px;
   bottom: 3px;
@@ -138,10 +138,10 @@
   z-index: 2;
   touch-action: none;
 }
-.km-time .km-grip-begin {
+.km-time .time-grip-begin {
   left: -2px;
 }
-.km-time .km-grip-end {
+.km-time .time-grip-end {
   right: -2px;
 }
 /* while an element is dragged: the time it would begin at and its row, above it */

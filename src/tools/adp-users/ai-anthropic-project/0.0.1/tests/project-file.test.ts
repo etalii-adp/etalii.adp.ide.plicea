@@ -65,10 +65,10 @@ test('the agent chooses a project and clears it again', () => {
 });
 
 test('a tool secret is kept for a person or the host instance, and no other key is a secret', () => {
-  assert.equal(isSecretKey('toolSecrets.claudeproject.apiKey'), true);
-  assert.deepEqual(levelledSettingOf('toolSecrets.claudeproject.apiKey')?.levels, ['host', 'user']);
-  assert.equal(isSecretKey('toolSettings.claudeproject.apiKey'), false);
-  assert.equal(isSecretKey('toolSecrets.claudeproject.api.key'), false);
+  assert.equal(isSecretKey('toolSecrets.ai-anthropic-project.apiKey'), true);
+  assert.deepEqual(levelledSettingOf('toolSecrets.ai-anthropic-project.apiKey')?.levels, ['host', 'user']);
+  assert.equal(isSecretKey('toolSettings.ai-anthropic-project.apiKey'), false);
+  assert.equal(isSecretKey('toolSecrets.ai-anthropic-project.api.key'), false);
 });
 
 test('the agent lists the threads and reads a thread as they were last kept, from the source that read them last', () => {

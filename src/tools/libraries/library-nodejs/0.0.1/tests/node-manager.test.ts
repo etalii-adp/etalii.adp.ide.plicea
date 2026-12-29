@@ -15,7 +15,7 @@ import { nodeCalls } from '../public';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const WINDOWS = process.platform === 'win32';
-const tool = { kind: { called: 'code-nodejs-project' }, io: { commands: ['node', 'npm', 'pnpm', 'yarn'] } };
+const tool = { kind: { name: 'code-nodejs-project' }, io: { commands: ['node', 'npm', 'pnpm', 'yarn'] } };
 const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 const PATH = process.env.PATH;
 
@@ -79,7 +79,7 @@ test('a project uses the package manager its package.json names, else that of it
 
 const hostOf = (folder: string, settings: Readonly<Record<string, string>>): ToolServiceHost =>
   standIn<ToolServiceHost>({
-    settingOf: (name: string, key: string) => Promise.resolve(name === 'nodejs' ? settings[key] : undefined),
+    settingOf: (name: string, key: string) => Promise.resolve(name === 'library-nodejs' ? settings[key] : undefined),
     where: { root, file: join(folder, 'package.json') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     push: () => undefined,

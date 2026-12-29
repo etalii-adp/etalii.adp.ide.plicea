@@ -1,4 +1,4 @@
-/* What a new TCP Client starts with: a request that can be sent at once, a question to the WHOIS service of IANA, which
+/* What a new TCP client starts with: a request that can be sent at once, a question to the WHOIS service of IANA, which
    answers a line of text (RFC 3912). */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { NetDocument } from '../../../../libraries/library-network-client/0.0.1/disk/public';

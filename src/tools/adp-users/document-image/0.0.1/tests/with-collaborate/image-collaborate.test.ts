@@ -33,7 +33,7 @@ function large(seed: number): string {
 const IDENTITY = { header: [], id: 'imag000000', name: 'Inspection', kind: 'adp/document-image@0.0.1' };
 
 test('a small picture is shared whole, and nothing that is no picture is taken', () => {
-  assert.equal(sharedFormOf('image-document'), form);
+  assert.equal(sharedFormOf('document-image'), form);
   const file = picture(120);
   const shared = form.sharedOf(file);
   assert.equal(form.docOf(shared), file);
@@ -64,7 +64,7 @@ test('a large picture is sent as a smaller copy, and stays whole at the host', (
 });
 
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const IMAGE = standIn<Item>({ id: 'imag000000', name: 'Inspection', kind: 'image-document', parent: ROOT });
+const IMAGE = standIn<Item>({ id: 'imag000000', name: 'Inspection', kind: 'document-image', parent: ROOT });
 
 test('what a guest makes of the picture reaches the host, and Undo of the guest takes it back', async () => {
   const room = new Room();

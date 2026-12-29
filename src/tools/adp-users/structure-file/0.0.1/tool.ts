@@ -2,8 +2,8 @@
 import type { ToolKind, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'file',
-  called: 'structure-file',
+  name: 'structure-file',
+  formerly: ['file'],
   label: 'File',
   icon: 'file',
   colour: 'muted',

@@ -5,18 +5,18 @@
    dependencies and the projects that use it, or as its text. Every change is written into the XML as a splice, so the
    file stays what Visual Studio, Rider and the dotnet CLI read. What nuget.org knows of a package is asked from the
    computer the program runs on, and the packages are restored there with its dotnet CLI. In the family Code, beside the
-   .NET Solution and the .NET Project. */
+   .NET solution and the .NET project. */
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netpkgs',
-  called: 'code-net-packages',
-  label: '.NET Package Management',
+  name: 'code-net-packages',
+  formerly: ['netpkgs'],
+  label: '.NET package management',
   icon: 'cube',
   colour: 'blue',
   /* the one name its file has */
   stored: 'Directory.Packages.props',
-  tool: 'netpkgs',
+  tool: 'code-net-packages',
   word: 'Designer',
   files: true,
   text: true,
@@ -25,24 +25,24 @@ export const kind = {
   outputs: true,
 } as const satisfies ToolKind;
 
-/* where it stands in the catalogue, among the kinds of its set: after the .NET Project, whose packages it manages */
+/* where it stands in the catalogue, among the kinds of its set: after the .NET project, whose packages it manages */
 export const at = 472;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'code-net-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dotnet', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
+  { tool: 'code-net-project' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-io' },
+  { tool: 'ide-collaboration' },
+  { tool: 'library-code-designer' },
+  { tool: 'library-dotnet' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
+  { tool: 'ide-console' },
+  { tool: 'ide-debug' },
 ] as const satisfies readonly ToolNeed[];
 /* what it reaches beyond the project's files: nuget.org, which says the versions, the dependencies and the known
    vulnerabilities of a package and searches them, and the dotnet CLI, which restores them */

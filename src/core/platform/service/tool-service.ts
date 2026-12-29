@@ -83,7 +83,7 @@ export interface ToolServiceHost {
       instance sets), as the levels say it for this person in this project; undefined where no level sets it */
   setting: (key: string) => Promise<string | boolean | undefined>;
   /** a setting of another tool that this one is made of, by the name that tool's settings are kept under, as the levels
-      say it: the .NET Project reads where dotnet is of the .NET library. Never a secret */
+      say it: the .NET project reads where dotnet is of the .NET library. Never a secret */
   settingOf: (tool: string, key: string) => Promise<string | boolean | undefined>;
   /** what the tool kept for this person under a name, in the program's data folder; null where nothing is kept */
   kept: (name: string) => Promise<string | null>;
@@ -208,7 +208,7 @@ export interface ToolChecked {
 
 /** A tool as it says what it reaches: its kind and its io (src/core/platform/kind.ts). */
 export interface ToolDeclaring {
-  readonly kind?: { readonly called: string };
+  readonly kind?: { readonly name: string };
   readonly named?: { readonly label: string };
   readonly io?: ToolIo;
 }

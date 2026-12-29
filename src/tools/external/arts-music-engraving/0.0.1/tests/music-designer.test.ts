@@ -33,7 +33,7 @@ function levelOf(files: Record<string, string>) {
   const level = standIn<Item>({ id: 'level', name: 'Arts', kind: 'structure-group', parent: null });
   let count = 0;
   const item = (): Item =>
-    standIn<Item>({ id: `score-${count++}`, name: 'score', kind: 'music-engraving', parent: level });
+    standIn<Item>({ id: `score-${count++}`, name: 'score', kind: 'arts-music-engraving', parent: level });
   return { host, item, asked, arrive: () => void (here = true), files };
 }
 
@@ -160,7 +160,7 @@ test('the Properties of a marked note say what it is, where it is written, and e
 test('a file of parts says which scores of its level include it', () => {
   const level = standIn<Item>({ id: 'level', name: 'Arts', kind: 'structure-group', parent: null });
   const of = (name: string, file: string, text: string) => ({
-    item: standIn<Item>({ id: name, name, kind: 'music-engraving', parent: level, file }),
+    item: standIn<Item>({ id: name, name, kind: 'arts-music-engraving', parent: level, file }),
     text,
   });
   const part = of('Viola', 'viola.ily', 'viola = { c1 }');

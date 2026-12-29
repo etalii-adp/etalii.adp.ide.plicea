@@ -34,7 +34,7 @@ import { kind as project } from '../../../code-net-project/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 
 /* the kind of a C# file of the hierarchy */
-const CSHARP = 'csharp';
+const CSHARP = 'source-csharp';
 /* a document of the hierarchy as its text: a project, a solution or a C# file is read as text; undefined while it is on
    its way */
 const textOf = (host: ToolHost, item: Item): string | undefined => {
@@ -97,8 +97,8 @@ function heldOf(host: ToolHost, owner: Owner): TestProject[] | undefined {
 export const language: TestLanguage<FoundTest, TestResult> = {
   /* a folder of a solution holds projects, and seldom the solution: the projects come first */
   owners: [
-    { kind: project.name, type: `adp/${project.called}` },
-    { kind: solution.name, type: `adp/${solution.called}` },
+    { kind: project.name, type: `adp/${project.name}` },
+    { kind: solution.name, type: `adp/${solution.name}` },
   ],
   discover: async (host, { item }) => (await host.service.call<Discovered>(item, 'discover')).projects,
   held: heldOf,

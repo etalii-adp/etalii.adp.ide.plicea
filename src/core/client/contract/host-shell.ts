@@ -224,7 +224,7 @@ export interface HostService {
      look at (ToolCall.looked) and no other, and pushes nothing */
   readonly forGuest: boolean;
   /* told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go */
-  on: (kind: string, topic: string, run: (body: unknown) => void) => () => void;
+  on: (type: string, topic: string, run: (body: unknown) => void) => () => void;
 }
 
 /* ide-debug, debugging a program a tool starts (Peter, 2026-12-21: "all specifics should come from the tool"). The IDE

@@ -159,12 +159,7 @@ export class ProjectChecks {
           continue;
         }
         there.add(node.id);
-        this.keep(
-          node,
-          kinds.find(one => one.name === kind)?.called ?? '',
-          checks,
-          this.disk.toolSettingsOf(kind) ?? {},
-        );
+        this.keep(node, kinds.find(one => one.name === kind)?.name ?? '', checks, this.disk.toolSettingsOf(kind) ?? {});
       }
       for (const [id, one] of this.items) {
         if (!there.has(id)) {

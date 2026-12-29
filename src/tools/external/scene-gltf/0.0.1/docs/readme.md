@@ -1,4 +1,4 @@
-# glTF Model
+# glTF model
 
 A 3D view of a glTF model (`.gltf`), with the buffers and pictures it names beside it: its nodes, meshes, materials, pictures and animations, looked at and changed in one page.
 

@@ -100,7 +100,7 @@ test('a web page of a clone opens with the page tool, which is handed the sectio
     const shown = await item(path);
     assert.deepEqual(
       [shown.kind, storage.catalogue.kind(shown.kind).tool, !!shown.children],
-      ['page', 'page', false],
+      ['web-page', 'web-page', false],
       path,
     );
     /* what the tool is handed is what the three files say, read as the form reads them */

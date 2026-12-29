@@ -18,7 +18,7 @@ export interface Entry {
   kind?: string;
   icon?: string;
   colour?: string;
-  /* the tools added to a file element, as the .NET XUnit Tests to a project file: their types without a version */
+  /* the tools added to a file element, as the .NET xUnit tests to a project file: their types without a version */
   tools?: string[];
   /* the keys its kind lets the entry of a file carry beside these (entry-keys.ts), as the version of NVG a NATO
      Vector Graphics file is read as; written after these, in the order its kind lists them */
@@ -108,7 +108,7 @@ export interface Settings {
   view?: View;
   showAllFiles?: boolean;
   accepts?: string[];
-  /* the tools added to it, as the .NET XUnit Tests to a folder of tests: their types without a version */
+  /* the tools added to it, as the .NET xUnit tests to a folder of tests: their types without a version */
   tools?: string[];
   link?: KeptLink;
   children: Entry[];

@@ -47,7 +47,7 @@ function keptOf(doc: Doc, context: AgentContext | undefined): KeptProject {
     }
   }
   if (!newest) {
-    throw new Error(`Nothing of "${chosen.name}" was read yet: claudeproject_threads reads its threads.`);
+    throw new Error(`Nothing of "${chosen.name}" was read yet: claude_project_threads reads its threads.`);
   }
   return newest;
 }
@@ -151,7 +151,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         }
         if (!said) {
           return {
-            said: `The conversation of "${known?.title ?? thread}" was not read yet: claudeproject_messages reads it.`,
+            said: `The conversation of "${known?.title ?? thread}" was not read yet: claude_project_messages reads it.`,
           };
         }
         const last = said.items.slice(-numberArg(args, 'last', 20));
@@ -168,7 +168,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
 ];
 
 export const agent: AgentForm<Doc> = {
-  name: 'claudeproject',
+  name: 'claude_project',
   about:
     'A Claude project item names one Claude project, by its id, and shows its threads and conversations, which are read from Anthropic and are not in the file. A new item names none and shows nothing until a project is chosen.',
   read: source => source,

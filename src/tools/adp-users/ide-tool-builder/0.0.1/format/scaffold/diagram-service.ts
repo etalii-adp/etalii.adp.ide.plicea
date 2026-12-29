@@ -10,7 +10,7 @@ import { emptyDocument, isToolDocument, type Relation, type Thing, type ToolDocu
 
 export const form: Sharing = kit =>
   kit.partsForm<ToolDocument>({
-    kind: '@SHORT@',
+    kind: '@TOOL@',
     fileKind: 'adp/@TOOL@@@VERSION@',
     called: @Q_NAME@,
     isDocument: isToolDocument,

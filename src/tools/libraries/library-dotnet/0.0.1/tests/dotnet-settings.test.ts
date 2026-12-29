@@ -14,7 +14,7 @@ import { standIn } from '../../../../../../test/support/stand-in';
 import { present } from '../../../../../core/platform/present';
 
 const skip = process.platform === 'win32';
-const tool = { kind: { called: 'code-net-project' }, io: { commands: ['dotnet'] } };
+const tool = { kind: { name: 'code-net-project' }, io: { commands: ['dotnet'] } };
 const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 let root = '';
 before(async () => {
@@ -36,7 +36,7 @@ async function started(
     item: 'one',
     push: () => undefined,
     settingOf: (of: string, key: string) =>
-      Promise.resolve(of === 'dotnet' ? { program: root, ...settings }[key] : undefined),
+      Promise.resolve(of === 'library-dotnet' ? { program: root, ...settings }[key] : undefined),
     where: { root, file: join(root, 'One.csproj') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,
@@ -65,7 +65,7 @@ test('the variables of the settings are in the environment of dotnet', { skip },
 });
 
 test(
-  'the agent debugs the project of a solution it names: that one is built in Debug, and the debugger is that of the .NET Project',
+  'the agent debugs the project of a solution it names: that one is built in Debug, and the debugger is that of the .NET project',
   { skip },
   async () => {
     await rm(join(root, 'started.txt'), { force: true });
@@ -76,12 +76,14 @@ test(
     );
     await writeFile(join(root, 'netcoredbg'), `#!/bin/sh\necho "netcoredbg $*" >> "${root}/started.txt"\n`);
     await chmod(join(root, 'netcoredbg'), 0o755);
-    const debugs = { kind: { called: 'code-net-solution' }, io: { commands: ['dotnet', 'netcoredbg'] } };
+    const debugs = { kind: { name: 'code-net-solution' }, io: { commands: ['dotnet', 'netcoredbg'] } };
     const host = standIn<ToolServiceHost>({
       item: 'solution',
       setting: () => Promise.resolve(undefined),
       settingOf: (of: string, key: string) =>
-        Promise.resolve(['dotnet program', 'netproj debugger'].includes(`${of} ${key}`) ? root : undefined),
+        Promise.resolve(
+          ['library-dotnet program', 'code-net-project debugger'].includes(`${of} ${key}`) ? root : undefined,
+        ),
       where: { root, file: join(root, 'All.slnx') },
       offered: { ownComputer: true, online: false, processes: true, network: true },
       io: () => ({ home: tmpdir(), files, ...processesOf(debugs) }),
@@ -89,8 +91,8 @@ test(
     });
     await mkdir(join(root, 'src', 'One'), { recursive: true });
     const call = present(
-      dotnetCalls(debugs, { solution: true, debuggerOf: 'netproj' }).debug_start,
-      "dotnetCalls(debugs, { solution: true, debuggerOf: 'netproj' }).debug_start",
+      dotnetCalls(debugs, { solution: true, debuggerOf: 'code-net-project' }).debug_start,
+      "dotnetCalls(debugs, { solution: true, debuggerOf: 'code-net-project' }).debug_start",
     );
     assert.deepEqual(call.arguments.required, ['project']);
     /* a debugger that ends at once is no session */

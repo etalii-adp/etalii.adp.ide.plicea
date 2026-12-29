@@ -134,4 +134,4 @@ export {
   usdFiles,
   usdSharing,
   wholeGlb,
-} from './backend/public';
+} from './service/public';

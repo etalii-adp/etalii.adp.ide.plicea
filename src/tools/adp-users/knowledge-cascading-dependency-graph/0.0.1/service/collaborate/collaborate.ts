@@ -17,7 +17,7 @@ import {
 
 export const form: Sharing = kit => ({
   ...kit.jsonForm<CascadingDocument, CascadingObject>({
-    kind: 'cascade',
+    kind: 'knowledge-cascading-dependency-graph',
     fileKind: 'adp/knowledge-cascading-dependency-graph@0.0.1',
     called: 'cascading dependency graph',
     lines: CASCADING_LINES,

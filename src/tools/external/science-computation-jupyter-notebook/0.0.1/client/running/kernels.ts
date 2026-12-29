@@ -17,7 +17,7 @@ import type { Item, ToolHost } from '../../../../../../core/client/portal/tool/k
 import { kind } from '../../tool';
 
 /* the kind the service pushes a kernel's messages under */
-const TYPE = `adp/${kind.called}`;
+const TYPE = `adp/${kind.name}`;
 
 /* the kernels of one way, or why it found none */
 export interface Offered {

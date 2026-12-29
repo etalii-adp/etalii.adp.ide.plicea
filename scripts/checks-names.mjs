@@ -40,15 +40,9 @@ const pattern = names =>
 /* The code that is no one tool's names no tool that can be taken away (etalii.adp spec 110, FR-010): outside the folder of
    a tool (src/tools/<set>/<tool>/) no kind name, tool folder or type of
    a tool that is no system tool stands in quotes or in an import, so that taking a tool's folder away leaves nothing
-   that still asks for it. A kind name that is an ordinary word too (page, service, source) is refused only where it
-   is compared with a kind, given as one or listed as accepted. The system tools are named in src/core/loader/system.ts, and
+   that still asks for it. The system tools are named in src/core/loader/system.ts, and
    what tools.mjs makes while bundling is in no file. What is still allowed is in checks.names.json, each file with the
    names it may still use and why. */
-const ORDINARY = new Set([
-  ...['agent', 'code', 'component', 'csharp', 'doc', 'entity', 'environment', 'page', 'python', 'release'],
-  ...['service', 'source', 'theme', 'typescript', 'table', 'html', 'markdown', 'queue', 'mind', 'knowledge', 'schema'],
-  ...['timeline', 'entity'],
-]);
 /* the tools that are no one tool's own: the generic designers a kind opens in */
 const GENERIC = new Set(['form', 'flow', 'check', 'code']);
 /* the names of the folders in a folder, but those that start with _ */
@@ -103,10 +97,6 @@ export async function toolNames(root = '.') {
   return named;
 }
 
-/* a word that names a kind only where it is compared with one, given as one or listed as accepted */
-const AS_KIND =
-  /(?:\bkind(?:\.name)?\s*[!=]==\s*|\bkind:\s*|\b(?:kindNamed|kind)\(\s*)'([a-z-]+)'|\b(?:accepts|takes):\s*\[([^\]]*)\]/g;
-const AS_TOOL = /(?:\btool\s*[!=]==\s*|\btool:\s*|\b(?:ofTool|kindsOf)\(\s*)'([a-z-]+)'/g;
 /* The tools that can be taken away, found by any of the ways a text may name one. */
 class Tools {
   #names;
@@ -128,25 +118,12 @@ class Tools {
     if (this.#types.has(word) || (this.#folders.has(word) && word.includes('-'))) {
       return true;
     }
-    const known = this.#names.has(word) ? !GENERIC.has(word) : this.#opened.has(word);
-    return known && !ORDINARY.has(word);
+    return this.#names.has(word) || this.#opened.has(word);
   }
   /* the names in quotes */
   *#quoted(text) {
     for (const m of text.matchAll(/'([a-z][a-z-]*(?:\/[a-z][\w-]*)?)'/g)) {
       if (this.#isName(m[1])) {
-        yield [m.index, m[1]];
-      }
-    }
-  }
-  /* the names that are ordinary words too, where they stand as a kind or as what a kind opens in */
-  *#inPlace(text) {
-    for (const m of text.matchAll(AS_KIND)) {
-      const listed = m[1] ? [m[1]] : [...(m[2] ?? '').matchAll(/'([a-z-]+)'/g)].map(one => one[1]);
-      yield* listed.filter(word => ORDINARY.has(word) && this.#names.has(word)).map(word => [m.index, word]);
-    }
-    for (const m of text.matchAll(AS_TOOL)) {
-      if (ORDINARY.has(m[1]) && this.#opened.has(m[1]) && !GENERIC.has(m[1])) {
         yield [m.index, m[1]];
       }
     }
@@ -161,11 +138,9 @@ class Tools {
       }
     }
   }
-  /* every name of a tool in a text, with where it stands: in quotes, as a kind, as what a kind opens in, and in an
-     import */
+  /* every name of a tool in a text, with where it stands: in quotes and in an import */
   *in(file, text) {
     yield* this.#quoted(text);
-    yield* this.#inPlace(text);
     yield* this.#imported(file, text);
   }
 }

@@ -50,7 +50,7 @@ test('it is told each error with its place, and waits for a check that is under 
   assert.match(await ask({ most: 1 }), /:1:14 [^\n]*\n1 more are not listed\.$/);
   opened.checks.checkAgain(item.id);
   assert.match((await opened.checks.checked(item.id, 0))?.state ?? '', /waiting/);
-  opened.disk.useToolSettings({ 'toolSettings.tscomponent.check': 'false' });
+  opened.disk.useToolSettings({ 'toolSettings.component-tscript.check': 'false' });
   await changed();
   assert.match(await ask(), /^The types are not checked: "Check types"/);
 });

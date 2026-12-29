@@ -22,9 +22,9 @@ export const wizard = {
       elements: [
         group(
           'Procedures',
-          ['procedure'],
+          ['quality-procedure'],
           [
-            begun('Release checklist', 'procedure', {
+            begun('Release checklist', 'quality-procedure', {
               rows: [
                 ['Every test passes on what is released', 'Not run', 'Development'],
                 ['The API answers as its REST client expects, on staging', 'Not run', 'QA'],

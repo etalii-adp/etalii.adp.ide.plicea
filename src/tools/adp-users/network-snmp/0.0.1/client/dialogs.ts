@@ -1,4 +1,4 @@
-/* The dialogs of the SNMP Devices tool and what each asks before it changes a device or the document. Their forms are in
+/* The dialogs of the SNMP devices tool and what each asks before it changes a device or the document. Their forms are in
    dialogs.tsx. */
 import type { SnmpPage } from './page';
 import type { Compared } from '../format/changes';

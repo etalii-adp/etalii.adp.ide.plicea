@@ -12,8 +12,8 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     examples: [
       {
         nodes: [
-          { name: 'Coal', key: 'coal', color: 'brown' },
-          { name: 'Electricity', key: 'power', color: 'blue' },
+          { name: 'Coal', key: 'coal', colour: 'brown' },
+          { name: 'Electricity', key: 'power', colour: 'blue' },
         ],
         flows: [
           { from: 'coal', to: 'power', value: 120 },

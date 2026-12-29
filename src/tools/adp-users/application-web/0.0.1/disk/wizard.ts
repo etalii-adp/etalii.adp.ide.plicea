@@ -55,8 +55,8 @@ export const wizard = {
       elements: [
         level(
           `${label} client`,
-          'webapp',
-          ['group', 'page', 'component', 'theme'],
+          'application-web',
+          ['structure-group', 'web-page', 'component-web', 'web-theme'],
           [template(whole(id), { from: id, ...(id === 'blazor' ? NET : NODE) })],
         ),
       ],

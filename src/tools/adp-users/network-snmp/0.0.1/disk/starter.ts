@@ -1,4 +1,4 @@
-/* What a new SNMP Devices starts with: the public example service of LeXtudio, which is there to try SNMP with, so that
+/* What a new SNMP devices starts with: the public example service of LeXtudio, which is there to try SNMP with, so that
    something answers at once. */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { SnmpDocument } from '../document';

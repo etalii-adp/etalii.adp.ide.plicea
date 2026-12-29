@@ -38,8 +38,7 @@ try {
 import type { ToolKind, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'sampleaddable',
-  called: 'sample-addable',
+  name: 'sample-addable',
   label: 'Sample',
   icon: 'note',
   colour: 'green',
@@ -71,7 +70,7 @@ export const wizard = {
       sizes: all,
       needs: ['sample'],
       about: 'A sample tool.',
-      elements: [item('Sample', 'sampleaddable')],
+      elements: [item('Sample', 'sample-addable')],
       at: 990,
     },
   ],

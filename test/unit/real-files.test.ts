@@ -357,7 +357,7 @@ test('a kind that is kept as the files of a folder answers the first of them, an
   }
   /* A web page is the files of its folder too. Its document is what its tool reads of the three of them, which is no
      file (real-page.test.ts), shown and not written; each of its two files is answered as its text. */
-  const pages = all.filter(item => item.kind === 'page' && !item.link);
+  const pages = all.filter(item => item.kind === 'web-page' && !item.link);
   assert.equal(pages.length, 5);
   for (const item of pages) {
     const files = join(folder, ...item.path.split('/'));
@@ -383,7 +383,7 @@ test('a kind that is kept as the files of a folder answers the first of them, an
     }
     const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
     assert.equal(read.notText, '', `${item.name} (${item.path}): ${read.notText}`);
-    assert.equal(read.readOnly, item.kind === 'page', item.name);
+    assert.equal(read.readOnly, item.kind === 'web-page', item.name);
   }
   page.wire.close();
   workspace.opened.close();
@@ -414,7 +414,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
         ? kind.tool
         : kind.storedFiles.length
           ? ''
-          : kind.tool || kind.name === 'file'
+          : kind.tool || kind.name === 'structure-file'
             ? 'code'
             : '';
     assert.equal(made.tool, expected, kind.name);
@@ -423,80 +423,78 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       [kind.type, kind.storedSuffix, kind.storedFiles],
     );
   }
-  /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
-     the mind map, the causal loop diagram, the dependency graph, the cascading dependency graph, the organization structure, the Sankey diagram, the Agent Behavior Modelling diagram, the Hierarchical Requirement Designer, the knowledge table, NATO Vector Graphics data, Scribbles, the web
-     page, the Spec Kit designer, the timeline, the Wardley map, the technology radar, the hype cycle graph, the graphs of knowledge and their queries, the music engraving designer, the chemistry structural formula designer, the MathML math notation designer, the Jupyter Notebook Editor, the GitHub Actions canvas, the network clients, the reports, and the .NET solution, project and project structure designers */
+  /* the kinds that say so are the code editor's own, which stay as they are, and these */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
-      .map(kind => `${kind.name} in ${kind.tool}`)
+      .map(kind => (kind.name === kind.tool ? kind.name : `${kind.name} in ${kind.tool}`))
       .sort(),
     [
-      'abm in abm',
-      'bim-model in bim-model',
-      'bookmark in bookmark',
-      'cascade in cascade',
-      'causalloop in loops',
-      'claudeproject in claudeproject',
-      'depgraph in deps',
-      'doc in markdown',
-      'geodata in geodata',
-      'geomap in geomap',
-      'ghactions in ghactions',
-      'glb-model in glb-model',
-      'gltf-model in gltf-model',
-      'graphquery in graphquery',
-      'graphview in graphview',
-      'htmldoc in html',
-      'hypecycle in hype',
-      'hypegraph in hypegraph',
-      'image-document in image-document',
-      'jrxml-report in jrxml-report',
-      'jupyter-notebook in jupyter-notebook',
-      'kgraph in kgraph',
-      'knowledgetable in table',
-      'mathml in mathml',
-      'mindmap in mind',
-      'music-engraving in music-engraving',
-      'netgrpc in netgrpc',
-      'netpkgs in netpkgs',
-      'netproj in netproj',
-      'netrest in netrest',
-      'netsln in netsln',
-      'netstructure in netstructure',
-      'nettcp in nettcp',
-      'netudp in netudp',
-      'netws in netws',
-      'nodeproj in nodeproj',
-      'nodesln in nodesln',
-      'nodestructure in nodestructure',
-      'nvg in nvg',
-      'openmath-sheet in openmath-sheet',
-      'orgchart in orgchart',
-      'owl-ontology in owl-ontology',
-      'page in page',
-      'pdf in pdf',
-      'promptqueue in queue',
-      'pyproj in pyproj',
-      'pysln in pysln',
-      'rdl-report in rdl-report',
-      'requirements in reqs',
-      'rustproj in rustproj',
-      'rustsln in rustsln',
-      'ruststructure in ruststructure',
-      'sankey in sankey',
-      'scene-story in scene-story',
-      'scribbles in scribbles',
-      'snmp in snmp',
-      'speckit in speckit',
-      'structural-formula in structural-formula',
-      'svg in svg',
-      'tension in tension',
-      'timeline in timeline',
-      'toolbuilder in toolbuilder',
-      'usd-binary in usd-binary',
-      'usd-scene in usd-scene',
-      'wardley in wardley',
+      'ai-agent-behavior-modelling',
+      'ai-anthropic-project',
+      'ai-prompt-queue',
+      'analysis-map',
+      'arts-music-engraving',
+      'chemistry-structural-formulas',
+      'code-net-packages',
+      'code-net-project',
+      'code-net-project-structure',
+      'code-net-solution',
+      'code-nodejs-project',
+      'code-nodejs-project-structure',
+      'code-nodejs-solution',
+      'code-python-project',
+      'code-python-solution',
+      'code-rust-project',
+      'code-rust-project-structure',
+      'code-rust-solution',
+      'construction-bim-ifc',
+      'content-bookmark-website',
+      'data-gis-geojson',
+      'data-gis-nvg',
+      'data-graph-query',
+      'data-graph-view',
+      'data-knowledge-graph',
+      'data-ontology-owl',
+      'document-html',
+      'document-image',
+      'document-markdown',
+      'document-pdf',
+      'document-svg',
+      'gartner-hype-cycle-graph',
+      'gartner-technology-radar',
+      'github-actions',
+      'github-spec-kit',
+      'ide-tool-builder',
+      'knowledge-cascading-dependency-graph',
+      'knowledge-causal-loop',
+      'knowledge-dependency-graph',
+      'knowledge-designer',
+      'knowledge-mind-map',
+      'knowledge-org-structure',
+      'knowledge-scribbles',
+      'knowledge-tension-graph',
+      'knowledge-timeline',
+      'knowledge-wardley-map',
+      'network-client-grpc',
+      'network-client-rest',
+      'network-client-tcp',
+      'network-client-udp',
+      'network-client-websockets',
+      'network-snmp',
+      'process-sankey',
+      'reporting-jrxml',
+      'reporting-rdl',
+      'requirements-hierarchical-designer',
+      'scene-glb',
+      'scene-gltf',
+      'scene-story',
+      'scene-usd',
+      'scene-usd-binary',
+      'science-computation-jupyter-notebook',
+      'science-math-mathml',
+      'science-math-openmath',
+      'web-page',
     ],
   );
   /* seven since the Jupyter notebook has a tool of its own (etalii.adp spec 123) */
@@ -580,7 +578,7 @@ test('a picture of a level is added as an image, changed, and is byte for byte w
   const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const add = (file: string) =>
-    page.wire.call(Solution.method.add, { projectId, parentId: 'docs0000', kind: 'image-document', file });
+    page.wire.call(Solution.method.add, { projectId, parentId: 'docs0000', kind: 'document-image', file });
   const { itemId } = await add('Site.JPG');
   assert.match(itemId, /^[0-9a-z]{25}$/);
   const onDisk = async (): Promise<Buffer> => readFile(join(folder, 'docs', 'Site.JPG'));
@@ -614,7 +612,7 @@ test('a picture of a level is added as an image, changed, and is byte for byte w
   assert.ok((await onDisk()).equals(next));
 
   /* a new one is a picture too */
-  const made = await page.wire.call(Solution.method.add, { projectId, parentId: 'docs0000', kind: 'image-document' });
+  const made = await page.wire.call(Solution.method.add, { projectId, parentId: 'docs0000', kind: 'document-image' });
   assert.ok(made.itemId);
   assert.deepEqual(
     [...(await readFile(join(folder, 'docs', 'new-image.png'))).subarray(0, 4)],

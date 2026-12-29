@@ -61,8 +61,8 @@ export const wizard = {
       needs: [id],
       about: 'The channels the parts of the solution talk through, and the schemas of their messages.',
       elements: [
-        group('Channels', ['channel'], [begun(`${label} events`, 'channel', channel(id))]),
-        group('Messages', ['schema'], [begun('Task event', 'schema', TASK_EVENT)]),
+        group('Channels', ['platform-channel'], [begun(`${label} events`, 'platform-channel', channel(id))]),
+        group('Messages', ['data-schema'], [begun('Task event', 'data-schema', TASK_EVENT)]),
         /* a managed service has nothing to run on this computer */
         ...(id === 'bus' ? [] : [template(texts, { from: id, name: `Run ${label}`, folder: id })]),
       ],

@@ -22,18 +22,18 @@ const [ROOT, AREA, SKETCH, NOTES, PAGE, LATER] = leading(
   6,
 );
 const ITEMS: SharedItem[] = [
-  { id: ROOT, parent: '', name: 'Atlas Platform', kind: 'solution', open: false },
-  { id: AREA, parent: ROOT, name: 'Ingestion', kind: 'area', icon: 'inbox', open: true },
-  { id: SKETCH, parent: AREA, name: 'Sketch', kind: 'testnote', open: true },
-  { id: NOTES, parent: AREA, name: 'Field notes', kind: 'testnote', open: true },
-  { id: PAGE, parent: AREA, name: 'Outage map', kind: 'testfoldernote', open: false },
+  { id: ROOT, parent: '', name: 'Atlas Platform', kind: 'structure-solution', open: false },
+  { id: AREA, parent: ROOT, name: 'Ingestion', kind: 'structure-area', icon: 'inbox', open: true },
+  { id: SKETCH, parent: AREA, name: 'Sketch', kind: 'test-note', open: true },
+  { id: NOTES, parent: AREA, name: 'Field notes', kind: 'test-note', open: true },
+  { id: PAGE, parent: AREA, name: 'Outage map', kind: 'test-folder-note', open: false },
 ];
 const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
 const identityOf = (id: string, name: string, kind: string) => ({ header: [], id, name, kind });
 const [scribbles, text, area] = [
-  present(sharedFormOf('testnote'), "sharedFormOf('testnote')"),
-  present(sharedFormOf('testnote'), "sharedFormOf('testnote')"),
-  present(sharedFormOf('area'), "sharedFormOf('area')"),
+  present(sharedFormOf('test-note'), "sharedFormOf('test-note')"),
+  present(sharedFormOf('test-note'), "sharedFormOf('test-note')"),
+  present(sharedFormOf('structure-area'), "sharedFormOf('structure-area')"),
 ];
 const CANVAS: CanvasDocument = {
   places: [
@@ -86,13 +86,13 @@ test('the items the host shares are a project with the items above them, and onl
   const areaItem = await found(AREA);
   await project.solution.expand(areaItem, {});
   assert.equal(project.solution.root.name, 'Atlas Platform');
-  assert.deepEqual([areaItem.name, areaItem.kind, areaItem.icon], ['Ingestion', 'area', 'inbox']);
+  assert.deepEqual([areaItem.name, areaItem.kind, areaItem.icon], ['Ingestion', 'structure-area', 'inbox']);
   assert.deepEqual(
     (areaItem.children ?? []).map(item => [item.id, item.name, item.kind]),
     [
-      [SKETCH, 'Sketch', 'testnote'],
-      [NOTES, 'Field notes', 'testnote'],
-      [PAGE, 'Outage map', 'testfoldernote'],
+      [SKETCH, 'Sketch', 'test-note'],
+      [NOTES, 'Field notes', 'test-note'],
+      [PAGE, 'Outage map', 'test-folder-note'],
     ],
   );
   assert.deepEqual(
@@ -184,7 +184,7 @@ test('the canvas of a level is the host’s; a card the guest moves, an arrow an
 
 test('a document of a kind that holds items too, as a project that wraps its folder, is its file and never a canvas', async () => {
   const { backend, project, found } = await opened();
-  backend.items([...ITEMS, { id: LATER, parent: SKETCH, name: 'Later', kind: 'testnote', open: true }]);
+  backend.items([...ITEMS, { id: LATER, parent: SKETCH, name: 'Later', kind: 'test-note', open: true }]);
   const sketch = await found(SKETCH);
   const ids = (): string[] =>
     ((project.content.doc(sketch) as TestNoteDocument | null)?.objects ?? []).map(object => object.id);
@@ -203,7 +203,7 @@ test('items the host renames, adds and takes away show, with what they hold', as
   await until(() => ids().length === 1, 'the drawing did not arrive');
   backend.items([
     ...ITEMS.filter(item => item.id !== NOTES).map(item => (item.id === SKETCH ? { ...item, name: 'Overview' } : item)),
-    { id: LATER, parent: AREA, name: 'Later', kind: 'testnote', open: true },
+    { id: LATER, parent: AREA, name: 'Later', kind: 'test-note', open: true },
   ]);
   const names = (): string[] => (level.children ?? []).map(item => item.name);
   await until(() => names().join() === 'Overview,Outage map,Later', `the items show as ${names().join()}`);

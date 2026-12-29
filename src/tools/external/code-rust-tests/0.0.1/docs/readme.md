@@ -1,4 +1,4 @@
-# Rust Tests
+# Rust tests
 
 The tests of a Rust solution, project, group or area: the unit, integration and documentation tests of its crates, gathered from everything below where you add the tool, run with cargo and shown with their results.
 

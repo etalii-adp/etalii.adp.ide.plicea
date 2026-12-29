@@ -456,7 +456,13 @@ test('files that cannot all be written leave nothing behind: neither a file, nor
 test('what a recipe names is written as its kind is kept: a folder with the files of its kind, a file under the name it was given, and two names that are one on disk under two', () => {
   const made = create(ProjectWizardSchema, {
     sizes: [{ id: 'small', label: 'Small thing', about: 'A thing.' }],
-    areas: [{ name: 'Data', icon: 'db', accepts: ['group', 'doc', 'pipeline', 'srcfile', 'testfoldernote'] }],
+    areas: [
+      {
+        name: 'Data',
+        icon: 'db',
+        accepts: ['structure-group', 'document-markdown', 'data-pipeline', 'source-file', 'test-folder-note'],
+      },
+    ],
     brief: 'Project brief',
     recipes: [
       {
@@ -464,12 +470,12 @@ test('what a recipe names is written as its kind is kept: a folder with the file
         name: 'All',
         area: 'Data',
         elements: [
-          { name: 'Flow', kind: 'pipeline' },
-          { name: 'A b', kind: 'doc' },
-          { name: 'a-b', kind: 'doc' },
-          { name: 'Main', kind: 'srcfile', file: 'Program.cs' },
-          { name: 'Shared', kind: 'group', children: [{ name: 'Inner', kind: 'mindmap' }] },
-          { name: 'Start here', kind: 'testfoldernote' },
+          { name: 'Flow', kind: 'data-pipeline' },
+          { name: 'A b', kind: 'document-markdown' },
+          { name: 'a-b', kind: 'document-markdown' },
+          { name: 'Main', kind: 'source-file', file: 'Program.cs' },
+          { name: 'Shared', kind: 'structure-group', children: [{ name: 'Inner', kind: 'knowledge-mind-map' }] },
+          { name: 'Start here', kind: 'test-folder-note' },
           { name: 'Nothing a workspace has', kind: 'no-such-kind' },
         ],
       },
@@ -509,7 +515,7 @@ test('what a recipe names is written as its kind is kept: a folder with the file
       '  - { file: a-b.md, name: "A b", kind: adp/document-markdown }',
       '  - { file: a-b-2.md, name: "a-b", kind: adp/document-markdown }',
       `  - { file: Program.cs, name: "Main", kind: ${present(
-        realCatalogue().kinds.find(kind => kind.name === 'srcfile'),
+        realCatalogue().kinds.find(kind => kind.name === 'source-file'),
         'the one asked of realCatalogue',
       ).type.replace(/@.*/, '')} }`,
       '  - { folder: shared }',

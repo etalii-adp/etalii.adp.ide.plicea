@@ -102,7 +102,7 @@ test('a level is read from disk when it is asked for, and an item says what its 
   const [root] = leading(await project.items([project.root]), 1);
   assert.deepEqual(
     { id: root.id, name: root.name, kind: root.kind, parentId: root.parentId, path: root.path },
-    { id: 'root0000', name: 'Shop', kind: 'solution', parentId: '', path: '' },
+    { id: 'root0000', name: 'Shop', kind: 'structure-solution', parentId: '', path: '' },
   );
   assert.equal(root.container, true);
   /* the entered ones in their order, then the file nobody entered */
@@ -120,17 +120,17 @@ test('a level is read from disk when it is asked for, and an item says what its 
   ];
   assert.deepEqual(
     [Docs.kind, Docs.icon, Docs.path, Docs.container, Docs.childCount, Docs.entered, Docs.file],
-    ['area', 'book', 'docs', true, 2, true, ''],
+    ['structure-area', 'book', 'docs', true, 2, true, ''],
   );
   assert.deepEqual(Docs.flows, [{ fromId: 'deep0000', toId: 'guid0000' }]);
   assert.deepEqual(
     [Notes.kind, Notes.path, Notes.container, Notes.childCount, Notes.entered, Notes.file],
-    ['doc', 'notes.md', false, 0, true, ''],
+    ['document-markdown', 'notes.md', false, 0, true, ''],
   );
   /* a file nobody entered is of the kind its ending gives it, under an id made from its path */
   assert.deepEqual(
     [loose.kind, loose.entered, loose.id, loose.path],
-    ['doc', false, shortGuidOf('loose.md'), 'loose.md'],
+    ['document-markdown', false, shortGuidOf('loose.md'), 'loose.md'],
   );
 
   /* what was read is the root's level and, for what its items say, the level of each child: nothing below those */
@@ -179,7 +179,7 @@ test('the whole project is read in the background, for the settings of its level
   /* an element of a kind nobody knows shows as a group, and is the error's */
   assert.equal(
     nth(await project.items([present(project.node('oddk0000'), "project.node('oddk0000')")]), 0).kind,
-    'group',
+    'structure-group',
   );
 
   /* the settings of the levels: what everybody gets from .adp, and a person's own from .user.adp */

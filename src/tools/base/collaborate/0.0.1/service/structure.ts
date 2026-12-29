@@ -5,7 +5,7 @@ import type { SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public'
 import { canvasForm } from './canvas';
 
 export const LEVELS: readonly SharedForm[] = [
-  canvasForm('solution', 'adp/structure-solution@0.0.1', 'project'),
-  canvasForm('area', 'adp/structure-area@0.0.1', 'area'),
-  canvasForm('group', 'adp/structure-group@0.0.1', 'group'),
+  canvasForm('structure-solution', 'adp/structure-solution@0.0.1', 'project'),
+  canvasForm('structure-area', 'adp/structure-area@0.0.1', 'area'),
+  canvasForm('structure-group', 'adp/structure-group@0.0.1', 'group'),
 ];

@@ -12,7 +12,7 @@ import { readWorkflow } from '../../format/read-workflow';
 const RELEASE = readFileSync('examples/atlas-platform/.github/workflows/release.yml', 'utf8');
 
 test('a workflow is shared as its text, under the kind of the canvas', () => {
-  assert.equal(sharedFormOf('ghactions')?.fileKind, 'adp/github-actions@0.0.1');
+  assert.equal(sharedFormOf('github-actions')?.fileKind, 'adp/github-actions@0.0.1');
 });
 
 test('two people who change two jobs at once both keep their change', () => {

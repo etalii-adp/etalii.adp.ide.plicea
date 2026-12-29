@@ -1,7 +1,7 @@
 /* The run configurations a .NET project offers the run widget of the title bar, as Rider makes one of each project it
    can start: a console or a Windows application is run in the build type its designer chose (the default of the .NET settings where none was),
    built in Debug and debugged in the IDE (its breakpoints, the Debug tool window), and stopped while it runs. A class library and a project of tests offer none: a
-   library is built with what uses it, and tests are run by .NET XUnit Tests where a person added it. A project whose
+   library is built with what uses it, and tests are run by .NET xUnit tests where a person added it. A project whose
    file is not read yet is offered as an application until it is read. */
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { isRunnable, isTestProject, readCsproj } from '../../../../libraries/library-dotnet/0.0.1/public';
@@ -13,7 +13,7 @@ import {
 } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind } from '../tool';
 
-const TYPE = `adp/${kind.called}`;
+const TYPE = `adp/${kind.name}`;
 
 /* the build type the designer of a project chose, in this browser */
 const configurationOf = (host: ToolHost, item: Item): string =>

@@ -1,4 +1,4 @@
-/* What the .NET Package Management looks like, after Rider's NuGet window: the bar of its
+/* What the .NET package management looks like, after Rider's NuGet window: the bar of its
    commands down the left, the list (its search, its scope and Prerelease, Installed and Discover, and the sections of
    the installed packages, each folded by its head) and the details of the package that is chosen beside or below it.
    Everything this draws is worked out in opened.ts (useNetPackages). */

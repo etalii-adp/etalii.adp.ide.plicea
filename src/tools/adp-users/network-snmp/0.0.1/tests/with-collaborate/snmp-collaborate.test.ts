@@ -1,4 +1,4 @@
-/* SNMP Devices shared with others (spec 102): each device, watched value and setting an object of its own, and a whole
+/* SNMP devices shared with others (spec 102): each device, watched value and setting an object of its own, and a whole
    collaboration of a host's page with a guest, who sets a value and takes it back while the host watches another. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -51,7 +51,7 @@ test('a document is its devices, watched values and settings and back, and one t
 });
 
 test('a guest sets a value and takes it back, and what the host adds meanwhile stays', async () => {
-  const item = standIn<Item>({ id: 'devices0001', name: 'Network devices', kind: 'snmp', parent: null });
+  const item = standIn<Item>({ id: 'devices0001', name: 'Network devices', kind: 'network-snmp', parent: null });
   let doc: unknown = devices();
   const room = new Room();
   const page: Page = {

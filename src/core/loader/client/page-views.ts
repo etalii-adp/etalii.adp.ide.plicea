@@ -2,6 +2,7 @@
    portal asks it (src/core/client/portal/ide/window/portal.ts): the views of each kind and the ways it shows in, the groups of
    its properties, what a link says of itself, the languages of the files, and what brings the tools of kinds. A source
    says its tools from their packages, so nothing here names a tool. */
+import type { KindName } from '../../platform/shapes';
 import type { KeptView } from '../../client/contract/contract';
 import type { RunConfiguration, ServedLook } from '../../client/contract/page-parts';
 import type { ToolSetting } from '../../client/contract/types';
@@ -20,9 +21,9 @@ const isRepository = (item: Item): boolean => !item.pseudo && (!item.parent || !
 /* what viewsOf gives */
 export interface ViewsOfMade {
   looks: () => ServedLook[];
-  viewOf: (kind: string) => Tool | undefined;
+  viewOf: (kind: KindName) => Tool | undefined;
   showsOf: (
-    kind: string,
+    kind: KindName,
     item?: Item,
   ) => ReadonlyArray<
     | 'canvas'
@@ -43,50 +44,50 @@ export interface ViewsOfMade {
     | 'compare'
     | 'resolve'
   >;
-  addedOf: (kind: string, way: string, item?: Item) => Tool | undefined;
-  addedByOf: (kind: string, way: string, item?: Item) => string | undefined;
+  addedOf: (kind: KindName, way: string, item?: Item) => Tool | undefined;
+  addedByOf: (kind: KindName, way: string, item?: Item) => string | undefined;
   addableTo: (item: Item) => Array<{ tool: string; label: string }>;
   // oxlint-disable-next-line typescript/no-explicit-any -- a view keeps a document of its own tool's type, which no one type of the page names
-  keptOf: (kind: string) => KeptView<any> | undefined;
-  ownTextOf: (kind: string) => boolean;
-  textFileOf: (kind: string) => string | undefined;
-  thumbOf: (kind: string) => (() => VNode) | undefined;
-  besideOf: (kind: string) => ((props: { item: Item; host: ToolHost }) => VNode | null) | undefined;
-  settingsOf: (kind: string) => readonly ToolSetting[];
+  keptOf: (kind: KindName) => KeptView<any> | undefined;
+  ownTextOf: (kind: KindName) => boolean;
+  textFileOf: (kind: KindName) => string | undefined;
+  thumbOf: (kind: KindName) => (() => VNode) | undefined;
+  besideOf: (kind: KindName) => ((props: { item: Item; host: ToolHost }) => VNode | null) | undefined;
+  settingsOf: (kind: KindName) => readonly ToolSetting[];
   namedTools: () => Array<{ tool?: string; name: string; label: string; settings: readonly ToolSetting[] }>;
   servingTools: (off?: boolean) => Array<{ tool: string; name: string; label: string; serves: readonly string[] }>;
-  runsOf: (kind: string) => ((items: readonly Item[], host: ToolHost) => readonly RunConfiguration[]) | undefined;
-  runsAddedTo: () => readonly string[];
-  menuOf: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
+  runsOf: (kind: KindName) => ((items: readonly Item[], host: ToolHost) => readonly RunConfiguration[]) | undefined;
+  runsAddedTo: () => readonly KindName[];
+  menuOf: (kind: KindName) => (item: Item, host: ToolHost) => readonly MenuEntry[];
 }
 
 /* What draws the items of each kind of a source, and what its tools add to the kinds of others. In the shared view of a
    collaboration (guest), of the ways a person adds to an item the ones that say guests see them alone. */
 export function viewsOf(tools: PageTools, guest = false): ViewsOfMade {
   const shown = tools.shown;
-  const of = (kind: string): ToolClient | undefined => shown.of(kind);
+  const of = (kind: KindName): ToolClient | undefined => shown.of(kind);
   /* the ways the tools without a kind add, as far as they came */
   const adds = (): readonly AddedWay[] =>
     shown.addingNow().flatMap(tool => (tool.adds ?? []).filter(added => !guest || !added.added || added.guests));
   /* those to a kind, of kinds that have a tool here or that the page draws itself (a group, an area); and to an item
      that is a repository, those to every repository. A guest is not told which items are repositories; the host's page
      adds them to no other. */
-  const addedToKind = (kind: string, item?: Item): readonly AddedWay[] => {
+  const addedToKind = (kind: KindName, item?: Item): readonly AddedWay[] => {
     const here = shown.shown.has(kind) || shown.ownless(kind);
     return adds().filter(added =>
       added.kind === REPOSITORY ? !!item && (guest || isRepository(item)) : here && added.kind === kind,
     );
   };
   /* of those, the ones an item shows: a way that shows only where its tool was added, where it was added to the item */
-  const addedTo = (kind: string, item?: Item) =>
+  const addedTo = (kind: KindName, item?: Item) =>
     addedToKind(kind, item).filter(
       added => !added.added || (!!item && !!added.tool && !!item.tools?.includes(added.tool)),
     );
   return {
     /* the view of a kind; a kind that opens in no tool has none */
-    viewOf: (kind: string): Tool | undefined => of(kind)?.view,
+    viewOf: (kind: KindName): Tool | undefined => of(kind)?.view,
     /* the ways a kind shows in, in the order of their buttons: its tool's, and right of them those others add to it */
-    showsOf: (kind: string, item?: Item): NonNullable<ToolClient['shows']> => {
+    showsOf: (kind: KindName, item?: Item): NonNullable<ToolClient['shows']> => {
       const own = of(kind)?.shows ?? [];
       const added = addedTo(kind, item)
         .map(one => one.way)
@@ -94,10 +95,10 @@ export function viewsOf(tools: PageTools, guest = false): ViewsOfMade {
       return added.length ? [...own, ...added] : own;
     },
     /* what draws a way another tool adds to a kind, where it is one */
-    addedOf: (kind: string, way: string, item?: Item): Tool | undefined =>
+    addedOf: (kind: KindName, way: string, item?: Item): Tool | undefined =>
       of(kind)?.shows?.includes(way as never) ? undefined : addedTo(kind, item).find(one => one.way === way)?.view,
     /* the folder of the tool that adds a way to a kind, where another tool adds it */
-    addedByOf: (kind: string, way: string, item?: Item): string | undefined =>
+    addedByOf: (kind: KindName, way: string, item?: Item): string | undefined =>
       of(kind)?.shows?.includes(way as never)
         ? undefined
         : addedTo(kind, item)
@@ -112,17 +113,17 @@ export function viewsOf(tools: PageTools, guest = false): ViewsOfMade {
       ).values(),
     ],
     /* where a kind keeps one of them in its document, if it does */
-    keptOf: (kind: string): ToolClient['kept'] => of(kind)?.kept,
+    keptOf: (kind: KindName): ToolClient['kept'] => of(kind)?.kept,
     /* whether the tool of a kind shows its text itself */
-    ownTextOf: (kind: string): boolean => !!of(kind)?.ownText,
+    ownTextOf: (kind: KindName): boolean => !!of(kind)?.ownText,
     /* the file of its folder that the text of a kind is, where its tool names one */
-    textFileOf: (kind: string): string | undefined => of(kind)?.textFile,
+    textFileOf: (kind: KindName): string | undefined => of(kind)?.textFile,
     /* the small picture of a kind's tool on the card of an item on a canvas, where the tool draws one */
-    thumbOf: (kind: string): (() => VNode) | undefined => of(kind)?.thumb,
+    thumbOf: (kind: KindName): (() => VNode) | undefined => of(kind)?.thumb,
     /* what a kind's tool shows beside the breadcrumbs over the canvas of an item of it, where it shows anything */
-    besideOf: (kind: string): ToolClient['beside'] => of(kind)?.beside,
+    besideOf: (kind: KindName): ToolClient['beside'] => of(kind)?.beside,
     /* the settings the tool of a kind has of its own, where it has any */
-    settingsOf: (kind: string): NonNullable<ToolClient['settings']> => of(kind)?.settings ?? [],
+    settingsOf: (kind: KindName): NonNullable<ToolClient['settings']> => of(kind)?.settings ?? [],
     /* the tools without a kind that have settings of their own, as far as they came */
     namedTools: () =>
       shown.adding.flatMap(tool =>
@@ -155,7 +156,7 @@ export function viewsOf(tools: PageTools, guest = false): ViewsOfMade {
         named?.serves?.length && look ? [{ name: named.name, serves: named.serves, look }] : [],
       ),
     /* the run configurations the items of a kind offer the title bar, where its tool offers any */
-    runsOf: (kind: string): ToolClient['runs'] => {
+    runsOf: (kind: KindName): ToolClient['runs'] => {
       const own = of(kind)?.runs;
       const added = addedToKind(kind).filter(one => one.runs);
       if (!added.length) {
@@ -172,11 +173,15 @@ export function viewsOf(tools: PageTools, guest = false): ViewsOfMade {
       ];
     },
     /* the kinds the tools without a kind offer run configurations for */
-    runsAddedTo: (): readonly string[] => [
-      ...new Set(shown.addingNow().flatMap(tool => (tool.adds ?? []).filter(one => one.runs).map(one => one.kind))),
+    runsAddedTo: (): readonly KindName[] => [
+      ...new Set(
+        shown
+          .addingNow()
+          .flatMap(tool => (tool.adds ?? []).flatMap(one => (one.runs && one.kind !== REPOSITORY ? [one.kind] : []))),
+      ),
     ],
     /* what the context menu of an item of a kind offers beside what every item has */
-    menuOf: (kind: string): NonNullable<ToolClient['menu']> => {
+    menuOf: (kind: KindName): NonNullable<ToolClient['menu']> => {
       const own = of(kind)?.menu;
       return (item, host) =>
         [own, ...addedTo(kind, item).map(one => one.menu)]

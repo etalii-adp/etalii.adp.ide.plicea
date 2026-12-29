@@ -1,4 +1,4 @@
-/* ide-io as the program hands it to the Claude Project Viewer, over the files of tests/fixtures (or a folder a test
+/* ide-io as the program hands it to the Claude project viewer, over the files of tests/fixtures (or a folder a test
    made of them), with Anthropic answering what was recorded there, by path and page. Only tests read it. */
 import { readFileSync, readdirSync, statSync, watch } from 'node:fs';
 import type { ToolCallIo } from '../../../../../core/platform/service/tool-service';

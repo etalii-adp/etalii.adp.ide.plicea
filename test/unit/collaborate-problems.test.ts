@@ -26,7 +26,7 @@ const [ROOT, AREA, OTHER] = leading(
   ['root', 'area', 'othr'].map(name => name + '0'.repeat(21)),
   3,
 );
-const itemOf = (id: string): Item => ({ id, name: id, kind: 'area', parent: null });
+const itemOf = (id: string): Item => ({ id, name: id, kind: 'structure-area', parent: null });
 const problem = (id: string, message: string, more: Partial<Problem> = {}): Problem => ({
   severity: 'error',
   message,
@@ -104,8 +104,8 @@ test('a message that is no list of findings is refused', () => {
 });
 
 const ITEMS: SharedItem[] = [
-  { id: ROOT, parent: '', name: 'Atlas Platform', kind: 'solution', open: false },
-  { id: AREA, parent: ROOT, name: 'Ingestion', kind: 'area', open: true },
+  { id: ROOT, parent: '', name: 'Atlas Platform', kind: 'structure-solution', open: false },
+  { id: AREA, parent: ROOT, name: 'Ingestion', kind: 'structure-area', open: true },
 ];
 
 test('a guest is told what was found once it is welcomed, and again whenever it is another', async () => {

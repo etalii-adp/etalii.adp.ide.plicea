@@ -29,7 +29,7 @@ const chart = (): OrgDocument => ({
 const sharedOf = (doc: OrgDocument, before?: ReturnType<typeof orgSharedOf>) => orgSharedOf(ordersOf, doc, before);
 
 test('an organization structure is its objects and back, and one whose ids cannot be shared gets new ones', () => {
-  assert.equal(sharedFormOf('orgchart')?.fileKind, 'adp/knowledge-org-structure@0.0.1');
+  assert.equal(sharedFormOf('knowledge-org-structure')?.fileKind, 'adp/knowledge-org-structure@0.0.1');
   const shared = sharedOf(chart());
   assert.deepEqual(orgDocOf(shared), chart());
   for (const object of shared.objects) {
@@ -73,7 +73,7 @@ test('a unit moved under another is the only object that changes, and a line to 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const CHART = standIn<Item>({ id: 'orgs000000', name: 'Organization', kind: 'orgchart', parent: ROOT });
+const CHART = standIn<Item>({ id: 'orgs000000', name: 'Organization', kind: 'knowledge-org-structure', parent: ROOT });
 
 function page(start: unknown) {
   const room = new Room();

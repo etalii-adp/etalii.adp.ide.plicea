@@ -76,11 +76,11 @@ test('the starters are a diagram with nothing wrong and an empty one, and both r
   const example = newExampleFile('Income statement');
   assert.deepEqual(findingsOf(example), []);
   assert.ok(example.nodes.length > 3 && example.flows.length > 3);
-  assert.equal(present(READS.sankey, 'READS.sankey')(example), undefined);
+  assert.equal(present(READS['process-sankey'], "READS['process-sankey']")(example), undefined);
   const empty = newEmptyFile();
   assert.deepEqual([empty.nodes, empty.flows], [[], []]);
-  assert.equal(present(READS.sankey, 'READS.sankey')(empty), undefined);
-  assert.ok(present(READS.sankey, 'READS.sankey')({ nodes: [], flows: [] }));
+  assert.equal(present(READS['process-sankey'], "READS['process-sankey']")(empty), undefined);
+  assert.ok(present(READS['process-sankey'], "READS['process-sankey']")({ nodes: [], flows: [] }));
 });
 
 test('a new flow carries what its node has still to pass on, and a flow that cannot be is refused with why', () => {

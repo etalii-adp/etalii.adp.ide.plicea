@@ -11,7 +11,7 @@ const document = (itemId: string, path: string[], items: Array<{ key: string; id
   standIn<LinkableDocument>({
     itemId,
     name: `Document ${itemId}`,
-    kind: 'mindmap',
+    kind: 'knowledge-mind-map',
     path,
     items: items.map(one => ({ ...one, path: [], uses: 1 })),
   });

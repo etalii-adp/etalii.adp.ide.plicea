@@ -1,4 +1,4 @@
-# Scene Story
+# Scene story
 
 The story of a 3D scene: what a person is shown of a USD scene and in which order, what they can click, and what is drawn on the scene beside what it holds. A story is a file of its own beside the scene (`.adp`, in YAML), which names the scene and never changes it, so one scene can have several stories: a tour for visitors, a morning round, an incident played back.
 
@@ -20,7 +20,7 @@ A story that names no scene, a scene that is not there, a shot through a prim th
 
 ## What it does not do
 
-- It does not change the scene. Cameras, prims and what moves are made in the USD Scene tool.
+- It does not change the scene. Cameras, prims and what moves are made in the USD scene tool.
 - A story is about a USD text layer (`.usda`); a glTF model or a binary USD file has no story yet.
 - The effects are drawn by Plicea and are not written into the scene, since USD and glTF have no agreed form for them; another program that opens the scene does not show them.
 - A click does one thing: it goes to a shot or says a text.

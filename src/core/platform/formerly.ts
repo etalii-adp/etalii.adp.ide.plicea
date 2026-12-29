@@ -6,13 +6,14 @@
    (src/core/loader/set.ts, provideTools) */
 const FORMER = new Map<string, string>();
 
-/* Learns what the kinds were called before: adp/<former> is read as adp/<called> from now on. */
+/* Learns what the kinds, and the tools without one, were called before: adp/<former> is read as adp/<name> from now
+   on. */
 export function knowFormerly(
-  kinds: ReadonlyArray<{ readonly called: string; readonly formerly?: readonly string[] }>,
+  kinds: ReadonlyArray<{ readonly name: string; readonly formerly?: readonly string[] }>,
 ): void {
   for (const kind of kinds) {
     for (const former of kind.formerly ?? []) {
-      FORMER.set(`adp/${former}`, `adp/${kind.called}`);
+      FORMER.set(`adp/${former}`, `adp/${kind.name}`);
     }
   }
 }
@@ -25,3 +26,19 @@ export const typeNow = (type: string): string => {
   const now = FORMER.get(bare);
   return now ? now + (at < 0 ? '' : type.slice(at)) : type;
 };
+
+/* the settings that are kept by what a tool is called: whether it is on, its version, and what is its own */
+const KEPT_BY = new Set(['tools', 'toolVersions', 'toolSettings', 'toolOwn', 'toolSecrets']);
+
+/* The settings of a file, by their keys as they are called now: one that is kept by what a tool was called before
+   (toolSettings.speckit.check) is that of what it is called now, and where a file has both, the one of now holds. */
+export function settingsNow<Value>(settings: Readonly<Record<string, Value>>): Record<string, Value> {
+  const now = Object.entries(settings).map(([key, value]) => {
+    const [of = '', name, ...rest] = key.split('.');
+    const called = name && KEPT_BY.has(of) ? [of, typeNow(`adp/${name}`).slice('adp/'.length), ...rest].join('.') : key;
+    return { called, value, former: called !== key };
+  });
+  return Object.fromEntries(
+    [...now.filter(one => one.former), ...now.filter(one => !one.former)].map(one => [one.called, one.value]),
+  );
+}

@@ -234,7 +234,7 @@ export abstract class FollowingTools extends LoadedTools {
         ...this.kinds(),
         ...this.added.flatMap(one => (one.loaded.shared.kind ? [one.loaded.shared.kind] : [])),
       ]
-        .filter(kind => others.has(kind.called))
+        .filter(kind => others.has(kind.name))
         .map(kind => kind.name);
       this.turned.set(projectId, new Set([...(this.turned.get(projectId) ?? []), ...names]));
     }

@@ -14,7 +14,7 @@ What Plicea's 3D tools share: the page with the outline and the 3D viewport, the
 - Tell the story of a scene, kept in a file of its own beside it: shots through the cameras of the scene with captions, clicks that go to a shot or say a text, and smoke, sparks, a glow or a pulse drawn on it. Where the format keeps what moves as keys a person sets, as USD does, the time bar marks the keys of what is selected, goes from one to the next, and sets or removes a key at the moment that shows.
 - Have a file checked whenever it changes, with what is wrong on its line in the Problems.
 
-The USD Scene, the glTF Model and the GLB Model are each their file format on top of this library.
+The USD scene, the glTF model and the GLB model are each their file format on top of this library.
 
 ## What it does not do yet
 

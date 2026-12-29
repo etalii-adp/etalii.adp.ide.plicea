@@ -14,12 +14,15 @@ import { insideOf } from '../../../../../../../test/support/stand-in';
 const FILE = withChosen(newExampleFile('Planning viewer'), { id: 'proj_01', name: 'Roadmap' });
 
 test('the shared form of a Claude project item is its text, and the text comes back as it was', () => {
-  const form = sharedFormOf('claudeproject');
-  assert.ok(form, 'the Claude Project Viewer shares its items');
+  const form = sharedFormOf('ai-anthropic-project');
+  assert.ok(form, 'the Claude project viewer shares its items');
   assert.equal(form.fileKind, 'adp/ai-anthropic-project@0.0.1');
   const shared = form.sharedOf(FILE, undefined);
   assert.equal(form.docOf(shared), FILE);
-  const welcome = form.welcomeText({ header: [], id: 'i1', name: 'Planning viewer', kind: 'claudeproject' }, shared);
+  const welcome = form.welcomeText(
+    { header: [], id: 'i1', name: 'Planning viewer', kind: 'ai-anthropic-project' },
+    shared,
+  );
   assert.ok(welcome.includes('proj_01'));
   assert.ok(!/sk-ant|secret|apiKey|complianceKey/i.test(welcome));
 });

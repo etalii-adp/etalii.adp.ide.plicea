@@ -1,4 +1,4 @@
-/* What the Claude Project Viewer reads of a source, on both sides, whichever answers (etalii.adp spec 119, contracts/sources.md,
+/* What the Claude project viewer reads of a source, on both sides, whichever answers (etalii.adp spec 119, contracts/sources.md,
    data-model.md): its projects, a project's threads and a thread's messages, the models a message is sent with, and a
    watch that tells when something changed. Nothing outside service/sources/ knows which source answers. */
 

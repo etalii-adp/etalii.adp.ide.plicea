@@ -1,4 +1,4 @@
-# Music Engraving Designer
+# Music engraving designer
 
 A designer that engraves sheet music from a LilyPond score and lets you write and change it on the page: notes, rests, marks, dynamics and words.
 

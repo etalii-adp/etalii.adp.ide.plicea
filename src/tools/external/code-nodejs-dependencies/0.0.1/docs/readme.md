@@ -1,8 +1,8 @@
-# TypeScript Dependencies
+# TypeScript dependencies
 
 A Dependencies view for TypeScript: a diagram of how a program is put together with dependency injection, with which class answers for which interface, what each of them takes, how long it lives, and which of them are never used together.
 
-It is a tool you add where you want to see it: choose Add Tool > TypeScript Dependencies in the context menu of a folder, a Node.js solution, a Node.js project or a TypeScript file, and the item shows Dependencies beside its other views. Remove Tool takes it away again.
+It is a tool you add where you want to see it: choose Add Tool > TypeScript dependencies in the context menu of a folder, a Node.js solution, a Node.js project or a TypeScript file, and the item shows Dependencies beside its other views. Remove Tool takes it away again.
 
 ![The dependencies of the Outage Dashboard, with one of its switches chosen](code-nodejs-dependencies.png)
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/science-math-mathml/settings-schema.json",
-  "title": "MathML Math Notation Designer",
-  "description": "The settings of a sheet of the MathML Math Notation Designer, as the .adp file of its level keeps them: its file, *.mml, holds only its MathML, so it has no folder of its own, and its id and name are its entry in the level.",
+  "title": "MathML math notation designer",
+  "description": "The settings of a sheet of the MathML math notation designer, as the .adp file of its level keeps them: its file, *.mml, holds only its MathML, so it has no folder of its own, and its id and name are its entry in the level.",
   "type": "object",
   "allOf": [
     {

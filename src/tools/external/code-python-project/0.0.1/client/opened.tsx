@@ -1,7 +1,7 @@
 /* What a Python project's designer looks like: the bar of actions at the top, the tabs of its pages under it (Project,
    Dependencies, Programs), and the page that is chosen as tables and forms. A field is set when it is left.
    Everything this draws is worked out in opened.ts (usePythonProject); the bar and the pages are
-   library-python's, some of which the Python Solution shows too. */
+   library-python's, some of which the Python solution shows too. */
 import type { VNode } from 'preact';
 import { CodeDesigner } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import {

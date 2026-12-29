@@ -1,4 +1,4 @@
-# Node.JS Project
+# Node.js project
 
 A designer for Node.js projects: the `package.json` of one package, a library, a service, a web interface or its tests, and the folder it is in. The project is shown in the hierarchy wherever it sits, with the files and folders of its folder under it, and opens in a designer of its package, scripts and dependencies.
 

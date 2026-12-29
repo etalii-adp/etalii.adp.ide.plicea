@@ -350,7 +350,14 @@ test('the levels of the settings are files: the host’s only read, the workspac
   assert.deepEqual((await read()).project, {});
 
   /* several set at once, as the Settings dialog does at OK, are all kept */
-  const keys = ['netsln', 'netproj', 'nodesln', 'nodeproj', 'pysln', 'pyproj'].map(name => `tools.${name}`);
+  const keys = [
+    'code-net-solution',
+    'code-net-project',
+    'code-nodejs-solution',
+    'code-nodejs-project',
+    'code-python-solution',
+    'code-python-project',
+  ].map(name => `tools.${name}`);
   await Promise.all(
     keys.map(key => page.wire.call(Layers.method.set, { projectId, layer: Layer.PROJECT, key, value: 'false' })),
   );
@@ -702,12 +709,12 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
   });
   const script = [
     toolCall('list_items', {}),
-    toolCall('add_item', { parent: 'root0000', kind: 'group', name: 'Ideas' }),
+    toolCall('add_item', { parent: 'root0000', kind: 'structure-group', name: 'Ideas' }),
     toolCall('canvas_add_arrow', { level: 'root0000', from: 'Docs', to: 'Ideas' }),
     toolCall('canvas_add_note', { level: 'root0000', text: 'Grow **here**', colour: 'green' }),
     toolCall('read_canvas', { level: 'root0000' }),
     toolCall('read_document', { item: 'note0000' }),
-    toolCall('add_item', { parent: 'note0000', kind: 'group' }),
+    toolCall('add_item', { parent: 'note0000', kind: 'structure-group' }),
     /* another place in its own level, before the first, and last again */
     toolCall('move_item', { item: 'note0000', before: 'docs0000' }),
     toolCall('move_item', { item: 'note0000', before: 'note0000' }),

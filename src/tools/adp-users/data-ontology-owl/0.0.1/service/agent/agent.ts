@@ -18,7 +18,7 @@ const DECLARED = SORTS.map(
 ).join(', ');
 
 export const agent: AgentForm<Doc> = {
-  name: 'owl-ontology',
+  name: 'owl_ontology',
   about: `An OWL ontology is a .ttl file of Turtle that holds one ontology of OWL 2, as Protégé edits one: its entities, each a ${DECLARED}, with annotations (labels, comments), superclasses and class expressions, property domains, ranges and characteristics, and individuals with their types and property assertions. Entities are named by IRI, prefixed name, local name or label. Change it with these functions rather than by rewriting its text: only the statements a function changes are written again.`,
   read: source => source,
   write: doc => doc,

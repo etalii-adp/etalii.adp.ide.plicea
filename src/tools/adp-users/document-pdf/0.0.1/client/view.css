@@ -46,7 +46,7 @@
 .pd-sheet {
   position: relative;
   flex: none;
-  background: #fff;
+  background: var(--page);
   box-shadow: var(--shadow);
 }
 .pd-ink,
@@ -111,7 +111,7 @@
   display: inline-flex;
   transform: translate(1px, -50%);
   border-radius: 3px;
-  background: #fff;
+  background: var(--page);
 }
 /* its colour is on the paper, not on the theme's background */
 .pd-link .ilk.ilk {

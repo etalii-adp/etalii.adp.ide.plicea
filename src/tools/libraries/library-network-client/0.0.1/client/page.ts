@@ -3,7 +3,7 @@
    what it is for; and under or beside it what it was answered. All of it is made of what the protocol says of itself
    (model/protocol.ts), so that every client is laid out alike and a field is added in one place.
 
-   A change is a command of the document, as every tool's is. A request is sent by the tool's service (backend/calls.ts)
+   A change is a command of the document, as every tool's is. A request is sent by the tool's service (service/calls.ts)
    from the document, after what a person typed last is written there; the page is handed the answer, and told where one
    came by another way, as when the agent sent it. What does not hold in the last answers is listed in the Problems.
    How a person looks at it, and how much room each part has, is this browser's. */

@@ -19,9 +19,9 @@ const WELCOMED: Welcomed = {
   identity: { header: [], id: 'sket00000000000000000000a', name: 'Sketch', kind: 'adp/test-note@0.0.1' },
   drawing: { objects: [shape('aaaaaaaaaa')] },
   trail: [
-    { name: 'Atlas Platform', kind: 'solution' },
-    { name: 'Ingestion', kind: 'area', icon: 'inbox' },
-    { name: 'Sketch', kind: 'testnote' },
+    { name: 'Atlas Platform', kind: 'structure-solution' },
+    { name: 'Ingestion', kind: 'structure-area', icon: 'inbox' },
+    { name: 'Sketch', kind: 'test-note' },
   ],
   form: noteForm,
 };
@@ -65,7 +65,7 @@ async function opened() {
 test('the drawing is the one item the project leads to, under the path the host named, and reads as the host sent it', async () => {
   const { project, item } = await opened();
   assert.equal(item.name, 'Sketch');
-  assert.equal(item.kind, 'testnote');
+  assert.equal(item.kind, 'test-note');
   const path: string[] = [];
   for (let at: Item | null = item; at; at = at.parent) {
     path.unshift(at.name);

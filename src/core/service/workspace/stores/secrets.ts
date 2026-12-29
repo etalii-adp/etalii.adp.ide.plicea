@@ -4,6 +4,7 @@
    no data folder and no project, and no call tells a value back: a page learns which keys are set (FR-016 to FR-020).
    What holds of every agent setting for an account and a project, its secret included, is read here for the part of
    the program that will reach the agent (FR-021). */
+import { settingsNow } from '../../../platform/formerly';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
@@ -42,9 +43,11 @@ export async function secretsIn(file: string): Promise<Record<string, string>> {
   if (!kept || typeof kept !== 'object' || Array.isArray(kept)) {
     return {};
   }
-  return Object.fromEntries(
-    Object.entries(kept as Record<string, unknown>).filter(
-      (entry): entry is [string, string] => typeof entry[1] === 'string' && isSecretKey(entry[0]),
+  return settingsNow(
+    Object.fromEntries(
+      Object.entries(kept as Record<string, unknown>).filter(
+        (entry): entry is [string, string] => typeof entry[1] === 'string' && isSecretKey(entry[0]),
+      ),
     ),
   );
 }

@@ -30,9 +30,9 @@ export const wizard = {
       elements: [
         group(
           'Agents',
-          ['agent'],
+          ['ai-agent'],
           [
-            begun('Assistant', 'agent', {
+            begun('Assistant', 'ai-agent', {
               sections: [
                 [
                   'Agent',
@@ -53,12 +53,12 @@ export const wizard = {
             }),
           ],
         ),
-        group('Prompts', ['prompt'], [begun('System prompt', 'prompt', `# System prompt\n\n${INSTRUCTIONS}\n`)]),
+        group('Prompts', ['ai-prompt'], [begun('System prompt', 'ai-prompt', `# System prompt\n\n${INSTRUCTIONS}\n`)]),
         group(
           'Evaluations',
-          ['evalset'],
+          ['ai-evaluation-set'],
           [
-            begun('Golden set', 'evalset', {
+            begun('Golden set', 'ai-evaluation-set', {
               rows: [
                 ['Which task is most urgent?', 'Not run', 'Product owner'],
                 ['What is due tomorrow?', 'Not run', 'Product owner'],

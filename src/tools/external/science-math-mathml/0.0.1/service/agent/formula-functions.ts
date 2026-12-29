@@ -278,7 +278,7 @@ export const formulas: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'fold',
+    'fold_term',
     'Folds a part of a formula under a name, as A for a long sub-term: the step shows the name and the part stays in the file where it was, so the meaning does not change.',
     {
       step: STEP,
@@ -309,7 +309,7 @@ export const formulas: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'unfold',
+    'unfold_term',
     'Unfolds a fold of a step by its name: what it held shows in the step again.',
     { step: STEP, name: { type: 'string', minLength: 1, maxLength: 20, description: 'The name of the fold.' } },
     ['step', 'name'],

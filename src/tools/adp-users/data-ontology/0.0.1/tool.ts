@@ -2,15 +2,15 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'ontology',
-  called: 'data-ontology',
+  name: 'data-ontology',
+  formerly: ['ontology'],
   label: 'Ontology model',
   icon: 'graph',
   colour: 'purple',
   stored: ['model.did', 'shapes.ttl'],
-  tool: 'onto',
+  tool: 'data-ontology',
   word: 'Diagram',
-  takes: ['entity'],
+  takes: ['data-entity'],
   shownFromText: true,
   holdsFiles: true,
   areas: ['Data'],
@@ -20,10 +20,10 @@ export const kind = {
 export const at = 90;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-toolbox', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-toolbox' },
+  { tool: 'ide-symbols' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

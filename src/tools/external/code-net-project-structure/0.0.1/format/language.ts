@@ -3,12 +3,12 @@ import type { StructureLanguage } from '../../../../libraries/library-project-st
 import { joinedTypes, typesInSource } from './source';
 
 export const language: StructureLanguage = {
-  kind: 'netstructure',
+  kind: 'code-net-project-structure',
   fileKind: 'adp/code-net-project-structure@0.0.1',
   name: 'C#',
   project: 'a .NET project',
   sections: [{ title: 'C# types', forms: ['class', 'record', 'struct', 'interface', 'enum', 'delegate'] }],
-  files: { kinds: ['csharp'], endings: ['.cs'], made: /(^|\/)(bin|obj)\//i },
+  files: { kinds: ['source-csharp'], endings: ['.cs'], made: /(^|\/)(bin|obj)\//i },
   typesIn: typesInSource,
   joined: joinedTypes,
   around: { called: 'Namespace', none: 'Global' },

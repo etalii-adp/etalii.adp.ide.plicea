@@ -1,4 +1,4 @@
-/* What a new UDP Client starts with: a request that can be sent at once, a question to a public name server in the bytes
+/* What a new UDP client starts with: a request that can be sent at once, a question to a public name server in the bytes
    DNS is asked in (RFC 1035): the IPv4 addresses of example.org. */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { NetDocument } from '../../../../libraries/library-network-client/0.0.1/disk/public';

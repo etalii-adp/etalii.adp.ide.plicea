@@ -143,7 +143,7 @@ test('a node with branches folds and unfolds, one at a time or all at once, and 
   const doc = map();
   toggleFold(doc, 'r.0');
   assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded, true);
-  assert.equal(present(READS.mindmap, 'READS.mindmap')(doc), undefined);
+  assert.equal(present(READS['knowledge-mind-map'], "READS['knowledge-mind-map']")(doc), undefined);
   toggleFold(doc, 'r.0');
   assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded, undefined);
   /* a node with no branches has nothing to fold */

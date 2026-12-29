@@ -455,9 +455,9 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await page.keyboard.press('Control+Alt+s');
     await page.locator('.st-page[data-page="Tools"]').click();
     await page.locator('[aria-label="Open the settings of NATO Vector Graphics data"]').click();
-    await page.locator('[id="st-toolSettings.nvg.drawingHints"]').check();
+    await page.locator('[id="st-toolSettings.data-gis-nvg.drawingHints"]').check();
     /* and the symbols are drawn as large as the settings say */
-    await page.locator('[id="st-toolSettings.nvg.symbolSize"]').selectOption('64');
+    await page.locator('[id="st-toolSettings.data-gis-nvg.symbolSize"]').selectOption('64');
     await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
     await page.locator('#settings').waitFor({ state: 'detached' });
     await until(page, 'the symbols drawn larger', async () => (await tall()) > medium * 1.4);

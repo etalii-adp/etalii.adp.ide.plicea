@@ -1,4 +1,4 @@
-/* A USD Scene shared with others (spec 102): its text as lines, and of the files of the project those it names. */
+/* A USD scene shared with others (spec 102): its text as lines, and of the files of the project those it names. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../../core/platform/present';
@@ -6,7 +6,7 @@ import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/publ
 import { newExampleFile } from '../../disk/starter';
 
 test('a scene is shared as its text, and a guest may ask for the files it names', () => {
-  const form = present(sharedFormOf('usd-scene'), 'usd-scene');
+  const form = present(sharedFormOf('scene-usd'), 'scene-usd');
   assert.equal(form.fileKind, 'adp/scene-usd@0.0.1');
   const text =
     newExampleFile().replace(/\n$/, '') +

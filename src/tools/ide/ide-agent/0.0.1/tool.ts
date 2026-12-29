@@ -6,9 +6,9 @@ import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed) */
 export const needs = [
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-markdown', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-links' },
+  { tool: 'library-markdown' },
 ] as const satisfies readonly ToolNeed[];
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

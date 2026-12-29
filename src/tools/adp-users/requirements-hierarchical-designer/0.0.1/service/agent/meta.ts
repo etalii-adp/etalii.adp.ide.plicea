@@ -1,4 +1,4 @@
-/* What each function of the Hierarchical Requirement Designer's agent statement tells the agent beside its name,
+/* What each function of the Hierarchical requirement designer's agent statement tells the agent beside its name,
    description and parameters (src/core/platform/service/agent.ts, AgentFunctionMeta): its title, what calling it does,
    and when to use it. */
 import type { AgentFunctionMeta } from '../../../../../../core/platform/service/agent';

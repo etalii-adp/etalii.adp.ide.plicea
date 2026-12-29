@@ -1,4 +1,4 @@
-# Python Solution
+# Python solution
 
 A designer for Python solutions: the root `pyproject.toml` of a uv workspace, which holds the projects of a Python solution, shown in the hierarchy with the folder it is in and opened in a designer of its members and its dependencies.
 

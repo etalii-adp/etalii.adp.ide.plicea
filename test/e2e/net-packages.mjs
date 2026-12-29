@@ -1,4 +1,4 @@
-/* The .NET Package Management in a browser on the program: node test/e2e/net-packages.mjs [name]. On the Atlas Platform's
+/* The .NET package management in a browser on the program: node test/e2e/net-packages.mjs [name]. On the Atlas Platform's
    Grid Loss Explorer it lists the packages of Directory.Packages.props with what is newer, gives one another version, adds a
    package a search found to a project and takes it out again, each one step of Undo over every file it changed, moves
    the versions a project says itself to the file, and restores, after which the packages the others bring along are
@@ -284,14 +284,14 @@ await test('a Directory.Packages.props in a folder of files is made one, and is 
     await expand(page, 'Documentation');
     await row(page, 'architecture-overview.md').click({ button: 'right' });
     await entry('Rename').waitFor();
-    equal(await entry('Add as .NET Package Management').count(), 0, 'what a file of another name is offered');
+    equal(await entry('Add as .NET package management').count(), 0, 'what a file of another name is offered');
     await page.keyboard.press('Escape');
     /* the one of the documentation, below that of the solution in Applications */
     await page
       .locator('#tree .row', { has: page.locator('.nm:text-is("Directory.Packages.props")') })
       .last()
       .click({ button: 'right' });
-    await entry('Add as .NET Package Management').click();
+    await entry('Add as .NET package management').click();
     await onDisk(
       clone,
       'documentation/.adp',
@@ -370,4 +370,4 @@ if (process.env.SCREENSHOT) {
 }
 
 await browser.close();
-process.exit(done('.NET Package Management walks'));
+process.exit(done('.NET package management walks'));
