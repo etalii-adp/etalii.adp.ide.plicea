@@ -1,0 +1,41 @@
+/* A Values Compass, as the catalogue has it. */
+import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+
+export const kind = {
+  name: 'knowledge-values-compass',
+  label: 'Values Compass',
+  icon: 'compass',
+  colour: 'purple',
+  stored: '.adp',
+  tool: 'knowledge-values-compass',
+  word: 'Diagram',
+  files: true,
+  areas: ['Knowledge management'],
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 378;
+/* the system tools of the IDE it reaches (src/core/loader/system.ts) */
+export const needs = [
+  { tool: 'ide-shell' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-links' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
+] as const satisfies readonly ToolNeed[];
+
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'think',
+  about: 'Find out which values matter most to you, by weighing them two by two.',
+  keywords: ['values', 'priorities', 'pairwise comparison', 'ranking', 'virtue', 'golden mean', 'ethics', 'principles'],
+} as const satisfies ToolDiscovery;
+
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk and what a new item starts with taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, needs, runsOn, discovery } satisfies ToolShared;

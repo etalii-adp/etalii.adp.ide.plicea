@@ -1,0 +1,426 @@
+/* What a values compass draws inside the document area beside what the tools of knowledge management share
+   (portal/css/knowledge.css): its rings, its values and the arrows between them, the panel above it, the ranking beside
+   it and the legend over it. */
+.vc-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.vc-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+/* the questions and the virtues, above the compass so that they cover nothing of it */
+.vc-panel {
+  flex: none;
+  max-height: 60%;
+  box-sizing: border-box;
+  padding: 10px 16px 12px;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+}
+.vc-panel > * {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.vc-panel header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.vc-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.vc-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 6px;
+}
+.vc-panel h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.vc-panel p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.vc-far {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.vc-panel progress {
+  flex: 1 1 40px;
+  min-width: 30px;
+  max-width: 160px;
+  height: 6px;
+  accent-color: var(--accent);
+}
+/* which of the two shows above the compass */
+:is(#vc-compare, #vc-reflect)[aria-pressed='true'] {
+  background: var(--sel);
+}
+.vc-count {
+  display: inline-flex;
+}
+.vc-choice,
+.vc-degrees {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 0 2px;
+}
+.vc-choice > span {
+  color: var(--muted);
+}
+.vc-choice .vc-pick {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.vc-choice .vc-pick:hover {
+  border-color: var(--accent);
+}
+.vc-degrees > b {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.vc-degrees > b:first-child {
+  text-align: right;
+}
+.vc-degrees > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.vc-again {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+.vc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+}
+.vc-written {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px 14px;
+  padding-top: 8px;
+}
+.vc-written label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+/* the compass */
+.vc .vc-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.vc-ring {
+  fill: none;
+  stroke: var(--ctl);
+  pointer-events: none;
+}
+.vc-ring.open {
+  stroke-dasharray: 3 5;
+  opacity: 0.7;
+}
+/* a comparison: faint as long as nothing is selected, as there are many */
+.vc-rings .vc-line,
+.vc-sample .vc-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.2;
+}
+.vc-rings .vc-line {
+  opacity: 0.45;
+}
+.vc-comparison.much .vc-line {
+  stroke-width: 2.4;
+}
+.vc-comparison.equal .vc-line {
+  stroke-dasharray: 5 4;
+}
+.vc-comparison.near .vc-line {
+  opacity: 1;
+}
+.vc-comparison.against .vc-line {
+  stroke: var(--red);
+  opacity: 1;
+}
+.vc-comparison.on .vc-line {
+  stroke: var(--accent);
+  opacity: 1;
+}
+.vc-comparison:hover .vc-line {
+  opacity: 1;
+}
+.vc-rings .vc-head {
+  fill: var(--muted);
+  stroke: none;
+}
+.vc-rings .vc-head.vc-against {
+  fill: var(--red);
+}
+.vc-rings .dim {
+  opacity: 0.25;
+}
+/* the values; one moves to where it stands now, so that a person sees what an answer did */
+.vc .vc-value {
+  cursor: grab;
+  touch-action: none;
+  transition:
+    left 0.35s ease,
+    top 0.35s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc .vc-value {
+    transition: none;
+  }
+}
+.vc.relating .vc-value {
+  cursor: crosshair;
+}
+.vc .vc-value .kn {
+  justify-content: center;
+  border-radius: 17px;
+}
+.vc .vc-value.first .kn {
+  background: color-mix(in srgb, var(--purple) 16%, var(--bg));
+  border-color: var(--purple);
+}
+.vc .vc-value.about .kn {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.vc .vc-value:is(.open, .wrong) .kn {
+  border-style: dashed;
+}
+.vc .vc-value.dim .kn > * {
+  opacity: 0.4;
+}
+.vc-rank {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.vc-mark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--purple);
+}
+.vc-dot {
+  fill: var(--purple);
+}
+/* the dot a comparison is drawn from */
+.vc-anchor {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.vc .kx:hover .vc-anchor,
+.vc .kx:has(.kn.on) .vc-anchor,
+.vc.relating .vc-anchor {
+  opacity: 1;
+}
+.vc-anchor:hover {
+  background: var(--accent);
+}
+.vc-edit {
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  text-align: center;
+  outline: 0;
+}
+.vc-refused {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  z-index: 3;
+  translate: -50% 0;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* the legend, as a layer over the compass */
+.vc-legend-open,
+.vc-legend {
+  position: absolute;
+  z-index: 4;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.vc-legend-open,
+.vc-legend {
+  left: 12px;
+  bottom: 12px;
+}
+/* above who takes part while the compass is shared */
+.vc-body:has(#co-row) :is(.vc-legend, .vc-legend-open) {
+  bottom: 64px;
+}
+.vc-legend-open {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.vc-legend-open:hover {
+  background: var(--hover);
+}
+.vc-legend-open svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+:is(.vc-legend, .vc-ranking) header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vc-legend {
+  width: 300px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 8px 12px 10px;
+  overflow: auto;
+}
+.vc-legend p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 3px 0;
+}
+.vc-sample {
+  flex: none;
+  width: 32px;
+  height: 18px;
+}
+/* the ranking, beside the compass so that it covers nothing of it; a narrow document area has no room for it */
+.vc-ranking {
+  flex: none;
+  width: 200px;
+  box-sizing: border-box;
+  padding: 4px 6px 6px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+}
+@container (max-width: 560px) {
+  .vc-ranking {
+    display: none;
+  }
+}
+.vc-ranking header {
+  padding-left: 6px;
+}
+.vc-ranking p {
+  margin: 0;
+  padding: 0 6px 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.vc-ranking p.against {
+  padding: 4px 6px 0;
+  color: var(--red);
+}
+.vc-ranking ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vc-ranking li button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 6px;
+  border-radius: 5px;
+  text-align: left;
+}
+.vc-ranking li button:hover {
+  background: var(--hover);
+}
+.vc-ranking li button.on {
+  background: var(--sel);
+}
+.vc-ranking li b {
+  flex: none;
+  min-width: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+.vc-ranking li span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vc-ranking li small {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}

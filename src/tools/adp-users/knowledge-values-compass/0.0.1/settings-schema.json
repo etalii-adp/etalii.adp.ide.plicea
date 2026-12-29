@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/knowledge-values-compass/settings-schema.json",
+  "title": "Values Compass",
+  "description": "What the .adp file of a Values Compass says of the element: its id, name, kind, icon and the colour of its icon. It is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-values-compass@0.0.1"
+    },
+    "scale": {
+      "description": "What a comparison asks: which of the two values matters more (choice), or also by how much (degrees).",
+      "enum": ["choice", "degrees"]
+    },
+    "reflect": {
+      "description": "How many of the most valued are thought through as virtues.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "values": {
+      "description": "The values, one to a line, in their order round the compass.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "description": "The id of the value, by which a comparison names it.", "type": "string" },
+          "name": { "description": "What the value is called.", "type": "string" },
+          "description": { "description": "What is meant by it.", "type": "string" },
+          "lacking": { "description": "What there is where there is too little of it.", "type": "string" },
+          "excess": { "description": "What there is where there is too much of it.", "type": "string" },
+          "situation": { "description": "The situation in which it is lived by.", "type": "string" },
+          "example": { "description": "An example of living by it.", "type": "string" }
+        }
+      }
+    },
+    "comparisons": {
+      "description": "What was answered for two values, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "to", "by"],
+        "properties": {
+          "id": { "description": "The id of the comparison, its own within the file.", "type": "string" },
+          "from": { "description": "The id of the value that matters less.", "type": "string" },
+          "to": { "description": "The id of the value that matters more.", "type": "string" },
+          "by": {
+            "description": "By how much: much, more, equal where both matter as much, or skipped where it is not answered yet.",
+            "enum": ["much", "more", "equal", "skipped"]
+          },
+          "because": { "description": "Why.", "type": "string" }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

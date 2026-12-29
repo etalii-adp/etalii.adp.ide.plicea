@@ -955,6 +955,7 @@ flows: []
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
 | Tension Graph | `<name>.tg` | |
 | Calendar | `<name>.xcl` | |
+| Values Compass | `<name>.adp` | |
 | Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
@@ -1065,6 +1066,32 @@ What is done, what comes next, and what is in the way.
 A field Plicea does not know is kept, and so is what the header holds. An entry that is not changed keeps the lines a person gave it. A line of a description that starts with `## ` is written `\## `. A time or a rule that cannot be read, an entry that ends before it starts, and a colour that is none of these are rows in the Problems.
 
 The day a week starts on, the view and what is searched for are how a person looks at a calendar, and never in the file: the first is a setting of the tool ([settings-schema.json](../src/tools/adp-users/knowledge-calendar/0.0.1/settings-schema.json)).
+
+### 19.4 A Values Compass: values that are weighed two by two
+
+A Values Compass (`adp/knowledge-values-compass`) is one `<name>.adp` file, which says what it is and holds the document:
+
+```yaml
+id: dm4wibe9sbg79d90vaekjegpy
+name: "What guides me"
+kind: adp/knowledge-values-compass@0.0.1
+scale: "choice"
+reflect: 5
+values:
+  - { id: 3hnqtpu4oguyfqwj3zy699r82, name: Courage, lacking: Cowardice, excess: Recklessness }
+  - { id: 5zf8yvvdo7u6y39idokshfrui, name: Honesty }
+comparisons:
+  - { id: 2kqxa0tzychl9fz1l3feyj0ph, from: 3hnqtpu4oguyfqwj3zy699r82, to: 5zf8yvvdo7u6y39idokshfrui, by: more, because: "Without it courage serves nobody." }
+```
+
+| Key | What it holds |
+| --- | --- |
+| `scale` | What a comparison asks: `choice`, which of the two matters more, or `degrees`, also whether by much |
+| `reflect` | How many of the most valued are thought through as virtues, from 1 to 20 |
+| `values[]` | What is weighed, in their order round the compass, each with its `description`, and as a virtue what there is where there is too little of it (`lacking`) and too much (`excess`), the `situation` in which it counts and an `example`; all of these may be left out |
+| `comparisons[]` | An answer: `to` matters more than `from`, `by` as much as `more` or `much` says; they matter as much where it is `equal`, and `skipped` is no answer yet. `because` says why |
+
+Where a value stands, how many comparisons are left and which answers contradict each other is worked out and never written. A comparison that names a value that is not there, or two of the same values, is a warning in the Problems. Answers that contradict each other are none: the compass shows them in red and lists them.
 
 ## 20. An image: a picture file as it is
 
