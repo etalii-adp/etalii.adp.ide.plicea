@@ -1,0 +1,9 @@
+timeline: 1
+elements:
+  - { id: 4gg12yuk1yucbm4t19xo83vdv, label: "European Parliament asks for 16", begin: 2025-11-26, row: 0 }
+  - { id: 5ldu2r91h2bmcpoyotdw8tcrz, label: "eSafety asks 1,427 children", begin: 2025-11-10, end: 2025-12-09, row: 2 }
+  - { id: 2d6b8jc42493302i5frb2jodf, label: "Australia: no account under 16", begin: 2025-12-10, row: 1 }
+  - { id: bjh2gsj3chotwlo5xpynmy034, label: "eSafety asks them again", begin: 2026-06-15, end: 2026-08-15, row: 2 }
+  - { id: 1h896cx75fqb3ah97ssoi3jto, label: "EU plan: on your own from 15", begin: 2026-09-17, row: 0 }
+  - { id: 0rknx421hx0unu9af08o3lhme, label: "One year in Australia", begin: 2026-12-10, row: 1 }
+connections: []

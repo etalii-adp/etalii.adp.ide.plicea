@@ -1,0 +1,17 @@
+variables:
+  - { id: 8uwyq2n23ioh1ol7k4ndu9irz, name: "A flat no", x: 300, y: 120 }
+  - { id: 68cpyf7dlaejkzpl9fhoa2owk, name: "Done in secret", x: 700, y: 120 }
+  - { id: 4li3r7ub88mmumcp024hyxd2f, name: "What Ruth knows", x: 700, y: 430 }
+  - { id: 0u0tchcy4m6idei3jg28tqwmx, name: "Ruth’s worry", x: 300, y: 430 }
+  - { id: e5qi26gq73lkc7x1nv54srs4p, name: Trust, x: 1000, y: 275 }
+  - { id: d3t3me7wpw4filuai0hdpg77w, name: "Looking at it together", x: 700, y: -60 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "-" }
+  - { from: 2, to: 3, sign: "-" }
+  - { from: 3, to: 0, sign: "+" }
+  - { from: 1, to: 4, sign: "-" }
+  - { from: 2, to: 4, sign: "+" }
+  - { from: 5, to: 1, sign: "-" }
+loops:
+  - { id: dzz1p1frsxr67olqyc3apw49x, name: "The harder the no", type: R, x: 564, y: 290, members: [8uwyq2n23ioh1ol7k4ndu9irz, 68cpyf7dlaejkzpl9fhoa2owk, 4li3r7ub88mmumcp024hyxd2f, 0u0tchcy4m6idei3jg28tqwmx] }
