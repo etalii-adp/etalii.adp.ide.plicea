@@ -31,6 +31,13 @@ export const pressesOf = (keys: string): string[][] =>
       }
       return parts;
     });
+/* The keys of a command with Shift held as well, as those that go the other way: a press that has Shift already has
+   no other way, and is left out. */
+export const withShift = (keys: string): string =>
+  pressesOf(keys)
+    .filter(press => !press.includes('Shift'))
+    .map(press => ['Shift', ...press].join('+'))
+    .join(', ');
 /* A command of two presses of one key in a row, as "D D" (Jupyter's delete): the press, where the keys are such a pair.
    The scope that has such a command answers it, with twice() below; a menu shows the pair as it is written. */
 export const twicePressOf = (keys: string): string | undefined => {
@@ -168,8 +175,8 @@ export const runKeyed = (entries: readonly KeyedEntry[], event: KeyboardEvent | 
 export const SHIFT_TWICE = 'Shift Shift';
 
 interface Listening {
-  /* the commands of the IDE: the lines of its menus */
-  readonly global: () => readonly KeyedEntry[];
+  /* the commands of the IDE: the lines of its menus, for the key press they are asked for */
+  readonly global: (event?: KeyboardEvent) => readonly KeyedEntry[];
   /* opens the menu of a scope at a point of the page */
   readonly open: (entries: readonly KeyedEntry[], x: number, y: number) => void;
   /* whether a dialog has the keys now */
@@ -239,7 +246,7 @@ export function listenKeys({ global, open, blocked, popup }: Listening): void {
     /* while a menu is open its keys are its own, and the IDE's commands that are pressed with Ctrl or Alt, as Undo, still
        run, as the commands of what the menu is of do not */
     if (popup()) {
-      if ((event.ctrlKey || event.metaKey || event.altKey) && runKeyed(global(), event)) {
+      if ((event.ctrlKey || event.metaKey || event.altKey) && runKeyed(global(event), event)) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -279,7 +286,7 @@ export function listenKeys({ global, open, blocked, popup }: Listening): void {
     if (typing && fieldKeeps(event)) {
       return;
     }
-    if (runKeyed(global(), event)) {
+    if (runKeyed(global(event), event)) {
       take();
     }
   });

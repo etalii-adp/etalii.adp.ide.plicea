@@ -17,10 +17,11 @@ import { GIT, fetched, mine, search, signOut, signsOut } from './titlebar/titleb
 import { openRuns, runChosen, showRuns, stopChosen } from '../app/runs';
 import { setTheme, setVar } from '../../prefs';
 import { resetLayout } from './docks';
-import { keyScope, listenKeys } from '../../keys';
+import { keyScope, listenKeys, withShift } from '../../keys';
 import { EDITS, editEntries } from '../edits';
 import { KEYS } from '../../keys/default-keys';
 import { undo } from '../undo';
+import { openSwitcher } from '../documents/switcher';
 import { present } from '../../../../platform/present';
 
 /* true while an answer of the storage takes long enough to say so */
@@ -292,7 +293,7 @@ export function mountTitlebar(): void {
   /* every group of the document area takes them, as the document area is split into groups (splits.ts) */
   keyScope({ commands: () => editEntries(EDITS.map(([command]) => command)) })($('#editors'));
   listenKeys({
-    global: () => [
+    global: event => [
       /* Undo and Redo ask the history itself, which the Edit menu may not have heard of yet, as right after a change */
       {
         label: 'Undo',
@@ -308,10 +309,26 @@ export function mountTitlebar(): void {
           undo(true);
         },
       },
+      /* the Switcher stays open while the keys it was asked for with are held, so it is told of the press */
+      {
+        label: 'Switcher',
+        shortcut: KEYS.switcher,
+        action: () => {
+          openSwitcher(true, event);
+        },
+      },
       ...Object.values(shownMenus())
         .flat()
         .filter(entry => !(entry && entry !== '-' && 'label' in entry && ['Rename', 'Move'].includes(entry.label))),
       { label: 'Rollback', shortcut: KEYS.rollback, action: () => gitPart()?.rollbackSelected() },
+      /* last, so that a command that has these keys of its own goes before */
+      {
+        label: 'Switcher Backwards',
+        shortcut: withShift(KEYS.switcher),
+        action: () => {
+          openSwitcher(false, event);
+        },
+      },
     ],
     open: (entries, x, y) => {
       menu(entries as MenuEntry[], x, y);
