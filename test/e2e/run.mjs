@@ -4461,10 +4461,14 @@ await test('git: the difference of a file is a tab of the editor, its history a 
     atStart.bars.length === 2 && atStart.wider && atStart.bars.every(left => left === 0),
     `side by side there are not two scrollbars that can move a long line across: ${JSON.stringify(atStart)}`,
   );
+  /* also where the difference is drawn again before the scrollbar said that it was moved, as it says so a frame later */
   await page
     .locator('#doc .diff .ac-bar')
     .first()
-    .evaluate(bar => (bar.scrollLeft = 80));
+    .evaluate(bar => {
+      bar.scrollLeft = 80;
+      document.querySelector('#tabs .on').click();
+    });
   await page.waitForFunction(() =>
     [...document.querySelectorAll('#doc .diff .ac-bar')].every(bar => bar.scrollLeft === 80),
   );
