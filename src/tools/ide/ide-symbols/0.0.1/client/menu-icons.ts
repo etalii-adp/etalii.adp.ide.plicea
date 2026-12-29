@@ -66,7 +66,7 @@ const RULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^Appearance\b/, 'palette'],
   [/^Change Icon\b/, 'palette'],
   [/^(Full Screen)\b/, 'full-screen'],
-  [/^(Restore Default Layout|Next View)\b/, 'window'],
+  [/^(Restore Default Layout|Next View|Switcher)\b/, 'window'],
   [/^Animate\b/, 'motion'],
   [/^(Logical Structure)\b/, 'list'],
   [/^(File System)\b/, 'folder'],

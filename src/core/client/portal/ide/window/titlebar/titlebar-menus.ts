@@ -32,6 +32,7 @@ import { goingEntries } from '../../tools/compare/merge';
 import { personal } from '../../../../../storage';
 import { $, draw } from '../../../dom';
 import { editorTabsEntries, oneGroup } from '../../documents/splits';
+import { openSwitcher } from '../../documents/switcher';
 import { sharing } from '../../sharing';
 import { pagePortal } from '../portal';
 import { PAGES } from '../../dialogs/layered/setting';
@@ -167,6 +168,13 @@ const menus = (): Record<string, MenuEntry[]> => ({
   Navigate: [
     { label: 'Search Everywhere', shortcut: KEYS.search, action: search },
     { label: 'Go to Item by ID' },
+    {
+      label: 'Switcher',
+      shortcut: KEYS.switcher,
+      action: () => {
+        openSwitcher();
+      },
+    },
     {
       label: 'Select Open Document in Explorer',
       action: () => {
