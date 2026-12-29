@@ -7449,6 +7449,8 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await page.reload();
   await ready(page);
   await openTool(page, 'Technologies');
+  /* as at first, the rows may be drawn a moment after the table */
+  await page.locator('#doc tbody tr').first().waitFor();
   assert(
     (await shownRows()).includes('Heat pumps') &&
       (await shownRows()).length === 9 &&
@@ -7554,6 +7556,20 @@ await test('editing: the relations between knowledge tables are worked with, as 
   await openTool(page, 'Risks');
   /* the gestures of a clone (test/e2e/tables.mjs, "relations"), on the tables the online version holds */
   await relationsOfRisks(page, {});
+});
+
+await test('editing: the list of a relation that is opened before the other table was read is filled once it is', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=slow:1500');
+  await openTool(page, 'Risks');
+  const cell = page.locator(`#doc tbody tr[data-el="r.${RISKS.hype}"] [data-c="${RISKS.threatens}"]`);
+  await cell.click();
+  const list = page.locator('body > .km-choose');
+  await list.waitFor();
+  const offered = async () => (await list.locator('.mi').allInnerTexts()).map(words => words.trim());
+  assert((await offered()).length === 0, `the other table was read already: ${await offered()}`);
+  await page.waitForFunction(() => document.querySelectorAll('body > .km-choose .mi').length === 4);
+  assert((await offered()).includes('Pilot starts'), `the list offers: ${await offered()}`);
 });
 
 /* a rollup (Peter, 2026-12-16): a new property asks what it fetches, what it shows of each and a calculation, and

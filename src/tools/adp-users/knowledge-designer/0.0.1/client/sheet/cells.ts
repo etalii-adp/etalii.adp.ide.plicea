@@ -235,7 +235,8 @@ export function usePicker({
   const [ticked, tick] = useState(holds);
   const [made, add] = useState<readonly Choice[]>([]);
   const asked = query.trim().toLowerCase();
-  const every = [...lines, ...made];
+  /* what was made here is among the lines once its table is drawn with it */
+  const every = [...lines, ...made.filter(one => !lines.some(line => line.id === one.id))];
   const found = every.filter(line => line.label.toLowerCase().includes(asked));
   const exact = every.some(line => line.label.trim().toLowerCase() === asked);
   /* the lines as they stand under the search: the one that empties the cell, those that were found, the one that makes */
