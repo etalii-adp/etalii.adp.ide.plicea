@@ -2,6 +2,7 @@
    the projects), what each owner's service finds is listed together, a run's results are given to the tests they are of
    by their full names, a test no file says is listed once it ran, and Run Failed asks each owner to run only the tests
    of its own that failed. */
+import type { KindName } from '../../../../../core/platform/shapes';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
@@ -11,14 +12,14 @@ import { standIn } from '../../../../../../test/support/stand-in';
 
 const { discover, ownersOf, projectsAt, resultsAt, runTests, tookAt } = tests;
 
-const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
-const area = item('area', 'area', null);
-const meters = item('meters', 'rustsln', area);
-const crates = item('crates', 'group', area);
-const readings = item('readings', 'rustproj', crates);
-const loose = item('loose', 'group', null);
-const cli = item('cli', 'rustproj', loose);
-const service = item('service', 'rustproj', loose);
+const item = (id: string, kind: KindName, parent: Item | null): Item => ({ id, name: id, kind, parent });
+const area = item('area', 'structure-area', null);
+const meters = item('meters', 'code-rust-solution', area);
+const crates = item('crates', 'structure-group', area);
+const readings = item('readings', 'code-rust-project', crates);
+const loose = item('loose', 'structure-group', null);
+const cli = item('cli', 'code-rust-project', loose);
+const service = item('service', 'code-rust-project', loose);
 
 const PATH = 'crates/readings/Cargo.toml';
 const FILE = 'crates/readings/src/lib.rs';

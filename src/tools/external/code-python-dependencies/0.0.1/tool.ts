@@ -17,20 +17,21 @@ import type {
 
 /* what its functions of the agent begin with, what Settings > Tools call it, and the file it keeps of each item */
 export const named = {
-  name: 'pythondependencies',
-  label: 'Python Dependencies',
+  name: 'code-python-dependencies',
+  formerly: ['pythondependencies'],
+  label: 'Python dependencies',
   keeps: '.dependencies.adp',
 } as const satisfies ToolNamed;
 
 /* the kinds it adds its view to, and the library whose diagram it is */
 export const needs = [
-  { tool: 'source-python', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-python-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-python-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-python', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dependencies', range: '>=0.0.1 <1.0.0' },
+  { tool: 'source-python' },
+  { tool: 'code-python-solution' },
+  { tool: 'code-python-project' },
+  { tool: 'structure-group' },
+  { tool: 'structure-area' },
+  { tool: 'library-python' },
+  { tool: 'library-dependencies' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what it reaches beyond the project's files: Python, by each name it goes by and that of the virtual environment, whose own
@@ -58,7 +59,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: 'Python Dependencies',
+  label: 'Python dependencies',
   kinds: [
     'adp/code-python-solution',
     'adp/code-python-project',

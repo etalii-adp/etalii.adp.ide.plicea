@@ -55,9 +55,9 @@ const TREND_KEYS = {
     maximum: 4,
     description: 'How many phases it shows from the peak on: 1 peak, 2 trough, 3 slope, 4 plateau; 4 where none.',
   },
-  peakEnd: { type: 'string', description: 'The month its peak ends; "" for phases of equal length.' },
-  troughEnd: { type: 'string', description: 'The month its trough ends; "" for phases of equal length.' },
-  slopeEnd: { type: 'string', description: 'The month its slope ends; "" for phases of equal length.' },
+  peak_end: { type: 'string', description: 'The month its peak ends; "" for phases of equal length.' },
+  trough_end: { type: 'string', description: 'The month its trough ends; "" for phases of equal length.' },
+  slope_end: { type: 'string', description: 'The month its slope ends; "" for phases of equal length.' },
   tags: { type: 'array', items: { type: 'string' }, description: 'Its tags, by which the graph is filtered.' },
   description: { type: 'string', description: 'What it is about; "" for none.' },
   link: LINK,
@@ -68,7 +68,7 @@ const TRIGGER_KEYS = {
   link: LINK,
 } as const;
 /* the months of a trend that may be taken away */
-const ENDS = ['peakEnd', 'troughEnd', 'slopeEnd'] as const;
+const ENDS = { peak_end: 'peakEnd', trough_end: 'troughEnd', slope_end: 'slopeEnd' } as const;
 
 const trendOf = (doc: Doc, named: string): number =>
   namedIn(
@@ -111,9 +111,9 @@ function setTrend(trend: HypeGraphTrend, args: Args): void {
   }
   trend.row = numberArg(args, 'row', true) ?? trend.row;
   trend.phases = numberArg(args, 'phases', true) ?? trend.phases;
-  for (const end of ENDS) {
-    if (typeof args[end] === 'string') {
-      trend[end] = monthArg(args, end);
+  for (const [said, end] of Object.entries(ENDS)) {
+    if (typeof args[said] === 'string') {
+      trend[end] = monthArg(args, said);
     }
   }
   if (args.tags !== undefined) {
@@ -165,7 +165,7 @@ export function describe(doc: Doc): string {
     ...doc.trends.map(one =>
       [
         `- "${one.name}"${idOf(one)}: ${one.start} to ${one.stop}, row ${one.row}, ${one.phases} phases`,
-        ...ENDS.map(end => (one[end] ? `, ${end} ${one[end]}` : '')),
+        ...Object.entries(ENDS).map(([said, end]) => (one[end] ? `, ${said} ${one[end]}` : '')),
         one.tags?.length ? `; tags: ${one.tags.join(', ')}` : '',
         one.description ? `; ${one.description}` : '',
         one.link ? `; leads to item ${one.link}` : '',

@@ -6,5 +6,5 @@ import { REPOSITORY } from '../../../../../core/platform/kind';
 import { view } from './view';
 
 export const tool = {
-  adds: [{ kind: REPOSITORY, way: 'history', view, added: 'Git History', guests: true }],
+  adds: [{ kind: REPOSITORY, way: 'history', view, added: 'Git history', guests: true }],
 } satisfies ToolClient;

@@ -3,9 +3,10 @@
    agent form where it has one, else its kind, as dotnet_project_debug_start, and given the item beside what the call
    takes. Each is held to its parameters before it runs (tools.ts, wrongArgs), and is handed what its tool may reach for
    the person the agent works for, as a call of its page is (tool-host.ts). */
+import type { KindName } from '../../../platform/shapes';
 import { agentFormOf } from '../../../loader/service/agents';
 import { userTools } from '../../../loader/set';
-import { toolOf } from '../../../platform/kind';
+import { functionsOf, toolOf } from '../../../platform/kind';
 import type { ToolCalls } from '../../../platform/service/tool-call';
 import type { ToolServiceHost } from '../../../platform/service/tool-service';
 import { Refused } from '../../../storage/backend';
@@ -38,7 +39,7 @@ function elementAt(disk: Disk, path: string): Node {
 
 /* what the kinds of these types are called */
 const kindsOf = (types: readonly string[] | undefined): string | undefined =>
-  types?.map(type => userTools().kinds.find(one => `adp/${one.called}` === type)?.label ?? type).join(' or ');
+  types?.map(type => userTools().kinds.find(one => `adp/${one.name}` === type)?.label ?? type).join(' or ');
 
 /** The functions the calls of the tools' services make, on the items of a project's disk; hostOf hands a call what its
     tool may reach for an item, and shown are the types of the items in focus or at hand, whose tools' functions are always shown. */
@@ -52,15 +53,16 @@ export function callTools(
 ): AgentTool[] {
   const typeOf = (node: Node): string => toolOf(disk.kind(node)?.type ?? '');
   return Object.entries<ToolCalls>(userTools().calls ?? {}).flatMap(([type, calls]) => {
-    const kind = userTools().kinds.find(one => `adp/${one.called}` === type);
+    const kind = userTools().kinds.find(one => `adp/${one.name}` === type);
     /* a tool without a kind answers for the items it was added to (Item.tools), and is named after what it is called */
     const added = kind ? undefined : userTools().added?.[type];
-    const tool = kind ?? (added && { called: type.replace(/^adp\//, ''), name: added.name });
-    if (!tool) {
+    if (!kind && !added) {
       return [];
     }
-    const named = agentFormOf(type)?.name ?? tool.name;
-    const label = kind?.label ?? added?.label ?? tool.name;
+    const tool = { name: type.replace(/^adp\//, '') as KindName };
+    const named =
+      agentFormOf(type)?.name ?? (added ? functionsOf(added) : type.replace(/^adp\//, '').replaceAll('-', '_'));
+    const label = kind?.label ?? added?.label ?? type;
     /* one that serves files by their endings (ToolNamed.serves) answers for the project, with no item named: for the
        element the file or folder it is asked about is, or is in */
     const serves = !!added?.serves?.length;

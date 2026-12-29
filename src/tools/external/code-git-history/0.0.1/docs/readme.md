@@ -1,4 +1,4 @@
-# Git History
+# Git history
 
 Shows the history of a Git repository as a living picture: its folders and files as a graph, and the people who worked on it flying to the files they add, change and delete, from the first commit until now. It is inspired by [Gource](https://gource.io), but it is a view you work with in Plicea rather than a film.
 
@@ -6,7 +6,7 @@ Shows the history of a Git repository as a living picture: its folders and files
 
 ## Adding it to a repository
 
-Right-click a Git repository in the Explorer, choose **Add Tool** and then **Git History**. A repository is the project itself, or a link to another repository; which one it is, and what is in it, does not matter. The view **History** then stands among the views at the top right of the document panel. **Remove Tool** takes it away again. Only the name of the tool is kept, in the `.adp` of the item; the repository itself is never changed.
+Right-click a Git repository in the Explorer, choose **Add Tool** and then **Git history**. A repository is the project itself, or a link to another repository; which one it is, and what is in it, does not matter. The view **History** then stands among the views at the top right of the document panel. **Remove Tool** takes it away again. Only the name of the tool is kept, in the `.adp` of the item; the repository itself is never changed.
 
 ## What you see
 
@@ -44,7 +44,7 @@ Panning or zooming starts **Manual** by itself; any other button takes the pictu
 
 ## With others
 
-The guests of a collaboration on the item the tool was added to see its Git History too, and play, pan and zoom it for themselves. They look at it only: your repository is not sent to them.
+The guests of a collaboration on the item the tool was added to see its Git history too, and play, pan and zoom it for themselves. They look at it only: your repository is not sent to them.
 
 ## With the agent
 

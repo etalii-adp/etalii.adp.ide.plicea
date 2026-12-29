@@ -5,11 +5,11 @@ import type { Protocol } from '../../../../libraries/library-network-client/0.0.
 
 export const protocol: Protocol = {
   type: 'adp/network-client-grpc',
-  kind: 'netgrpc',
-  label: 'gRPC Client',
+  kind: 'network-client-grpc',
+  label: 'gRPC client',
   agent: 'grpc_client',
   about:
-    'A gRPC Client holds saved calls of the methods of gRPC services: each the address of a service, a method, its messages in JSON and its metadata, and the checks that say when its answer is valid. What a message is made of is asked of the service, or read from a .proto text where the service does not say it. List the methods with suggest before you add a call.',
+    'A gRPC client holds saved calls of the methods of gRPC services: each the address of a service, a method, its messages in JSON and its metadata, and the checks that say when its answer is valid. What a message is made of is asked of the service, or read from a .proto text where the service does not say it. List the methods with suggest before you add a call.',
   fields: [
     {
       key: 'address',

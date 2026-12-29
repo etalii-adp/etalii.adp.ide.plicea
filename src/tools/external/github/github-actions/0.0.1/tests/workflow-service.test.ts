@@ -77,7 +77,7 @@ test('the agent reads a workflow as its events, jobs and steps, and every functi
 
 test('the agent adds a job with its steps, changes them and takes them away, and the rest of the file stays', () => {
   const added = after(RELEASE, 'add_job', {
-    id: 'tell',
+    job: 'tell',
     name: 'Tell the team',
     needs: ['production'],
     steps: [{ name: 'Say it', run: 'echo "Released"' }],
@@ -119,7 +119,7 @@ test('a mistake of the agent is answered in words and changes nothing', () => {
   assert.throws(() => run(RELEASE, 'change_step', { job: 'release', step: 9, name: 'X' }), /which has 2 steps/);
   assert.throws(() => run(RELEASE, 'change_job', { job: 'outputs', needs: ['production'] }), /wait/);
   assert.throws(() => run(RELEASE, 'change_job', { job: 'release' }), /Nothing was changed/);
-  assert.throws(() => run(RELEASE, 'add_job', { id: 'release', steps: [{ run: 'ls' }] }));
+  assert.throws(() => run(RELEASE, 'add_job', { job: 'release', steps: [{ run: 'ls' }] }));
 });
 
 test('a job is linked by an id kept on the line of links, and takes the name it gets elsewhere', () => {

@@ -1,4 +1,4 @@
-/* The Python Dependencies tool: what its reader finds in programs that make their classes by hand, and in those of FastAPI,
+/* The Python dependencies tool: what its reader finds in programs that make their classes by hand, and in those of FastAPI,
    dependency-injector and injector. The Python of the computer reads the source; nothing of the packages is installed or
    run. */
 import assert from 'node:assert/strict';

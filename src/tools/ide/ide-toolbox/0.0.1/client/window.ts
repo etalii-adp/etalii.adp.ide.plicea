@@ -121,7 +121,7 @@ export const kindEntries = (kinds: readonly KindName[]): ToolboxEntry[] =>
     colour: present(page().kinds.of[kind], 'page().kinds.of[kind]').colour,
   }));
 /* the kind an entry of kindEntries stands for */
-export const kindOf = (entry: string): KindName => entry.slice(5);
+export const kindOf = (entry: string): KindName => entry.slice(5) as KindName;
 
 const entryOf = (id: string): ToolboxEntry | undefined =>
   offer?.groups.flatMap(group => group.entries).find(entry => entry.id === id);

@@ -9,11 +9,11 @@ const BODY = { key: 'send', is: ['json', 'text', 'xml'] } as const;
 
 export const protocol: Protocol = {
   type: 'adp/network-client-rest',
-  kind: 'netrest',
-  label: 'REST API Client',
+  kind: 'network-client-rest',
+  label: 'REST API client',
   agent: 'rest_client',
   about:
-    'A REST API Client holds saved requests to REST APIs: each a method and an address with its parameters, headers, cookies, authorization and body, and the checks that say when its answer is valid.',
+    'A REST API client holds saved requests to REST APIs: each a method and an address with its parameters, headers, cookies, authorization and body, and the checks that say when its answer is valid.',
   fields: [
     {
       key: 'method',

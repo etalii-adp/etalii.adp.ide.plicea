@@ -8,7 +8,7 @@ import { PALETTE } from '../document';
 import { colourOf } from '../client/objects/letters';
 import { leading, nth, present } from '../../../../../core/platform/present';
 
-/* the token the surface of a drawing has as its colour (.sc in src/tools/adp-users/knowledge-scribbles/0.0.1/client/tools.css) */
+/* the token the surface of a drawing has as its colour (.sc in src/tools/adp-users/knowledge-scribbles/0.0.1/client/view.css) */
 const SURFACE = 'editor';
 /* how far a colour has to stand out from the surface: what a line of a drawing needs to be seen (WCAG 1.4.11) */
 const LEAST = 3;

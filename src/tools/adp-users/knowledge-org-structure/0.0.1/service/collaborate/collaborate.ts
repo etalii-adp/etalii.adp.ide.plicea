@@ -8,7 +8,7 @@ import { form as disk } from '../../disk/disk';
 
 export const form: Sharing = kit =>
   kit.jsonForm<OrgDocument, OrgObject>({
-    kind: 'orgchart',
+    kind: 'knowledge-org-structure',
     fileKind: 'adp/knowledge-org-structure@0.0.1',
     called: 'organization structure',
     lines: ORG_LINES,

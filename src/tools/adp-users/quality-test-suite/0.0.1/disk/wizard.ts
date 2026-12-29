@@ -28,16 +28,16 @@ export const wizard = {
       elements: [
         group(
           'Tests',
-          ['testsuite'],
+          ['quality-test-suite'],
           [
             begun(
               'Unit tests',
-              'testsuite',
+              'quality-test-suite',
               suite('A task needs a title', 'A task is late once its day has passed', 'A task is finished only once'),
             ),
             begun(
               'Integration tests',
-              'testsuite',
+              'quality-test-suite',
               suite('A task that is added is there after a restart', 'What nobody knows is answered as not found'),
             ),
           ],
@@ -55,11 +55,11 @@ export const wizard = {
       elements: [
         group(
           'Tests',
-          ['testsuite'],
+          ['quality-test-suite'],
           [
             begun(
               'End-to-end tests',
-              'testsuite',
+              'quality-test-suite',
               suite(
                 'Somebody adds a task and sees it',
                 'Somebody finishes a task',

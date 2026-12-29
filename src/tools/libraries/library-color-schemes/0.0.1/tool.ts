@@ -9,9 +9,9 @@ import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../..
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): its row in the settings is drawn with the tool kit, an .icls file is XML, and a sample shows as the text
    editor shows a text */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell' },
+  { tool: 'library-xml' },
+  { tool: 'library-designers' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what Settings > Tools call it */

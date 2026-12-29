@@ -4,6 +4,7 @@ export interface NeedSaid {
   range: string;
   optional?: true;
 }
+export const USUAL_RANGE: string;
 export function needsIn(text: string): NeedSaid[];
 export function runsOnIn(text: string): string[] | undefined;
 export function statementOf(folder: string): string;

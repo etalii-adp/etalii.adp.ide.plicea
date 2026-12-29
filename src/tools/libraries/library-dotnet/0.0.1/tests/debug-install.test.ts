@@ -1,5 +1,5 @@
 /* Which release of netcoredbg is downloaded for a system, and the version netcoredbg says it is (debug-install.ts). The
-   download itself is tested with the settings of programs (test/unit/programs.test.ts). */
+   download itself is tested with the settings of programs (src/tools/ide/ide-io/0.0.1/tests/programs.test.ts). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { debuggerAsset, debuggerVersion } from '../debug-install';

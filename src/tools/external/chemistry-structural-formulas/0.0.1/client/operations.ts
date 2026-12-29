@@ -1,6 +1,6 @@
 /* What a way of the Toolbox does where it is used on the plane: on an atom, on a bond, on an empty place, and from an
    atom dragged to another atom or to an empty place, as the structure editors chemists use do it (format/edit.ts says
-   each operation). Each answers what the designer selects afterwards, or null where the way does nothing there. */
+   each operation). Each answers what the diagram selects afterwards, or null where the way does nothing there. */
 import { addAtom, bondAtoms, nextOrder, removeParts, setCharge, setElement, setStereo, sprout } from '../format/edit';
 import { bondBetween, bondsOf, type Structure } from '../format/model';
 import type { Point } from '../format/layout';

@@ -21,7 +21,7 @@ export function fileOf(
   if (text && !isAdp(kind)) {
     return { read: text.read, write: document => text.write(document) };
   }
-  const identity = { ...IDENTITY, kind: kind ? `adp/${kind.called}@${version}` : '' };
+  const identity = { ...IDENTITY, kind: kind ? `adp/${kind.name}@${version}` : '' };
   return {
     read: written => {
       const read = form.read(written);

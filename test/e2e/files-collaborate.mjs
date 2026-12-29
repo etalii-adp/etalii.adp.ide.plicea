@@ -27,8 +27,8 @@ async function until(holds, what) {
 const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`);
 const view = (page, label) => page.locator('#split, body').getByText(label, { exact: true }).first();
 
-/* the host opens an item, writes its file where one is given, and shares it with a guest; the test then has both */
-async function test(name, { folders, item, file, shows }, body) {
+/* the host opens an item, writes its file where one is given and shows it the way it is drawn, and shares it with a guest; the test then has both */
+async function test(name, { folders, item, file, way = 'Designer', shows }, body) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) {
     return;
   }
@@ -58,7 +58,7 @@ async function test(name, { folders, item, file, shows }, body) {
       await host.keyboard.press(`${KEYS.mod}+a`);
       await host.keyboard.insertText(file);
       await quiet(host);
-      await view(host, 'Designer').click();
+      await view(host, way).click();
     }
     await shows(host).waitFor();
     await row(host, item).click({ button: 'right' });
@@ -185,6 +185,7 @@ await test(
   {
     folders: ['Chemistry'],
     item: 'Energy carriers',
+    way: 'Diagram',
     file: `<cml xmlns="http://www.xml-cml.org/schema">\n${['He', 'Ne', 'Ar', 'Kr']
       .map(
         (element, at) =>

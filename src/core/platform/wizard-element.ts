@@ -1,3 +1,5 @@
+import type { KindName } from './shapes';
+
 /* What a tool brings to the New Project wizard (etalii.adp spec 110, FR-005), in the disk/wizard.ts of its
    folder: the technology options it is chosen by, the languages it names projects and files in, and the recipes it
    makes of the answers. Whatever is no tool's stays in the wizard itself: the sizes, the questions, the steps and the
@@ -6,12 +8,12 @@
    the recipe. */
 export interface WizardElement {
   name: string;
-  kind: string;
+  kind: KindName;
   /* its name on disk, where that is not made from its name */
   file?: string;
   icon?: string;
   /* the kinds it takes, where it is a level */
-  accepts?: string[];
+  accepts?: KindName[];
   children?: WizardElement[];
   /* what its file says, with the lines and words that depend on what was chosen (service/catalogue/templates.ts):
      the document of a folder that is kept as one, and else what a new item of its kind starts with */
@@ -30,7 +32,7 @@ export interface WizardTemplate {
   folder: string;
   /* the kinds of its files and folders that their names do not say, and the tools added to them, by their paths; the
      template itself is '' */
-  kinds?: Readonly<Record<string, string>>;
+  kinds?: Readonly<Record<string, KindName>>;
   tools?: Readonly<Record<string, readonly string[]>>;
   /* what its builds leave behind in it, as the patterns of a .gitignore: a folder as 'obj/' */
   ignores?: readonly string[];

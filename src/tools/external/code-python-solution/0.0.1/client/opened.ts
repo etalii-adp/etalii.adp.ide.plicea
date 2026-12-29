@@ -29,9 +29,9 @@ import type { PyprojectBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
 
 /** The type the service of the tool is called by, for what it tells of running programs. */
-export const TYPE = `adp/${kind.called}`;
+export const TYPE = `adp/${kind.name}`;
 /** The kind of the projects a solution holds. */
-const PROJECT_KIND = 'pyproj';
+const PROJECT_KIND = 'code-python-project';
 
 /** The pages of the designer, in the order of their tabs. */
 export const PAGES = ['Members', 'Dependencies'] as const;

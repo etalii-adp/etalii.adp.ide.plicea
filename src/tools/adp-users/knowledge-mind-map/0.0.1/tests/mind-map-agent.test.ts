@@ -44,7 +44,11 @@ test('the agent reads a map as an outline, and adds nodes under any node, each w
   assert.equal(present(nodeAt(doc, 'r.1.0'), "nodeAt(doc, 'r.1.0')").colour, 'teal');
   assert.equal(present(nodeAt(doc, 'r.1.0'), "nodeAt(doc, 'r.1.0')").note, 'First');
   assert.ok(ids(doc.root), 'every node it answers has an id');
-  assert.equal(present(READS.mindmap, 'READS.mindmap')(doc), undefined, 'the mind map reads what it answers');
+  assert.equal(
+    present(READS['knowledge-mind-map'], "READS['knowledge-mind-map']")(doc),
+    undefined,
+    'the mind map reads what it answers',
+  );
   assert.equal(added.label, 'Add Plan');
   const many = present(
     run(doc, 'add_nodes', { parent: 'who', texts: ['Users', 'Support'] }).document,

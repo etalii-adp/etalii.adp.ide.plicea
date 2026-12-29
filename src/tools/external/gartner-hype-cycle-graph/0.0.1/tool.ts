@@ -2,14 +2,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'hypegraph',
-  called: 'gartner-hype-cycle-graph',
-  formerly: ['knowledge-hype-cycle-graph'],
+  name: 'gartner-hype-cycle-graph',
+  formerly: ['hypegraph', 'knowledge-hype-cycle-graph'],
   label: 'Gartner hype cycle graph',
   icon: 'hypegraph',
   colour: 'orange',
   stored: '.ghg',
-  tool: 'hypegraph',
+  tool: 'gartner-hype-cycle-graph',
   word: 'Diagram',
   files: true,
   areas: ['Knowledge management'],
@@ -28,14 +27,14 @@ export const at = 420;
 export const offered = 6;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-properties' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-links' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

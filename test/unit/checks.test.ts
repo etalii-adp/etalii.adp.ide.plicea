@@ -20,6 +20,7 @@ import {
   generatedIn,
 } from '../../scripts/checks.mjs';
 import { foldersIn, MOST_FILES } from '../../scripts/checks-folders.mjs';
+import { goneIn, placesOf } from '../../scripts/checks-paths.mjs';
 import { keysIn } from '../../scripts/checks-keys.mjs';
 import { lazyIn } from '../../scripts/checks-lazy.mjs';
 import { testsIn } from '../../scripts/checks-tests.mjs';
@@ -563,13 +564,13 @@ test('a declaration of a tool that the storage reads imports nothing of a page',
 
 test("the code that is no one tool's names no tool that can be taken away", () => {
   const named = [
-    { name: 'datastore', folder: 'platform-data-store', type: 'adp/platform-data-store' },
-    { name: 'page', folder: 'web-page', type: 'adp/web-page' },
+    { name: 'platform-data-store', folder: 'platform-data-store', type: 'adp/platform-data-store' },
+    { name: 'web-page', folder: 'web-page', type: 'adp/web-page' },
   ];
   const names = (file: string, text: string, allowed = {}): string[] =>
     kindNamesIn({ [file]: text }, named, allowed).map(one => one.replace(/, of the tool.*$/, ''));
-  assert.deepEqual(names('src/core/service/workspace/project.ts', "const a = 'datastore';\n"), [
-    'src/core/service/workspace/project.ts:1: names datastore',
+  assert.deepEqual(names('src/core/service/workspace/project.ts', "const a = 'platform-data-store';\n"), [
+    'src/core/service/workspace/project.ts:1: names platform-data-store',
   ]);
   assert.deepEqual(names('src/core/service/workspace/project.ts', "const a = 'adp/platform-data-store';\n"), [
     'src/core/service/workspace/project.ts:1: names adp/platform-data-store',
@@ -577,22 +578,22 @@ test("the code that is no one tool's names no tool that can be taken away", () =
   assert.deepEqual(names('src/core/client/x.ts', "import { a } from '../../tools/adp-users/web-page/client/view';\n"), [
     'src/core/client/x.ts:1: names web-page',
   ]);
-  /* an ordinary word is a kind only where it is used as one */
+  /* an ordinary word is no kind: what a kind is called has its hyphens */
   assert.deepEqual(names('src/core/client/x.ts', "const a = 'page';\n"), []);
-  assert.deepEqual(names('src/core/client/x.ts', "if (item.kind === 'page') go();\n"), [
-    'src/core/client/x.ts:1: names page',
+  assert.deepEqual(names('src/core/client/x.ts', "if (item.kind === 'web-page') go();\n"), [
+    'src/core/client/x.ts:1: names web-page',
   ]);
-  assert.deepEqual(names('src/core/client/x.ts', "const a = { accepts: ['group', 'page'] };\n"), [
-    'src/core/client/x.ts:1: names page',
+  assert.deepEqual(names('src/core/client/x.ts', "const a = { accepts: ['structure-group', 'web-page'] };\n"), [
+    'src/core/client/x.ts:1: names web-page',
   ]);
   /* the folder of a tool is its own, and a comment says what it likes */
-  assert.deepEqual(names('src/tools/adp-users/web-page/client/view.ts', "const a = 'datastore';\n"), []);
-  assert.deepEqual(names('src/core/client/x.ts', "/* 'datastore' */\n"), []);
+  assert.deepEqual(names('src/tools/adp-users/web-page/client/view.ts', "const a = 'platform-data-store';\n"), []);
+  assert.deepEqual(names('src/core/client/x.ts', "/* 'platform-data-store' */\n"), []);
   /* what checks.names.json allows passes, and an exception no longer needed is reported */
-  const allowed = { 'src/core/client/x.ts': { names: ['datastore'], reason: 'r' } };
-  assert.deepEqual(names('src/core/client/x.ts', "const a = 'datastore';\n", allowed), []);
+  const allowed = { 'src/core/client/x.ts': { names: ['platform-data-store'], reason: 'r' } };
+  assert.deepEqual(names('src/core/client/x.ts', "const a = 'platform-data-store';\n", allowed), []);
   assert.deepEqual(names('src/core/client/x.ts', 'const a = 1;\n', allowed), [
-    'checks.names.json: src/core/client/x.ts no longer names datastore; take it off the list',
+    'checks.names.json: src/core/client/x.ts no longer names platform-data-store; take it off the list',
   ]);
 });
 
@@ -1172,4 +1173,22 @@ test('what looks like a key to a service is found, and data and names that do no
   }
   assert.deepEqual(keysIn(`-----BEGIN ${'PRIVATE KEY'}-----`).length, 1);
   assert.deepEqual(keysIn("'AAEAEAARAB' + 'IAEAASABMAFAAVABYAFAAWABcA'; AKIA; ghp_token"), []);
+});
+
+test('a path that a document or a comment names is there, and what is made or is another repository has is left', () => {
+  const there = placesOf(['src/core/platform/order.ts', 'docs/tools.md']);
+  const gone = (file: string, text: string): string[] => goneIn(file, text, there);
+  assert.match(
+    nth(gone('docs/a.md', 'One.\n\nRead `src/core/platform/kinds.ts`.'), 0),
+    /^docs\/a\.md:3: names src\/core\/pl/,
+  );
+  assert.equal(gone('src/a.ts', '/* as docs/old.md says */').length, 1);
+  for (const text of [
+    '/* src/core/platform/order.ts, src/core/platform/order, src/core/ and docs/tools.md */',
+    "const at = 'src/core/gone.ts';",
+    "/* src/tools/<set>/<tool>/tool.ts, src/tools/*, etalii.adp's docs/terminology.md, src/core/storage/gen/a.ts */",
+    '/* https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md, src/main.rs */',
+  ]) {
+    assert.deepEqual(gone('src/a.ts', text), [], text);
+  }
 });

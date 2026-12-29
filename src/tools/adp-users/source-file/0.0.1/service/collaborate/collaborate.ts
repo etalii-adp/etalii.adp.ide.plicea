@@ -3,4 +3,4 @@
    shared is one of these too. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.sourceForm('srcfile', 'adp/source-file@0.0.1', 'Source file');
+export const form: Sharing = kit => kit.sourceForm('source-file', 'adp/source-file@0.0.1', 'Source file');

@@ -1,4 +1,4 @@
-/* The GLB Model: what a new model starts with is a .glb file with nothing wrong in it, its checks say what is wrong in
+/* The GLB model: what a new model starts with is a .glb file with nothing wrong in it, its checks say what is wrong in
    a file, and the agent changes the model in the file. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -41,8 +41,8 @@ test('the agent reads a new model and renames a node of it, in the .glb file', (
   const doc = agent.read(newExampleFile());
   assert.match(agent.describe(doc), /- nodes\/0 "Crate"/);
   const done = present(
-    agent.functions.find(one => one.name === 'rename'),
-    'rename',
+    agent.functions.find(one => one.name === 'rename_part'),
+    'rename_part',
   ).run(doc, { part: 'nodes/0', name: 'Box' }, {}) as { document?: typeof doc };
   const file = agent.write(present(done.document, 'document'), newExampleFile());
   assert.equal(new TextDecoder().decode(bytesOf(file).subarray(0, 4)), 'glTF');

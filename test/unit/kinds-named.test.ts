@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const NAMES = ['doc', 'htmldoc'];
+const NAMES = ['doc', 'document-html'];
 /* folders of the tools, which say what their kinds are */
 const TOOLS = ['src/tools/adp-users/', 'src/tools/libraries/', 'src/tools/languages/', 'src/tools/external/'];
 /* a line that names a kind as data: the elements of a recipe */

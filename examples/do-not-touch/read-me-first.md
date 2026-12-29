@@ -22,4 +22,4 @@ The solution targets .NET 10, so building, testing and running need the .NET 10 
 
 ## How it was made
 
-The program, its people and the ferries are made up, and were written with Claude for the video. There the project is cloned with a history of 473 commits, which the Git History view plays; this copy starts without it.
+The program, its people and the ferries are made up, and were written with Claude for the video. There the project is cloned with a history of 473 commits, which the Git history view plays; this copy starts without it.

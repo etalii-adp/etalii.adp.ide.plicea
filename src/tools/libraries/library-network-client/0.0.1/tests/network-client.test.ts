@@ -10,8 +10,8 @@ import { addRequest, copyRequest, moveRequest, setVariable } from '../format/edi
 import { findingsOf } from '../format/findings';
 import { judged, valueAt } from '../format/rules';
 import { filled, withoutSecrets } from '../format/variables';
-import { judgingOf } from '../backend/judging';
-import { bodyOf } from '../backend/sockets';
+import { judgingOf } from '../service/judging';
+import { bodyOf } from '../service/sockets';
 import { one } from './client-host';
 import { asText } from '../../../../../core/platform/texts/as-text';
 import { nth } from '../../../../../core/platform/present';
@@ -19,7 +19,7 @@ import { nth } from '../../../../../core/platform/present';
 /* a protocol as small as one can be */
 const protocol: Protocol = {
   type: 'adp/network-client-rest',
-  kind: 'netrest',
+  kind: 'network-client-rest',
   label: 'Client',
   agent: 'client',
   about: 'A client.',

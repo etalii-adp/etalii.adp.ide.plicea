@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { blocksOf, blocksWithin, shownOfBlock } from '../client/blocks';
 import { nth, present } from '../../../../../core/platform/present';
 import type { Shown } from '../client/blocks/shapes';
-import { treeOf } from '../client/blocks/tree';
+import { treeOf } from '../format/tree';
 import { textOf, writeBlock } from '../client/blocks/writing';
 
 const CORPUS = [

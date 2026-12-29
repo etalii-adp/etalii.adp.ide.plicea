@@ -2,4 +2,4 @@
    own, so that two who type in two places keep both. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.sourceForm('sparqlquery', 'adp/data-query-sparql@0.0.1', 'SPARQL query');
+export const form: Sharing = kit => kit.sourceForm('data-query-sparql', 'adp/data-query-sparql@0.0.1', 'SPARQL query');

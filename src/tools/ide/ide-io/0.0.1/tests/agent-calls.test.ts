@@ -84,7 +84,7 @@ test('the calls the agent may make are functions on an item of their kind, named
   assert.match(ran.said, /result 4/, ran.said);
   assert.match(ran.step ?? '', /: run$/);
 
-  await assert.rejects(run.run({ item: 'project0000000000000000000', script: 'start' }), /is no Node\.JS Project/);
+  await assert.rejects(run.run({ item: 'project0000000000000000000', script: 'start' }), /is no Node\.js project/);
   await assert.rejects(run.run({ item: 'gone', script: 'start' }), /No item has the id "gone"/);
 });
 

@@ -1,4 +1,4 @@
-# Agent Behavior Modelling examples
+# Agent behavior modelling examples
 
 Five behavior models: the instructions of chat agents written as behavior trees. Each `.md` is the instruction file the agent reads; the tree is the bulleted list under its heading Behavior.
 
@@ -10,4 +10,4 @@ Five behavior models: the instructions of chat agents written as behavior trees.
 | `bug-fixer/` | Bug fixer | The agentic loop: a Repeat until inside an Only while that keeps the change in scope; a Delegate that links another behavior file |
 | `research-assistant/` | Research assistant | A Do together of three Delegates as sub-agents; a Repeat until as an evaluator loop; and a `layout:` block in its `.adp`, which lowers the root's children, and everything beneath them, below their computed height |
 
-The four in folders are copied unchanged from the examples of the standalone IDE's Agent Behavior Modelling diagram (`src/diagrams/agent-behavior-modelling/examples` of etalii.adp.ide.standalone), with the registration (`.adp`) that names the diagram beside each, so the same files open in both. A registration holds nothing but where nodes were dragged to; a model without one opens too, and the registration is written the first time a node is dragged. These examples were written for ADP: a behavior tree written as an agent's Markdown instructions is a notation ADP defines, so no published corpus of it exists.
+The four in folders are copied unchanged from the examples of the standalone IDE's Agent behavior modelling diagram (`src/diagrams/agent-behavior-modelling/examples` of etalii.adp.ide.standalone), with the registration (`.adp`) that names the diagram beside each, so the same files open in both. A registration holds nothing but where nodes were dragged to; a model without one opens too, and the registration is written the first time a node is dragged. These examples were written for ADP: a behavior tree written as an agent's Markdown instructions is a notation ADP defines, so no published corpus of it exists.

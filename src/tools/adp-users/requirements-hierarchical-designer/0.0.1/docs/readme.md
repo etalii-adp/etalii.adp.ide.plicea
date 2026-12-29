@@ -1,6 +1,6 @@
-# Hierarchical Requirement Designer
+# Hierarchical requirement designer
 
-A designer for the requirements of one subject: the parts of the subject as items, and the requirements in them, on one page that reads from left to right. It is the Hierarchical Requirement Designer of ADP, as the standalone IDE has it, with the same page and the same files.
+A designer for the requirements of one subject: the parts of the subject as items, and the requirements in them, on one page that reads from left to right. It is the Hierarchical requirement designer of ADP, as the standalone IDE has it, with the same page and the same files.
 
 ![The requirements of a web shop: its items as boxes at the left, each with its requirements and further items to its right](hierarchical-requirement-designer.png)
 

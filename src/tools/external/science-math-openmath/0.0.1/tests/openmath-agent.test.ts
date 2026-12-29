@@ -138,7 +138,10 @@ test('terms are replaced, defined, put back and renamed, and the sheet is arrang
     "run(doc, 'add_branch', { from: 's2', popcorn: '$z ^ 2 + 1...",
   );
   assert.equal(readSheet(doc, notations).sheet.cards.length, 3);
-  doc = present(run(doc, 'remove', { ids: ['c2'] }).document, "run(doc, 'remove', { ids: ['c2'] }).document");
+  doc = present(
+    run(doc, 'remove_parts', { parts: ['c2'] }).document,
+    "run(doc, 'remove_parts', { parts: ['c2'] }).document",
+  );
   assert.equal(readSheet(doc, notations).sheet.cards.length, 2);
 });
 
@@ -151,7 +154,7 @@ test('what is wrong in what was asked is refused with why', () => {
   );
   assert.throws(() => run(doc, 'add_step', { after: 'nothing', popcorn: '1' }), /No card or step has the id "nothing"/);
   assert.throws(() => run(doc, 'replace_term', { step: 's1', term: '9.9', popcorn: '1' }), /no term at 9\.9/);
-  assert.throws(() => run(doc, 'remove', { ids: ['zz'] }), /Nothing has the id zz/);
+  assert.throws(() => run(doc, 'remove_parts', { parts: ['zz'] }), /Nothing has the id zz/);
 });
 
 test('a card is labelled, numbered and marked, and a frame retitled, sized and collapsed', () => {

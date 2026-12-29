@@ -1,4 +1,4 @@
-/* The notation of the OpenMath Designer (format/notations.ts over library-math/notation.ts, etalii.adp spec 122, part C):
+/* The notation of the OpenMath designer (format/notations.ts over library-math/notation.ts, etalii.adp spec 122, part C):
    every object of the carried dictionaries' examples and formal properties turns into the tree it is drawn as and back
    into the same object; every symbol of the official dictionaries has a form of its own; and what a person types means
    what it says. */

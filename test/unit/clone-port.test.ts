@@ -59,7 +59,7 @@ test('calls, refusals and changes cross a port, and the page’s side opens with
   const added = await wire.call(Solution.method.add, {
     projectId: projects.lastOpenedId,
     parentId: pipelines,
-    kind: 'pipeline',
+    kind: 'data-pipeline',
   });
   assert.ok(events.some(e => e.store === 'Solution'));
   const no = await wire

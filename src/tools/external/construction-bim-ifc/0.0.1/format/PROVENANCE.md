@@ -1,4 +1,4 @@
-# What the BIM Model is made of
+# What the BIM model is made of
 
 `schema-names.ts` and the `names-*.ts` beside it hold the names of the entities, attributes and value types of IFC2x3, IFC4 and IFC4x3, as buildingSMART International publishes them (ISO 16739-1). They were listed once with the Python package [ifcopenshell](https://pypi.org/project/ifcopenshell/) 0.9.0, which reads the published schemas; no code of it is used or shipped, and neither are the texts of the schemas.
 

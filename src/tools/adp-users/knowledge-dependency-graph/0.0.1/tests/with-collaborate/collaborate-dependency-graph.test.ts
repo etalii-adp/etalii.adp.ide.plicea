@@ -38,7 +38,7 @@ const sharedOf = (doc: DependencyDocument, before?: ReturnType<typeof dependency
   dependencySharedOf(ordersOf, doc, before);
 
 test('a dependency graph is its objects and back, and one whose ids cannot be shared gets new ones', () => {
-  assert.equal(sharedFormOf('depgraph')?.fileKind, 'adp/knowledge-dependency-graph@0.0.1');
+  assert.equal(sharedFormOf('knowledge-dependency-graph')?.fileKind, 'adp/knowledge-dependency-graph@0.0.1');
   const shared = sharedOf(graph());
   assert.deepEqual(dependencyDocOf(shared), graph());
   assert.deepEqual(
@@ -110,7 +110,12 @@ test('Undo of a move puts the node back where it was', () => {
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const GRAPH = standIn<Item>({ id: 'deps000000', name: 'Dependencies', kind: 'depgraph', parent: ROOT });
+const GRAPH = standIn<Item>({
+  id: 'deps000000',
+  name: 'Dependencies',
+  kind: 'knowledge-dependency-graph',
+  parent: ROOT,
+});
 
 function page(start: unknown) {
   const room = new Room();

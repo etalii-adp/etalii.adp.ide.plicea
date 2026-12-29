@@ -17,7 +17,7 @@ import { ENDED, STARTED, nodeCalls, type Built, type WorkStarted } from '../publ
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const WINDOWS = process.platform === 'win32';
-const tool = { kind: { called: 'component-tscript' }, io: { commands: ['node', 'npm', 'pnpm', 'yarn'] } };
+const tool = { kind: { name: 'component-tscript' }, io: { commands: ['node', 'npm', 'pnpm', 'yarn'] } };
 const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 const PATH = process.env.PATH;
 let bin = '';

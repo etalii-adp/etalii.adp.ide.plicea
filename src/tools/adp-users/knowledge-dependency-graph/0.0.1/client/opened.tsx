@@ -265,14 +265,14 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
                   ) : (
                     <>
                       <span
-                        class="km-anchor l"
+                        class="deps-anchor l"
                         title="Drag to a node that depends on this one"
                         onPointerDown={event => {
                           connect(event, i, false);
                         }}
                       />
                       <span
-                        class="km-anchor r"
+                        class="deps-anchor r"
                         title="Drag to a node this one depends on"
                         onPointerDown={event => {
                           connect(event, i, true);

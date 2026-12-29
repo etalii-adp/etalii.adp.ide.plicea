@@ -1,5 +1,5 @@
 /* What a structural formula offers the agent: it reads the molecules in words, with their formula, atoms and bonds by
-   their ids, and every function changes the file through the edits the designer makes; a mistake in what was asked is
+   their ids, and every function changes the file through the edits the diagram makes; a mistake in what was asked is
    refused with why. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -81,13 +81,13 @@ test('rings, groups, removals, arranging and titles go through the same edits', 
   );
   assert.equal(present(moleculesOf(titled)[0], 'moleculesOf(titled)[0]').title, 'Phenol');
   const flipped = present(
-    run(titled, 'arrange', { molecule: 'Phenol', how: 'flip_horizontal' }).document,
-    "run(titled, 'arrange', { molecule: 'Phenol', how: 'flip_h...",
+    run(titled, 'arrange_molecule', { molecule: 'Phenol', how: 'flip_horizontal' }).document,
+    "run(titled, 'arrange_molecule', { molecule: 'Phenol', how: 'flip_h...",
   );
   assert.equal(formulaOf(present(moleculesOf(flipped)[0], 'moleculesOf(flipped)[0]')), 'C6H6O');
   const gone = present(
-    run(titled, 'remove', { molecules: ['Phenol'] }).document,
-    "run(titled, 'remove', { molecules: ['Phenol'] }).document",
+    run(titled, 'remove_elements', { molecules: ['Phenol'] }).document,
+    "run(titled, 'remove_elements', { molecules: ['Phenol'] }).document",
   );
   assert.equal(moleculesOf(gone).length, 0);
 });

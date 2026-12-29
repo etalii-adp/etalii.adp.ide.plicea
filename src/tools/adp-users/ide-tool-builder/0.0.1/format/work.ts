@@ -72,8 +72,10 @@ export interface KnownTool {
   readonly tool: string;
   readonly version: string;
   readonly folder: string;
-  /** the name of its kind, where it has one, which no other tool may have */
-  readonly kind?: string;
+  /** whether it is a kind of item */
+  readonly kind?: true;
+  /** what the names of its agent functions begin with, where it has any, which those of no other tool may */
+  readonly says?: string;
   readonly about: string;
   /** what it offers other tools: its public files */
   readonly faces: readonly string[];

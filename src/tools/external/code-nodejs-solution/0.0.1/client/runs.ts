@@ -1,12 +1,12 @@
 /* The run configurations a Node.js solution offers the run widget of the title bar, as WebStorm offers a package.json's:
    Install, which installs the dependencies of every package of it, Build, which runs its build script, and each
    other script of its own package.json (start, dev). Its packages offer their own scripts (the Node.js Project's runs),
-   and its tests are run by Node.JS Tests where a person added it. */
+   and its tests are run by Node.js tests where a person added it. */
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { nodeOf, scriptRuns } from '../../../../libraries/library-nodejs/0.0.1/client/public';
 import { kind } from '../tool';
 
-const TYPE = `adp/${kind.called}`;
+const TYPE = `adp/${kind.name}`;
 const GROUP = 'Node.js Solutions';
 
 export const runs = (items: readonly Item[], host: ToolHost): RunConfiguration[] =>

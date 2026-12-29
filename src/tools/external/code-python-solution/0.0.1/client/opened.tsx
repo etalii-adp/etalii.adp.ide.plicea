@@ -1,6 +1,6 @@
 /* What a Python solution's designer looks like: the bar of actions at the top, the tabs of its pages under it (Members,
    Dependencies), and the page that is chosen as tables and forms. Everything this draws is worked out in
-   opened.ts (usePythonSolution); the bar, the dependencies and the output are library-python's, which the Python Project
+   opened.ts (usePythonSolution); the bar, the dependencies and the output are library-python's, which the Python project
    shows too. */
 import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';

@@ -1,4 +1,4 @@
-/* The BIM Model (src/tools/external/construction-bim-ifc):
+/* The BIM model (src/tools/external/construction-bim-ifc):
    node test/e2e/bim-model.mjs
 
    The operations building of the Atlas Platform, an IFC file: its storeys and elements at the left and on the plan; a

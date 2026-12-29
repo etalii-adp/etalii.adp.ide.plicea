@@ -115,7 +115,7 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
   return { label, steps: written(sheet), answer: { message: `Colour saved in ${sheet.path}` } };
 }
 
-/* The tools added to an element, as the .NET XUnit Tests to a solution (Peter, 2026-12-20): the ways they add to its
+/* The tools added to an element, as the .NET xUnit tests to a solution (Peter, 2026-12-20): the ways they add to its
    kind show on it alone. Kept where its colour is: a folder's in its own .adp, a file's in its entry. A file that is an
    .adp of its own takes none. One step of the level's Undo, as every change of an .adp is. */
 export async function setTools(

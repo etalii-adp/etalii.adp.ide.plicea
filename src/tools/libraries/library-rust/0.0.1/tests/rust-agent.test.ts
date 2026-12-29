@@ -23,7 +23,7 @@ const cargo = (() => {
   }
 })();
 const skip = cargo ? false : 'needs cargo';
-const tool = { kind: { called: 'code-rust-solution' }, io: { commands: ['cargo'] } };
+const tool = { kind: { name: 'code-rust-solution' }, io: { commands: ['cargo'] } };
 const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 const CRATE = 'readings/Cargo.toml';
 const FILES: Readonly<Record<string, string>> = {

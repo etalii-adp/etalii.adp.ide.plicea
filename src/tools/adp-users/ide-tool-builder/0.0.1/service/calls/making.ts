@@ -20,9 +20,6 @@ async function empty(host: ToolServiceHost, folder: string): Promise<void> {
   }
 }
 const folderWith = ({ base }: Work, doc: BuilderDocument): string => (base ? `${base}/` : '') + codeFolder(doc);
-const kindNames = (tools: readonly KnownTool[]): Map<string, string> =>
-  new Map(tools.flatMap(one => (one.kind ? [[`adp/${one.tool}`, one.kind] as const] : [])));
-
 export const start_code: ToolCall<{ fill?: boolean }, Changed> = {
   title: 'Start the code of the tool',
   arguments: {
@@ -41,9 +38,7 @@ export const start_code: ToolCall<{ fill?: boolean }, Changed> = {
       await empty(host, work.folder);
     }
     const { texts } = await filesIn(host, work.folder);
-    const start = Object.entries(startFiles(work.doc, kindNames(await knownTools(host)))).filter(
-      ([path]) => texts[path] === undefined,
-    );
+    const start = Object.entries(startFiles(work.doc)).filter(([path]) => texts[path] === undefined);
     await write(host, 'Start the Code of the Tool', work.folder, Object.fromEntries(start));
     return {
       folder: work.folder,

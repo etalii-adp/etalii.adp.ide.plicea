@@ -158,10 +158,10 @@ export const cardFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'remove',
+    'remove_parts',
     'Removes cards, steps or frames; a card whose last step goes, goes, and a frame that goes leaves its cards.',
     {
-      ids: {
+      parts: {
         type: 'array',
         items: { type: 'string' },
         minItems: 1,
@@ -169,9 +169,9 @@ export const cardFunctions: ReadonlyArray<AgentFunction<Doc>> = [
         description: 'Cards, steps or frames, by their ids.',
       },
     },
-    ['ids'],
+    ['parts'],
     (doc, args) => {
-      const ids = textsArg(args, 'ids');
+      const ids = textsArg(args, 'parts');
       return changed(doc, 'Remove', sheet => {
         const unknown = ids.filter(
           id => !cardOf(sheet, id) && !stepOf(sheet, id) && !sheet.frames.some(frame => frame.id === id),

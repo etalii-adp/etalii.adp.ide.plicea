@@ -1,5 +1,5 @@
 /* A structural formula shared with others: it is shared as the text of its file, so what two people change at once in
-   different molecules both lands, each as the edit the designer or the agent made. */
+   different molecules both lands, each as the edit the diagram or the agent made. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formOfSharing } from '../../../../../base/collaborate/0.0.1/service/forms';
@@ -29,7 +29,7 @@ const run = (text: string, name: string, args: Record<string, unknown>): string 
 
 test('two people changing different molecules at once both keep what they changed', () => {
   const chemistry = formOfSharing(form);
-  assert.equal(chemistry.kind, 'structural-formula');
+  assert.equal(chemistry.kind, 'chemistry-structural-formulas');
   const two = run(run(newEmptyFile(), 'add_molecule', { smiles: 'CCO', title: 'Ethanol' }), 'add_molecule', {
     smiles: 'O',
     title: 'Water',

@@ -1,4 +1,4 @@
-/* What the HTML document draws beside the rich view's look (document-markdown/view.css): the document is shown
+/* What the HTML document draws beside the rich view's look (ide/css/rich.css): the document is shown
    on a sheet of its own colours, so its own style reads as it would in a browser. */
 .htmldoc-wrap {
   display: contents;

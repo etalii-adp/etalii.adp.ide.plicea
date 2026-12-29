@@ -14,7 +14,7 @@ import type {
 import { requested, socketTo } from '../../network';
 
 const HERE = 'Plicea on your own computer calls it.';
-const nameOf = (tool: ToolDeclaring): string => tool.kind?.called ?? tool.named?.label ?? 'A tool';
+const nameOf = (tool: ToolDeclaring): string => tool.kind?.name ?? tool.named?.label ?? 'A tool';
 
 async function readTo(answer: Response, most: number): Promise<{ body: Uint8Array; cut: boolean }> {
   const reader = answer.body?.getReader();

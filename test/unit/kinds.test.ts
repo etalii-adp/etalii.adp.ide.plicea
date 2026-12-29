@@ -27,7 +27,7 @@ const headingOf = (family: string): string => HEADINGS[family] ?? nth(family, 0)
 
 const code = (text: string): string => '`' + text + '`';
 /* a file of the File System view is the one kind that is neither a container nor kept by a rule of its own */
-const isFile = (kind: (typeof KINDS)[number]): boolean => kind.name === 'file';
+const isFile = (kind: (typeof KINDS)[number]): boolean => kind.name === 'structure-file';
 /* how an element of a kind is kept, and what it opens in */
 const keptAs = (kind: (typeof KINDS)[number]): string =>
   isFile(kind)

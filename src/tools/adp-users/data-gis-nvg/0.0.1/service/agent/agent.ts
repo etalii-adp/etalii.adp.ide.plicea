@@ -244,11 +244,11 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'remove_element',
     'Removes an element, a group with what it holds, by its key.',
-    { key: KEY },
-    ['key'],
+    { element: KEY },
+    ['element'],
     (before, args) => {
       const document = readable(before);
-      const key = textArg(args, 'key');
+      const key = textArg(args, 'element');
       elementAt(document, key);
       return { document: applied(before, removed(document, key)), said: `Removed ${key}.`, label: 'Remove element' };
     },
@@ -257,7 +257,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     'set_attribute',
     'Sets one attribute of an element, such as its label, symbol, modifiers or style, or removes it where no value is given.',
     {
-      key: KEY,
+      element: KEY,
       name: {
         type: 'string',
         enum: ['label', 'symbol', 'modifiers', 'style', 'uri'],
@@ -265,10 +265,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       },
       value: { type: 'string', description: 'Its new value; where none is given, the attribute is removed.' },
     },
-    ['key', 'name'],
+    ['element', 'name'],
     (before, args, context) => {
       const document = readable(before);
-      const key = textArg(args, 'key');
+      const key = textArg(args, 'element');
       const name = textArg(args, 'name');
       if (!['label', 'symbol', 'modifiers', 'style', 'uri'].includes(name)) {
         throw new Error('name is label, symbol, modifiers, style or uri.');
@@ -289,7 +289,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     'set_modifier',
     `Sets one text modifier of an element's symbol, or removes it where no value is given. The modifiers, by their letters: ${MODIFIER_FIELDS.map(one => `${one.letter} ${one.label}${KINDS[one.input.kind]}`).join(', ')}.`,
     {
-      key: KEY,
+      element: KEY,
       modifier: {
         type: 'string',
         enum: MODIFIER_FIELDS.map(one => one.letter),
@@ -301,10 +301,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           'Its new value, as text: a number for a number, a date-time group as 151200ZDEC2026 for a date and a time, one of the listed values for a choice; where none is given, the modifier is removed.',
       },
     },
-    ['key', 'modifier'],
+    ['element', 'modifier'],
     (before, args) => {
       const document = readable(before);
-      const key = textArg(args, 'key');
+      const key = textArg(args, 'element');
       const letter = textArg(args, 'modifier');
       const field = modifierField(letter);
       if (!field) {

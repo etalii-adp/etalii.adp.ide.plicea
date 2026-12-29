@@ -75,7 +75,7 @@ export const checks: FindingChecks = ({ text }) => findingsOf(text);
 const COLLABORATE = `/* How @NAME@ is shared by a collaboration: as text, so that two people who type at once keep what both typed. */
 import type { Sharing } from @'../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.textForm('@SHORT@', 'adp/@TOOL@@@VERSION@', @Q_NAME@);
+export const form: Sharing = kit => kit.textForm('@TOOL@', 'adp/@TOOL@@@VERSION@', @Q_NAME@);
 `;
 
 const AGENT = `/* What @NAME@ offers the agent: the text, and the functions that write it as a person does in the editor. */

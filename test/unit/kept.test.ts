@@ -100,14 +100,14 @@ test('every document of the example is kept and read back as what its tool read'
   }
   for (const tool of [
     'flow',
-    'onto',
-    'schema',
-    'page',
-    'rdl-report',
-    'jrxml-report',
+    'data-ontology',
+    'data-schema',
+    'web-page',
+    'reporting-rdl',
+    'reporting-jrxml',
     'form',
     'check',
-    'markdown',
+    'document-markdown',
     'code',
   ]) {
     assert.ok(tools.has(tool), `no document of the example is of the tool ${tool}`);
@@ -117,22 +117,22 @@ test('every document of the example is kept and read back as what its tool read'
 test('a document that is an .adp of its own is its file as it is, of every kind that is kept that way: no tool of one is read as JSON', () => {
   const own = catalogue().kinds.filter(kind => isOwnAdp(kind) && kind.tool);
   assert.deepEqual(own.map(kind => kind.name).sort(), [
-    'cascade',
-    'knowledgetable',
-    'netgrpc',
-    'netrest',
-    'netstructure',
-    'nettcp',
-    'netudp',
-    'netws',
-    'nodestructure',
-    'orgchart',
-    'pdf',
-    'ruststructure',
-    'sankey',
+    'code-net-project-structure',
+    'code-nodejs-project-structure',
+    'code-rust-project-structure',
+    'document-pdf',
+    'knowledge-cascading-dependency-graph',
+    'knowledge-designer',
+    'knowledge-org-structure',
+    'knowledge-scribbles',
+    'network-client-grpc',
+    'network-client-rest',
+    'network-client-tcp',
+    'network-client-udp',
+    'network-client-websockets',
+    'network-snmp',
+    'process-sankey',
     'scene-story',
-    'scribbles',
-    'snmp',
   ]);
   for (const kind of own) {
     const starts = starterOf(kind.name, 'New one');

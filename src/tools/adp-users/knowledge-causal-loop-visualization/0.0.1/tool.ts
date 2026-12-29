@@ -4,17 +4,19 @@
 import type { ToolDiscovery, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const needs = [
-  { tool: 'knowledge-causal-loop', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'knowledge-causal-loop' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what Settings > Tools call it, what its function of the agent begins with, and the kind it works on */
 export const label = 'Causal loop visualization';
 export const named = {
-  name: 'causalloopvisualization',
+  name: 'knowledge-causal-loop-visualization',
+  formerly: ['causalloopvisualization'],
+  says: 'causalloopvisualization',
   label,
   answers: ['adp/knowledge-causal-loop'],
 } as const satisfies ToolNamed;

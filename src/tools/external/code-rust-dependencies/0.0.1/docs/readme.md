@@ -1,8 +1,8 @@
-# Rust Dependencies
+# Rust dependencies
 
 A Dependencies view for Rust: a diagram of how a program is put together with dependency injection, with which struct answers for which trait, what each of them takes, how long it lives, and which of them are never used together.
 
-It is a tool you add where you want to see it: choose Add Tool > Rust Dependencies in the context menu of a folder, a Rust solution, a Rust project or a Rust file, and the item shows Dependencies beside its other views. Remove Tool takes it away again.
+It is a tool you add where you want to see it: choose Add Tool > Rust dependencies in the context menu of a folder, a Rust solution, a Rust project or a Rust file, and the item shows Dependencies beside its other views. Remove Tool takes it away again.
 
 ![The dependencies of the Smart Meter Hub, with one of its tariffs chosen](code-rust-dependencies.png)
 

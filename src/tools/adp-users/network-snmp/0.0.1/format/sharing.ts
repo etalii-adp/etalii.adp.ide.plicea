@@ -1,4 +1,4 @@
-/* How a document of SNMP Devices is shared by a collaboration (spec 102): each device, watched value, setting, kept
+/* How a document of SNMP devices is shared by a collaboration (spec 102): each device, watched value, setting, kept
    reading and object of a MIB file an object of its own, known by its id, and the version of the form one more, so that
    two people who work on two settings change two objects. Each keeps its place in its list by a number (collaborate's
    order). No password is in the document, so none is shared. Nothing here draws. */
@@ -163,15 +163,15 @@ export const sharingOf =
   (text: TextForm<SnmpDocument>): Sharing =>
   kit =>
     kit.jsonForm<SnmpDocument, SnmpObject>({
-      kind: 'snmp',
+      kind: 'network-snmp',
       fileKind: 'adp/network-snmp@0.0.1',
-      called: 'SNMP Devices',
+      called: 'SNMP devices',
       lines,
       isDocument: isSnmpDocument,
       empty: emptyDocument,
       sharedOf: (doc, before) => sharedOf(kit.ordersOf, doc, before),
       docOf,
       rewrite: needsIds,
-      wrong: 'SNMP Devices has devices, and what is watched and set of them.',
+      wrong: 'SNMP devices has devices, and what is watched and set of them.',
       text,
     });

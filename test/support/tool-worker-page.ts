@@ -7,7 +7,7 @@ async function made(): Promise<(args: object) => Promise<unknown>> {
   const storage = new Storage(await backendFor('browser', ''));
   await storage.projects.load();
   const project = await storage.open(storage.projects.lastOpenedId);
-  const { item: note } = await project.solution.add(project.solution.root, 'testnote');
+  const { item: note } = await project.solution.add(project.solution.root, 'test-note');
   return args => project.tools.call(note.id, 'work', args);
 }
 const ready = made();

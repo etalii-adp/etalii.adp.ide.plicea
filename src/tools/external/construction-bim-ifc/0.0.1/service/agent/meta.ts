@@ -1,4 +1,4 @@
-/* What each function of the BIM Model tells the agent beside its name, description and parameters
+/* What each function of the BIM model tells the agent beside its name, description and parameters
    (src/core/platform/service/agent.ts, AgentFunctionMeta): its title, what calling it does, and when to use it. */
 import type { AgentFunctionMeta } from '../../../../../../core/platform/service/agent';
 
@@ -42,8 +42,8 @@ export const metas: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: changes,
     when: 'Give a formula where the measure should follow a parameter, and a value where it should not.',
     examples: [
-      { id: '120', measure: 'Height', formula: 'WallHeight' },
-      { id: '120', measure: 'Thickness', value: 0.3 },
+      { element: '120', measure: 'Height', formula: 'WallHeight' },
+      { element: '120', measure: 'Thickness', value: 0.3 },
     ],
   },
   move_elements: { title: 'Move elements', effect: { does: 'changes' } },
@@ -52,7 +52,7 @@ export const metas: Readonly<Record<string, AgentFunctionMeta>> = {
   set_corners: { title: 'Set the corners of a slab, a flat roof or a room', effect: changes },
   copy_elements: { title: 'Copy elements', effect: { does: 'adds' } },
   remove_elements: { title: 'Remove elements or storeys', effect: { does: 'removes' } },
-  rename: { title: 'Rename an element, a storey, a type or a material', effect: changes },
+  rename_element: { title: 'Rename an element, a storey, a type or a material', effect: changes },
   set_colour: { title: 'Set the colour of an element or a material', effect: changes },
   add_storey: { title: 'Add a storey', effect: { does: 'adds' }, examples: [{ name: 'First floor', elevation: 3 }] },
   set_elevation: { title: 'Set how high a storey lies', effect: changes },
@@ -75,8 +75,8 @@ export const metas: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: changes,
     when: 'Use parameters for what the building is changed by: every measure with a formula that names one follows it.',
     examples: [
-      { name: 'WallHeight', value: 2.8 },
-      { name: 'WindowHeight', formula: 'WallHeight - 1.4' },
+      { parameter: 'WallHeight', value: 2.8 },
+      { parameter: 'WindowHeight', formula: 'WallHeight - 1.4' },
     ],
   },
   rename_parameter: { title: 'Rename a parameter', effect: { does: 'changes' } },
@@ -84,7 +84,7 @@ export const metas: Readonly<Record<string, AgentFunctionMeta>> = {
   set_property: {
     title: 'Set a property of an element or a type',
     effect: changes,
-    examples: [{ id: '120', set: 'Pset_WallCommon', name: 'FireRating', text: 'F60' }],
+    examples: [{ element: '120', set: 'Pset_WallCommon', property: 'FireRating', text: 'F60' }],
   },
   remove_property: { title: 'Remove a property', effect: { does: 'removes' } },
   add_material: { title: 'Add a material', effect: { does: 'adds' }, examples: [{ name: 'Brick', colour: '#a5563c' }] },

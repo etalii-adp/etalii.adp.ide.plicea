@@ -18,16 +18,21 @@ import {
 } from '../../../../core/platform/kind';
 
 /* what its functions of the agent begin with, and what Settings > Tools call it */
-export const named = { name: 'githistory', label: 'Git History' } as const satisfies ToolNamed;
+export const named = {
+  name: 'code-git-history',
+  formerly: ['githistory'],
+  says: 'githistory',
+  label: 'Git history',
+} as const satisfies ToolNamed;
 
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-properties' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-io' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
@@ -42,7 +47,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: 'Git History',
+  label: 'Git history',
   kinds: [REPOSITORY],
 } as const satisfies ToolAddedTo;
 

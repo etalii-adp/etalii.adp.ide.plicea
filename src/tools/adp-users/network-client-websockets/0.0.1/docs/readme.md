@@ -1,6 +1,6 @@
-# WebSocket Client
+# WebSocket client
 
-A WebSocket Client keeps the messages you send to a service over a WebSocket, sends them, and says whether what comes back is valid by the checks you give.
+A WebSocket client keeps the messages you send to a service over a WebSocket, sends them, and says whether what comes back is valid by the checks you give.
 
 ![A saved request of a WebSocket with the message it sends, and below it the messages that came back with their checks](network-client-websockets.png)
 

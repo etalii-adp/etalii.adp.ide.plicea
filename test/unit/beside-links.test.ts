@@ -130,8 +130,8 @@ test('a link to a repository beside the project shows its files as they are ther
   /* a document, an element, a folder, a place on the canvas and a note are written where the link leads */
   await text('tool0000', '# Tools\n\nA saw.\n');
   assert.equal(await readFile(join(garage, 'tools.md'), 'utf8'), '# Tools\n\nA saw.\n');
-  await call(Solution.method.add, { projectId, parentId: 'lgar0000', kind: 'doc' });
-  await call(Solution.method.add, { projectId, parentId: 'lgar0000', kind: 'group' });
+  await call(Solution.method.add, { projectId, parentId: 'lgar0000', kind: 'document-markdown' });
+  await call(Solution.method.add, { projectId, parentId: 'lgar0000', kind: 'structure-group' });
   const added = (await read()).filter(one => one.fromLink === 'lgar0000' && !['tool0000', 'shel0000'].includes(one.id));
   assert.equal(added.length, 2);
   for (const one of added) {
@@ -160,7 +160,7 @@ test('git is asked of the repository beside the project as a root of its own, an
   assert.deepEqual(await roots(), { own: [], lgar0000: [] });
   await text('read0000', '# Our house\n');
   await text('tool0000', '# Our tools\n');
-  await call(Solution.method.add, { projectId, parentId: 'shel0000', kind: 'doc' });
+  await call(Solution.method.add, { projectId, parentId: 'shel0000', kind: 'document-markdown' });
   const now = await roots();
   assert.deepEqual(now.own, ['modified about.md of read0000']);
   assert.ok(

@@ -9,7 +9,8 @@ import type { ToolDiscovery, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'adplang',
+  name: 'language-adp',
+  formerly: ['adplang'],
   label: 'ADP settings language',
   serves: ['.adp'],
 } as const satisfies ToolNamed;
@@ -17,9 +18,9 @@ export const named = {
 /* the IDE's part for languages, which keeps its sessions and tells Problems what it finds, and the data languages,
    whose worker checks a YAML text against a schema */
 export const needs = [
-  { tool: 'ide-language', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-language-data', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-color-schemes', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-language' },
+  { tool: 'library-language-data' },
+  { tool: 'library-color-schemes' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

@@ -1,4 +1,4 @@
-# OWL Ontology
+# OWL ontology
 
 A designer of OWL 2 ontologies kept as Turtle: classes, properties, individuals and annotations on tabs as Protégé shows them, each linkable with the items of a solution.
 

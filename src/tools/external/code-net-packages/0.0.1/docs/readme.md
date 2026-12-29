@@ -1,4 +1,4 @@
-# .NET Package Management
+# .NET package management
 
 A designer for the NuGet packages of a folder of .NET projects. It opens `Directory.Packages.props`, the file in which NuGet's central package management says the version of every package once, and shows the packages as Rider's NuGet window does: what can be updated, what is installed, what was brought along, and which projects use it.
 
@@ -20,7 +20,7 @@ A designer for the NuGet packages of a folder of .NET projects. It opens `Direct
 
 ## How to start
 
-Add .NET Package Management to the folder that holds your projects or your solution, or right-click a `Directory.Packages.props` that is there already in the File System view and choose Add as .NET Package Management. Then open Discover, choose a package and press the plus beside a project.
+Add .NET package management to the folder that holds your projects or your solution, or right-click a `Directory.Packages.props` that is there already in the File System view and choose Add as .NET package management. Then open Discover, choose a package and press the plus beside a project.
 
 Newer versions, the search and the details come from [nuget.org](https://www.nuget.org/), which is asked for the packages by their names from your own computer. The online version of Plicea asks no other site: it shows and changes the packages, without what is newer. Where nuget.org cannot be reached, the Problems panel says why. Plicea keeps trying while the packages are open, and the error goes away once nuget.org answers.
 

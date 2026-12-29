@@ -1,4 +1,4 @@
-/* The content dictionaries of the OpenMath Designer (format/dictionaries.ts, etalii.adp spec 122, part B): the files it
+/* The content dictionaries of the OpenMath designer (format/dictionaries.ts, etalii.adp spec 122, part B): the files it
    carries are the Society's own, unchanged; each is read with its symbols, roles, descriptions and the arities its
    signatures give; the index finds symbols by name and by description, and a project's own dictionary joins it. */
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-/* A structural formula as the designer, its operations and the agent change it: molecules of atoms and the bonds
+/* A structural formula as the diagram, its operations and the agent change it: molecules of atoms and the bonds
    between them, plain data with nothing of where they are written. It is made from what a CML file holds (structureOf),
    changed by the operations (edit.ts), and written back as splices of the file's text (write.ts), which compares it
    with what the file held atom by atom and bond by bond, so that only what changed is written.
@@ -19,7 +19,7 @@ export interface Atom {
   hydrogens?: number | undefined;
   /* its spin multiplicity: 2 for a radical */
   radical?: number;
-  /* true where its file gives it no place, so that the designer placed it */
+  /* true where its file gives it no place, so that the diagram placed it */
   unplaced?: boolean;
 }
 export interface Bond {
@@ -43,7 +43,7 @@ export interface Structure {
   molecules: Molecule[];
 }
 
-/* the length of a bond as the designer draws a new one, in CML's units: the 1.5 that JChemPaint and the CDK write */
+/* the length of a bond as the diagram draws a new one, in CML's units: the 1.5 that JChemPaint and the CDK write */
 export const BOND_LENGTH = 1.5;
 
 /** The structure a CML file holds: every molecule with its atoms and bonds. An atom its file gives no place is marked

@@ -3,20 +3,19 @@
 
 import type { DiskForm, FolderForm } from './disk';
 import { typeNow } from './formerly';
+import type { KindName } from './shapes';
 import type { Purpose, WizardPart } from './kind/wizard';
 
+export type { KindName };
 export type { WizardElement, WizardTemplate } from './wizard-element';
 
 /* what a tool is: a diagram, a designer or an editor */
 export type ToolWord = 'Diagram' | 'Designer' | 'Editor';
 
 export interface ToolKind {
-  /* what an item of the kind says its kind is */
-  name: string;
-  /* what the kind belongs to and what it is, as its type has it after adp/, and as its folder is named */
-  called: string;
-  /* what the kind was called before (etalii.adp spec 117, FR-040): a file that names it so is read as the kind, with
-     no problem, and is written with what it is called now (data-gis-geojson was data-gis-geojson) */
+  name: KindName;
+  /* what the kind was called before (etalii.adp spec 117, FR-040): a file or a setting that names it so is read as the
+     kind's, with no problem, and is written with what it is called now (data-gis-geojson was data-geojson) */
   formerly?: readonly string[];
   label: string;
   icon: string;
@@ -29,12 +28,13 @@ export interface ToolKind {
      under a level that takes the kind is an item of it too, as .ily beside .ly (etalii.adp spec 120). Where stored is
      the files of a folder, the names the first of them had before: one is read where the file of now is not there */
   also?: readonly string[];
-  /* what an item of the kind opens in, and what that is; a kind without one shows what it holds */
+  /* what an item of the kind opens in, and what that is: the tool's own page by the kind's name, or one that several
+     share (code, form, check, flow); a kind without one shows what it holds */
   tool?: string;
   word?: ToolWord;
   /* the kinds an item of the kind takes, where the kind decides that: the accepted tools a new item of it starts with,
      which a person changes per item afterwards */
-  takes?: readonly string[];
+  takes?: readonly KindName[];
   /* true where the tool is part of the system (src/core/loader/system.ts): it cannot be taken away, and the code that is no
      tool's may name it, through system.ts alone */
   system?: true;
@@ -96,17 +96,20 @@ export interface ToolOffer {
 
 /* A tool another tool depends on (etalii.adp.ide.plicea, Peter 2026-12-13): the tool by its folder (ide-shell,
    knowledge-causal-loop), the versions of it that fit as an npm semantic version range (range, as
-   https://docs.npmjs.com/cli/v6/using-npm/semver says: '>=0.0.1 <1.0.0', '^1.2.0', '1.x'), and
-   whether the tool runs without it (optional): a tool that shares its documents runs alone where there is no
+   https://docs.npmjs.com/cli/v6/using-npm/semver says: '^1.2.0', '1.x'), and whether the tool runs without it (optional). A need says a range
+   only where it differs from the usual one, which is every version before 1.0.0 (USUAL_RANGE): the tools Plicea comes with are built together, and the types hold them to each
+   other. A tool that shares its documents runs alone where there is no
    collaboration, and gives the agent nothing where there is no agent. A need that is not optional is required: where
    that tool is not there, or runs at a version outside its range, the tool is not loaded. Each tool's needs are
    written as a literal list in its kind.ts (or its tool.ts), as scripts/tool-needs.mjs reads them, and the checks
    hold them to what the tool imports and reaches (test/unit/tool-interface.test.ts). */
 export interface ToolNeed {
   readonly tool: string;
-  readonly range: string;
+  readonly range?: string;
   readonly optional?: true;
 }
+/* the versions of a tool that fit a need that says no range; the package of a tool says them out (scripts/tool-needs.mjs) */
+export const USUAL_RANGE = '>=0.0.1 <1.0.0';
 
 /* Where a tool can run (Peter, 2026-12-22): 'web' is the online version of Plicea, whose service runs in the browser and
    reaches no command, no network and no file of the computer, and 'local' is the program: the desktop app, or the
@@ -159,10 +162,14 @@ export interface ToolIo {
 }
 
 /* What a tool without a kind is called where it has settings of its own or offers the agent functions of its own
-   (src/core/platform/service/functions.ts): the name its settings are kept under (toolSettings.<name>.<key>) and its
-   functions begin with, letters and digits, and what Settings > Tools call its row. */
+   (src/core/platform/service/functions.ts): the name its settings are kept under (toolSettings.<name>.<key>), which is
+   its folder's as a kind's is, and what Settings > Tools call its row. */
 export interface ToolNamed {
-  readonly name: string;
+  readonly name: KindName;
+  /* what it was called before: a setting kept under one of these is read as its own (ToolKind.formerly) */
+  readonly formerly?: readonly string[];
+  /* what the names of its agent functions begin with, as overpass in overpass_query, where it has any */
+  readonly says?: string;
   readonly label: string;
   /* the file it keeps of each item it was added to, by its ending, as .dependencies.adp: under that name in the folder of
      an item that is one, and beside the file of any other, under that file's name (src/core/platform/kept-file.ts). The
@@ -177,6 +184,9 @@ export interface ToolNamed {
      calls for an item of one without the tool having been added to it */
   readonly answers?: readonly string[];
 }
+
+/** What the names of the agent functions of a tool without a kind begin with. */
+export const functionsOf = (named: ToolNamed): string => named.says ?? named.name.replaceAll('-', '_');
 
 /* Whether an address from a project's root is a file a tool serves by its endings: a plain path of forward slashes
    that steps nowhere, whose name ends as one of them says, in any case. */

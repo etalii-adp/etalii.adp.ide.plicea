@@ -1,6 +1,6 @@
-# gRPC Client
+# gRPC client
 
-A gRPC Client keeps calls of the methods of gRPC services, with their messages written in JSON, makes them, and says whether what is answered is valid by the checks you give.
+A gRPC client keeps calls of the methods of gRPC services, with their messages written in JSON, makes them, and says whether what is answered is valid by the checks you give.
 
 ![A saved call of a gRPC method with its message in JSON, and below it the answer with its status and its checks](network-client-grpc.png)
 

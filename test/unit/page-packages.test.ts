@@ -33,7 +33,7 @@ const PARTS = ['client', 'form', 'reads', 'collaborate', 'inside', 'linked', 'pa
 /* what a page knows of a tool before its code came, and which parts it has */
 const saidOf = (one: PageTool) => ({
   tool: one.tool,
-  kind: one.kind ? { name: one.kind.name, called: one.kind.called } : undefined,
+  kind: one.kind ? { name: one.kind.name } : undefined,
   unnamed: !!one.unnamed,
   language: one.language ? { ...one.language, comment: String(one.language.comment) } : undefined,
   parts: PARTS.filter(part => one[part]),
@@ -95,8 +95,7 @@ test('a page says the tools of the packages, and loads the code of one the first
     tools: [
       {
         tool: 'one-tool',
-        name: 'one',
-        called: 'one-tool',
+        name: 'one-tool',
         package: 'one-tool@0.0.1/',
         page: {
           client: 'client.js',
@@ -109,7 +108,7 @@ test('a page says the tools of the packages, and loads the code of one the first
       },
       { tool: 'adds-ways', package: 'adds-ways@0.0.1/', page: { client: 'client.js', adds: true } },
       /* a package with no code for the pages is not on the page */
-      { tool: 'no-page', name: 'none', called: 'no-page', package: 'no-page@0.0.1/' },
+      { tool: 'no-page', name: 'no-page', package: 'no-page@0.0.1/' },
     ],
   };
   const tools = packagedPageTools('https://plicea.test/tools/packages/', index);
@@ -132,12 +131,12 @@ test('a page says the tools of the packages, and loads the code of one the first
 
   const page = new PageTools();
   page.say(tools);
-  assert.deepEqual(page.kindsOnly, [{ kind: { name: 'one', called: 'one-tool' } }]);
+  assert.deepEqual(page.kindsOnly, [{ kind: { name: 'one-tool' } }]);
   assert.equal(page.unnamed, 'adp/one-tool');
-  assert.deepEqual(page.sharingKinds, ['one']);
+  assert.deepEqual(page.sharingKinds, ['one-tool']);
   assert.ok(page.later.has('adp/one-tool'));
   assert.equal(page.languages.length, 1);
-  assert.ok(page.shown.has('one') && !page.shown.has('none'));
+  assert.ok(page.shown.has('one-tool') && !page.shown.has('none'));
   /* said once */
   assert.throws(() => {
     page.say([]);

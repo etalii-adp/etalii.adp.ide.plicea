@@ -1,4 +1,4 @@
-/* What the Claude Project Viewer's page asks its service (etalii.adp spec 119, contracts/sources.md): the projects of
+/* What the Claude project viewer's page asks its service (etalii.adp spec 119, contracts/sources.md): the projects of
    the chosen source, a project's threads, a thread's messages, the models and the plan usage, sending a message, and
    watching a project while a viewer shows it. What was read is kept in the program's data folder, never in the
    project (FR-019 to FR-021), so that a viewer that opens shows it at once and asks only for what is new. */
@@ -164,7 +164,7 @@ const threads: ToolCall<{ project?: string }, Answered & { threads: Thread[] }> 
   },
   agent: {
     openWorld: true,
-    description: `Reads the threads of the Claude project anew from where they are kept, and lists the ${TOLD_THREADS} that changed last. claudeproject_list_threads lists what was read before.`,
+    description: `Reads the threads of the Claude project anew from where they are kept, and lists the ${TOLD_THREADS} that changed last. claude_project_list_threads lists what was read before.`,
     meta: { title: 'Read the threads of the Claude project anew', effect: { does: 'reads' } },
     said: ({ threads: read, warning }) => [warning, threadsText(read, TOLD_THREADS)].filter(Boolean).join('\n'),
   },
@@ -212,7 +212,7 @@ const messages: ToolCall<
   },
   agent: {
     openWorld: true,
-    description: `Reads a thread of the Claude project anew from where it is kept, as after a message was sent into it, and tells its last ${TOLD_MESSAGES} messages, with each tool call folded to one line. claudeproject_read_thread tells more of what was read before.`,
+    description: `Reads a thread of the Claude project anew from where it is kept, as after a message was sent into it, and tells its last ${TOLD_MESSAGES} messages, with each tool call folded to one line. claude_project_read_thread tells more of what was read before.`,
     meta: {
       title: 'Read a thread of the Claude project anew',
       effect: { does: 'reads' },
@@ -268,7 +268,7 @@ const send: ToolCall<{ project?: string; thread: string; text: string; model?: s
   agent: {
     openWorld: true,
     description:
-      'Sends a message into a thread of the Claude project, where Claude reads it and goes on with its work: it can change files and use up the plan of the person. A local Claude Code session answers before this returns, which can take minutes; claudeproject_messages reads the answer.',
+      'Sends a message into a thread of the Claude project, where Claude reads it and goes on with its work: it can change files and use up the plan of the person. A local Claude Code session answers before this returns, which can take minutes; claude_project_messages reads the answer.',
     meta: {
       title: 'Send a message into a thread of the Claude project',
       effect: { does: 'changes', repeatable: false },
@@ -276,7 +276,7 @@ const send: ToolCall<{ project?: string; thread: string; text: string; model?: s
       examples: [{ thread: '0b1c2d3e-aaaa-bbbb-cccc-1234567890ab', text: 'Add a test for the new report too.' }],
     },
     said: (_, { thread }) =>
-      `The message was sent. claudeproject_messages with thread ${thread} reads what is answered.`,
+      `The message was sent. claude_project_messages with thread ${thread} reads what is answered.`,
   },
 };
 

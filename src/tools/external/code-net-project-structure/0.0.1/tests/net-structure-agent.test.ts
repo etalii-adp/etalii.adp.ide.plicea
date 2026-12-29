@@ -28,7 +28,10 @@ async function run(doc: StructureDocument, name: string, args: Record<string, un
   const done = one.run(doc, args, { prepared });
   assert.deepEqual(doc, before, `${name} changed the document it was given`);
   if (done.document) {
-    assert.equal(present(READS.netstructure, 'READS.netstructure')(done.document), undefined);
+    assert.equal(
+      present(READS['code-net-project-structure'], "READS['code-net-project-structure']")(done.document),
+      undefined,
+    );
   }
   return { said: done.said, doc: done.document ?? doc };
 }

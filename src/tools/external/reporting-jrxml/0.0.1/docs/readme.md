@@ -1,4 +1,4 @@
-# JRXML Report
+# JRXML report
 
 A designer for reports made of your data: pages with charts, tables and figures, kept in the report files that JasperReports and Jaspersoft Studio read.
 

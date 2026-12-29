@@ -19,7 +19,7 @@ const MIND = 'explore/charging-options.mm';
 test('a mind map is served with its own tool on a real file, read as that reads it and written as its lines', async () => {
   const { storage, project, item, doc, onDisk, changed } = await opened('smart-charging-strategy');
   const mind = await item(MIND);
-  assert.equal(storage.catalogue.kind(mind.kind).tool, 'mind');
+  assert.equal(storage.catalogue.kind(mind.kind).tool, 'knowledge-mind-map');
   const shown = await doc<MindMapDocument>(mind);
   assert.equal(shown.root.text, 'Smart charging');
   assert.deepEqual(
@@ -89,7 +89,9 @@ const idless = (text: string): string => text.replace(/^ *"id": "[0-9a-z]{25}",\
 test('a new mind map gets a file with what the online version gives a new one, which its tool reads', async () => {
   /* a document as a tool writes it to a real file */
   const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
-  for (const [example, level, kind, ending] of [['smart-charging-strategy', 'explore', 'mindmap', '.mm']] as const) {
+  for (const [example, level, kind, ending] of [
+    ['smart-charging-strategy', 'explore', 'knowledge-mind-map', '.mm'],
+  ] as const) {
     const { clone, project, item, doc, onDisk } = await opened(example);
     const into = await item(level);
     const { item: added } = await project.solution.add(into, kind);

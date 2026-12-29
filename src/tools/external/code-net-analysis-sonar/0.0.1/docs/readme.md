@@ -2,7 +2,7 @@
 
 An Analysis view for .NET code: it has SonarQube on your own computer read a .NET solution or project, runs its tests with their code coverage beside it, and shows what was found as one report that you filter, search and work through.
 
-It is a tool you add to the items you want to analyse: choose Add Tool > .NET Sonar Analysis in the context menu of a .NET solution or a .NET project, and the item shows Analysis beside its other views. Remove Tool takes it away again. Each item keeps the tools added to it in its `.adp`, under `tools`.
+It is a tool you add to the items you want to analyse: choose Add Tool > .NET Sonar analysis in the context menu of a .NET solution or a .NET project, and the item shows Analysis beside its other views. Remove Tool takes it away again. Each item keeps the tools added to it in its `.adp`, under `tools`.
 
 ![The overview of the analysis of a .NET solution: the files as a heat map, what to do first, and the findings by severity, quality and rule](code-net-analysis-sonar.png)
 

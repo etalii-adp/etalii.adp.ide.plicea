@@ -1,4 +1,4 @@
-# Rust Solution
+# Rust solution
 
 A designer for Rust solutions: the root `Cargo.toml` of a Cargo workspace, which holds the crates of a Rust solution, shown in the hierarchy and opened in a designer of its members, what its crates share and its dependencies.
 

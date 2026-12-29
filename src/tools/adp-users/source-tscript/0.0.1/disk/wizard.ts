@@ -4,7 +4,7 @@ import { texts } from 'folder-texts:./templates';
 import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 /* the packages of a workspace are its projects, and its own package.json is its solution, beside them */
-const WORKSPACE = { '': 'group', 'package.json': 'nodesln' };
+const WORKSPACE = { '': 'structure-group', 'package.json': 'code-nodejs-solution' } as const;
 const TESTS = ['adp/code-nodejs-tests'];
 
 /* what its builds leave behind */
@@ -17,9 +17,9 @@ export const wizard = {
       label: 'TypeScript on Node.js',
       about: 'Services and tools in TypeScript',
       short: 'TypeScript',
-      console: 'srcproject',
-      project: 'srcproject',
-      file: 'srcfile',
+      console: 'application-project',
+      project: 'application-project',
+      file: 'source-file',
       main: 'main.ts',
       named: word => word.toLowerCase().replace(/ /g, '-') + '.ts',
       port: 5082,

@@ -1,4 +1,4 @@
-# Python Tests
+# Python tests
 
 The tests of a Python solution, project, group or area: the functions and classes of its files of tests, gathered from everything below where you add the tool, run with pytest and shown with their results.
 

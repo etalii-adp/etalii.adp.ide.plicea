@@ -83,9 +83,8 @@ const kept = ({ applies, name }: BuilderDocument): string => {
   }
 };
 
-/** The files a new tool starts with, by their paths in the folder of its code; the names of the kinds it is added to
-    are by their types. */
-export function startFiles(doc: BuilderDocument, kindNames: ReadonlyMap<string, string> = new Map()): Texts {
+/** The files a new tool starts with, by their paths in the folder of its code. */
+export function startFiles(doc: BuilderDocument): Texts {
   const about = doc.about.trim() || `${doc.name}, a tool of Plicea.`;
   const { applies } = doc;
   const words: Readonly<Record<string, string>> = {
@@ -105,7 +104,7 @@ export function startFiles(doc: BuilderDocument, kindNames: ReadonlyMap<string, 
     IDENTIFIED: String([applies.file ?? '', ...(applies.holds ?? [])].some(one => one.endsWith('.adp'))),
     WAY: doc.is === 'diagram' ? 'diagram' : 'designer',
     ENDINGS: `[${[applies.file, ...(applies.also ?? [])].map(one => quoted(one ?? '')).join(', ')}]`,
-    KINDS: `[${(applies.kinds ?? []).map(one => quoted(kindNames.get(one) ?? one)).join(', ')}]`,
+    KINDS: `[${(applies.kinds ?? []).map(one => quoted(one.replace(/^adp\//, ''))).join(', ')}]`,
   };
   /* what an import takes is written with an @ before it in the texts, so that nothing that reads the imports of this
      tool's own code takes it for one */

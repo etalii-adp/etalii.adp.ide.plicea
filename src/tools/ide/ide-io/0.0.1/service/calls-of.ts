@@ -287,7 +287,7 @@ function openUdp(asked: SocketAsked, url: URL, told: SocketTold): Promise<Socket
     where the program reaches no network for its tools. */
 export function callsOf(tool: ToolDeclaring): Pick<ToolCallIo, 'call' | 'open'> {
   const allowed = (address: string): void => {
-    const name = tool.kind?.called ?? tool.named?.label ?? 'a tool';
+    const name = tool.kind?.name ?? tool.named?.label ?? 'a tool';
     if (!ioOffered().network) {
       throw new Error(`This Plicea reaches no network for its tools, so ${name} cannot call ${address}.`);
     }

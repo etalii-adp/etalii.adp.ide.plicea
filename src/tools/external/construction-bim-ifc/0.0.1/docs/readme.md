@@ -1,4 +1,4 @@
-# BIM Model
+# BIM model
 
 A building information model that follows its parameters, kept in one IFC file: as `.ifc`, the text form most programs write, or as `.ifcxml`. A storey is drawn on a plan, the whole building is seen in 3D beside it, and a measure is a number or a formula: change `FloorHeight` once, and the walls, windows and stairs that follow it change with it.
 
@@ -6,7 +6,7 @@ A building information model that follows its parameters, kept in one IFC file: 
 
 ## Start
 
-1. Add a BIM Model to a folder, or open an `.ifc` or `.ifcxml` file of your project.
+1. Add a BIM model to a folder, or open an `.ifc` or `.ifcxml` file of your project.
 2. Choose Wall in the Toolbox, click where it starts and at each corner, and press Esc to end. Walls that meet at a corner are joined.
 3. Choose Door or Window and click on a wall. It stays in its wall when the wall moves.
 4. Draw the floor, the rooms and the roof by their corners, and place columns, beams, stairs and furniture.

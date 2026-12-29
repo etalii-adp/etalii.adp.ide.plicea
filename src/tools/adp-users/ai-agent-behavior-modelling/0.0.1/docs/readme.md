@@ -1,4 +1,4 @@
-# Agent Behavior Modelling
+# Agent behavior modelling
 
 The instructions of an AI agent as a behavior tree: what it does in order, what it tries when something fails, what it retries, where it checks, asks a person or hands work to another agent. The tree is the bulleted list under the heading Behavior of the agent's own Markdown file, so the agent reads exactly what the diagram shows, and everything else in the file stays as it was written.
 
@@ -16,7 +16,7 @@ The instructions of an AI agent as a behavior tree: what it does in order, what 
 
 ## How it is kept
 
-One `.behavior.md` Markdown file, the same file the standalone IDE's Agent Behavior Modelling diagram reads, and beside it an `.adp` registration that keeps where nodes were dragged to.
+One `.behavior.md` Markdown file, the same file the standalone IDE's Agent behavior modelling diagram reads, and beside it an `.adp` registration that keeps where nodes were dragged to.
 
 ---
 

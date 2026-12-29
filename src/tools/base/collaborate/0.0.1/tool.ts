@@ -5,10 +5,7 @@ import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../..
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the sharing engine is the IDE's collaboration's
    (etalii.adp spec 116, part C) */
-export const needs = [
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-] as const satisfies readonly ToolNeed[];
+export const needs = [{ tool: 'ide-collaboration' }, { tool: 'ide-hierarchy' }] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
 export const discovery = {

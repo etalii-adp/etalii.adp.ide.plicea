@@ -1,6 +1,6 @@
-# SNMP Devices
+# SNMP devices
 
-SNMP Devices shows what switches, routers, printers, power supplies and servers say of themselves over SNMP, and changes their configuration with undo and redo.
+SNMP devices shows what switches, routers, printers, power supplies and servers say of themselves over SNMP, and changes their configuration with undo and redo.
 
 ![A switch with 24 interfaces, a lamp for each, and what one of them receives and sends as two lines](network-snmp.png)
 

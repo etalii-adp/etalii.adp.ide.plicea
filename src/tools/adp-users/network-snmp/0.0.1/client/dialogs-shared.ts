@@ -1,4 +1,4 @@
-/* What the forms of the dialogs of SNMP Devices hold and work out, apart from dialogs.ts, which raises them. */
+/* What the forms of the dialogs of SNMP devices hold and work out, apart from dialogs.ts, which raises them. */
 import { type Dispatch, type StateUpdater, useState } from 'preact/hooks';
 import type { Watch } from '../document';
 import { namesOf } from '../format/values';

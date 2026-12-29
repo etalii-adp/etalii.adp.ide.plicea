@@ -202,7 +202,7 @@ test('the scale is fitted once and kept; the ruler says round times as often as 
 });
 
 test('the tool reads a timeline with elements and connections, and refuses one whose row is not whole', () => {
-  const reads = present(READS.timeline, 'READS.timeline');
+  const reads = present(READS['knowledge-timeline'], "READS['knowledge-timeline']");
   assert.equal(reads(START()), undefined);
   assert.match(
     present(

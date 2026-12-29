@@ -32,7 +32,7 @@ const RELEASED =
       : process.platform === 'darwin' && process.arch === 'x64'
         ? 'osx-amd64'
         : '';
-const NODE = { kind: { called: 'knowledge-example' }, io: { commands: ['node'] } };
+const NODE = { kind: { name: 'knowledge-example' }, io: { commands: ['node'] } };
 
 test('a program is the one on the PATH, or the one its path or its folder leads to; another path is refused in words', async () => {
   const home = await mkdtemp(join(tmpdir(), 'programs-'));
@@ -97,7 +97,7 @@ test('what a tool starts is given its variables, and the folder of its program f
 test('a program a tool declares is found on the PATH, one that is not there is not, and neither is one it does not declare', async () => {
   const at = await processesOf(NODE).locate('node');
   assert.ok(at && (await files.about(at)).isFile(), String(at));
-  const none = { kind: { called: 'knowledge-example' }, io: { commands: ['no-such-program-of-plicea'] } };
+  const none = { kind: { name: 'knowledge-example' }, io: { commands: ['no-such-program-of-plicea'] } };
   assert.equal(await processesOf(none).locate('no-such-program-of-plicea'), undefined);
   assert.equal(await processesOf(NODE).locate('git'), undefined);
 });
@@ -105,18 +105,18 @@ test('a program a tool declares is found on the PATH, one that is not there is n
 test('Settings is told what the program of a tool comes to, with the settings the dialog holds, or why it does not work', async () => {
   offer(OWN);
   const { project } = await page(await withNotes());
-  const right = await project.tools.found('nodejs', 'program', { program: dirname(process.execPath) });
+  const right = await project.tools.found('library-nodejs', 'program', { program: dirname(process.execPath) });
   assert.equal(right.ok, true, right.said);
   assert.ok(right.said.startsWith(`Node.js ${process.version}, `), right.said);
-  const wrong = await project.tools.found('nodejs', 'program', { program: join(tmpdir(), 'no-node-is-here') });
+  const wrong = await project.tools.found('library-nodejs', 'program', { program: join(tmpdir(), 'no-node-is-here') });
   assert.equal(wrong.ok, false);
   assert.match(wrong.said, /leads to no program called node/);
-  const unknown = await refused(project.tools.found('nodejs', 'variables', {}));
-  assert.match(unknown.message, /No tool called nodejs says what its setting variables comes to/);
-  await refused(project.tools.found('nodejs', 'constructor', {}));
+  const unknown = await refused(project.tools.found('library-nodejs', 'variables', {}));
+  assert.match(unknown.message, /No tool called library-nodejs says what its setting variables comes to/);
+  await refused(project.tools.found('library-nodejs', 'constructor', {}));
   /* where the program starts no commands there is nothing to say, and nothing is wrong */
   offer({ ...OWN, processes: false });
-  assert.deepEqual(await project.tools.found('nodejs', 'program', {}), { said: '', ok: true });
+  assert.deepEqual(await project.tools.found('library-nodejs', 'program', {}), { said: '', ok: true });
 });
 
 test('dotnet and cargo say their version through the settings of their tools', { skip: WINDOWS }, async () => {
@@ -130,16 +130,16 @@ test('dotnet and cargo say their version through the settings of their tools', {
   await fake('cargo', 'echo "cargo 1.92.0 $RUSTUP_TOOLCHAIN"');
   const { project } = await page(await withNotes());
   const variables = JSON.stringify([{ id: '1', name: 'SUFFIX', value: '-mine' }]);
-  assert.deepEqual(await project.tools.found('dotnet', 'program', { program: bin, variables }), {
+  assert.deepEqual(await project.tools.found('library-dotnet', 'program', { program: bin, variables }), {
     said: `.NET SDK 10.0.100-mine, ${join(bin, 'dotnet')}`,
     ok: true,
   });
-  assert.deepEqual(await project.tools.found('cargo', 'program', { program: bin, toolchain: 'nightly' }), {
+  assert.deepEqual(await project.tools.found('library-rust', 'program', { program: bin, toolchain: 'nightly' }), {
     said: `cargo 1.92.0 nightly, ${join(bin, 'cargo')}`,
     ok: true,
   });
   /* a toolchain is a name: a path would be a folder of programs a project's settings chose */
-  const path = await project.tools.found('cargo', 'program', { program: bin, toolchain: '/tmp/evil' });
+  const path = await project.tools.found('library-rust', 'program', { program: bin, toolchain: '/tmp/evil' });
   assert.equal(path.ok, false);
   assert.match(path.said, /no name of a Rust toolchain/);
 });
@@ -158,17 +158,17 @@ test(
 
     /* one a person named, by its folder */
     await fake('netcoredbg', 'echo "NET Core debugger 3.1.2-1054 (b0bfc48, Release)"');
-    assert.deepEqual(await project.tools.found('netproj', 'debugger', { debugger: bin }), {
+    assert.deepEqual(await project.tools.found('code-net-project', 'debugger', { debugger: bin }), {
       said: `netcoredbg 3.1.2-1054, ${join(bin, 'netcoredbg')}`,
       ok: true,
     });
 
     /* none on the PATH: it is said, with what the tool offers to do */
-    const none = await project.tools.found('netproj', 'debugger', {});
+    const none = await project.tools.found('code-net-project', 'debugger', {});
     assert.equal(none.ok, false);
     assert.match(none.said, /netcoredbg is not on the PATH/);
     assert.equal(none.fetches, 'Download and install');
-    const wrong = await project.tools.found('netproj', 'debugger', { debugger: join(bin, 'nowhere') });
+    const wrong = await project.tools.found('code-net-project', 'debugger', { debugger: join(bin, 'nowhere') });
     assert.equal(wrong.fetches, 'Download and install', wrong.said);
 
     /* the download and the unpacking, with a curl and a tar that write what the real ones would: the release's file
@@ -185,23 +185,23 @@ test(
     const path = process.env.PATH;
     process.env.PATH = `${tools}:${path ?? ''}`;
     try {
-      const program = await project.tools.fetch('netproj', 'debugger', {});
-      assert.match(program, /tools[\\/]netproj[\\/]programs[\\/]netcoredbg[\\/]netcoredbg$/);
+      const program = await project.tools.fetch('code-net-project', 'debugger', {});
+      assert.match(program, /tools[\\/]code-net-project[\\/]programs[\\/]netcoredbg[\\/]netcoredbg$/);
       const address = (await readFile(asked, 'utf8')).trim().split(' ').pop() ?? '';
       assert.equal(
         address,
         `https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-${RELEASED}.tar.gz`,
       );
       /* the setting takes what was installed */
-      assert.deepEqual(await project.tools.found('netproj', 'debugger', { debugger: program }), {
+      assert.deepEqual(await project.tools.found('code-net-project', 'debugger', { debugger: program }), {
         said: `netcoredbg 9.9.9-1, ${program}`,
         ok: true,
         removes: true,
       });
       /* and what was installed is taken away again where the person asks: the setting is empty then */
-      await project.tools.remove('netproj', 'debugger', { debugger: program });
+      await project.tools.remove('code-net-project', 'debugger', { debugger: program });
       assert.equal(existsSync(program), false);
-      await refused(project.tools.remove('netproj', 'debugger', { debugger: join(bin, 'netcoredbg') }));
+      await refused(project.tools.remove('code-net-project', 'debugger', { debugger: join(bin, 'netcoredbg') }));
       assert.equal(existsSync(join(bin, 'netcoredbg')), true);
     } finally {
       process.env.PATH = path;

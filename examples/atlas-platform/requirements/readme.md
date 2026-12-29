@@ -1,4 +1,4 @@
-# Hierarchical Requirement Designer examples
+# Hierarchical requirement designer examples
 
 Two requirement documents. The requirements of a web shop are copied from the module's own examples in [`src/designers/hierarchical-requirement/examples`](../../../designers/hierarchical-requirement/examples), whose readme says where they come from and what they do not demonstrate. The security and privacy controls of NIST SP 800-53 are a large document, written from NIST's published data; [its readme](nist-sp-800-53/readme.md) says how, under what licence, and what it does not demonstrate.
 

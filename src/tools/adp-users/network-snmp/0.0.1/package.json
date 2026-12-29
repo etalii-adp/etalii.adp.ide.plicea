@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-snmp",
   "version": "0.0.1",
-  "description": "SNMP Devices shows what switches, routers, printers, power supplies and servers say of themselves over SNMP, and changes their configuration with undo and redo.",
+  "description": "SNMP devices shows what switches, routers, printers, power supplies and servers say of themselves over SNMP, and changes their configuration with undo and redo.",
   "keywords": [
     "plicea",
     "plicea-tool",

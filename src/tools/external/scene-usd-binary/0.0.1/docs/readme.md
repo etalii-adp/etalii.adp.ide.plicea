@@ -1,6 +1,6 @@
-# USD Scene (binary)
+# USD scene (binary)
 
-A 3D view of a USD scene in one of its binary forms: a package (`.usdz`) or a crate file (`.usdc`, or a `.usd` that is one). Such a file is looked at here; a scene that is to be changed is kept as a text layer (`.usda`), which the USD Scene tool opens.
+A 3D view of a USD scene in one of its binary forms: a package (`.usdz`) or a crate file (`.usdc`, or a `.usd` that is one). Such a file is looked at here; a scene that is to be changed is kept as a text layer (`.usda`), which the USD scene tool opens.
 
 ![A switchgear cabinet from a USD package: the outline of its prims at the left, and the 3D viewport](scene-usd-binary.png)
 

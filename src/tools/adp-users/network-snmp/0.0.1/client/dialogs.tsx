@@ -1,4 +1,4 @@
-/* The dialogs of SNMP Devices: what Apply will change, before it does; allowing changes to a device; setting an object;
+/* The dialogs of SNMP devices: what Apply will change, before it does; allowing changes to a device; setting an object;
    how something that is watched shows; and reading a MIB file. */
 import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';

@@ -26,6 +26,7 @@ import {
 } from '../layers';
 import { ownValues } from '../identity';
 import { join } from 'node:path';
+import { rangeOf } from '../../../../loader/package-said';
 import type { Call } from '../../../calls/core';
 import { HOST_LOCKED, SECRETS_LOCKED } from '../../../../storage/stores/layers';
 import { toolDiscoveries, toolPlaces, toolTags, toolsNotHere } from '../../../../loader/set';
@@ -167,7 +168,7 @@ export function serveLayers(workspace: Workspace): void {
       toolVersions: (workspace.tools?.versionsOf(project.disk.id) ?? []).map(one =>
         stated({
           ...one,
-          needs: one.needs.map(({ tool, range, optional }) => ({ tool, range, optional: !!optional })),
+          needs: one.needs.map(need => ({ tool: need.tool, range: rangeOf(need), optional: !!need.optional })),
         }),
       ),
       /* the tools it runs none of, and which of them were taken out of the folder of Plicea's own tools, and which do

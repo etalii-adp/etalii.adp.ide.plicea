@@ -4,7 +4,7 @@ import { texts } from 'folder-texts:./templates';
 import type { WizardPart } from '../../../../../core/platform/kind/wizard';
 
 /* the crates of a workspace are its projects, and its own Cargo.toml is its solution, beside them */
-const WORKSPACE = { '': 'group', 'Cargo.toml': 'rustsln' };
+const WORKSPACE = { '': 'structure-group', 'Cargo.toml': 'code-rust-solution' } as const;
 const TESTS = ['adp/code-rust-tests'];
 
 /* what its builds leave behind */
@@ -17,9 +17,9 @@ export const wizard = {
       label: 'Rust',
       about: 'Services and tools where speed counts',
       short: 'Rust',
-      console: 'srcproject',
-      project: 'srcproject',
-      file: 'srcfile',
+      console: 'application-project',
+      project: 'application-project',
+      file: 'source-file',
       main: 'main.rs',
       named: word => word.toLowerCase().replace(/ /g, '_') + '.rs',
       port: 5086,

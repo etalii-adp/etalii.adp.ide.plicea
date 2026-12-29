@@ -19,7 +19,7 @@ import { form } from '../../service/collaborate/collaborate';
 
 test('two people changing different elements at once both keep what they changed', () => {
   const svg = formOfSharing(form);
-  assert.equal(svg.kind, 'svg');
+  assert.equal(svg.kind, 'document-svg');
   const text = newExampleFile();
   const start = svg.sharedOf(text);
   assert.equal(svg.docOf(start), text, 'the text is shared to the character');

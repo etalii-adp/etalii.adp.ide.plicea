@@ -29,7 +29,7 @@ export interface Field {
   readonly needed?: boolean;
   /** what it holds is nobody else's, so that the file should name a secret variable in its place */
   readonly secret?: boolean;
-  /** the service of the tool can say what it may hold, as the methods of a gRPC service (backend/calls.ts, suggest) */
+  /** the service of the tool can say what it may hold, as the methods of a gRPC service (service/calls.ts, suggest) */
   readonly suggests?: boolean;
   /** its messages are texts alone, and never bytes */
   readonly plain?: boolean;

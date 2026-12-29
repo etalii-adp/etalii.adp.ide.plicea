@@ -18,17 +18,46 @@ import { standIn } from '../support/stand-in';
 import { PURPOSES } from '../../src/core/platform/kind/wizard';
 
 const NAMED = USER_STATEMENTS.named ?? {};
-/* whether Settings > Tools can have a row for a tool: it opens in a tool of its own, has a tag, or has no kind */
-const hasRow = (said: Partial<ToolShared>): boolean =>
-  !said.system &&
-  !said.kind?.system &&
-  (said.kind ? !!said.tag || (!!said.kind.tool && said.kind.tool !== 'code') : true);
+/* whether a person finds a tool: every one but those that are part of Plicea itself */
+const isFound = (said: Partial<ToolShared>): boolean => !said.system && !said.kind?.system;
+/* the names, and the letters that stand for one, that keep their capital wherever they stand in what a tool is called */
+const NAMES = new Set(
+  '.NET ADP AI API BIM C# CSS GLB GeoJSON GraphQL HTML JRXML JSON KQL Kit LilyPond Markdown NATO OSM OWL Overpass PDF PromQL REST RDL SNMP SPARQL SQL SVG Sonar TypeScript USD YAML Vector Graphics Actions'.split(
+    ' ',
+  ),
+);
+/* the word that ends what a tool is called, where it says of which sort the tool is (etalii.adp's docs/terminology.md) */
+const SORTS: Readonly<Record<string, string>> = {
+  diagram: 'Diagram',
+  graph: 'Diagram',
+  designer: 'Designer',
+  table: 'Designer',
+  editor: 'Editor',
+  query: 'Editor',
+  file: 'Editor',
+};
 
-test('every tool with a row on Settings > Tools says what it is for, in one sentence and with keywords', () => {
-  const tools = Object.entries(NAMED).filter(([, said]) => hasRow(said));
+test('what a tool is called has a capital on its first word and on names alone, and agrees with the sort the tool is of', () => {
+  for (const [tool, said] of Object.entries(NAMED)) {
+    const label = said.kind?.label ?? said.named?.label ?? said.label ?? '';
+    const [, ...words] = label.replace(/[()]/g, '').split(' ');
+    for (const word of words) {
+      assert.ok(!/^[A-Z.]/.test(word) || NAMES.has(word), `${tool} is called "${label}", with a capital on ${word}`);
+    }
+    const is = said.kind?.word;
+    const sort = is && SORTS[words.at(-1) ?? ''];
+    assert.ok(!sort || sort === is, `${tool} is called "${label}" and says it is a ${is}`);
+  }
+});
+
+test('every tool a person finds says what it is for, in one sentence and with keywords', () => {
+  const tools = Object.entries(NAMED).filter(([, said]) => isFound(said));
   assert.ok(tools.length > 80, `${tools.length} tools`);
   for (const [tool, { discovery }] of tools) {
-    assert.ok(discovery, `${tool} says nothing a person finds it by (discovery of its tool.ts, docs/tools.md)`);
+    assert.ok(
+      discovery,
+      `${tool} says nothing a person finds it by (discovery of its tool.ts, docs/tool-statement.md)`,
+    );
     assert.ok(Object.hasOwn(PURPOSES, discovery.purpose), `${tool} is for ${discovery.purpose}`);
     assert.match(discovery.about, /^[A-Z].{10,110}\.$/, `${tool} says what it does in one short sentence`);
     assert.ok(discovery.keywords.length >= 2 && discovery.keywords.length <= 8, `${tool} has 2 to 8 keywords`);

@@ -4,13 +4,12 @@ import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '.
 
 /* the kind of item it is */
 export const kind = {
-  name: 'switchingplan',
-  called: 'switching-plan',
+  name: 'switching-plan',
   label: 'Switching plan',
   icon: 'checklist',
   colour: 'orange',
   stored: '.switching-plan.yaml',
-  tool: 'switchingplan',
+  tool: 'switching-plan',
   word: 'Designer',
   files: true,
   everywhere: true,

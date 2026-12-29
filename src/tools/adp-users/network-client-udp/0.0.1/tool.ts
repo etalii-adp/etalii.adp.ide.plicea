@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'netudp',
-  called: 'network-client-udp',
-  label: 'UDP Client',
+  name: 'network-client-udp',
+  formerly: ['netudp'],
+  label: 'UDP client',
   icon: 'chip',
   colour: 'green',
   stored: '.adp',
-  tool: 'netudp',
+  tool: 'network-client-udp',
   word: 'Designer',
   files: true,
   everywhere: true,
@@ -22,10 +22,10 @@ export const at = 569;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'library-network-client', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'library-network-client' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 /* what it reaches beyond the project's files: the addresses a person enters in its requests */
 export const io = { anyHost: true } as const satisfies ToolIo;

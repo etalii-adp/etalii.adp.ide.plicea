@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'usd-scene',
-  called: 'scene-usd',
-  label: 'USD Scene',
+  name: 'scene-usd',
+  formerly: ['usd-scene'],
+  label: 'USD scene',
   icon: 'globe',
   colour: 'blue',
   stored: '.usda',
-  tool: 'usd-scene',
+  tool: 'scene-usd',
   word: 'Designer',
   files: true,
   text: true,
@@ -24,11 +24,11 @@ export const at = 571;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'library-scene', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'library-scene' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

@@ -26,7 +26,9 @@ export function contentContract(open: () => Promise<Subject>): Expectation[] {
   const subject = async () => {
     const made = await open();
     const { call, projectId } = made;
-    const [one, two] = (await made.everything()).filter(item => item.kind === 'code' && item.path.endsWith('.sql'));
+    const [one, two] = (await made.everything()).filter(
+      item => item.kind === 'data-query-sql' && item.path.endsWith('.sql'),
+    );
     assert.ok(one && two, 'The example has no two queries.');
     const read = (itemId: string): Promise<Document> => call(Content.method.read, { projectId, itemId });
     /* a document as a write of several names it: what it was read as, and its text from then on */

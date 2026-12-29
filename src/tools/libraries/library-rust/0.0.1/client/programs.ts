@@ -3,6 +3,7 @@
    the hierarchy holds. Which programs a crate has is worked out from its Cargo.toml and the names of its Rust files
    (../targets.ts). A program is chosen by a value that holds the path of its Cargo.toml from the item's folder (empty
    for the item's own) and its name. */
+import type { KindName } from '../../../../../core/platform/shapes';
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { Profile } from '../calls';
 import { crateNameOf, workspaceHolds } from '../cargo-toml';
@@ -11,7 +12,7 @@ import { targetsOf, type CargoTarget } from '../targets';
 import { rustOf, stateOf } from './runner';
 
 /** The kind of a Rust file of the hierarchy. */
-export const RUST_FILE = 'rust';
+export const RUST_FILE = 'source-rust';
 
 /** A crate the item holds: the path of its Cargo.toml from the item's folder (empty for the item's own), its name, what
     it holds and its targets; the item of the hierarchy it is, where it is one. */
@@ -65,7 +66,7 @@ const heldCrate = (host: ToolHost, item: Item, read: CargoToml, path: string): H
 export const ownCrate = (host: ToolHost, item: Item, read: CargoToml): HeldCrate[] =>
   read.package ? [heldCrate(host, item, read, '')] : [];
 /** The crates of the hierarchy, of a kind, that a workspace holds, each by its path from the workspace's folder. */
-export function workspaceCrates(host: ToolHost, item: Item, read: CargoToml, kind: string): HeldCrate[] {
+export function workspaceCrates(host: ToolHost, item: Item, read: CargoToml, kind: KindName): HeldCrate[] {
   const { workspace } = read;
   if (!workspace) {
     return [];

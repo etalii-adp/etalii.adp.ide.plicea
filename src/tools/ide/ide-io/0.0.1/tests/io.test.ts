@@ -26,7 +26,7 @@ test('a relative path, or one that steps up out of where it leads, is refused be
 });
 
 /* a tool that declares one command and one host, as its tool.ts says */
-const DECLARING = { kind: { called: 'knowledge-example' }, io: { commands: ['node'], hosts: ['example.org'] } };
+const DECLARING = { kind: { name: 'knowledge-example' }, io: { commands: ['node'], hosts: ['example.org'] } };
 
 test('a tool runs a command it declares, with its arguments as a list, in a folder inside the root it names', async () => {
   const root = await mkdtemp(join(tmpdir(), 'adp-io-run-'));

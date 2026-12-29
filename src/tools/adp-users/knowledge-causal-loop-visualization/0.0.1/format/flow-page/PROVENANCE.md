@@ -5,7 +5,7 @@
 | File | Repository | Path | Commit | SHA-256 |
 |---|---|---|---|---|
 | `flow_page.html` | `etalii.adp.ide.desktop` | `modules/diagrams/causal-loop-diagram/src/flow_page.html` | `e9a9af9b626548934c93286dd617062ecc20ee5c` | `fd6f5e53dc32f73cd0fdbed71a013a2947400fd863f4f1c82e6f5e7ee74c1b1e` |
-| `src/core/plugins/cld-flow-page/template.ts` | `etalii.adp.ide.vscode` | `src/core/plugins/cld-flow-page/template.ts` | `6a739d66c130cd5c433ce68068b43c52af6e060f` | the same `TEMPLATE` |
+| `etalii.adp.ide.vscode/src/core/plugins/cld-flow-page/template.ts` | `etalii.adp.ide.vscode` | `etalii.adp.ide.vscode/src/core/plugins/cld-flow-page/template.ts` | `6a739d66c130cd5c433ce68068b43c52af6e060f` | the same `TEMPLATE` |
 
 **Extended locally** (`features/cld-inspection-scenarios`): this copy carries changes the desktop host does not have
 yet — the Inspection heatmap (green to red by what is better for a variable, blue where nothing is said), the

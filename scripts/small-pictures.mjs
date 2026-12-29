@@ -10,7 +10,7 @@ export const SMALL_WIDTH = 480;
 /* the small picture of a picture, by its file */
 export const smallOf = picture => picture.replace(/\.png$/, '.small.webp');
 
-/* whether the tool of a docs/ folder says what a person finds it by (its discovery, docs/tools.md): the wizard shows
+/* whether the tool of a docs/ folder says what a person finds it by (its discovery, docs/tool-statement.md): the wizard shows
    only such a tool */
 const found = docs => {
   const tool = join(dirname(docs), 'tool.ts');

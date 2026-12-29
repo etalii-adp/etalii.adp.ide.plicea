@@ -69,7 +69,7 @@ export const GraphQuery = (props: QueryShown): VNode => {
         </div>
       ) : found && 'rows' in found ? (
         <div class="scroll kg-found">
-          <table class="grid kg-sheet" id="kg-rows">
+          <table class="grid sheet-lines" id="kg-rows">
             <thead>
               <tr>
                 {found.columns.map(column => (

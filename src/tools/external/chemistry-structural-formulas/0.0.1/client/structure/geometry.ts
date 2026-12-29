@@ -1,4 +1,4 @@
-/* What a structural formula looks like on the designer's plane, worked out from its structure (format/model.ts) for
+/* What a structural formula looks like on the diagram's plane, worked out from its structure (format/model.ts) for
    the template (opened.tsx) to draw: a skeletal formula as chemists draw one, as JChemPaint, ChemDraw, MarvinSketch and
    Molsketch do. A carbon is a corner where bonds meet and has no label; every other atom says its element, with the
    hydrogens it carries beside it (OH, NH2, written HO and H2N where its bonds leave to the right), its isotope before it

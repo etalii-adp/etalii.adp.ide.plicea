@@ -43,22 +43,22 @@ test('a point and an area are added as valid NVG, and the rest of the file stays
 
 test('an attribute is set and removed in place, and an element removed with its line', () => {
   const labelled = present(
-    run('set_attribute', SMALL, { key: 'urn:unit:1', name: 'label', value: 'HQ North' }).document,
-    "run('set_attribute', SMALL, { key: 'urn:unit:1', name: 'l...",
+    run('set_attribute', SMALL, { element: 'urn:unit:1', name: 'label', value: 'HQ North' }).document,
+    "run('set_attribute', SMALL, { element: 'urn:unit:1', name: 'l...",
   );
   assert.equal(labelled, SMALL.replace('label="HQ 1"', 'label="HQ North"'));
   const gone = present(
-    run('remove_element', SMALL, { key: 'urn:line:1' }).document,
-    "run('remove_element', SMALL, { key: 'urn:line:1' }).document",
+    run('remove_element', SMALL, { element: 'urn:line:1' }).document,
+    "run('remove_element', SMALL, { element: 'urn:line:1' }).document",
   );
   assert.equal(gone, SMALL.replace(/ {2}<polyline[^\n]*\n/, ''));
 });
 
 test('what is asked wrongly is refused in words', () => {
-  assert.throws(() => run('remove_element', SMALL, { key: 'urn:none' }), /No element has the key "urn:none"/);
+  assert.throws(() => run('remove_element', SMALL, { element: 'urn:none' }), /No element has the key "urn:none"/);
   assert.throws(() => run('add_point', SMALL, { at: { longitude: 200, latitude: 0 } }), /longitude is a number/);
   assert.throws(
-    () => run('set_attribute', SMALL, { key: 'urn:unit:1', name: 'symbol', value: 'tank' }),
+    () => run('set_attribute', SMALL, { element: 'urn:unit:1', name: 'symbol', value: 'tank' }),
     /scheme and a code/,
   );
   assert.throws(
@@ -94,42 +94,43 @@ test('a symbol of the other symbol set is refused: APP-6B where nothing is said,
   const numeric = { symbolSet: 'app6d' };
   assert.ok(run('add_point', SMALL, { at, symbol: 'app6d:10031000001211000000' }, numeric).document);
   assert.throws(
-    () => run('set_attribute', SMALL, { key: 'urn:unit:1', name: 'symbol', value: 'app6b:SFGPUCI----D---' }, numeric),
+    () =>
+      run('set_attribute', SMALL, { element: 'urn:unit:1', name: 'symbol', value: 'app6b:SFGPUCI----D---' }, numeric),
     /The symbol set of this document is APP-6D/,
   );
 });
 
 test('a modifier is set as a field of its own, typed as what it holds, and removed', () => {
   const named = present(
-    run('set_modifier', SMALL, { key: 'urn:unit:1', modifier: 'T', value: '1-11' }).document,
-    "run('set_modifier', SMALL, { key: 'urn:unit:1', modifier:...",
+    run('set_modifier', SMALL, { element: 'urn:unit:1', modifier: 'T', value: '1-11' }).document,
+    "run('set_modifier', SMALL, { element: 'urn:unit:1', modifier:...",
   );
   assert.match(named, /modifiers="[^"]*T:1-11/);
   const fast = present(
-    run('set_modifier', named, { key: 'urn:unit:1', modifier: 'Z', value: '30' }).document,
-    "run('set_modifier', named, { key: 'urn:unit:1', modifier:...",
+    run('set_modifier', named, { element: 'urn:unit:1', modifier: 'Z', value: '30' }).document,
+    "run('set_modifier', named, { element: 'urn:unit:1', modifier:...",
   );
   assert.match(fast, /T:1-11;Z:30|Z:30;T:1-11|T:1-11[^"]*Z:30/);
   assert.throws(
-    () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'Q', value: '400' }),
+    () => run('set_modifier', fast, { element: 'urn:unit:1', modifier: 'Q', value: '400' }),
     /Course is a number from 0 to 360/,
   );
   assert.throws(
-    () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'W', value: 'tomorrow' }),
+    () => run('set_modifier', fast, { element: 'urn:unit:1', modifier: 'W', value: 'tomorrow' }),
     /date-time group/,
   );
   assert.throws(
-    () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'ZZ', value: '1' }),
+    () => run('set_modifier', fast, { element: 'urn:unit:1', modifier: 'ZZ', value: '1' }),
     /modifier is one of/,
   );
   const timed = present(
-    run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'W', value: '151200ZDEC2026' }).document,
-    "run('set_modifier', fast, { key: 'urn:unit:1', modifier: ...",
+    run('set_modifier', fast, { element: 'urn:unit:1', modifier: 'W', value: '151200ZDEC2026' }).document,
+    "run('set_modifier', fast, { element: 'urn:unit:1', modifier: ...",
   );
   assert.match(timed, /W:151200ZDEC2026/);
   const cleared = present(
-    run('set_modifier', timed, { key: 'urn:unit:1', modifier: 'Z' }).document,
-    "run('set_modifier', timed, { key: 'urn:unit:1', modifier:...",
+    run('set_modifier', timed, { element: 'urn:unit:1', modifier: 'Z' }).document,
+    "run('set_modifier', timed, { element: 'urn:unit:1', modifier:...",
   );
   assert.doesNotMatch(cleared, /Z:30/);
 });
@@ -184,24 +185,24 @@ test('an element is moved, reshaped and resized as on the map, and the rest of t
   const at = (longitude: number, latitude: number) => ({ longitude, latitude });
   const after = (name: string, text: string, args: Record<string, unknown>) =>
     present(run(name, text, args).document, name);
-  const moved = after('move_element', SMALL, { key: 'urn:line:1', to: at(5.3, 52.1) });
+  const moved = after('move_element', SMALL, { element: 'urn:line:1', to: at(5.3, 52.1) });
   assert.equal(moved, SMALL.replace('5.1,52.0 5.2,52.05', '5.3,52.1 5.4,52.15'));
-  const point = after('move_element', SMALL, { key: 'urn:unit:1', to: at(5, 52) });
+  const point = after('move_element', SMALL, { element: 'urn:unit:1', to: at(5, 52) });
   assert.match(point, /<point uri="urn:unit:1" x="5" y="52" label/);
-  const bent = after('set_places', SMALL, { key: 'urn:line:1', places: [at(5.25, 52.1)], at: 2 });
+  const bent = after('set_places', SMALL, { element: 'urn:line:1', places: [at(5.25, 52.1)], at: 2 });
   assert.match(bent, /points="5\.1,52(\.0)? 5\.25,52\.1"/);
-  const longer = after('set_places', SMALL, { key: 'urn:line:1', places: [at(1, 2), at(3, 4), at(5, 6)] });
+  const longer = after('set_places', SMALL, { element: 'urn:line:1', places: [at(1, 2), at(3, 4), at(5, 6)] });
   assert.match(longer, /points="1,2 3,4 5,6"/);
 
   const circle = after('add_measured_shape', SMALL, { type: 'circle', centre: at(5, 52), r: 500, uri: 'urn:c' });
-  const wider = after('set_measures', circle, { key: 'urn:c', r: 1200 });
+  const wider = after('set_measures', circle, { element: 'urn:c', r: 1200 });
   assert.match(wider, /r="1200"/);
   assert.match(describe(wider), /urn:c: circle.*r 1200/);
   assert.deepEqual(await checks({ text: wider }), []);
 
-  assert.throws(() => run('set_measures', circle, { key: 'urn:c', width: 3 }), /has the measures: r\./);
-  assert.throws(() => run('set_measures', circle, { key: 'urn:c', r: 0 }), /more than 0/);
-  assert.throws(() => run('set_places', circle, { key: 'urn:c', places: [at(1, 1)] }), /goes through no places/);
-  assert.throws(() => run('set_places', SMALL, { key: 'urn:line:1', places: [at(1, 1)] }), /at least 2 places/);
-  assert.throws(() => run('move_element', SMALL, { key: 'urn:line:1', to: at(179.95, 52) }), /beyond the edge/);
+  assert.throws(() => run('set_measures', circle, { element: 'urn:c', width: 3 }), /has the measures: r\./);
+  assert.throws(() => run('set_measures', circle, { element: 'urn:c', r: 0 }), /more than 0/);
+  assert.throws(() => run('set_places', circle, { element: 'urn:c', places: [at(1, 1)] }), /goes through no places/);
+  assert.throws(() => run('set_places', SMALL, { element: 'urn:line:1', places: [at(1, 1)] }), /at least 2 places/);
+  assert.throws(() => run('move_element', SMALL, { element: 'urn:line:1', to: at(179.95, 52) }), /beyond the edge/);
 });

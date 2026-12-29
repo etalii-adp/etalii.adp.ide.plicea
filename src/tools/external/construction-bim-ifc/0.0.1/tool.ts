@@ -4,15 +4,15 @@
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'bim-model',
-  called: 'construction-bim-ifc',
-  label: 'BIM Model',
+  name: 'construction-bim-ifc',
+  formerly: ['bim-model'],
+  label: 'BIM model',
   icon: 'home',
   colour: 'amber',
   stored: '.ifc',
   /* the other form an IFC file has */
   also: ['.ifcxml', '.ifcXML'],
-  tool: 'bim-model',
+  tool: 'construction-bim-ifc',
   word: 'Designer',
   files: true,
   text: true,
@@ -25,15 +25,15 @@ export const at = 576;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
-  { tool: 'library-scene', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'library-scene' },
+  { tool: 'library-xml' },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-symbols' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

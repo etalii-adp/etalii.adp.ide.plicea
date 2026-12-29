@@ -1,4 +1,4 @@
-/* What the Hierarchical Requirement Designer offers the agent (service/agent/agent.ts), Link (service/items/items.ts)
+/* What the Hierarchical requirement designer offers the agent (service/agent/agent.ts), Link (service/items/items.ts)
    and the Problems (service/checks/checks.ts): the document in words, the functions that change it as the designer's
    own operations do, each answering a new text and refusing a mistake in words before anything changes; its entries
    as Link lists them, with the id a linked one shares kept on the file's line of links; and what is found wrong with
@@ -153,7 +153,7 @@ test('what is wrong with the file is found at its lines, and a file beside it th
   const other = await checks(beside('nonsense\n\tx'));
   assert.equal(other.length, 1);
   assert.match((other[0] as { message: string }).message, /web-shop\.adp is not the registration of this document/);
-  assert.ok(userTools().checks?.requirements);
+  assert.ok(userTools().checks?.['requirements-hierarchical-designer']);
 });
 
 test('the agent changes the lists and the stored filters, in the registration and in the entries that have them', () => {

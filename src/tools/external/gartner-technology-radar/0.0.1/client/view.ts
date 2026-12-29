@@ -1,4 +1,4 @@
-/* What the page knows of the tool Gartner Technology radar before it opens: the ways it shows in and what it says on its cards. The tool
+/* What the page knows of the tool Gartner technology radar before it opens: the ways it shows in and what it says on its cards. The tool
    itself (opened.ts) is loaded the first time an item of it is opened, so that a page loads no tool it does not open. */
 import { later } from '../../../../../core/client/portal/tool/kit';
 

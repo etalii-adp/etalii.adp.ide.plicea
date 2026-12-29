@@ -26,7 +26,7 @@ const policy = (): PdfDocument => ({
 });
 
 test('a PDF document is its objects and back, and a passage that is renamed is the only object that changes', () => {
-  assert.equal(sharedFormOf('pdf')?.fileKind, 'adp/document-pdf@0.0.1');
+  assert.equal(sharedFormOf('document-pdf')?.fileKind, 'adp/document-pdf@0.0.1');
   const before = pdfSharedOf(ordersOf, policy());
   assert.deepEqual(pdfDocOf(before), policy());
   for (const object of before.objects) {
@@ -48,7 +48,7 @@ test('a PDF document is its objects and back, and a passage that is renamed is t
 });
 
 const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
-const POLICY = standIn<Item>({ id: 'pdfs000000', name: 'Policy', kind: 'pdf', parent: ROOT });
+const POLICY = standIn<Item>({ id: 'pdfs000000', name: 'Policy', kind: 'document-pdf', parent: ROOT });
 const plain = (doc: unknown): unknown => JSON.parse(JSON.stringify(doc ?? null));
 
 test('two guests and the host mark passages at once, and every page ends with all of them', async () => {

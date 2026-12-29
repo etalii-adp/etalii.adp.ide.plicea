@@ -1,17 +1,17 @@
-/* Agent Behavior Modelling, as the catalogue has it: the diagram etalii/agent-behavior-modelling of the standalone IDE
+/* Agent behavior modelling, as the catalogue has it: the diagram etalii/agent-behavior-modelling of the standalone IDE
    (etalii.adp definitions/diagrams/agent-behavior-modelling.md), with the same files: an agent's instructions as a
    behavior tree, kept in the Markdown file the agent reads, and a registration beside it that keeps only where nodes
    were dragged to. */
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'abm',
-  called: 'ai-agent-behavior-modelling',
-  label: 'Agent Behavior Modelling',
+  name: 'ai-agent-behavior-modelling',
+  formerly: ['abm'],
+  label: 'Agent behavior modelling',
   icon: 'behavior',
   colour: 'green',
   stored: '.behavior.md',
-  tool: 'abm',
+  tool: 'ai-agent-behavior-modelling',
   word: 'Diagram',
   files: true,
   text: true,
@@ -22,13 +22,13 @@ export const kind = {
 export const at = 463;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-links' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

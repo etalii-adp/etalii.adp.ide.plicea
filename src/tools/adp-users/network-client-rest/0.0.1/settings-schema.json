@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/network-client-rest/settings-schema.json",
-  "title": "REST API Client",
-  "description": "What the .adp file of a REST API Client says of the element: its id, name, kind, icon and the colour of its icon. A REST API Client is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "title": "REST API client",
+  "description": "What the .adp file of a REST API client says of the element: its id, name, kind, icon and the colour of its icon. A REST API client is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
   "type": "object",
   "allOf": [
     {

@@ -53,7 +53,7 @@ await test('a version of a tool in a folder the host instance names is listed, r
     const page = await newPage(await another(), errors);
     await inIde(page, program, clone.folder);
     await settingsOpen(page);
-    const version = page.locator('[id="st-toolVersions.mindmap"]');
+    const version = page.locator('[id="st-toolVersions.knowledge-mind-map"]');
     await version.waitFor();
     const offered = await version.locator('option').allInnerTexts();
     equal(
@@ -63,7 +63,7 @@ await test('a version of a tool in a folder the host instance names is listed, r
     );
     /* in a tooltip on the tool's name, the tool's id (Peter, 2026-12-21), and what the version that runs needs and
        works with, one tool to a line (src/core/platform/kind.ts, ToolNeed) */
-    const needs = await page.locator('label[for="st-tools.mindmap"][title]').getAttribute('title');
+    const needs = await page.locator('label[for="st-tools.knowledge-mind-map"][title]').getAttribute('title');
     if (
       !/^Tool id: knowledge-mind-map\n\nNeeds:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(
         needs ?? '',
@@ -71,7 +71,7 @@ await test('a version of a tool in a folder the host instance names is listed, r
     ) {
       throw new Error(`the mind map's name says ${needs}`);
     }
-    if (await page.locator('.st-row[data-key="tools.mindmap"] .st-note').count()) {
+    if (await page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-note').count()) {
       throw new Error("the mind map's needs are still said under its row");
     }
     await version.selectOption('0.2.0');
@@ -243,7 +243,7 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     /* a tool without a kind that is called by a name of its own has a version, as every tool of a kind has */
     await settingsOpen(page);
     equal(
-      await page.locator('[id="st-toolVersions.overpass"] option').allInnerTexts(),
+      await page.locator('[id="st-toolVersions.data-gis-osm-overpass"] option').allInnerTexts(),
       ['Latest (0.0.1)', 'Latest preview (0.0.1)', '0.0.1 · comes with Plicea'],
       'the versions of OSM Overpass',
     );
@@ -254,30 +254,30 @@ await test("a tool taken out of the program's own folder of tools while it runs 
       'the versions of the xUnit tests',
     );
     /* a tool without a kind says its id too, its folder, where its row is keyed by the name it is called */
-    const overpass = await page.locator('label[for="st-tools.overpass"]').getAttribute('title');
+    const overpass = await page.locator('label[for="st-tools.data-gis-osm-overpass"]').getAttribute('title');
     if (!overpass?.startsWith('Tool id: data-gis-osm-overpass')) {
       throw new Error(`OSM Overpass's name says ${overpass}`);
     }
     /* a tool another tool that is on cannot run without cannot be switched off, and says which in the tooltip of an
        info icon right of its name, not under its row (Peter, 2026-12-22); once one of those is off in the dialog, it
        no longer names it */
-    const library = page.locator('[id="st-tools.dotnet"]');
-    const why = page.locator('.st-row[data-key="tools.dotnet"] .st-label .st-info:not(.st-warn)');
+    const library = page.locator('[id="st-tools.library-dotnet"]');
+    const why = page.locator('.st-row[data-key="tools.library-dotnet"] .st-label .st-info:not(.st-warn)');
     if (!(await library.isDisabled())) {
       throw new Error('the .NET library can be switched off while tools need it');
     }
-    if (await page.locator('.st-row[data-key="tools.dotnet"] .st-locked').count()) {
+    if (await page.locator('.st-row[data-key="tools.library-dotnet"] .st-locked').count()) {
       throw new Error('why the .NET library cannot be switched off is still said under its row');
     }
     const [icon, name] = [
       await why.boundingBox(),
-      await page.locator('.st-row[data-key="tools.dotnet"] label').boundingBox(),
+      await page.locator('.st-row[data-key="tools.library-dotnet"] label').boundingBox(),
     ];
     if (!icon || !name || icon.x < name.x + name.width || icon.x > name.x + name.width + 12) {
       throw new Error("the info icon is not right after the library's name");
     }
     await why.hover();
-    const tip = page.locator('.st-row[data-key="tools.dotnet"] .st-tip:not([hidden])');
+    const tip = page.locator('.st-row[data-key="tools.library-dotnet"] .st-tip:not([hidden])');
     await tip.waitFor();
     if (!(await tip.innerText()).includes('.NET xUnit tests')) {
       throw new Error(`the .NET library says ${await tip.innerText()}`);
@@ -285,7 +285,7 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await page.locator('[id="st-tools.code-net-tests-xunit"]').uncheck();
     await page.waitForFunction(
       () =>
-        ![...document.querySelectorAll('.st-row[data-key="tools.dotnet"] .st-tip')].some(one =>
+        ![...document.querySelectorAll('.st-row[data-key="tools.library-dotnet"] .st-tip')].some(one =>
           one.textContent.includes('.NET xUnit tests'),
         ),
     );
@@ -358,18 +358,25 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
     };
     /* the tools that debug, with those that cannot run without them */
     const NEEDING = [
-      'netstructure',
-      'nodestructure',
-      'netpkgs',
-      'sonar',
+      'code-net-project-structure',
+      'code-nodejs-project-structure',
+      'code-net-packages',
+      'code-net-analysis-sonar',
       'code-net-tests-xunit',
       'code-nodejs-tests',
       'code-python-tests',
-      'netdependencies',
-      'nodejsdependencies',
-      'pythondependencies',
+      'code-net-dependencies',
+      'code-nodejs-dependencies',
+      'code-python-dependencies',
     ];
-    const DEBUGS = ['netsln', 'netproj', 'nodesln', 'nodeproj', 'pysln', 'pyproj'];
+    const DEBUGS = [
+      'code-net-solution',
+      'code-net-project',
+      'code-nodejs-solution',
+      'code-nodejs-project',
+      'code-python-solution',
+      'code-python-project',
+    ];
     const menus = () => page.locator('#menus button').allInnerTexts();
 
     for (const id of ['git', 'commit', 'debug']) {

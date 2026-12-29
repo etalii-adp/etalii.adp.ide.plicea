@@ -102,10 +102,10 @@ test('a Scribbles document of a clone is an element by what its own file says, e
     'Loose ends | loos0000 | ',
   ]);
   const sketch = await item('knowledge/sketch.adp');
-  assert.equal(sketch.kind, 'scribbles');
+  assert.equal(sketch.kind, 'knowledge-scribbles');
   assert.deepEqual([errors(), warnings()], [[], []]);
   /* its tool reads real files: it is handed the drawing, without the lines that say what the item is */
-  assert.equal(storage.catalogue.kind(sketch.kind).tool, 'scribbles');
+  assert.equal(storage.catalogue.kind(sketch.kind).tool, 'knowledge-scribbles');
   const read = readScribbles(SKETCH);
   assert.ok('drawing' in read);
   assert.deepEqual(await doc(sketch), read.drawing);
@@ -262,14 +262,17 @@ test('a drawing whose file is read-only on disk is read, and what its tool write
 
 test('Add makes one new file that says what the document is, with no objects, and one new line of its level, and no second file; Undo takes both back', async () => {
   const { git, project, item, doc, onDisk, there, lines, staged } = await shop();
-  const { item: added } = await project.solution.add(await item('side'), 'scribbles');
+  const { item: added } = await project.solution.add(await item('side'), 'knowledge-scribbles');
   assert.equal(added.name, 'New scribbles');
   /* the identity lines and nothing else: what its tool starts a new one with */
   const file = await onDisk('side/new-scribbles.adp');
   assert.equal(file, `id: ${added.id}\nname: "New scribbles"\nkind: ${SCRIBBLES}\n`);
   const read = readScribbles(file);
   assert.ok('drawing' in read, 'error' in read ? read.error : '');
-  assert.deepEqual(read.drawing, present(STARTERS.scribbles, 'STARTERS.scribbles').newExampleFile('New scribbles'));
+  assert.deepEqual(
+    read.drawing,
+    present(STARTERS['knowledge-scribbles'], "STARTERS['knowledge-scribbles']").newExampleFile('New scribbles'),
+  );
   assert.deepEqual(await doc(added), { objects: [] });
   assert.deepEqual(lines('side/.adp'), [`+children:`, `+  - { id: ${added.id}, file: new-scribbles.adp }`]);
   assert.deepEqual(staged(), ['A  side/new-scribbles.adp', 'M  side/.adp']);

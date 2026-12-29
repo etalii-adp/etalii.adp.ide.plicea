@@ -2,7 +2,7 @@
 
 Every `.ocd` and `.sts` file of this folder, except `plicea_sheet1.ocd`, is a verbatim copy from the OpenMath Society's repository [OpenMath/CDs](https://github.com/OpenMath/CDs) at commit `cbf607561e3f90630ce7a57fe9a85f5bc0dfdd3c`: the official dictionaries from `cd/Official/`, `combinat1`, `prog1`, `moreerrors`, `setname2` and `mathmlkeys` from `cd/experimental/`, and the signatures from `sts/`. Each file carries its own licence, which lets anyone redistribute it freely as a verbatim copy; none is changed here, and `tests/openmath-dictionaries.test.ts` holds them to the checksums below.
 
-`plicea_sheet1.ocd` is Plicea's own: the symbols by which an OpenMath Designer sheet keeps its cards, steps and frames as attributions.
+`plicea_sheet1.ocd` is Plicea's own: the symbols by which an OpenMath designer sheet keeps its cards, steps and frames as attributions.
 
 | File | SHA-256 |
 | --- | --- |

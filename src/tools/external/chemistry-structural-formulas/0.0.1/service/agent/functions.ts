@@ -28,7 +28,7 @@ import { moleculeKey } from '../../format/edit/parts';
 
 const arranging: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
-    'remove',
+    'remove_elements',
     'Takes atoms (with their bonds), bonds or whole molecules away.',
     {
       atoms: ATOMS,
@@ -60,7 +60,7 @@ const arranging: ReadonlyArray<AgentFunction<Doc>> = [
     },
   ),
   fn(
-    'arrange',
+    'arrange_molecule',
     'Lays out a molecule anew (clean_up), flips, turns or moves it, or some of its atoms.',
     {
       molecule: MOLECULE,

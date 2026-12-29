@@ -1,5 +1,5 @@
 // tag: real git
-/* The .NET C# Dependencies tool: what its reader finds in C# where the .NET SDK is on this computer, and the file it
+/* The .NET C# dependencies tool: what its reader finds in C# where the .NET SDK is on this computer, and the file it
    keeps of an item, which is checked when it changes and goes along when the item is renamed or deleted. */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

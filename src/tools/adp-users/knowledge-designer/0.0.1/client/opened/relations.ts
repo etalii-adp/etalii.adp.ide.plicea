@@ -37,7 +37,7 @@ export const viewOf = (item: Item, doc: Doc | null | undefined, locked = false):
 };
 
 /* the tables of the project: the items a relation can name rows of */
-export const tables = (host: ToolHost): readonly Item[] => host.hierarchy.ofTool('table');
+export const tables = (host: ToolHost): readonly Item[] => host.hierarchy.ofTool('knowledge-designer');
 
 /* What a relation can name, each with what it is called: the rows of this table, of the other knowledge tables, the
    items of the other documents whose items can be linked (as they were last read), and the items of the project; and

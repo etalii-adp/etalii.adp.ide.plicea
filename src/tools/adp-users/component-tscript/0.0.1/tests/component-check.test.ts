@@ -76,7 +76,7 @@ test('switched off in the settings nothing is checked, and what was found is gon
   const { item, typed, checked, found, opened, changed } = await shop();
   await typed('badge/src/index.ts', text => text.replace('string', 'number'));
   await until('The error', () => found(item).length === 1);
-  opened.disk.useToolSettings({ 'toolSettings.tscomponent.check': 'false' });
+  opened.disk.useToolSettings({ 'toolSettings.component-tscript.check': 'false' });
   await changed();
   await until('The check to be off', () => checked(item)?.state === 'off');
   assert.deepEqual(found(item), []);

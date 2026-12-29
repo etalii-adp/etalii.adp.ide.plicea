@@ -24,14 +24,14 @@ export const nameOf = (doc: Doc, id: string): string => labelOf(doc.nodes[nodeOf
 
 /* a colour, where one is given: a word of the palette, #rrggbb, or "" for none */
 function colourArg(args: Args): string | undefined {
-  const value = args.color;
+  const value = args.colour;
   if (value === undefined || value === null) {
     return undefined;
   }
   if (typeof value === 'string' && isColour(value.trim())) {
     return value.trim();
   }
-  throw new Error(`color is one of ${COLOURS.join(', ')}, a colour as #rrggbb, or "" for none.`);
+  throw new Error(`colour is one of ${COLOURS.join(', ')}, a colour as #rrggbb, or "" for none.`);
 }
 /* a value of a flow: a number from 0 */
 export function valueArg(args: Args, name: string): number | undefined {
@@ -164,7 +164,7 @@ const COLOUR = {
   description: `A colour: one of ${COLOURS.join(', ')}, or #rrggbb; "" takes it away.`,
 } as const;
 export const NODE_DETAILS = {
-  color: COLOUR,
+  colour: COLOUR,
   note: { type: 'string', description: 'A line shown under its value; "" takes it away.' },
   format: {
     type: 'string',
@@ -183,7 +183,7 @@ export const NODE_DETAILS = {
 export const FLOW_DETAILS = {
   value: { type: 'number', minimum: 0, description: 'How much flows, in the unit of the diagram.' },
   step: { type: 'number', description: 'How much one step up or down changes its value; above 0.' },
-  color: {
+  colour: {
     ...COLOUR,
     description: `Its own colour: one of ${COLOURS.join(', ')}, or #rrggbb; "" takes it away, and it takes the colour of one of its nodes.`,
   },

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { needsIn, statementOf, versionOf } from '../../scripts/tool-needs.mjs';
+import { USUAL_RANGE, needsIn, statementOf, versionOf } from '../../scripts/tool-needs.mjs';
 
 async function sources(dir: string): Promise<string[]> {
   const found: string[] = [];
@@ -460,7 +460,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
 });
 
 /* The tools a tool depends on are what it uses (Peter, 2026-12-13): each need names a tool there is, with a range of
-   semantic versions that holds one at least, and none twice. A tool it imports the public face of (public.ts,
+   semantic versions that holds one at least where the usual one is not meant, and none twice. A tool it imports the public face of (public.ts,
    client/public.ts, service/public.ts) it needs, and not optionally, as it cannot run without that code; a tool it needs
    and imports nothing of is optional. The IDE's agent and its collaboration are optional where they are only reached, as a
    tool runs without them, and needed where their public face is imported (etalii.adp spec 116, part C); the others it
@@ -497,6 +497,9 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
   const wrong: string[] = [];
   for (const [name, folder] of folders) {
     const needs = needsIn(statementOf(folder));
+    if (statementOf(folder).includes(`range: '${USUAL_RANGE}'`)) {
+      wrong.push(`${folder} says the usual range of versions, which a need that says none has`);
+    }
     const imported = new Set<string>();
     for (const file of (await sources(folder)).filter(one => !one.includes('/tests/'))) {
       for (const m of (await readFile(file, 'utf8')).matchAll(IMPORT)) {

@@ -3,7 +3,7 @@
    runs the code of it here, each side as an address of its own in the browser (Blob), with what it takes of Plicea lent
    to it as to any version of a tool that is loaded (loaded.ts). Reading what was sent runs nothing. */
 import { faceOwner, importsRefused, lendFaces, lendFor, lentNow } from './loaded';
-import { packageRefused, type ToolPackage } from './package-said';
+import { packageRefused, saidNow, type ToolPackage } from './package-said';
 import type { LoadedTool } from './tool-sets';
 import { present } from '../platform/present';
 
@@ -117,12 +117,13 @@ export async function loadedOfSent(
     sent.map(async one => {
       const { tool } = one.package;
       const made = await sides.get(tool)?.();
-      if (!made?.tool || (made.tool.kind && made.tool.kind.called !== tool)) {
+      const shared = made?.tool && saidNow(tool, made.tool);
+      if (!shared || (shared.kind && shared.kind.name !== tool)) {
         throw new Error(`The code of ${tool} says it is another tool.`);
       }
       return {
         package: one.package,
-        shared: made.tool,
+        shared,
         ...(made.service ? { service: made.service } : {}),
         ...(made.reads ? { reads: made.reads } : {}),
         ...(made.reader ? { reader: made.reader } : {}),

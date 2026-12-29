@@ -1,4 +1,4 @@
-# Jupyter Notebook Editor
+# Jupyter notebook editor
 
 An editor for Jupyter notebooks: a column of code, Markdown and raw cells with the outputs they were saved with, kept in the `.ipynb` file every notebook tool reads, and checked against the notebook format on every change.
 

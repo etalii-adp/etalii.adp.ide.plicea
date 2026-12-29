@@ -9,7 +9,7 @@ import type { MapDocument } from '../../document';
 
 export const form: Sharing = kit =>
   kit.jsonForm<MapDocument, MapObject>({
-    kind: 'geomap',
+    kind: 'analysis-map',
     fileKind: 'adp/analysis-map@0.0.1',
     called: 'map view',
     lines: MAP_LINES,

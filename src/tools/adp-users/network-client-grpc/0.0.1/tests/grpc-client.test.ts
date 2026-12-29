@@ -1,4 +1,4 @@
-/* The gRPC Client against a service on this computer that is written with the same messages: a call with a .proto text,
+/* The gRPC client against a service on this computer that is written with the same messages: a call with a .proto text,
    one whose messages the service says itself, streams, and a call that is refused; and the reading of .proto texts. */
 import assert from 'node:assert/strict';
 import { create, fromBinary, toBinary, toJson } from '@bufbuild/protobuf';

@@ -5,13 +5,13 @@
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
-  name: 'claudeproject',
-  called: 'ai-anthropic-project',
-  label: 'Claude Project Viewer',
+  name: 'ai-anthropic-project',
+  formerly: ['claudeproject'],
+  label: 'Claude project viewer',
   icon: 'chat',
   colour: 'orange',
   stored: '.claude-project.yaml',
-  tool: 'claudeproject',
+  tool: 'ai-anthropic-project',
   word: 'Designer',
   files: true,
   text: true,
@@ -22,17 +22,17 @@ export const kind = {
 export const at = 172;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-markdown', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-filter-bar', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
-  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-shell' },
+  { tool: 'ide-hierarchy' },
+  { tool: 'ide-problems' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-collaboration' },
+  { tool: 'ide-io' },
+  { tool: 'ide-symbols' },
+  { tool: 'library-markdown' },
+  { tool: 'library-filter-bar' },
+  { tool: 'collaborate', optional: true },
+  { tool: 'ide-agent', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its service reaches beyond the project (ide-io): Anthropic, for the Compliance API, Managed Agents and the plan

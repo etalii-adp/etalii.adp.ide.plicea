@@ -16,7 +16,7 @@ const MIND = 'explore/charging-options.mm';
 test('two nodes of two mind maps are linked, and a rename of one is made in the other', async () => {
   const { clone, workspace, project, item, doc, onDisk } = await opened('smart-charging-strategy');
   const first = await item(MIND);
-  const { item: second } = await project.solution.add(await item('explore'), 'mindmap');
+  const { item: second } = await project.solution.add(await item('explore'), 'knowledge-mind-map');
   const made = await doc<MindMapDocument>(second);
   made.root.children = [{ text: 'Load shifting' }, { text: 'Grid capacity' }];
   await project.content.write(second, made);

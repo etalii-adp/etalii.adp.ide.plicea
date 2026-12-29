@@ -2,7 +2,7 @@
    .speckit.yaml and each file of its project, an object of its own named by its path, so that a task one person ticks
    and another another, in one tasks.md at once, are both kept: a change of a file carries the text it was changed
    from, and the host merges both, as the blocks of a text document are merged. The host's page hands the files
-   (src/tools/base/collaborate/client/session.ts, `files`); a guest's page reads them from its document (../../shared.ts).
+   (src/tools/base/collaborate/0.0.1/client/session.ts, `files`); a guest's page reads them from its document (../../shared.ts).
    Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../../ide/ide-collaboration/0.0.1/public';
 
@@ -123,7 +123,7 @@ function docOf(shared: Shared<Part>): SharedSpecKit {
 
 export const form: Sharing = kit => ({
   ...kit.jsonForm<SharedSpecKit, Part>({
-    kind: 'speckit',
+    kind: 'github-spec-kit',
     fileKind: 'adp/github-spec-kit@0.0.1',
     called: 'Spec Kit',
     lines: LINES,

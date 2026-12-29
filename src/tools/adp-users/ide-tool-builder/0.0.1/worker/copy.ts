@@ -2,6 +2,7 @@
    again, and its files are handed over as they are. The tool.ts is read and not run, so that this works everywhere. */
 import { type AppliesTo, type BuilderDocument, type NeededTool, type Reaches, type ToolIs, whole } from '../document';
 import type { Copied } from '../format/work';
+import { saysOf } from './api';
 import type { Compiler, TypeScript } from './compiler';
 import type { Plicea } from './plicea';
 
@@ -86,7 +87,7 @@ const IS: Readonly<Record<string, ToolIs>> = { Diagram: 'diagram', Designer: 'de
 /* what the document has a field for, of the kind and of the rest, so that what is left is kept as it is */
 const KIND_FIELDS = [
   'name',
-  'called',
+  'formerly',
   'label',
   'icon',
   'colour',
@@ -111,7 +112,7 @@ const flags = (of: Known, names: readonly string[]): Known =>
   Object.fromEntries(names.filter(name => of[name] === true).map(name => [name, true]));
 
 /* the document what a tool says of itself is written from (format/statement.ts, the other way around) */
-function documentOf(tool: string, version: string, said: Known): BuilderDocument {
+function documentOf(tool: string, version: string, said: Known, short: string | undefined): BuilderDocument {
   const kind = said.kind as Known | undefined;
   const named = said.named as Known | undefined;
   const addedTo = said.addedTo as { label?: string; kinds?: string[] } | undefined;
@@ -119,7 +120,7 @@ function documentOf(tool: string, version: string, said: Known): BuilderDocument
   const stored = kind?.stored;
   const to: AppliesTo = !kind ? (addedTo ? 'items' : 'nothing') : typeof stored === 'string' ? 'file' : 'folder';
   const kindRest = kind && without(kind, KIND_FIELDS);
-  const namedRest = named && without(named, ['name', 'label']);
+  const namedRest = named && without(named, ['name', 'says', 'formerly', 'label']);
   const discoveryRest = without(discovery, ['purpose', 'about', 'keywords']);
   const rest = without(said, [...FIELDS, 'named', 'discovery']);
   const more = {
@@ -127,7 +128,6 @@ function documentOf(tool: string, version: string, said: Known): BuilderDocument
     ...(namedRest ? { named: namedRest } : {}),
     ...(discoveryRest ? { discovery: discoveryRest } : {}),
   };
-  const short = (kind?.name ?? named?.name) as string | undefined;
   return whole({
     builder: 1,
     name: kind?.label ?? named?.label ?? said.label ?? addedTo?.label ?? tool,
@@ -175,7 +175,7 @@ export function copied(ts: TypeScript, known: Plicea, tool: string): Copied {
       .map(([path, one]) => [path.slice(at.length), one]),
   );
   return {
-    doc: documentOf(tool, folder.slice(folder.lastIndexOf('/') + 1), said),
+    doc: documentOf(tool, folder.slice(folder.lastIndexOf('/') + 1), said, saysOf(known, folder)),
     files,
     deeper: folder.split('/').length - 5,
     missed: reader.missed,

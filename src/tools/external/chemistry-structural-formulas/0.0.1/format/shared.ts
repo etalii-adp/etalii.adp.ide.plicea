@@ -1,4 +1,4 @@
-/* A structural formula as the designer reads it whenever it is drawn: the document of its text, the structure in it
+/* A structural formula as the diagram reads it whenever it is drawn: the document of its text, the structure in it
    with every atom given a place (an atom its file places nowhere is placed as a chemist would draw it, and keeps its
    mark unplaced until it is written), and what is wrong in it. The last text read is kept, so that the many draws of
    one text (a hover, a selection, another's pointer) read it once. */

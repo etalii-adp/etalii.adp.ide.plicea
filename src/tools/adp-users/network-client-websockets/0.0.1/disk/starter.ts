@@ -1,4 +1,4 @@
-/* What a new WebSocket Client starts with: a request that can be sent at once, to a service that says back what it is
+/* What a new WebSocket client starts with: a request that can be sent at once, to a service that says back what it is
    sent. */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { NetDocument } from '../../../../libraries/library-network-client/0.0.1/disk/public';

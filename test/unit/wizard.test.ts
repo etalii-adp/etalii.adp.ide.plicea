@@ -229,7 +229,7 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   const project = await opened(storage, made.id);
   const root = project.solution.root;
   assert.equal(root.name, 'Harbour Logistics');
-  assert.equal(root.kind, 'solution');
+  assert.equal(root.kind, 'structure-solution');
   /* the areas come in the order the wizard lists them, and only the ones something was put in */
   assert.deepEqual(names(root), [
     'Services',
@@ -244,7 +244,7 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   assert.ok(
     present(root.children, 'root.children')
       .slice(0, -1)
-      .every(a => a.kind === 'area' && present(a.children, 'a.children').length > 0),
+      .every(a => a.kind === 'structure-area' && present(a.children, 'a.children').length > 0),
   );
   /* both recipes of tests put theirs in the one group */
   const tests = child(child(root, 'Quality'), 'Tests');
@@ -273,7 +273,7 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   assert.match(await fileOf(child(root, 'Quality')), /^kind: adp\/structure-area@0\.0\.1$/m);
   /* what was counted is what was made */
   const items = [...project.solution.all()].filter(
-    x => x.parent && x.kind !== 'area' && x.name !== 'Project brief',
+    x => x.parent && x.kind !== 'structure-area' && x.name !== 'Project brief',
   ).length;
   assert.equal(
     items,
@@ -310,11 +310,11 @@ test('a made project is composed further as any other, and Undo leaves it what i
   const root = project.solution.root;
   assert.deepEqual(names(root), ['Applications', 'Project brief']);
   const app = nth(present(child(root, 'Applications').children, "child(root, 'Applications').children"), 0);
-  assert.equal(app.kind, 'netsln');
+  assert.equal(app.kind, 'code-net-solution');
   /* the area takes more of what the recipe put there, and the root takes another area */
-  const second = await project.solution.add(child(root, 'Applications'), 'netproj');
+  const second = await project.solution.add(child(root, 'Applications'), 'code-net-project');
   assert.equal(second.item.parent, child(root, 'Applications'));
-  const area = await project.solution.add(root, 'area');
+  const area = await project.solution.add(root, 'structure-area');
   assert.equal(area.item.parent, root);
   await project.solution.rename(app, 'Ledger tool');
   await project.history.undo();
@@ -343,7 +343,10 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
   });
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), ['Applications', 'Project brief']);
-  assert.equal(nth(present(child(project.solution.root, 'Applications').children, 'its children'), 0).kind, 'pysln');
+  assert.equal(
+    nth(present(child(project.solution.root, 'Applications').children, 'its children'), 0).kind,
+    'code-python-solution',
+  );
 
   const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
   const none = await opened(storage, bare.id);
@@ -355,7 +358,7 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
     ),
     /No recipe was chosen, so the hierarchy starts empty\./,
   );
-  const first = await none.solution.add(none.solution.root, 'area');
+  const first = await none.solution.add(none.solution.root, 'structure-area');
   assert.equal(first.item.parent, none.solution.root);
   /* the two were made after each other: their badges differ, and both are listed before the ones that were there */
   assert.notEqual(made.colour, bare.colour);
@@ -390,11 +393,11 @@ test('the wizard is handed every field and tool as the tools say them: none with
   const expected = kinds
     .filter(
       kind =>
-        Object.hasOwn(said, kind.called) &&
-        fieldOf(present(said[kind.called], 'said[kind.called]').purpose) &&
+        Object.hasOwn(said, kind.name) &&
+        fieldOf(present(said[kind.name], 'said[kind.called]').purpose) &&
         kind.stored !== '@',
     )
-    .map(kind => kind.called);
+    .map(kind => kind.name);
   assert.deepEqual(TOOLS.map(tool => tool.id).sort(), [...new Set(expected)].sort());
   assert.ok(TOOLS.length > 60, `${TOOLS.length} tools are few`);
   for (const tool of TOOLS) {
@@ -533,9 +536,9 @@ test('an empty project is the solution alone, takes a first area, and is refused
   assert.match(made.path, /\/nothing$/);
   const project = await opened(storage, made.id);
   const root = project.solution.root;
-  assert.equal(root.kind, 'solution');
+  assert.equal(root.kind, 'structure-solution');
   assert.deepEqual(names(root), [], 'an empty project starts with something in it');
-  const area = await project.solution.add(root, 'area');
+  const area = await project.solution.add(root, 'structure-area');
   assert.equal(area.item.parent, root, 'an empty project takes no first area');
 });
 

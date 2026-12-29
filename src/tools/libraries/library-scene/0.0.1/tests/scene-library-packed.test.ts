@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { base64Of } from '../../../../../core/platform/texts/base64';
 import { present } from '../../../../../core/platform/present';
-import { packedAgent, packedChecks, packedSharing } from '../backend/packed';
-import { MOST_SHARED } from '../backend/sharing';
+import { packedAgent, packedChecks, packedSharing } from '../service/packed';
+import { MOST_SHARED } from '../service/sharing';
 import { entriesOf, isCrate, isPackage, readPacked } from '../usd/packed';
 import { LAYER } from './samples';
 
@@ -179,7 +179,7 @@ test('the agent reads a scene and a prim of it, and has no function that changes
 });
 
 test('a scene is shared whole where a message carries it, and not where it is larger', () => {
-  const form = packedSharing('usd-binary', 'adp/scene-usd-binary@0.0.1');
+  const form = packedSharing('scene-usd-binary', 'adp/scene-usd-binary@0.0.1');
   const file = base64Of(zip([['yard.usda', layer]]));
   assert.equal(form.docOf(form.sharedOf(file)), file);
   const large = base64Of(

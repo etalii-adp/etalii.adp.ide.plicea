@@ -1,4 +1,4 @@
-/* What the calls of SNMP Devices answer the page: what a device said, and whether one can be asked at all. */
+/* What the calls of SNMP devices answer the page: what a device said, and whether one can be asked at all. */
 import type { Held } from '../../document';
 
 /** What a device answered: when, in how many milliseconds, and its values. */

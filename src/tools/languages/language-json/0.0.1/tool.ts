@@ -10,7 +10,8 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
 /* what its settings are kept under and its functions begin with, what Settings > Tools call it, and the files it
    serves */
 export const named = {
-  name: 'jsonlang',
+  name: 'language-json',
+  formerly: ['jsonlang'],
   label: 'JSON language',
   serves: ['.json'],
 } as const satisfies ToolNamed;
@@ -18,9 +19,9 @@ export const named = {
 /* the IDE's part for languages, which keeps its sessions and tells Problems what it finds, and the data languages,
    whose worker checks a text against a schema */
 export const needs = [
-  { tool: 'ide-language', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-language-data', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-color-schemes', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-language' },
+  { tool: 'library-language-data' },
+  { tool: 'library-color-schemes' },
 ] as const satisfies readonly ToolNeed[];
 
 /* the schema a file names at an address of the internet, fetched only where a person switched that on (FR-037) */

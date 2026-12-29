@@ -84,7 +84,11 @@ test('a call crosses the wire and back, a refusal arrives as one, and a change i
   /* what is tested here is what crosses, not how soon: the short time of the wire is for the tests of what is lost, and
      a call on a busy runner took longer */
   const added = await wire
-    .call(Solution.method.add, { projectId, parentId: pipelines, kind: 'pipeline' }, { id: 'add-1', limitMs: 20_000 })
+    .call(
+      Solution.method.add,
+      { projectId, parentId: pipelines, kind: 'data-pipeline' },
+      { id: 'add-1', limitMs: 20_000 },
+    )
     .then(r => {
       toldFirst = events.length > 0;
       return r;
@@ -114,13 +118,13 @@ test('a call whose message is lost is not answered, and the page is told so afte
   const before = await itemCount(world, projectId);
   faults.loseRequests = 1;
   const lost = await wire
-    .call(Solution.method.add, { projectId, parentId: pipelines, kind: 'pipeline' })
+    .call(Solution.method.add, { projectId, parentId: pipelines, kind: 'data-pipeline' })
     .catch((e: unknown) => e);
   assert.ok(lost instanceof Unreachable);
   assert.equal(await itemCount(world, projectId), before, 'nothing was carried out');
   assert.equal(wire.state, 'ready');
   assert.ok(
-    (await wire.call(Solution.method.add, { projectId, parentId: pipelines, kind: 'pipeline' })).itemId,
+    (await wire.call(Solution.method.add, { projectId, parentId: pipelines, kind: 'data-pipeline' })).itemId,
     'the next call goes through',
   );
   wire.close();
@@ -132,7 +136,11 @@ test('a command whose answer is lost is carried out once: after the connection i
   const { wire, projectId, pipelines, states } = await opened(world, faults, { ...quick, limitMs: 8000 });
   const before = await itemCount(world, projectId);
   faults.loseAnswers = 1;
-  const call = wire.call(Solution.method.add, { projectId, parentId: pipelines, kind: 'pipeline' }, { id: 'add-once' });
+  const call = wire.call(
+    Solution.method.add,
+    { projectId, parentId: pipelines, kind: 'data-pipeline' },
+    { id: 'add-once' },
+  );
   await until(async () => (await itemCount(world, projectId)) === before + 1);
   states.length = 0;
   faults.cut();
@@ -316,7 +324,7 @@ test('a page that was cut off reads again what it missed, and is told once', asy
   /* a connection that is cut hears nothing until it is back */
   faults.cut();
   await until(() => mine.state === 'connecting');
-  const added = await other.solution.add(find('Pipelines'), 'pipeline');
+  const added = await other.solution.add(find('Pipelines'), 'data-pipeline');
   await other.solution.rename(added.item, 'While you were away');
   await until(() => mine.state === 'ready');
   /* the page may be back before the rename is made, as on a busy computer: it read the item as it was added then, and

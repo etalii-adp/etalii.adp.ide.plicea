@@ -1,5 +1,5 @@
-/* The lint rules of our own that hold what the guiding principles ask (docs/typescript-guiding-principles.md in
-   etalii.adp) and no rule of Oxlint finds. */
+/* The lint rules of our own that hold what the guiding principles ask (etalii.adp's docs/typescript-guiding-principles.md)
+   and no rule of Oxlint finds. */
 
 /* the members of a union, those of a union in brackets in it too */
 const membersOf = type =>

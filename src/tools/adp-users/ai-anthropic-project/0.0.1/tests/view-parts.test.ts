@@ -1,4 +1,4 @@
-/* What the Claude Project Viewer's page decides without drawing (etalii.adp spec 119, FR-017, FR-018, FR-025, FR-026,
+/* What the Claude project viewer's page decides without drawing (etalii.adp spec 119, FR-017, FR-018, FR-025, FR-026,
    FR-038): where a link of a message leads, which threads a search and a state leave and in what order, which rows of a
    long list are drawn, and the context menu of a thread, none of whose entries ends in an ellipsis. */
 import assert from 'node:assert/strict';

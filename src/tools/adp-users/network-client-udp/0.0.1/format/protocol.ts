@@ -5,11 +5,11 @@ import { asText } from '../../../../../core/platform/texts/as-text';
 
 export const protocol: Protocol = {
   type: 'adp/network-client-udp',
-  kind: 'netudp',
-  label: 'UDP Client',
+  kind: 'network-client-udp',
+  label: 'UDP client',
   agent: 'udp_client',
   about:
-    'A UDP Client holds saved requests over UDP: each a host and a port, the datagrams it sends as text or bytes, and how many datagrams it waits for, with the checks that say when what came back is valid.',
+    'A UDP client holds saved requests over UDP: each a host and a port, the datagrams it sends as text or bytes, and how many datagrams it waits for, with the checks that say when what came back is valid.',
   fields: [
     {
       key: 'host',

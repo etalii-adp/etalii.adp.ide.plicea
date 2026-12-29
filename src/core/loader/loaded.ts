@@ -8,6 +8,7 @@
 import { EVERY_PLACE, type ToolPlace, type ToolShared, starterIn } from '../platform/kind';
 import type { GivenTools, ToolSet } from './set';
 import { type LoadedTool, type Statements, setWithout, sharings, typeOf, workerOf } from './tool-sets';
+import { knowFormerly } from '../platform/formerly';
 import type { LentImports } from './package-said';
 import { withFormerNames } from './formerly-lent';
 import { present } from '../platform/present';
@@ -91,6 +92,7 @@ export function notLookedAt(
    which the pages are told (layers.proto, tools_off, tool_places, tool_tags and tool_discoveries). */
 export function givenHere(tools: GivenTools, statements: Statements, place: ToolPlace, forGuest = false): GivenTools {
   const named = statements.named ?? {};
+  knowFormerly(Object.values(named).flatMap(said => (said.named ? [said.named] : [])));
   const notHere = forGuest ? notLookedAt(place, named, tools.user) : notRunningOn(place, named);
   return {
     ...tools,
@@ -272,7 +274,7 @@ export function setOfPackages(
   );
   const unnamed = kinded.filter(({ one }) => one.shared.unnamed);
   if (unnamed.length > 1) {
-    throw new Error(`${unnamed.map(({ kind }) => kind.called).join(' and ')} both read unnamed files`);
+    throw new Error(`${unnamed.map(({ kind }) => kind.name).join(' and ')} both read unnamed files`);
   }
   const offered = kinded
     .filter(({ one }) => one.shared.offered !== undefined)

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/code-nodejs-project/settings-schema.json",
-  "title": "Node.JS Project",
-  "description": "The settings of a Node.js package of the Node.JS Project tool, as its .adp file keeps them. It is kept as the folder of its package.json, and this file is the .adp in that folder: it holds the TypeScript files and folders of the package as its elements. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "title": "Node.js project",
+  "description": "The settings of a Node.js package of the Node.js project tool, as its .adp file keeps them. It is kept as the folder of its package.json, and this file is the .adp in that folder: it holds the TypeScript files and folders of the package as its elements. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",
   "allOf": [
     {

@@ -1,4 +1,4 @@
-# Node.JS Project Structure
+# Node.js project structure
 
 A diagram of how the code of a Node.js project fits together: its modules, classes, interfaces, types and functions on a canvas, beside the shapes of UML and flowcharts, the design patterns and your own notes.
 

@@ -32,14 +32,14 @@ test('a map view and its GeoJSON data are served with their own tools on real fi
   const data = await item(DATA);
   assert.deepEqual(
     [storage.catalogue.kind(map.kind).tool, storage.catalogue.kind(data.kind).tool],
-    ['geomap', 'geodata'],
+    ['analysis-map', 'data-gis-geojson'],
   );
   /* a kind whose tool is not enabled for real files is the text editor's still, but for the ones shown from their
      text: a schema shows in its own tool, read-only, which says why, and its text can be typed in */
   const notebook = await item('data-analysis/queries/peak-load-by-feeder.sql');
   assert.equal(storage.catalogue.kind(notebook.kind).tool, 'code');
   const schema = await item('schemas/api-schemas/outage-report.schema.json');
-  assert.equal(storage.catalogue.kind(schema.kind).tool, 'schema');
+  assert.equal(storage.catalogue.kind(schema.kind).tool, 'data-schema');
   await doc(schema);
   const held = present(project.content.held(schema), 'project.content.held(schema)');
   assert.deepEqual([held.editable, held.notWritten], [true, SHOWN_WORDS]);
@@ -204,8 +204,8 @@ test('a new map view and GeoJSON data each get a file with what the online versi
   /* a document as a tool writes it to a real file */
   const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
   for (const [example, level, kind, ending] of [
-    ['atlas-platform', 'data-analysis/maps', 'geomap', '.gmap'],
-    ['atlas-platform', 'data-analysis/map-data', 'geodata', '.geojson'],
+    ['atlas-platform', 'data-analysis/maps', 'analysis-map', '.gmap'],
+    ['atlas-platform', 'data-analysis/map-data', 'data-gis-geojson', '.geojson'],
   ] as const) {
     const { clone, project, item, doc, onDisk } = await opened(example);
     const into = await item(level);
@@ -268,8 +268,8 @@ test('a new map view and GeoJSON data each get a file with what the online versi
   assert.equal((await doc<MapDocument>(map)).layers[0]?.data, data.id);
   await until('The data under its new name', () => project.solution.seek(data.id)?.name === 'Every transformer');
   /* both are moved to a level of their own: each file goes with its line, and the layer still finds its data */
-  const { item: sets } = await project.solution.add(await item('data-analysis/map-data'), 'group');
-  const { item: views } = await project.solution.add(await item('data-analysis/maps'), 'group');
+  const { item: sets } = await project.solution.add(await item('data-analysis/map-data'), 'structure-group');
+  const { item: views } = await project.solution.add(await item('data-analysis/maps'), 'structure-group');
   await project.solution.move(data, sets);
   await project.solution.move(map, views);
   const moved = clone

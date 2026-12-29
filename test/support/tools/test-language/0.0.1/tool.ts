@@ -3,7 +3,12 @@
 import type { ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../../src/core/platform/kind';
 
 /* what its settings are kept under, what Settings > Tools call it, and the files it serves */
-export const named = { name: 'testlanguage', label: 'Test language', serves: ['.tl'] } as const satisfies ToolNamed;
+export const named = {
+  name: 'test-language',
+  says: 'testlanguage',
+  label: 'Test language',
+  serves: ['.tl'],
+} as const satisfies ToolNamed;
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed) */
 export const needs = [] as const satisfies readonly ToolNeed[];

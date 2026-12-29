@@ -220,7 +220,7 @@ async function askedOf(another, relay, link, errors) {
   await guest.goto(link);
   await guest.locator('#co-name').fill('Ana');
   await guest.locator('#joinForm button.pri').click();
-  await guest.locator('#co-tools', { hasText: 'switchingplan, version 0.1.0' }).waitFor({ timeout: LONG });
+  await guest.locator('#co-tools', { hasText: 'switching-plan, version 0.1.0' }).waitFor({ timeout: LONG });
   return guest;
 }
 

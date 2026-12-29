@@ -30,7 +30,7 @@ export interface Part {
   icon?: string;
   /* the colour its icon is drawn in, where that is not the colour of its kind */
   colour?: string;
-  /* the tools added to a file element, as the .NET XUnit Tests to a project file; a folder's are in its .adp */
+  /* the tools added to a file element, as the .NET xUnit tests to a project file; a folder's are in its .adp */
   tools?: string[];
   /* the keys its kind lets its entry carry, as the NVG version of a NATO Vector Graphics file (entry-keys.ts) */
   keys?: Record<string, string>;

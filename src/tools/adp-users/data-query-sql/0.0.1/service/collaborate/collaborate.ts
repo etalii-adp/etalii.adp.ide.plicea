@@ -2,4 +2,4 @@
    own, so that two who type in two places keep both. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 
-export const form: Sharing = kit => kit.sourceForm('code', 'adp/data-query-sql@0.0.1', 'SQL query');
+export const form: Sharing = kit => kit.sourceForm('data-query-sql', 'adp/data-query-sql@0.0.1', 'SQL query');

@@ -1,4 +1,5 @@
 /* What a tool says of itself to the New Project wizard. */
+import type { KindName } from '../shapes';
 import type { WizardElement, WizardTemplate } from '../wizard-element';
 
 /* What a person wants to do with a tool, in the order Settings > Tools groups the tools by it in its Structured view: what
@@ -106,8 +107,8 @@ export interface WizardLanguage {
   about: string;
   short: string;
   console: string;
-  project: string;
-  file: string;
+  project: KindName;
+  file: KindName;
   main: string;
   named: (words: string) => string;
   /* the port its service listens at, so that those of two languages run beside each other */
@@ -128,23 +129,23 @@ export interface WizardMaking {
   languages: readonly WizardLanguage[];
   label: (optionId: string) => string;
   askedOf: (optionId: string, among: string[]) => string[];
-  item: (name: string, kind: string, file?: string) => WizardElement;
+  item: (name: string, kind: KindName, file?: string) => WizardElement;
   /* an item with what is in it: the text of its file, or the document its tool reads as JSON */
-  begun: (name: string, kind: string, document: string | object) => WizardElement;
+  begun: (name: string, kind: KindName, document: string | object) => WizardElement;
   /* a group of items of some kinds, which takes more of them */
-  group: (name: string, kinds: string[], children?: WizardElement[]) => WizardElement;
-  level: (name: string, kind: string, accepts: string[], children: WizardElement[]) => WizardElement;
+  group: (name: string, kinds: KindName[], children?: WizardElement[]) => WizardElement;
+  level: (name: string, kind: KindName, accepts: KindName[], children: WizardElement[]) => WizardElement;
   /* a file of a language, a group of them, and a level of code in a language that takes its files and groups */
   source: (language: WizardLanguage, name: string, file?: string) => WizardElement;
   sources: (language: WizardLanguage, name: string, files?: string[]) => WizardElement;
-  code: (language: WizardLanguage, name: string, kind: string, children: WizardElement[]) => WizardElement;
+  code: (language: WizardLanguage, name: string, kind: KindName, children: WizardElement[]) => WizardElement;
   /* the element of a template and all it holds */
   template: (texts: Readonly<Record<string, string>>, template: WizardTemplate) => WizardElement;
 }
 
 export interface WizardPart {
   /* the kind of a file of a template whose ending no kind has, by its name; one tool brings it */
-  otherFile?: string;
+  otherFile?: KindName;
   options?: readonly WizardOption[];
   languages?: readonly WizardLanguage[];
   recipes?: (making: WizardMaking) => WizardRecipe[];

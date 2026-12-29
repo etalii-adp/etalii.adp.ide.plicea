@@ -1,4 +1,5 @@
 /* What the storage says of links, conversations and how the documents of a window are shown. */
+import type { KindName } from '../../platform/shapes';
 import type { Item } from './items';
 export type { DeepReadonly } from '../../platform/shapes';
 
@@ -44,7 +45,7 @@ export interface LinkableItem {
 export interface LinkableDocument {
   readonly itemId: string;
   readonly name: string;
-  readonly kind: string;
+  readonly kind: KindName;
   readonly path: readonly string[];
   readonly items: readonly LinkableItem[];
 }

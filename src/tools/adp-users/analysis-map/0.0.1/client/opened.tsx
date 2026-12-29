@@ -201,7 +201,7 @@ export const MapView = (props: MapShown): VNode => {
         <div class="hint gm-wrong">{of.wrong}</div>
       ) : (
         <div class="scroll">
-          <table class="grid kg-sheet" id="gm-rows">
+          <table class="grid sheet-lines" id="gm-rows">
             <thead>
               <tr>
                 <th>Name</th>

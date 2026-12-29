@@ -170,3 +170,25 @@ export function checked(
   }
   return said(found);
 }
+
+/** What a check looks for a file beside its document with, where the service hands it that. */
+export interface Beside {
+  readonly beside: ((path: string) => Promise<string | undefined>) | undefined;
+  readonly besideBytes: ((path: string) => Promise<Uint8Array | undefined>) | undefined;
+}
+/** The file a link of a document leads to beside it, as pictures/map.png, where the project does not have it; none for an
+    address of the web, a place in the document itself, a folder, and where files beside it cannot be looked for. */
+export async function missingBeside(link: string, { beside, besideBytes }: Beside): Promise<string | undefined> {
+  const [path = ''] = link.split(/[?#]/);
+  if (!beside || !besideBytes || /^(?:[a-z][a-z0-9+.-]*:|\/|$)/i.test(path) || !/\.\w+$/.test(path)) {
+    return undefined;
+  }
+  let named: string;
+  try {
+    named = decodeURIComponent(path);
+  } catch {
+    /* a % that is none of an address: the file is looked for as it is written */
+    named = path;
+  }
+  return (await besideBytes(named)) === undefined && (await beside(named)) === undefined ? named : undefined;
+}

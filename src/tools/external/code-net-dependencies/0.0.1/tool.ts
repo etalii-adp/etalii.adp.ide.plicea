@@ -17,20 +17,21 @@ import type {
 
 /* what its functions of the agent begin with, what Settings > Tools call it, and the file it keeps of each item */
 export const named = {
-  name: 'netdependencies',
-  label: '.NET C# Dependencies',
+  name: 'code-net-dependencies',
+  formerly: ['netdependencies'],
+  label: '.NET C# dependencies',
   keeps: '.dependencies.adp',
 } as const satisfies ToolNamed;
 
 /* the kinds it adds its view to, the library whose diagram it is, and the one that runs the .NET SDK */
 export const needs = [
-  { tool: 'source-csharp', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-net-solution', range: '>=0.0.1 <1.0.0' },
-  { tool: 'code-net-project', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
-  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dotnet', range: '>=0.0.1 <1.0.0' },
-  { tool: 'library-dependencies', range: '>=0.0.1 <1.0.0' },
+  { tool: 'source-csharp' },
+  { tool: 'code-net-solution' },
+  { tool: 'code-net-project' },
+  { tool: 'structure-group' },
+  { tool: 'structure-area' },
+  { tool: 'library-dotnet' },
+  { tool: 'library-dependencies' },
 ] as const satisfies readonly ToolNeed[];
 
 /* the commands it runs (src/core/platform/kind.ts, ToolIo): the compiler of the SDK, and the reader it compiled */
@@ -48,7 +49,7 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
 export const addedTo = {
-  label: '.NET C# Dependencies',
+  label: '.NET C# dependencies',
   kinds: [
     'adp/code-net-solution',
     'adp/code-net-project',

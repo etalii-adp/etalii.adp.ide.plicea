@@ -1,6 +1,6 @@
-# UDP Client
+# UDP client
 
-A UDP Client keeps the datagrams you send to a service over UDP, sends them, and says whether what comes back is valid by the checks you give.
+A UDP client keeps the datagrams you send to a service over UDP, sends them, and says whether what comes back is valid by the checks you give.
 
 ![A saved request over UDP with its datagram in hex, and below it the datagram that came back with its checks](network-client-udp.png)
 

@@ -66,12 +66,12 @@ const aWhile = () => new Promise(go => setTimeout(go, 400));
 /* runs a test with another check in place of the test folder note's */
 async function withCheck<T>(check: (was: FolderChecks) => FolderChecks, run: () => Promise<T>): Promise<T> {
   const checks = present(userTools().folderChecks, 'folderChecks') as Record<string, FolderChecks>;
-  const was = present(checks.testfoldernote, 'testfoldernote');
-  checks.testfoldernote = check(was);
+  const was = present(checks['test-folder-note'], 'test-folder-note');
+  checks['test-folder-note'] = check(was);
   try {
     return await run();
   } finally {
-    checks.testfoldernote = was;
+    checks['test-folder-note'] = was;
   }
 }
 
@@ -224,7 +224,7 @@ test('a check that fails is one warning of the item, and the next one is as any 
 test('a setting that says nothing is checked takes the findings away, and the item is checked again on being asked', async () => {
   const { checked, done, found, opened, changed } = await shop({ 'notes/notes.txt': 'wrong\n' });
   await done('The first check', () => found().length === 1);
-  opened.disk.useToolSettings({ 'toolSettings.testfoldernote.check': 'false' });
+  opened.disk.useToolSettings({ 'toolSettings.test-folder-note.check': 'false' });
   await changed();
   await until('The check to be off', () => checked()?.state === 'off');
   assert.equal(found().length, 0);

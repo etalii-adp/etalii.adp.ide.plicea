@@ -43,7 +43,7 @@ export const KINDS: Record<KindName, KindInfo> = new Proxy(
   {},
   {
     get: (_kinds, name) => {
-      const kind = pageStorage().catalogue.kind(String(name));
+      const kind = pageStorage().catalogue.kind(String(name) as KindName);
       return off.has(kind.name) && kind.tool && kind.tool !== 'code' ? { ...kind, tool: 'code', files: false } : kind;
     },
   },
@@ -59,12 +59,10 @@ export const toolKinds = (): readonly KindInfo[] =>
     .filter(kind => kind.tool && kind.tool !== 'code')
     .sort((one, other) => one.label.localeCompare(other.label));
 /* every member is answered by the handler below; the target is never read */
-export const WORD: Record<ToolName, string> = new Proxy(
-  {},
-  {
-    get: (_words, tool) => pageStorage().catalogue.words[tool as ToolName] ?? '',
-  },
-);
+const NO_WORDS: Record<ToolName, string> = { code: '', form: '', check: '', flow: '' };
+export const WORD: Readonly<Record<ToolName, string>> = new Proxy(NO_WORDS, {
+  get: (_words, tool) => pageStorage().catalogue.words[tool as ToolName] ?? '',
+});
 
 /* the kinds a level takes: what it says itself, or what every level takes */
 export const acceptsOf = (level: { accepts?: readonly KindName[] | undefined }): readonly KindName[] =>

@@ -196,7 +196,11 @@ test('a graph from before is read as one of now: what it needs to its right, on 
       [nth(now.elements, 2).id, nth(now.elements, 1).id],
     ],
   );
-  assert.equal(present(READS.depgraph, 'READS.depgraph')(earlier), undefined, 'the tool reads a graph from before');
+  assert.equal(
+    present(READS['knowledge-dependency-graph'], "READS['knowledge-dependency-graph']")(earlier),
+    undefined,
+    'the tool reads a graph from before',
+  );
   assert.equal(current(graph()).elements.length, 3);
   const held = standIn<DependencyDocument>(structuredClone(earlier));
   upgrade(held);
@@ -204,6 +208,9 @@ test('a graph from before is read as one of now: what it needs to its right, on 
 });
 
 test('what a new graph starts with is read by its tool and has nothing wrong with it', () => {
-  assert.equal(present(READS.depgraph, 'READS.depgraph')(newExampleFile()), undefined);
+  assert.equal(
+    present(READS['knowledge-dependency-graph'], "READS['knowledge-dependency-graph']")(newExampleFile()),
+    undefined,
+  );
   assert.deepEqual(findingsOf(newExampleFile()), []);
 });

@@ -17,7 +17,7 @@ import {
   whole,
 } from '../../document';
 import { type Details, others, removeNeed, setApplies, setDetails, setNeed, setReaches } from '../../format/edits';
-import { findingsOf, isRange, isToolId, isVersion } from '../../format/findings';
+import { findingsOf, isOwnId, isRange, isToolId, isVersion } from '../../format/findings';
 import { PURPOSES } from '../../../../../../core/platform/kind/wizard';
 
 const TEXTS = { type: 'array', items: { type: 'string' } } as const;
@@ -25,7 +25,11 @@ const text = (description: string): AgentParameter => ({ type: 'string', descrip
 const texts = (description: string): AgentParameter => ({ ...TEXTS, description });
 const flag = (description: string): AgentParameter => ({ type: 'boolean', description });
 
-const DETAILS: Readonly<Record<keyof Details, AgentParameter>> = {
+/* a word of the document (runsOn) as the agent says it (runs_on) */
+type Said<Key extends string> = Key extends `${infer Start}${infer Rest}`
+  ? `${Start extends Lowercase<Start> ? Start : `_${Lowercase<Start>}`}${Said<Rest>}`
+  : '';
+const DETAILS: Readonly<Record<Said<keyof Details>, AgentParameter>> = {
   name: text('What a person calls the tool, as Recipe book.'),
   tool: text(
     'Its id: words in lower case with dashes between them, as recipe-book. Its code is in a folder of this name.',
@@ -51,7 +55,7 @@ const DETAILS: Readonly<Record<keyof Details, AgentParameter>> = {
   tag: text('A word that says how far it is, as preview; none where it is empty.'),
   icon: text('Its icon, by a name tool_builder_find_icons gives.'),
   colour: { type: 'string', enum: COLOURS, description: 'The colour of its icon.' },
-  runsOn: {
+  runs_on: {
     type: 'array',
     items: { type: 'string', enum: PLACES },
     minItems: 1,
@@ -59,7 +63,7 @@ const DETAILS: Readonly<Record<keyof Details, AgentParameter>> = {
       'Where it runs: web is the online version, whose service has no commands and no network of its own, and local is the program on a computer.',
   },
   short: text(
-    'The short name its kind and its functions go by, in letters and digits; made of the id where it is empty.',
+    'What the names of its agent functions begin with, in letters and digits; made of the id where it is empty.',
   ),
   at: {
     type: 'integer',
@@ -67,7 +71,7 @@ const DETAILS: Readonly<Record<keyof Details, AgentParameter>> = {
     description: 'Where it stands in the catalogue; after the tools Plicea comes with where it is left out.',
   },
 };
-const APPLIES: Readonly<Record<keyof Applies, AgentParameter>> = {
+const APPLIES: Readonly<Record<Said<keyof Applies>, AgentParameter>> = {
   to: {
     type: 'string',
     enum: APPLIES_TO,
@@ -85,18 +89,18 @@ const APPLIES: Readonly<Record<keyof Applies, AgentParameter>> = {
   takes: texts(
     'The kinds an item of it can hold, each by its name; every kind that goes everywhere where it is left out.',
   ),
-  holdsFiles: flag('Whether plain files can be placed in an item of it.'),
-  holdsGroups: flag('Whether groups and links can be placed in an item of it.'),
+  holds_files: flag('Whether plain files can be placed in an item of it.'),
+  holds_groups: flag('Whether groups and links can be placed in an item of it.'),
   text: flag('Whether its document is the text of the file as it is, as that of an editor.'),
   everywhere: flag('Whether it can be added anywhere, and not only where a level says that it takes it.'),
   adopts: flag('Whether a file that is there already can be made an item of it.'),
 };
-const REACHES: Readonly<Record<keyof Reaches, AgentParameter>> = {
+const REACHES: Readonly<Record<Said<keyof Reaches>, AgentParameter>> = {
   commands: texts('The commands its service runs on the computer, as git.'),
   hosts: texts('The hosts its service asks over https, as api.example.com.'),
   loopback: flag('Whether it speaks with a program on the same computer.'),
-  anyHost: flag('Whether it calls addresses a person entered in its documents.'),
-  configuredHosts: flag('Whether it asks the hosts its own settings name.'),
+  any_host: flag('Whether it calls addresses a person entered in its documents.'),
+  configured_hosts: flag('Whether it asks the hosts its own settings name.'),
 };
 
 function describe(read: BuilderDocument): string {
@@ -118,11 +122,17 @@ function describe(read: BuilderDocument): string {
   ].join('\n');
 }
 
+/* what the agent asks to change, its words (runs_on) as the document has them (runsOn) */
 const asked = (args: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   if (!Object.keys(args).length) {
     throw new Error('Say at least one thing to change.');
   }
-  return { ...args };
+  return Object.fromEntries(
+    Object.entries(args).map(([key, value]) => [
+      key.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase()),
+      value,
+    ]),
+  );
 };
 const functions: ReadonlyArray<AgentFunction<BuilderDocument>> = [
   agentFunction(
@@ -132,9 +142,9 @@ const functions: ReadonlyArray<AgentFunction<BuilderDocument>> = [
     [],
     (before, args) => {
       const change = asked(args) as Details;
-      if (change.tool !== undefined && !isToolId(change.tool)) {
+      if (change.tool !== undefined && !isOwnId(change.tool)) {
         throw new Error(
-          `"${change.tool}" is no id: it is words in lower case with dashes between them, as recipe-book.`,
+          `"${change.tool}" is no id: it is two or more words in lower case with dashes between them, as recipe-book.`,
         );
       }
       if (change.version !== undefined && !isVersion(change.version)) {

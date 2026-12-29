@@ -2,7 +2,7 @@
    objects with ids (patch.ts), how those objects are made into the document again, the text a guest is welcomed with,
    and the text a guest's page reads the document from. Each tool that is shared says how in the collaborate/ folder of
    its folder (src/tools/<set>/<tool>/service/collaborate/), collaborate gathers them
-   (src/tools/base/collaborate/0.0.1/forms.ts), and nothing here names one. Nothing here reads a
+   (src/tools/base/collaborate/0.0.1/service/forms.ts), and nothing here names one. Nothing here reads a
    disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../adp-file';
 import type { TextForm } from '../disk';
@@ -84,7 +84,7 @@ export interface SharedForm {
 }
 
 /* how a kind of item is shared, where it is one a collaboration shares: what collaborate hands the storage
-   (src/tools/base/collaborate/0.0.1/forms.ts) */
+   (src/tools/base/collaborate/0.0.1/service/forms.ts) */
 export type FormOf = (kind: string) => SharedForm | undefined;
 
 /* A document of a kind kept as JSON, as a tool describes it to collaborate's jsonForm: how its objects are lines, how

@@ -12,9 +12,9 @@ export const wizard = {
       needs: ['lakehouse'],
       about: 'Reports, queries and notebooks on the data of the lakehouse.',
       elements: [
-        group('Reports', ['rdl-report', 'jrxml-report'], [item('Overview', 'rdl-report')]),
-        group('Queries', ['code']),
-        group('Notebooks', ['jupyter-notebook']),
+        group('Reports', ['reporting-rdl', 'reporting-jrxml'], [item('Overview', 'reporting-rdl')]),
+        group('Queries', ['data-query-sql']),
+        group('Notebooks', ['science-computation-jupyter-notebook']),
       ],
       at: 35,
     },

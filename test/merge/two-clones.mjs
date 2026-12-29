@@ -74,10 +74,10 @@ const GROUP = 'adp/structure-group@0.0.1';
 const TABLE = 'adp/knowledge-designer@0.0.1';
 const SCRIBBLES = 'adp/knowledge-scribbles@0.0.1';
 const KINDS = [
-  { name: 'code', type: QUERY, storedSuffix: '.sql', storedFiles: [], storedInside: false },
-  { name: 'group', type: GROUP, storedSuffix: '', storedFiles: [], storedInside: false },
-  { name: 'knowledgetable', type: TABLE, storedSuffix: '.adp', storedFiles: [], storedInside: false },
-  { name: 'scribbles', type: SCRIBBLES, storedSuffix: '.adp', storedFiles: [], storedInside: false },
+  { name: 'data-query-sql', type: QUERY, storedSuffix: '.sql', storedFiles: [], storedInside: false },
+  { name: 'structure-group', type: GROUP, storedSuffix: '', storedFiles: [], storedInside: false },
+  { name: 'knowledge-designer', type: TABLE, storedSuffix: '.adp', storedFiles: [], storedInside: false },
+  { name: 'knowledge-scribbles', type: SCRIBBLES, storedSuffix: '.adp', storedFiles: [], storedInside: false },
 ];
 
 const home = mkdtempSync(join(tmpdir(), 'adp-merge-'));
