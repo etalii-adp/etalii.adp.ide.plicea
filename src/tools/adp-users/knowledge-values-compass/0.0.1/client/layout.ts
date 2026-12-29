@@ -5,6 +5,7 @@
    here draws. */
 import { type DeepReadonly, type Point, widthOf } from '../../../../../core/client/portal/tool/kit';
 import type { CompassDocument } from '../document';
+import { reflected } from '../format/result';
 import type { Standing } from '../format/standing';
 import { nth } from '../../../../../core/platform/present';
 
@@ -22,6 +23,8 @@ export const RINGS = [NEAR, (NEAR + FAR) / 2, FAR] as const;
 const HEIGHT = 34;
 const MARGIN = 14;
 const STEP = 6;
+/* the room of the mark on a value that was thought through as a virtue */
+const MARK = 16;
 /* how far a name moves out at most to be clear of the others */
 const MOST_OUT = 1200;
 
@@ -71,7 +74,8 @@ export function laidOut(doc: Compass, standings: readonly Standing[]): Laid {
       continue;
     }
     const direction = directionOf(at, doc.values.length);
-    const width = widthOf(nth(doc.values, at).name, 7, standing.rank === null ? 36 : 64, 220);
+    const value = nth(doc.values, at);
+    const width = widthOf(value.name, 7, (standing.rank === null ? 44 : 64) + (reflected(value) ? MARK : 0), 236);
     const own = standing.share ?? -1;
     if (own < share) {
       out = furthest;

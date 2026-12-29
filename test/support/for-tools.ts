@@ -15,6 +15,7 @@ export {
   BUSY,
   LOOK_AGAIN,
   REPAIR_CAFE,
+  NOT_THE_PHONE,
   WHERE_WAS_IT,
   FOUR_YEARS,
   everyPart,
