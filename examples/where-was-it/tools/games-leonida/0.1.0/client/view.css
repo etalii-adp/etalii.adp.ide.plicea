@@ -1,0 +1,532 @@
+/* The page of Leonida Scout. Its frame is in the colors of Plicea's theme; the map and what stands on it have the colors
+   of the map (colours.ts), in a light and in a dark theme alike. */
+.games-leonida {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+  min-height: 0;
+  background: var(--editor);
+  color: var(--fg);
+}
+.games-leonida-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.games-leonida-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.games-leonida-ask {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--editor);
+}
+.games-leonida-ask:focus-within {
+  border-color: var(--accent);
+}
+.games-leonida-ask.wrong {
+  border-color: var(--red);
+}
+.games-leonida-ask .in {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  padding: 7px 0;
+  font-family: var(--mono);
+}
+.games-leonida-hints {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--pop);
+  border: 1px solid var(--popb);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.games-leonida-hints li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.games-leonida-hints li.on,
+.games-leonida-hints li:hover {
+  background: var(--sel);
+}
+.games-leonida-hints b {
+  font-family: var(--mono);
+  min-width: 9em;
+}
+.games-leonida-hints span {
+  color: var(--muted);
+}
+.games-leonida-found {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.games-leonida-found b {
+  color: var(--fg);
+}
+.games-leonida-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  user-select: none;
+}
+.games-leonida-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.games-leonida-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.games-leonida-lines path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 1px 1px rgb(0 0 0 / 70%));
+}
+.games-leonida-lines path.picked {
+  stroke-width: 5.5;
+  opacity: 1;
+}
+.games-leonida-lines path.dashed {
+  stroke-dasharray: 8 8;
+}
+.games-leonida-band {
+  position: absolute;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  pointer-events: none;
+}
+.games-leonida-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.games-leonida-marks > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  will-change: transform;
+}
+.games-leonida-marks.way-place > *,
+.games-leonida-marks.way-shore > :not(.games-leonida-shore) {
+  pointer-events: none;
+}
+.games-leonida-part {
+  margin: -0.7em 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% 0;
+  font: 600 13px var(--ui);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 62%);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  cursor: pointer;
+}
+.games-leonida-part.on {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.games-leonida-height {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: -7px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% 0;
+  color: #fff;
+  font: 600 11px var(--mono);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 90%);
+  cursor: grab;
+}
+.games-leonida-height i {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-top-width: 0;
+  border-bottom: 10px solid #fff;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 80%));
+}
+.games-leonida-height.heard i,
+.games-leonida-height.sketch i {
+  opacity: 0.55;
+}
+.games-leonida-height.on i {
+  border-bottom-color: #ffdc60;
+}
+.games-leonida-height.on span {
+  color: #ffdc60;
+}
+.games-leonida-pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -13px 0 0 -13px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 12px var(--ui);
+  cursor: grab;
+  transition: opacity 0.4s;
+}
+.games-leonida-head {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: #0b0f26;
+  box-shadow:
+    0 0 10px color-mix(in srgb, currentColor 70%, transparent),
+    0 2px 4px rgb(0 0 0 / 70%);
+}
+.games-leonida-head .i {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.games-leonida-pin.heard .games-leonida-head {
+  border-style: dashed;
+}
+.games-leonida-pin.sketch .games-leonida-head {
+  border-style: dotted;
+  opacity: 0.75;
+}
+.games-leonida-name {
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: rgb(8 10 28 / 78%);
+  color: #fff;
+  white-space: nowrap;
+}
+.games-leonida-pin.out {
+  opacity: 0.22;
+}
+.games-leonida-pin.out .games-leonida-name {
+  display: none;
+}
+.games-leonida-pin.hit .games-leonida-head,
+.games-leonida-pin.on .games-leonida-head {
+  background: currentColor;
+}
+.games-leonida-pin.hit .games-leonida-head .i,
+.games-leonida-pin.on .games-leonida-head .i {
+  stroke: #0b0f26;
+}
+.games-leonida-pin.on .games-leonida-head {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.games-leonida-pin.dragged,
+.games-leonida-height.dragged {
+  cursor: grabbing;
+  opacity: 0.8;
+}
+.games-leonida-pin em {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #fff;
+  color: #0b0f26;
+  font-style: normal;
+  font-size: 11px;
+}
+.games-leonida-shore {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  padding: 0;
+  border: 2px solid #0b0f26;
+  border-radius: 50%;
+  background: #b0fff4;
+  cursor: grab;
+}
+.games-leonida-heart {
+  pointer-events: none !important;
+}
+.games-leonida-heart i {
+  position: absolute;
+  left: -34px;
+  top: -34px;
+  width: 68px;
+  height: 68px;
+  border: 2px solid #ffdc60;
+  border-radius: 50%;
+  box-shadow:
+    0 0 18px #ffdc60,
+    inset 0 0 12px rgb(255 220 96 / 50%);
+}
+.games-leonida-along {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: currentColor;
+  outline: 2px solid #fff;
+  pointer-events: none !important;
+}
+.games-leonida-looks {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--pop);
+  border: 1px solid var(--popb);
+}
+.games-leonida-dial {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--editor);
+  color: var(--fg);
+  cursor: grab;
+  touch-action: none;
+}
+.games-leonida-dial span {
+  position: absolute;
+  inset: 6px;
+  display: grid;
+  place-items: center;
+}
+.games-leonida-dial .i {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.games-leonida-dial small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  font-size: 9px;
+  color: var(--red);
+  font-weight: 700;
+}
+.games-leonida-through {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--pop);
+  border: 1px solid var(--popb);
+  box-shadow: 0 8px 24px var(--shadow);
+  white-space: nowrap;
+}
+.games-leonida-through .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.games-leonida-through .i,
+.games-leonida-dot .i,
+.games-leonida-trip .i {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.games-leonida-note,
+.games-leonida-help,
+.games-leonida-readout,
+.games-leonida-fan {
+  position: absolute;
+  margin: 0;
+  font-size: 12px;
+  color: rgb(255 255 255 / 60%);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
+  pointer-events: none;
+}
+.games-leonida-note {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+.games-leonida-help {
+  left: 14px;
+  bottom: 12px;
+}
+.games-leonida-readout {
+  left: 14px;
+  top: 12px;
+  font-family: var(--mono);
+  white-space: pre;
+  color: rgb(255 255 255 / 85%);
+}
+.games-leonida-fan {
+  right: 14px;
+  bottom: 12px;
+}
+.games-leonida-profile {
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding: 8px 12px 6px;
+}
+.games-leonida-trip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--muted);
+}
+.games-leonida-trip b {
+  color: var(--fg);
+}
+.games-leonida-gap {
+  color: var(--red);
+}
+.games-leonida-profile svg {
+  display: block;
+  width: 100%;
+  height: 92px;
+}
+.games-leonida-trip .i {
+  width: 18px;
+  height: 18px;
+}
+.games-leonida-through .i,
+.games-leonida-dot .i {
+  width: 15px;
+  height: 15px;
+}
+.games-leonida-axis {
+  stroke: var(--line);
+}
+.games-leonida-side {
+  width: 340px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+}
+.games-leonida-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px;
+}
+.games-leonida-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+.games-leonida-row:hover {
+  background: var(--hover);
+}
+.games-leonida-row.on {
+  background: var(--sel);
+}
+.games-leonida-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.games-leonida-what {
+  min-width: 0;
+}
+.games-leonida-what small {
+  display: block;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.games-leonida-stars {
+  color: var(--amber);
+  font-size: 11px;
+}
+.games-leonida-none {
+  margin: 14px 10px;
+  color: var(--muted);
+}
+
+/* where there is little room, the map has all of it */
+@container (max-width: 900px) {
+  .games-leonida-side,
+  .games-leonida-help {
+    display: none;
+  }
+}

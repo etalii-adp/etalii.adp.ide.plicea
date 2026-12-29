@@ -1,0 +1,35 @@
+# Leonida Scout
+
+A map of the world of a game that you fill in yourself. It starts as a flat sketch of a coast with six parts. You say how high the ground is where you know it, put your finds on it, draw routes along them and ask it questions.
+
+It is an unofficial fan tool. It holds no map, picture or data of any game: the sketch is drawn by hand, and every height and place is what you put in.
+
+## The map
+
+- Take a kind of place from the Toolbox and click the map, or drag it there. Drag a place to move it.
+- Take Height from the Toolbox and click where you know how high the ground is. The ground around it rises.
+- The button under the dial unfolds the flat map into its heights. Drag the dial to look around, drag with the right button to move the map and turn the wheel to zoom.
+- Every place and height says how sure you are: seen it yourself, heard about it, or only a sketch. What is heard is drawn with a dashed border.
+
+## Routes
+
+Choose Route in the Toolbox, click the places to go along and choose how to travel. A boat stays on the water, a car goes round what is steep, and under the map you see how high the route goes. The tool knows no roads: it says which way the ground allows.
+
+## Questions
+
+Type a word in the field above the map, or clues with a space between them:
+
+| Clue | Finds |
+| --- | --- |
+| `kind:wildlife` | Places of a kind |
+| `in:Grassrivers` | What is in a part |
+| `near:"Old pier"<2` | What is within 2 kilometers of a place |
+| `height>300` | Where the ground is higher than 300 meters |
+| `sees:"Radio mast"` | Where a place can be seen from |
+| `when:night`, `sure:seen`, `stars>3`, `by:Mila` | By when it is there, how sure it is, how good it is and who found it |
+
+A minus before a clue turns it round. Clues about the ground also light up the part of the map where all of them are true. That is how you find a spot back of which you only remember what you saw.
+
+## The file
+
+A map is a `.leonida` file in YAML. Places are `[x, y]` on the sketch: x goes east from 0 to 1000 and y goes south from 0 to 1250. `wide` says how many kilometers the sketch is wide.
