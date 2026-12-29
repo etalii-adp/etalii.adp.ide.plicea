@@ -24,6 +24,7 @@
     "test:large": "node test/e2e/many-files.mjs",
     "test": "npm run test:unit && npm run test:merge && npm run test:workspace && npm run test:e2e",
     "coverage": "node test/coverage/run.mjs",
+    "performance": "node test/performance/run.mjs",
     "start": "node test/e2e/serve.mjs dist/pages 8080",
     "service": "node src/service/run.mjs",
     "application": "node src/desktop/run.mjs",
