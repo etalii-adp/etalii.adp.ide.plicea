@@ -7,3 +7,5 @@ children:
   - { id: 0wihr161i2o2vhpjh4etzmzv5, file: a-cup-of-coffee.mm, name: "A cup of coffee", kind: adp/knowledge-mind-map@0.0.1 }
   - { id: 05ge4nw1qdzsz0fi3rrl1zodt, file: awake-at-night.cld, name: "Awake at night", kind: adp/knowledge-causal-loop@0.0.1 }
   - { id: 057h01z3l20fgpdm3mwdejjaf, file: what-a-phone-is-made-of.adp }
+  - { id: 0vte2g79ood8lfmk8utizuk0k, file: the-knot.cld, name: "The knot", kind: adp/knowledge-causal-loop@0.0.1 }
+  - { id: 0t4ukbf15kvkhb48gqnyeqj90, file: a-bus-stop-moved.adp }
