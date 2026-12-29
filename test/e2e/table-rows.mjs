@@ -328,6 +328,32 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
     { date: '2026-12-24' },
   ]);
 
+  /* a date that is typed, key by key: the browser says at every digit of the year that the field changed, and only the
+     whole date is kept, as one step */
+  await place(TECHNOLOGIES.batteries, reviewed).focus();
+  await press('Enter');
+  await page.keyboard.type('11302027', { delay: 60 });
+  await leaves('A date that is being typed', table => [
+    cell(table, TECHNOLOGIES.batteries, reviewed),
+    { date: '2026-12-24' },
+  ]);
+  await press('Enter');
+  gestures++;
+  await shows(
+    'a date that was typed key by key',
+    () => field(TECHNOLOGIES.batteries, reviewed).inputValue(),
+    '2027-11-30',
+  );
+  await leaves('A date that is typed key by key', table => [
+    cell(table, TECHNOLOGIES.batteries, reviewed),
+    { date: '2027-11-30' },
+  ]);
+  await undo();
+  await leaves('Undo of a date that was typed key by key', table => [
+    cell(table, TECHNOLOGIES.batteries, reviewed),
+    { date: '2026-12-24' },
+  ]);
+
   /* a date and a time, kept with the offset of this computer where it had none, and a time */
   if (moments) {
     await field(TECHNOLOGIES.batteries, 'when').fill('2026-12-24T09:30');

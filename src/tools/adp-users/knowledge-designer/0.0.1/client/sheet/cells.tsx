@@ -35,6 +35,7 @@ import {
 } from '../../format/operations/rows';
 import { rolledUp } from '../rollup';
 import { pickExisting, pickOption } from './cells/picker';
+import { momentField } from './cells/moments';
 import { pickRelated } from './cells/related';
 import { listOf, optionName, textOf } from '../../format/query/values';
 
@@ -142,7 +143,7 @@ export const Cell = (props: {
           class="in cell"
           type="date"
           {...mark}
-          {...typed(textOf(value), date => act(table => setDate(table, on, property.id, date)))}
+          {...momentField(textOf(value), date => act(table => setDate(table, on, property.id, date)))}
         />
       );
     case 'dateTime': {
@@ -154,7 +155,7 @@ export const Cell = (props: {
           type="datetime-local"
           step={/:\d{2}:\d{2}/.test(shows) && !shows.endsWith(':00') ? 1 : undefined}
           {...mark}
-          {...typed(shows.length === 19 && shows.endsWith(':00') ? shows.slice(0, 16) : shows, moment =>
+          {...momentField(shows.length === 19 && shows.endsWith(':00') ? shows.slice(0, 16) : shows, moment =>
             act(table => setDateTime(table, on, property.id, momentOf(moment, was))),
           )}
         />
@@ -167,7 +168,7 @@ export const Cell = (props: {
           type="time"
           step={textOf(value).length > 5 ? 1 : undefined}
           {...mark}
-          {...typed(textOf(value), time => act(table => setTime(table, on, property.id, time)))}
+          {...momentField(textOf(value), time => act(table => setTime(table, on, property.id, time)))}
         />
       );
     case 'checkbox':

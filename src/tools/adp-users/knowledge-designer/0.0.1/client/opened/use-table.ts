@@ -15,6 +15,7 @@ import type { Doc } from './relations';
 import { rowLines } from '../sheet/rows';
 import { addRow as newRow } from '../../format/operations/property-types';
 import { nth } from '../../../../../../core/platform/present';
+import { rolledUp } from '../rollup';
 import { rowsIn } from '../../format/query/rows';
 import { groupsIn, nestedIn } from '../../format/query/groups';
 
@@ -130,7 +131,10 @@ export function useTable(shown: TableShown): DrawnTable {
   }
   const of: Of = { shown, doc, view };
   const properties = columnsIn(doc, view);
-  const found = rowsIn(doc, view, search, shown.names);
+  const found = rowsIn(doc, view, search, {
+    ...shown.names,
+    rolled: (property, row) => rolledUp(doc, property, row, shown.reach),
+  });
   const groups = groupsIn(doc, view, found, shown.names);
   const by = doc.properties.find(property => property.id === view.groupBy);
   /* a view grouped by the parent relation nests its rows: what is folded is kept with the view, and in a table that
