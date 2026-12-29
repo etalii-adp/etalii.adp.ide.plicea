@@ -118,6 +118,8 @@ await test('a type is dragged from the Toolbox, linked, shown as a pattern, and 
       ['figure', 'pattern/repository', 'Repository'],
       'the pattern',
     );
+    /* the pattern is in the file before the page draws it, and once it is drawn the rest of the canvas moves over */
+    await page.locator(`#doc [data-node="${repository.id}"]`).waitFor();
     /* the whole canvas is seen again, and an arrow is drawn from one to the other */
     await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
     await element(page, 'UpgradePlanner').hover();
@@ -133,6 +135,9 @@ await test('a type is dragged from the Toolbox, linked, shown as a pattern, and 
     );
     const { from, to, fromAnchor, toAnchor } = linked.relations.at(-1);
     equal([from, to, fromAnchor, toAnchor], [planner.id, repository.id, 'right', 'left'], 'the arrow');
+    /* the arrow is in the file before the page knows of it, and once it does, it selects the arrow it drew: only then is
+       a click on something else the last word */
+    await page.locator('#doc .ns-arrow.on').waitFor();
     /* the type is shown as a pattern in the Properties */
     await element(page, 'UpgradePlanner').click();
     await page.locator('[data-panel="properties"]', { hasText: 'Shown as' }).waitFor();
