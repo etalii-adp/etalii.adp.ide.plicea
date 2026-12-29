@@ -59,7 +59,7 @@ export const toolKinds = (): readonly KindInfo[] =>
     .filter(kind => kind.tool && kind.tool !== 'code')
     .sort((one, other) => one.label.localeCompare(other.label));
 /* every member is answered by the handler below; the target is never read */
-const NO_WORDS: Record<string, string> = {};
+const NO_WORDS: Record<ToolName, string> = { code: '', form: '', check: '', flow: '' };
 export const WORD: Readonly<Record<ToolName, string>> = new Proxy(NO_WORDS, {
   get: (_words, tool) => pageStorage().catalogue.words[tool as ToolName] ?? '',
 });
