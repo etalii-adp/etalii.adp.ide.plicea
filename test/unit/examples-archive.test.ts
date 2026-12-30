@@ -276,6 +276,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['where-was-it', 'Where was it', 'main'],
       ['not-the-phone', 'Not the phone', 'main'],
       ['four-years-left', 'Four years left', 'main'],
+      ['who-lights-the-fuse', 'Who lights the fuse', 'main'],
     ],
   );
   assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));

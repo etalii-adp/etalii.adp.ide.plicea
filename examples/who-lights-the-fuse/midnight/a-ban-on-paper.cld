@@ -1,0 +1,16 @@
+variables:
+  - { id: a8yq64gnj1k618bo02eqclyih, name: Police, x: 180, y: 120 }
+  - { id: 1ddsmru0p4qz2dw8j36jog1t7, name: "Chance of a fine", x: 520, y: 120 }
+  - { id: ajigl1e6o8vrkemrtir7jro1f, name: "Respect for the law", x: 760, y: 300 }
+  - { id: 1eug7kiziyfe13re6o6j2ocda, name: "Lit anyway", x: 520, y: 480 }
+  - { id: ejem96iy86ochvot5nm35pfhs, name: "Bought from a van", x: 180, y: 480 }
+  - { id: b06583xau1j64sw6m1x516gwy, name: "Heavier fireworks (a claim)", x: -120, y: 300 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 3, sign: "-" }
+  - { from: 3, to: 1, sign: "-" }
+  - { from: 3, to: 4, sign: "+" }
+  - { from: 4, to: 5, sign: "+" }
+loops:
+  - { id: 41vg1bi0x3ojsmwa5yd0jnde0, name: "A ban on paper", type: R, x: 674, y: 315, members: [1ddsmru0p4qz2dw8j36jog1t7, ajigl1e6o8vrkemrtir7jro1f, 1eug7kiziyfe13re6o6j2ocda] }

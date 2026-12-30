@@ -44,6 +44,7 @@ import {
   WHERE_WAS_IT,
   NOT_THE_PHONE,
   FOUR_YEARS,
+  WHO_LIGHTS,
   typeOf,
   under,
 } from '../support/examples';
@@ -86,6 +87,7 @@ test('every example is a project that reads without an error, with the files a r
       WHERE_WAS_IT,
       NOT_THE_PHONE,
       FOUR_YEARS,
+      WHO_LIGHTS,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),
