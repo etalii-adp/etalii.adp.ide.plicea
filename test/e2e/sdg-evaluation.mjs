@@ -137,6 +137,20 @@ await test('the Document shows the passages where they stand, and the Text the f
   await host.locator('#doc .sdg-map').waitFor();
 });
 
+await test('a search in the Mapping stays after a passage far down was sought from the Document', async () => {
+  await view(host, 'document');
+  await host.locator('#doc .sdg-note').last().click();
+  await view(host, 'mapping');
+  await host.locator('#doc .sdg-map').waitFor();
+  await host.waitForTimeout(600);
+  const search = host.getByLabel('Search the passages');
+  await search.pressSequentially('Less money', { delay: 120 });
+  await host.waitForTimeout(800);
+  same(await search.inputValue(), 'Less money', 'the search');
+  await search.fill('');
+  await until(async () => (await count(host, '.sdg-row.passage')) > 10, 'the passages do not come back');
+});
+
 await test('two people accept two verdicts at the same moment, and both see all of it', async () => {
   await host.locator('#doc .sdg-row.passage').first().click({ button: 'right' });
   await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
