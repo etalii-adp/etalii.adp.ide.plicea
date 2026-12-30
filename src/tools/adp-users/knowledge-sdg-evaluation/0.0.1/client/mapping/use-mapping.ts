@@ -72,8 +72,10 @@ export function useMapping(state: SdgState): MappingState {
         ? part.id
         : undefined;
   };
+  /* a row is brought into sight once for each time it is sought: what a person searches or folds afterwards stays */
+  const brought = useRef(0);
   useEffect(() => {
-    const passage = sought && passageOf(sought.element);
+    const passage = sought && sought.times !== brought.current && passageOf(sought.element);
     if (!passage) {
       return;
     }
@@ -82,6 +84,7 @@ export function useMapping(state: SdgState): MappingState {
       state.setLook({ filter: '', folds: { ...look.folds, ...openedTo(passage, sections) } });
       return;
     }
+    brought.current = sought.times;
     bring(rows.findIndex(row => 'passage' in row && row.passage.id === passage));
   }, [sought?.times, look.folds]);
   const from = Math.max(0, Math.floor(sight.top / ROW) - BEYOND);
