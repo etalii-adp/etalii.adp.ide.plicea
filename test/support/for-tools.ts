@@ -18,6 +18,7 @@ export {
   NOT_THE_PHONE,
   WHERE_WAS_IT,
   FOUR_YEARS,
+  PARTNER,
   everyPart,
   examples,
   FIELD_SERVICE,

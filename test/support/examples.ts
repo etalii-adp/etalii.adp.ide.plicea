@@ -54,6 +54,7 @@ export const [
   WHERE_WAS_IT,
   NOT_THE_PHONE,
   FOUR_YEARS,
+  PARTNER,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -79,6 +80,7 @@ export const [
   folderOf('where-was-it'),
   folderOf('not-the-phone'),
   folderOf('four-years-left'),
+  folderOf('partner-or-parasite'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(

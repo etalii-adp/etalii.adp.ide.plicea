@@ -199,3 +199,11 @@ examples:
     parts: [ SDG evaluation, PDF, Mind map, Timeline, Knowledge table ]
     summary: Knowledge · 1 area, 5 items
     branch: main
+  - id: partner-or-parasite
+    field: think
+    folder: partner-or-parasite
+    about: Noah got an A and learned nothing. What does AI do to school, and to his first job?
+    icon: bulb
+    parts: [ Causal loops, Cascading graph, Requirements, Mind map, Knowledge table ]
+    summary: Knowledge · 1 area, 5 items
+    branch: main

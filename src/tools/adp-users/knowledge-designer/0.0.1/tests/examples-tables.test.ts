@@ -13,6 +13,7 @@ import {
   NOT_THE_PHONE,
   REPAIR_CAFE,
   FOUR_YEARS,
+  PARTNER,
   everyPart,
   examples,
   FIELD_SERVICE,
@@ -72,6 +73,7 @@ test('the examples hold their thirty-five knowledge tables, each an element of i
     [REPAIR_CAFE, 'the-cafe/volunteers.adp', 'Volunteers'],
     [NOT_THE_PHONE, 'the-breakfast-table/what-was-measured.adp', 'What was measured'],
     [FOUR_YEARS, 'the-report/the-numbers.adp', 'The numbers'],
+    [PARTNER, 'a-boy-and-a-machine/what-was-measured.adp', 'What was measured'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)
