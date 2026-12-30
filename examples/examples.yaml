@@ -199,3 +199,11 @@ examples:
     parts: [ SDG evaluation, PDF, Mind map, Timeline, Knowledge table ]
     summary: Knowledge · 1 area, 5 items
     branch: main
+  - id: who-lights-the-fuse
+    field: think
+    folder: who-lights-the-fuse
+    about: Ban fireworks, or not? One question that turns out to be five, and a verdict left open.
+    icon: flame
+    parts: [ Tension Graph, Causal loops, Mind map, Timeline, Knowledge table ]
+    summary: Knowledge · 1 area, 5 items
+    branch: main
