@@ -19,6 +19,7 @@ export {
   WHERE_WAS_IT,
   FOUR_YEARS,
   WHO_LIGHTS,
+  PARTNER,
   everyPart,
   examples,
   FIELD_SERVICE,

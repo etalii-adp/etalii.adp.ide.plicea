@@ -1,0 +1,23 @@
+variables:
+  - { id: echcibdr43pysrx9hzkdmepd5, name: "The machine does the thinking", x: 0, y: 240 }
+  - { id: azkmj3bqbf12o7317mlnh003k, name: "His own practice", x: 460, y: 40 }
+  - { id: 1aohj1aykl6v63t45jr47ctwp, name: "What he can do alone", x: 460, y: 440 }
+  - { id: 8a00pb9ng0909cw381173kzhe, name: "The machine asks him back", x: 930, y: 40 }
+  - { id: 1no4asf9lzpa1n2mcbf1arujg, name: "Better questions", x: 930, y: 440 }
+  - { id: 0n6dfdu4ehzq7hp5tqw4cpv8z, name: "An A tonight", x: 0, y: 580 }
+  - { id: 4hj3cgkmm1g34ftw3zq2w3393, name: "His first job", x: 460, y: 680 }
+links:
+  - { from: 0, to: 1, sign: "-" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 0, sign: "-" }
+  - { from: 3, to: 1, sign: "+" }
+  - { from: 2, to: 4, sign: "+" }
+  - { from: 4, to: 3, sign: "+" }
+  - { from: 0, to: 5, sign: "+" }
+  - { from: 2, to: 6, sign: "+", delay: true }
+loops:
+  - { id: eotcfinwtkeqkydus2xw3c4qf, name: "The parasite", type: R, x: 300, y: 240, members: [echcibdr43pysrx9hzkdmepd5, azkmj3bqbf12o7317mlnh003k, 1aohj1aykl6v63t45jr47ctwp] }
+  - { id: efzgj5zxv7183d1v2lkv40jx8, name: "The partner", type: R, x: 700, y: 240, members: [8a00pb9ng0909cw381173kzhe, azkmj3bqbf12o7317mlnh003k, 1aohj1aykl6v63t45jr47ctwp, 1no4asf9lzpa1n2mcbf1arujg] }
+scenarios:
+  - { id: e50h975y1e94zqzru75wzklu9, name: "Only the answer counts", variables: [{ id: ctsnuebnhavcjwoxufpboqxvl, added: true, name: "Homework: the answer", x: 0, y: -60 }], links: [{ from: ctsnuebnhavcjwoxufpboqxvl, to: echcibdr43pysrx9hzkdmepd5, added: true, sign: "+" }], values: [{ variable: ctsnuebnhavcjwoxufpboqxvl, pressure: 1 }] }
+  - { id: agau63p5pabu2tb3mtyfjj4hs, name: "The way there counts", variables: [{ id: a2tx9t5sq8ivye0a6rs8wm97j, added: true, name: "Homework: the way there", x: 930, y: -160 }], links: [{ from: a2tx9t5sq8ivye0a6rs8wm97j, to: 8a00pb9ng0909cw381173kzhe, added: true, sign: "+" }, { from: a2tx9t5sq8ivye0a6rs8wm97j, to: echcibdr43pysrx9hzkdmepd5, added: true, sign: "-" }], values: [{ variable: a2tx9t5sq8ivye0a6rs8wm97j, pressure: 1 }] }
