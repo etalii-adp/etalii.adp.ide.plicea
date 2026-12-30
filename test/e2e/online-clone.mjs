@@ -392,6 +392,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Where was it',
       'Not the phone',
       'Four years left',
+      'Who lights the fuse',
       'Partner or parasite',
     ],
     'the examples offered',

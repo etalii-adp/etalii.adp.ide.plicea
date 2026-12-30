@@ -236,6 +236,7 @@ test('the wizard offers the project that opens, the knowledge management example
       ['where-was-it', 'Where was it'],
       ['not-the-phone', 'Not the phone'],
       ['four-years-left', 'Four years left'],
+      ['who-lights-the-fuse', 'Who lights the fuse'],
       ['partner-or-parasite', 'Partner or parasite'],
     ],
   );
