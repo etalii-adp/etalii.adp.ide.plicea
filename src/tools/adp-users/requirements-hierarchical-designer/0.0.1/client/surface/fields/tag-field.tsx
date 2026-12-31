@@ -9,7 +9,7 @@ import { TAG_FIELD_LIST, type TagFieldProps, useTagField } from './tag-field';
  * A label of many values below a box's title, as the Knowledge designer's selection property (FR-011, R9): the values
  * drawn as its rounded tags, and, opened, its searchable list, where a member is picked, picked again to take it off, or
  * created from text that names none, and from where the list itself is edited in the table's options editor, reused as
- * it is: each member renamed, recoloured, put in its place and deleted. Every change is one gesture, sent as it is made;
+ * it is: each member renamed, recolored, put in its place and deleted. Every change is one gesture, sent as it is made;
  * what the files then say is the page's next model.
  */
 export function TagField(props: TagFieldProps): VNode {

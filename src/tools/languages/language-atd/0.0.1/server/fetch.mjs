@@ -1,7 +1,7 @@
 /* Fetches the language service of the ADP tool language (etalii.adp spec 035) for Plicea (etalii.adp spec 126,
    FR-040): the WebAssembly build of `atd-lsp` with its JavaScript glue, from the desktop host's release that
    atd-lsp.lock names. The archive is held to the SHA-256 the lock states before anything of it is kept. Kept beside
-   this script, and not committed, are the build itself (adp_atd_lsp_bg.wasm), its licence, and glue.js: the glue as a
+   this script, and not committed, are the build itself (adp_atd_lsp_bg.wasm), its license, and glue.js: the glue as a
    module that is handed the bytes (start), since the release's glue is made for Node.js and reads the file beside it,
    which no worker of a browser can. Nothing else of the glue is changed, and a glue of another shape is refused.
 

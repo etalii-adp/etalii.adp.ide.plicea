@@ -95,7 +95,7 @@ export const entryOf = (sheet: Sheet, node: Node): Entry | undefined =>
 export function sheetOf(disk: DiskProject, node: Node, leaving?: Node): Promise<Sheet> {
   return sheetAt(disk, node, levelPath(node), leaving);
 }
-/* The .adp a folder element says its own name, icon and colour in, which of a link is that of the link itself. */
+/* The .adp a folder element says its own name, icon and color in, which of a link is that of the link itself. */
 export const ownSheetOf = (disk: DiskProject, node: Node): Promise<Sheet> =>
   sheetAt(disk, node, settingsPath(node.path));
 async function sheetAt(disk: DiskProject, node: Node, path: string, leaving?: Node): Promise<Sheet> {

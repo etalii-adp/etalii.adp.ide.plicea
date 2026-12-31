@@ -110,7 +110,7 @@ export interface ToolServiceHost {
       that; as `found`, it may be kept until then. */
   readonly follows?: (changed: (paths: readonly string[]) => void, closed?: () => void) => () => void;
   readonly offered: ToolOffer;
-  /** a folder of the program's data the tool keeps the programs in that it made or fetched, as an analyser it compiled,
+  /** a folder of the program's data the tool keeps the programs in that it made or fetched, as an analyzer it compiled,
       made where it is not there yet; the same one its settings install into (ToolFoundHost.system). The online version
       keeps none */
   programs?: () => Promise<string>;

@@ -8,7 +8,7 @@ import { Refused } from '../../../storage/backend';
 import type { Call } from '../../calls/core';
 import { Solution, type ChildrenSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
 import { add, adopt, convert } from '../hierarchy/add';
-import { link, setAccepts, setColour, setEntryKey, setTools, setIcon, setRef } from '../hierarchy';
+import { link, setAccepts, setColor, setEntryKey, setTools, setIcon, setRef } from '../hierarchy';
 import { move, remove, addFile, renameFile } from '../hierarchy/move';
 import { rename } from '../hierarchy/rename';
 import type { Worked } from '../hierarchy/sheets';
@@ -259,7 +259,7 @@ export function serveSolution(workspace: Workspace): void {
   );
   server.on(
     Solution.method.setColour,
-    change(async (disk, request) => setColour(disk, await nodeOf(disk, request.itemId), request.colour), {
+    change(async (disk, request) => setColor(disk, await nodeOf(disk, request.itemId), request.colour), {
       message: '',
     }),
   );

@@ -201,7 +201,7 @@ export { safeHtml, safeSheet } from './kit/writing/safe-html';
 export { RichText } from './kit/writing/rich.tsx';
 export { type Form, type RichFormat, type ShownNode } from './kit/writing/rich';
 export { richLinks } from './kit/writing/rich-links';
-/* the notes of a document that a tool draws on its own canvas: typed in, moved, resized and coloured alike */
+/* the notes of a document that a tool draws on its own canvas: typed in, moved, resized and colored alike */
 export { StickyNotes } from './kit/controls/sticky.tsx';
 export { useStickyNotes, type DrawnNote, type StickyNotesOf } from './kit/controls/sticky';
 export type { StickyActions, StickyView } from './kit/writing/note';
@@ -224,7 +224,7 @@ export { RowNote } from './kit/writing/row-note.tsx';
 /* how many commits there are to take in and to push, drawn as the title bar draws them */
 export { SyncCount } from './kit/together/sync-count.tsx';
 export { type SyncWay } from './kit/together/sync-count';
-/* the one animated sign that something is being worked on, in the colour of its text and at any size */
+/* the one animated sign that something is being worked on, in the color of its text and at any size */
 export { InfinitySpark } from './kit/pictures/infinity-spark.tsx';
 export { RemoteSetup } from './kit/repository';
 export { Repository } from './kit/repository.tsx';

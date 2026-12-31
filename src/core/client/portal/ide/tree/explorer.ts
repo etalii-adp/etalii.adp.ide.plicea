@@ -8,11 +8,11 @@ import { nonEmpty, nonZero, present } from '../../../../platform/present';
 import { $, $maybe, raise, redraw } from '../../dom';
 import { act, inTurn, openedProject, pageStorage, refused } from '../storage';
 import { openDoc, pick, reveal } from '../open';
-import { KINDS, acceptsOf, iconColour, inSentence } from '../kinds';
+import { KINDS, acceptsOf, iconColor, inSentence } from '../kinds';
 import { closePopup, dialog, place, toast } from '../../dialogs/popups';
 import { h } from 'preact';
 import { FileName, LinkRepository, MoveItem } from './explorer.tsx';
-import { IconPicker, iconColours } from '../../symbols';
+import { IconPicker, iconColors } from '../../symbols';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 export const mine = own();
@@ -174,7 +174,7 @@ export async function remove(item: Item): Promise<void> {
 }
 
 /* the icon picker, at a point: every icon of the library by category, with search and a choice of one category or
-   domain, and under them the colours an icon is drawn in */
+   domain, and under them the colors an icon is drawn in */
 export function iconPick(item: Item, atX: number, atY: number): void {
   closePopup();
   const { general, byDomain, all: groups, count } = pageStorage().catalogue.icons;
@@ -201,14 +201,14 @@ export function iconPick(item: Item, atX: number, atY: number): void {
     closePopup();
     void act(openedProject().solution.setIcon(item, icon));
   };
-  /* the colour of the kind is no colour of the item's own: nothing is kept of it */
+  /* the color of the kind is no color of the item's own: nothing is kept of it */
   const colour = (chosen: string): void => {
     closePopup();
-    if (chosen === iconColour(item)) {
+    if (chosen === iconColor(item)) {
       return;
     }
     void act(
-      openedProject().solution.setColour(
+      openedProject().solution.setColor(
         item,
         chosen === present(KINDS[item.kind], 'KINDS[item.kind]').colour ? '' : chosen,
       ),
@@ -229,8 +229,8 @@ export function iconPick(item: Item, atX: number, atY: number): void {
       domains: byDomain,
       found: found(),
       current,
-      colours: iconColours(),
-      colour: iconColour(item),
+      colours: iconColors(),
+      colour: iconColor(item),
       ofKind: present(KINDS[item.kind], 'KINDS[item.kind]').colour,
       query,
       only,

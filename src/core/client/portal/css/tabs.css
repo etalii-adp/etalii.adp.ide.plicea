@@ -1,6 +1,6 @@
 /* The tabs of Plicea, drawn by portal/tool/kit/controls/tabs.tsx: the look of the open documents' tabs over the document area,
    and of every other row of tabs, in both themes (Peter, 2026-12-13). A tab is muted until it is the one chosen, which
-   takes the colour of the text and the accent's line under it, as wide as the tab and three pixels high. This is the
+   takes the color of the text and the accent's line under it, as wide as the tab and three pixels high. This is the
    one style sheet that styles a tab: test/unit/tabs.test.ts refuses any other that names one. */
 .tabs {
   flex: none;
@@ -68,7 +68,7 @@
   text-overflow: ellipsis;
   max-width: 190px;
 }
-/* how many a tab holds, after its name, its bottom on the name's: the count is a line in the name's size, centred in
+/* how many a tab holds, after its name, its bottom on the name's: the count is a line in the name's size, centered in
    the tab as the name is, and its smaller figures stand on that line's baseline, which is the name's (Peter, 2026-12-15) */
 .tab .tab-count {
   color: var(--muted);

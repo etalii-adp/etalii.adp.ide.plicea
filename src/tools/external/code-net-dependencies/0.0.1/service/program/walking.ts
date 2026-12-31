@@ -1,4 +1,4 @@
-/* What the reader keeps, and how it goes through the statements of a composition: a part of the C# program of analyser.ts. */
+/* What the reader keeps, and how it goes through the statements of a composition: a part of the C# program of analyzer.ts. */
 export const WALKING = String.raw`
 // Where the walk through a composition is: under which conditions, what the parameters of the method were given, and
 // whether it is in a loop, or in something whose condition cannot be read.

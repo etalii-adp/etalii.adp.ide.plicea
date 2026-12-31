@@ -14,7 +14,7 @@ import {
 } from '../../../../../../core/platform/service/agent-kit';
 import { base64Of, bytesOf } from '../../../../../../core/platform/texts/base64';
 import {
-  colourPixels,
+  colorPixels,
   croppedPixels,
   decoded,
   ellipse,
@@ -38,14 +38,14 @@ import {
 import {
   ARROW_HEAD,
   ARROW_SPREAD,
-  COLOUR_NAMES,
-  COLOURS,
+  COLOR_NAMES,
+  COLORS,
   EFFECT_LABELS,
-  isColour,
+  isColor,
   LINE_HEIGHT,
   lettersFor,
   lineFor,
-  type ColourName,
+  type ColorName,
   type Size,
 } from '../../format/operations';
 import { EFFECTS, MARK_KINDS, type Effect } from '../../document';
@@ -103,18 +103,18 @@ const infoIn = (bytes: Uint8Array): { info?: ImageInfo } => {
   return info ? { info } : {};
 };
 
-const COLOUR = {
+const COLOR = {
   type: 'string',
-  description: `One of ${COLOUR_NAMES.join(', ')}, or a colour as #rrggbb; red where not given.`,
+  description: `One of ${COLOR_NAMES.join(', ')}, or a color as #rrggbb; red where not given.`,
 } as const;
-function colourArg(args: Args): string | undefined {
+function colorArg(args: Args): string | undefined {
   const named = textArg(args, 'colour', true).toLowerCase();
   if (!named) {
     return undefined;
   }
-  const colour = (COLOUR_NAMES as readonly string[]).includes(named) ? COLOURS[named as ColourName] : named;
-  if (!isColour(colour)) {
-    throw new Error(`"${named}" is no colour: give one of ${COLOUR_NAMES.join(', ')}, or one as #rrggbb`);
+  const colour = (COLOR_NAMES as readonly string[]).includes(named) ? COLORS[named as ColorName] : named;
+  if (!isColor(colour)) {
+    throw new Error(`"${named}" is no color: give one of ${COLOR_NAMES.join(', ')}, or one as #rrggbb`);
   }
   return colour;
 }
@@ -130,14 +130,14 @@ const LARGEST = 100_000;
 const place = { type: 'number', minimum: -LARGEST, maximum: LARGEST } as const;
 const length = { type: 'number', minimum: 1, maximum: LARGEST } as const;
 
-/* the outlines of something to draw, from what the agent gave of it, and its colour */
+/* the outlines of something to draw, from what the agent gave of it, and its color */
 function drawnOf(entry: Args, size: Size): { outlines: Outline[]; colour: string } {
   const kind = MARK_KINDS.find(one => one === entry.kind);
   if (!kind) {
     throw new Error(`kind is one of ${MARK_KINDS.join(', ')}`);
   }
   const what = `a drawing of kind ${kind}`;
-  const colour = colourArg(entry) ?? COLOURS.red;
+  const colour = colorArg(entry) ?? COLORS.red;
   const line = numberArg(entry, 'line') ?? lineFor(size);
   if (kind === 'pen') {
     const points = entry.points;
@@ -261,9 +261,9 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         type: 'integer',
         minimum: -100,
         maximum: 100,
-        description: 'From -100 (no colour) to 100; 0 is as is.',
+        description: 'From -100 (no color) to 100; 0 is as is.',
       },
-      effect: { type: 'string', enum: EFFECTS, description: 'What is done to its colours as a whole.' },
+      effect: { type: 'string', enum: EFFECTS, description: 'What is done to its colors as a whole.' },
     },
     [],
     (picture, args) => {
@@ -273,7 +273,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (!brightness && !contrast && !saturation && effect === 'none') {
         throw new Error('Nothing was asked to be changed.');
       }
-      colourPixels(picture, { brightness, contrast, saturation, effect });
+      colorPixels(picture, { brightness, contrast, saturation, effect });
       return {
         picture,
         said: `Changed by brightness ${brightness}, contrast ${contrast}, saturation ${saturation}, effect ${EFFECT_LABELS[effect].toLowerCase()}.`,
@@ -318,7 +318,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
             },
             text: { type: 'string', minLength: 1, maxLength: 5000, description: 'What a text says.' },
             size: { type: 'number', minimum: 4, maximum: 5000, description: 'How high the letters of a text are.' },
-            colour: COLOUR,
+            colour: COLOR,
             line: { type: 'number', minimum: 0.5, maximum: 1000, description: 'How thick its line is.' },
             filled: {
               type: 'boolean',

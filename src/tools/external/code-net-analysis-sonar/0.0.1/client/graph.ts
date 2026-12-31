@@ -64,7 +64,7 @@ export const heatOf = (value: number, most: number): number =>
   value <= 0 || most <= 0 ? 0 : Math.max(0.12, Math.min(1, value / most));
 /* the hottest shade: mixed with the background so far that the names on it are readable in both themes */
 const HOTTEST = 62;
-export const heatColour = (heat: number): string =>
+export const heatColor = (heat: number): string =>
   heat ? `color-mix(in srgb, var(--red) ${Math.round(heat * HOTTEST)}%, var(--editor))` : 'var(--bg)';
 
 /** The blocks of a heat map and how it is walked with the keys: one block takes the focus, the arrows go to the next

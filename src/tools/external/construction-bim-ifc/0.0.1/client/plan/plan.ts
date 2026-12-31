@@ -1,6 +1,6 @@
 /* What the plan does (plan.tsx draws it): the view of it, which the wheel zooms and the button of every canvas moves,
    and the gestures on it: selecting, moving, dragging the ends of a wall or the corners of an outline, and drawing what
-   the Toolbox offers. The plane of the plan is in metres, with y down as a page has it: a place of the model is turned
+   the Toolbox offers. The plane of the plan is in meters, with y down as a page has it: a place of the model is turned
    over once, in here. Nothing is written until a gesture ends, and each gesture is one step of Undo. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {

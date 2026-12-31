@@ -184,7 +184,7 @@ export function makeGltfSheet(glb: boolean, { edit, naming, three, editPart }: G
             [
               naming(json, key, sheets),
               [
-                'Colour',
+                'Color',
                 typed(
                   hexOf(base),
                   value => {

@@ -11,7 +11,7 @@ export const whoOf = ({ host, item }: Pick<Sheets<unknown>, 'host' | 'item'>): s
 
 export const NO_CONNECTION = 'none';
 export const TENSION = 'tension';
-/** The icon and the colour of what a passage does, the same in every view, the Toolbox and the Properties. */
+/** The icon and the color of what a passage does, the same in every view, the Toolbox and the Properties. */
 export const SIGNS: Readonly<Record<Direction, { readonly icon: string; readonly colour: string }>> = {
   for: { icon: 'up', colour: 'green' },
   against: { icon: 'down', colour: 'red' },
@@ -79,7 +79,7 @@ export const WAYS: readonly ToolboxGroup[] = [
 export const directionOf = (way: string | undefined): Direction | undefined => DIRECTIONS.find(one => one === way);
 export { SELECT };
 
-/* what the legend says of each colour and line */
+/* what the legend says of each color and line */
 export const LEGEND: ReadonlyArray<readonly [look: string, says: string]> = [
   ['for', 'Advances'],
   ['against', 'Works against'],

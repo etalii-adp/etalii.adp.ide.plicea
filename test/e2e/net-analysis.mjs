@@ -1,5 +1,5 @@
 /* The .NET Sonar analysis in a browser on the program: node test/e2e/net-analysis.mjs [name]. On the Atlas Platform's
-   Grid Loss Explorer a person who never analysed anything is led from what is missing to a report, reads every page of
+   Grid Loss Explorer a person who never analyzed anything is led from what is missing to a report, reads every page of
    it, narrows the findings, turns the tests off, and sees after a second analysis what is new and what is gone; a build
    that fails says why, and the token is nowhere in what is shown. SonarQube, dotnet and the scanner are answered by the
    test (test/support/sonar-answers.mjs), so the walk needs none of them. It needs dist/ (npm run build). With
@@ -60,7 +60,7 @@ async function setUp({ page, sonar }) {
   await page.locator('button', { hasText: /^OK$/ }).last().click();
   await page.locator('.sa-setup .btn.pri:enabled').waitFor();
 }
-const analysed = async page => {
+const analyzed = async page => {
   await page.locator('.sa-run', { hasText: 'Run' }).click();
   await page.locator('.sa-steps').waitFor();
   await page.locator('.sa-steps').waitFor({ state: 'detached' });
@@ -76,7 +76,7 @@ await test('a person is led from what is missing to a report, and works through 
     await page.locator('.sa-setup', { hasText: '.NET SDK 10.0.116' }).waitFor();
     equal(await page.locator('.sa-setup .btn.pri').isDisabled(), true, 'it runs without a server');
     await setUp(walk);
-    await analysed(page);
+    await analyzed(page);
 
     /* the overview: every file a block, and a click on what to do first leads to it */
     await page.locator('.sa-overview').waitFor();
@@ -122,7 +122,7 @@ await test('a person is led from what is missing to a report, and works through 
     /* without the tests and with a rule put right: no Tests in the report, and it says what is gone */
     sonar.fixed.add('csharpsquid:S2068');
     await page.locator('.sa-with', { hasText: 'Tests' }).locator('input').uncheck();
-    await analysed(page);
+    await analyzed(page);
     await to(page, 'Overview');
     await page.locator('.sa-stats', { hasText: '0 new, 1 gone' }).waitFor();
     await to(page, 'Tests');
@@ -139,7 +139,7 @@ await test('a build that fails says why, and the token is never shown', async ({
   try {
     await setUp(walk);
     await writeFile(join(programs, 'broken'), '');
-    await analysed(page);
+    await analyzed(page);
     await page.locator('.sa-failed', { hasText: 'The code does not compile: an error.' }).waitFor();
     await page.locator('.sa-failed .lnk', { hasText: 'output' }).click();
     const output = page.locator('[data-panel="console"] .con-lines');
@@ -153,7 +153,7 @@ await test('a build that fails says why, and the token is never shown', async ({
   }
 });
 
-/* bypassCSP: the program lets a page reach signalling relays at wss: addresses alone, and the tests' relay on the
+/* bypassCSP: the program lets a page reach signaling relays at wss: addresses alone, and the tests' relay on the
    loopback is a ws: one */
 await test('a guest of a collaboration looks at the analysis and at the Git history of a project, and runs nothing', async ({
   errors,
@@ -167,7 +167,7 @@ await test('a guest of a collaboration looks at the analysis and at the Git hist
   const { page } = walk;
   try {
     await setUp(walk);
-    await analysed(page);
+    await analyzed(page);
     const code = row(page, 'Grid Loss Explorer');
     await code.click({ button: 'right' });
     await page.locator('.menu').getByText('Add Tool', { exact: true }).hover();
@@ -229,7 +229,7 @@ if (process.env.SCREENSHOT) {
     const { page } = walk;
     try {
       await setUp(walk);
-      await analysed(page);
+      await analyzed(page);
       if (await page.getByText('HEAD (Current Branch)').isVisible()) {
         await page.locator('[data-tw="git"]').first().click();
       }

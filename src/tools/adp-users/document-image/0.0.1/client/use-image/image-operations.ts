@@ -194,11 +194,11 @@ export function useImageOperations(
         ),
         doc.crop && entry('Remove Crop', 'crop', uncrop),
         doc.adjust.brightness || doc.adjust.contrast || doc.adjust.saturation || doc.effect !== 'none'
-          ? entry('Take the Colours Back', 'rollback', () => {
+          ? entry('Take the Colors Back', 'rollback', () => {
               edit(to => {
                 const { adjust, effect } = untouched();
                 Object.assign(to, { adjust, effect });
-              }, 'Take colours back');
+              }, 'Take colors back');
             })
           : null,
         '-',

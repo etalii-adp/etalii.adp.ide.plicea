@@ -67,7 +67,7 @@ export const number = (value: Value | undefined): number => {
   return found;
 };
 export const text = (value: Value | undefined): string => textOfValue(value ?? null);
-/* Visual Basic rounds a half to the even neighbour */
+/* Visual Basic rounds a half to the even neighbor */
 const rounded = (value: number, digits: number): number => {
   const k = 10 ** digits;
   const scaled = value * k;

@@ -218,7 +218,7 @@ test('the agent draws into the picture, each refused alone', () => {
     ],
   });
   assert.match(drew.said, /Drew 5/);
-  for (const refused of [/letters that cannot be drawn: 東 京/, /needs y/, /"reddish" is no colour/]) {
+  for (const refused of [/letters that cannot be drawn: 東 京/, /needs y/, /"reddish" is no color/]) {
     assert.match(drew.said, refused);
   }
   const picture = decoded(bytesOf(present(drew.text, 'the file')));

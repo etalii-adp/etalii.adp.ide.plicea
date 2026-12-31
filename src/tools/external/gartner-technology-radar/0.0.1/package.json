@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-gartner-technology-radar",
   "version": "0.0.1",
-  "description": "A diagram of how far along the curve of the hype each technology is, each dot coloured by how long until its plateau.",
+  "description": "A diagram of how far along the curve of the hype each technology is, each dot colored by how long until its plateau.",
   "keywords": [
     "plicea",
     "plicea-tool",

@@ -53,7 +53,7 @@ test('a document that is an .adp is read, stamped and started by the kind its fi
   assert.deepEqual(emptyDocument(TABLE_KIND), { properties: [], views: [], rows: [] });
 });
 
-test('what identifies a document is kept the same way by every kind: the comment before the first key, its icon and its colour', () => {
+test('what identifies a document is kept the same way by every kind: the comment before the first key, its icon and its color', () => {
   for (const [name, source, kind] of [
     ['a drawing', EXAMPLE, KIND],
     ['a table', TABLE, TABLE_KIND],
@@ -83,7 +83,7 @@ test('what identifies a document is kept the same way by every kind: the comment
       linesOf(commented).slice(5),
       `${name}: nothing else of the file changes`,
     );
-    /* an icon and a colour that are given up are no longer written */
+    /* an icon and a color that are given up are no longer written */
     assert.equal(
       stampDocument(stamped, { id: ID, name: name === 'a table' ? 'Risks' : 'Platform sketch', kind }),
       commented,

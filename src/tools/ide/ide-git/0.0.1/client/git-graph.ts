@@ -4,12 +4,12 @@ import type { Commit, GitRef } from '../../../../../core/client/portal/tool/kit'
 import type { Graph, RefLabel } from './git-shared';
 import { nth } from '../../../../../core/platform/present';
 
-/* the colour of each lane of the graph */
-const LANE_COLOURS = ['blue', 'green', 'orange'];
+/* the color of each lane of the graph */
+const LANE_COLORS = ['blue', 'green', 'orange'];
 export const ROW_HEIGHT = 26;
 const laneX = (lane: number): number => 14 + lane * 14;
 const rowY = (row: number): number => row * ROW_HEIGHT + 13;
-const colourOf = (lane: number): string => `var(--${LANE_COLOURS[lane % LANE_COLOURS.length]})`;
+const colorOf = (lane: number): string => `var(--${LANE_COLORS[lane % LANE_COLORS.length]})`;
 
 /* a commit is found by its repository and its hash: two repositories may have a commit by one hash */
 export const commitKey = (root: string, hash: string): string => `${root} ${hash}`;
@@ -77,7 +77,7 @@ export function graphOf(commits: readonly Commit[], whole: boolean, more: boolea
         const via = commit.parentLanes[line] ?? Math.max(lane, parentLane);
         lanes = Math.max(lanes, via + 1);
         const to = parentRow === undefined ? undefined : ([parentRow, parentLane] as const);
-        lines.push({ colour: colourOf(via), d: lineTo([row, lane], via, to, height) });
+        lines.push({ colour: colorOf(via), d: lineTo([row, lane], via, to, height) });
       });
     });
   }
@@ -86,7 +86,7 @@ export function graphOf(commits: readonly Commit[], whole: boolean, more: boolea
     dots: commits.map((commit, row) => ({
       x: laneX(whole ? commit.lane : 0),
       y: rowY(row),
-      colour: colourOf(whole ? commit.lane : 0),
+      colour: colorOf(whole ? commit.lane : 0),
     })),
     width: Math.max(64, laneX(lanes - 1) + 22),
     height,

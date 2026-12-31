@@ -12,7 +12,7 @@ import {
   whyNotFlow,
   whyNotLess,
 } from '../../format/operations';
-import { setColour } from '../diagram-group';
+import { setColor } from '../diagram-group';
 import { nth } from '../../../../../../core/platform/present';
 import { type Laid, laidOut } from '../../format/arranging/layout';
 import { relabel } from '../../format/arranging/thickness-and-findings';
@@ -32,7 +32,7 @@ type SankeyOperationsGiven = Pick<SankeyShown, 'doc' | 'host' | 'item' | 'locked
 /** What a person does with the nodes and flows of a Sankey diagram, and the names typed in place. */
 export function makeSankeyOperations(
   { doc, host, item, locked, change }: SankeyOperationsGiven,
-  { selecting, no, run, offered, coloursMenu, rename, renamingNow }: SankeyState,
+  { selecting, no, run, offered, colorsMenu, rename, renamingNow }: SankeyState,
 ): SankeyOperations {
   /* what can be done to a node or a flow, for its context menu; to several that are selected, Delete */
   const actions = (element: string): MenuEntry[] => {
@@ -81,11 +81,11 @@ export function makeSankeyOperations(
           },
         },
         {
-          label: 'Colour',
+          label: 'Color',
           icon: 'brush',
           disabled: no,
-          submenu: coloursMenu(flow.color, (d, colour) => {
-            setColour(nth(d.flows, at), colour);
+          submenu: colorsMenu(flow.color, (d, colour) => {
+            setColor(nth(d.flows, at), colour);
           }),
         },
         {
@@ -159,11 +159,11 @@ export function makeSankeyOperations(
         },
       },
       {
-        label: 'Colour',
+        label: 'Color',
         icon: 'brush',
         disabled: no,
-        submenu: coloursMenu(node.color, (d, colour) => {
-          setColour(nth(d.nodes, at), colour);
+        submenu: colorsMenu(node.color, (d, colour) => {
+          setColor(nth(d.nodes, at), colour);
         }),
       },
       {

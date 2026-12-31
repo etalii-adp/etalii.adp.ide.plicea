@@ -47,7 +47,7 @@ const SWITCHES = words('checked selected disabled');
 
 /* what in a value of CSS names something to load */
 const LOADS = /url\(|image-set\(|image\(|src\(|element\(|cross-fade\(/i;
-/* the properties a style of an element can set: size, margin, padding, how a box is laid out, text and colour */
+/* the properties a style of an element can set: size, margin, padding, how a box is laid out, text and color */
 const STYLED = new RegExp(
   '^(?:' +
     [

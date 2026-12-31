@@ -1,5 +1,5 @@
 /* The parts the designer of a knowledge table is drawn with, whichever part of it draws: what a type of property is
-   called and its sign, the colours of the options, what the table is drawn with, and what a press that becomes a
+   called and its sign, the colors of the options, what the table is drawn with, and what a press that becomes a
    drag, a menu under a button, a field that is typed in at once and the handle of a line do. */
 import type { VNode } from 'preact';
 import type { MenuEntry, ToolHost } from '../../../../../core/client/portal/tool/kit';

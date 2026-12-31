@@ -4,8 +4,8 @@ import type { StepKind, FlowDocument } from './document';
 import type { ToolHost, Item, DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 
-/* the colour of each type of step */
-export const TYPE_COLOURS: Record<StepKind, string> = {
+/* the color of each type of step */
+export const TYPE_COLORS: Record<StepKind, string> = {
   Source: 'teal',
   Validate: 'yellow',
   Transform: 'blue',

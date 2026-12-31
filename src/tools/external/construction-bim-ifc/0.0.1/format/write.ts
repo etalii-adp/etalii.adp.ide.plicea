@@ -1,6 +1,6 @@
 /* Writing shapes and placements into a model. What an element had is changed where it stands as long as nothing else uses
    it, so that a wall that becomes higher changes one number of the file; otherwise new entities take its place, and what
-   nothing uses any more goes. Everything is given in metres and written in the units of the file. */
+   nothing uses any more goes. Everything is given in meters and written in the units of the file. */
 import { contextOf } from './context';
 import { axesOf, outlinesOf } from './shapes/curves';
 import type { Entity, Model } from './model';
@@ -38,7 +38,7 @@ function polyline(model: Model, points: readonly Vec2[], closed: boolean): Ref {
   const [first] = made;
   return model.create('IfcPolyline', { Points: closed && first ? [...made, first] : made });
 }
-/** Makes an attribute of an entity a line through points, in metres. */
+/** Makes an attribute of an entity a line through points, in meters. */
 export function setPolyline(
   model: Model,
   holder: Entity,
@@ -255,7 +255,7 @@ function sameOutline(
     [1, -1].some(way => then.every((one, index) => near(one, now[(from + way * index + count * 2) % count])))
   );
 }
-/* a solid that is used by its body and by its colour */
+/* a solid that is used by its body and by its color */
 const isStyled = (model: Model, item: Entity): boolean =>
   item.type === 'IfcExtrudedAreaSolid' &&
   model.usersOf(item.id).filter(one => one.type !== 'IfcStyledItem').length === 1;
@@ -297,7 +297,7 @@ export function setLength(model: Model, entity: Entity, attribute: string, metre
   }
 }
 
-/** The solids the body of an element is made of, in metres; nothing where it is made of anything else. */
+/** The solids the body of an element is made of, in meters; nothing where it is made of anything else. */
 export function solidsOf(
   model: Model,
   object: Entity,

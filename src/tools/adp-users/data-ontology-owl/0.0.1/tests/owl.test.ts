@@ -142,22 +142,22 @@ test('the agent adds, relates, restricts, renames and removes entities, with its
   };
   run('add_entity', { sort: 'class', name: 'Employee', parent: 'Person' });
   run('add_entity', { sort: 'individual', name: 'Ada', parent: 'Person' });
-  run('add_entity', { sort: 'individual', name: 'Acme', parent: 'Organisation' });
+  run('add_entity', { sort: 'individual', name: 'Acme', parent: 'Organization' });
   run('add_assertion', { individual: 'Ada', property: 'worksFor', value: 'Acme' });
   run('add_restriction', {
     class: 'Employee',
     property: 'worksFor',
     quantifier: 'min',
     count: 1,
-    filler: 'Organisation',
+    filler: 'Organization',
   });
   run('set_characteristics', { property: 'worksFor', characteristics: ['asymmetric'] });
-  run('rename_entity', { entity: 'Organisation', name: 'Company' });
+  run('rename_entity', { entity: 'Organization', name: 'Company' });
   const ontology = ontologyOfText(text);
   const base = 'http://example.org/grid-model#';
   assert.deepEqual(parentsOf(ontology, `${base}Employee`, 'class'), [`${base}Person`]);
   assert.deepEqual(characteristicsOf(ontology, `${base}worksFor`), ['Asymmetric']);
-  assert.ok(ontology.entities.has(`${base}Company`) && !ontology.entities.has(`${base}Organisation`));
+  assert.ok(ontology.entities.has(`${base}Company`) && !ontology.entities.has(`${base}Organization`));
   assert.ok(
     ontology.triples.some(
       one =>

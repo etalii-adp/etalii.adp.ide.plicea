@@ -22,7 +22,7 @@ import {
 } from '../../src/core/loader/package-said';
 import type { ToolNeed } from '../../src/core/platform/kind';
 import {
-  levelledValueRefused,
+  leveledValueRefused,
   notSettableWhy,
   settableAt,
   TOOL_FOLDERS,
@@ -209,11 +209,11 @@ test('the places tools are found in are never set by a project, and the versions
   }
   assert.equal(settableAt('toolVersions.knowledge-mind-map', 'user'), false);
   assert.equal(settableAt('toolVersions.knowledge-mind-map', 'project'), true);
-  assert.equal(levelledValueRefused(TOOL_FOLDERS, '/home/me/tools\n~/more\nC:\\tools'), '');
-  assert.notEqual(levelledValueRefused(TOOL_FOLDERS, 'tools'), '');
-  assert.equal(levelledValueRefused(TOOL_REPOSITORIES, 'https://github.com/someone/tools'), '');
-  assert.notEqual(levelledValueRefused(TOOL_REPOSITORIES, 'https://name:secret@github.com/someone/tools'), '');
-  assert.notEqual(levelledValueRefused(TOOL_REPOSITORIES, 'ssh://github.com/someone/tools'), '');
+  assert.equal(leveledValueRefused(TOOL_FOLDERS, '/home/me/tools\n~/more\nC:\\tools'), '');
+  assert.notEqual(leveledValueRefused(TOOL_FOLDERS, 'tools'), '');
+  assert.equal(leveledValueRefused(TOOL_REPOSITORIES, 'https://github.com/someone/tools'), '');
+  assert.notEqual(leveledValueRefused(TOOL_REPOSITORIES, 'https://name:secret@github.com/someone/tools'), '');
+  assert.notEqual(leveledValueRefused(TOOL_REPOSITORIES, 'ssh://github.com/someone/tools'), '');
 });
 
 test('a project runs the versions it chose of a folder and of a repository, and another keeps its own', async () => {

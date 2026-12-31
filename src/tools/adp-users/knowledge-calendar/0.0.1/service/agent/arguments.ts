@@ -2,7 +2,7 @@
    before anything changes, and a mistake is said in words. */
 import { textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
 import type { AgentParameter } from '../../../../../../core/platform/service/agent';
-import { COLOURS, isColour } from '../../format/colours';
+import { COLORS, isColor } from '../../format/colors';
 import type { CalendarEntry } from '../../document';
 import { DAY, dayText, momentText, readDay, readMoment } from '../../disk/days';
 import { ICONS } from '../../format/icons';
@@ -28,7 +28,7 @@ export const ABOUT = {
       'How it recurs: daily, weekly, monthly or yearly, or every N days, weeks, months or years; then, for weeks, "on Monday, Wednesday", or, for months, "on the last Friday"; then "until 2027-03-01" or "for 10 times". An empty text makes it recur no more.',
   },
   description: { type: 'string', description: 'What it is about, in Markdown. An empty text takes it away.' },
-  colour: { type: 'string', enum: ['', ...COLOURS], description: 'Its colour; an empty text for none.' },
+  colour: { type: 'string', enum: ['', ...COLORS], description: 'Its color; an empty text for none.' },
   icon: {
     type: 'string',
     enum: ['', ...ICONS.map(([name]) => name)],
@@ -90,8 +90,8 @@ function valueOf(args: Args, arg: string): string | undefined {
     }
     return value;
   }
-  if (arg === 'colour' && !isColour(value)) {
-    throw new Error(`colour is one of ${COLOURS.join(', ')}.`);
+  if (arg === 'colour' && !isColor(value)) {
+    throw new Error(`color is one of ${COLORS.join(', ')}.`);
   }
   if (arg === 'icon' && !ICONS.some(([name]) => name === value)) {
     throw new Error(`icon is one of ${ICONS.map(([name]) => name).join(', ')}.`);

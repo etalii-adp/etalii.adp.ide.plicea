@@ -31,7 +31,7 @@ Open **Settings > Tools** and the row **JSON language**.
 
 ## The language service
 
-The language service is vscode-json-languageservice, the one Visual Studio Code uses for JSON. Microsoft publishes it under the MIT licence. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere; it asks the internet only for a schema a file names, where the setting allows that.
+The language service is vscode-json-languageservice, the one Visual Studio Code uses for JSON. Microsoft publishes it under the MIT license. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere; it asks the internet only for a schema a file names, where the setting allows that.
 
 ## Where it runs
 

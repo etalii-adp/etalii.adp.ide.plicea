@@ -1,7 +1,7 @@
 /* The Calendar in the online version of Plicea, on the example of Atlas: the views of a day, a week, a month and a
    year, an entry that is dragged to another day and made longer, one time of an entry that recurs, what is named,
-   coloured and dated in the Properties, the search, and the day a week starts on; and two people work on one calendar
-   at the same time (spec 102), through the tests' signalling relay on the loopback. The clock of the browser stands
+   colored and dated in the Properties, the search, and the day a week starts on; and two people work on one calendar
+   at the same time (spec 102), through the tests' signaling relay on the loopback. The clock of the browser stands
    still at a day of the example, so that the test sees the same days whenever it runs.
    node test/e2e/calendar.mjs */
 import { resolve } from 'node:path';
@@ -150,7 +150,7 @@ await test('one time of an entry that recurs is changed alone, or with every oth
   await there(host, 'Substation inspection', '2027-01-29', 'after undo');
 });
 
-await test('a double click adds an entry, which is named, coloured, dated and made to recur in the Properties', async () => {
+await test('a double click adds an entry, which is named, colored, dated and made to recur in the Properties', async () => {
   /* beside the number of the day, where no entry is */
   const box = await dayBox(host, '2027-01-23').boundingBox();
   await host.mouse.dblclick(box.x + box.width - 20, box.y + 10);
@@ -169,10 +169,10 @@ await test('a double click adds an entry, which is named, coloured, dated and ma
   await until(async () => (await field(host, 'Start').getAttribute('type')) === 'datetime-local', 'it has no times');
   await field(host, 'Tags').fill('public, people');
   await field(host, 'Tags').press('Enter');
-  await field(host, 'Colour').locator('[data-sw="red"]').click();
+  await field(host, 'Color').locator('[data-sw="red"]').click();
   await until(
     async () => (await on(host, 'Open house', '2027-01-24').getAttribute('style'))?.includes('--red'),
-    'its colour does not change',
+    'its color does not change',
   );
   await field(host, 'Repeats').selectOption({ label: 'Every week' });
   await there(host, 'Open house', '2027-01-31', 'a week after it');

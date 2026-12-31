@@ -9,7 +9,7 @@ import {
   type Run,
   useDiagram,
 } from '../../../../../../core/client/portal/tool/kit';
-import type { FlowColour, SankeyDocument } from '../../document';
+import type { FlowColor, SankeyDocument } from '../../document';
 import type { Dragging } from '../drawn-sankey';
 import {
   type Finding,
@@ -19,13 +19,13 @@ import {
   scaleThickness,
   whyNotThicker,
 } from '../../format/arranging/thickness-and-findings';
-import { COLOURS, addNode, flowColourOf, whyNotArrange } from '../../format/operations';
+import { COLORS, addNode, flowColorOf, whyNotArrange } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 import type { RefObject } from 'preact';
 
 /** What the page keeps, for the operations and the gestures on it. */
 export interface SankeyState extends Diagram<SankeyDocument, Finding> {
-  readonly coloursMenu: (now: string | undefined, set: (doc: SankeyDocument, colour: string) => void) => MenuEntry[];
+  readonly colorsMenu: (now: string | undefined, set: (doc: SankeyDocument, colour: string) => void) => MenuEntry[];
   readonly drawnNow: RefObject<{ doc: DeepReadonly<SankeyDocument>; run: Run<SankeyDocument> } | null>;
   readonly drag: Dispatch<StateUpdater<Dragging | null>>;
   readonly dragging: Dragging | null;
@@ -48,8 +48,8 @@ export function useSankeyState(shown: DiagramShown<SankeyDocument>): SankeyState
   const { picked } = shown;
   /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
   const drawnNow: SankeyState['drawnNow'] = useRef(null);
-  /* the colours a node or a flow can be, for a submenu */
-  const coloursMenu = (now: string | undefined, set: (doc: SankeyDocument, colour: string) => void): MenuEntry[] => [
+  /* the colors a node or a flow can be, for a submenu */
+  const colorsMenu = (now: string | undefined, set: (doc: SankeyDocument, colour: string) => void): MenuEntry[] => [
     {
       label: 'Default',
       checked: !now,
@@ -61,7 +61,7 @@ export function useSankeyState(shown: DiagramShown<SankeyDocument>): SankeyState
       },
     },
     '-',
-    ...COLOURS.map(word => ({
+    ...COLORS.map(word => ({
       label: nth(word, 0).toUpperCase() + word.slice(1),
       checked: now === word,
       action: () => {
@@ -114,16 +114,16 @@ export function useSankeyState(shown: DiagramShown<SankeyDocument>): SankeyState
       },
     },
     {
-      label: 'Flows Take the Colour Of',
+      label: 'Flows Take the Color Of',
       disabled: no,
       submenu: (
         [
           ['target', 'The Node They Reach'],
           ['source', 'The Node They Leave'],
-        ] as Array<[FlowColour, string]>
+        ] as Array<[FlowColor, string]>
       ).map(([one, label]) => ({
         label,
-        checked: doc ? flowColourOf(doc) === one : false,
+        checked: doc ? flowColorOf(doc) === one : false,
         action: () => {
           run(d => {
             if (one === 'source') {
@@ -138,5 +138,5 @@ export function useSankeyState(shown: DiagramShown<SankeyDocument>): SankeyState
     },
     ...offered(),
   ];
-  return { ...diagram, coloursMenu, drawnNow, drag, dragging, everything };
+  return { ...diagram, colorsMenu, drawnNow, drag, dragging, everything };
 }

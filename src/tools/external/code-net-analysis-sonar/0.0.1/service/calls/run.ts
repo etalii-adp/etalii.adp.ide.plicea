@@ -1,6 +1,6 @@
 /* Runs the analysis of a solution with the scanner and the server the settings name. */
 import {
-  type Analysed,
+  type Analyzed,
   NO_TOKEN,
   type Running,
   SHOWN_LINES,
@@ -128,8 +128,8 @@ function sinceThen(report: AnalysisReport, before: AnalysisReport | null): Analy
   };
 }
 
-export const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?: string }, Analysed> = {
-  title: 'Analyse the code',
+export const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?: string }, Analyzed> = {
+  title: 'Analyze the code',
   arguments: args({
     tests: { type: 'boolean', description: 'Whether the tests run too; where not given, as the settings say.' },
     coverage: {
@@ -170,7 +170,7 @@ export const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?
         }
       });
       let step: Step = 'begin';
-      const failed = (why: string, errors: readonly BuildDiagnostic[] = []): Analysed => {
+      const failed = (why: string, errors: readonly BuildDiagnostic[] = []): Analyzed => {
         output.write(why, true);
         return { report: null, failed: { step, why, errors } };
       };
@@ -318,7 +318,7 @@ export const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?
     description:
       'Analyses the .NET code of a solution or project the Analysis was added to with SonarQube: builds it, runs its tests with their code coverage unless told not to, and says what was found and what to do first. It takes from half a minute to many minutes. sonar_findings lists the findings afterwards.',
     meta: {
-      title: 'Analyse the code',
+      title: 'Analyze the code',
       effect: { does: 'changes' },
       when: 'Use it to find out the quality of the code, or after a change to see whether the findings are gone.',
       examples: [{}, { tests: false }],
@@ -353,7 +353,7 @@ export function reportSaid(report: AnalysisReport): string {
   const { totals, tests } = report;
   const failed = tests?.filter(one => one.outcome === 'failed').length ?? 0;
   return [
-    `Analysed on ${report.at} by ${report.server}, in ${tookSaid(report.took)}.`,
+    `Analyzed on ${report.at} by ${report.server}, in ${tookSaid(report.took)}.`,
     `Quality gate: ${report.gate.status}${report.gate.conditions
       .filter(one => !one.ok)
       .map(one => `; ${one.metric} is ${one.actual}, needed ${one.needed}`)

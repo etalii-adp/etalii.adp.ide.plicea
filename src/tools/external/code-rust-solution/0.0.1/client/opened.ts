@@ -3,7 +3,7 @@
 
    - Members: the folders its members name, each with the crates of the hierarchy it takes, opened from their rows; a
      crate of the hierarchy is added from a list, or a folder by its path (crates/*);
-   - Shared: the fields its crates take from it (version, edition, licence), and the resolver of its dependencies;
+   - Shared: the fields its crates take from it (version, edition, license), and the resolver of its dependencies;
    - Dependencies: the crates its own crates take from it, each with where it comes from and its features;
 
    Above them stands the bar of actions: the profile, Build, Check, the program to run of its crates, Run and Stop

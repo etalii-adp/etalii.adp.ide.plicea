@@ -1,4 +1,4 @@
-/* What the agent is told of an SVG drawing, and how it names an element, a colour and a place. */
+/* What the agent is told of an SVG drawing, and how it names an element, a color and a place. */
 import type { AgentDone, AgentParameter } from '../../../../../../core/platform/service/agent';
 import { type SvgDocument, type SvgNode, isGroup, kindOf, nameOf, readSvg, valueOf, viewOf } from '../../format/read';
 import { numberArg, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
@@ -36,7 +36,7 @@ export const INTO: AgentParameter = {
   description: 'The group to put it in, by its key; the drawing itself where not given.',
 };
 export const number = (description: string): AgentParameter => ({ type: 'number', description });
-const PAINT = 'A colour by its name or as #rrggbb, url(#id) for a gradient of the file, or none.';
+const PAINT = 'A color by its name or as #rrggbb, url(#id) for a gradient of the file, or none.';
 export const LOOK = {
   fill: { type: 'string', maxLength: 200, description: `What it is filled with. ${PAINT}` },
   stroke: { type: 'string', maxLength: 200, description: `What its line is drawn with. ${PAINT}` },
@@ -106,7 +106,7 @@ export function lookArg(args: Args): Record<string, string> {
   for (const name of ['fill', 'stroke'] as const) {
     const value = textArg(args, name, true);
     if (value && !isPaint(value)) {
-      throw new Error(`${name} "${value}" is no colour. ${PAINT}`);
+      throw new Error(`${name} "${value}" is no color. ${PAINT}`);
     }
     if (value) {
       look[name] = value;

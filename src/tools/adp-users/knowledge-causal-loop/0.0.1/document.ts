@@ -3,7 +3,7 @@
     from their creation, by which a collaboration knows them (spec 102); a link names its variables by their place. A
     loop may say which cycle of the arrows it is (members): the ids of its variables in the order the arrows run, so that
     it can be told when the arrows no longer close it. A variable may say what is better for it (inspect), which its
-    visualization colours it by, and the value an originating variable starts with (pressure), its external pressure.
+    visualization colors it by, and the value an originating variable starts with (pressure), its external pressure.
     The diagram may hold scenarios: what each changes of the diagram (None), of which the one that is selected
     (scenario) is what the tool and the visualization show, and what a person changes is kept as a change of it; where
     none is selected, the diagram itself is what a person changes. A scenario overwrites the pressure and the impact of
@@ -18,7 +18,7 @@ export interface CausalVariable {
   x: number;
   y: number;
   link?: string | undefined;
-  /* what is better for this variable, where the Inspection heatmap colours it by (none says neutral) */
+  /* what is better for this variable, where the Inspection heatmap colors it by (none says neutral) */
   inspect?: Inspection;
   /* the value this variable starts with, 0 to 1, where it is an originating variable: its external pressure */
   pressure?: number;

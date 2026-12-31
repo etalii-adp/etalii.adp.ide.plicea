@@ -1,4 +1,4 @@
-/* What the parts of the IDE look like while the page waits for its project: grey bars and blocks in the shape of what
+/* What the parts of the IDE look like while the page waits for its project: gray bars and blocks in the shape of what
    each part will show, so the window stands in its final layout from the first paint and nothing moves when the
    project arrives. They say nothing of a project; only what every window has, a tool window's title, is written. */
 import type { VNode } from 'preact';
@@ -6,7 +6,7 @@ import { InfinitySpark } from '../../tool/kit/pictures/infinity-spark.tsx';
 import { TREE, LINES } from './skeleton-shared';
 import { nth, present } from '../../../../platform/present';
 
-/* a grey bar of a width, in pixels or as a part of the width it is in */
+/* a gray bar of a width, in pixels or as a part of the width it is in */
 const Bar = ({ w, h = 10, round }: { w: number | string; h?: number; round?: boolean }): VNode => (
   <i
     class={'skel-bar' + (round ? ' round' : '')}

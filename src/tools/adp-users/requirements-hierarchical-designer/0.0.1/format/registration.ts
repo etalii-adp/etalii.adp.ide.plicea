@@ -1,12 +1,12 @@
 /* The registration of a requirement document (etalii.adp definitions/designers/hierarchical-requirement.md, "The
    registration"): an .adp file beside the Markdown file whose line 1 is the designer type. It holds only what an agent
-   does not need to read: the colours and order of the tag, category and state lists, what is collapsed, the stored
+   does not need to read: the colors and order of the tag, category and state lists, what is collapsed, the stored
    filters and the widths of the columns of items. A block is absent or complete, and one the designer does not know
    is kept as written. Nothing here knows a page, a disk or Plicea. */
 import { linesOf, lowerAscii, ORIGIN } from './body';
 import { nth } from '../../../../../core/platform/present';
 
-export const COLOURS = [
+export const COLORS = [
   'default',
   'gray',
   'brown',

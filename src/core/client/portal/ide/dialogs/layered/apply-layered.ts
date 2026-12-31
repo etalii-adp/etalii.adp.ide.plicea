@@ -11,8 +11,8 @@ import {
   CANVAS_WHEEL,
   TOOL_OWN_PREFIX,
   TOOL_SECRET_PREFIX,
-  levelledSettingOf,
-  levelledValueRefused,
+  leveledSettingOf,
+  leveledValueRefused,
   settableAt,
 } from '../../../../../storage/rules';
 import { openedProject, pageStorage, projectIfOpen } from '../../storage';
@@ -84,7 +84,7 @@ export function valueAt(level: LevelName, setting: Setting): string | boolean | 
     return secretsAt(level).includes(setting.key) || undefined;
   }
   const value = ownValueAt(level, setting);
-  return value !== undefined && levelledValueRefused(setting.key, value) ? undefined : value;
+  return value !== undefined && leveledValueRefused(setting.key, value) ? undefined : value;
 }
 /* the secrets a level holds, by their keys alone: the host instance's and the person's, as the program keeps them */
 const secretsAt = (level: LevelName): readonly string[] =>
@@ -136,7 +136,7 @@ export function whereOf(level: LevelName): string {
 /* sets a setting at a level, or takes it away from there where value is undefined */
 export async function setAt(level: LevelName, setting: Setting, value: string | boolean | undefined): Promise<void> {
   /* the agent's settings and the places of tools have no value that is empty: an empty one is taken away (FR-027) */
-  if (levelledSettingOf(setting.key) && value === '') {
+  if (leveledSettingOf(setting.key) && value === '') {
     value = undefined;
   }
   if (setting.kind === 'secret') {

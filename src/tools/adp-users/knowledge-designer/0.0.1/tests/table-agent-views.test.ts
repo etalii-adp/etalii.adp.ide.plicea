@@ -160,7 +160,7 @@ test('views are copied, moved, opened and taken away, but the last one', () => {
   assert.throws(() => call(doc, 'remove_view', { view: 'All risks' }), /at least one view/);
 });
 
-test('properties are moved and copied, and options renamed, recoloured and moved', () => {
+test('properties are moved and copied, and options renamed, recolored and moved', () => {
   let doc = table();
   doc = run(doc, 'move_property', { property: 'Cost', after: 'Name' });
   doc = run(doc, 'duplicate_property', { property: 'Severity' });

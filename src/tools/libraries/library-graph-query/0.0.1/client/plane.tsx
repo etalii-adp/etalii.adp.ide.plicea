@@ -1,13 +1,13 @@
-/* What a part of a knowledge graph looks like as a drawing: a dot for each node in the colour of its type, with its
+/* What a part of a knowledge graph looks like as a drawing: a dot for each node in the color of its type, with its
    name under it, and an arrow for each relation with what it is called. The graph view draws what its query finds with
    it, and the graph query what was found. */
 import type { VNode } from 'preact';
 import type { GraphLayout } from '../graph';
 import type { ReadGraph } from '../find';
 import { Arrow, drag } from '../../../../../core/client/portal/tool/kit';
-import { DOT, type Types, colourOf, usePlane } from './plane';
+import { DOT, type Types, colorOf, usePlane } from './plane';
 
-/* The types of what a drawing shows, each with its colour, for beside the breadcrumbs. */
+/* The types of what a drawing shows, each with its color, for beside the breadcrumbs. */
 export const Legend = ({ types }: { types: Types }): VNode => (
   <span class="km-legend hide-s">
     {types.map(type => (
@@ -70,7 +70,7 @@ export const Plane = (props: {
         return (
           <button
             key={node.id}
-            class={'kg-node c-' + colourOf(types, node.type) + (picked === node.id ? ' on' : '')}
+            class={'kg-node c-' + colorOf(types, node.type) + (picked === node.id ? ' on' : '')}
             data-el={`n.${node.id}`}
             title={`${node.type}: ${node.name}`}
             style={`left:${point.x}px;top:${point.y}px`}

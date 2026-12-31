@@ -16,7 +16,7 @@
 .g-br .row {
   --d: 0;
 }
-/* how far a branch is from the one it follows: the title bar's arrows and colours, with the count beside each */
+/* how far a branch is from the one it follows: the title bar's arrows and colors, with the count beside each */
 .g-sync {
   gap: 6px;
 }
@@ -116,7 +116,7 @@
   width: 92px;
   text-align: right;
 }
-/* the repository a commit is of, where the log has the commits of several: a stripe in the repository's colour, which
+/* the repository a commit is of, where the log has the commits of several: a stripe in the repository's color, which
    says its name once it is clicked */
 .g-row .g-root {
   flex: none;

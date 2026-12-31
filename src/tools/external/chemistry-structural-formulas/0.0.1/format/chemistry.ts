@@ -144,7 +144,7 @@ export function exactMassOf(molecule: Molecule, atoms: readonly Atom[] = molecul
 /** The fragments a molecule falls apart in: each the ids of the atoms joined by bonds, in the order of the atoms. */
 export function fragmentsOf(molecule: Molecule): string[][] {
   const seen = new Set<string>();
-  const neighbours = neighboursOf(molecule);
+  const neighbours = neighborsOf(molecule);
   const fragments: string[][] = [];
   for (const atom of molecule.atoms) {
     if (seen.has(atom.id)) {
@@ -169,7 +169,7 @@ export function fragmentsOf(molecule: Molecule): string[][] {
 }
 
 /** The atoms each atom is bonded to. */
-export function neighboursOf(molecule: Molecule): Map<string, string[]> {
+export function neighborsOf(molecule: Molecule): Map<string, string[]> {
   const neighbours = new Map<string, string[]>(molecule.atoms.map(atom => [atom.id, []]));
   for (const bond of molecule.bonds) {
     neighbours.get(bond.from)?.push(bond.to);
@@ -183,7 +183,7 @@ export function neighboursOf(molecule: Molecule): Map<string, string[]> {
 export function smallestRingOf(
   molecule: Molecule,
   bond: Bond,
-  neighbours = neighboursOf(molecule),
+  neighbours = neighborsOf(molecule),
 ): string[] | undefined {
   const came = new Map<string, string>([[bond.to, '']]);
   const queue = [bond.to];
@@ -213,7 +213,7 @@ export function smallestRingOf(
 /** The rings of a molecule: the smallest ring of each bond that is in one, each once, smallest first. They are the
     rings a chemist counts in most molecules (a smallest set of smallest rings, where no ring is bridged). */
 export function ringsOf(molecule: Molecule): string[][] {
-  const neighbours = neighboursOf(molecule);
+  const neighbours = neighborsOf(molecule);
   const found = new Map<string, string[]>();
   for (const bond of molecule.bonds) {
     const ring = smallestRingOf(molecule, bond, neighbours);

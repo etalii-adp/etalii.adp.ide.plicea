@@ -93,7 +93,7 @@ export function setLook(report: Markup, key: string, look: LookName, asked: stri
       throw new Error('JasperReports draws no line around a table or a radar: put it on a rectangle.');
     }
     if (value !== null && isExpression(value)) {
-      throw new Error('The line of an item is a fixed colour and width in a JasperReports report.');
+      throw new Error('The line of an item is a fixed color and width in a JasperReports report.');
     }
     const path = penPath(element);
     setSlot(
@@ -135,12 +135,12 @@ export function setLook(report: Markup, key: string, look: LookName, asked: stri
     }
     return;
   }
-  const isColour = look === 'colour' || fills;
+  const isColor = look === 'colour' || fills;
   setItem(
     report,
     key,
     slot,
-    value === null ? null : isColour ? hexOf(value) : look === 'align' || look === 'valign' ? sideOf(value) : value,
+    value === null ? null : isColor ? hexOf(value) : look === 'align' || look === 'valign' ? sideOf(value) : value,
   );
   if (fills) {
     setItem(

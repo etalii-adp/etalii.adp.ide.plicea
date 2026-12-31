@@ -1,4 +1,4 @@
-/* Changing the measures and the places of elements, their names and colours, and removing them. */
+/* Changing the measures and the places of elements, their names and colors, and removing them. */
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
 import {
@@ -7,7 +7,7 @@ import {
   ID,
   IDS,
   idsArg,
-  inMetres,
+  inMeters,
   lookArg,
   measured,
   NAME,
@@ -33,7 +33,7 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
   fn(
     'move_elements',
     'Move elements by a distance. A door or a window moves along its wall, and a wall takes its doors and windows with it.',
-    { elements: IDS, dx: inMetres('How far along x'), dy: inMetres('How far along y'), dz: inMetres('How far up') },
+    { elements: IDS, dx: inMeters('How far along x'), dy: inMeters('How far along y'), dz: inMeters('How far up') },
     ['elements', 'dx', 'dy'],
     (text, args) =>
       changed(text, 'Move elements', edit => {
@@ -55,8 +55,8 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
     'Set where a wall or a beam starts and where it ends.',
     {
       element: ID,
-      start: { ...POINT, description: 'Where it starts, in metres.' },
-      end: { ...POINT, description: 'Where it ends, in metres.' },
+      start: { ...POINT, description: 'Where it starts, in meters.' },
+      end: { ...POINT, description: 'Where it ends, in meters.' },
     },
     ['element', 'start', 'end'],
     (text, args) =>
@@ -69,7 +69,7 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
     'Set the corners of a slab, a flat roof or a room.',
     {
       element: ID,
-      corners: { type: 'array', items: POINT, minItems: 3, description: 'Its corners in order, in metres.' },
+      corners: { type: 'array', items: POINT, minItems: 3, description: 'Its corners in order, in meters.' },
     },
     ['element', 'corners'],
     (text, args) =>
@@ -80,7 +80,7 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
   fn(
     'copy_elements',
     'Copy elements to a distance further, on the same or another storey; a wall with its doors and windows.',
-    { elements: IDS, dx: inMetres('How far along x'), dy: inMetres('How far along y'), storey: NEW.storey },
+    { elements: IDS, dx: inMeters('How far along x'), dy: inMeters('How far along y'), storey: NEW.storey },
     ['elements', 'dx', 'dy'],
     (text, args) =>
       changed(text, 'Copy elements', edit => {
@@ -120,26 +120,26 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
   ),
   fn(
     'set_colour',
-    'Set the colour of a material, or of one element over the one of its material.',
+    'Set the color of a material, or of one element over the one of its material.',
     {
       element: { type: 'string', description: 'The id of the element or the material.' },
       colour: {
         type: 'string',
-        description: 'The colour as #rrggbb. Left out, an element has the colour of its material again.',
+        description: 'The color as #rrggbb. Left out, an element has the color of its material again.',
       },
       transparency: { type: 'number', minimum: 0, maximum: 1, description: 'From 0, solid, to 1, not to be seen.' },
     },
     ['element'],
     (text, args) =>
-      changed(text, 'Set a colour', edit => {
+      changed(text, 'Set a color', edit => {
         const id = textArg(args, 'element');
         const look = lookArg(args);
         if (edit.entity(id).type !== 'IfcMaterial') {
           edit.colour(id, look);
         } else if (look) {
-          edit.colourMaterial(id, look);
+          edit.colorMaterial(id, look);
         } else {
-          throw new Error('A material is given a colour, as #rrggbb.');
+          throw new Error('A material is given a color, as #rrggbb.');
         }
       }),
   ),
@@ -148,7 +148,7 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
     'Set how high the floor of a storey lies. Everything on it goes with it.',
     {
       storey: { type: 'string', description: 'The id of the storey.' },
-      value: { type: 'number', description: 'How high its floor lies, in metres. Give this or a formula.' },
+      value: { type: 'number', description: 'How high its floor lies, in meters. Give this or a formula.' },
       formula: {
         type: 'string',
         description: 'How high it lies as a formula over the parameters, as 2 * FloorHeight, which it follows then.',

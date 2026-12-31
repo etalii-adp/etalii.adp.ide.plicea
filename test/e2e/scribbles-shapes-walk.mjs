@@ -2,7 +2,7 @@
    and holds nothing. The online version and a clone make the same gestures, so they are written once: the Toolbox offers the
    primitives group by group, each with its drawing and its name, and its search finds one by its name; a primitive of
    every group is dragged to where it is let go, one is added by a double click, and one at another zoom; a shape is
-   given a fill, a fill by its value and none again, another line colour, size and stroke type; it is moved, scaled
+   given a fill, a fill by its value and none again, another line color, size and stroke type; it is moved, scaled
    and turned; and each is taken back and done again. Where the document is a file, read gives what the file holds: a
    primitive that is dropped is one added line, and a change of a shape is a change of its line alone. */
 import {
@@ -411,7 +411,7 @@ export async function shapes(page, { read } = {}) {
   const rows = await page
     .locator('[data-panel="properties"] .pr')
     .evaluateAll(list => list.map(row => row.firstElementChild.textContent.trim()));
-  if (!same(rows, ['Stroke type', 'Size', 'Colour', 'Colour value', 'Fill', 'Fill value'])) {
+  if (!same(rows, ['Stroke type', 'Size', 'Color', 'Color value', 'Fill', 'Fill value'])) {
     fail(`the sheet of a shape has the rows ${JSON.stringify(rows)}`);
   }
   const picked = label =>
@@ -419,7 +419,7 @@ export async function shapes(page, { read } = {}) {
       .locator('.sw.on')
       .evaluateAll(list => list.map(swatch => swatch.dataset.sw));
   await shows('the fill the Properties show of a shape that has none', () => picked('Fill'), ['none']);
-  await shows('the colour the Properties show of a shape', () => picked('Colour'), ['ink']);
+  await shows('the color the Properties show of a shape', () => picked('Color'), ['ink']);
 
   /* ---- a fill, a fill by its value and none again (FR-017), each taken back and done again ---- */
   before = await text();
@@ -443,14 +443,14 @@ export async function shapes(page, { read } = {}) {
   await looks('a fill by its value', rectangle, 'fills', ['#12ab34']);
   await shows('the fill the Properties show after a value', () => picked('Fill'), []);
   await filed('a fill by its value', rectangle, line => line.endsWith(' fill: "#12ab34" }'));
-  /* what is no colour is said, and changes nothing */
+  /* what is no color is said, and changes nothing */
   await field(page, 'Fill value').fill('green-ish');
   await field(page, 'Fill value').press('Enter');
   await page
-    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'A colour value is written as #rrggbb' })
+    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'A color value is written as #rrggbb' })
     .first()
     .waitFor({ state: 'attached' });
-  await looks('a fill that is no colour', rectangle, 'fills', ['#12ab34']);
+  await looks('a fill that is no color', rectangle, 'fills', ['#12ab34']);
   await field(page, 'Fill').locator('[data-sw="none"]').click();
   await looks('no fill', rectangle, 'fills', ['none']);
   await filed('no fill', rectangle, line => line.endsWith(' primitive: basic/rectangle }'), before);
@@ -459,10 +459,10 @@ export async function shapes(page, { read } = {}) {
   await field(page, 'Fill').locator('[data-sw="yellow"]').click();
   await looks('a fill again', rectangle, 'fills', ['var(--yellow)']);
 
-  /* ---- another line colour, size and stroke type ---- */
+  /* ---- another line color, size and stroke type ---- */
   before = await text();
-  await field(page, 'Colour').locator('[data-sw="red"]').click();
-  await looks('a line colour', rectangle, 'colour', 'var(--red)');
+  await field(page, 'Color').locator('[data-sw="red"]').click();
+  await looks('a line color', rectangle, 'colour', 'var(--red)');
   await field(page, 'Size').selectOption('6');
   await looks('a size', rectangle, 'size', 6);
   await field(page, 'Stroke type').selectOption('dashed');
@@ -472,7 +472,7 @@ export async function shapes(page, { read } = {}) {
   }
   await looks('a stroke type', rectangle, 'fills', ['var(--yellow)']);
   await filed(
-    'a line colour, a size and a stroke type',
+    'a line color, a size and a stroke type',
     rectangle,
     line => line.endsWith(' primitive: basic/rectangle, fill: yellow, size: 6, dash: dashed, colour: red }'),
     before,
@@ -482,7 +482,7 @@ export async function shapes(page, { read } = {}) {
   await undo('Change shape');
   await looks('Undo of a size', rectangle, 'size', 2);
   await undo('Change shape');
-  await looks('Undo of a line colour', rectangle, 'colour', 'var(--fg)');
+  await looks('Undo of a line color', rectangle, 'colour', 'var(--fg)');
   for (const [key, expected] of [
     ['colour', 'var(--red)'],
     ['size', 6],

@@ -25,7 +25,7 @@ export const ITSELF = '@';
 /* ---- the list under a cell ---- */
 
 /* one line of the list: what it chooses, what it is called, and how it is drawn: as the tag of an option in its
-   colour, or with the sign of an item */
+   color, or with the sign of an item */
 export interface Choice {
   id: string;
   label: string;

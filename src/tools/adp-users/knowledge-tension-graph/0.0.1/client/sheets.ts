@@ -35,9 +35,9 @@ import { nth } from '../../../../../core/platform/present';
 type Graph = DeepReadonly<TensionDocument>;
 type Given = Sheets<TensionDocument>;
 
-/* the colours the parties are told apart by, in the order they are in */
-const COLOURS = ['orange', 'teal', 'purple', 'blue', 'green', 'yellow', 'red'] as const;
-export const colourOfParty = (at: number): string => nth(COLOURS, Math.max(0, at) % COLOURS.length);
+/* the colors the parties are told apart by, in the order they are in */
+const COLORS = ['orange', 'teal', 'purple', 'blue', 'green', 'yellow', 'red'] as const;
+export const colorOfParty = (at: number): string => nth(COLORS, Math.max(0, at) % COLORS.length);
 
 export const CERTAIN: Readonly<Record<TensionCertainty, string>> = {
   known: 'Known',
@@ -164,7 +164,7 @@ function partySheet(doc: Graph, at: number, element: string, given: Given): Prop
   const wished = doc.wishes.filter(wish => wish.party === party.id).map(wish => wish.value);
   return {
     icon: party.need ? 'flag' : 'user',
-    colour: colourOfParty(at),
+    colour: colorOfParty(at),
     title: party.name,
     subtitle: `${party.need ? 'Need of the situation' : 'Party'}, ${MOODS[mood].toLowerCase()}`,
     groups: [
@@ -239,7 +239,7 @@ function wishSheet(doc: Graph, at: number, element: string, given: Given): PropS
     slid(wish[what], least, most, 1, to => void change(d => void setWish(d, at, { [what]: to })), locked);
   return {
     icon: 'target',
-    colour: colourOfParty(doc.parties.findIndex(one => one.id === wish.party)),
+    colour: colorOfParty(doc.parties.findIndex(one => one.id === wish.party)),
     title: `${partyNamed(doc, wish.party)}: ${valueNamed(doc, wish.value)}`,
     subtitle: 'Wish',
     groups: [

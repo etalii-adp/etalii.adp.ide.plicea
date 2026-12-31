@@ -1,4 +1,4 @@
-/* The values and the switches the conditions name: a part of the C# program of analyser.ts. */
+/* The values and the switches the conditions name: a part of the C# program of analyzer.ts. */
 export const SWITCHES = String.raw`
     private static (ExpressionSyntax Subject, ExpressionSyntax Against)? Compared(InvocationExpressionSyntax call)
     {

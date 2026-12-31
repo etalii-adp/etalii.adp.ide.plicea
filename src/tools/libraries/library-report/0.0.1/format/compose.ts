@@ -267,7 +267,7 @@ export const LINES = [
 export type LineUp = (typeof LINES)[number];
 export const LINE_LABELS: Readonly<Record<LineUp, string>> = {
   left: 'Align left',
-  centre: 'Align centre',
+  centre: 'Align center',
   right: 'Align right',
   top: 'Align top',
   middle: 'Align middle',

@@ -1,4 +1,4 @@
-/* What a map draws inside the document area: the tiles of the map in the colours of the application, the features of
+/* What a map draws inside the document area: the tiles of the map in the colors of the application, the features of
    its layers over them, and over those the box of the layers, the buttons that zoom and whose map it is. GeoJSON data
    shows its features on the same map (data-gis-geojson). */
 .gm-map {
@@ -90,7 +90,7 @@
   stroke-dasharray: 2 4;
   opacity: 0.6;
 }
-/* what a tactical graphic is drawn as: its lines and areas in the colours mil-sym-ts gives them, and its texts and
+/* what a tactical graphic is drawn as: its lines and areas in the colors mil-sym-ts gives them, and its texts and
    pictures, none of which is clicked */
 .gm-shapes g.gm-fig {
   pointer-events: none;
@@ -174,13 +174,13 @@
 .gm-label.gm-of-line {
   color: var(--fg);
 }
-/* a point has its name under it, centred across what it is drawn as, a little apart from it; where is reckoned once for
+/* a point has its name under it, centered across what it is drawn as, a little apart from it; where is reckoned once for
    every map (namePlace, library-geo/client/label.ts) and set on the name, which stands with its middle top there */
 .gm-name {
   translate: -50% 0;
   text-align: center;
 }
-/* a line has its name over its middle, and an area under the middle of its north side, in its colour */
+/* a line has its name over its middle, and an area under the middle of its north side, in its color */
 .gm-label.gm-of-line {
   translate: -50% -130%;
 }
@@ -317,7 +317,7 @@
 .gm-ask input.gm-bad {
   border-color: var(--red);
 }
-/* drawing on the map: a cross where a click puts a place, what is being drawn dashed in the colour of the selection,
+/* drawing on the map: a cross where a click puts a place, what is being drawn dashed in the color of the selection,
    and nothing of what is drawn already in the way of the clicks */
 .gm-map.drawing .gm-move {
   cursor: crosshair;
@@ -369,7 +369,7 @@
 .gm-map:focus {
   outline: none;
 }
-/* a base layer that is drawn in its own colours, as a topographic map, keeps them */
+/* a base layer that is drawn in its own colors, as a topographic map, keeps them */
 .gm-tiles.gm-own {
   filter: none;
 }

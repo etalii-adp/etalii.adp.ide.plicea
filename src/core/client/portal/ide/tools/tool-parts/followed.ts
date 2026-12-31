@@ -55,7 +55,7 @@ export const meantFor =
 /* the most changes that are followed one after the other */
 const MOST_STEPS = 200;
 /* A tool's follow over all that changed since: each document that was shown leads to the one after it, so that an
-   element whose colour one change sets and whose place another moves, while a person drags it, is still known. */
+   element whose color one change sets and whose place another moves, while a person drags it, is still known. */
 export function followSteps<T>(follow: Followed<T> | undefined): {
   /* the document of an item as it is now */
   saw: (item: string, doc: DeepReadonly<T> | null | undefined) => void;

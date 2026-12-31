@@ -1,6 +1,6 @@
 /* What the .NET Sonar analysis draws: one row with its pages and the search, and under it a page that fills all the
    room there is. The overview is a grid that has no scroll of its own where the document area is large enough, and one
-   column that scrolls where it is narrow. The colours are Plicea's own; a heat map mixes its one hue with the
+   column that scrolls where it is narrow. The colors are Plicea's own; a heat map mixes its one hue with the
    background of the document area, so that both themes have it. */
 .sa {
   position: relative;

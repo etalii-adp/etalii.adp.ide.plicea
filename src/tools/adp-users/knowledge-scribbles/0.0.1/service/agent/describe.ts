@@ -19,7 +19,7 @@ export function describe(doc: Doc): string {
   const lines = [`Objects (${objects.length}), from the lowest to the highest; a box is its top left corner and size:`];
   for (const object of objects) {
     const look = [
-      'colour' in object && object.colour ? `colour ${object.colour}` : '',
+      'colour' in object && object.colour ? `color ${object.colour}` : '',
       'fill' in object && object.fill && object.fill !== NO_FILL ? `fill ${object.fill}` : '',
     ]
       .filter(Boolean)

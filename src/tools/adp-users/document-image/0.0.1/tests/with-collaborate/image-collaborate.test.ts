@@ -14,7 +14,7 @@ import { MOST_SHARED, REDUCED } from '../../document';
 import { form } from '../../service/collaborate/collaborate';
 import { standIn } from '../../../../../../../test/support/stand-in';
 
-/* a small picture of one grey */
+/* a small picture of one gray */
 function picture(grey: number): string {
   const made = newPixels(40, 30);
   made.data.fill(grey);

@@ -49,7 +49,7 @@ export {
   missingSaid,
   MOST,
   moveElement,
-  NOTE_COLOURS,
+  NOTE_COLORS,
   placeForNew,
   reconnect,
   relabel,

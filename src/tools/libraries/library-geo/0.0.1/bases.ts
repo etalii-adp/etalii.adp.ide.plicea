@@ -1,5 +1,5 @@
 /* The base layers a map can be drawn over, the same in GeoJSON data and on a map view: the tiles of OpenStreetMap, in
-   the colours of the application or in their own, the topographic map of OpenTopoMap, the humanitarian style of
+   the colors of the application or in their own, the topographic map of OpenTopoMap, the humanitarian style of
    OpenStreetMap France, nothing at all, or tiles of a person's own. Each is only one whose tiles may be used by a site
    of this kind with the credit it asks for, shown on the map; a map that is asked for tiles past the levels a server
    draws stops zooming there. Which one a map shows is the Settings' (Maps), where a map view does not choose one of its
@@ -9,7 +9,7 @@ import { ZOOM } from './geo';
 import { nth } from '../../../../core/platform/present';
 
 /* a base layer: what it is called, the address of a tile at a level, the credit on the map and where it leads, whether
-   the tiles are drawn in the colours of the application (--map-tiles), and the closest level there are tiles of */
+   the tiles are drawn in the colors of the application (--map-tiles), and the closest level there are tiles of */
 export interface BaseLayer {
   id: string;
   label: string;
@@ -35,7 +35,7 @@ export const BASES: readonly BaseLayer[] = [
   },
   {
     id: 'osm-colours',
-    label: 'OpenStreetMap, own colours',
+    label: 'OpenStreetMap, own colors',
     tile: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
     credit: OSM_CREDIT,
     tinted: false,

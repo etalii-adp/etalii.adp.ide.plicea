@@ -10,7 +10,7 @@ import {
   toolBy,
 } from '../../../../../../core/client/portal/tool/kit';
 import { type EntitySort, OWL, type Ontology, SORTS, SORT_NAMES, ontologyOfText } from '../../format/owl';
-import { COLOUR_OF, HEADER, type OwlBox, type OwlTab, elementOf, entityOf } from '../shared';
+import { COLOR_OF, HEADER, type OwlBox, type OwlTab, elementOf, entityOf } from '../shared';
 import { changed, remade } from '../operations';
 import { type Editing, addEntity, edited, removeEntity } from '../../format/entities';
 import { tripleOfEdge } from '../layout';
@@ -31,7 +31,7 @@ const OFFERS: readonly ToolboxGroup[] = [
       id: sort,
       label: SORT_NAMES[sort][0].replace(/^./, first => first.toUpperCase()),
       icon: 'graph',
-      colour: COLOUR_OF[sort],
+      colour: COLOR_OF[sort],
       square: true,
     })),
   },

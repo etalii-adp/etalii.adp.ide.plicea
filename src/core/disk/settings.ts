@@ -26,7 +26,7 @@ import {
   isNote,
   isPlace,
 } from '../platform/adp-file';
-import { iconColours } from '../symbols';
+import { iconColors } from '../symbols';
 import { entryKeysOf, entryValueFault, kindKnown } from '../loader/entry-keys';
 import { typeNow } from '../platform/formerly';
 import { isAdpDocument } from '../storage/rules/names-and-paths';
@@ -80,12 +80,12 @@ export const view = (node: Node | null | undefined, what: string): View => {
 };
 export const list = (node: Node | null | undefined, what: string): Node[] =>
   node == null ? [] : isSeq(node) ? (node.items as Node[]) : fail(`${what} is not a list.`);
-/* the colour of an icon: one of the eight an icon is drawn in */
-export const iconColour = (node: Node | null | undefined, what: string): string => {
+/* the color of an icon: one of the eight an icon is drawn in */
+export const iconColor = (node: Node | null | undefined, what: string): string => {
   const value = text(node, what);
-  return iconColours().includes(value)
+  return iconColors().includes(value)
     ? value
-    : fail(`${what} is "${value}", and is one of ${iconColours().join(', ')}.`);
+    : fail(`${what} is "${value}", and is one of ${iconColors().join(', ')}.`);
 };
 
 /* the tools added to an element: types of tools without a version, each once */
@@ -121,7 +121,7 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
     entry.kind = typeNow(entry.kind);
   }
   if (found.has('colour')) {
-    entry.colour = iconColour(found.get('colour'), `${what}, colour`);
+    entry.colour = iconColor(found.get('colour'), `${what}, colour`);
   }
   if (found.has('tools')) {
     entry.tools = toolsOf(found.get('tools'), `${what}, tools`);
@@ -148,14 +148,14 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
     fail(`${what} names neither one folder nor one file.`);
   }
   if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour || entry.tools)) {
-    fail(`${what} is a folder: its name, kind, icon, colour and tools are in the folder's own .adp.`);
+    fail(`${what} is a folder: its name, kind, icon, color and tools are in the folder's own .adp.`);
   }
   if (entry.file && isAdpDocument(entry.file) && !entry.name && !entry.kind) {
     if (entry.icon) {
       fail(`${what} is an .adp of its own: its icon is in that file.`);
     }
     if (entry.colour) {
-      fail(`${what} is an .adp of its own: its colour is in that file.`);
+      fail(`${what} is an .adp of its own: its color is in that file.`);
     }
     if (entry.tools) {
       fail(`${what} is an .adp of its own: its tools are in that file.`);

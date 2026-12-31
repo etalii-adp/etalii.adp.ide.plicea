@@ -1,7 +1,7 @@
 /* Every tactical graphic the Toolbox offers is drawn once it is added (Peter, 2026-12-15: "add anything that is
    missing"): what the Toolbox adds of each graphic of APP-6B and of APP-6D, read back from the file, is drawn by
    mil-sym-ts as lines or areas. A graphic drawn by measures as well as places (a circle, rings, a rectangle, a sector, a
-   corridor or a rectangle along two places) is added as the shape NVG keeps it as, with its measures in metres, and
+   corridor or a rectangle along two places) is added as the shape NVG keeps it as, with its measures in meters, and
    drawn with them. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -63,7 +63,7 @@ for (const set of ['app6b', 'app6d']) {
   });
 }
 
-test('a graphic drawn by measures is added as the shape NVG keeps it as, with its measures in metres', async () => {
+test('a graphic drawn by measures is added as the shape NVG keeps it as, with its measures in meters', async () => {
   const graphics = await graphicsOf('app6b');
   const byName = (path: string, name: string) =>
     present(

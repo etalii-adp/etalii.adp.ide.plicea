@@ -261,10 +261,10 @@ export function setLook(json: GltfJson, key: string, look: Look): string[] {
   const pbr = { ...material.pbrMetallicRoughness };
   if (look.baseColor) {
     if (look.baseColor.length !== 3 && look.baseColor.length !== 4) {
-      throw new Error('A colour is red, green and blue, and how much shows where it is given.');
+      throw new Error('A color is red, green and blue, and how much shows where it is given.');
     }
     const was = pbr.baseColorFactor?.[3] ?? 1;
-    pbr.baseColorFactor = [0, 1, 2, 3].map(at => share(look.baseColor?.[at] ?? was, 'A part of a colour'));
+    pbr.baseColorFactor = [0, 1, 2, 3].map(at => share(look.baseColor?.[at] ?? was, 'A part of a color'));
   }
   if (look.metallic !== undefined) {
     pbr.metallicFactor = share(look.metallic, 'metallic');
@@ -276,7 +276,7 @@ export function setLook(json: GltfJson, key: string, look: Look): string[] {
     if (look.emissive.length !== 3) {
       throw new Error('What it glows in is red, green and blue.');
     }
-    material.emissiveFactor = look.emissive.map(value => share(value, 'A part of a colour'));
+    material.emissiveFactor = look.emissive.map(value => share(value, 'A part of a color'));
   }
   if (look.alphaMode !== undefined) {
     if (!(ALPHA_MODES as readonly string[]).includes(look.alphaMode)) {

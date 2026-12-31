@@ -1,7 +1,7 @@
 /* The changes the map, the table, the Toolbox and the Properties make to NATO Vector Graphics data (format/edit.ts,
    client/changes.ts): each a splice of the text, so that comments and the rest stay as they were; an element drawn gets
    a uri; a point, a line and an area take the places they are given, one point of several its own, and a shape given
-   by a centre is moved as far as it was. */
+   by a center is moved as far as it was. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {

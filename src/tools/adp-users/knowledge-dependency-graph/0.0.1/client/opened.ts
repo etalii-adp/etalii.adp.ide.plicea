@@ -312,8 +312,8 @@ export const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [0, 1],
 };
 
-/* how far a node is, where it says so in a way the tool knows, and the colour of that */
+/* how far a node is, where it says so in a way the tool knows, and the color of that */
 export const stateOf = (state: string | undefined): DependencyState =>
   state !== undefined && Object.hasOwn(STATES, state) ? (state as DependencyState) : 'todo';
 
-export const colourOf = (state: string | undefined): string => `var(--${STATES[stateOf(state)].colour})`;
+export const colorOf = (state: string | undefined): string => `var(--${STATES[stateOf(state)].colour})`;

@@ -1,7 +1,7 @@
 /* The SDG evaluation in the online version of Plicea, on the example of Atlas: the Ring with a goal opened to its
    targets and a section opened to its passages, the Mapping with what the agent proposed accepted in the Properties and
    for several passages at once, the Document with its marks and notes, the Text of the file, and two people who work on
-   one evaluation at the same time (spec 102), through the tests' signalling relay on the loopback.
+   one evaluation at the same time (spec 102), through the tests' signaling relay on the loopback.
    node test/e2e/sdg-evaluation.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';

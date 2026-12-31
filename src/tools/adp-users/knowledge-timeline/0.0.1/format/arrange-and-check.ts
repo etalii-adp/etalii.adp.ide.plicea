@@ -17,7 +17,7 @@ interface RowItem {
   to: number;
 }
 /* Puts items on as few rows as their extents allow, related ones near each other, and two that are kept apart on two
-   rows, then swaps neighbouring rows while that shortens the relations, as the row packing of every host does. */
+   rows, then swaps neighboring rows while that shortens the relations, as the row packing of every host does. */
 function packed(
   items: readonly RowItem[],
   links: ReadonlyArray<readonly [string, string]>,

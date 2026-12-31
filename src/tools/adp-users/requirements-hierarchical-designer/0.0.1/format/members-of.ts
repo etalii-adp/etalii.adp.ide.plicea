@@ -1,6 +1,6 @@
 /* What an operation on the requirements is given, and the items and requirements it may name. */
 import { type Body, type Word, lowerAscii } from './body';
-import { COLOURS, INITIAL, type Registration, blockOf } from './registration';
+import { COLORS, INITIAL, type Registration, blockOf } from './registration';
 import { present } from '../../../../../core/platform/present';
 
 export interface Texts {
@@ -67,7 +67,7 @@ export interface Member {
 }
 
 /* The members of a list: those its block holds (or the ones it starts with), then those an entry carries that it
-   does not hold, in the order they first appear in the file, with the colour default. */
+   does not hold, in the order they first appear in the file, with the color default. */
 export function membersOf(body: Body, registration: Registration, block: List['block']): Member[] {
   const list = LISTS[block];
   const stored = blockOf(registration, block)
@@ -84,7 +84,7 @@ export function membersOf(body: Body, registration: Registration, block: List['b
     members.push({
       id: `${list.id}/${key}`,
       name,
-      colour: (COLOURS as readonly string[]).includes(colour) ? colour : 'default',
+      colour: (COLORS as readonly string[]).includes(colour) ? colour : 'default',
       implicit,
     });
   };

@@ -19,12 +19,12 @@ export const MARK_LABELS: Readonly<Record<MarkKind, string>> = {
 };
 export const EFFECT_LABELS: Readonly<Record<Effect, string>> = {
   none: 'None',
-  greyscale: 'Greyscale',
+  greyscale: 'Grayscale',
   sepia: 'Sepia',
   negative: 'Negative',
 };
-/* the colours something is drawn in, by their names; any other can be given as #rrggbb */
-export const COLOURS = {
+/* the colors something is drawn in, by their names; any other can be given as #rrggbb */
+export const COLORS = {
   red: '#e5322d',
   orange: '#f28c1d',
   yellow: '#f7d02c',
@@ -34,10 +34,10 @@ export const COLOURS = {
   black: '#000000',
   white: '#ffffff',
 } as const;
-export type ColourName = keyof typeof COLOURS;
-export const COLOUR_NAMES = namesIn(COLOURS);
-export const isColour = (colour: string): boolean => /^#[0-9a-f]{6}$/i.test(colour);
-export const colourNamed = (colour: string): string => COLOUR_NAMES.find(name => COLOURS[name] === colour) ?? colour;
+export type ColorName = keyof typeof COLORS;
+export const COLOR_NAMES = namesIn(COLORS);
+export const isColor = (colour: string): boolean => /^#[0-9a-f]{6}$/i.test(colour);
+export const colorNamed = (colour: string): string => COLOR_NAMES.find(name => COLORS[name] === colour) ?? colour;
 
 /* a number as the file keeps it, to a tenth of a pixel or a degree */
 const tenth = (value: number): number => Math.round(value * 10) / 10 || 0;

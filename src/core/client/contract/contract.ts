@@ -206,7 +206,7 @@ export interface HostHierarchy {
 /* ide-symbols, the symbols of the IDE: what of the icons needs the page. The icon set itself, the icon picker and the
    icon of a command of a menu are ide-symbols' own (src/tools/ide/ide-symbols/0.0.1/client/public.ts), which a tool imports */
 export interface HostSymbols {
-  /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
+  /* the icon of an item as it is drawn everywhere: its own or its kind's, in its color */
   itemIcon: (item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>) => VNode;
 }
 
@@ -293,7 +293,7 @@ export interface HostAdministration {
 }
 
 /* A participant of a collaboration as a tool draws it (spec 102, contracts/tool-contract.md): its short name, its
-   avatar's figure (an icon name) and colour (a colour of the palette, by its name), where its pointer is and what it
+   avatar's figure (an icon name) and color (a color of the palette, by its name), where its pointer is and what it
    has selected, in the drawing's units and by object ids, the object it is drawing or moving meanwhile, in the tool's
    own form, its view (the middle and the zoom), and whom it follows. */
 export interface Collaborator {

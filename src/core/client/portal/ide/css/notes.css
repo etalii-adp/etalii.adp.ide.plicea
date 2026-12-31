@@ -1,6 +1,6 @@
 /* The notes on a canvas and the Markdown they show. */
 
-/* a note takes its colour from --nc, which the class of its colour sets, after the yellow a note without one has */
+/* a note takes its color from --nc, which the class of its color sets, after the yellow a note without one has */
 .note {
   --nc: var(--yellow);
   position: absolute;

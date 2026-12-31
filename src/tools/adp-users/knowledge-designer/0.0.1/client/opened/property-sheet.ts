@@ -1,5 +1,5 @@
 /* What the Properties say of a property of a knowledge table. */
-import { COLOURS, OFFERED, TYPES, signOf } from '../parts';
+import { COLORS, OFFERED, TYPES, signOf } from '../parts';
 import {
   type Choice,
   type PropRow,
@@ -103,8 +103,8 @@ export function propertySheet(
                               .filter(Boolean),
                           ),
                         ];
-                        /* an option that keeps its name keeps its id and its colour, so the rows that have it
-                         still do; a new one gets a new id and a colour by turns */
+                        /* an option that keeps its name keeps its id and its color, so the rows that have it
+                         still do; a new one gets a new id and a color by turns */
                         const was = found.options ?? [];
                         const ids = was.map(option => option.id);
                         found.options = names.map((name, i) => {
@@ -114,7 +114,7 @@ export function propertySheet(
                           }
                           const id = optionId(ids);
                           ids.push(id);
-                          return { id, name, colour: nth(COLOURS, i % COLOURS.length) };
+                          return { id, name, colour: nth(COLORS, i % COLORS.length) };
                         });
                       });
                     },

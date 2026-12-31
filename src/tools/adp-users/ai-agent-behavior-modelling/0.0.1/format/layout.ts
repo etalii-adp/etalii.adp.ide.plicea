@@ -1,7 +1,7 @@
 /* Where each node of an agent behavior model is drawn, as the standalone IDE lays it out (etalii.adp
    definitions/diagrams/agent-behavior-modelling.md, "Layout"): a top-down tidy tree, each node's children left to right
-   in the order the Markdown lists them, each subtree packed as close to its left neighbour as their outlines allow
-   (Reingold-Tilford) and each parent centred over its first and last child. The order is the meaning: a child that
+   in the order the Markdown lists them, each subtree packed as close to its left neighbor as their outlines allow
+   (Reingold-Tilford) and each parent centered over its first and last child. The order is the meaning: a child that
    drifted right of its next sibling would draw another program than the file holds, so across a node's place is
    always the computed one. Down, all children of one parent share one row, drawn at the first height the registration
    stores for any of its nodes, or hanging below its parent where none is, and never closer to the parent than the least
@@ -9,7 +9,7 @@
 import type { AbmNode, Behavior } from './abm-shapes';
 import { nth, present } from '../../../../../core/platform/present';
 
-/* every node is 200 by 60; neighbouring subtrees are 28 apart, a parent's bottom 56 above its children's top */
+/* every node is 200 by 60; neighboring subtrees are 28 apart, a parent's bottom 56 above its children's top */
 export const NODE = { width: 200, height: 60 } as const;
 export const GAP_X = 28;
 export const GAP_Y = 56;

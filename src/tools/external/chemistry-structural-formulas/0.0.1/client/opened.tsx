@@ -1,8 +1,8 @@
 /* What a structural formula looks like: its molecules as skeletal formulas on a plane, a bond a line (two for a double
    bond, three for a triple one, a dashed second line for an aromatic one, a filled triangle for a wedge and strokes for
-   a hash), an atom other than carbon its element in its colour with the hydrogens it carries, its isotope and its
+   a hash), an atom other than carbon its element in its color with the hydrogens it carries, its isotope and its
    charge, and under each molecule its title and its formula with its molar mass. What is selected is marked in the
-   accent's colour, a molecule selected as a whole is framed, and an atom that has too many bonds or no element is
+   accent's color, a molecule selected as a whole is framed, and an atom that has too many bonds or no element is
    ringed in red. While a bond is drawn from an atom, it is drawn dashed to where it will go.
 
    While the formula is shared with others (spec 102), their pointers and what they selected show on it, with the row

@@ -135,7 +135,7 @@ test('a modifier is set as a field of its own, typed as what it holds, and remov
   assert.doesNotMatch(cleared, /Z:30/);
 });
 
-test('a circle, a rect, an arcband and a corridor are added by their measures in metres as valid NVG', async () => {
+test('a circle, a rect, an arcband and a corridor are added by their measures in meters as valid NVG', async () => {
   let text = SMALL;
   for (const args of [
     { type: 'circle', centre: { longitude: 5.1, latitude: 52 }, r: 800, symbol: 'app6b:GFFPACSC-------' },

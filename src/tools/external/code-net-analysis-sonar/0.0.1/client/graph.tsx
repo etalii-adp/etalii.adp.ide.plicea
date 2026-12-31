@@ -1,11 +1,11 @@
 /* The graphs of the Analysis view: the heat map of blocks, the pie, the bars, and the line of a trend. Each says of the
    mark under the pointer, or with the focus, what it is and what it has; and each says in words and figures beside it,
-   or in the list next to it, what it shows, so that nothing is told by a colour alone. */
+   or in the list next to it, what it shows, so that nothing is told by a color alone. */
 import type { VNode } from 'preact';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import {
   arcsOf,
-  heatColour,
+  heatColor,
   lineOf,
   tipBeside,
   useHeatMap,
@@ -29,7 +29,7 @@ const Tip = ({ tip }: { tip: TipAt | null }): VNode | null =>
     </div>
   ) : null;
 
-/** A heat map of blocks: each as large as what it stands for, coloured by what it has, within the frames of its folders. */
+/** A heat map of blocks: each as large as what it stands for, colored by what it has, within the frames of its folders. */
 export const HeatMap = <L extends Leaf>({
   label,
   tree,
@@ -44,7 +44,7 @@ export const HeatMap = <L extends Leaf>({
   label: string;
   tree: Branch<L>;
   colour: (of: Branch<L>) => string;
-  /* the mark on a block beside its colour, where the colour says what it came to */
+  /* the mark on a block beside its color, where the color says what it came to */
   icon?: (of: Branch<L>) => VNode | null;
   name: (of: Branch<L>) => string;
   said: (of: Branch<L>) => Said;
@@ -121,7 +121,7 @@ export const HeatMap = <L extends Leaf>({
 export const HeatScale = ({ from, to }: { from: string; to: string }): VNode => (
   <span class="sa-scale">
     {from}
-    <i style={{ background: `linear-gradient(90deg, ${heatColour(0.12)}, ${heatColour(1)})` }} />
+    <i style={{ background: `linear-gradient(90deg, ${heatColor(0.12)}, ${heatColor(1)})` }} />
     {to}
   </span>
 );

@@ -3,13 +3,13 @@ import type { StructureLanguage } from '../language';
 import type { AgentFunction } from '../../../../../core/platform/service/agent';
 import {
   ANCHOR,
-  COLOUR,
+  COLOR,
   type Doc,
   ELEMENT,
   VISUAL,
   X,
   Y,
-  colourArg,
+  colorArg,
   declaredIn,
   elementNamed,
   nameOf,
@@ -40,14 +40,14 @@ import { nth } from '../../../../../core/platform/present';
 export const changingFunctions = (language: StructureLanguage): ReadonlyArray<AgentFunction<Doc>> => [
   agentFunction<Doc>(
     'change_element',
-    'Changes an element: what it is shown as, what a shape says, the text or colour of a note, its place or its size. What is not given stays as it is.',
+    'Changes an element: what it is shown as, what a shape says, the text or color of a note, its place or its size. What is not given stays as it is.',
     {
       element: ELEMENT,
       shown_as: { ...VISUAL, description: 'What a type, a shape or a pattern is shown as now.' },
       as_source: { type: 'boolean', description: 'true shows a type as the UML box of what its source says it is.' },
       label: { type: 'string', description: 'What a shape or a pattern says.' },
       text: { type: 'string', description: 'The text of a note, in Markdown.' },
-      colour: COLOUR,
+      colour: COLOR,
       x: X,
       y: Y,
       width: { type: 'number', description: 'How wide it is.' },
@@ -88,11 +88,11 @@ export const changingFunctions = (language: StructureLanguage): ReadonlyArray<Ag
         relabel(doc, one.id, label);
         said.push(`it says ${JSON.stringify(one.label)}`);
       }
-      const colour = colourArg(args);
+      const colour = colorArg(args);
       const text = args.text;
       if (colour !== undefined || (text !== undefined && text !== null)) {
         if (one.is !== 'note' || (text !== undefined && text !== null && typeof text !== 'string')) {
-          throw new Error(one.is === 'note' ? 'text is a text.' : 'Only a note has a text and a colour.');
+          throw new Error(one.is === 'note' ? 'text is a text.' : 'Only a note has a text and a color.');
         }
         if (typeof text === 'string' && one.of) {
           throw new Error(`The note shows the document ${one.of}: change that document.`);
@@ -112,7 +112,7 @@ export const changingFunctions = (language: StructureLanguage): ReadonlyArray<Ag
         said.push(`it is ${one.width} by ${one.height}`);
       }
       if (!said.length) {
-        throw new Error('Say what to change: shown_as, as_source, label, text, colour, x, y, width or height.');
+        throw new Error('Say what to change: shown_as, as_source, label, text, color, x, y, width or height.');
       }
       return { document: doc, said: `Changed "${was}": ${said.join(', ')}.`, label: `Change ${was}` };
     },

@@ -162,7 +162,7 @@ export const WAYS: readonly ToolboxGroup[] = [
 
 /* what each entry of a group says of itself, beside its drawing, which the template adds */
 export type Entry = Omit<ToolboxEntry, 'drawing'> & { look: Look };
-/* what an entry's drawing shows: a symbol in its colour, a bond, a ring, or a word */
+/* what an entry's drawing shows: a symbol in its color, a bond, a ring, or a word */
 export type Look =
   | { symbol: string; colour: string }
   | { bond: BondOrder; stereo?: 'W' | 'H' }
@@ -171,7 +171,7 @@ export type Look =
 
 /** The groups of the Toolbox, each entry with what its drawing shows. */
 export function entryGroups(
-  colourOf: (symbol: string) => string,
+  colorOf: (symbol: string) => string,
 ): ReadonlyArray<{ title: string; folded?: boolean; entries: Entry[] }> {
   return [
     {
@@ -182,7 +182,7 @@ export function entryGroups(
         key: element.key ? element.key.toUpperCase() : undefined,
         hint: `Click the plane to put ${element.name.toLowerCase()} there, click an atom to make it ${element.name.toLowerCase()} (again: to bond one to it), or drag from an atom to bond one to it`,
         draws: 'place' as const,
-        look: { symbol: element.symbol, colour: colourOf(element.symbol) },
+        look: { symbol: element.symbol, colour: colorOf(element.symbol) },
       })),
     },
     {
@@ -249,7 +249,7 @@ export function entryGroups(
 export const elementOfKey = (key: string): string | undefined =>
   ELEMENTS.find(element => element.key && element.key === key.toLowerCase())?.symbol;
 
-/** The corners of a regular polygon of size corners around a centre, the first at the top, as an svg's points. */
+/** The corners of a regular polygon of size corners around a center, the first at the top, as an svg's points. */
 export function ringPoints(size: number, cx: number, cy: number, radius: number): string {
   return Array.from({ length: size }, (_, i) => {
     const angle = -Math.PI / 2 + (i * 2 * Math.PI) / size;

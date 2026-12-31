@@ -1,8 +1,8 @@
 /* What the desktop app adds to a page of the program: pliceaApp, by which the menus of the IDE and the administration
    portal know they run in the app and ask it for what it alone does (src/core/client/portal/ide/app/app.ts), and, while the
    window has no title bar (main.mjs, OVERLAY), a strip along the top that moves the window where the page has no
-   header of the IDE, and the colours of the header, which the window buttons over it take. It runs in a world of its
-   own beside the page's scripts and reads nothing of the page but its header's colours. */
+   header of the IDE, and the colors of the header, which the window buttons over it take. It runs in a world of its
+   own beside the page's scripts and reads nothing of the page but its header's colors. */
 /* oxlint-disable-next-line typescript/no-require-imports, import/no-commonjs -- Electron runs the preload script of a sandboxed window as CommonJS alone */
 const { contextBridge, ipcRenderer } = require('electron');
 
@@ -28,7 +28,7 @@ contextBridge.exposeInMainWorld('pliceaApp', {
   openPath: path => ipcRenderer.invoke('plicea:open-path', String(path)),
 });
 
-/* a colour as #rrggbb, from what getComputedStyle says (rgb() or rgba()); nothing for a transparent one */
+/* a color as #rrggbb, from what getComputedStyle says (rgb() or rgba()); nothing for a transparent one */
 function hex(colour) {
   const parts = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(colour ?? '');
   if (!parts || (parts[4] !== undefined && Number(parts[4]) === 0)) {
@@ -43,7 +43,7 @@ function hex(colour) {
   );
 }
 
-/* the colours behind and of the header, or of the page where it has none */
+/* the colors behind and of the header, or of the page where it has none */
 function colours() {
   const header = document.querySelector('.titlebar');
   const from = shows(header) && hex(getComputedStyle(header).backgroundColor) ? header : document.body;
@@ -59,7 +59,7 @@ function colours() {
 }
 
 let said = '';
-function sayColours() {
+function sayColors() {
   const now = colours();
   if (!now || JSON.stringify(now) === said) {
     return;
@@ -83,19 +83,19 @@ function decorate() {
   document.body.appendChild(strip);
   const place = () => {
     strip.hidden = shows(header);
-    sayColours();
+    sayColors();
   };
   place();
   if (header) {
     new ResizeObserver(place).observe(header);
   }
-  /* a change of theme changes the header's colours: the theme is data-theme of the page's root (prefs.ts,
+  /* a change of theme changes the header's colors: the theme is data-theme of the page's root (prefs.ts,
      applyPrefs), or the system's where it names none */
-  new MutationObserver(sayColours).observe(document.documentElement, {
+  new MutationObserver(sayColors).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
   });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sayColours);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sayColors);
 }
 
 if (OVERLAY) {

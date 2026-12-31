@@ -12,7 +12,7 @@ import {
   type Value,
   attributeOf,
   childOf,
-  colourOf,
+  colorOf,
   saidAt,
   shifted,
   under,
@@ -71,7 +71,7 @@ export function layRdl(report: Report, _files?: Files): Laid {
     const last = saidAt(element, 'PrintOnLastPage')?.toLowerCase() !== 'false';
     return !!element && (at > 0 || first || body.length === 1) && (at < body.length - 1 || last || body.length === 1);
   };
-  const fill = colourOf(
+  const fill = colorOf(
     saidAt(under(root, 'ReportSections/ReportSection/Page') ?? childOf(root, 'Page'), 'Style/BackgroundColor'),
   );
   const pages = body.map((placed, at): PageLaid => {

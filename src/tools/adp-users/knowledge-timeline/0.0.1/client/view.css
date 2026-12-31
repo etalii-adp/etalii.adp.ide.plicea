@@ -15,7 +15,7 @@
 .km-time .km-grid .km-band {
   fill: color-mix(in srgb, var(--fg) 3.5%, transparent);
 }
-/* a period: a box in the colour of its row, which its left edge says most strongly, with what it says at its begin */
+/* a period: a box in the color of its row, which its left edge says most strongly, with what it says at its begin */
 .km-in {
   display: contents;
 }

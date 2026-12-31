@@ -71,7 +71,7 @@ export function setImageFile(json: GltfJson, key: string, path: string): string[
 }
 /* ---- the pictures of a material ---- */
 
-/** What a picture of a material is for, as the Properties call it: its colour, how rough and how metallic it is, its
+/** What a picture of a material is for, as the Properties call it: its color, how rough and how metallic it is, its
     bumps (a normal map), its shadows (occlusion) and what glows of it. */
 export const PICTURES = ['colour', 'roughness', 'bumps', 'shadows', 'glow'] as const;
 export type Picture = (typeof PICTURES)[number];

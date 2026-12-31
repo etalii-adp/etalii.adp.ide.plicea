@@ -4,7 +4,7 @@ import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/
 import { elementIn } from '../../format/elements';
 import { modelOf } from '../../format/file';
 import { metres, propertiesSaid, typeWords } from '../../format/words';
-import { changed, cornersArg, given, ID, inMetres, kindArg, NAME, needed, NEW, POINT, pointArg } from './arguments';
+import { changed, cornersArg, given, ID, inMeters, kindArg, NAME, needed, NEW, POINT, pointArg } from './arguments';
 
 /** The functions of the agent for that. */
 export const adding: ReadonlyArray<AgentFunction<string>> = [
@@ -34,12 +34,12 @@ export const adding: ReadonlyArray<AgentFunction<string>> = [
     'add_wall',
     'Add a wall along a line, from its start to its end. The line is the middle of its thickness.',
     {
-      start: { ...POINT, description: 'Where it starts, in metres.' },
-      end: { ...POINT, description: 'Where it ends, in metres.' },
+      start: { ...POINT, description: 'Where it starts, in meters.' },
+      end: { ...POINT, description: 'Where it ends, in meters.' },
       ...NEW,
-      thickness: inMetres('How thick it is; 0.2 where it is left out'),
-      height: inMetres('How high it is; 3 where it is left out'),
-      base: inMetres('How far above its storey it stands; 0 where it is left out'),
+      thickness: inMeters('How thick it is; 0.2 where it is left out'),
+      height: inMeters('How high it is; 3 where it is left out'),
+      base: inMeters('How far above its storey it stands; 0 where it is left out'),
     },
     ['start', 'end'],
     (text, args) =>
@@ -57,12 +57,12 @@ export const adding: ReadonlyArray<AgentFunction<string>> = [
     {
       kind: { type: 'string', enum: ['door', 'window'], description: 'What is added.' },
       wall: { type: 'string', description: 'The id of the wall.' },
-      along: inMetres('How far its middle is from the start of the wall'),
+      along: inMeters('How far its middle is from the start of the wall'),
       name: NAME,
       type: NEW.type,
-      width: inMetres('How wide it is; 0.9 for a door and 1.2 for a window where it is left out'),
-      height: inMetres('How high it is; 2.1 for a door and 1.2 for a window where it is left out'),
-      sill: inMetres('How far its lower edge is above the foot of the wall; 0 for a door and 0.9 for a window'),
+      width: inMeters('How wide it is; 0.9 for a door and 1.2 for a window where it is left out'),
+      height: inMeters('How high it is; 2.1 for a door and 1.2 for a window where it is left out'),
+      sill: inMeters('How far its lower edge is above the foot of the wall; 0 for a door and 0.9 for a window'),
     },
     ['kind', 'wall', 'along'],
     (text, args) => {
@@ -82,11 +82,11 @@ export const adding: ReadonlyArray<AgentFunction<string>> = [
     'Add something with an outline: a slab, a flat roof or a room (space).',
     {
       kind: { type: 'string', enum: ['slab', 'roof', 'space'], description: 'What is added.' },
-      corners: { type: 'array', items: POINT, minItems: 3, description: 'Its corners in order, in metres.' },
+      corners: { type: 'array', items: POINT, minItems: 3, description: 'Its corners in order, in meters.' },
       ...NEW,
-      thickness: inMetres('How thick a slab or a roof is; 0.2 where it is left out'),
-      height: inMetres('How high a room is; 2.7 where it is left out'),
-      base: inMetres(
+      thickness: inMeters('How thick a slab or a roof is; 0.2 where it is left out'),
+      height: inMeters('How high a room is; 2.7 where it is left out'),
+      base: inMeters(
         'How far its lower side is above its storey; a slab lies just under the floor where it is left out, a roof and a room on it',
       ),
     },
@@ -110,11 +110,11 @@ export const adding: ReadonlyArray<AgentFunction<string>> = [
     'Add something that stands at a place: a column, furniture, a box, a straight stair or a roof with two slopes. Column, furniture and box are measured by Width, Depth and Height, or Diameter and Height, around their place; a stair by Width, Steps, Riser and Tread, from its first step; a roof by Length, Span, Rise and Thickness, around its place, on top of its storey.',
     {
       kind: { type: 'string', enum: ['column', 'furniture', 'box', 'stair', 'roof'], description: 'What is added.' },
-      x: inMetres('Where it stands, along x'),
-      y: inMetres('Where it stands, along y'),
+      x: inMeters('Where it stands, along x'),
+      y: inMeters('Where it stands, along y'),
       turn: { type: 'number', description: 'How far it is turned against the clock, in degrees.' },
       ...NEW,
-      base: inMetres('How far above its storey it stands'),
+      base: inMeters('How far above its storey it stands'),
       measures: {
         type: 'array',
         items: {
@@ -122,7 +122,7 @@ export const adding: ReadonlyArray<AgentFunction<string>> = [
           properties: { measure: { type: 'string' }, value: { type: 'number' } },
           required: ['measure', 'value'],
         },
-        description: 'Its measures by their names, in metres, where they differ from the usual ones.',
+        description: 'Its measures by their names, in meters, where they differ from the usual ones.',
       },
     },
     ['kind', 'x', 'y'],
@@ -145,12 +145,12 @@ export const adding: ReadonlyArray<AgentFunction<string>> = [
     'add_beam',
     'Add a beam along a line.',
     {
-      start: { ...POINT, description: 'Where it starts, in metres.' },
-      end: { ...POINT, description: 'Where it ends, in metres.' },
+      start: { ...POINT, description: 'Where it starts, in meters.' },
+      end: { ...POINT, description: 'Where it ends, in meters.' },
       ...NEW,
-      width: inMetres('How wide it is; 0.2 where it is left out'),
-      depth: inMetres('How high its section is; 0.3 where it is left out'),
-      level: inMetres('How far its middle is above its storey; 2.85 where it is left out'),
+      width: inMeters('How wide it is; 0.2 where it is left out'),
+      depth: inMeters('How high its section is; 0.3 where it is left out'),
+      level: inMeters('How far its middle is above its storey; 2.85 where it is left out'),
     },
     ['start', 'end'],
     (text, args) =>
@@ -165,7 +165,7 @@ export const adding: ReadonlyArray<AgentFunction<string>> = [
   fn(
     'add_storey',
     'Add a storey to the building.',
-    { name: NAME, elevation: inMetres('How high its floor lies') },
+    { name: NAME, elevation: inMeters('How high its floor lies') },
     ['name', 'elevation'],
     (text, args) =>
       changed(text, 'Add a storey', edit => edit.addStorey(textArg(args, 'name'), needed(args, 'elevation'))),

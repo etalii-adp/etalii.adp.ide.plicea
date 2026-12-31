@@ -89,4 +89,4 @@ The logs show the start code and the addresses. Open `http://localhost:4851/admi
 
 - Plicea online, with example data and no program behind it: https://plicea.net/
 - The source, and how the program works: https://github.com/etalii-adp/etalii.adp.ide.plicea
-- Licence: Apache License 2.0, in `LICENSE`.
+- License: Apache License 2.0, in `LICENSE`.

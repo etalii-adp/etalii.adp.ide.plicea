@@ -1,6 +1,6 @@
 /* What a dependency graph looks like and what a person does on it, as ADP's dependency graph does it (etalii.adp
    definitions/diagrams/dependency-graph.md, sections 4, 5 and 7), drawn as Plicea's mind map is: rounded nodes framed
-   in their colour, here that of how far each is, and soft curves between them. A node sits where it was put: freely
+   in their color, here that of how far each is, and soft curves between them. A node sits where it was put: freely
    across, and on a row. A dependency is a curve out of the right side of the node that depends and into the left side
    of the node it depends on, where its arrowhead is, with its label over its middle.
 
@@ -34,17 +34,17 @@ import {
   Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, stateOf, colourOf } from './opened';
+import { viewWith, stateOf, colorOf } from './opened';
 import { useDependencies } from './use-dependencies';
 import { namesIn } from '../../../../../core/platform/fields';
 import { nth } from '../../../../../core/platform/present';
 
-/* the arrowheads of the dependencies, filled in the colour of their line: that of how far the node that depends is */
+/* the arrowheads of the dependencies, filled in the color of their line: that of how far the node that depends is */
 const Heads = (): VNode => (
   <defs>
     {namesIn(STATES).map(state => (
       <marker id={`km-dep-${state}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-        <path d="M0 0L8 4L0 8z" style={`fill:${colourOf(state)};stroke:none`} />
+        <path d="M0 0L8 4L0 8z" style={`fill:${colorOf(state)};stroke:none`} />
       </marker>
     ))}
   </defs>
@@ -183,7 +183,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
                   <path
                     key={relation.id || 'd' + i}
                     class={'km-line' + (on ? ' on' : '') + (findingOf.has(`d.${i}`) ? ' km-warning' : '')}
-                    style={on ? undefined : `color:${colourOf(state)}`}
+                    style={on ? undefined : `color:${colorOf(state)}`}
                     marker-end={on ? 'url(#ar-on)' : `url(#km-dep-${state})`}
                     d={curve.d}
                   />
@@ -240,7 +240,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
                   data-move={`n.${i}`}
                   data-node={i}
                   data-item={node.id}
-                  style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${BOX.width}px;height:${BOX.height}px;color:${colourOf(node.state)}`}
+                  style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${BOX.width}px;height:${BOX.height}px;color:${colorOf(node.state)}`}
                   onPointerDown={pressNode(i)}
                 >
                   {renaming === `n.${i}` ? (

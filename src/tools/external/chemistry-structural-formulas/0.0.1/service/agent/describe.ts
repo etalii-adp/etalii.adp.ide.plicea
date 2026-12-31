@@ -191,7 +191,7 @@ export function describe(doc: Doc): string {
       '',
       `Molecule ${molecule.id}${molecule.title ? ` "${molecule.title}"` : ''}: ${formulaOf(molecule)}, ${molarMassOf(molecule).toFixed(2)} g/mol (exact ${exactMassOf(molecule).toFixed(4)}), ${molecule.atoms.length} atoms, ${molecule.bonds.length} bonds, ${ringCountOf(molecule)} rings, degree of unsaturation ${unsaturationOf(molecule)}.`,
       `  SMILES: ${smilesOf(molecule)}`,
-      `  Atoms (id element, hydrogens carried, charge, neighbours): ${molecule.atoms
+      `  Atoms (id element, hydrogens carried, charge, neighbors): ${molecule.atoms
         .map(atom => {
           const h = atom.element === 'H' ? 0 : implicitHydrogens(molecule, atom);
           const around = bondsOf(molecule, atom.id).map(bond => otherEnd(bond, atom.id));

@@ -508,15 +508,15 @@ test('Rename writes the name in the table own file, and Rename File renames the 
   /* without one it has the icon of its kind again, and the file is as it was */
   await project.solution.setIcon(await item('knowledge/risks.adp'), '');
   assert.equal(git('status', '--porcelain'), '');
-  /* the colour of its icon is said in the file as well, after the icon, and is taken off again */
-  const coloured = await project.solution.setColour(await item('knowledge/risks.adp'), 'red');
-  assert.equal(coloured.message, 'Colour saved in knowledge/risks.adp');
+  /* the color of its icon is said in the file as well, after the icon, and is taken off again */
+  const colored = await project.solution.setColor(await item('knowledge/risks.adp'), 'red');
+  assert.equal(colored.message, 'Color saved in knowledge/risks.adp');
   assert.deepEqual(lines('knowledge/risks.adp'), ['+colour: red']);
   await project.solution.setIcon(await item('knowledge/risks.adp'), 'shield');
   assert.deepEqual(lines('knowledge/risks.adp'), ['+icon: shield', '+colour: red']);
   assert.equal((await stat(join(git('rev-parse', '--show-toplevel').trim(), 'knowledge', '.adp'))).mtimeMs, before);
   await project.solution.setIcon(await item('knowledge/risks.adp'), '');
-  await project.solution.setColour(await item('knowledge/risks.adp'), '');
+  await project.solution.setColor(await item('knowledge/risks.adp'), '');
   assert.equal(git('status', '--porcelain'), '');
   /* a table nobody entered says its name and its icon in its own file all the same */
   await project.solution.setIcon(await item('knowledge/loose.adp'), 'star');

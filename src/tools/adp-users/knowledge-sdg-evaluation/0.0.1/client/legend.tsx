@@ -1,4 +1,4 @@
-/* The legend of an evaluation, as a small layer over its views: what the colours and the lines mean, in a few words. */
+/* The legend of an evaluation, as a small layer over its views: what the colors and the lines mean, in a few words. */
 import type { VNode } from 'preact';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { SdgDrawn } from './opened';

@@ -45,5 +45,5 @@ export interface CascadingDocument {
   dependencies: CascadingDependency[];
 }
 
-/* the state an element is in, as the colour of its circle */
+/* the state an element is in, as the color of its circle */
 export type CascadingState = 'green' | 'yellow' | 'red';

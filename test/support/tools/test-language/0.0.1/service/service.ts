@@ -62,7 +62,7 @@ const calls: ToolCalls = {
 
 /* What its setting `program` comes to, for the tests of what a setting offers to put right (test/unit/
    found-fetch.test.ts): the program it names, or, where it names none, the offer to fetch one. The fetch tells how far
-   it is, puts a program of two files in a folder, and, by the setting `how`, waits until it is cancelled ('slow'), fails
+   it is, puts a program of two files in a folder, and, by the setting `how`, waits until it is canceled ('slow'), fails
    ('fail') or puts a file that leaves its folder ('escape'). */
 const found: ToolFound = async host => {
   const program = await host.setting('program');
@@ -87,7 +87,7 @@ const found: ToolFound = async host => {
             { once: true },
           );
         });
-        throw new Error('The download of sample was cancelled.');
+        throw new Error('The download of sample was canceled.');
       }
       if (how === 'fail') {
         throw new Error('files.test answered 404 for the download.');

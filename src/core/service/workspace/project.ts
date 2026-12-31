@@ -163,7 +163,7 @@ export class DiskProject extends ProjectReading {
   }
   /* whether an element holds a level that is read from its own folder */
   isLevel(node: Node): boolean {
-    return this.levelled(node);
+    return this.leveled(node);
   }
   /* the types of the kinds a level takes: what its .adp says, or else what its kind names, or else what any folder
      takes */
@@ -270,7 +270,7 @@ export class DiskProject extends ProjectReading {
       kind: node => this.kind(node),
       calledOf: node => this.calledOf(node),
       isLink: node => this.isLink(node),
-      isLevel: node => this.levelled(node),
+      isLevel: node => this.leveled(node),
       paged: node => this.paged(node),
       heldOf: node => this.heldOf(node),
       read: (node, was) => this.read(node, was),

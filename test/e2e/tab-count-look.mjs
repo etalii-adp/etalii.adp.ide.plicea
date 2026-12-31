@@ -3,7 +3,7 @@
    A tab that says how many it holds, as the prompt queue's All, Prepared, Processing and Processed, shows the count
    after its name in smaller figures (TabCount of portal/tool/kit/controls/tabs.tsx, styled by tabs.css). The figures stand on
    the name's baseline, so the bottoms of both are at one height (Peter, 2026-12-15), rather than the smaller figures
-   centred in the tab and so standing higher. This test opens the Atlas Platform's prompt queue in the online version,
+   centered in the tab and so standing higher. This test opens the Atlas Platform's prompt queue in the online version,
    in the dark and in the light theme, and reads from the pixels the browser drew where the ink of each tab's name and
    of its count ends at the bottom: the name's first letter, a capital, and the count's figures end on the baseline. It needs dist/ (npm run build) and exits with 0 when they end within half a pixel. */
 import { resolve } from 'node:path';

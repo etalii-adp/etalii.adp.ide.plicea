@@ -8,7 +8,7 @@ export const settings: readonly ToolSetting[] = [
     key: SETTING.server,
     label: 'SonarQube server',
     about:
-      'The address of the SonarQube the code is analysed with, as http://localhost:9000 for one on this computer. One on another computer is named by its https address. Only you or the host instance set it, never a project or a workspace.',
+      'The address of the SonarQube the code is analyzed with, as http://localhost:9000 for one on this computer. One on another computer is named by its https address. Only you or the host instance set it, never a project or a workspace.',
     kind: 'text',
     own: true,
     found: true,
@@ -54,7 +54,7 @@ export const settings: readonly ToolSetting[] = [
     key: SETTING.exclusions,
     label: 'Files to leave out',
     about:
-      'Patterns of files that are not analysed, with a comma between them, as **/Migrations/**, **/*.g.cs. What a build writes (bin, obj and TestResults) is always left out.',
+      'Patterns of files that are not analyzed, with a comma between them, as **/Migrations/**, **/*.g.cs. What a build writes (bin, obj and TestResults) is always left out.',
     kind: 'text',
     placeholder: '**/Migrations/**, **/*.g.cs',
     fallback: '',

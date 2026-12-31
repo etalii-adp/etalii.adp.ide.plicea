@@ -92,7 +92,7 @@ export interface EntryShape {
   readonly least: number;
   /* the most places it takes, where it takes a fixed number */
   readonly most?: number | undefined;
-  /* how it is measured, where mil-sym-ts draws it by measures in metres as well as its places */
+  /* how it is measured, where mil-sym-ts draws it by measures in meters as well as its places */
   readonly measured?: GraphicShape | undefined;
   readonly symbol?: string;
   readonly label?: string | undefined;
@@ -135,12 +135,12 @@ export function entryShape(entry: string, set: string): EntryShape | undefined {
   };
 }
 
-/* metres east and north of a place, in degrees */
-const METRES_PER_DEGREE = 111_320;
+/* meters east and north of a place, in degrees */
+const METERS_PER_DEGREE = 111_320;
 
-/** The element a graphic drawn by measures is, at its places and of a size (in metres) that fits what is shown: a
+/** The element a graphic drawn by measures is, at its places and of a size (in meters) that fits what is shown: a
     circle, a rectangle or an arc band around its place, a corridor along its line, or a line of two places that says its
-    width (AM, in metres) among its modifiers; none for another shape. */
+    width (AM, in meters) among its modifiers; none for another shape. */
 export function measuredXml(shape: EntryShape, places: readonly Place[], size: number): string | undefined {
   const [centre] = places;
   if (!shape.measured || !centre) {
@@ -170,16 +170,16 @@ export function measuredXml(shape: EntryShape, places: readonly Place[], size: n
 /** How wide, in pixels of the map, a tactical graphic is that is added without being drawn place by place. */
 export const GRAPHIC_PIXELS = 160;
 
-/** How large a graphic drawn by measures is made, in metres: some 160 pixels of the map where it shows, else a
-    kilometre. */
+/** How large a graphic drawn by measures is made, in meters: some 160 pixels of the map where it shows, else a
+    kilometer. */
 export function sizeShown(): number {
   const on = mapShown();
-  return on ? metresOf(on.perPixel * GRAPHIC_PIXELS, on.place[1]) : 1000;
+  return on ? metersOf(on.perPixel * GRAPHIC_PIXELS, on.place[1]) : 1000;
 }
 
-/** How many metres a span of degrees of longitude is at a latitude. */
-export const metresOf = (span: number, latitude: number): number =>
-  span * METRES_PER_DEGREE * Math.cos((latitude * Math.PI) / 180);
+/** How many meters a span of degrees of longitude is at a latitude. */
+export const metersOf = (span: number, latitude: number): number =>
+  span * METERS_PER_DEGREE * Math.cos((latitude * Math.PI) / 180);
 
 /** The element an entry of the Toolbox adds in the middle of the data, of a size that fits it (span, in degrees), as
     XML; none for an entry that is not one. */
@@ -190,7 +190,7 @@ export function entryXml(entry: string, set: string, middle: Place, span: number
   }
   const named = { symbol: shape.symbol, label: shape.label };
   const [x, y] = middle;
-  const size = metresOf(span, y);
+  const size = metersOf(span, y);
   if (shape.measured && shape.geometry === 'point') {
     return measuredXml(shape, [middle], size);
   }

@@ -23,7 +23,7 @@ const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE, '.gitignor
 const isOfFolder = (name: string): boolean => OWN.has(name) || (name.startsWith('.') && isAdpDocument(name));
 const byName = (a: { disk: string }, b: { disk: string }): number => (a.disk < b.disk ? -1 : a.disk > b.disk ? 1 : 0);
 
-/* a document that is an .adp of its own holds its name, kind, icon and colour itself, as a folder's own .adp does */
+/* a document that is an .adp of its own holds its name, kind, icon and color itself, as a folder's own .adp does */
 const documentFound = (id: string, identity: DocumentIdentity, disk: string): Found => ({
   id,
   name: identity.name,

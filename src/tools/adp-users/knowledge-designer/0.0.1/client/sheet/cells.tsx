@@ -4,7 +4,7 @@
    the cell, with a search that has the focus, and a name that is typed there and is no option makes that option and
    chooses it. And the keys of the sheet, which has the roles of a grid: the arrows move between the cells, Enter starts an
    edit, Tab goes to the next cell. What is typed and not kept yet is in the page alone. */
-import { type TableShown, colourOf } from '../parts';
+import { type TableShown, colorOf } from '../parts';
 import {
   LINK_LOST,
   OFFSET,
@@ -191,7 +191,7 @@ export const Cell = (props: {
       return (
         <Dropdown
           pill
-          class={'km-pick' + (chosen ? ' c-' + colourOf(property, chosen) : ' none')}
+          class={'km-pick' + (chosen ? ' c-' + colorOf(property, chosen) : ' none')}
           {...mark}
           value={chosen}
           at={opens(from => {
@@ -248,7 +248,7 @@ export const Cell = (props: {
           }}
         >
           {listOf(value).map(option => (
-            <span class={'pill c-' + colourOf(property, option)}>{optionName(property, option)}</span>
+            <span class={'pill c-' + colorOf(property, option)}>{optionName(property, option)}</span>
           ))}
         </div>
       );

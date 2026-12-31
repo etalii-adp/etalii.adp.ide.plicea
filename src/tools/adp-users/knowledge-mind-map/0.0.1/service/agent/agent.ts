@@ -21,23 +21,11 @@ import {
   quoted,
   text,
 } from './describe';
-import {
-  COLOUR,
-  MODE,
-  NODE,
-  NOTE,
-  NOTE_COLOUR,
-  PLACE,
-  POSITION,
-  SIZE,
-  adding,
-  fn,
-  setDetails,
-} from './adding-functions';
+import { COLOR, MODE, NODE, NOTE, NOTE_COLOR, PLACE, POSITION, SIZE, adding, fn, setDetails } from './adding-functions';
 import { perhaps, present } from '../../../../../../core/platform/present';
 import {
   MODE_LABELS,
-  NOTE_COLOURS,
+  NOTE_COLORS,
   TEXT_MODES,
   addNote,
   changeNote,
@@ -74,13 +62,13 @@ const reading: ReadonlyArray<AgentFunction<Doc>> = [
 const changing: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'change_node',
-    'Changes what a node says, its note, its link, its own colour, its text mode, or whether it is folded (its branches hidden). What is not given stays as it is.',
+    'Changes what a node says, its note, its link, its own color, its text mode, or whether it is folded (its branches hidden). What is not given stays as it is.',
     {
       node: NODE,
       text: { type: 'string', description: 'What it says now.' },
       note: { type: 'string', description: 'Its note; "" takes it away.' },
       link: { type: 'string', description: 'Its link; "" takes it away.' },
-      colour: COLOUR,
+      colour: COLOR,
       mode: MODE,
       folded: { type: 'boolean', description: 'Whether its branches are hidden; only a node that has branches folds.' },
     },
@@ -115,7 +103,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
         said.push(args.folded ? 'folded' : 'unfolded');
       }
       if (!said.length) {
-        throw new Error('Say what to change: text, note, link, colour, mode or folded.');
+        throw new Error('Say what to change: text, note, link, color, mode or folded.');
       }
       return { document: doc, said: `Changed "${was}": ${said.join(', ')}.`, label: `Change ${was}` };
     },
@@ -205,10 +193,10 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'add_note',
-    'Adds a note to the map, as a note on a canvas: a text in Markdown (**bold**, *italic*, - bullets, - [ ] checkboxes) in a box of its own beside the nodes, in a colour. It belongs to no node.',
+    'Adds a note to the map, as a note on a canvas: a text in Markdown (**bold**, *italic*, - bullets, - [ ] checkboxes) in a box of its own beside the nodes, in a color. It belongs to no node.',
     {
       text: { type: 'string', description: 'What the note says, in Markdown.' },
-      colour: NOTE_COLOUR,
+      colour: NOTE_COLOR,
       x: PLACE('x'),
       y: PLACE('y'),
       width: SIZE('width'),
@@ -227,7 +215,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
         { x, y },
         {
           text: said,
-          colour: noteColour(args) ?? NOTE_COLOURS[0],
+          colour: noteColour(args) ?? NOTE_COLORS[0],
           author: 'Agent',
           ...(noteSize(args, 'width') !== undefined ? { width: noteSize(args, 'width') } : {}),
           ...(noteSize(args, 'height') !== undefined ? { height: noteSize(args, 'height') } : {}),
@@ -243,11 +231,11 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'change_note',
-    'Changes a note of the map: its text, its colour, where it is or how large. What is not given stays as it is.',
+    'Changes a note of the map: its text, its color, where it is or how large. What is not given stays as it is.',
     {
       note: NOTE,
       text: { type: 'string', description: 'What it says now, in Markdown.' },
-      colour: NOTE_COLOUR,
+      colour: NOTE_COLOR,
       x: PLACE('x'),
       y: PLACE('y'),
       width: SIZE('width'),
@@ -267,7 +255,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
       };
       const given = Object.entries(what).filter(([, value]) => value !== undefined);
       if (!given.length) {
-        throw new Error('Say what to change: text, colour, x, y, width or height.');
+        throw new Error('Say what to change: text, color, x, y, width or height.');
       }
       changeNote(doc, id, Object.fromEntries(given));
       return {
@@ -297,7 +285,7 @@ const isDocument = (value: unknown): value is Doc =>
 export const agent: AgentForm<Doc> = {
   name: 'mind_map',
   about:
-    "A mind map collects ideas around one central topic: every other node is under one node, the central topic or another, as a tree; a node says a few words, and may have a note, a link and a colour of its own (otherwise it has the colour of its branch). A node shows its text in a text mode, its own or the map's: compact, expanded or multiline. Beside its nodes a map has notes, as a canvas has: texts in Markdown in boxes of their own, placed from the middle of the central topic. The branches of the central topic are drawn half to its right and half to its left; a node may be folded, its branches hidden. Read a map before you change it. Name a node by its id where you can. Moving a node takes everything under it along.",
+    "A mind map collects ideas around one central topic: every other node is under one node, the central topic or another, as a tree; a node says a few words, and may have a note, a link and a color of its own (otherwise it has the color of its branch). A node shows its text in a text mode, its own or the map's: compact, expanded or multiline. Beside its nodes a map has notes, as a canvas has: texts in Markdown in boxes of their own, placed from the middle of the central topic. The branches of the central topic are drawn half to its right and half to its left; a node may be folded, its branches hidden. Read a map before you change it. Name a node by its id where you can. Moving a node takes everything under it along.",
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { root: { text: 'Central topic' } };
     if (!isDocument(doc)) {

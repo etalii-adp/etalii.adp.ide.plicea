@@ -1,6 +1,6 @@
 /* A knowledge table's rows that are seen to move while they are dragged, and Collaborate on a knowledge table (spec
    102, applied to the knowledge designer): a host in the online version and a guest, each in a browser context of its own,
-   connected through the tests' signalling relay on the loopback. While a row is dragged it is lifted and follows the
+   connected through the tests' signaling relay on the loopback. While a row is dragged it is lifted and follows the
    pointer, and the rows between move aside to open the gap it lands in. The host starts collaborating from the context
    menu of the table; the guest joins and sees the table as the host has it; each sees the row the other picked; a
    title the guest changes and a row the host moves show at the other; the view one shows is its own; Undo of the guest

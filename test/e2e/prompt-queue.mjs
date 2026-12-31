@@ -428,7 +428,7 @@ await test('a new user finds the example queue, adds an entry, copies it with Co
   await row(page, QUEUE).click();
   await page.locator('#doc #pq-add').click();
   await page.waitForFunction(() => document.activeElement?.matches('#doc .pq-row[data-at="5"] .pq-prompt'));
-  await page.keyboard.type('Summarise the open pull requests.');
+  await page.keyboard.type('Summarize the open pull requests.');
   await entry(page, 5).locator('.pq-type').click();
   await page.keyboard.type('Review');
   await page.keyboard.press('Enter');
@@ -439,7 +439,7 @@ await test('a new user finds the example queue, adds an entry, copies it with Co
     () => document.querySelector('#doc .pq-row[data-at="5"]')?.dataset.state === 'processing',
     'the new entry marked as Processing',
   );
-  same(await clipboard(page), 'Summarise the open pull requests.', 'what was copied');
+  same(await clipboard(page), 'Summarize the open pull requests.', 'what was copied');
   same(
     await entry(page, 5).locator('.pq-state').getAttribute('aria-label'),
     'Processing',

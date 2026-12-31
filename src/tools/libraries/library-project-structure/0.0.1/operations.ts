@@ -20,8 +20,8 @@ import { drop } from '../../../../core/platform/drop';
 type Doc = StructureDocument;
 type Read = DeepReadonly<Doc>;
 
-/* the colours a note can have, as a note on every canvas */
-export const NOTE_COLOURS = ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'] as const;
+/* the colors a note can have, as a note on every canvas */
+export const NOTE_COLORS = ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'] as const;
 /* how small and how large an element can be, and how large a new note is */
 export const LEAST: Readonly<Record<StructureElement['is'], { width: number; height: number }>> = {
   type: { width: 90, height: 44 },
@@ -151,7 +151,7 @@ export const addNote = (
     is: 'note',
     text: made.text ?? '',
     ...(made.of ? { of: made.of } : {}),
-    colour: made.colour ?? NOTE_COLOURS[0],
+    colour: made.colour ?? NOTE_COLORS[0],
     ...NOTE,
     ...(made.author ? { author: made.author } : {}),
     addedAt: (made.addedAt ?? new Date()).toISOString(),
@@ -172,7 +172,7 @@ export function resizeElement(doc: Doc, id: string, width: number, height: numbe
     Object.assign(one, sized(one.is, width, height));
   }
 }
-/* changes what is given of a note: its text, colour, place or size */
+/* changes what is given of a note: its text, color, place or size */
 export function changeNote(
   doc: Doc,
   id: string,

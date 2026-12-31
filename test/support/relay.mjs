@@ -1,4 +1,4 @@
-/* The signalling relay of the tests of a collaboration (spec 102, T019): Trystero's WebSocket relay on the loopback,
+/* The signaling relay of the tests of a collaboration (spec 102, T019): Trystero's WebSocket relay on the loopback,
    so that the pages of a test meet there and not on the public relays. The address names it to a page as
    ?collaborate-relay=<url>. */
 import { createServer } from 'node:net';

@@ -287,7 +287,7 @@ test('Add makes one new file that says what the document is, with no objects, an
   assert.equal(git('status', '--porcelain'), '');
 });
 
-test('Rename writes the name in the document own file, and Rename File renames the file and its entry, under the id it had; an icon and its colour are a line each of the file', async () => {
+test('Rename writes the name in the document own file, and Rename File renames the file and its entry, under the id it had; an icon and its color are a line each of the file', async () => {
   const { git, project, item, onDisk, there, lines, staged, level } = await shop();
   const sketch = await item('knowledge/sketch.adp');
   await project.solution.rename(sketch, 'First sketch');
@@ -327,9 +327,9 @@ test('Rename writes the name in the document own file, and Rename File renames t
   /* one Undo takes it off, and the file is as it was */
   await project.history.undo();
   assert.equal(git('status', '--porcelain'), '');
-  /* the colour of its icon is said in the file as well, after the icon, and one Undo takes each back */
-  const coloured = await project.solution.setColour(await item('knowledge/sketch.adp'), 'red');
-  assert.equal(coloured.message, 'Colour saved in knowledge/sketch.adp');
+  /* the color of its icon is said in the file as well, after the icon, and one Undo takes each back */
+  const colored = await project.solution.setColor(await item('knowledge/sketch.adp'), 'red');
+  assert.equal(colored.message, 'Color saved in knowledge/sketch.adp');
   assert.deepEqual(lines('knowledge/sketch.adp'), ['+colour: red']);
   await project.solution.setIcon(await item('knowledge/sketch.adp'), 'trend');
   assert.deepEqual(lines('knowledge/sketch.adp'), ['+icon: trend', '+colour: red']);

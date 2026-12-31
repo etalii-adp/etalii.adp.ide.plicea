@@ -2,7 +2,7 @@
    radar and the hype cycle graph (kit/diagram.ts, kit/controls/named-elements.ts): the menu of an element and of the
    diagram, a name typed in its place by a double click and by F2, and what the others who share it do (spec 102): the
    marked element, the pointer and the rename of each show at the other. A host in the online version and a guest, each
-   in a browser context of its own, connected through the tests' signalling relay on the loopback. It needs dist/ (npm
+   in a browser context of its own, connected through the tests' signaling relay on the loopback. It needs dist/ (npm
    run build). node test/e2e/placed-diagrams-collaborate.mjs, with ONLY=<words> for the diagrams of some names */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';

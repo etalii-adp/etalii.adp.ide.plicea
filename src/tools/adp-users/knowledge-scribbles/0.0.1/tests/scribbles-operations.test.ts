@@ -11,7 +11,7 @@
    moved, comes loose when they are removed, and is copied with them or without. The stroke eraser takes every stroke
    its circle came over, and the area eraser what was under it, of strokes alone. A label is added at a place and a
    memo in a box; what one says is changed, and one that says nothing is gone; a shape and a line carry a text of
-   their own; a text has a font, a size, a weight, italic, an alignment and a colour; and a label that is scaled has
+   their own; a text has a font, a size, a weight, italic, an alignment and a color; and a label that is scaled has
    another size of its letters, measured by what the caller hands. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -108,7 +108,7 @@ test('a stroke lies over all others, and a highlighter stroke under them', () =>
   }
 });
 
-test('a stroke says the pen type, stroke type, size and colour it was drawn with where they are not the default', () => {
+test('a stroke says the pen type, stroke type, size and color it was drawn with where they are not the default', () => {
   const doc = addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'marker', dash: 'dashed', size: 6, colour: '#ff00aa' });
   const [stroke] = leading(strokes(doc), 1);
   assert.deepEqual(
@@ -181,13 +181,13 @@ test('the look of a stroke is changed, and its points, its box and its place in 
   assert.equal(other, second, 'a stroke that was not named is another object');
   assert.ok(!('pen' in first), 'the stroke that was handed is changed');
   /* one key leaves the others, and a default is not said */
-  const coloured = setLook(looked, [first.id], { colour: 'ink' });
-  const [stroke] = coloured.objects;
+  const colored = setLook(looked, [first.id], { colour: 'ink' });
+  const [stroke] = colored.objects;
   assert.deepEqual(
     { pen: stroke?.type === 'stroke' && stroke.pen, has: stroke && 'colour' in stroke },
     { pen: 'marker', has: false },
   );
-  assert.deepEqual(written(coloured), coloured);
+  assert.deepEqual(written(colored), colored);
   /* several at once */
   const both = setLook(doc, [first.id, second.id], { size: 4 });
   assert.deepEqual(
@@ -213,7 +213,7 @@ test('a look that changes nothing gives the drawing it was given', () => {
   assert.equal(setLook(doc, [id], { dash: 'solid', colour: 'ink' }), doc);
   assert.equal(setLook(doc, [], { colour: 'red' }), doc);
   assert.equal(setLook(doc, ['zzzzzzzzzz'], { colour: 'red' }), doc);
-  /* a size the file may not hold, and a colour that is none, change nothing */
+  /* a size the file may not hold, and a color that is none, change nothing */
   assert.equal(setLook(doc, [id], { size: 0.1 }), doc);
   assert.equal(setLook(doc, [id], { size: 65 }), doc);
   assert.equal(setLook(doc, [id], { colour: 'mauve' }), doc);
@@ -335,7 +335,7 @@ test('a look is given to every selected object that has the property, and to no 
   assert.deepEqual(of('stroke0001'), { pen: 'marker', dash: 'dashed', size: 6, colour: 'red' });
   assert.deepEqual(of('shape00001'), { pen: undefined, dash: 'dashed', size: 6, colour: 'red' });
   assert.deepEqual(of('line000001'), { pen: undefined, dash: 'dashed', size: 6, colour: 'red' });
-  /* a text has a colour, and neither a line that is wide nor a stroke type */
+  /* a text has a color, and neither a line that is wide nor a stroke type */
   assert.deepEqual(of('label00001'), { pen: undefined, dash: undefined, size: undefined, colour: 'red' });
   assert.deepEqual(written(looked), looked);
   /* what a shape has beside it is left, and a default is not said */
@@ -616,7 +616,7 @@ test('what the selected objects have of a look in common: a key none of them has
     has: ['pen', 'dash', 'size', 'colour'],
     look: { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' },
   });
-  /* a shape and a connection line have no pen type, and a text its colour alone */
+  /* a shape and a connection line have no pen type, and a text its color alone */
   assert.deepEqual(sharedLook(MIXED, ['shape00001', 'line000001']), {
     has: ['route', 'begin', 'end', 'dash', 'size', 'colour', 'fill'],
     look: { route: 'straight', begin: 'none', end: 'arrow', dash: 'solid', size: 2, colour: 'ink', fill: 'blue' },
@@ -626,7 +626,7 @@ test('what the selected objects have of a look in common: a key none of them has
     has: ['dash', 'size', 'colour', 'fill'],
     look: { dash: 'solid', size: 2, colour: 'ink', fill: 'none' },
   });
-  /* a text has its colour and how it is written, and a memo its background beside them */
+  /* a text has its color and how it is written, and a memo its background beside them */
   assert.deepEqual(sharedLook(MIXED, ['label00001']), {
     has: ['colour', 'font', 'textSize', 'weight', 'italic', 'align'],
     look: { colour: 'ink', font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left' },
@@ -762,7 +762,7 @@ test('every primitive the tool has is added as a shape that its file gives back'
   assert.deepEqual(written(doc), doc);
 });
 
-test('a shape is given a fill, which can be none, beside the colour, the size and the stroke type of its line; a stroke has no fill', () => {
+test('a shape is given a fill, which can be none, beside the color, the size and the stroke type of its line; a stroke has no fill', () => {
   const { doc, ids } = addShape(MIXED, 'flowchart/decision', [300, 300], 1, () => 'a000000001');
   const looked = setLook(doc, ids, { fill: 'yellow', colour: 'red', size: 6, dash: 'dotted' });
   const of = (in_: ScribblesDocument, id = 'a000000001'): Record<string, unknown> => {
@@ -774,7 +774,7 @@ test('a shape is given a fill, which can be none, beside the colour, the size an
   /* its box, its primitive and its place in the order are left, and so is every other object */
   const {
     fill: _fill,
-    colour: _colour,
+    colour: _color,
     size: _size,
     dash: _dash,
     ...rest
@@ -788,7 +788,7 @@ test('a shape is given a fill, which can be none, beside the colour, the size an
   const none = setLook(looked, ids, { fill: 'none' });
   assert.ok(!('fill' in byId(none, 'a000000001')));
   assert.deepEqual(of(none), { fill: undefined, colour: 'red', size: 6, dash: 'dotted' });
-  /* a fill that is no colour, and the fill it has, change nothing */
+  /* a fill that is no color, and the fill it has, change nothing */
   assert.equal(setLook(looked, ids, { fill: 'mauve' }), looked);
   assert.equal(setLook(looked, ids, { fill: '#FF00AA' }), looked);
   assert.equal(setLook(looked, ids, { fill: 'yellow' }), looked);
@@ -1449,7 +1449,7 @@ test('a shape and a line carry a text of their own, typed later: it is kept with
   /* it goes along: the object is moved, turned and scaled with it, and copied with it */
   const moved = move(named, ['shape00001'], 10, 10);
   assert.equal((byId(moved, 'shape00001') as ScribblesShape).text, 'Ingest\nall');
-  /* how it is written is the object's, in the keys of a text; its colour is apart from the colour of the line */
+  /* how it is written is the object's, in the keys of a text; its color is apart from the color of the line */
   const styled = setLook(named, ['shape00001', 'line000001'], {
     font: 'mono',
     textSize: 12,
@@ -1468,7 +1468,7 @@ test('a shape and a line carry a text of their own, typed later: it is kept with
   assert.equal(setText(MIXED, 'shape00001', ''), MIXED);
 });
 
-test('a text has a font, a size of its letters, a weight, italic, an alignment and a colour, for one and for several: what is the default is not said, and what a file may not hold is not taken', () => {
+test('a text has a font, a size of its letters, a weight, italic, an alignment and a color, for one and for several: what is the default is not said, and what a file may not hold is not taken', () => {
   const loud = setLook(MIXED, ['label00001', 'memo000001'], {
     font: 'serif',
     textSize: 31.96,
@@ -1535,7 +1535,7 @@ test('a text has a font, a size of its letters, a weight, italic, an alignment a
     MIXED,
   );
   assert.deepEqual(sharedLook(MIXED, ['shape00001']).has, ['dash', 'size', 'colour', 'fill']);
-  /* a shape with a text has the keys of a text, with its own alignment and colour where it says none */
+  /* a shape with a text has the keys of a text, with its own alignment and color where it says none */
   const named = setText(MIXED, 'shape00001', 'Ingest');
   assert.deepEqual(sharedLook(named, ['shape00001']), {
     has: ['dash', 'size', 'colour', 'fill', 'font', 'textSize', 'weight', 'italic', 'align', 'textColour'],

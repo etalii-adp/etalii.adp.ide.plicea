@@ -11,11 +11,11 @@ Right-click a Git repository in the Explorer, choose **Add Tool** and then **Git
 ## What you see
 
 - Each folder is a point with a line to the folder it is in, and its files are packed around it, the largest in the middle.
-- A file is as large as it is: the more bytes it has, the larger its disc. Its colour is that of its type, or of the contributor who changed it last; you choose which at the top of the legend, at the top left.
-- A contributor is a disc with their first letters, in a colour that is always theirs. A beam goes from them to each file of a commit: green where they add it, yellow where they change it, red where they delete it. The file then glows in the colour of the contributor for a while.
+- A file is as large as it is: the more bytes it has, the larger its disc. Its color is that of its type, or of the contributor who changed it last; you choose which at the top of the legend, at the top left.
+- A contributor is a disc with their first letters, in a color that is always theirs. A beam goes from them to each file of a commit: green where they add it, yellow where they change it, red where they delete it. The file then glows in the color of the contributor for a while.
 - Nobody places the folders and files: the picture arranges itself, and only what you look at is yours to change.
 
-The legend names the types with the most files, or the contributors who were the last to change the most files, with how many files that is. Point at a row of it to make its files stand out. With **Last changed by** the colours of the files are those of the contributors that fly around, at every moment of the history; in a large repository it takes a while until this is known of every file, and the legend counts down how many are left.
+The legend names the types with the most files, or the contributors who were the last to change the most files, with how many files that is. Point at a row of it to make its files stand out. With **Last changed by** the colors of the files are those of the contributors that fly around, at every moment of the history; in a large repository it takes a while until this is known of every file, and the legend counts down how many are left.
 
 Click a contributor, a file or a folder to read more about it in the Properties. Double-click a file to open it, where it is part of the project.
 

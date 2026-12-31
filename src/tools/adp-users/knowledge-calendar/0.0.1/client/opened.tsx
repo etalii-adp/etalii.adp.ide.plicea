@@ -1,6 +1,6 @@
 /* What a calendar looks like: a bar that says what shows, goes on and back, chooses the day, the week, the month or the
    year, and searches; under it that view; and beside it what the search found. A collaboration shows whom the calendar
-   is shared with, and what each has selected in their colour. */
+   is shared with, and what each has selected in their color. */
 import type { VNode } from 'preact';
 import {
   PresenceRow,

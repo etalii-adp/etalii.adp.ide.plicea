@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { Arrow } from '../../../../../core/client/portal/tool/kit';
 import { partyNamed } from '../format/operations';
 import { CERTAIN, missed } from './sheets';
-import { type Drawing, degrees, dim, partyColour, toneOf } from './drawing';
+import { type Drawing, degrees, dim, partyColor, toneOf } from './drawing';
 import { HUB, across, besideOf, influenceLine, middleOf, outline, reach, spring, toward } from './layout';
 import { nth } from '../../../../../core/platform/present';
 
@@ -29,7 +29,7 @@ const Wishes = ({ of, at }: { of: Drawing; at: number }): VNode => {
           <g
             key={wish.id}
             class={`tg-wish${state.selecting.on(element) ? ' on' : ''}${dim(drawn, wish.id)}`}
-            style={partyColour(drawn, wish.party)}
+            style={partyColor(drawn, wish.party)}
           >
             {Math.abs(by) > 0.5 ? (
               <path class={`tg-spring ${toneOf(by)}`} d={spring(end(now), end(now - by), beside)} />

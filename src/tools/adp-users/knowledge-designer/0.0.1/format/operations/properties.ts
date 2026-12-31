@@ -195,7 +195,7 @@ const selects = (property: TableProperty | undefined): property is TableProperty
 /* An id for an option: a ShortGuid no other option of its property has (src/core/platform/ids.ts). none is the key of the
    group of the rows without a value, and is no ShortGuid. */
 export const optionId = (taken: readonly string[]): string => freshId(taken);
-/* the colour an option has where it is given none, which is not written */
+/* the color an option has where it is given none, which is not written */
 export const PLAIN = 'default';
 /* a new option after the others of a property */
 export function option(property: TableProperty, name: string, colour?: string): TableOption {
@@ -253,7 +253,7 @@ export function renameOption(doc: KnowledgeTableDocument, property: string, id: 
   at.found.name = name.trim();
   return DONE;
 }
-/* Gives an option of a property another colour, or none. */
+/* Gives an option of a property another color, or none. */
 export function recolourOption(doc: KnowledgeTableDocument, property: string, id: string, colour: string): Outcome {
   const at = optionIn(doc, property, id);
   if (!at) {

@@ -98,7 +98,7 @@ The folders are in layers, and `scripts/checks.mjs` holds them (`LAYERS`): from 
 ```mermaid
 flowchart TB
   subgraph pages["Pages (src/core/client/splash, login, projects, wizard, ide)"]
-    modules["Modules (*.ts)<br/>state and behaviour, no markup"]
+    modules["Modules (*.ts)<br/>state and behavior, no markup"]
     templates["Templates (*.tsx)<br/>Preact components, no state"]
     modules -- "draw(element, h(Component, props))" --> templates
   end
@@ -528,7 +528,7 @@ Every tool has one folder in `src/tools/adp-users/`, named as the type of its ki
 ```mermaid
 flowchart LR
   subgraph declared["src/tools/adp-users/&lt;family-name&gt;/"]
-    kind["tool.ts<br/>name, label, icon, colour, kept as, tool, word, takes, options"]
+    kind["tool.ts<br/>name, label, icon, color, kept as, tool, word, takes, options"]
     schema["settings-schema.json<br/>.adp (and .user.adp)"]
     starter["disk/starter.ts"]
   end
@@ -595,7 +595,7 @@ Collaboration is a tool, `collaborate`, of the base set (`src/tools/base/`), whi
 
 | Part | Folder | Does |
 |---|---|---|
-| Link | `src/core/storage/collaborate/link.ts` | `<shared view>#v1.<room>.<link>.<host key>`: 128 random bits for the room (its name and the password of its handshakes) and for each link's code, and the host's key, by which a guest knows the host's peer. Everything secret is after `#`, which a browser sends to no server. The signalling relays the host uses travel in the query (`collaborate-relays`, or `collaborate-relay` for a relay of one's own) |
+| Link | `src/core/storage/collaborate/link.ts` | `<shared view>#v1.<room>.<link>.<host key>`: 128 random bits for the room (its name and the password of its handshakes) and for each link's code, and the host's key, by which a guest knows the host's peer. Everything secret is after `#`, which a browser sends to no server. The signaling relays the host uses travel in the query (`collaborate-relays`, or `collaborate-relay` for a relay of one's own) |
 | Channel | `src/core/storage/collaborate/channel.ts` | The room as a `Wire`: send, hear, who came and left, and trouble in words. The relays, STUN and TURN servers are a `Connecting`, which `connectingFor` (`src/core/storage/collaborate/wire.ts`) makes from the page's address, the person's settings, the deployment's (`ADP_COLLABORATE_*`) and the defaults, in that order |
 | Protocol | `src/core/storage/collaborate/protocol.ts` | The messages, each with the protocol's version. A guest sends `join`, `patch`, `undo`, `redo`, `presence`, `again` and `leave`; the host sends `tools` (the version of the tool its project makes the documents of each shared kind with, before it welcomes and whenever one is another: a guest whose page has another version of one leaves and says which; one that has none is asked whether the tool of the host may run in its browser, and gets it with an `ask` for `tool` only after a yes: `src/core/client/collaborate/tools-sent.ts`, `src/core/loader/sent.ts`), `welcome` (the drawing as its file's text, the trail, who takes part), `patched`, `presence`, `roster`, `access`, `trail`, `refused` and `ended` |
 | Patch | `src/core/storage/collaborate/patch.ts` | A change as the objects set (as their lines) and the ids removed, and each participant's own steps, so that Undo takes back one's own. The lines are those of the form of the kind that is shared, which every call is handed |
@@ -862,7 +862,7 @@ classDiagram
     pseudo? entries?
   }
   class KindInfo {
-    name, label, icon, colour
+    name, label, icon, color
     stored?
     tool?: ToolName
     files?
@@ -872,7 +872,7 @@ classDiagram
   }
   class Note {
     id, x, y, width, height
-    colour, text, author, addedAt
+    color, text, author, addedAt
   }
   class Relation {
     from: Item
@@ -885,7 +885,7 @@ classDiagram
     action?
   }
   class ProjectInfo {
-    id, name, initials, colour
+    id, name, initials, color
     path, branch, about, opened
     asset, errors
   }

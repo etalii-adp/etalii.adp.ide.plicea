@@ -27,7 +27,7 @@ const tell = (): void => {
     one();
   }
 };
-/** Calls back whenever something was learnt; answers how to stop. */
+/** Calls back whenever something was learned; answers how to stop. */
 export function watchLookups(changed: () => void): () => void {
   told.add(changed);
   return () => void told.delete(changed);

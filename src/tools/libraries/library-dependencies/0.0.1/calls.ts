@@ -22,7 +22,7 @@ interface Asked {
 
 /** The calls of the tool of a language, with the reader it brings. */
 export function dependenciesCalls(language: DependenciesLanguage, read: SourceReader): ToolCalls {
-  const analysed = async (host: ToolServiceHost): Promise<Analysis> => {
+  const analyzed = async (host: ToolServiceHost): Promise<Analysis> => {
     const { offered, where } = host;
     if (!where || !offered.processes) {
       throw new Error(`Reading ${language.name} needs ${language.needs}, which the online version of Plicea has not`);
@@ -32,7 +32,7 @@ export function dependenciesCalls(language: DependenciesLanguage, read: SourceRe
   const analyse: ToolCall<Record<string, never>, Analysis> = {
     title: `Read how the ${language.name} program is composed`,
     arguments: { type: 'object', properties: {} },
-    run: (_, host) => analysed(host),
+    run: (_, host) => analyzed(host),
   };
   const composition: ToolCall<Asked, { analysis: Analysis } & Asked> = {
     title: `Say how the ${language.name} program is composed`,
@@ -45,12 +45,12 @@ export function dependenciesCalls(language: DependenciesLanguage, read: SourceRe
         about: { type: 'string', description: 'Only what has this in its name, or in that of what it answers for.' },
       },
     },
-    run: async (args, host) => ({ analysis: await analysed(host), ...args }),
+    run: async (args, host) => ({ analysis: await analyzed(host), ...args }),
     agent: {
       description: `Reads how a ${language.name} program is put together with dependency injection, as its source is now: which ${language.type.many.toLowerCase()} answer for which ${language.service.many.toLowerCase()}, what each takes and how long it lives, the switches the program chooses with, what is never used together, and what goes wrong, as something nothing is registered for.`,
       meta: { title: `Read the ${language.name} dependencies`, effect: { does: 'reads' } },
       said: ({ analysis, choices, about }) => analysisSaid(analysis, language, choices, about),
     },
   };
-  return { analyse, composition, ...arrangingCalls(language, analysed) };
+  return { analyse, composition, ...arrangingCalls(language, analyzed) };
 }

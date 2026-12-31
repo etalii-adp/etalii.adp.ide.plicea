@@ -53,8 +53,8 @@ const LOOKS = {
   memo: ['colour', 'fill', ...WRITTEN],
 } as const satisfies Record<string, ReadonlyArray<keyof Look>>;
 /* What of a look an object has: a stroke all of a line, a shape and a connection line no pen type, a shape its fill
-   beside it, and a label and a memo their colour and how they are written, a memo its background beside them. A
-   shape and a line that carry a text have how it is written and its colour as well; without a text they have none
+   beside it, and a label and a memo their color and how they are written, a memo its background beside them. A
+   shape and a line that carry a text have how it is written and its color as well; without a text they have none
    of it, as a file holds none of it then. */
 function looksOf(object: DeepReadonly<ScribblesObject>): ReadonlyArray<keyof Look> {
   if (object.type === 'text') {
@@ -66,7 +66,7 @@ function looksOf(object: DeepReadonly<ScribblesObject>): ReadonlyArray<keyof Loo
   return [...LOOKS[object.type], ...WRITTEN, 'textColour'];
 }
 /* What a key of a look holds where the file does not say: a line begins as it ends, with nothing; a text is upright
-   and written from the left, and the one a shape or a line carries from its middle, in the colour of ink. */
+   and written from the left, and the one a shape or a line carries from its middle, in the color of ink. */
 function defaultOf(key: keyof Look, object: DeepReadonly<ScribblesObject>): Look[keyof Look] {
   if (key === 'italic') {
     return false;
@@ -104,7 +104,7 @@ export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly s
   }
   return { has, look: look };
 }
-/* The objects that are named get another pen type, stroke type, size, colour or fill, and a text another font, size
+/* The objects that are named get another pen type, stroke type, size, color or fill, and a text another font, size
    of its letters, weight, alignment, or is italic or upright (FR-014, FR-017, FR-030, FR-033): each what it has of
    them, and only what is said changes; their points, their box and their place in the order are left. A stroke that
    is no brush any more has no widths. A value that is the default is not said. A label and a memo that are written

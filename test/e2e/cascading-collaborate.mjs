@@ -1,5 +1,5 @@
 /* Collaborate on a cascading dependency graph (spec 102, applied to that graph): a host in the online version and a
-   guest, each in a browser context of its own, connected through the tests' signalling relay on the loopback. An
+   guest, each in a browser context of its own, connected through the tests' signaling relay on the loopback. An
    element that one is naming stays the one it names while the other takes away one before it, and elements that both
    add and name at the same moment each get the name typed for them. node test/e2e/cascading-collaborate.mjs */
 import { resolve } from 'node:path';

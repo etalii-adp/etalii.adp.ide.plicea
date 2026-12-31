@@ -168,7 +168,7 @@ export function laidOut(doc: Read): Laid {
     present(outgoing.get(nth(doc.flows, at).from), 'outgoing.get(doc.flows[at].from)').push(at);
     present(incoming.get(nth(doc.flows, at).to), 'incoming.get(doc.flows[at].to)').push(at);
   }
-  /* every column stacked from the top, centred on the tallest */
+  /* every column stacked from the top, centered on the tallest */
   const top = new Map<string, number>();
   for (const ids of order) {
     let y = (extent - tall(ids)) / 2;

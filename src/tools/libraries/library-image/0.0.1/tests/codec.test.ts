@@ -7,7 +7,7 @@ import { decoded, encoded, jpegOf } from '../codec';
 import { imageInfo, jpegParts, orientationIn, type ImageFormat } from '../format';
 import { keptOf, withKept } from '../kept';
 import {
-  colourPixels,
+  colorPixels,
   croppedPixels,
   mirroredPixels,
   newPixels,
@@ -20,7 +20,7 @@ import { leading, nth } from '../../../../../core/platform/present';
 
 const PHOTO = 'examples/atlas-platform/documentation/substation-inspection.jpg';
 
-/* 40 by 24 pixels, each quarter of another colour */
+/* 40 by 24 pixels, each quarter of another color */
 const QUARTERS = [
   [220, 30, 30],
   [30, 180, 60],
@@ -91,11 +91,11 @@ test('a picture is turned, mirrored and cropped by its pixels', () => {
   near(at(smallerPixels(picture, 10, 6), 9, 0), QUARTERS[1], 0);
 });
 
-test('the colours of a picture are changed', () => {
+test('the colors of a picture are changed', () => {
   const none = { brightness: 0, contrast: 0, saturation: 0, effect: 'none' } as const;
-  const changed = (how: Partial<Parameters<typeof colourPixels>[1]>): number[] => {
+  const changed = (how: Partial<Parameters<typeof colorPixels>[1]>): number[] => {
     const picture = quarters();
-    colourPixels(picture, { ...none, ...how });
+    colorPixels(picture, { ...none, ...how });
     return at(picture, 0, 0);
   };
   assert.deepEqual(changed({}), [220, 30, 30, 255]);

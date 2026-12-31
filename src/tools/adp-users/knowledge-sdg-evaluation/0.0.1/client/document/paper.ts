@@ -31,7 +31,7 @@ export const measured = (text: string): number => {
   return ruler ? ruler.measureText(text).width : text.length;
 };
 
-/** Which colour a passage is marked in: what it does, or that it helps one target and hinders another. */
+/** Which color a passage is marked in: what it does, or that it helps one target and hinders another. */
 export function toneOf(passage: string, { byPassage }: Weighed): string {
   const verdicts = byPassage.get(passage) ?? [];
   const does = (direction: string): boolean => verdicts.some(one => one.direction === direction);

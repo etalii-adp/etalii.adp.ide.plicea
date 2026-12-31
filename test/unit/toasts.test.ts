@@ -60,7 +60,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   },
   'src/tools/adp-users/knowledge-scribbles/0.0.1/client/opened/look-rows.ts': {
     calls: 1,
-    why: 'a colour typed in that is no colour',
+    why: 'a color typed in that is no color',
   },
   'src/tools/adp-users/knowledge-timeline/0.0.1/client/opened.ts': {
     calls: 2,

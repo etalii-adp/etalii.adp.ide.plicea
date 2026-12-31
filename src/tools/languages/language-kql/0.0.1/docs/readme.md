@@ -25,7 +25,7 @@ Open **Settings > Tools** and the row **KQL language**.
 
 ## The language service
 
-The language service is the Kusto language service Microsoft publishes under the MIT licence, as used for Azure Data Explorer. It is part of Plicea and needs nothing beside it. It connects to no database, runs no query and sends nothing anywhere.
+The language service is the Kusto language service Microsoft publishes under the MIT license, as used for Azure Data Explorer. It is part of Plicea and needs nothing beside it. It connects to no database, runs no query and sends nothing anywhere.
 
 ## Where it runs
 

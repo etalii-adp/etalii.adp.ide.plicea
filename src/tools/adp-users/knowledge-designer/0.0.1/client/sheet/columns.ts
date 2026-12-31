@@ -47,7 +47,7 @@ export const EVERY_TYPE: readonly TablePropertyKind[] = [
    what it fetches */
 export const CHANGED_TO = EVERY_TYPE.filter(type => type !== 'relation' && type !== 'rollup');
 
-/* the colours an option is given, the plain one first, and what each is called */
+/* the colors an option is given, the plain one first, and what each is called */
 export const PALETTE: ReadonlyArray<readonly [string, string]> = [
   [PLAIN, 'Default'],
   ['orange', 'Orange'],

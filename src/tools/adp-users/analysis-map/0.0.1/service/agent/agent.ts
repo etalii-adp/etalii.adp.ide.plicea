@@ -1,5 +1,5 @@
 /* What a map view offers the agent a person set (src/core/platform/service/agent.ts; an experiment): the map in words, its
-   layers in the order they are drawn (the first over the others), each with the GeoJSON data it shows, its colour
+   layers in the order they are drawn (the first over the others), each with the GeoJSON data it shows, its color
    and its filter, and where the map opens; and the functions that add, change, order and take away layers and say
    where the map opens and over which base layer. The features themselves are in the GeoJSON data, whose own
    functions change them. A filter is checked as the map reads it, once the language of filters is loaded. Nothing
@@ -13,7 +13,7 @@ import {
   textArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import { LAYER_COLOURS, newLayerId, type MapDocument, type MapLayer } from '../../document';
+import { LAYER_COLORS, newLayerId, type MapDocument, type MapLayer } from '../../document';
 import { BASE_IDS } from '../../../../../libraries/library-geo/0.0.1/public';
 import { loaded, parse, ready } from '../../format/filter';
 import { meta } from './meta';
@@ -56,7 +56,7 @@ export function describe(doc: Doc): string {
   for (const layer of doc.layers) {
     const said = [
       layer.data ? `shows the data of item ${layer.data}` : 'shows no data yet',
-      `colour ${layer.colour}`,
+      `color ${layer.colour}`,
       layer.labels ? 'with names' : '',
       layer.hidden ? 'hidden' : '',
       layer.filter ? `filter ${JSON.stringify(layer.filter)}` : '',
@@ -81,7 +81,7 @@ const SETS = {
     type: 'string',
     description: 'The id of the GeoJSON data or NATO Vector Graphics data item it shows, as list_items gives it.',
   },
-  colour: { type: 'string', description: 'Its colour.', enum: LAYER_COLOURS },
+  colour: { type: 'string', description: 'Its color.', enum: LAYER_COLORS },
   labels: { type: 'boolean', description: 'Whether its features show their names.' },
   hidden: { type: 'boolean', description: 'Whether it is hidden.' },
   filter: {
@@ -139,8 +139,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         id: newLayerId(),
         name,
         colour: present(
-          LAYER_COLOURS[doc.layers.length % LAYER_COLOURS.length],
-          'LAYER_COLOURS[doc.layers.length % LAYER_COLOURS.length]',
+          LAYER_COLORS[doc.layers.length % LAYER_COLORS.length],
+          'LAYER_COLORS[doc.layers.length % LAYER_COLORS.length]',
         ),
       };
       setOn(layer, args);
@@ -150,7 +150,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'change_layer',
-    'Changes a layer: its name, data, colour, names, whether it is hidden, or its filter. Only what is given changes.',
+    'Changes a layer: its name, data, color, names, whether it is hidden, or its filter. Only what is given changes.',
     { layer: LAYER, name: { type: 'string', description: 'Its new name.' }, ...SETS },
     ['layer'],
     (before, args) => {
@@ -256,7 +256,7 @@ const isDocument = (value: unknown): value is Doc =>
 export const agent: AgentForm<Doc> = {
   name: 'map_view',
   about:
-    'A map view draws layers over a base map; each layer shows the features of a GeoJSON data item of the project, in a colour, kept to what its filter says. To show something on a map, find or add the GeoJSON data first (list_items, add_item with kind geodata), fill it with its own functions, then add a layer that shows it.',
+    'A map view draws layers over a base map; each layer shows the features of a GeoJSON data item of the project, in a color, kept to what its filter says. To show something on a map, find or add the GeoJSON data first (list_items, add_item with kind geodata), fill it with its own functions, then add a layer that shows it.',
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { layers: [] };
     if (!isDocument(doc)) {

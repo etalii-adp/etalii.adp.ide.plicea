@@ -8,7 +8,7 @@ import { allOf } from '../../format/read-nvg';
 import type { Measure, NvgElement, NvgKind } from '../../format/read';
 import { elementAt, KEY, PLACE, placeArg, type Doc } from './parts';
 
-/* the measures each shape has that is given by a centre or a line, in metres, the angles of ANGLES in degrees */
+/* the measures each shape has that is given by a center or a line, in meters, the angles of ANGLES in degrees */
 const MEASURED: Readonly<Partial<Record<NvgKind, readonly Measure[]>>> = {
   circle: ['r'],
   ellipse: ['rx', 'ry', 'rotation'],
@@ -27,7 +27,7 @@ const shapesOf = (element: NvgElement): readonly NvgElement[] =>
 export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'move_element',
-    'Moves an element as a whole, so that its first place (its point, its centre or the first place of its line) comes at a place; the rest of it goes along. A group is moved with everything in it.',
+    'Moves an element as a whole, so that its first place (its point, its center or the first place of its line) comes at a place; the rest of it goes along. A group is moved with everything in it.',
     { element: KEY, to: { ...PLACE, description: 'Where its first place goes: longitude and latitude in degrees.' } },
     ['element', 'to'],
     (before, args) => {
@@ -98,20 +98,20 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     'Changes the measures of a circle (r), an ellipse or a rect (rx, ry, rotation), an arcband (minr, maxr, startangle, endangle) or a corridor (width). What is left out stays.',
     {
       element: KEY,
-      r: { type: 'number', description: 'The radius, in metres.' },
-      rx: { type: 'number', description: 'Half the width (east), in metres.' },
-      ry: { type: 'number', description: 'Half the height (north), in metres.' },
+      r: { type: 'number', description: 'The radius, in meters.' },
+      rx: { type: 'number', description: 'Half the width (east), in meters.' },
+      ry: { type: 'number', description: 'Half the height (north), in meters.' },
       rotation: {
         type: 'number',
         minimum: 0,
         maximum: 360,
         description: 'How far it is turned, in degrees clockwise.',
       },
-      minr: { type: 'number', minimum: 0, description: 'The inner range, in metres.' },
-      maxr: { type: 'number', description: 'The outer range, in metres.' },
+      minr: { type: 'number', minimum: 0, description: 'The inner range, in meters.' },
+      maxr: { type: 'number', description: 'The outer range, in meters.' },
       startangle: { type: 'number', minimum: 0, maximum: 360, description: 'Where it starts, in degrees from north.' },
       endangle: { type: 'number', minimum: 0, maximum: 360, description: 'Where it ends, in degrees from north.' },
-      width: { type: 'number', description: 'The width, in metres.' },
+      width: { type: 'number', description: 'The width, in meters.' },
     },
     ['element'],
     (before, args) => {
@@ -126,7 +126,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       for (const name of given) {
         const value = present(numberArg(args, name), name);
         if (value <= 0 && name !== 'minr' && !ANGLES.includes(name)) {
-          throw new Error(`${name} of a ${element.type} is a number of metres more than 0.`);
+          throw new Error(`${name} of a ${element.type} is a number of meters more than 0.`);
         }
         document = withAttribute(document, element.key, name, metres(value));
       }

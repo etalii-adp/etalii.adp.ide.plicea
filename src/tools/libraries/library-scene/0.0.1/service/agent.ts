@@ -99,7 +99,7 @@ export function describeGltf(model: Model, glb: boolean): string {
     'Materials:',
     (json.materials ?? []).map((material, index) => {
       const pbr = material.pbrMetallicRoughness;
-      return `${keyOf('materials', index)} "${nameOf(json, keyOf('materials', index))}": base colour ${triple(pbr?.baseColorFactor ?? [1, 1, 1, 1])}, metallic ${pbr?.metallicFactor ?? 1}, roughness ${pbr?.roughnessFactor ?? 1}`;
+      return `${keyOf('materials', index)} "${nameOf(json, keyOf('materials', index))}": base color ${triple(pbr?.baseColorFactor ?? [1, 1, 1, 1])}, metallic ${pbr?.metallicFactor ?? 1}, roughness ${pbr?.roughnessFactor ?? 1}`;
     }),
   );
   list(

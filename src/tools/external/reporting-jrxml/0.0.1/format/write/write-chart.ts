@@ -25,7 +25,7 @@ import {
   plotMarkup,
   radarMarkup,
   rangesMarkup,
-  seriesColours,
+  seriesColors,
   seriesJava,
   seriesMarkup,
 } from '../markup';
@@ -54,7 +54,7 @@ export function periodOf(text: string, chart: ChartSaid): string {
   });
   return at >= 0 && isDay === false ? 'Minute' : 'Day';
 }
-const LABELLED = ['pie', 'bar', 'stackedBar', 'bar3D', 'stackedBar3D', 'pie3D'];
+const LABELED = ['pie', 'bar', 'stackedBar', 'bar3D', 'stackedBar3D', 'pie3D'];
 const isDial = (type: string): boolean => type === 'meter' || type === 'thermometer';
 /* what a chart says around its plot: its titles, its legend, its scale, each only where it is asked */
 export function titled(report: Markup, key: string, chart: ChartSaid, has: (of: keyof ChartSaid) => boolean): void {
@@ -88,7 +88,7 @@ export function titled(report: Markup, key: string, chart: ChartSaid, has: (of: 
     return;
   }
   if (has('labels')) {
-    if (LABELLED.includes(type)) {
+    if (LABELED.includes(type)) {
       setSlot(report, find, paths.labels, String(chart.labels));
     } else if (chart.labels) {
       throw new Error('JasperReports writes amounts in bars, columns and pies only.');
@@ -165,7 +165,7 @@ export function chart(text: string, key: string, change: Partial<ChartSaid>): st
     throw new Error('The scale of a plan is one of dates: a number is no end of it.');
   }
   if (isRadar && own === 'radar' && (change.palette?.length || change.series?.some(one => one.colour))) {
-    throw new Error('JasperReports gives a radar colours of its own.');
+    throw new Error('JasperReports gives a radar colors of its own.');
   }
   if (isRadar && own === 'radar') {
     report.replace(root => componentOf(elementNamed(root, key) ?? root), radarMarkup(form, next));
@@ -225,7 +225,7 @@ export function chart(text: string, key: string, change: Partial<ChartSaid>): st
     report.insert(find, plotMarkup(form, own, next));
     titled(report, key, next, of =>
       of === 'labels'
-        ? (next.labels || own === 'pie') && LABELLED.includes(own)
+        ? (next.labels || own === 'pie') && LABELED.includes(own)
         : has(of) || !['title', 'subtitle', 'legend'].includes(of),
     );
   } else {
@@ -258,7 +258,7 @@ export function chart(text: string, key: string, change: Partial<ChartSaid>): st
       }
     }
     if (!isDial(type) && (has('palette') || next.series.some((one, at) => one.colour !== now.series[at]?.colour))) {
-      anew(report, report.reach(find, paths.colours), ['seriesColor'], seriesColours(form, next));
+      anew(report, report.reach(find, paths.colours), ['seriesColor'], seriesColors(form, next));
     } else if (isDial(type) && has('ranges')) {
       anew(
         report,

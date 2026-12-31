@@ -2,9 +2,9 @@
 import type { KindName } from '../../../../../core/platform/shapes';
 import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { OrgDocument, UnitKind, UnitSort } from '../document';
-import { SORTS, TYPES, colourOf, subtitleOf, typeOf } from '../format/operations';
+import { SORTS, TYPES, colorOf, subtitleOf, typeOf } from '../format/operations';
 
-/* the colour, icon and words of a unit as it is drawn */
+/* the color, icon and words of a unit as it is drawn */
 export const lookOf = (
   unit: DeepReadonly<OrgDocument>['units'][number],
 ): {
@@ -21,13 +21,13 @@ export const lookOf = (
     type,
     sort: TYPES[type].sort,
     icon: TYPES[type].icon,
-    colour: colourOf(type),
-    /* the icon as an item's is drawn, in the colour of its sort */
+    colour: colorOf(type),
+    /* the icon as an item's is drawn, in the color of its sort */
     symbol: { kind: 'knowledge-org-structure', icon: TYPES[type].icon, colour: SORTS[TYPES[type].sort].colour },
     label: TYPES[type].label,
     subtitle: subtitleOf(unit),
   };
 };
-/* the colour of a line, by its type */
+/* the color of a line, by its type */
 export const lineColour = (type: string): string =>
   type === 'member' ? 'var(--purple)' : type === 'works-with' ? 'var(--teal)' : 'var(--muted)';

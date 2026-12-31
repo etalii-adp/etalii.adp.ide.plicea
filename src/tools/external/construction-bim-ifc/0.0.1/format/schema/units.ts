@@ -1,5 +1,5 @@
-/* The units of a file: how many metres its length is, and how many radians its angle. Everything beside the file itself
-   counts in metres and degrees. */
+/* The units of a file: how many meters its length is, and how many radians its angle. Everything beside the file itself
+   counts in meters and degrees. */
 import type { Entity, Model } from '../model';
 
 const PREFIXES: Readonly<Record<string, number>> = {
@@ -19,9 +19,9 @@ const PREFIXES: Readonly<Record<string, number>> = {
   PICO: 1e-12,
 };
 export interface Units {
-  /** metres of one unit of length */
+  /** meters of one unit of length */
   readonly length: number;
-  /** square and cubic metres of one unit of area and of volume */
+  /** square and cubic meters of one unit of area and of volume */
   readonly area: number;
   readonly volume: number;
   /** radians of one unit of angle */
@@ -47,7 +47,7 @@ export function wordOf(model: Model, entity: Entity | undefined, attribute: stri
   const value = model.value(entity, attribute);
   return typeof value === 'object' && value !== null && 'word' in value ? value.word : '';
 }
-/** The units of a file; metres and radians where it says none. */
+/** The units of a file; meters and radians where it says none. */
 export function unitsOf(model: Model): Units {
   const had = known.get(model);
   if (had) {

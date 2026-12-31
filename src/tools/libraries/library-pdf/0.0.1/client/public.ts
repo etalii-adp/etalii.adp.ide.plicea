@@ -6,7 +6,7 @@ import type { PdfSize } from '../public';
 
 export type { PdfSize } from '../public';
 
-/* a page of a PDF: its drawing, and its size in millimetres */
+/* a page of a PDF: its drawing, and its size in millimeters */
 export interface PdfPage extends PdfSize {
   readonly drawing: SVGSVGElement;
 }

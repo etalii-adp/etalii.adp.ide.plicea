@@ -17,10 +17,10 @@ export const args = (
 export const NO_PROGRAMS =
   'An analysis builds the code, so it needs Plicea on your own computer, with the .NET SDK and a SonarQube server.';
 export const NO_TOKEN = 'No token of SonarQube is set: set one in Settings > Tools > .NET Sonar analysis.';
-export const NO_REPORT = 'The code was not analysed yet: run the analysis first.';
+export const NO_REPORT = 'The code was not analyzed yet: run the analysis first.';
 
 /** What an analysis came to: its report, or the step it did not get past and why. */
-export interface Analysed {
+export interface Analyzed {
   readonly report: AnalysisReport | null;
   readonly failed?: { readonly step: Step; readonly why: string; readonly errors: readonly BuildDiagnostic[] };
   readonly stopped?: true;

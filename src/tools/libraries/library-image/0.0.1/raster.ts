@@ -1,4 +1,4 @@
-/* Drawing on the pixels of a picture without a canvas: a shape filled with a colour, its edge smooth, a line of some
+/* Drawing on the pixels of a picture without a canvas: a shape filled with a color, its edge smooth, a line of some
    thickness with round ends, and texts, in the letters of Arimo (OFL-1.1; letters.json), which looks as Arial does and
    takes as much room. */
 import kept from './letters.json';
@@ -12,7 +12,7 @@ export type Outline = readonly Place[];
 /* how many lines each row of pixels is looked at along, and steps each pixel of such a line is told apart in */
 const LINES = 5;
 
-/** Fills what lies within outlines, each closed by itself, with a colour as #rrggbb. What several cover is covered once, and
+/** Fills what lies within outlines, each closed by itself, with a color as #rrggbb. What several cover is covered once, and
     what is cut out of one goes round the other way. */
 export function fill({ width, height, data }: Pixels, outlines: readonly Outline[], colour: string): void {
   const paint = [1, 3, 5].map(at => Number.parseInt(colour.slice(at, at + 2), 16));
@@ -85,7 +85,7 @@ export function fill({ width, height, data }: Pixels, outlines: readonly Outline
     }
   }
 }
-/* puts a colour over a pixel, which it covers for a share */
+/* puts a color over a pixel, which it covers for a share */
 function blend(data: Uint8ClampedArray, at: number, paint: readonly number[], share: number): void {
   const under = (nth(data, at + 3) / 255) * (1 - share);
   const all = share + under;

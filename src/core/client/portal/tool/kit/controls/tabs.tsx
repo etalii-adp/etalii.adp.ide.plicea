@@ -1,7 +1,7 @@
-/* The tabs of Plicea: one look and one behaviour for every row of tabs there is, the open documents' over the document
+/* The tabs of Plicea: one look and one behavior for every row of tabs there is, the open documents' over the document
    area and every row of tabs a tool, a tool window or a dialog draws (Peter, 2026-12-13: "take the documents header
    variant, centralize its style and looks and apply it everywhere"). A tab is muted until it is the one chosen, which
-   takes the colour of the text and the accent's line under it; a row of them has the IDE's line under it, unless it
+   takes the color of the text and the accent's line under it; a row of them has the IDE's line under it, unless it
    stands in a bar that has that line already. The look is portal/css/tabs.css, and nothing else styles a tab:
    test/unit/tabs.test.ts refuses a role="tab" or a role="tablist" written anywhere but here, and a style sheet other
    than tabs.css that names a tab. A new row of tabs is a TabStrip of Tabs. */

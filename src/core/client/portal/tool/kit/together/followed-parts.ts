@@ -1,7 +1,7 @@
 /* Where the parts of a file went when somebody else changed it (spec 102), for a tool that shows a file as another
    program wrote it: a drawing, a report, a formula, a scene. Of such a file some parts have an id or a name and others
    have none, and are called by the place they lie at. A part is known again by its id, then among those of what holds it
-   by what the file holds of it, then as the one between the same neighbours that is most like it, as one whose colour
+   by what the file holds of it, then as the one between the same neighbors that is most like it, as one whose color
    was changed, and then anywhere by what the file holds of it, as one that was put into a group. */
 import type { DeepReadonly } from '../../../../contract/types';
 import type { Followed } from '../../../../contract/contract';
@@ -37,7 +37,7 @@ function likeness(one: string, other: string): number {
 }
 /* the least two parts say alike to be taken for one that was changed */
 const ALIKE = 0.4;
-/* the most parts between two neighbours that are compared each with each */
+/* the most parts between two neighbors that are compared each with each */
 const COMPARED = 60;
 
 /* the parts of a file, and those each of them holds, in the order they are written in */
@@ -91,7 +91,7 @@ function wentTo(was: Parts, now: Parts): Map<string, string> {
       }
     }
   };
-  /* the parts between two neighbours that say something else now: the ones most alike first */
+  /* the parts between two neighbors that say something else now: the ones most alike first */
   const changed = (parts: readonly FilePart[], among: readonly FilePart[]): void => {
     if (!parts.length || !among.length || parts.length * among.length > COMPARED * COMPARED) {
       return;

@@ -2,7 +2,7 @@
    it and a knob where it is set; the outline through the knobs is the situation as a whole. On a spoke lies a bar for
    every wish of that value, as wide as the room it gives, and where the value is outside it a spring from the one to
    the other. A party stands outside the names, with a face that says how it is, and a line to every value it wishes
-   something of, in the colour of how far that is missed. A value that follows from others has a square turned on its
+   something of, in the color of how far that is missed. A value that follows from others has a square turned on its
    corner instead of a knob, as nobody sets it. An influence shows once one of its values is selected, or all of them do
    where a person asks for that. In the hub stands who is left out, and never which setting is best.
 
@@ -29,7 +29,7 @@ import { type Mood, leftSaid } from '../format/tension';
 import { type Drawing, dim } from './drawing';
 import { Attempts, Controls, Legend } from './layers';
 import { gesturesOf } from './handling/gestures';
-import { MOODS, colourOfParty } from './sheets';
+import { MOODS, colorOfParty } from './sheets';
 import { WheelOf } from './wheel';
 import { viewWith } from './opened';
 import { type TensionShown, drawnOf, useTensionState } from './use-tension';
@@ -235,7 +235,7 @@ export const Tension = (shown: TensionShown): VNode => {
                   box={nth(wheel.parties, i)}
                   look={`tg-party${drawn.heard === party.id ? ' heard' : ''}`}
                   before={
-                    <i class="tg-who" style={`color:var(--${colourOfParty(i)})`} data-mood={mood}>
+                    <i class="tg-who" style={`color:var(--${colorOfParty(i)})`} data-mood={mood}>
                       <Face mood={mood} far={judge.far.get(party.id) ?? 0} need={!!party.need} />
                     </i>
                   }

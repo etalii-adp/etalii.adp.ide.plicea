@@ -1,7 +1,7 @@
 /* What a timeline looks like and how it is worked, as ADP's timeline diagram is on every host (etalii.adp's
    timeline.md): time runs across, fitted to the timeline when it is first drawn and kept while it is changed, with a
    ruler at the bottom that says round times as often as there is room for; an element is a box from its begin to its
-   end on its row, in the colour of that row, a moment a diamond with its label over it, and a connection a line
+   end on its row, in the color of that row, a moment a diamond with its label over it, and a connection a line
    from the end of one element into the begin of what it leads to, level and upright with round corners, which goes
    around between the rows where that begins earlier. Behind them is a sheet, every other row a shade darker; no
    line is drawn for a time, which the ruler says.

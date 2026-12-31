@@ -36,7 +36,7 @@ export interface Looked {
 }
 
 export const DEGREES = 180 / Math.PI;
-export const cssColour = (element: Element, name: string, fallback: string): string =>
+export const cssColor = (element: Element, name: string, fallback: string): string =>
   getComputedStyle(element).getPropertyValue(name).trim() || fallback;
 
 export const visible = (object: Three.Object3D): boolean => {

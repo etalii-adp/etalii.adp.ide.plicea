@@ -11,7 +11,7 @@ import type { MessageForm } from '../document';
 import { WAYS } from './answer-pane';
 import { FORMS } from './pairs';
 
-const Coloured = ({ text }: { text: string }): VNode => (
+const Colored = ({ text }: { text: string }): VNode => (
   <>
     {pieces(text).map((one, at) =>
       one.is ? (
@@ -34,7 +34,7 @@ const Shows = ({ body, raw }: { body: Body; raw: boolean }): VNode =>
     )
   ) : (
     <pre class="nc-text">
-      <Coloured text={raw ? (body.text ?? '') : laidOut(body.text ?? '')} />
+      <Colored text={raw ? (body.text ?? '') : laidOut(body.text ?? '')} />
     </pre>
   );
 

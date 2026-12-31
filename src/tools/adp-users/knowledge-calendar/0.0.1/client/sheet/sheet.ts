@@ -12,7 +12,7 @@ import {
   sought,
   typed,
 } from '../../../../../../core/client/portal/tool/kit';
-import { COLOURS } from '../../format/colours';
+import { COLORS } from '../../format/colors';
 import type { CalendarDocument } from '../../document';
 import { daySaid, nowHere } from '../../disk/days';
 import { ICONS } from '../../format/icons';
@@ -27,11 +27,11 @@ type Given = Sheets<CalendarDocument>;
 const capital = (name: string): string => `${name.slice(0, 1).toUpperCase()}${name.slice(1)}`;
 const SWATCHES: PropSwatches['swatches'] = [
   ['', 'Standard', 'var(--accent)'],
-  ...COLOURS.map(name => [name, capital(name), `var(--${name})`] as const),
+  ...COLORS.map(name => [name, capital(name), `var(--${name})`] as const),
 ];
 
-/* the colours one can be picked of, for one entry or for several */
-const coloured = (ids: readonly string[], swatch: string | undefined, { change, locked }: Given): PropSwatches => ({
+/* the colors one can be picked of, for one entry or for several */
+const colored = (ids: readonly string[], swatch: string | undefined, { change, locked }: Given): PropSwatches => ({
   swatch: swatch ?? '',
   differs: swatch === undefined,
   swatches: SWATCHES,
@@ -121,7 +121,7 @@ export function sheetOf(
       [
         'Look',
         [
-          ['Colour', coloured([id], entry.colour ?? '', sheets)],
+          ['Color', colored([id], entry.colour ?? '', sheets)],
           [
             'Icon',
             sought(
@@ -153,6 +153,6 @@ export function sheetOf(
 export function severalOf(doc: DeepReadonly<CalendarDocument>, ids: readonly string[], sheets: Given): PropGroup[] {
   const all = doc.entries.filter(entry => ids.includes(entry.id));
   const colours = new Set(all.map(entry => entry.colour ?? ''));
-  const rows: PropRow[] = [['Colour', coloured(ids, colours.size === 1 ? [...colours][0] : undefined, sheets)]];
+  const rows: PropRow[] = [['Color', colored(ids, colours.size === 1 ? [...colours][0] : undefined, sheets)]];
   return [['Look', rows]];
 }

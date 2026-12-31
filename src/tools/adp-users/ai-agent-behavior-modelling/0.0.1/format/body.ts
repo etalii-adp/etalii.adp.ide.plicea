@@ -1,6 +1,6 @@
 /* The behavior tree of a Markdown file, as the standalone IDE's diagram etalii/agent-behavior-modelling reads it
    (etalii.adp definitions/diagrams/agent-behavior-modelling.md, "The file format"): the first bullet list under the
-   first heading whose text is Behavior or Behaviour, at any level and in any case, up to the next heading of that
+   first heading whose text is Behavior or Behavior, at any level and in any case, up to the next heading of that
    level or above. Each item is a node, written `- **<Keyword>:** <label>`; the items indented under it are its
    children, in order; the lines indented under it that are no items are its notes. A node is known by its place in
    the tree (1, 1.2, 1.2.1): nothing is written into the file to name it, because the agent reads everything that is.

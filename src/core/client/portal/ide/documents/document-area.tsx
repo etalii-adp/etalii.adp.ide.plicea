@@ -6,7 +6,7 @@ import { Tab, TabStrip } from '../../tool/kit/controls/tabs.tsx';
 import type { Item } from '../types';
 import type { WindowButton } from '../../../contract/page-parts';
 import { VIEWS, type View } from './views';
-import { tabIcon, tabColour } from './document-area-shared';
+import { tabIcon, tabColor } from './document-area-shared';
 
 /* The tabs of a group of the document area, each the shared Tab (tool/kit/controls/tabs.tsx) that every row of tabs is made
    of, in the shared TabStrip; the active group's row is #tabs. show gets the item of the tab that was clicked, close
@@ -46,7 +46,7 @@ export const Tabs = ({
           menu(tab, event.clientX, event.clientY);
         }}
       >
-        {ico(tabIcon(tab), tabColour(tab))}
+        {ico(tabIcon(tab), tabColor(tab))}
         <span class={'tab-name' + (tab.vcs ? ' nm v' + tab.vcs : '')}>{tab.name}</span>
         {shared(tab) ? (
           <span class="co-shared" data-shared={shared(tab)} title={`Shared, ${shared(tab)} taking part`}>
@@ -164,7 +164,7 @@ export const Crumbs = ({ path, show }: { path: readonly Item[]; show: (item: Ite
             show(crumb);
           }}
         >
-          {ico(tabIcon(crumb), tabColour(crumb))}
+          {ico(tabIcon(crumb), tabColor(crumb))}
           {crumb.name}
         </button>
       </>

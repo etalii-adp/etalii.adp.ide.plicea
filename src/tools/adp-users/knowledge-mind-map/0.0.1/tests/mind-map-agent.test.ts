@@ -89,7 +89,7 @@ test('what cannot be done is said, and nothing is changed', () => {
     /No node says "Nowhere"\. The nodes are:/,
   );
   assert.throws(() => run(START, 'add_node', { parent: 'why', text: ' ' }), /text is a text that is not empty/);
-  assert.throws(() => run(START, 'change_node', { node: 'why', colour: 'pink' }), /colour is one of/);
+  assert.throws(() => run(START, 'change_node', { node: 'why', colour: 'pink' }), /color is one of/);
   assert.throws(() => run(START, 'change_node', { node: 'Who', folded: true }), /no branches to fold/);
   assert.throws(() => run(START, 'remove_node', { node: 'topic' }), /central topic stays/);
   const twice = structuredClone(START);
@@ -108,7 +108,7 @@ test('the agent changes, folds and takes away a node', () => {
     },
     { text: 'Approach', folded: true, colour: '#aabbcc' },
   );
-  assert.equal(changed.said, 'Changed "How": it says "Approach", coloured #aabbcc, folded.');
+  assert.equal(changed.said, 'Changed "How": it says "Approach", colored #aabbcc, folded.');
   const removed = run(doc, 'remove_node', { node: 'Approach' });
   assert.deepEqual(texts(present(removed.document, 'removed.document'), 'r'), ['Why', 'Who']);
   assert.equal(removed.said, 'Took "Approach" away, with the 2 nodes under it.');
@@ -123,7 +123,7 @@ test('the agent imports a whole outline as one change, each node under its paren
       { text: 'Plan', key: 'plan' },
       { text: 'Week 1', parent: 'plan', note: 'Kick-off' },
       { text: 'Week 2', parent: 'plan', colour: 'green' },
-      { text: 'Bad colour', colour: 'sparkly' },
+      { text: 'Bad color', colour: 'sparkly' },
       { text: 'Lost', parent: 'nowhere' },
       { text: 'Team', parent: 'Launch' },
     ],
@@ -152,6 +152,6 @@ test('the agent imports a whole outline as one change, each node under its paren
     ).text,
     'Team',
   );
-  assert.match(done.said, /^Imported 4 nodes\. Refused 2 .*4: colour is one of .*; 5: No node says "nowhere"/);
-  assert.equal(JSON.stringify(doc).includes('Bad colour'), false, 'a node that is refused is not added');
+  assert.match(done.said, /^Imported 4 nodes\. Refused 2 .*4: color is one of .*; 5: No node says "nowhere"/);
+  assert.equal(JSON.stringify(doc).includes('Bad color'), false, 'a node that is refused is not added');
 });

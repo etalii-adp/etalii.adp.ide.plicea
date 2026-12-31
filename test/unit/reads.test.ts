@@ -244,7 +244,7 @@ test('a causal loop diagram is variables, the links between them and loops', () 
   );
 });
 
-test('a map view is layers with a name and a colour', () => {
+test('a map view is layers with a name and a color', () => {
   const right = {
     layers: [{ name: 'Feeders', colour: 'orange', data: 'an id', filter: 'load >= 80', hidden: false, labels: true }],
     at: [5.1, 52.1],

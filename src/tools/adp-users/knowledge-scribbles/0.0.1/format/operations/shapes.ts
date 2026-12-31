@@ -1,7 +1,7 @@
 /* Shapes, strokes and their looks as the document holds them, and adding one. */
 import {
   ALIGNS,
-  COLOUR_VALUE,
+  COLOR_VALUE,
   DASHES,
   DEFAULTS,
   FONTS,
@@ -32,8 +32,8 @@ import { nth } from '../../../../../../core/platform/present';
 
 /* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape or a memo is
    filled with, which can be nothing; of a connection line its route and what is drawn at its begin and at its end;
-   and how a text is written, where the colour of a label and a memo is its colour and a shape's and a line's own
-   text has a colour apart from the one of its line */
+   and how a text is written, where the color of a label and a memo is its color and a shape's and a line's own
+   text has a color apart from the one of its line */
 export interface Look {
   pen?: ScribblesPen | undefined;
   dash?: ScribblesDash | undefined;
@@ -75,9 +75,9 @@ export function objectId(objects: ReadonlyArray<{ id: string }>, make: () => str
   return id;
 }
 
-/* a colour a file may hold: one of the palette, or a value */
-const isColour = (colour: string): boolean =>
-  (PALETTE as readonly string[]).includes(colour) || COLOUR_VALUE.test(colour);
+/* a color a file may hold: one of the palette, or a value */
+const isColor = (colour: string): boolean =>
+  (PALETTE as readonly string[]).includes(colour) || COLOR_VALUE.test(colour);
 /* what of a look a file may hold; a key that holds anything else is as if it was not said */
 export function allowed(look: Look): Look {
   const said: Look = {};
@@ -93,10 +93,10 @@ export function allowed(look: Look): Look {
       said.size = size;
     }
   }
-  if (look.colour !== undefined && isColour(look.colour)) {
+  if (look.colour !== undefined && isColor(look.colour)) {
     said.colour = look.colour;
   }
-  if (look.fill !== undefined && (look.fill === NO_FILL || isColour(look.fill))) {
+  if (look.fill !== undefined && (look.fill === NO_FILL || isColor(look.fill))) {
     said.fill = look.fill;
   }
   if (look.route !== undefined && ROUTES.includes(look.route)) {
@@ -126,7 +126,7 @@ export function allowed(look: Look): Look {
   if (look.align !== undefined && ALIGNS.includes(look.align)) {
     said.align = look.align;
   }
-  if (look.textColour !== undefined && isColour(look.textColour)) {
+  if (look.textColour !== undefined && isColor(look.textColour)) {
     said.textColour = look.textColour;
   }
   return said;

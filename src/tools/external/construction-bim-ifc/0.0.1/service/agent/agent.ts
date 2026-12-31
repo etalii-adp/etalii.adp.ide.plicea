@@ -15,7 +15,7 @@ import { sharing } from './property-functions';
 export const agent: AgentForm<string> = {
   name: 'bim_model',
   about:
-    'A building information model in an IFC file: walls with doors and windows, slabs, roofs, columns, beams, stairs, rooms and furniture on storeys, with types, materials and property sets. It is parametric: a measure of an element or a type is a number, or a formula over the parameters of the project, and follows them. Lengths are metres, angles degrees against the clock, x to the right and y up on the plan. Make parameters and types first where measures repeat, then storeys, walls, their doors and windows, and the rest.',
+    'A building information model in an IFC file: walls with doors and windows, slabs, roofs, columns, beams, stairs, rooms and furniture on storeys, with types, materials and property sets. It is parametric: a measure of an element or a type is a number, or a formula over the parameters of the project, and follows them. Lengths are meters, angles degrees against the clock, x to the right and y up on the plan. Make parameters and types first where measures repeat, then storeys, walls, their doors and windows, and the rest.',
   read: text => text,
   write: text => text,
   describe: text => modelSaid(modelOf(text)),

@@ -14,7 +14,7 @@ const FIELDS: ReadonlyArray<readonly [string, string]> = [
   ['poet', 'Poet'],
   ['mutopiatitle', 'Mutopia title'],
   ['source', 'Source'],
-  ['license', 'Licence'],
+  ['license', 'License'],
 ];
 
 export const properties = (item: Item): PropGroup | false => {

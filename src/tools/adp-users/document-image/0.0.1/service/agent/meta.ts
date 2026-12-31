@@ -19,7 +19,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     examples: [{ x: 40, y: 0, width: 800, height: 600 }],
   },
   adjust_image: {
-    title: 'Adjust the colours of an image',
+    title: 'Adjust the colors of an image',
     effect: { does: 'changes', repeatable: false },
     examples: [{ brightness: 15, contrast: 10 }, { effect: 'greyscale' }],
   },

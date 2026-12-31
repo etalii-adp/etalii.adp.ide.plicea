@@ -7,7 +7,7 @@
 
    A formula has numbers, names, + - * / ^ and brackets, and the functions below. Beside the parameters it may name
    StoreyHeight, how high the storey of the element is up to the next one. How high a storey lies follows a formula over
-   the parameters alone. Lengths are metres. */
+   the parameters alone. Lengths are meters. */
 import type { Entity, Model } from '../model';
 import { propertySetsOf, removeProperty, setProperty } from '../properties';
 import { unitsOf } from '../schema/units';
@@ -182,7 +182,7 @@ export const renamedIn = (formula: string, from: string, to: string): string =>
 
 export interface Parameter {
   readonly name: string;
-  /** in metres where it is a length */
+  /** in meters where it is a length */
   readonly value: number;
   readonly length: boolean;
   /** without the = it is written with */

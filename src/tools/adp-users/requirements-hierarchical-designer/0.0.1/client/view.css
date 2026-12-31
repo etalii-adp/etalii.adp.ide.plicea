@@ -1,7 +1,7 @@
 /* What the Hierarchical requirement designer draws: the hierarchy surface of the standalone IDE (DESL section 7.7), with
-   its own style sheet kept as it is there, so the page looks and behaves the same. Its colours are the IDE's own, by
+   its own style sheet kept as it is there, so the page looks and behaves the same. Its colors are the IDE's own, by
    their names, given here under the names that sheet reads them by; its icons are those of Material Design Icons
-   (Apache-2.0), drawn as masks in the colour of the text. */
+   (Apache-2.0), drawn as masks in the color of the text. */
 .hs-surface,
 .hs-tokens {
   --color-bg: var(--bg);
@@ -41,7 +41,7 @@
 .hs-tokens * {
   box-sizing: border-box;
 }
-/* an icon, by its name: a square of the text's size in the text's colour */
+/* an icon, by its name: a square of the text's size in the text's color */
 .mdi::before {
   content: '';
   display: inline-block;
@@ -289,7 +289,7 @@
 
 /*
  * The hierarchy surface (DESL section 7.7, spec 029): one page of nested boxes in the Knowledge designer's looks
- * (FR-011). Every colour is a theme token, so both themes follow; the tags are the table's own `.table-option-tag`.
+ * (FR-011). Every color is a theme token, so both themes follow; the tags are the table's own `.table-option-tag`.
  */
 
 .hs-surface {
@@ -303,7 +303,7 @@
 }
 
 /* The trail goes on after the breadcrumbs of the document, in their row, and reads as they do: a chevron and a button
-   for each level, the one that is the page's left edge in the colour of the text (R10). */
+   for each level, the one that is the page's left edge in the color of the text (R10). */
 .hs-trail-separator,
 .hs-finding-line {
   color: var(--color-text-muted);
@@ -617,7 +617,7 @@
   margin-inline-start: 0;
 }
 
-/* A label's values, smaller than the text and centred in their shape, each label in a look of its own: a rounded tag
+/* A label's values, smaller than the text and centered in their shape, each label in a look of its own: a rounded tag
    written with `#`, a square badge, or a rounded status with a dot. */
 .hs-look {
   display: contents;
@@ -661,7 +661,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The bar of an outside change while a field is open (R10), in the text editors' conflict bar's colours. */
+/* The bar of an outside change while a field is open (R10), in the text editors' conflict bar's colors. */
 .hs-conflict {
   display: flex;
   gap: 0.6rem;
@@ -1035,7 +1035,7 @@
   border-color: var(--color-primary);
 }
 
-/* One that names nothing keeps its text as written, marked by a dashed border in the colour of an error. */
+/* One that names nothing keeps its text as written, marked by a dashed border in the color of an error. */
 .hs-reference-broken {
   border-style: dashed;
   border-color: var(--color-danger);
@@ -1225,7 +1225,7 @@
 }
 
 /* The two buttons at the right of the breadcrumbs, which open what narrows and what sorts the page: each says what is
-   applied, in the accent's colour while something is. */
+   applied, in the accent's color while something is. */
 .hs-header-tools {
   display: inline-flex;
   align-items: center;
@@ -1466,7 +1466,7 @@
 
 /* an option as a tag, and the editor of a list of options (table.css) */
 
-/* An option, as a rounded tag in its colour. One rule per name, each reading that name's theme token. */
+/* An option, as a rounded tag in its color. One rule per name, each reading that name's theme token. */
 .table-option-tag {
   display: inline-block;
   max-width: 100%;
@@ -1627,7 +1627,7 @@
   background: var(--color-surface-raised);
 }
 
-/* The options in columns of their own: every option's tag as wide as the widest, its name, its colour and its controls
+/* The options in columns of their own: every option's tag as wide as the widest, its name, its color and its controls
    lined up below each other. */
 .table-options-list {
   display: grid;
@@ -1661,7 +1661,7 @@
   min-width: 0;
 }
 
-/* The fields in the looks of the rest: the theme's border, surface and text, and its colour where they have the focus. */
+/* The fields in the looks of the rest: the theme's border, surface and text, and its color where they have the focus. */
 .table-options-line input,
 .table-options-add input {
   box-sizing: border-box;

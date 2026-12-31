@@ -37,7 +37,7 @@ const together = (
   const named = new Set(ids);
   return changed(doc, ids, object => {
     if (measure && isLabel(object)) {
-      return relabelled(object, by(sized(object, measure)) as ScribblesText, measure);
+      return relabeled(object, by(sized(object, measure)) as ScribblesText, measure);
     }
     const next = by(object);
     /* a memo whose box is another one is as high as its text needs in it */
@@ -51,7 +51,7 @@ const together = (
    another size its letters are as much larger or smaller, by what its height was scaled by or, where that stayed, its
    width, since a text is not stretched; never smaller or larger than a file holds. It lies about the middle the
    change gave it, as large as it measures then, and says no size: a label is as large as its text. */
-function relabelled(label: ScribblesText, next: ScribblesText, measure: Measure): ScribblesText {
+function relabeled(label: ScribblesText, next: ScribblesText, measure: Measure): ScribblesText {
   const [wide, high] = measure(label);
   const [width, height] = [next.width ?? 0, next.height ?? 0];
   const by = high > 0 && tenth(height) !== tenth(high) ? height / high : wide > 0 ? width / wide : 1;

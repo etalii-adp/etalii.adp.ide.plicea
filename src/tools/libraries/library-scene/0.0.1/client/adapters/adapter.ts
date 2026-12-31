@@ -166,10 +166,10 @@ const hex = (share: number): string =>
   Math.round(Math.max(0, Math.min(1, share)) * 255)
     .toString(16)
     .padStart(2, '0');
-/** A colour of three shares from 0 to 1 as #rrggbb. */
+/** A color of three shares from 0 to 1 as #rrggbb. */
 export const hexOf = (colour: readonly number[] | undefined): string =>
   colour && colour.length >= 3 ? `#${hex(colour[0] ?? 0)}${hex(colour[1] ?? 0)}${hex(colour[2] ?? 0)}` : '';
-/** The three shares of a colour written as #rgb or #rrggbb; nothing for anything else. */
+/** The three shares of a color written as #rgb or #rrggbb; nothing for anything else. */
 export function sharesOf(said: string): [number, number, number] | undefined {
   const text = said.trim().replace(/^#/, '');
   const full = /^[0-9a-fA-F]{3}$/.test(text)

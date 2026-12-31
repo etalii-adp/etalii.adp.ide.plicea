@@ -2,7 +2,7 @@
 
 An Analysis view for .NET code: it has SonarQube on your own computer read a .NET solution or project, runs its tests with their code coverage beside it, and shows what was found as one report that you filter, search and work through.
 
-It is a tool you add to the items you want to analyse: choose Add Tool > .NET Sonar analysis in the context menu of a .NET solution or a .NET project, and the item shows Analysis beside its other views. Remove Tool takes it away again. Each item keeps the tools added to it in its `.adp`, under `tools`.
+It is a tool you add to the items you want to analyze: choose Add Tool > .NET Sonar analysis in the context menu of a .NET solution or a .NET project, and the item shows Analysis beside its other views. Remove Tool takes it away again. Each item keeps the tools added to it in its `.adp`, under `tools`.
 
 ![The overview of the analysis of a .NET solution: the files as a heat map, what to do first, and the findings by severity, quality and rule](code-net-analysis-sonar.png)
 
@@ -13,8 +13,8 @@ It is a tool you add to the items you want to analyse: choose Add Tool > .NET So
 - See on the Overview how the code is doing at a glance: the quality gate, a heat map in which every file is a block, a pie of the severities, the qualities with their ratings, the rules most often broken, and how it went over the analyses.
 - Begin with What to do first: the tests that fail, then the worst findings that take the least time, then the files with the most lines no test runs. A click leads to the place.
 - Narrow the Findings by severity, quality, rule, tag, or to those that are new since the last analysis, and search them with the field at the right, which works on every page. The one you choose shows its code, why it matters and how it is fixed. Open the code goes to the line, and Copy gives you the finding, or the whole list, as text for an agent or a colleague.
-- Colour the heat map of the Files by findings, time to fix, complexity, duplicated lines or what is not covered, and click a folder to go into it.
-- See the Tests as blocks within their classes, coloured by result or by duration, with the message and the stack trace of one that fails.
+- Color the heat map of the Files by findings, time to fix, complexity, duplicated lines or what is not covered, and click a folder to go into it.
+- See the Tests as blocks within their classes, colored by result or by duration, with the message and the stack trace of one that fails.
 - See the Coverage as a heat map, and for each file the lines no test runs, each of which opens in the code.
 
 What SonarQube finds that is a blocker or high, the tests that fail and the errors of a build that fails are in the Problems too.
@@ -36,7 +36,7 @@ An analysis runs programs, so it needs Plicea on your own computer: the online v
 
 ## The agent
 
-The agent can run the analysis of an item the tool was added to, read its summary, list the findings and the files that are covered least, and have a rule explained. Ask it for example to put the findings of one severity right, and to analyse again to see that they are gone.
+The agent can run the analysis of an item the tool was added to, read its summary, list the findings and the files that are covered least, and have a rule explained. Ask it for example to put the findings of one severity right, and to analyze again to see that they are gone.
 
 ## Where it got its ideas
 

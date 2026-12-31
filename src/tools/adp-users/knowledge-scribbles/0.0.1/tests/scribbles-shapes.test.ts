@@ -1,5 +1,5 @@
 /* A shape as it is drawn (spec 100, FR-017): the forms of its primitive at the size of its box, with a line that is as
-   wide at every size, a fill that can be none, and the colour, size and stroke type of its line. */
+   wide at every size, a fill that can be none, and the color, size and stroke type of its line. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ScribblesShape } from '../document';
@@ -39,7 +39,7 @@ test('the line of a shape is as wide at every size, and its corners are as round
   assert.deepEqual(large?.forms[0]?.form, { is: 'rect', x: 0, y: 0, width: 2000, height: 1000, rx: 180 });
 });
 
-test('a shape has its fill, of the palette or a value, its line colour, its size and its stroke type', () => {
+test('a shape has its fill, of the palette or a value, its line color, its size and its stroke type', () => {
   const look = shapeLook(shape('basic/ellipse', { fill: 'yellow', colour: 'blue', size: 6, dash: 'dashed' }));
   assert.deepEqual(look, {
     colour: 'var(--blue)',
@@ -53,7 +53,7 @@ test('a shape has its fill, of the palette or a value, its line colour, its size
   assert.equal(shapeLook(shape('basic/ellipse', { dash: 'dotted', size: 4 }))?.dashes, dashesOf('dotted', 4, 'round'));
 });
 
-test('a form takes the fill of its shape, its line colour as its fill, or no fill, as its primitive says', () => {
+test('a form takes the fill of its shape, its line color as its fill, or no fill, as its primitive says', () => {
   /* a warning: its triangle, the line in it, and the dot under the line */
   const warning = shapeLook(shape('symbols/warning', { fill: 'yellow', colour: 'red' }));
   assert.deepEqual(
@@ -74,7 +74,7 @@ test('a form takes the fill of its shape, its line colour as its fill, or no fil
       ['ellipse', 'var(--fg)'],
     ],
   );
-  /* with no fill only what is filled with the line colour is filled */
+  /* with no fill only what is filled with the line color is filled */
   assert.deepEqual(
     shapeLook(shape('symbols/lock'))?.forms.map(part => part.fill),
     ['none', 'none', 'var(--fg)'],

@@ -14,7 +14,7 @@
 
    And the same for a Scribbles document, which is one file `<name>.adp` with every object on a line of its own: ten
    tries in which each of the two adds a stroke and a shape to the same drawing, which is what spec 100 counts
-   (SC-003). Then one moves a shape while the other recolours a connection line that is on it, which are two lines of
+   (SC-003). Then one moves a shape while the other recolors a connection line that is on it, which are two lines of
    the file and merge (SC-004). And once the two each move the same object, which gives the error that names the object
    and both lines.
 
@@ -788,9 +788,9 @@ console.log(
 );
 
 /* A shape and a connection line that is on it (spec 100, FR-006 and SC-004; research R11): one person moves the shape
-   and the other recolours the line. A line names the shape and the anchor point its end is on and is not written
+   and the other recolors the line. A line names the shape and the anchor point its end is on and is not written
    again when the shape moves, so the two changed different lines of the file: git merges them, and the drawing reads
-   without an error, with the shape where it was moved to and the line in its colour, on the shape still. */
+   without an error, with the shape where it was moved to and the line in its color, on the shape still. */
 let tied = !union;
 if (union) {
   const said = [];
@@ -824,7 +824,7 @@ if (union) {
       said.push(`the change of ${who} is not one line of the file: ${changed}`);
     }
     must(clones[who], 'add', '--all');
-    must(clones[who], 'commit', '--quiet', '-m', who === 'one' ? 'The shape, moved' : 'The line, recoloured');
+    must(clones[who], 'commit', '--quiet', '-m', who === 'one' ? 'The shape, moved' : 'The line, recolored');
   }
   must(clones.one, 'push', '--quiet', origin, 'main');
   must(clones.two, 'fetch', '--quiet', 'origin');
@@ -845,7 +845,7 @@ if (union) {
       said.push('the shape is not where it was moved to');
     }
     if (line?.colour !== 'red') {
-      said.push('the line does not have its colour');
+      said.push('the line does not have its color');
     }
     if (line?.from.object !== on.id || line?.from.anchor !== 'right') {
       said.push('the line is not on the shape');
@@ -863,7 +863,7 @@ if (union) {
     must(clones.one, 'pull', '--quiet', '--ff-only', origin, 'main');
   }
   tied = said.length === 0;
-  console.log(`${tied ? 'good' : 'NOT GOOD'}  a shape that is moved and a line on it that is recoloured`);
+  console.log(`${tied ? 'good' : 'NOT GOOD'}  a shape that is moved and a line on it that is recolored`);
   for (const problem of said) {
     console.log(`          ${problem}`);
   }

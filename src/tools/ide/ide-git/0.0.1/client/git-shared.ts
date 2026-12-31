@@ -43,8 +43,8 @@ export interface LogRow {
   when: string;
   labels: readonly RefLabel[];
   selected: boolean;
-  /* the repository it is of, where the log has the commits of several: its name, its colour, and whether the name
-     shows beside the stripe in that colour, in a column as wide as the longest of the names, in letters */
+  /* the repository it is of, where the log has the commits of several: its name, its color, and whether the name
+     shows beside the stripe in that color, in a column as wide as the longest of the names, in letters */
   root?: { name: string; colour: string; named: boolean; letters: number };
 }
 

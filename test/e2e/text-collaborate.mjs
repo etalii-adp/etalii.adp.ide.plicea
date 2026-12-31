@@ -1,5 +1,5 @@
 /* Collaborate on a Markdown document and an HTML document (etalii.adp spec 107, phase 3): a host in the online version and a
-   guest, each in a browser context of its own, connected through the tests' signalling relay on the loopback. The
+   guest, each in a browser context of its own, connected through the tests' signaling relay on the loopback. The
    host starts from the Collaborate button of the bar; the guest joins and sees the document as the host has it; a word
    the guest types shows at the host and one the host types at the guest, and two people typing in different blocks at
    once both keep what they typed, fifty characters each typed in one paragraph at once are all kept, and the guest's Undo takes back only its own; each sees the other's caret, with its name; the host deleting the paragraph a guest's caret is in leaves both alike and the guest typing on; a guest who may only look cannot type, and is told why; and the host's own text keeps all that was typed.

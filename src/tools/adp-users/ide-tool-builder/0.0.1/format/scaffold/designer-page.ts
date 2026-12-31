@@ -10,7 +10,7 @@ export const viewWith = ({ View }: { View: (shown: Shown<ToolDocument>) => VNode
     host.shell.editor<ToolDocument>({
       View,
       empty: emptyDocument,
-      offers: [{ title: @Q_NAME@, entries: [{ id: 'entry', label: 'Entry', icon: '@ICON@', colour: '@COLOUR@' }] }],
+      offers: [{ title: @Q_NAME@, entries: [{ id: 'entry', label: 'Entry', icon: '@ICON@', colour: '@COLOR@' }] }],
       /* what the Toolbox adds; the id it answers is the entry that is chosen then */
       add: doc => addEntry(doc, 'New entry').id,
       selection: {
@@ -117,7 +117,7 @@ export const View = ({ doc, picked, pick, change, locked }: Shown<ToolDocument>)
 export const view = viewWith({ View });
 `;
 
-export const STYLE = `/* How the page of @NAME@ looks: every colour is one of Plicea's own (src/core/client/portal/css/tokens.css), so that it is
+export const STYLE = `/* How the page of @NAME@ looks: every color is one of Plicea's own (src/core/client/portal/css/tokens.css), so that it is
    right in the light and the dark theme, and every class begins with the tool's id. */
 .@TOOL@ {
   overflow: auto;

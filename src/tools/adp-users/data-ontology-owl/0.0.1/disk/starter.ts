@@ -26,14 +26,14 @@ export const newExampleFile = (name = 'Ontology'): string => {
     rdfs:subClassOf :Agent ;
     rdfs:label "Person"@en .
 
-:Organisation a owl:Class ;
+:Organization a owl:Class ;
     rdfs:subClassOf :Agent ;
     owl:disjointWith :Person ;
-    rdfs:label "Organisation"@en .
+    rdfs:label "Organization"@en .
 
 :worksFor a owl:ObjectProperty ;
     rdfs:domain :Person ;
-    rdfs:range :Organisation ;
+    rdfs:range :Organization ;
     rdfs:label "works for"@en .
 
 :name a owl:DatatypeProperty , owl:FunctionalProperty ;

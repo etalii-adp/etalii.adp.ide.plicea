@@ -1,6 +1,6 @@
 # Mind map
 
-A diagram of ideas that branch out from one topic, each branch in its own colour.
+A diagram of ideas that branch out from one topic, each branch in its own color.
 
 ![Smart charging in the middle with its branches to both sides](mind-map.png)
 

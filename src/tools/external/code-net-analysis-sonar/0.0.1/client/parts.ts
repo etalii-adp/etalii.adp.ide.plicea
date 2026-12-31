@@ -1,10 +1,10 @@
-/* What the panels of the Analysis view say of a file, a folder, a test and a finding, and the icons and colours they
-   are told by (parts.tsx draws them). A colour never tells something alone: the icon and the word are beside it. */
+/* What the panels of the Analysis view say of a file, a folder, a test and a finding, and the icons and colors they
+   are told by (parts.tsx draws them). A color never tells something alone: the icon and the word are beside it. */
 import type { FindingSeverity } from '../format/report';
 import { SEVERITY_SAID, tookSaid } from '../format/report';
 import { fileNameOf } from '../format/query';
 import type { Part, Said } from './graph';
-import { heatColour, heatOf } from './graph';
+import { heatColor, heatOf } from './graph';
 import type { Branch } from './layout';
 import { METRICS, metricOf, metricSaid, type FileRow, type Metric, type TestRow, type AnalysisView } from './opened';
 import { namesIn } from '../../../../../core/platform/fields';
@@ -44,11 +44,11 @@ export const outcomeParts = (tests: readonly TestRow[]): Part[] =>
 /* the hottest a file is in a metric, which the shades of the heat map go up to; a part of 100 goes up to all of it */
 export const mostOf = (files: readonly FileRow[], metric: Metric): number =>
   metric === 'uncovered' ? 100 : files.reduce((most, one) => Math.max(most, one[metric]), 0);
-export const fileColour =
+export const fileColor =
   (metric: Metric, most: number) =>
   (of: Branch<FileRow>): string =>
-    heatColour(heatOf(metricOf(of.leaves, metric), most));
-/** What the heat map of the files says of a block under the pointer, the metric it is coloured by first. */
+    heatColor(heatOf(metricOf(of.leaves, metric), most));
+/** What the heat map of the files says of a block under the pointer, the metric it is colored by first. */
 export function fileSaid(of: Branch<FileRow>, metric: Metric, isCovered: boolean): Said {
   const rows = namesIn(METRICS)
     .filter(one => one !== 'uncovered' || isCovered)
@@ -71,10 +71,10 @@ const isWorst = (of: Branch<TestRow>): string =>
 export const testOutcome = (of: Branch<TestRow>): readonly [icon: string, colour: string, said: string] =>
   outcomeOf(isWorst(of));
 const timeOf = (of: Branch<TestRow>): number => of.leaves.reduce((most, one) => Math.max(most, one.test.ms), 0);
-export const testColour =
+export const testColor =
   (byTime: boolean, slowest: number) =>
   (of: Branch<TestRow>): string =>
-    byTime ? heatColour(heatOf(timeOf(of), slowest)) : `color-mix(in srgb, ${testOutcome(of)[1]} 34%, var(--editor))`;
+    byTime ? heatColor(heatOf(timeOf(of), slowest)) : `color-mix(in srgb, ${testOutcome(of)[1]} 34%, var(--editor))`;
 export const testBlockName = (of: Branch<TestRow>): string =>
   isTestLeaf(of) ? (of.leaves[0]?.label ?? of.name) : of.name.replaceAll('/', '.');
 /** What the heat map of the tests says of a block under the pointer: how a test went, or those of a class or folder. */

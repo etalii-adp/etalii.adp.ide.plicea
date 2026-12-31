@@ -37,16 +37,16 @@ export const shifted = (one: Placed, x: number, y: number): Placed => ({
   ...one,
   box: { ...one.box, x: one.box.x + x, y: one.box.y + y },
 });
-/* a colour by the names both formats know, else as CSS reads it; undefined for one that shows nothing */
-const COLOUR = /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+)$/i;
-/** A colour of a report as a page draws it: undefined where it is none or shows nothing. */
-export function colourOf(said: string | undefined): string | undefined {
+/* a color by the names both formats know, else as CSS reads it; undefined for one that shows nothing */
+const COLOR = /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+)$/i;
+/** A color of a report as a page draws it: undefined where it is none or shows nothing. */
+export function colorOf(said: string | undefined): string | undefined {
   const text = said?.trim() ?? '';
-  if (!COLOUR.test(text) || /^(?:transparent|none|notset)$/i.test(text)) {
+  if (!COLOR.test(text) || /^(?:transparent|none|notset)$/i.test(text)) {
     return undefined;
   }
   /* RDL writes how much shows through first, CSS last */
   return text.length === 9 ? `#${text.slice(3)}${text.slice(1, 3)}` : text;
 }
-/** Whether a text can be read as a colour. */
-export const isColour = (said: string): boolean => COLOUR.test(said.trim());
+/** Whether a text can be read as a color. */
+export const isColor = (said: string): boolean => COLOR.test(said.trim());

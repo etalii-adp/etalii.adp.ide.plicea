@@ -11,7 +11,7 @@ import { ignored } from '../../../../../log';
 import { Refused } from '../../../../../storage/backend';
 import type { Listed, Placed, Workspace } from '../../shared';
 import { DEFAULT_WORKSPACE } from '../../../admin/data-folder';
-import { BADGE_COLOURS, initialsOf } from '../../../../../storage/text';
+import { BADGE_COLORS, initialsOf } from '../../../../../storage/text';
 import { nth, present } from '../../../../../platform/present';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import {
@@ -199,7 +199,7 @@ export function makeProjectPlaces(workspace: Workspace): ProjectPlacesParts {
     const listed: Listed = kept.projects.find(project => project.id === at.id) ?? {
       id: at.id,
       name: at.name,
-      colour: nth(BADGE_COLOURS, kept.projects.length % BADGE_COLOURS.length),
+      colour: nth(BADGE_COLORS, kept.projects.length % BADGE_COLORS.length),
       repository: at.repository,
       root: at.root,
     };
@@ -231,7 +231,7 @@ export function makeProjectPlaces(workspace: Workspace): ProjectPlacesParts {
               kept.projects.push({
                 id: at.id,
                 name: at.name,
-                colour: nth(BADGE_COLOURS, kept.projects.length % BADGE_COLOURS.length),
+                colour: nth(BADGE_COLORS, kept.projects.length % BADGE_COLORS.length),
                 repository: at.repository,
                 root: at.root,
               });

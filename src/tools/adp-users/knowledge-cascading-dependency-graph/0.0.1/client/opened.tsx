@@ -1,7 +1,7 @@
 /* What a cascading dependency graph looks like and what a person does on it. An element is a rounded box that holds,
    in its middle, the large circle of its state above its name: green, yellow or red, worked out from its inputs
    whenever the graph is another (cascade.ts). A dependency is a line from the element that is the input to the element
-   that depends on it, where its arrowhead is, in the colour of the input's state, so that what is red shows where it
+   that depends on it, where its arrowhead is, in the color of the input's state, so that what is red shows where it
    cascades to.
 
    Pressing the circle of an element makes it critical, or no longer critical. An element has an anchor on each side:
@@ -33,17 +33,17 @@ import {
   Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, colourOf } from './opened';
+import { viewWith, colorOf } from './opened';
 import { useCascading } from './use-cascading';
 import { namesIn } from '../../../../../core/platform/fields';
 import { nth } from '../../../../../core/platform/present';
 
-/* the arrowheads of the dependencies, filled in the colour of their line */
+/* the arrowheads of the dependencies, filled in the color of their line */
 const Heads = (): VNode => (
   <defs>
     {namesIn(STATES).map(state => (
       <marker id={`cdg-${state}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-        <path d="M0 0L8 4L0 8z" style={`fill:${colourOf(state)};stroke:none`} />
+        <path d="M0 0L8 4L0 8z" style={`fill:${colorOf(state)};stroke:none`} />
       </marker>
     ))}
   </defs>
@@ -181,7 +181,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
                   <path
                     key={one.id || 'd' + i}
                     class={'cdg-line' + (on ? ' on' : '') + (findingOf.has(`d.${i}`) ? ' cdg-warning' : '')}
-                    style={on ? undefined : `color:${colourOf(state)}`}
+                    style={on ? undefined : `color:${colorOf(state)}`}
                     marker-end={on ? 'url(#ar-on)' : `url(#cdg-${state})`}
                     d={line.d}
                   />
@@ -219,7 +219,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
                   data-move={`e.${i}`}
                   data-element={i}
                   data-item={element.id}
-                  style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${BOX.width}px;height:${BOX.height}px;color:${colourOf(worked.state)}`}
+                  style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${BOX.width}px;height:${BOX.height}px;color:${colorOf(worked.state)}`}
                   onPointerDown={pressElement(i)}
                 >
                   <div

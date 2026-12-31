@@ -218,7 +218,7 @@ test('the agent sets the text modes, and adds, changes and takes away notes', ()
   assert.equal(nth(present(doc.notes, 'doc.notes'), 0).text, '- [x] Ask');
   assert.equal(nth(present(doc.notes, 'doc.notes'), 0).width, 300);
   assert.throws(() => run(doc, 'change_note', { note: note.id }), /Say what to change/);
-  assert.throws(() => run(doc, 'change_note', { note: note.id, colour: 'pink' }), /colour is one of/);
+  assert.throws(() => run(doc, 'change_note', { note: note.id, colour: 'pink' }), /color is one of/);
   assert.throws(() => run(doc, 'change_note', { note: note.id, width: 20 }), /width is from/);
   assert.throws(() => run(doc, 'remove_note', { note: 'nope' }), /No note has the id "nope"/);
   doc = present(

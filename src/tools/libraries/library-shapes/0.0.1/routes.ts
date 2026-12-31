@@ -362,7 +362,7 @@ export function routed(route: RouteName, from: RouteEnd, to: RouteEnd, routing: 
 }
 
 /* What is drawn at an end of a line: a path with its point where the end is, lying back along a line that comes from
-   the left; whether it is filled with the colour of the line; and how far the line is drawn short of the end, so
+   the left; whether it is filled with the color of the line; and how far the line is drawn short of the end, so
    that it does not show within a mark that is closed. It is larger with a thicker line. */
 export interface Mark {
   d: string;

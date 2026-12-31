@@ -11,7 +11,7 @@ import {
 } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import {
   ALIGNS,
-  COLOUR_VALUE,
+  COLOR_VALUE,
   DASHES,
   DEFAULTS,
   FONTS,
@@ -59,9 +59,9 @@ const within = (node: Node | null | undefined, what: string, [least, most]: read
     ? value
     : fail(`${what} is ${value}, and is at least ${least} and at most ${most}.`);
 };
-const colourOf = (node: Node | null | undefined, what: string, orNone = false): string => {
+const colorOf = (node: Node | null | undefined, what: string, orNone = false): string => {
   const value = text(node, what);
-  return (PALETTE as readonly string[]).includes(value) || COLOUR_VALUE.test(value) || (orNone && value === NO_FILL)
+  return (PALETTE as readonly string[]).includes(value) || COLOR_VALUE.test(value) || (orNone && value === NO_FILL)
     ? value
     : fail(
         `${what} is "${value}", and is one of ${PALETTE.join(', ')}${orNone ? `, ${NO_FILL}` : ''} or a value as "#rrggbb" in lower case.`,
@@ -120,7 +120,7 @@ function boxOf(
   }
   return box;
 }
-/* how a line is drawn: its size, its stroke type and its colour, where they are not the default */
+/* how a line is drawn: its size, its stroke type and its color, where they are not the default */
 function lookOf(found: Keys, what: string): { size?: number; dash?: ScribblesStroke['dash']; colour?: string } {
   const look: ReturnType<typeof lookOf> = {};
   if (found.has('size')) {
@@ -136,7 +136,7 @@ function lookOf(found: Keys, what: string): { size?: number; dash?: ScribblesStr
     }
   }
   if (found.has('colour')) {
-    const colour = colourOf(found.get('colour'), `${what}, colour`);
+    const colour = colorOf(found.get('colour'), `${what}, colour`);
     if (colour !== DEFAULTS.colour) {
       look.colour = colour;
     }
@@ -186,7 +186,7 @@ function wordsOf(found: Keys, what: string, own: boolean): ScribblesWords {
     }
   }
   if (own && found.has('textColour')) {
-    const colour = colourOf(found.get('textColour'), `${what}, textColour`);
+    const colour = colorOf(found.get('textColour'), `${what}, textColour`);
     if (colour !== DEFAULTS.colour) {
       words.textColour = colour;
     }
@@ -286,7 +286,7 @@ export function objectOf(
       fail(`${what}, primitive is "${shape.primitive}", and names a primitive as <group>/<id>.`);
     }
     if (all.has('fill')) {
-      const fill = colourOf(all.get('fill'), `${what}, fill`, true);
+      const fill = colorOf(all.get('fill'), `${what}, fill`, true);
       if (fill !== DEFAULTS.fill) {
         shape.fill = fill;
       }
@@ -335,13 +335,13 @@ export function objectOf(
     if (form !== 'memo') {
       fail(`${what} has a fill, which only a memo has.`);
     }
-    const fill = colourOf(all.get('fill'), `${what}, fill`, true);
+    const fill = colorOf(all.get('fill'), `${what}, fill`, true);
     if (fill !== DEFAULTS.fill) {
       label.fill = fill;
     }
   }
   if (all.has('colour')) {
-    const colour = colourOf(all.get('colour'), `${what}, colour`);
+    const colour = colorOf(all.get('colour'), `${what}, colour`);
     if (colour !== DEFAULTS.colour) {
       label.colour = colour;
     }

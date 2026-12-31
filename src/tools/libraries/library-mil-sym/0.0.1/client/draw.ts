@@ -66,7 +66,7 @@ export const letterOf = (lib: Library, key: string): string => {
     return key;
   }
 };
-/* A tactical graphic that mil-sym-ts draws from its places and measures in metres rather than from its places alone
+/* A tactical graphic that mil-sym-ts draws from its places and measures in meters rather than from its places alone
    (its draw rule): a circle around one place (a radius), rings around it (a radius each, as a range fan), a rectangle
    around it (a length and width, turned), an ellipse around it (two axes, turned), a rectangle along two places (a width), a corridor along a line (a width),
    and a sector of rings (ranges and azimuths). Without its measures mil-sym-ts draws nothing of it. */
@@ -125,21 +125,21 @@ export const keysOf = (lib: Library, modifiers: Readonly<Record<string, string>>
   return map;
 };
 
-/* The colour of a control measure (a tactical graphic) by its standard identity, the colours of the affiliations of
+/* The color of a control measure (a tactical graphic) by its standard identity, the colors of the affiliations of
    symbol.army's table (Peter, 2026-12-15, https://www.symbol.army/doc/en/options/symbol-format-1-point/): friend,
    assumed friend and their exercises light blue; hostile, suspect, joker and faker light red; neutral and exercise
    neutral light green; unknown, pending and their exercises light yellow. Obstacles too, which mil-sym-ts would keep in
-   its own green whatever they are. None for a symbol that is no control measure, which keeps the colours of its own. */
-export const GRAPHIC_COLOURS = {
+   its own green whatever they are. None for a symbol that is no control measure, which keeps the colors of its own. */
+export const GRAPHIC_COLORS = {
   friend: '#80E0FF',
   hostile: '#FF8080',
   neutral: '#AAFFAA',
   unknown: '#FFFF80',
 } as const;
-/* the green mil-sym-ts draws an obstacle in, whatever colour it is given (AffiliationColors.ObstacleGreen) */
+/* the green mil-sym-ts draws an obstacle in, whatever color it is given (AffiliationColors.ObstacleGreen) */
 export const OBSTACLE_GREEN = '#00FF00';
-/** The line colour of a control measure by its numeric code (30 or 20 digits), as GRAPHIC_COLOURS says. */
-export function graphicColour(lib: Library, drawn: string): string | undefined {
+/** The line color of a control measure by its numeric code (30 or 20 digits), as GRAPHIC_COLORS says. */
+export function graphicColor(lib: Library, drawn: string): string | undefined {
   const ids = lib.SymbolID;
   if (ids.getSymbolSet(drawn) !== ids.SymbolSet_ControlMeasure) {
     return undefined;
@@ -147,14 +147,14 @@ export function graphicColour(lib: Library, drawn: string): string | undefined {
   switch (ids.getAffiliation(drawn)) {
     case ids.StandardIdentity_Affiliation_Friend:
     case ids.StandardIdentity_Affiliation_AssumedFriend:
-      return GRAPHIC_COLOURS.friend;
+      return GRAPHIC_COLORS.friend;
     case ids.StandardIdentity_Affiliation_Hostile_Faker:
     case ids.StandardIdentity_Affiliation_Suspect_Joker:
-      return GRAPHIC_COLOURS.hostile;
+      return GRAPHIC_COLORS.hostile;
     case ids.StandardIdentity_Affiliation_Neutral:
-      return GRAPHIC_COLOURS.neutral;
+      return GRAPHIC_COLORS.neutral;
     default:
-      return GRAPHIC_COLOURS.unknown;
+      return GRAPHIC_COLORS.unknown;
   }
 }
 

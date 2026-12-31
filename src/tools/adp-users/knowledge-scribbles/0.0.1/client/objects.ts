@@ -6,7 +6,7 @@ import {
   type ScribblesDash,
   type ScribblesPen,
   DEFAULTS,
-  COLOUR_VALUE,
+  COLOR_VALUE,
   type ScribblesWords,
   type ScribblesAlign,
   NO_FILL,
@@ -29,7 +29,7 @@ import {
   type Tip,
   markOf,
 } from '../../../../libraries/library-shapes/0.0.1/public';
-import { colourOf, writtenAs, type Written } from './objects/letters';
+import { colorOf, writtenAs, type Written } from './objects/letters';
 import { useRef, useLayoutEffect, useMemo } from 'preact/hooks';
 
 /* where an object is and how far it is turned about the middle of its box */
@@ -86,15 +86,15 @@ export const untold = (event: Event): void => {
   event.stopPropagation();
 };
 
-/* What the background of a memo is drawn as: nothing for none, a value as it was chosen, and a colour of the palette
-   as a tint of it on the surface, so that what the memo says is read on it in both themes whatever colour it is
+/* What the background of a memo is drawn as: nothing for none, a value as it was chosen, and a color of the palette
+   as a tint of it on the surface, so that what the memo says is read on it in both themes whatever color it is
    written in. */
 export const memoBack = (fill: string | undefined): string | undefined => {
   const name = fill ?? DEFAULTS.fill;
   if (name === NO_FILL) {
     return undefined;
   }
-  return COLOUR_VALUE.test(name) ? name : `color-mix(in srgb, ${colourOf(name)} 30%, var(--editor))`;
+  return COLOR_VALUE.test(name) ? name : `color-mix(in srgb, ${colorOf(name)} 30%, var(--editor))`;
 };
 
 /* How a shape looks: the forms of its primitive at the size of its box, each with what it is filled with, and the
@@ -110,19 +110,19 @@ export interface ShapeLook {
 
 export const NONE = 'none';
 
-/* what a form is filled with: the fill of its shape, which can be none, the colour of its line, or nothing */
+/* what a form is filled with: the fill of its shape, which can be none, the color of its line, or nothing */
 export const filled = (form: DeepReadonly<Form>, fill: string, colour: string): string =>
   form.is === 'line' || form.paint === 'none' ? NONE : form.paint === 'line' ? colour : fill;
 
-/* How a shape of a scribble is drawn: its outline, size and colours, or nothing where it is of no known primitive. */
+/* How a shape of a scribble is drawn: its outline, size and colors, or nothing where it is of no known primitive. */
 export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | undefined {
   const primitive = primitiveOf(shape.primitive);
   if (!primitive) {
     return undefined;
   }
   const width = shape.size ?? DEFAULTS.size;
-  const colour = colourOf(shape.colour);
-  const fill = (shape.fill ?? DEFAULTS.fill) === NO_FILL ? NONE : colourOf(shape.fill);
+  const colour = colorOf(shape.colour);
+  const fill = (shape.fill ?? DEFAULTS.fill) === NO_FILL ? NONE : colorOf(shape.fill);
   return {
     colour,
     width,
@@ -137,7 +137,7 @@ export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | unde
 /* how large a primitive is drawn where the Toolbox offers it, at most: so wide and so high */
 export const SKETCH = [22, 16] as const;
 
-/* What a connection line is drawn with (FR-020, FR-022, FR-023): its colour, the width of its line and its dash
+/* What a connection line is drawn with (FR-020, FR-022, FR-023): its color, the width of its line and its dash
    pattern, the path of its route from where its ends are now, the middle of that route, and what is drawn at its
    begin and at its end, each a path that is put where the end is and turned the way the line points there. */
 export interface LineLook {
@@ -149,9 +149,9 @@ export interface LineLook {
   marks: Array<{ at: 'begin' | 'end'; d: string; fill: string; placed: string }>;
 }
 
-/* How a line of a scribble is drawn: its route among the other objects, its colour, width and marks at its ends. */
+/* How a line of a scribble is drawn: its route among the other objects, its color, width and marks at its ends. */
 export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineLook {
-  const colour = colourOf(line.colour);
+  const colour = colorOf(line.colour);
   const width = line.size ?? DEFAULTS.size;
   const route = routeOf(line, among);
   const marks: LineLook['marks'] = [];
@@ -307,7 +307,7 @@ export function useStroke({ stroke }: { stroke: DeepReadonly<ScribblesStroke> })
   const width = (stroke.size ?? DEFAULTS.size) * look.times;
   const dash = stroke.dash ?? DEFAULTS.dash;
   const dashes = dashesOf(dash, width, look.ends);
-  const colour = colourOf(stroke.colour);
+  const colour = colorOf(stroke.colour);
   const marks = { 'data-el': stroke.id, 'data-type': 'stroke', 'data-pen': pen, 'data-dash': dash };
   return { stroke, look, width, dash, dashes, colour, marks };
 }

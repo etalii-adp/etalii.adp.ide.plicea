@@ -60,7 +60,7 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   const written = present(project.content.text(risks), 'project.content.text(risks)');
   await project.solution.rename(risks, 'Open risks');
   await project.solution.setIcon(risks, 'shield');
-  await project.solution.setColour(risks, 'red');
+  await project.solution.setColor(risks, 'red');
   const now = (await project.content.again(risks)).text;
   assert.ok(
     now.startsWith(
@@ -69,8 +69,8 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
     now.slice(0, 140),
   );
   assert.equal(risks.colour, 'red');
-  await assert.rejects(project.solution.setColour(risks, 'pink'), /An icon cannot be pink\./);
-  await project.solution.setColour(risks, '');
+  await assert.rejects(project.solution.setColor(risks, 'pink'), /An icon cannot be pink\./);
+  await project.solution.setColor(risks, '');
   assert.equal(risks.colour, undefined);
   assert.equal(now.split('\n').slice(5).join('\n'), written.split('\n').slice(3).join('\n'));
   assert.doesNotMatch(await level(), /name: "Open risks"|icon: shield/);

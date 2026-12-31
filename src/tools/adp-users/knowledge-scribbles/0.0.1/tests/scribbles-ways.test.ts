@@ -1,7 +1,7 @@
 /* The ways to work on a drawing and what is chosen for what is drawn next
    (src/tools/adp-users/knowledge-scribbles/0.0.1/client/ways.ts): Select, the five pens and the two erasers, and a connection
    line of each route, a label and a memo, of which a window has the pen until another is chosen; for each pen the
-   stroke type, the size and the colour it draws with, for a line what is at its begin and at its end beside those,
+   stroke type, the size and the color it draws with, for a line what is at its begin and at its end beside those,
    for the area eraser how large its circle is, and for a label and a memo how they are written. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -92,7 +92,7 @@ test('the ways are Select, the five pens and the two erasers in one group, a con
   assert.ok(![SELECT, 'pen', 'line', 'line:', 'line:wavy'].some(isLine));
 });
 
-test('a connection line is drawn with what is at its begin and at its end, a stroke type, a size and a colour, which are those of every route and which the file may hold', () => {
+test('a connection line is drawn with what is at its begin and at its end, a stroke type, a size and a color, which are those of every route and which the file may hold', () => {
   const window = unchosen();
   assert.equal(chooseWay(window, 'line:curve'), true);
   assert.equal(window.way, 'line:curve');
@@ -145,7 +145,7 @@ test('a window has the pen until another way is chosen, and a way that is none i
   assert.equal(unchosen().way, 'pen');
 });
 
-test('each pen draws with a stroke type, a size and a colour of its own, which the file may hold', () => {
+test('each pen draws with a stroke type, a size and a color of its own, which the file may hold', () => {
   const window = unchosen();
   assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
   for (const pen of PENS) {
@@ -227,7 +227,7 @@ test('the two erasers are ways: the stroke eraser has a circle of one size, and 
   assert.equal(eraserOf(unchosen(), AREA_ERASER)?.size, 24);
 });
 
-test('a label and a memo are ways: both are written with a font, a size of the letters, a weight, upright or italic, an alignment and a colour, the memo on a background, and the size of the letters goes a step up and down', () => {
+test('a label and a memo are ways: both are written with a font, a size of the letters, a weight, upright or italic, an alignment and a color, the memo on a background, and the size of the letters goes a step up and down', () => {
   assert.deepEqual([LABEL, MEMO], ['label', 'memo']);
   assert.ok([LABEL, MEMO].every(way => isText(way) && !isPen(way) && !isLine(way) && !isEraser(way)));
   assert.ok(![SELECT, 'pen', 'line:straight', 'eraser', 'text', ''].some(isText));

@@ -7,7 +7,7 @@ import { MenuLine } from '../../dialogs/popups.tsx';
 import { looks, personal } from '../../../../storage';
 import { commitsStay, visitsClone } from '../../connect';
 import { body, panelElements, show } from './docks';
-import { iconColour, KINDS, WORD } from '../kinds';
+import { iconColor, KINDS, WORD } from '../kinds';
 import {
   alive,
   AS_CHECKED_OUT,
@@ -106,7 +106,7 @@ const reach: PageReach = {
   kinds: {
     of: KINDS,
     all: () => Object.values(pageStorage().catalogue.kinds),
-    colour: iconColour,
+    colour: iconColor,
     word: tool => present(WORD[tool], 'WORD[tool]'),
   },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },

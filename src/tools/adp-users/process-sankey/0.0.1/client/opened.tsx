@@ -1,7 +1,7 @@
-/* What a Sankey diagram looks like: each node a bar as tall as what passes through it, in its colour, with its name,
+/* What a Sankey diagram looks like: each node a bar as tall as what passes through it, in its color, with its name,
    its value and its note beside it (before the bar in the first column, after it elsewhere), and each flow a band as
    thick as what it carries, from the right side of the bar it leaves to the left side of the bar it reaches, in its own
-   colour or that of one of its ends, and see-through so that bands that cross both show.
+   color or that of one of its ends, and see-through so that bands that cross both show.
 
    A click selects a node or a flow, Shift or Ctrl adds it, a frame drawn on the empty diagram selects the nodes it
    touches, and a node dragged up or down its column takes another place there, the line across the column showing

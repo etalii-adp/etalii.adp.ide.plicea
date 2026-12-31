@@ -29,7 +29,7 @@ import {
 } from './opened';
 import type { StructureElement } from '../document';
 import {
-  NOTE_COLOURS,
+  NOTE_COLORS,
   allOf,
   attached,
   calledOf,
@@ -63,10 +63,10 @@ function noteGroups(host: ToolHost, sheets: Sheets<Doc>, one: DeepReadonly<Struc
         ['Added by', nonEmpty(one.author) ?? 'Unknown'],
         ['Added', added && !Number.isNaN(added.getTime()) ? inFull(added) : 'Unknown'],
         [
-          'Colour',
+          'Color',
           choice(
             one.colour,
-            NOTE_COLOURS.map((name): Choice => [name, name.charAt(0).toUpperCase() + name.slice(1)]),
+            NOTE_COLORS.map((name): Choice => [name, name.charAt(0).toUpperCase() + name.slice(1)]),
             colour =>
               void sheets.change(doc => {
                 changeNote(doc, one.id, { colour });

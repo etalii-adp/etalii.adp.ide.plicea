@@ -1,12 +1,12 @@
 # Theme
 
-A designer for the theme of a web application: its colours, fonts and sizes.
+A designer for the theme of a web application: its colors, fonts and sizes.
 
-![The portal theme as a form of colours and fonts](theme.png)
+![The portal theme as a form of colors and fonts](theme.png)
 
 ## What you can do
 
-- Set the colours, fonts and base size of a theme.
+- Set the colors, fonts and base size of a theme.
 - Set its corner radius and density.
 
 ## How it is kept

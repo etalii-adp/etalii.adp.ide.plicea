@@ -11,7 +11,7 @@ export {
   headerOf,
   pairsOf,
 } from '../../../../../core/disk/pairs-of';
-export { once, scalar, text, number, flag, list, iconColour } from '../../../../../core/disk/settings';
+export { once, scalar, text, number, flag, list, iconColor } from '../../../../../core/disk/settings';
 export { quickRootOf } from '../../../../../core/disk/quick-root-of';
 export {
   readSettings,

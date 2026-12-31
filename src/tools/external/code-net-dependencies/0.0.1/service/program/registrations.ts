@@ -1,4 +1,4 @@
-/* What a registration answers with: a part of the C# program of analyser.ts. */
+/* What a registration answers with: a part of the C# program of analyzer.ts. */
 export const REGISTRATIONS = String.raw`
     private void Register(ExpressionSyntax call, List<ITypeSymbol> types, List<ExpressionSyntax> given, string life, bool keyed, bool only, Place place)
     {

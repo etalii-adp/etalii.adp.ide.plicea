@@ -6,7 +6,7 @@ What Plicea's report tools share: the designer a report is made in, the charts i
 
 ## What you can do
 
-- Draw 29 kinds of chart of rows of data, each with its axes, its legend, its colours and a tooltip on every value.
+- Draw 29 kinds of chart of rows of data, each with its axes, its legend, its colors and a tooltip on every value.
 - Move, resize, order, copy and type in the parts of a report on its page, with undo and redo.
 - Keep the rows of a report in a table that is typed in, pasted in or imported from a CSV file.
 - Read the expressions of a report and work out what they come to.

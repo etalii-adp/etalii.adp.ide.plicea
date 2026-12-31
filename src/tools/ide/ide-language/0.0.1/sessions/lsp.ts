@@ -33,13 +33,13 @@ interface LspMessage {
 }
 
 const METHOD_NOT_FOUND = -32601;
-const CANCELLED = 'cancelled';
+const CANCELED = 'cancelled';
 
 /** An ask that got no answer: it took too long, was ended, or the program went. */
 export class Unanswered extends Error {
-  readonly why: 'timeout' | typeof CANCELLED | 'ended';
+  readonly why: 'timeout' | typeof CANCELED | 'ended';
 
-  constructor(why: 'timeout' | typeof CANCELLED | 'ended') {
+  constructor(why: 'timeout' | typeof CANCELED | 'ended') {
     super(
       why === 'timeout' ? 'The language service did not answer in time.' : 'The language service was not waited for.',
     );
@@ -112,7 +112,7 @@ export class LspClient {
     }
     const id = this.next++;
     return new Promise<T>((done, refuse) => {
-      const giveUp = (why: 'timeout' | typeof CANCELLED): void => {
+      const giveUp = (why: 'timeout' | typeof CANCELED): void => {
         if (this.waiting.delete(id)) {
           this.send({ jsonrpc: '2.0', method: '$/cancelRequest', params: { id } });
           settle(() => {
@@ -124,7 +124,7 @@ export class LspClient {
         giveUp('timeout');
       }, options.timeoutMs ?? ASK_MS);
       const ended = (): void => {
-        giveUp(CANCELLED);
+        giveUp(CANCELED);
       };
       const settle = (run: () => void): void => {
         clearTimeout(timer);
@@ -133,7 +133,7 @@ export class LspClient {
       };
       if (options.signal?.aborted) {
         clearTimeout(timer);
-        refuse(new Unanswered(CANCELLED));
+        refuse(new Unanswered(CANCELED));
         return;
       }
       options.signal?.addEventListener('abort', ended, { once: true });

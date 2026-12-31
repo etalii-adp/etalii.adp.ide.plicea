@@ -16,7 +16,7 @@ export const GROUP_NAMES: Readonly<Record<PrimitiveGroup, string>> = {
   symbols: 'Symbols',
 };
 
-/* What fills a form: the fill of the shape, which can be none (the default); the colour of the shape's line, for a
+/* What fills a form: the fill of the shape, which can be none (the default); the color of the shape's line, for a
    part that is solid whatever the fill, as a dot; or nothing, for a part that is a line alone. Every form is drawn
    with the shape's line around it. */
 export type Paint = 'fill' | 'line' | 'none';

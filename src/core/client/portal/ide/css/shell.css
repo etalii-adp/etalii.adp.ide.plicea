@@ -483,7 +483,7 @@ button.st:hover {
   }
 }
 
-/* The skeleton every part shows while the page waits for its project (skeleton.ts): grey bars in the shape of what the
+/* The skeleton every part shows while the page waits for its project (skeleton.ts): gray bars in the shape of what the
    part will show, which shimmer unless motion is turned off. What the title bar holds of its own is out of sight until
    then, so the bars stand where its buttons will. */
 .skel-wait .titlebar > :not(.logo-slot, .sp, .skel-part) {
@@ -670,7 +670,7 @@ button.st:hover {
   display: block;
   text-box: trim-both cap alphabetic;
 }
-/* lighter in the dark theme and darker in the light one, as the letters' colour draws it */
+/* lighter in the dark theme and darker in the light one, as the letters' color draws it */
 #w-update:hover,
 #w-update.open {
   background: color-mix(in srgb, var(--success) 90%, var(--fg));

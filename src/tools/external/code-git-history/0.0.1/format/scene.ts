@@ -125,7 +125,7 @@ export function reach(box: Box, x: number, y: number, by: number): void {
   box.right = Math.max(box.right, x + by);
   box.bottom = Math.max(box.bottom, y + by);
 }
-/** A number that is always the same for a name, from which a person has their colour and where they come from. */
+/** A number that is always the same for a name, from which a person has their color and where they come from. */
 export function hashOf(name: string): number {
   let hash = 2166136261;
   for (let at = 0; at < name.length; at++) {

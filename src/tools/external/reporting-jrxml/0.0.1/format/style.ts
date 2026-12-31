@@ -5,7 +5,7 @@ import {
   attributeOf,
   childOf,
   childrenOf,
-  colourOf,
+  colorOf,
   isTrue,
   PLAIN,
   saidAt,
@@ -113,7 +113,7 @@ export function lookOf(root: XmlElement, element: XmlElement): Look {
 }
 const SIDES = ['left', 'right', 'top', 'bottom'] as const;
 const colour = (said: string | undefined): string | undefined =>
-  colourOf(/^0x|^\d+$/.test(said ?? '') ? `#${Number(said).toString(16).padStart(6, '0')}` : said);
+  colorOf(/^0x|^\d+$/.test(said ?? '') ? `#${Number(said).toString(16).padStart(6, '0')}` : said);
 /** What an item, or a cell of a table, looks like in a place of the report. */
 export function dressed(root: XmlElement, element: XmlElement, where: Where): Dressed {
   const isItem = !!kindOf(element);
