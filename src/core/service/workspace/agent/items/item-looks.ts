@@ -8,7 +8,7 @@ import { REPOSITORY, type ToolAddedTo, toolOf } from '../../../../platform/kind'
 import { toolsAddedTo, toolsNotHere } from '../../../../loader/set';
 import type { AgentTool } from '../function';
 import { Solution } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import { iconColors, iconLibrary } from '../../../../symbols';
+import { iconColors, iconLibrary } from '../../../../platform/kind/symbols';
 import type { Workspace } from '../../stores/shared';
 import type { Opened } from '../../stores/opened';
 import type { Call, Server } from '../../../calls/core';

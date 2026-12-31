@@ -207,7 +207,18 @@ export interface HostHierarchy {
    icon of a command of a menu are ide-symbols' own (src/tools/ide/ide-symbols/0.0.1/client/public.ts), which a tool imports */
 export interface HostSymbols {
   /* the icon of an item as it is drawn everywhere: its own or its kind's, in its color */
-  itemIcon: (item: Pick<Item, 'kind' | 'icon' | 'color' | 'pseudo'>) => VNode;
+  itemIcon: (item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>) => VNode;
+  /* opens the icon picker at a point of the page, for a part of a tool's document that can have an icon; the icon that
+     is chosen is told by its name, which ico draws, and none by an empty one */
+  pickIcon: (asked: IconAsked, at: Point) => void;
+}
+/* what an icon is picked for: what that is called, the icon it has now, or an empty text, and what the choice of no
+   icon is called */
+export interface IconAsked {
+  readonly name: string;
+  readonly current: string;
+  readonly none: string;
+  readonly choose: (icon: string) => void;
 }
 
 /* ide-settings, the settings of the IDE (etalii.adp spec 116, FR-012, part D): what holds of a tool's settings on the

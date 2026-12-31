@@ -956,6 +956,7 @@ flows: []
 | Tension graph | `<name>.adp` | `<name>.tg`, which holds the document alone |
 | Calendar | `<name>.xcl` | |
 | Values compass | `<name>.adp` | |
+| Path dependency graph | `<name>.adp` | |
 | Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
@@ -1129,6 +1130,31 @@ tensions:
 A space, a line end and a hyphen at the end of a line make no difference in finding a quote. A passage whose words the document no longer holds, a verdict on a passage or a target that is not there, a document that is not there or cannot be read, and one whose name ends in none of the endings above are rows in the Problems. The goals and their targets are in no file: the tool holds them.
 
 The view, the goals and sections that are opened, the filters and what is searched for are how a person looks at an evaluation, and never in the file.
+
+### 19.6 A Path dependency graph: steps, ways with a door, and gravity
+
+A Path dependency graph (`adp/knowledge-path-dependence`) is one `<name>.adp` file, which says what it is and holds the document:
+
+```yaml
+id: 1rmlgnrgvyhb9mbmcwxcfnd7e
+name: "Why we stay with it"
+kind: adp/knowledge-path-dependence@0.0.1
+steps:
+  - { id: 3hnqtpu4oguyfqwj3zy699r82, name: "Paper forms", x: 0, y: 0, when: "1995" }
+  - { id: 5zf8yvvdo7u6y39idokshfrui, name: "The same forms on a screen", x: 240, y: 0, icon: keyboard }
+ways:
+  - { id: 2kqxa0tzychl9fz1l3feyj0ph, from: 3hnqtpu4oguyfqwj3zy699r82, to: 5zf8yvvdo7u6y39idokshfrui, happened: taken, pull: 60, distance: 10 }
+gravity:
+  - { id: 6r1c0y8hsm4nq2vd7kzexw9tb, name: "Everybody knows them", step: 3hnqtpu4oguyfqwj3zy699r82, strength: 40, x: 5, y: 110 }
+```
+
+| Key | What it holds |
+| --- | --- |
+| `steps[]` | What happened or could happen, by the top left corner of its box (`x`, `y`), with `when` it was in any words, a `note` and an `icon` of Plicea; the last three may be left out |
+| `ways[]` | A way `from` one step `to` another. `happened` is what happened at its door: `taken` (it became the main path), `opened`, `ajar` (it opened a little), `shut`, `untried` or `unknown`. `pull` is how strongly it draws by itself and `distance` how far it departs from what is there, both from 0 to 100. A `name`, a `note` and an `icon` may be left out |
+| `gravity[]` | What holds everybody on the path from a `step` on, with its `strength` from 0 to 100, its place, and a `note` and an `icon` that may be left out |
+
+How much gravity there is at a step, which doors open against it and where the main path goes is worked out and never written. A way or a gravity that names a step that is not there, a way from a step to itself, two ways between the same steps and two ways out of one step that are both `taken` are warnings in the Problems. That the values say something else than what happened is none: the graph shows it.
 
 ## 20. An image: a picture file as it is
 

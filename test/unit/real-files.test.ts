@@ -473,6 +473,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'knowledge-designer',
       'knowledge-mind-map',
       'knowledge-org-structure',
+      'knowledge-path-dependence',
       'knowledge-scribbles',
       'knowledge-sdg-evaluation',
       'knowledge-tension-graph',

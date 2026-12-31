@@ -1,6 +1,6 @@
 /* What the agent's functions for the items share. */
 import { Refused } from '../../../../storage/backend';
-import { iconLibrary } from '../../../../symbols';
+import { iconLibrary } from '../../../../platform/kind/symbols';
 
 /* how many icons find_icons answers at most */
 export const MOST_ICONS = 40;

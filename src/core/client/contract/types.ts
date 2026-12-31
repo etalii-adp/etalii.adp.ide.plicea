@@ -166,7 +166,8 @@ export interface PropStepper {
 export interface PropAction {
   action: string;
   icon: string;
-  run: () => void;
+  /* told the button that was pressed, which what it opens is placed at */
+  run: (button: HTMLElement) => void;
 }
 /* The Properties tool window shows a sheet: groups of rows, and a row is a label with a text or a control. */
 export type PropControl =

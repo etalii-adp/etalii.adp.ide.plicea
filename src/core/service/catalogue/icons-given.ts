@@ -2,7 +2,7 @@
    modules that give the service its tools (tools-given.ts) import it. */
 import { ICON_COUNT, ICONSET, GENERAL, libraryIcons } from '../../../tools/ide/ide-symbols/0.0.1/service/icon-library';
 import { ICON_COLORS } from '../../../tools/ide/ide-symbols/0.0.1/colors';
-import { provideSymbols } from '../../symbols';
+import { provideSymbols } from '../../platform/kind/symbols';
 
 provideSymbols({
   colors: ICON_COLORS,

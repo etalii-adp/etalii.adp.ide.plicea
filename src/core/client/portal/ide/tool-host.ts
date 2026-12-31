@@ -17,6 +17,7 @@ import { PAGES } from './dialogs/layered/setting';
 import { toolSetting } from './dialogs/layered/apply-layered';
 import { openSettings } from './dialogs/settings/open-settings';
 import { onItsWay, undo } from './undo';
+import { openIconPicker } from './tree/icon-picking';
 import { debugPart, linksPart, problemsPart } from './window/given-parts';
 import { failed } from './failed';
 import { state, toolChanged, update } from './state';
@@ -142,6 +143,7 @@ export const toolHost: ToolHost = {
   symbols: {
     itemIcon: item =>
       ico(nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon, 'c-' + iconColor(item)),
+    pickIcon: openIconPicker,
   },
   /* the settings (ide-settings): what holds of a tool's settings on the levels of the project */
   settings: {
