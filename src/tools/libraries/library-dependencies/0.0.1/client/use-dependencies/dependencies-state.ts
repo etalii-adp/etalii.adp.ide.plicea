@@ -1,6 +1,7 @@
 /* What the page of the dependencies of a program keeps: the analysis it read and what is looked at. */
 import { type Dispatch, type StateUpdater, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { type DependenciesDocument, readAgain, readDependencies, writeDependencies } from '../../kept';
+import type { OwnChange } from './own-notes';
 import type { Item, PropSheet, ToolHost } from '../../../../../../core/client/portal/tool/kit';
 import { type DependenciesView, LOOK, type Look, type Showing, keptBeside, showingOf } from '../program-sheet';
 import { type Card, type Pick, cardsOf, composed, compositionsOf } from '../../composition';
@@ -31,6 +32,9 @@ export interface DependenciesState {
   readonly look: Look;
   readonly only: Readonly<Record<string, string>> | undefined;
   readonly save: (to: DependenciesDocument) => Promise<void>;
+  /* changes a copy of the document, saves it, and selects what is given */
+  readonly edit: OwnChange<DependenciesDocument>;
+  readonly locked: string | null;
   readonly refresh: () => Promise<void>;
   readonly legend: boolean;
   readonly setLegend: Dispatch<StateUpdater<boolean>>;
@@ -139,6 +143,18 @@ export function useDependenciesState({ language, item, host }: DependenciesState
       host.hierarchy.refused(error);
     }
   };
+  const edit: OwnChange<DependenciesDocument> = async (by, pick) => {
+    if (!document) {
+      return;
+    }
+    const to = structuredClone(document);
+    by(to);
+    await save(to);
+    if (pick !== undefined) {
+      const next = typeof pick === 'function' ? pick() : pick;
+      setSelected(next === '' ? undefined : next);
+    }
+  };
   /* the file has what was ahead of it, or is another by now: it is what shows again */
   useEffect(() => {
     if (!locked) {
@@ -196,6 +212,8 @@ export function useDependenciesState({ language, item, host }: DependenciesState
     look,
     only,
     save,
+    edit,
+    locked,
     refresh,
     legend,
     setLegend,

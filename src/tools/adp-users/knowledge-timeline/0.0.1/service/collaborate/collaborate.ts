@@ -6,8 +6,9 @@ import { isTimeline, TIMELINE_LINES, timelineDocOf, timelineSharedOf, type Timel
 import { needsIds } from '../../format/operations';
 import type { TimelineDocument } from '../../document';
 import { form as disk } from '../../disk/disk';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.jsonForm<TimelineDocument, TimelineObject>({
     kind: 'knowledge-timeline',
     fileKind: 'adp/knowledge-timeline@0.0.1',
@@ -20,4 +21,5 @@ export const form: Sharing = kit =>
     rewrite: needsIds,
     wrong: 'A timeline has elements.',
     text: disk.text,
-  });
+  }),
+);

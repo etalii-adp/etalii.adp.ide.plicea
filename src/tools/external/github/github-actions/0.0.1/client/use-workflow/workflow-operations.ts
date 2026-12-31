@@ -38,6 +38,7 @@ export function makeWorkflowOperations({
   item,
   change,
   offered,
+  noteEntries,
   workflow,
   no,
   rename,
@@ -106,6 +107,7 @@ export function makeWorkflowOperations({
   const everything = (): MenuEntry[] => [
     { label: 'Add Job', icon: 'plus', disabled: no, submenu: jobsMenu() },
     { label: 'Start On', icon: 'play', disabled: no, submenu: eventsMenu() },
+    ...noteEntries(),
     ...offered(),
   ];
   const removal = (elements: readonly string[], label = 'Delete'): MenuEntry => ({

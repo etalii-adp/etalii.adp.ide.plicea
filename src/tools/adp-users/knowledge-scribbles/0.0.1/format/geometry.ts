@@ -1,3 +1,4 @@
+import type { KeptNote } from '../../../../../core/platform/notes/notes';
 import type { DeepReadonly, PlaneView } from '../../../../../core/platform/shapes';
 import {
   DEFAULTS,
@@ -172,6 +173,21 @@ export function fitted(
     y: room.height / 2 - (bounds.y + bounds.height / 2) * k,
   };
 }
+
+/** The box around objects and the notes beside them, which lie as the memos of a drawing do. */
+export const boundsWithNotes = (
+  objects: ReadonlyArray<DeepReadonly<ScribblesObject>>,
+  notes: ReadonlyArray<Readonly<KeptNote>> = [],
+): Box | undefined =>
+  boundsOf([
+    ...objects,
+    ...notes.map(({ id, text, x, y, width, height }) => ({
+      type: 'text' as const,
+      form: 'memo' as const,
+      order: 0,
+      ...{ id, text, x, y, width, height },
+    })),
+  ]);
 
 /* the objects of a drawing from the one that lies under all to the one that lies over all: by their order, and of two
    that have the same by their id */

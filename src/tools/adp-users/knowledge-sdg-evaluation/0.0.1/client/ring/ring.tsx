@@ -2,7 +2,7 @@
    as far as it does; lines from the passages to the targets they touch; the numbers of the goals outside, which open a
    goal so that its targets can be read. In Tensions the lines are between targets instead, with their score. */
 import type { VNode } from 'preact';
-import { After, LevelHead, Others, StatusNote, Surface } from '../../../../../../core/client/portal/tool/kit';
+import { After, LevelHead, Notes, Others, StatusNote, Surface } from '../../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { GOALS, goalOf, targetSaid } from '../../format/goals';
@@ -289,6 +289,7 @@ export const Ring = ({ of }: { of: SdgDrawn }): VNode => {
           ))}
           {ring.cards.length ? '' : <p class="sdg-start">Mark a passage in the Document to begin.</p>}
           {refused ? <div class="sdg-refused">{refused}</div> : ''}
+          <Notes />
           <Others shared={shared} boxOf={boxOf} />
         </div>
       </Surface>

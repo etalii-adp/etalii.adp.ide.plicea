@@ -203,8 +203,23 @@ export { type Form, type RichFormat, type ShownNode } from './kit/writing/rich';
 export { richLinks } from './kit/writing/rich-links';
 /* the notes of a document that a tool draws on its own canvas: typed in, moved, resized and colored alike */
 export { StickyNotes } from './kit/controls/sticky.tsx';
-export { useStickyNotes, type DrawnNote, type StickyNotesOf } from './kit/controls/sticky';
+export { useStickyNotes, type DrawnNote } from './kit/controls/sticky';
 export type { StickyActions, StickyView } from './kit/writing/note';
+/* the free notes of a diagram, the same in every tool whose editor says it has them (notes): the layer a tool draws them
+   on, and what a canvas that is no useDiagram finds them by */
+export { Notes } from './kit/notes/notes.tsx';
+export { NOTE_ENTRY, NOTE_OFFER } from './kit/notes/noted-editor';
+export {
+  type HeldNotes,
+  NOWHERE,
+  NotesHere,
+  type NotesKept,
+  type NotesPlane,
+  useNotesHere,
+} from './kit/notes/held-notes';
+/* the same for a page that keeps its document itself */
+export { noteAt, useHolding } from './kit/notes/hold-notes';
+export { noteSheet } from './kit/notes/note-sheet';
 /* when something was added, in full */
 export { inFull } from '../../../storage/text';
 /* the widths a page is looked at in: a web page's and an HTML document's */

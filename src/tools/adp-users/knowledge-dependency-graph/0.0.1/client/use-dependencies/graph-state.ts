@@ -52,6 +52,7 @@ export function useGraphState(shown: DiagramShown<DependencyDocument>): GraphSta
         diagram.run(d => addNodeAt(d, place), true);
       },
     },
+    ...diagram.noteEntries(),
     ...diagram.offered(),
   ];
   return { ...diagram, everything, drawnNow };

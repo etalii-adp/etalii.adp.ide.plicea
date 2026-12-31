@@ -11,6 +11,8 @@
    Beside its nodes a mind map has notes, as a canvas has: each a text in Markdown, in a color of its own, where it is
    and how large, with who added it and when. Where a note is is counted from the middle of the central topic, so that
    it stays beside the nodes it was put beside as the map grows around it. */
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 export type TextMode = 'compact' | 'expanded' | 'multiline';
 export interface MindNode {
   id?: string;
@@ -22,20 +24,7 @@ export interface MindNode {
   mode?: TextMode;
   children?: MindNode[];
 }
-export interface MindNote {
-  id: string;
-  text: string;
-  colour: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  author?: string;
-  /* when it was added, as an ISO 8601 date and time */
-  addedAt?: string;
-}
-export interface MindMapDocument {
+export interface MindMapDocument extends Noted {
   root: MindNode;
   mode?: TextMode;
-  notes?: MindNote[];
 }

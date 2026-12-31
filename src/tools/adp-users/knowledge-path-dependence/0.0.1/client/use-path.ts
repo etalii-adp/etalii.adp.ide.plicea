@@ -80,6 +80,7 @@ export function usePathState(shown: PathShown): PathState {
       entry('Tidy Up', 'sort', () => {
         diagram.run(arrange);
       }),
+      ...diagram.noteEntries(),
       ...diagram.offered(),
     ],
   };

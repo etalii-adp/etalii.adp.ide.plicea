@@ -5,8 +5,9 @@ import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public'
 import type { OrgDocument } from '../../document';
 import { ORG_LINES, isOrgDocument, orgDocOf, orgNeedsIds, orgSharedOf, type OrgObject } from './objects';
 import { form as disk } from '../../disk/disk';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.jsonForm<OrgDocument, OrgObject>({
     kind: 'knowledge-org-structure',
     fileKind: 'adp/knowledge-org-structure@0.0.1',
@@ -19,4 +20,5 @@ export const form: Sharing = kit =>
     rewrite: orgNeedsIds,
     wrong: 'An organization structure has units and the lines between them.',
     text: disk.text,
-  });
+  }),
+);

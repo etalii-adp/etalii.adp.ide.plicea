@@ -10,9 +10,9 @@
    of them follows where that one looks. */
 import { h, type VNode } from 'preact';
 import type { MindMapDocument } from '../document';
-import { colorCss, NOTE_COLORS, toggleFold } from '../format/operations';
+import { colorCss, toggleFold } from '../format/operations';
 import {
-  StickyNotes,
+  Notes,
   Leads,
   LevelHead,
   Nothing,
@@ -20,7 +20,6 @@ import {
   Surface,
   curve,
   curveLeft,
-  onPlane,
   keyScope,
   type Shown,
   type Together,
@@ -57,7 +56,6 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     renamingNow,
     focusing,
     plane,
-    notes,
     looked,
     pointed,
     away,
@@ -66,7 +64,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     moving,
     onto,
     nodes,
-    placedNotes,
+    origin,
     width,
     height,
     boxOf,
@@ -99,8 +97,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             if ((event.target as Element).closest('.kx,.km-fold,.nheld')) {
               return;
             }
-            const at = plane.current && onPlane(plane.current, { x: event.clientX, y: event.clientY });
-            host.shell.menu(everything(at), event.clientX, event.clientY);
+            host.shell.menu(everything(), event.clientX, event.clientY);
           }}
         >
           <div
@@ -232,7 +229,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 ''
               ),
             )}
-            <StickyNotes notes={placedNotes} of={notes} colours={NOTE_COLORS} />
+            <Notes origin={origin} />
             <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>

@@ -11,23 +11,9 @@ import { still, take } from '../../../drag';
 import { KEYS } from '../../../keys/default-keys';
 import type { MenuEntry } from '../../../../contract/popups';
 import { inFull, whenOf } from '../../../../../storage/text';
+import type { KeptNote, NoteChange } from '../../../../../platform/notes/notes';
 import { read, tick as ticked } from '../writing/markdown';
 import { formatted, keyOnNote, putTyped, typedIn, type StickyActions, type StickyView } from '../writing/note';
-
-/* a note as a document holds it */
-export interface KeptNote {
-  id: string;
-  text: string;
-  colour: string;
-  author?: string;
-  addedAt?: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-/* what of a note is changed */
-export type NoteChange = Partial<Pick<KeptNote, 'text' | 'colour' | 'x' | 'y' | 'width' | 'height'>>;
 
 /* a note as the plane draws it: where, and how large */
 export interface DrawnNote {

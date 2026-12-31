@@ -26,6 +26,7 @@ export function makeAbmOperations(
   NotesField: NotesField,
   {
     offered,
+    noteEntries,
     run,
     behavior,
     no,
@@ -66,6 +67,7 @@ export function makeAbmOperations(
     },
     '-',
     arranging(),
+    ...noteEntries(),
     ...offered(),
   ];
   /* asks for the notes of a node in a dialog */

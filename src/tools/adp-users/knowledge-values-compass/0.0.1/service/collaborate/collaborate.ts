@@ -13,8 +13,9 @@ import {
 } from './objects';
 import { form as disk } from '../../disk/disk';
 import { newEmptyFile } from '../../disk/starter';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.jsonForm<CompassDocument, CompassObject>({
     kind: 'knowledge-values-compass',
     fileKind: 'adp/knowledge-values-compass@0.0.1',
@@ -27,4 +28,5 @@ export const form: Sharing = kit =>
     rewrite: compassNeedsIds,
     wrong: 'A values compass has values and the comparisons between them.',
     text: disk.text,
-  });
+  }),
+);

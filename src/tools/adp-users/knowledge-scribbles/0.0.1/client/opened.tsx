@@ -37,6 +37,7 @@ import {
   type Collaborator,
   GRID,
   LevelHead,
+  Notes,
   PointerMark,
   PresenceRow,
   SelectionFrame,
@@ -186,6 +187,8 @@ export const Scribbles = (
       <div
         class={`sc${draws || joins || (types && way === MEMO) ? ' draw' : types ? ' write' : erases ? ' erase' : way === SELECT && !space ? ' select' : ''}${panning ? ' pan' : ''}`}
         id="sc"
+        tabIndex={-1}
+        data-notes={item.id}
         data-objects={objects.length}
         data-way={way}
         data-waiting={waiting.length}
@@ -332,6 +335,17 @@ export const Scribbles = (
             ) : null}
           </g>
         </svg>
+        <div
+          class="dg sc-notes"
+          data-zoom={now.k}
+          style={{ transform: `translate(${said(now.x)}px, ${said(now.y)}px) scale(${now.k})` }}
+          /* a note is taken hold of with whatever way is chosen, which is Select from then on */
+          onPointerDownCapture={() => {
+            props.choose(SELECT);
+          }}
+        >
+          <Notes />
+        </div>
         <LevelHead up={higher} />
         {together ? <PresenceRow presence={together} follow={followOne} /> : null}
         <ZoomBar

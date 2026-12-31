@@ -8,6 +8,18 @@
   background-color: var(--editor);
   background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
 }
+/* the notes over the drawing, moved and zoomed as it is; beside them it is the drawing that is pressed */
+.sc:focus {
+  outline: 0;
+}
+.sc-notes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
 .sc-surface {
   display: block;
   width: 100%;

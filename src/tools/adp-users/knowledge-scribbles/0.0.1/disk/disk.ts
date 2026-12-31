@@ -1,5 +1,5 @@
 /* The file of a Scribbles document (project-format.md): one `<name>.adp` that holds what identifies the document
-   (identity.ts) and every object on its surface, each on a line of its own, read from its text and written back. A
+   (identity.ts), every object on its surface and every note beside them, each on a line of its own, read from its text and written back. A
    drawing is written in one form: a file in that form that is read and written again is the same text, and a change
    differs in the lines of what changed and in no other.
 
@@ -18,7 +18,7 @@ import {
   quoted,
   word,
 } from '../../../../ide/ide-settings/0.0.1/disk/public';
-import { LineCounter, type Node, isScalar, parseDocument } from 'yaml';
+import { LineCounter, type Node, isScalar, parse, parseDocument } from 'yaml';
 import { objectOf, tenth } from './object-of';
 import {
   type DocumentIdentity,
@@ -27,6 +27,8 @@ import {
   identityOf,
 } from '../../../../ide/ide-hierarchy/0.0.1/disk/public';
 import { COLOR_VALUE, DEFAULTS } from './values';
+import { noteLine } from '../../../../../core/platform/notes/notes-as-lines';
+import { type KeptNote, isKeptNote } from '../../../../../core/platform/notes/notes';
 import type { DiskForm } from '../../../../../core/platform/disk';
 import { nth } from '../../../../../core/platform/present';
 
@@ -91,11 +93,27 @@ function drawingOf(read: Array<{ object: ScribblesObject; line: number }>): Scri
   };
 }
 
+/* a note of the file, from what YAML reads of it */
+function noteOf(value: unknown, line: number): KeptNote {
+  return isKeptNote(value)
+    ? Object.freeze(value)
+    : fail(`The note on line ${line} is wrong: it has an id, a text, a colour, x, y, a width and a height.`);
+}
+const withNotes = (drawing: ScribblesDocument, notes: KeptNote[]): ScribblesDocument =>
+  notes.length ? { ...drawing, notes } : drawing;
+
 const OBJECT_LINE = /^ {2}- \{ .* \}$/;
 /* a file in the writer's form, line by line; undefined where it is in another layout */
 function byLine(source: string): ScribblesRead | undefined {
-  const lines = source.split('\n');
-  if (lines.pop() !== '') {
+  const all = source.split('\n');
+  if (all.pop() !== '') {
+    return undefined;
+  }
+  /* the notes are the last of the file, after every object */
+  const last = all.lastIndexOf('notes:');
+  const lines = last < 0 ? all : all.slice(0, last);
+  const noted = last < 0 ? [] : all.slice(last + 1);
+  if (noted.some(line => !OBJECT_LINE.test(line))) {
     return undefined;
   }
   const first = lines.indexOf('objects:');
@@ -118,7 +136,8 @@ function byLine(source: string): ScribblesRead | undefined {
       read.push({ object: lineOf(line, first + 2 + index), line: first + 2 + index });
     }
   });
-  return { identity, drawing: drawingOf(read) };
+  const notes = noted.map((line, index) => noteOf(parse(line.slice(4)), last + 2 + index));
+  return { identity, drawing: withNotes(drawingOf(read), notes) };
 }
 /* a file in any layout of YAML, read whole */
 function whole(source: string): ScribblesRead {
@@ -134,7 +153,7 @@ function whole(source: string): ScribblesRead {
   const pairs = pairsOf(root, 'The file');
   const identity = identityOf(
     once(
-      pairs.filter(([key]) => key !== 'objects'),
+      pairs.filter(([key]) => key !== 'objects' && key !== 'notes'),
       'The file',
       IDENTITY,
     ),
@@ -147,7 +166,13 @@ function whole(source: string): ScribblesRead {
       read.push({ object: Object.freeze(objectOf(pairsOf(item, `Line ${line}`), `Line ${line}`)), line });
     }
   }
-  return { identity, drawing: drawingOf(read) };
+  const notes: KeptNote[] = [];
+  for (const [, value] of pairs.filter(([key]) => key === 'notes')) {
+    for (const item of value != null && isScalar(value) && value.value === null ? [] : listed(value, 'notes')) {
+      notes.push(noteOf(item.toJS(document), lines.linePos(item.range?.[0] ?? 0).line));
+    }
+  }
+  return { identity, drawing: withNotes(drawingOf(read), notes) };
 }
 
 /* What a drawing's file holds, from its text. */
@@ -311,11 +336,14 @@ export function objectOfLine(line: string): ScribblesObject | undefined {
 /* the line an object is written as in a file */
 export const lineOfObject = (object: ScribblesObject): string => lineFor(object);
 
-/* the text of a drawing's file: what identifies it, and every object on a line of its own */
+/* the text of a drawing's file: what identifies it, and every object and every note on a line of its own */
 export function writeScribbles(identity: DocumentIdentity, drawing: ScribblesDocument): string {
   const lines = identityLines(identity);
   if (drawing.objects.length) {
     lines.push('objects:', ...drawing.objects.map(lineFor));
+  }
+  if (drawing.notes?.length) {
+    lines.push('notes:', ...drawing.notes.map(noteLine));
   }
   return lines.join('\n') + '\n';
 }

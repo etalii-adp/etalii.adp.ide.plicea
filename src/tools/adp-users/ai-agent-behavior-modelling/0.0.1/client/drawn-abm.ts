@@ -7,6 +7,7 @@ import {
   type HeldSelect,
   type KeyScope,
   type MenuEntry,
+  type Point,
   type Presence,
   type PropRow,
   type PropSheet,
@@ -38,6 +39,7 @@ import {
 import { keywordOfNode, readBehavior } from '../format/body';
 import { type Edited, setAttempts, setKind, setLabel, setNotes } from '../format/edit';
 import { type Corner, arranged, subtreeOf } from '../format/layout';
+import { NOTES } from '../format/notes';
 import { counted, kindOf } from '../format/kinds';
 import { kindsFor } from '../format/move-node';
 import type { Arranged } from '../format/arrange';
@@ -56,6 +58,7 @@ export const viewWith = ({ AbmDiagram }: { AbmDiagram: (props: AbmShown) => VNod
           together: togetherOf(host, given.item),
         }),
       empty: () => ({ text: newEmptyFile('Agent') }),
+      notes: NOTES,
       follow: followElements,
       onto: 'the behavior model',
       offers: OFFERS,
@@ -279,6 +282,10 @@ export function walked(behavior: Behavior, id: string, key: string): string | un
 export interface DrawnAbm {
   behavior: Behavior;
   laid: Laid;
+  /* where on the plane the free notes are counted from */
+  origin: Point;
+  /* whether there are any */
+  noted: boolean;
   shared: Presence | null;
   renaming: string | null;
   rename: (element: string | null) => void;

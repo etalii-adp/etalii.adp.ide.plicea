@@ -4,6 +4,8 @@
    two targets help or hinder each other in what the document says. A target that is in none of them was not weighed yet,
    which is told apart from one without a connection. What the agent adds is proposed until a person accepts it. */
 
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 /** What a passage does for a target. */
 export type Direction = 'for' | 'against' | 'named';
 /** How much of the target it covers. */
@@ -61,7 +63,7 @@ export interface SdgTension {
   proposed?: boolean;
   accepted?: string;
 }
-export interface SdgDocument {
+export interface SdgDocument extends Noted {
   /* the document that is evaluated, by its path from the folder this file is in; empty until one is chosen */
   document: string;
   passages: SdgPassage[];

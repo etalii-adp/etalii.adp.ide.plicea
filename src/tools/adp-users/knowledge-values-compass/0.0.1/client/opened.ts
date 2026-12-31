@@ -63,6 +63,7 @@ export const viewWith = ({
     host.shell.editor<CompassDocument>({
       View: given => Compass({ ...given, together: togetherOf(host, given.item) }),
       empty: newEmptyFile,
+      notes: true,
       follow: followElements,
       offers: OFFERS,
       ways: WAYS,

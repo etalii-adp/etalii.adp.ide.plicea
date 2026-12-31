@@ -33,7 +33,7 @@ export interface NamedControls {
 /** What a person does with the elements of a diagram that each have a name and a place of their own. */
 export function namedControls<T, F extends DiagramFinding>(
   { host, item, pick, locked, change }: Pick<Shown<T>, 'host' | 'item' | 'pick' | 'locked' | 'change'>,
-  { doc, no, run, rename, renaming, selecting, offered }: Diagram<T, F>,
+  { doc, no, run, rename, renaming, selecting, offered, noteEntries }: Diagram<T, F>,
   { nameOf, setName, remove, linkKey }: NamedElements<T>,
 ): NamedControls {
   const renames = (element: string): void => {
@@ -95,7 +95,7 @@ export function namedControls<T, F extends DiagramFinding>(
       if (element && !selecting.on(element)) {
         pick(element);
       }
-      const entries = element ? actions(element) : offered().filter(entry => entry !== '-');
+      const entries = element ? actions(element) : [...noteEntries(), ...offered().filter(entry => entry !== '-')];
       if (entries.length) {
         host.shell.menu(entries, event.clientX, event.clientY);
       }

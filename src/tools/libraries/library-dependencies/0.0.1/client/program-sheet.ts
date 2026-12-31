@@ -1,7 +1,14 @@
 /* The properties of a program: its choices, its levels and what it shows. */
 import { KEEPS, type Level } from '../kept';
 import { type Card, type Pick, type RowState, composed, compositionsOf, rowOf } from '../composition';
-import type { Item, KeyScope, PropGroup, PropSheet, ToolHost } from '../../../../../core/client/portal/tool/kit';
+import type {
+  HeldNotes,
+  Item,
+  KeyScope,
+  PropGroup,
+  PropSheet,
+  ToolHost,
+} from '../../../../../core/client/portal/tool/kit';
 import { keptFileOf } from '../../../../../core/platform/kept-file';
 import type { Compositions, Problem } from '../composition/examined';
 import type { Analysis } from '../analysis';
@@ -125,6 +132,9 @@ export function soon(does: () => void): () => void {
 
 /** What the diagram shows, and what is done on it. */
 export interface DependenciesView {
+  /* what its surface is of, and the notes on it */
+  readonly surface: string;
+  readonly held: HeldNotes;
   readonly language: DependenciesLanguage;
   readonly item: Item;
   readonly level: Level;

@@ -7062,7 +7062,7 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   await mark(page, 'e.1').click();
   await toolbox(page);
   assert(
-    (await offeredFor(page)) === 'Rollout roadmap Diagram' && (await offered(page)) === 'element moment',
+    (await offeredFor(page)) === 'Rollout roadmap Diagram' && (await offered(page)) === 'element moment note',
     `the Toolbox of a timeline offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   await entry(page, 'moment').dblclick();
@@ -7229,7 +7229,10 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 7);
   /* the Toolbox adds a trigger, and takes a trend where it is dropped */
   await toolbox(page);
-  assert((await offered(page)) === 'trend trigger', `the Toolbox of a hype cycle graph offers: ${await offered(page)}`);
+  assert(
+    (await offered(page)) === 'trend trigger note',
+    `the Toolbox of a hype cycle graph offers: ${await offered(page)}`,
+  );
   await entry(page, 'trigger').dblclick();
   await mark(page, 'g.2').and(page.locator('.on')).waitFor();
   assert((await graphOf(page)).startsWith('8 trends, 3 triggers'), 'a trigger that was added is not drawn');

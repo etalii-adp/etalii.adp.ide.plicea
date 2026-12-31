@@ -2,12 +2,15 @@
    beside it, the drawing of what the query finds in the knowledge graph the view is in, and beside the breadcrumbs the
    types that show. */
 import type { VNode } from 'preact';
-import { LevelHead, Side, Surface } from '../../../../../core/client/portal/tool/kit';
+import { LevelHead, Notes, Side, Surface } from '../../../../../core/client/portal/tool/kit';
 import { Legend, Plane, typesIn } from '../../../../libraries/library-graph-query/0.0.1/client/public';
 import { viewWith, LAYOUTS, type ViewShown, useGraphView } from './opened';
 
 export const GraphView = (props: ViewShown): VNode => {
-  const { layout, part, says, item, doc, graph, found, picked, pick, locked, change, up } = useGraphView(props);
+  const { host } = props;
+  const { layout, part, says, noted, noteEntries, item, doc, graph, found, picked, pick, locked, change, up } =
+    useGraphView(props);
+  const hint = <div class={'hint' + (found && 'error' in found ? ' kg-wrong' : '')}>{says}</div>;
 
   return (
     <div class="tool">
@@ -47,6 +50,9 @@ export const GraphView = (props: ViewShown): VNode => {
           unpick={() => {
             pick('');
           }}
+          menu={event => {
+            host.shell.menu(noteEntries(), event.clientX, event.clientY);
+          }}
         >
           {graph && part && !says ? (
             <Plane
@@ -69,9 +75,16 @@ export const GraphView = (props: ViewShown): VNode => {
                         };
                       })
               }
-            />
+            >
+              <Notes />
+            </Plane>
+          ) : noted ? (
+            <div class="dg kg-plane kg-bare">
+              {hint}
+              <Notes />
+            </div>
           ) : (
-            <div class={'hint' + (found && 'error' in found ? ' kg-wrong' : '')}>{says}</div>
+            hint
           )}
         </Surface>
       </div>

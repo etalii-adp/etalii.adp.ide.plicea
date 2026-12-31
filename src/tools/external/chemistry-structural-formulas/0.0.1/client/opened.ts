@@ -39,6 +39,7 @@ import { severalOf } from './structure/several-of';
 import { sheetOf } from './structure/sheet-of';
 import type { Atom, Molecule, Structure } from '../format/model';
 import type { Point } from '../format/layout';
+import { NOTES } from '../format/notes';
 import { type Drawing, type DrawnMolecule, drawingOf, fromPlane } from './structure/geometry';
 import { present } from '../../../../../core/platform/present';
 import { atomKey, partsOf } from '../format/edit/parts';
@@ -66,6 +67,7 @@ export const viewWith = ({
           together: togetherOf(host, given.item),
         }) as VNode,
       empty: () => ({ text: newEmptyFile() }),
+      notes: NOTES,
       onto: 'the structural formula',
       ways: WAYS,
       offers: groups,

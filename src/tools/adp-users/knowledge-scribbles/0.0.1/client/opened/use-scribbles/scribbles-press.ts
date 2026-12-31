@@ -111,7 +111,8 @@ export function makeScribblesPress(
       if (!doing.far) {
         if (doing.adds) {
           toggle(x, y);
-        } else if (selected.length) {
+        } else {
+          /* a note that is selected is none of the objects the drawing knows, and is let go too */
           select([]);
         }
       } else {

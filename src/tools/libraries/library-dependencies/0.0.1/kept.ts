@@ -5,6 +5,7 @@
 import { Document, isCollection, parse, visit } from 'yaml';
 import { isObject } from '../../../../core/platform/service/checking';
 import { LIVES, NOTHING_READ, WAYS_IN, type Analysis, type Switch } from './analysis';
+import { type KeptNote, type NotesIn, isKeptNote } from '../../../../core/platform/notes/notes';
 import { knownAs } from '../../../../core/platform/fields';
 
 /** What the file of the diagram ends with (src/core/platform/kind.ts, ToolNamed.keeps). */
@@ -28,7 +29,14 @@ export interface DependenciesDocument extends Analysis {
   /* the day the source was read */
   readonly read: string;
   readonly places: readonly Placed[];
+  /* the free notes a person or the agent put beside the cards; notes are what the reader had to say (analysis.ts) */
+  readonly freeNotes?: readonly KeptNote[];
 }
+/** How the diagram keeps its free notes. */
+export const FREE_NOTES: NotesIn<DependenciesDocument> = {
+  of: doc => doc.freeNotes ?? [],
+  with: (doc, freeNotes) => Object.assign(doc, { freeNotes }),
+};
 
 const EMPTY: DependenciesDocument = { language: '', read: '', ...NOTHING_READ, places: [] };
 
@@ -107,6 +115,7 @@ const SAYS: Readonly<Record<string, Says>> = {
       ? undefined
       : 'has no values'),
   notes: text('message'),
+  freeNotes: one => (isKeptNote(one) ? undefined : 'has no id, text, colour, x, y, width or height'),
   places: one =>
     text('card')(one) ??
     ((LEVELS as readonly unknown[]).includes(one.level)
@@ -155,7 +164,9 @@ export function readDependencies(source: string): {
   }
   const own = held;
   const wrong: string[] = [];
-  const lists = Object.fromEntries(Object.entries(SAYS).map(([list, says]) => [list, entries(own, list, says, wrong)]));
+  /* a file without free notes, as most are, holds no list of them */
+  const said = Object.entries(SAYS).filter(([list]) => list !== 'freeNotes' || list in own);
+  const lists = Object.fromEntries(said.map(([list, says]) => [list, entries(own, list, says, wrong)]));
   return {
     document: {
       language: isText(own.language) ? own.language : '',
@@ -170,8 +181,14 @@ export function readDependencies(source: string): {
 
 /** The text of the file for what was read. */
 export function writeDependencies(document: DependenciesDocument): string {
+  const { freeNotes = [], ...rest } = document;
   const types = document.types.map(({ takes, ...one }) => (takes?.length ? { ...one, takes } : one));
-  const written = new Document({ ...document, types, switches: document.switches.map(switchKept) });
+  const written = new Document({
+    ...rest,
+    types,
+    switches: document.switches.map(switchKept),
+    ...(freeNotes.length ? { freeNotes } : {}),
+  });
   /* an entry of a list is one line, so that a change of the program is a change of its lines alone */
   visit(written, {
     Seq: (_, list) => {
@@ -200,7 +217,7 @@ export function analysisOf(answer: unknown): Analysis {
 }
 
 /** The document after the source was read again: the cards a person moved stay where they are, as far as there still are
-    such cards. */
+    such cards, and so do the notes. */
 export function readAgain(
   was: DependenciesDocument,
   language: string,
@@ -222,6 +239,7 @@ export function readAgain(
           analysis.switches.some(each => each.id === id && each.values.some(it => it.id === value)),
         ),
     ),
+    ...(was.freeNotes?.length ? { freeNotes: was.freeNotes } : {}),
   };
   /* a source that reads as it did changes nothing of the file, not its day either */
   return writeDependencies(now) === writeDependencies(was) && was.read ? was : { ...now, read: day };

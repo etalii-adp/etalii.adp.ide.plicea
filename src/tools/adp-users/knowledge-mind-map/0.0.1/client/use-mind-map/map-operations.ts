@@ -3,7 +3,6 @@ import {
   MODE_LABELS,
   TEXT_MODES,
   addChild,
-  addNote,
   addSibling,
   foldAll,
   mapMode,
@@ -25,7 +24,7 @@ import {
   whyNotUnder,
 } from '../../format/operations';
 import { hierarchyText } from '../../format/hierarchy-text';
-import { type Placed, type PlacedNote, laidOut } from '../laid-out';
+import { type Placed, laidOut } from '../laid-out';
 import {
   type Change,
   type DeepReadonly,
@@ -36,7 +35,6 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode } from '../../document';
 import { present } from '../../../../../../core/platform/present';
-import { noteMark } from '../notes';
 import type { MapState } from './map-state';
 
 /** What the other parts of the page take from here. */
@@ -47,13 +45,13 @@ export interface MapOperationsParts {
   readonly moving: string;
   readonly onto: string;
   readonly nodes: Placed[];
-  readonly placedNotes: PlacedNote[];
+  readonly origin: { x: number; y: number };
   readonly width: number;
   readonly height: number;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
   readonly run: (operation: (doc: MindMapDocument) => string, typing?: boolean) => void;
   readonly typed: (path: string, text: string) => void;
-  readonly everything: (at: { x: number; y: number } | null) => MenuEntry[];
+  readonly everything: () => MenuEntry[];
 }
 
 /* what it is handed */
@@ -70,7 +68,7 @@ interface MapOperationsPartsGiven {
 /** Where the nodes of a mind map stand, and what a person does with them by its menus. */
 export function makeMapOperations(
   { doc, pick, locked, change, host, item, picked }: MapOperationsPartsGiven,
-  { dragging, linked, laid, focusing, again, renamingNow, rename, offered }: MapState,
+  { dragging, linked, laid, focusing, again, renamingNow, rename, offered, noteEntries }: MapState,
 ): MapOperationsParts {
   const drawn = dragging?.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
   const moving = dragging?.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
@@ -265,7 +263,7 @@ export function makeMapOperations(
     ];
   };
   /* what can be done to the whole map, for the context menu beside its nodes */
-  const everything = (at: { x: number; y: number } | null): MenuEntry[] => {
+  const everything = (): MenuEntry[] => {
     const no = locked ? 'The mind map cannot be changed.' : null;
     return [
       {
@@ -276,21 +274,7 @@ export function makeMapOperations(
           run(d => addChild(d, 'r'), true);
         },
       },
-      /* a note where the menu was opened, counted from the middle of the central topic */
-      {
-        label: 'Add Note',
-        icon: 'note',
-        disabled: no,
-        action: () => {
-          run(d =>
-            noteMark(
-              addNote(d, at ? { x: at.x - origin.x, y: at.y - origin.y } : { x: 40, y: 60 }, {
-                author: host.shell.me(),
-              }),
-            ),
-          );
-        },
-      },
+      ...noteEntries(),
       '-',
       /* the mode the nodes without one of their own show their text in */
       {
@@ -338,7 +322,7 @@ export function makeMapOperations(
     moving,
     onto,
     nodes,
-    placedNotes,
+    origin,
     width,
     height,
     boxOf,

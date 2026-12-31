@@ -59,7 +59,7 @@ export function useCausalLoops({
     unfollow,
     findingOf,
   } = causalState;
-  if (!doc || !(doc.variables.length + doc.loops.length)) {
+  if (!doc || !(doc.variables.length + doc.loops.length + (doc.notes?.length ?? 0))) {
     return { stop: 0 as const, host, up, doc, everything };
   }
   const causalLayout = makeCausalLayout({ doc }, causalState);

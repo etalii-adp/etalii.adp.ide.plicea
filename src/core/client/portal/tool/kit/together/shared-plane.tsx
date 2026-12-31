@@ -3,6 +3,7 @@
 import type { VNode } from 'preact';
 import type { Presence } from '../../../../contract/contract';
 import { PointerMark, SelectionFrame } from '../../presence.tsx';
+import { useNoteBox } from '../notes/held-notes';
 import type { Renaming } from '../writing/renaming';
 
 /** Where something is on the plane. */
@@ -21,18 +22,22 @@ export const Others = ({
 }: {
   shared: Presence | null;
   boxOf: (id: string) => PlaneBox | undefined;
-}): VNode | null =>
-  shared && (
-    <svg class="co-others" id="co-others">
-      {shared.others.map(who => {
-        const box = who.selection.map(boxOf).find(found => found);
-        return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
-      })}
-      {shared.others.map(who => (
-        <PointerMark who={who} k={1} />
-      ))}
-    </svg>
+}): VNode | null => {
+  const noteBox = useNoteBox();
+  return (
+    shared && (
+      <svg class="co-others" id="co-others">
+        {shared.others.map(who => {
+          const box = who.selection.map(id => boxOf(id) ?? noteBox(id)).find(found => found);
+          return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
+        })}
+        {shared.others.map(who => (
+          <PointerMark who={who} k={1} />
+        ))}
+      </svg>
+    )
   );
+};
 
 /** The field the name of an element is typed in: Enter and leaving it give the name, Escape leaves it as it was, and
     no key of the canvas is heard meanwhile. */

@@ -88,9 +88,11 @@ export function useTimeRuler({ laid }: { laid: Laid }): {
 export type DrawnTimeline =
   | {
       stop: 0;
+      laid: Laid | null;
       host: ToolHost;
       up: (() => void) | undefined;
       offered: () => MenuEntry[];
+      noteEntries: () => MenuEntry[];
       arranging: () => MenuEntry;
       adds: (time: number, row: number) => MenuEntry[];
     }
@@ -131,6 +133,7 @@ export type DrawnTimeline =
       no: string | null;
       run: (operation: (doc: TimelineDocument) => string, typing?: boolean) => void;
       offered: () => MenuEntry[];
+      noteEntries: () => MenuEntry[];
       arranging: () => MenuEntry;
       adds: (time: number, row: number) => MenuEntry[];
       boxes: Placed[];

@@ -12,6 +12,7 @@ A diagram for structural formulas: molecules drawn as a chemist draws them, as s
 - See each molecule's formula and molar mass under it, and its exact mass, rings, degree of unsaturation and SMILES in the Properties; change an atom's element, charge, isotope, hydrogens and radical, or a bond's order and stereo there.
 - Clean up, flip and turn a molecule, draw its hydrogens or fold them in again, and copy it as SMILES.
 - See atoms with more bonds than their element takes, and anything the file says wrong, in the Problems panel.
+- Put notes in Markdown beside the formula, from the Toolbox or its menu, in a color of your own. They are kept in the file as comments.
 - Let the agent read and draw molecules, and work on a formula together with others through Collaborate.
 
 ## Where it got its ideas

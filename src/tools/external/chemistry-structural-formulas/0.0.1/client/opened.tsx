@@ -9,7 +9,8 @@
    of who takes part at the bottom. Everything this draws is worked out in opened.ts (useStructuralFormula) and
    geometry.ts. */
 import type { VNode } from 'preact';
-import { keyScope, LevelHead, PresenceRow, Surface, Others } from '../../../../../core/client/portal/tool/kit';
+import { keyScope, LevelHead, Notes, PresenceRow, Surface, Others } from '../../../../../core/client/portal/tool/kit';
+import { toPlane } from './structure/geometry';
 import { toolboxGroups } from './toolbox.tsx';
 import { useStructuralFormula } from './use-structural-formula';
 import { viewWith, type FormulaShown } from './opened';
@@ -197,6 +198,7 @@ export const StructuralFormula = (props: FormulaShown): VNode => {
                 molecule by its name or SMILES.
               </div>
             ) : null}
+            <Notes origin={toPlane(drawn, { x: 0, y: 0 })} />
             <Others shared={shared} boxOf={f.boxOf} />
           </div>
         </Surface>

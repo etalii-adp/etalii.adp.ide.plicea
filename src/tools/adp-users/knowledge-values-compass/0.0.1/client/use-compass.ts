@@ -201,6 +201,7 @@ export function useCompassState(shown: CompassShown): CompassState {
           },
         ] satisfies MenuEntry[])
       : []),
+    ...diagram.noteEntries(),
     ...diagram.offered(),
   ];
   return {

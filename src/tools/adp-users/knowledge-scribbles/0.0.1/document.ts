@@ -4,6 +4,7 @@
    is made of, which is the tool's and not in the file. A connection line is where its two ends are, each attached to
    an anchor point of a shape or loose. A text is a label, which grows with what it says, or a memo, which wraps it in
    its box. A key that is not there has its default. */
+import type { Noted } from '../../../../core/platform/notes/notes';
 import { LINE_ENDS, type LineEnd, type RouteName, ROUTES } from '../../../libraries/library-shapes/0.0.1/public';
 
 export const OBJECT_TYPES = ['stroke', 'shape', 'line', 'text'] as const;
@@ -149,6 +150,6 @@ export interface ScribblesText extends Placed, Omit<ScribblesWords, 'textColour'
   text: string;
 }
 export type ScribblesObject = ScribblesStroke | ScribblesShape | ScribblesLine | ScribblesText;
-export interface ScribblesDocument {
+export interface ScribblesDocument extends Noted {
   objects: ScribblesObject[];
 }

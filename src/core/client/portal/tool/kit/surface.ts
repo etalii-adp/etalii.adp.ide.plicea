@@ -128,6 +128,27 @@ export function middleOf(surface: HTMLElement): { x: number; y: number; zoom: nu
   };
 }
 
+/* What all of a diagram takes of the page: its plane, and the notes that stand beside it (kit/notes). */
+export function wholeOf(plane: Element): { left: number; top: number; width: number; height: number } {
+  const boxes = [plane, ...plane.querySelectorAll('.nheld > .note')].map(one => one.getBoundingClientRect());
+  const left = Math.min(...boxes.map(box => box.left));
+  const top = Math.min(...boxes.map(box => box.top));
+  return {
+    left,
+    top,
+    width: Math.max(...boxes.map(box => box.right)) - left,
+    height: Math.max(...boxes.map(box => box.bottom)) - top,
+  };
+}
+/* How far the plane of a diagram is moved for all of it, with its notes, to be where the plane alone is otherwise. */
+export function besideNotes(plane: Element): { x: number; y: number } {
+  const [on, whole] = [plane.getBoundingClientRect(), wholeOf(plane)];
+  return {
+    x: on.left + on.width / 2 - (whole.left + whole.width / 2),
+    y: on.top + on.height / 2 - (whole.top + whole.height / 2),
+  };
+}
+
 /* Moves the plane of a surface so that a place of its diagram is in the middle of the surface, at the zoom it has: as
    a page that follows another in a collaboration looks where the other does. */
 export function showMiddle(surface: HTMLElement, of: string, at: { x: number; y: number }): void {

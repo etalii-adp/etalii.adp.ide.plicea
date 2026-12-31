@@ -17,6 +17,7 @@ import type { VNode } from 'preact';
 import {
   LevelHead,
   NameField,
+  Notes,
   Nothing,
   Others,
   PresenceRow,
@@ -121,7 +122,7 @@ export const Tension = (shown: TensionShown): VNode => {
   const state = useTensionState(shown);
   const { host, item, pick, locked, up, together } = shown;
   const { doc, everything, held, selecting, shared, refused } = state;
-  if (!doc?.values.length && !doc?.parties.length) {
+  if (!doc || !(doc.values.length + doc.parties.length + (doc.notes?.length ?? 0))) {
     return (
       <div
         class="tg-empty"
@@ -244,6 +245,7 @@ export const Tension = (shown: TensionShown): VNode => {
               );
             })}
             {refused ? <div class="tg-refused">{refused}</div> : ''}
+            <Notes origin={wheel.middle} />
             <Others shared={shared} boxOf={gestures.boxOf} />
           </div>
         </Surface>

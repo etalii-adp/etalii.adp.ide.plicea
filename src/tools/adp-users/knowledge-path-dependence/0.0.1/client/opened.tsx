@@ -14,6 +14,7 @@ import {
   Arrow,
   LevelHead,
   NameField,
+  Notes,
   Others,
   PresenceRow,
   StatusNote,
@@ -298,6 +299,7 @@ export const PathGraph = (shown: PathShown): VNode => {
               </p>
             )}
             {refused ? <div class="pdg-refused">{refused}</div> : ''}
+            <Notes origin={laid.moved} />
             <Others shared={shared} boxOf={gestures.boxOf} />
           </div>
         </Surface>

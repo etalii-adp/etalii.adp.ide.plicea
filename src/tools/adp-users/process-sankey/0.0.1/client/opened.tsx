@@ -19,6 +19,7 @@ import type { SankeyDocument } from '../document';
 import {
   Leads,
   LevelHead,
+  Notes,
   Nothing,
   PresenceRow,
   Surface,
@@ -39,7 +40,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
   const { host, item, doc, named, open, locked, up } = props;
   const diagram = useSankey(props);
   const { laid, selecting, findingOf, renaming, dragging, shared } = diagram;
-  if (!doc?.nodes.length || !laid) {
+  if (!doc || !(doc.nodes.length + (doc.notes?.length ?? 0)) || !laid) {
     return (
       <div
         class="sankey-empty"
@@ -183,6 +184,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
               );
             })}
             {diagram.refused ? <div class="sankey-refused">{diagram.refused}</div> : ''}
+            <Notes />
             <Others shared={shared} boxOf={diagram.boxOf} />
           </div>
         </Surface>

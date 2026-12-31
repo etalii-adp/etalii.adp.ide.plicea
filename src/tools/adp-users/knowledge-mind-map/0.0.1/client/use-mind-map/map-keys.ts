@@ -32,22 +32,16 @@ interface MapKeysPartsGiven {
 /** The keys of a mind map, and pressing and dragging its nodes. */
 export function makeMapKeys(
   { picked, doc, change, locked }: MapKeysPartsGiven,
-  { renaming, notes, laid, drawnNow, plane, drag, focusing }: MapState,
+  { renaming, laid, drawnNow, plane, drag, focusing }: MapState,
   { node, actions, mark }: MapOperationsParts,
 ): MapKeysParts {
-  /* The keys (keys.ts): those of the menu of the node or note that is selected, and besides them the arrows, which go
+  /* The keys (keys.ts): those of the menu of the node that is selected, and besides them the arrows, which go
      from node to node, or to the central topic where none is selected. */
   const keys: KeyScope = {
-    commands: () => {
-      if (renaming) {
-        return [];
-      }
-      const notesNow = notes.commands();
-      return notesNow.length ? notesNow : node(picked) ? actions(picked) : [];
-    },
+    commands: () => (!renaming && node(picked) ? actions(picked) : []),
     keys: event => {
-      if (renaming || notes.key(event)) {
-        return !renaming;
+      if (renaming) {
+        return false;
       }
       if (!event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
         return false;

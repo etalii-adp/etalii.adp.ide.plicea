@@ -257,6 +257,7 @@ export function editsOf(shown: SdgShown, state: SdgState, more?: (event: Keyboar
           state.ask(true);
         },
       },
+      ...(shown.shows === 'ring' ? state.noteEntries() : []),
       ...state.offered(),
     ];
   };

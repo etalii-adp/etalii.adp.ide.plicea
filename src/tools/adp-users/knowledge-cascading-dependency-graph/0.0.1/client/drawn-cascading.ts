@@ -59,6 +59,7 @@ export type DrawnCascading =
       everything: (place: Point) => MenuEntry[];
       boxes: Placed[];
       lines: Array<Line | null>;
+      origin: Point;
       width: number;
       height: number;
       stateOf: (id: string) => Cascaded;

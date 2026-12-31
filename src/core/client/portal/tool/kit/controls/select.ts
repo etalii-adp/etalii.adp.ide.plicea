@@ -25,6 +25,7 @@ import { addsToSelection } from './gestures';
 import type { MenuEntry } from '../../../../contract/popups';
 import type { Point, ToolboxGroup } from '../../../../contract/types';
 import type { KeyScope } from '../../../keys';
+import type { HeldNotes } from '../notes/held-notes';
 import { nth, present } from '../../../../../platform/present';
 export {
   SELECT,
@@ -61,6 +62,8 @@ const zoomAt = (element: Element): number => Number(element.closest<HTMLElement>
    element), what a frame drawn on the surface selects (band, for Surface), and the keys: Escape selects nothing, and
    with nudge an arrow moves what is selected by one, by ten with Shift held. */
 export interface Selecting {
+  /* whether notes are selected beside the elements (kit/notes) */
+  readonly besides?: boolean;
   ids: readonly string[];
   on: (element: string) => boolean;
   press: (element: string) => (event: PointerEvent) => void;
@@ -72,13 +75,17 @@ export interface Selecting {
    locked. */
 export function selectingOf<T>(
   shown: Pick<Shown<T>, 'picked' | 'pick' | 'change' | 'locked'>,
-  mover: (element: string) => Mover<T> | undefined,
-  options: { nudge?: boolean; held?: HeldSelect; live?: Live<T> } = {},
+  ownMover: (element: string) => Mover<T> | undefined,
+  options: { nudge?: boolean; held?: HeldSelect; live?: Live<T>; notes?: HeldNotes | null } = {},
 ): Selecting {
-  const ids = idsOf(shown.picked);
+  const { notes } = options;
+  const own = idsOf(shown.picked);
+  /* the notes of the diagram are selected and moved along with its elements (kit/notes), which the tool is not told */
+  const ids = notes ? [...own, ...notes.picked] : own;
+  const mover = (element: string): Mover<T> | undefined => notes?.mover(element) ?? ownMover(element);
   const select = (to: readonly string[]): void => {
     options.held?.picked(to.length > 0);
-    if (pickedOf(to) !== shown.picked) {
+    if (pickedOf(to) !== pickedOf(ids)) {
       shown.pick(pickedOf(to));
     }
   };
@@ -206,7 +213,7 @@ export function selectingOf<T>(
       return true;
     }
     const arrow = !event.ctrlKey && !event.metaKey && !event.altKey && ARROWS[event.key];
-    if (arrow && options.nudge && !shown.locked && ids.some(id => mover(id))) {
+    if (arrow && options.nudge && !shown.locked && own.length && ids.some(id => mover(id))) {
       event.preventDefault();
       const far = event.shiftKey ? 10 : 1;
       void moveAll(ids, arrow[0] * far, arrow[1] * far);
@@ -214,7 +221,10 @@ export function selectingOf<T>(
     }
     return false;
   };
-  return { ids, on: element => ids.includes(element), press, band, key };
+  if (notes) {
+    notes.press.current = press;
+  }
+  return { ids: own, besides: !!notes?.picked.length, on: element => ids.includes(element), press, band, key };
 }
 
 /* The keys of a canvas (keys.ts), the same in every tool that has one: those of the menu of what is selected alone,
@@ -231,7 +241,9 @@ export const canvasKeys = (canvas: {
   readonly more?: (event: KeyboardEvent) => boolean;
 }): KeyScope => ({
   commands: () =>
-    canvas.renaming || canvas.selecting.ids.length !== 1 ? [] : canvas.actions(nth(canvas.selecting.ids, 0)),
+    canvas.renaming || canvas.selecting.besides || canvas.selecting.ids.length !== 1
+      ? []
+      : canvas.actions(nth(canvas.selecting.ids, 0)),
   keys: event => {
     if (canvas.renaming) {
       return false;

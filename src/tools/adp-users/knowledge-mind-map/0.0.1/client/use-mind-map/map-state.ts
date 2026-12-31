@@ -4,18 +4,19 @@ import {
   type Change,
   type DeepReadonly,
   type Item,
-  type StickyNotesOf,
+  type MenuEntry,
   type ToolHost,
   useRenaming,
   type Together,
   useNameField,
   useSelectionTold,
+  useNotesHere,
   useSharing,
   type Sharing,
 } from '../../../../../../core/client/portal/tool/kit';
 import type { Placed } from '../laid-out';
 import type { MindMapDocument } from '../../document';
-import { noteMarked, useNotes } from '../notes';
+import { noteMarked } from '../../../../../../core/platform/notes/notes';
 import { nodeAt } from '../../format/operations';
 import { useLinkedKeys } from '../../../../../ide/ide-links/0.0.1/client/public';
 import type { RefObject } from 'preact';
@@ -30,7 +31,8 @@ export interface MapState extends Sharing {
   readonly renamingNow: { current: string | null };
   readonly rename: (element: string | null) => void;
   readonly renaming: string | null;
-  readonly notes: StickyNotesOf;
+  /* the entry of the menu of the map that adds a note */
+  readonly noteEntries: () => MenuEntry[];
   readonly drawnNow: RefObject<{ doc: DeepReadonly<MindMapDocument>; change: Change<MindMapDocument> }>;
   readonly plane: RefObject<HTMLDivElement | null>;
   readonly drag: Dispatch<StateUpdater<{ path: string; to: number; of: object; onto?: string | undefined } | null>>;
@@ -45,24 +47,11 @@ interface MapStateGiven {
   readonly change: Change<MindMapDocument>;
   readonly picked: string;
   readonly doc: DeepReadonly<MindMapDocument> | null;
-  readonly pick: (element: string) => void;
-  readonly locked: boolean;
   readonly host: ToolHost;
 }
 
 /** What the page of a mind map keeps: what is renamed and dragged, its notes, and where the others look. */
-export function useMapState({
-  together,
-  item,
-  naming,
-  name,
-  change,
-  picked,
-  doc,
-  pick,
-  locked,
-  host,
-}: MapStateGiven): MapState {
+export function useMapState({ together, item, naming, name, change, picked, doc, host }: MapStateGiven): MapState {
   const [, again] = useState(0);
   /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on, and the node
      it goes under where it is let go now, by its path as the dragged map is drawn */
@@ -87,21 +76,14 @@ export function useMapState({
     focusing.current = false;
     plane.current?.querySelector<HTMLElement>(`.kn[data-el="${picked}"]`)?.focus();
   });
-  /* the notes of the map: what draws them, and the keys of the one that is selected */
-  const notes = useNotes({
-    doc: doc?.root ? doc : { root: { text: '' } },
-    picked,
-    pick,
-    change,
-    locked,
-    plane,
-    menu: (entries, x, y) => {
-      host.shell.menu(entries, x, y);
-    },
-  });
-  /* what this page marked, told to the others while the mind map is shared: a node, or a note */
-  const markedNow = doc?.root ? (nodeAt(doc, picked)?.id ?? noteMarked(picked) ?? undefined) : undefined;
-  useSelectionTold(together, sharing.shared, markedNow ? [markedNow] : []);
+  const notes = useNotesHere();
+  const noteEntries = (): MenuEntry[] => notes?.entries() ?? [];
+  /* what this page marked, told to the others while the mind map is shared: a node, or notes */
+  const markedNow = doc?.root ? nodeAt(doc, picked)?.id : undefined;
+  useSelectionTold(together, sharing.shared, [
+    ...(markedNow ? [markedNow] : []),
+    ...(notes?.picked.flatMap(one => noteMarked(one) ?? []) ?? []),
+  ]);
   /* the nodes that are linked with items of other documents, which show the link icon after their names (ide-links) */
   const linked = useLinkedKeys(host, item);
   return {
@@ -114,7 +96,7 @@ export function useMapState({
     renamingNow,
     rename,
     renaming,
-    notes,
+    noteEntries,
     drawnNow,
     plane,
     drag,

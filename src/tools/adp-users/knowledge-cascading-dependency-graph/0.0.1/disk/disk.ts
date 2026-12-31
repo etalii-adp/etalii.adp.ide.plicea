@@ -1,5 +1,5 @@
 /* The file of a cascading dependency graph (project-format.md, section 17): one `<name>.adp` that holds what
-   identifies the document, then its elements and its dependencies, each on a line of its own, read from its text and
+   identifies the document, then its elements, its dependencies and the notes on it, each on a line of its own, read from its text and
    written back. Its lines are read by the grammar of grammar.ts, which @etalii/lark parses; what a line holds is
    checked here, and the first thing that is not as section 17 says is the error the file is read as, with its line.
    A graph is written in one form: a file in that form that is read and written again is the same text, and a change
@@ -8,6 +8,8 @@ import type { Node, Token, Tree } from '@etalii/lark';
 import { cascadingParser } from './grammar';
 import { ID, KNOCKOUT, LEAST, MOST, ROUTES, STRAIGHT } from './values';
 import type { CascadingDependency, CascadingDocument, CascadingElement, CascadingRoute } from '../document';
+import type { KeptNote } from '../../../../../core/platform/notes/notes';
+import { NOTE_KEYS, noteLine } from '../../../../../core/platform/notes/notes-as-lines';
 import { headerOf, quoted, word } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import { IDENTITY, identityLines, type DocumentIdentity } from '../../../../ide/ide-hierarchy/0.0.1/disk/public';
 import type { DiskForm, FormRead } from '../../../../../core/platform/disk';
@@ -15,8 +17,8 @@ import { present } from '../../../../../core/platform/present';
 
 /* the kind a file of this tool names, without its version */
 export const FILE_KIND = 'adp/knowledge-cascading-dependency-graph';
-/* the keys of the file, in the order they are written: what identifies it, and its two lists */
-const LISTS = ['elements', 'dependencies'] as const;
+/* the keys of the file, in the order they are written: what identifies it, and its lists */
+const LISTS = ['elements', 'dependencies', 'notes'] as const;
 type List = (typeof LISTS)[number];
 const TOP = [...IDENTITY, ...LISTS] as readonly string[];
 /* the keys of an element and of a dependency, in the order they are written */
@@ -146,6 +148,24 @@ function dependencyOf(mapping: Tree, line: number): CascadingDependency {
   }
   return dependency;
 }
+function noteOf(mapping: Tree, line: number): KeptNote {
+  const what = 'A note';
+  const fields = fieldsOf(mapping, line, what, NOTE_KEYS);
+  const of = (key: (typeof NOTE_KEYS)[number]): Value => needed(fields, key, line, what);
+  const author = fields.get('author')?.text;
+  const addedAt = fields.get('addedAt')?.text;
+  return {
+    id: idOf(of('id'), 'Its id'),
+    text: of('text').text,
+    colour: textOf(of('colour'), 'Its color'),
+    x: numberOf(of('x'), 'Its x'),
+    y: numberOf(of('y'), 'Its y'),
+    width: numberOf(of('width'), 'Its width'),
+    height: numberOf(of('height'), 'Its height'),
+    ...(author === undefined ? {} : { author }),
+    ...(addedAt === undefined ? {} : { addedAt }),
+  };
+}
 
 /* the line of an entry, which is that of its dash */
 const lineOfEntry = (entry: Tree): number => {
@@ -189,8 +209,10 @@ export function readCascading(source: string): CascadingRead {
           graph.elements.push(elementOf(mapping, at));
         } else if (list === 'dependencies') {
           graph.dependencies.push(dependencyOf(mapping, at));
+        } else if (list === 'notes') {
+          (graph.notes ??= []).push(noteOf(mapping, at));
         } else {
-          fail(at, 'An entry belongs under "elements:" or "dependencies:".');
+          fail(at, 'An entry belongs under "elements:", "dependencies:" or "notes:".');
         }
         continue;
       }
@@ -271,7 +293,7 @@ export const dependencyLine = (dependency: CascadingDependency): string =>
     dependency.route && dependency.route !== STRAIGHT ? `, route: ${dependency.route}` : ''
   } }`;
 
-/* the text of a graph's file: what identifies it, and every element and dependency on a line of its own */
+/* the text of a graph's file: what identifies it, and every element, dependency and note on a line of its own */
 export function writeCascading(identity: DocumentIdentity, graph: CascadingDocument): string {
   const lines = identityLines(identity);
   if (graph.elements.length) {
@@ -279,6 +301,9 @@ export function writeCascading(identity: DocumentIdentity, graph: CascadingDocum
   }
   if (graph.dependencies.length) {
     lines.push('dependencies:', ...graph.dependencies.map(dependencyLine));
+  }
+  if (graph.notes?.length) {
+    lines.push('notes:', ...graph.notes.map(noteLine));
   }
   return lines.join('\n') + '\n';
 }

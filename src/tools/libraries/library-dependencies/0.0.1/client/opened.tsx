@@ -6,6 +6,8 @@ import type { ComponentChildren, VNode } from 'preact';
 import {
   InfinitySpark,
   keyScope,
+  Notes,
+  NotesHere,
   Side,
   StatusNote,
   Surface,
@@ -326,7 +328,7 @@ export const Dependencies = (props: { item: Item; host: ToolHost; language: Depe
         {of.says === undefined && laid && showing ? (
           <>
             <Surface
-              of={`dependencies:${of.item.id}`}
+              of={of.surface}
               whole
               unpick={() => {
                 of.select(undefined);
@@ -348,6 +350,9 @@ export const Dependencies = (props: { item: Item; host: ToolHost; language: Depe
                 {[...laid.cards.values()].map(one =>
                   one.frame === undefined ? <CardOf key={one.card.id} of={of} one={one} /> : null,
                 )}
+                <NotesHere.Provider value={of.held}>
+                  <Notes />
+                </NotesHere.Provider>
               </div>
             </Surface>
             <Legend of={of} />

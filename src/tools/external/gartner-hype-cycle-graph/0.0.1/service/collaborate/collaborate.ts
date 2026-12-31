@@ -5,6 +5,7 @@ import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration
 import { form as file } from '../../disk/disk';
 import type { HypeGraphDocument, HypeGraphInfluence, HypeGraphTrend, HypeGraphTrigger } from '../../document';
 import { nonEmpty, nth } from '../../../../../../core/platform/present';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
 /* what each thing of a list is known by: the second of a name is told from the first */
 function keysOf(list: ReadonlyArray<{ id?: string; name: string }>): string[] {
@@ -66,7 +67,7 @@ function docOf(parts: readonly DocumentPart[]): HypeGraphDocument {
   };
 }
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.partsForm<HypeGraphDocument>({
     kind: 'gartner-hype-cycle-graph',
     fileKind: 'adp/gartner-hype-cycle-graph@0.0.1',
@@ -76,4 +77,5 @@ export const form: Sharing = kit =>
     partsOf,
     docOf,
     text: file.text,
-  });
+  }),
+);

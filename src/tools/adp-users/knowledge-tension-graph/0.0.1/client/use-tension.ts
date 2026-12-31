@@ -103,6 +103,7 @@ export function useTensionState(shown: TensionShown): TensionState {
             },
           ] satisfies MenuEntry[])
         : []),
+      ...diagram.noteEntries(),
       ...diagram.offered(),
     ];
   };

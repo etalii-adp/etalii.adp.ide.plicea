@@ -1,7 +1,7 @@
 /* What a part of a knowledge graph looks like as a drawing: a dot for each node in the color of its type, with its
    name under it, and an arrow for each relation with what it is called. The graph view draws what its query finds with
    it, and the graph query what was found. */
-import type { VNode } from 'preact';
+import type { ComponentChildren, VNode } from 'preact';
 import type { GraphLayout } from '../graph';
 import type { ReadGraph } from '../find';
 import { Arrow, drag } from '../../../../../core/client/portal/tool/kit';
@@ -20,7 +20,8 @@ export const Legend = ({ types }: { types: Types }): VNode => (
 );
 
 /* picked is the node that is marked, by its id, and pick gets the one that was clicked. moved is where a person put
-   nodes, and move is told where one was dragged to; without it the nodes stay where they are. */
+   nodes, and move is told where one was dragged to; without it the nodes stay where they are. children are drawn over
+   the nodes, as the notes of a view are. */
 export const Plane = (props: {
   graph: ReadGraph;
   types: Types;
@@ -29,6 +30,7 @@ export const Plane = (props: {
   picked: string;
   pick: (id: string) => void;
   move?: ((id: string, to: { x: number; y: number }) => void) | undefined;
+  children?: ComponentChildren;
 }): VNode => {
   const { at, width, height, named, graph, types, picked, pick, move } = usePlane(props);
 
@@ -91,6 +93,7 @@ export const Plane = (props: {
           </button>
         );
       })}
+      {props.children}
     </div>
   );
 };

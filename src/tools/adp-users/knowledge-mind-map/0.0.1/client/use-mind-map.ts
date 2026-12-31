@@ -22,27 +22,14 @@ export function useMindMap({
   renaming: naming,
   rename: name,
 }: Shown<MindMapDocument> & { together?: Together }): DrawnMindMap {
-  const mapState = useMapState({ together, item, naming, name, change, picked, doc, pick, locked, host });
-  const {
-    dragging,
-    linked,
-    shared,
-    focusing,
-    renamingNow,
-    rename,
-    renaming,
-    notes,
-    plane,
-    looked,
-    pointed,
-    away,
-    unfollow,
-  } = mapState;
+  const mapState = useMapState({ together, item, naming, name, change, picked, doc, host });
+  const { dragging, linked, shared, focusing, renamingNow, rename, renaming, plane, looked, pointed, away, unfollow } =
+    mapState;
   if (!doc?.root) {
     return { stop: 0 as const, up };
   }
   const mapOperations = makeMapOperations({ doc, pick, locked, change, host, item, picked }, mapState);
-  const { actions, moving, onto, nodes, placedNotes, width, height, boxOf, run, typed, everything } = mapOperations;
+  const { actions, moving, onto, nodes, origin, width, height, boxOf, run, typed, everything } = mapOperations;
   const { keys, press } = makeMapKeys({ picked, doc, change, locked }, mapState, mapOperations);
   return {
     stop: 1 as const,
@@ -62,7 +49,6 @@ export function useMindMap({
     renamingNow,
     focusing,
     plane,
-    notes,
     looked,
     pointed,
     away,
@@ -71,7 +57,7 @@ export function useMindMap({
     moving,
     onto,
     nodes,
-    placedNotes,
+    origin,
     width,
     height,
     boxOf,
