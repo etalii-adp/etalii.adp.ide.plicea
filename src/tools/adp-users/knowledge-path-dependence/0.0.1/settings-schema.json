@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/knowledge-path-dependence/settings-schema.json",
+  "title": "Path dependency graph",
+  "description": "What the .adp file of a Path dependency graph says of the element: its id, name, kind, icon and the color of its icon. It is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-path-dependence@0.0.1"
+    },
+    "steps": {
+      "description": "The steps: what happened or could happen, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "x",
+          "y"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the step, by which a way names it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the step is called.",
+            "type": "string"
+          },
+          "x": {
+            "description": "The left of its box on the canvas.",
+            "type": "number"
+          },
+          "y": {
+            "description": "The top of its box on the canvas.",
+            "type": "number"
+          },
+          "when": {
+            "description": "When it was or could be, in words.",
+            "type": "string"
+          },
+          "note": {
+            "description": "What is known about it, and where from.",
+            "type": "string"
+          },
+          "icon": {
+            "description": "The name of an icon of Plicea beside its name.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ways": {
+      "description": "The ways between the steps, one to a line, each with its door.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "happened",
+          "pull",
+          "distance"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the way, its own within the file.",
+            "type": "string"
+          },
+          "from": {
+            "description": "The id of the step it begins at.",
+            "type": "string"
+          },
+          "to": {
+            "description": "The id of the step it leads to.",
+            "type": "string"
+          },
+          "happened": {
+            "description": "What happened at its door: taken (it became the main path), opened, ajar, shut, untried or unknown.",
+            "enum": [
+              "taken",
+              "opened",
+              "ajar",
+              "shut",
+              "untried",
+              "unknown"
+            ]
+          },
+          "pull": {
+            "description": "How strongly it draws by itself.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "distance": {
+            "description": "How far it departs from what is there.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "name": {
+            "description": "What the way is called, where it has a name.",
+            "type": "string"
+          },
+          "note": {
+            "description": "What is known about it, and where from.",
+            "type": "string"
+          },
+          "icon": {
+            "description": "The name of an icon of Plicea beside its name.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gravity": {
+      "description": "What holds the path where it is, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "step",
+          "strength",
+          "x",
+          "y"
+        ],
+        "properties": {
+          "id": {
+            "description": "Its id, its own within the file.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What it is called.",
+            "type": "string"
+          },
+          "step": {
+            "description": "The id of the step it holds the path from.",
+            "type": "string"
+          },
+          "strength": {
+            "description": "How strongly it holds.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "x": {
+            "description": "The left of its box on the canvas.",
+            "type": "number"
+          },
+          "y": {
+            "description": "The top of its box on the canvas.",
+            "type": "number"
+          },
+          "note": {
+            "description": "What is known about it, and where from.",
+            "type": "string"
+          },
+          "icon": {
+            "description": "The name of an icon of Plicea beside its name.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}
