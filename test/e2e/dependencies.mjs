@@ -98,7 +98,7 @@ await test('the dependencies show by the choices and the level, and a card that 
     /* a note comes from the Toolbox, is typed in and shows in the Properties, and the file keeps it beside the cards */
     await page.locator('#place-right-top').getByText('Note', { exact: true }).dblclick();
     await page.locator('#doc .nheld .note.on').dblclick();
-    await page.locator('#doc .nheld textarea').waitFor();
+    await page.locator('#doc .nheld textarea:focus').waitFor();
     await page.keyboard.type('Why **two** journals?');
     await page.keyboard.press('Escape');
     await page.locator('#doc .nheld .note', { hasText: 'Why two journals?' }).waitFor();

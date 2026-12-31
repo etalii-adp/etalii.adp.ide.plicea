@@ -230,7 +230,7 @@ await test('two people set two values and name two parties at the same moment, a
   /* a note one adds and types in is there for the other, and gone for both once the other takes it away */
   await host.locator('#place-right-top').getByText('Note', { exact: true }).dblclick();
   await host.locator('#doc .nheld .note').dblclick();
-  await host.locator('#doc .nheld textarea').waitFor();
+  await host.locator('#doc .nheld textarea:focus').waitFor();
   await host.keyboard.type('Ask the regulator', { delay: 20 });
   await host.keyboard.press('Escape');
   const noteOfAna = ana.locator('#doc .nheld .note', { hasText: 'Ask the regulator' });

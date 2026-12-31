@@ -113,7 +113,7 @@ async function walk(kind) {
   const note = page.locator('#doc .nheld .note.on');
   await note.waitFor();
   await note.dblclick();
-  await page.locator('#doc .nheld textarea, #doc .nheld [contenteditable]').first().waitFor();
+  await page.locator('#doc .nheld textarea:focus').waitFor();
   await page.keyboard.type('Ask **everyone**');
   await page.keyboard.press('Escape');
   await until(
