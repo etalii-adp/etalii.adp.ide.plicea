@@ -151,13 +151,35 @@ export interface FoundSigns {
   readonly rings: Box[];
   readonly signs: Box[];
 }
+/** The same picture a whole number of times smaller, each dot the middle of those it stands for. */
+export function smaller(gray: Gray, by: number): Gray {
+  if (by <= 1) {
+    return gray;
+  }
+  const [wide, high] = [Math.floor(gray.wide / by), Math.floor(gray.high / by)];
+  const dots = new Uint8Array(wide * high);
+  for (let y = 0; y < high; y += 1) {
+    for (let x = 0; x < wide; x += 1) {
+      let sum = 0;
+      for (let dy = 0; dy < by; dy += 1) {
+        for (let dx = 0; dx < by; dx += 1) {
+          sum += gray.dots[(y * by + dy) * gray.wide + x * by + dx] ?? 0;
+        }
+      }
+      dots[y * wide + x] = Math.round(sum / (by * by));
+    }
+  }
+  return { wide, high, dots };
+}
 /** The signs of a picture, or of a box of it, in no order yet. */
 export function findSigns(gray: Gray, within: Box = [0, 0, gray.wide, gray.high]): FoundSigns {
   const thin = inkIn(gray, within);
   const ink = thicker(thin, Math.round(Math.min(thin.wide, thin.high) * 0.006));
   const least = Math.max(3, Math.min(ink.wide, ink.high) * 0.02);
   const { parts, of } = pieces(ink);
-  const found = parts.map((part, at) => ({ ...part, at: at + 1 })).filter(({ box }) => Math.max(box[2], box[3]) >= least);
+  const found = parts
+    .map((part, at) => ({ ...part, at: at + 1 }))
+    .filter(({ box }) => Math.max(box[2], box[3]) >= least);
   type Found = (typeof found)[number];
   const inside = (box: Box, by: Box): boolean =>
     box[0] >= by[0] && box[1] >= by[1] && box[0] + box[2] <= by[0] + by[2] && box[1] + box[3] <= by[1] + by[3];
@@ -188,7 +210,12 @@ export function findSigns(gray: Gray, within: Box = [0, 0, gray.wide, gray.high]
       return true;
     }
     const [x, y] = [Math.floor(one.box[0] + one.box[2] / 2), Math.floor(one.box[1] + one.box[3] / 2)];
-    return [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx = 0, dy = 0]) => {
+    return [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ].every(([dx = 0, dy = 0]) => {
       for (let [i, j] = [x, y]; i >= 0 && j >= 0 && i < ink.wide && j < ink.high; [i, j] = [i + dx, j + dy]) {
         if (of[j * ink.wide + i] === by.at) {
           return true;
