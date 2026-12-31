@@ -16,9 +16,84 @@
   flex: 1;
   min-width: 0;
 }
-.language-signs-nothing {
-  padding: 40px;
+
+/* adding a picture */
+.language-signs-top {
+  display: flex;
+  gap: 8px;
+  min-height: 38px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.language-signs-top > .tabs {
+  flex: 1;
+  min-width: 0;
+}
+.language-signs-add {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  margin: 0 8px;
+  cursor: pointer;
+}
+.language-signs-add.off {
+  opacity: 0.5;
+}
+.language-signs-add > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+.language-signs-add:focus-within {
+  outline: 2px solid var(--accent);
+}
+.language-signs-choose {
+  box-sizing: border-box;
+  max-width: 560px;
+  height: 100%;
+  padding: 40px 24px;
+  margin: 0 auto;
+  overflow: auto;
+}
+.language-signs-choose h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.language-signs-choose p {
+  line-height: 1.5;
   color: var(--muted);
+}
+.language-signs-choose p.wrong {
+  color: var(--red);
+}
+.language-signs-choose .language-signs-add {
+  margin: 4px 0 12px;
+}
+.language-signs-choose ul {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.language-signs-choose li > .btn {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 100%;
+}
+.language-signs-choose li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.language-signs.over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
 }
 
 /* a sign, wherever it is drawn */
@@ -360,7 +435,7 @@
   line-height: 1.45;
   color: var(--muted);
 }
-.language-signs-panel p.note {
+.language-signs-panel p.language-signs-found {
   color: var(--green);
 }
 .language-signs-panel p.wrong {

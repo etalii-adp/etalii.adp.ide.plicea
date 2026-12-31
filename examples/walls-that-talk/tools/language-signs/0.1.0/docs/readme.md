@@ -6,6 +6,7 @@ Reads old writing in a picture, sign by sign, and writes new sentences with the 
 
 A text is a picture that is read or a sentence that is written. The picture stands at the top, or at the left where the lines go down, with a box around each sign. From every box a line goes to the sign it is, from the signs to the words they make and from the words to what they mean together. The numbers say in which order the signs are read.
 
+- **Add Picture** takes one or more pictures from your computer (PNG, JPEG, WebP or GIF), and so does dropping them on the page. Each is copied into the folder of the document and becomes a text of its own. A text without a picture, as **Picture to read** in the Toolbox makes, asks for one, and also offers the pictures the project has already.
 - **Find Signs** boxes the signs in a clear drawing and says what each of them looks like. In a photo of worn stone, take **Box** from the Toolbox and draw a box around a sign yourself.
 - Pick a sign and choose which one it is. A dashed box is a guess, a green one is what a person said. Everything a person confirms is an example of how that sign can look, so the next picture is guessed better.
 - A sign that is not in the set yet is added from the picture itself: its outline is traced.
