@@ -10,7 +10,7 @@ import { after, afterEach, before, test } from 'node:test';
 import type { ToolCall } from '../../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { toolTrust, trustAnswered, trustKept } from '../../../../../core/service/workspace/trust';
-import { stateSaid } from '../functions';
+import { stateSaid } from '../service/agent/functions';
 import { languageCalls, languageDisposed, languageSessions, type LanguageSaid, type LanguageStateOf } from '../public';
 import { heard, hostOf, saidOf, until } from './support';
 import { leading } from '../../../../../core/platform/present';

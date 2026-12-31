@@ -81,8 +81,8 @@ export {
   type TestResult,
   type TestRun,
 } from './results';
-export { dotnetCalls, partsBelow, restoreCall } from './calls';
-export { runOutput } from './calls/dotnet';
+export { dotnetCalls, partsBelow, restoreCall } from './service/calls/calls';
+export { runOutput } from './service/calls/dotnet';
 export {
   type Built,
   type Discovered,
@@ -92,7 +92,7 @@ export {
   type StartedRun,
   type Tested,
   type TestProject,
-} from './calls/results';
+} from './service/calls/results';
 export { withAttribute, withoutAttribute, withText, withoutElement, withChild } from './edit';
 export { type DebuggedOf, dotnetDebugCalls, netcoredbgLauncher } from './debug-calls';
 /* the dotnet CLI and the build type as the settings of .NET say them, for a tool that runs it for a purpose of its own */

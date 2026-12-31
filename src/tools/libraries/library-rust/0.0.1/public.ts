@@ -63,9 +63,9 @@ export {
   type TestResult,
   type TestRun,
 } from './results';
-export { cargoCalls, type Profile, PROFILES } from './calls';
-export { testsOfCrate } from './calls/tests';
-export { programOutput } from './calls/cargo';
+export { cargoCalls, type Profile, PROFILES } from './service/calls/calls';
+export { testsOfCrate } from './service/calls/tests';
+export { programOutput } from './service/calls/cargo';
 export {
   type Built,
   type Discovered,
@@ -75,7 +75,7 @@ export {
   type StartedRun,
   type TestCrate,
   type Tested,
-} from './calls/results';
+} from './service/calls/results';
 export {
   changed,
   crateSaid,
@@ -86,4 +86,4 @@ export {
   sourceSaid,
   workspaceMeta,
   workspaceSaid,
-} from './agent';
+} from './service/agent/agent';

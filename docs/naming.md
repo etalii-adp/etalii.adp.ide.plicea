@@ -13,3 +13,9 @@ Three sorts of names keep another spelling:
 - **A word both write the same.** "Catalogue" is the word of ADP's glossary, and a "storey" of a building is not a "story".
 
 `scripts/checks-spelling.mjs`, which `scripts/checks.mjs` runs with every build, refuses a British form in the files of `src/` that are Plicea's own. The names that keep their spelling are listed in `scripts/checks.spelling.json`, each group with why; a name is added there only when it is one of the three sorts above.
+
+## Files of a tool
+
+A tool's files that every tool has are named alike and are in the same folder in every tool ([tools.md](tools.md)). Three of them are held by a check: what a tool offers the agent is `service/agent/agent.ts`, what each of those functions tells beside its name is `service/agent/meta.ts`, and what the tool's pages ask its service is `service/calls/calls.ts`. A library that other tools borrow from keeps to the same places, and hands the code on through its `public.ts`. A file that is something else has another name.
+
+`scripts/checks-folders.mjs` refuses an `agent.ts`, a `meta.ts` or a `calls.ts` of a tool that is anywhere else.

@@ -7,7 +7,7 @@ import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit'
 import { doingOf as doneOf, runRecord, type RunState } from '../../../library-code-runs/0.0.1/client/public';
 import { ENDED, OUTPUTS, STARTED, scriptOutput, type WorkEnded, type WorkStarted } from '../following';
 import { runOf as countsOf, type BuildDiagnostic, type TestRun } from '../results';
-import { EXITED, type Built } from '../calls/results';
+import { EXITED, type Built } from '../service/calls/results';
 
 /** What is done to an item now. */
 export type Doing = 'install' | 'build' | 'test' | 'run';

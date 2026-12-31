@@ -1158,6 +1158,16 @@ test('a folder says what its files are for, a tool names its folders as every to
   assert.match(nth(foldersIn([`${tool}client/utils/dom.ts`]), 0), /utils is the name of any file/);
   assert.match(nth(foldersIn([`${tool}model/read.ts`]), 0), /model\/: a tool has this in its format\/ folder/);
   assert.deepEqual(
+    foldersIn([`${tool}service/agent/agent.ts`, `${tool}service/agent/meta.ts`, `${tool}service/calls/calls.ts`]),
+    [],
+  );
+  assert.match(
+    nth(foldersIn([`${tool}agent.ts`]), 0),
+    /agent\.ts: agent\.ts of a tool is in its service\/agent\/ folder/,
+  );
+  assert.match(nth(foldersIn([`${tool}service/calls.ts`]), 0), /calls\.ts of a tool is in its service\/calls\/ folder/);
+  assert.deepEqual(foldersIn(['src/core/platform/service/agent.ts']), [], 'only the files of a tool');
+  assert.deepEqual(
     foldersIn([`${tool}disk/templates/web/lib/utils/dom.ts`]),
     [],
     "a template is of the person's project",

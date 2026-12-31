@@ -7,8 +7,8 @@ import { showOutput } from '../../../../ide/ide-console/0.0.1/client/public';
 import { doingOf, runRecord, type RunState } from '../../../library-code-runs/0.0.1/client/public';
 import type { GivenProgram } from '../programs';
 import { runOf as countsOf, type CodeDiagnostic, type TestRun } from '../results';
-import { EXITED } from '../calls/results';
-import { programOutput } from '../calls/python';
+import { EXITED } from '../service/calls/results';
+import { programOutput } from '../service/calls/python';
 
 /** What is done to an item now. */
 export type Doing = 'install' | 'compile' | 'test' | 'run';

@@ -3,7 +3,7 @@ import type { LanguageSaid, LanguageStateOf } from './served';
 import type { ToolCalls } from '../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { languageState, languageTrust } from './sessions/session-of';
-import { foundSaid, stateSaid } from './functions';
+import { foundSaid, stateSaid } from './service/agent/functions';
 import { FILE, FIX, NONE, PLACE, type Place, RENAME, SHOWN, type Shown } from './call-shapes';
 import {
   languageAsk,
@@ -29,7 +29,7 @@ import {
   listedWays,
   placesOf,
   wayOf,
-} from './calls';
+} from './service/calls/calls';
 import { nonEmpty } from '../../../../core/platform/present';
 
 /* ---- the calls -------------------------------------------------------------------------------------------------- */
