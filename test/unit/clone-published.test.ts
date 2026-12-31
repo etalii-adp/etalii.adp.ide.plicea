@@ -35,26 +35,28 @@ const commits: string[] = [];
 let p: Published;
 let browser: ReturnType<typeof browserGit>;
 
+/* a file of the examples, which are the files a clone holds, but one that names its own folder */
+const placed = (name: string): string => (name.includes('/') ? name : `examples/${name}`);
 const commitInSource = async (files: Record<string, string>, message: string): Promise<string> => {
   const run = gitIn(source);
   for (const [name, text] of Object.entries(files)) {
-    await mkdir(dirname(join(source, name)), { recursive: true });
-    await writeFile(join(source, name), text);
+    await mkdir(dirname(join(source, placed(name))), { recursive: true });
+    await writeFile(join(source, placed(name)), text);
   }
   run('add', '.');
   run('-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', message);
   served.standIn.update();
   return run('rev-parse', 'HEAD').trim();
 };
-const inClone = (name: string) => readFile(join(p.dir, name), 'utf8');
+const inClone = (name: string) => readFile(join(p.dir, placed(name)), 'utf8');
 const visitorCommits = async (files: Record<string, string>, message: string) => {
   for (const [name, text] of Object.entries(files)) {
-    await writeFile(join(p.dir, name), text);
+    await writeFile(join(p.dir, placed(name)), text);
   }
-  await browser.add(p.dir, Object.keys(files));
+  await browser.add(p.dir, Object.keys(files).map(placed));
   const file = join(into, 'message.txt');
   await writeFile(file, message + '\n');
-  await browser.commit(p.dir, file, false, Object.keys(files));
+  await browser.commit(p.dir, file, false, Object.keys(files).map(placed));
 };
 
 before(async () => {
@@ -63,7 +65,12 @@ before(async () => {
   gitIn(source)('init', '--quiet', '--initial-branch=develop');
   served = await relayed(source);
   for (const n of [1, 2, 3]) {
-    commits.push(await commitInSource({ 'notes.md': `version ${n}\n`, 'other.md': 'other\n' }, `version ${n}`));
+    commits.push(
+      await commitInSource(
+        { 'notes.md': `version ${n}\n`, 'other.md': 'other\n', 'src/app.ts': `code ${n}\n`, 'src/same.ts': 'same\n' },
+        `version ${n}`,
+      ),
+    );
   }
   const headers = { Origin: ORIGIN };
   browser = browserGit({ fs, http, address: ADDRESS, through: served.url, headers });
@@ -74,6 +81,7 @@ before(async () => {
     through: served.url,
     headers,
     dir: join(into, 'plicea'),
+    only: 'examples',
     record: join(into, 'settings', 'showcase.json'),
   };
 });
@@ -99,9 +107,52 @@ test('the first visit clones the published commit onto the visitor’s branch, a
   assert.deepEqual(await recordOf(p), first.record);
 });
 
+test('of the files only those of the examples are fetched, and git finds nothing changed', async () => {
+  const run = gitIn(p.dir);
+  assert.ok(!fs.existsSync(join(p.dir, 'src')));
+  /* the version is the published one, with the name of every file, and without the content of those it leaves out */
+  assert.equal(
+    run('ls-tree', '-r', '--name-only', 'HEAD'),
+    'examples/notes.md\nexamples/other.md\nsrc/app.ts\nsrc/same.ts\n',
+  );
+  const missing = run('rev-list', '--objects', '--missing=print', '--no-object-names', 'HEAD').match(/^\?.+$/gm);
+  assert.deepEqual(
+    missing?.map(one => one.slice(1)).sort(),
+    [run('rev-parse', 'HEAD:src/app.ts').trim(), run('rev-parse', 'HEAD:src/same.ts').trim()].sort(),
+  );
+  assert.equal(run('status', '--porcelain'), '');
+  assert.deepEqual((await browser.status(p.dir, '.')).changed, []);
+});
+
+test('branches, a conflict and a hard reset leave the files that are not held alone', async () => {
+  const clean = async (): Promise<void> => {
+    assert.deepEqual((await browser.status(p.dir, '.')).changed, []);
+  };
+  await clean();
+  await browser.branch(p.dir, 'mine/one', '');
+  await visitorCommits({ 'notes.md': 'one side\n' }, 'One side');
+  await browser.switch(p.dir, 'mine/one');
+  await clean();
+  await visitorCommits({ 'notes.md': 'the other\n', 'more.md': 'more\n' }, 'The other');
+  await assert.rejects(browser.merge(p.dir, BRANCH), /Automatic merge failed/);
+  assert.equal(await inClone('notes.md'), `<<<<<<< HEAD\nthe other\n=======\none side\n>>>>>>> ${BRANCH}\n`);
+  assert.ok(!fs.existsSync(join(p.dir, 'src')));
+  assert.equal(gitIn(p.dir)('status', '--porcelain'), 'UU examples/notes.md\n');
+  await browser.mergeGoing(p.dir, 'abort');
+  await clean();
+  await browser.reset(p.dir, 'hard', 'develop');
+  await clean();
+  assert.equal(gitIn(p.dir)('status', '--porcelain'), '');
+  await browser.switch(p.dir, BRANCH);
+  await browser.reset(p.dir, 'hard', 'develop');
+  await browser.branchDelete(p.dir, 'mine/one', true);
+  assert.ok(!fs.existsSync(join(p.dir, 'src')));
+  await clean();
+});
+
 test('a newer version is fetched, and the visitor’s commits and changes are put on it', async () => {
   await visitorCommits({ 'mine.md': 'mine\n' }, 'A note of my own');
-  await writeFile(join(p.dir, 'other.md'), 'other, changed and not committed\n');
+  await writeFile(join(p.dir, 'examples/other.md'), 'other, changed and not committed\n');
   const { outcome, record } = await bringUp(p, nth(commits, 2));
   assert.equal(outcome, 'updated');
   assert.equal(record.published, commits[2]);
@@ -118,8 +169,8 @@ test('a newer version is fetched, and the visitor’s commits and changes are pu
 
 test('what a version and the visitor both changed stays the visitor’s, and the rest of the version arrives', async () => {
   await visitorCommits({ 'notes.md': 'my version of the notes\n' }, 'My notes');
-  await writeFile(join(p.dir, 'draft.md'), 'not told to git\n');
-  await writeFile(join(p.dir, 'list.md'), 'mine\n');
+  await writeFile(join(p.dir, 'examples/draft.md'), 'not told to git\n');
+  await writeFile(join(p.dir, 'examples/list.md'), 'mine\n');
   const newer = await commitInSource(
     { 'notes.md': 'version 4\n', 'list.md': 'theirs\n', 'examples/new/readme.md': 'a new example\n' },
     'version 4',
@@ -136,7 +187,7 @@ test('what a version and the visitor both changed stays the visitor’s, and the
   /* git itself finds the repository whole: the commits in their order, and only what was not committed as changed */
   const run = gitIn(p.dir);
   assert.equal(run('log', '--format=%s', '-3').trim(), 'My notes\nA note of my own\nversion 4');
-  assert.equal(run('status', '--porcelain'), ' M list.md\n M other.md\n?? draft.md\n');
+  assert.equal(run('status', '--porcelain'), ' M examples/list.md\n M examples/other.md\n?? examples/draft.md\n');
   assert.equal(run('symbolic-ref', 'HEAD').trim(), `refs/heads/${BRANCH}`);
   run('fsck', '--strict');
 
@@ -151,7 +202,44 @@ test('what a version and the visitor both changed stays the visitor’s, and the
   assert.deepEqual(fresh, { format: 1, published: last, branch: BRANCH, deepest: last });
   assert.equal(await inClone('notes.md'), 'version 4\n');
   assert.equal(await inClone('other.md'), 'other\n');
-  assert.ok(!fs.existsSync(join(p.dir, 'mine.md')));
+  assert.ok(!fs.existsSync(join(p.dir, 'examples/mine.md')));
+});
+
+test('a clone from before, with every file, becomes one of the examples, and the visitor’s work stays', async () => {
+  const old: Published = { ...p, dir: join(into, 'whole'), record: join(into, 'whole.json') };
+  const from = nth(commits, 1);
+  const { url, headers } = { url: p.through, headers: p.headers ?? {} };
+  await git.clone({ fs, http, dir: old.dir, url, headers, ref: from, depth: 1, singleBranch: true, noCheckout: true });
+  for (const ref of [`refs/heads/${BRANCH}`, 'refs/heads/develop']) {
+    await git.writeRef({ fs, dir: old.dir, ref, value: from, force: true });
+  }
+  await git.checkout({ fs, dir: old.dir, ref: BRANCH, force: true });
+  await git.setConfig({ fs, dir: old.dir, path: 'user.name', value: VISITOR.name });
+  await git.setConfig({ fs, dir: old.dir, path: 'user.email', value: VISITOR.email });
+  await writeFile(old.record, JSON.stringify({ format: 1, published: from, branch: BRANCH, deepest: from }));
+  await writeFile(join(old.dir, 'examples/other.md'), 'mine\n');
+  await browser.add(old.dir, ['examples/other.md']);
+  await writeFile(join(into, 'message.txt'), 'Mine\n');
+  await browser.commit(old.dir, join(into, 'message.txt'), false, ['examples/other.md']);
+  await writeFile(join(old.dir, 'src/app.ts'), 'code of my own\n');
+
+  assert.equal((await bringUp(old, nth(commits, 2))).outcome, 'updated');
+  const run = gitIn(old.dir);
+  assert.equal(await readFile(join(old.dir, 'examples/notes.md'), 'utf8'), 'version 3\n');
+  assert.equal(await readFile(join(old.dir, 'examples/other.md'), 'utf8'), 'mine\n');
+  assert.ok(!fs.existsSync(join(old.dir, 'src/same.ts')));
+  assert.equal(await readFile(join(old.dir, 'src/app.ts'), 'utf8'), 'code of my own\n');
+  assert.equal(run('log', '--format=%s').trim(), 'Mine\nversion 3');
+  assert.equal(run('status', '--porcelain'), ' M src/app.ts\n');
+});
+
+test('a component linked to the published version has the files of the examples too', async () => {
+  const linked = join(into, 'linked');
+  await mkdir(linked);
+  await browser.cloneBare(into, p.dir, join(linked, 'repository'));
+  await browser.worktree(join(linked, 'repository'), join(linked, 'tree'), 'origin/develop');
+  assert.ok(fs.existsSync(join(linked, 'tree/examples/notes.md')));
+  assert.ok(!fs.existsSync(join(linked, 'tree/src')));
 });
 
 test('the log deepens on demand, as far as the repository goes', async () => {
@@ -168,7 +256,7 @@ test('the log deepens on demand, as far as the repository goes', async () => {
 test('an update that did not finish is taken up again, and its files are not the visitor’s changes', async () => {
   const from = present(await recordOf(p), 'the record').published;
   await visitorCommits({ 'mine.md': 'mine again\n' }, 'Mine again');
-  await writeFile(join(p.dir, 'other.md'), 'other, set aside\n');
+  await writeFile(join(p.dir, 'examples/other.md'), 'other, set aside\n');
   const half = await commitInSource(
     { 'notes.md': 'version 6\n', 'list.md': 'list 6\n', 'examples/half/a.md': 'a 6\n' },
     'version 6',
@@ -185,12 +273,12 @@ test('an update that did not finish is taken up again, and its files are not the
     depth: 1,
     singleBranch: true,
   });
-  await writeFile(`${p.record}.patch`, await browser.patch(p.dir, ['other.md']));
-  await writeFile(join(p.dir, 'other.md'), 'other\n');
+  await writeFile(`${p.record}.patch`, await browser.patch(p.dir, ['examples/other.md']));
+  await writeFile(join(p.dir, 'examples/other.md'), 'other\n');
   await mkdir(join(p.dir, 'examples/half'), { recursive: true });
-  await writeFile(join(p.dir, 'notes.md'), 'version 6\n');
+  await writeFile(join(p.dir, 'examples/notes.md'), 'version 6\n');
   await writeFile(join(p.dir, 'examples/half/a.md'), 'a 6\n');
-  await browser.add(p.dir, ['notes.md']);
+  await browser.add(p.dir, ['examples/notes.md']);
   assert.equal((await recordOf(p))?.published, from);
 
   const newest = await commitInSource(
@@ -206,12 +294,12 @@ test('an update that did not finish is taken up again, and its files are not the
   assert.equal(await inClone('mine.md'), 'mine again\n');
   assert.equal(await inClone('other.md'), 'other, set aside\n');
   assert.ok(!fs.existsSync(`${p.record}.patch`));
-  assert.equal(gitIn(p.dir)('status', '--porcelain'), ' M other.md\n');
+  assert.equal(gitIn(p.dir)('status', '--porcelain'), ' M examples/other.md\n');
 });
 
 test('an update that breaks off at any write is finished by the next', async () => {
   await visitorCommits({ 'list.md': 'my list\n' }, 'My list');
-  await writeFile(join(p.dir, 'draft.md'), 'a draft\n');
+  await writeFile(join(p.dir, 'examples/draft.md'), 'a draft\n');
   const files = Object.fromEntries(['a', 'b', 'c'].map(name => [`examples/later/${name}.md`, `${name}\n`]));
   let left = 0;
   const promises = new Proxy(fs.promises, {
@@ -238,7 +326,7 @@ test('an update that breaks off at any write is finished by the next', async () 
     assert.equal(await inClone('notes.md'), `after ${writes}\n`);
     assert.equal(await inClone('examples/later/c.md'), 'c\n');
     assert.equal(await inClone('list.md'), 'my list\n');
-    assert.equal(gitIn(p.dir)('status', '--porcelain'), ' M other.md\n?? draft.md\n');
+    assert.equal(gitIn(p.dir)('status', '--porcelain'), ' M examples/other.md\n?? examples/draft.md\n');
   }
   assert.ok(broke > 3, `${broke} updates broke off`);
 });

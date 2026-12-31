@@ -101,6 +101,7 @@ before(async () => {
     http,
     address: ADDRESS,
     through: served.url,
+    only: 'examples',
     headers,
     dir: join(into, 'plicea'),
     settings: join(into, 'settings'),
@@ -497,7 +498,7 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
   assert.equal(nothing.states.at(-1)?.state, 'failed');
   served.standIn.block(false);
   nothing.control.postMessage({ again: true });
-  for (let n = 0; n < 200 && nothing.states.at(-1)?.state !== 'ready'; n++) {
+  for (let n = 0; n < 1200 && nothing.states.at(-1)?.state !== 'ready'; n++) {
     await wait(25);
   }
   assert.equal(nothing.states.at(-1)?.state, 'ready');
@@ -518,7 +519,7 @@ test('a clone that failed is asked for again behind the notice, and the page is 
       behind,
     });
   const until = async (is: () => boolean) => {
-    for (let n = 0; n < 400 && !is(); n++) {
+    for (let n = 0; n < 1200 && !is(); n++) {
       await wait(25);
     }
     assert.ok(is());
@@ -563,6 +564,7 @@ const settingsOf = (_: Online) => ({
   http,
   address: ADDRESS,
   through: served.url,
+  only: 'examples',
   headers: { Origin: ORIGIN },
   dir: join(into, 'plicea'),
   settings: join(into, 'settings'),

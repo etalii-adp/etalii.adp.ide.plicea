@@ -101,6 +101,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
     http,
     address: ADDRESS,
     through: '',
+    only: 'examples',
     dir: join(folder, REPOSITORY),
     settings: join(folder, 'settings'),
     opens: 'examples/atlas-platform',
