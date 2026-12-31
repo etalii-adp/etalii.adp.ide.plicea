@@ -52,7 +52,8 @@ export function useSigns(shown: Shown<ToolDocument>) {
   const [moving, setMoving] = useState<{ id: string; at: Box } | null>(null);
   const doc = useMemo(() => whole(shown.doc), [shown.doc]);
   const text = textShown(item, doc);
-  const seen = usePicture(host, item, text?.picture);
+  const [turn, setTurn] = useState(0);
+  const seen = usePicture(host, item, text?.picture, turn);
   const picture: Seen | undefined = typeof seen === 'string' ? undefined : seen;
   const board = useMemo(
     () => text && boardOf(doc, text, picture && [picture.wide, picture.high]),
@@ -61,7 +62,9 @@ export function useSigns(shown: Shown<ToolDocument>) {
   const ids = idsOf(picked);
   /* what is picked elsewhere, or is new from the Toolbox, is shown with the text it is in */
   useEffect(() => {
-    const own = doc.texts.find(one => [one, ...(one.marks ?? []), ...(one.pieces ?? [])].some(part => part.id === ids[0]));
+    const own = doc.texts.find(one =>
+      [one, ...(one.marks ?? []), ...(one.pieces ?? [])].some(part => part.id === ids[0]),
+    );
     if (own && own.id !== text?.id) {
       showText(item, own.id);
     }
@@ -115,44 +118,46 @@ export function useSigns(shown: Shown<ToolDocument>) {
     });
   };
   /* a press on a box picks it, and drags it, or its corner, where it goes on */
-  const pressMark = (id: string, corner: boolean) => (event: PointerEvent): void => {
-    if (event.button !== 0) {
-      return;
-    }
-    take(event);
-    pick(event.shiftKey ? pickedOf(toggled(ids, id)) : id);
-    const own = text?.marks?.find(one => one.id === id);
-    if (!own || locked || !board || event.shiftKey) {
-      return;
-    }
-    const zoom = Number((event.currentTarget as HTMLElement).closest<HTMLElement>('[data-zoom]')?.dataset.zoom) || 1;
-    const [x, y, w, h] = own.at;
-    let at: Box | null = null;
-    const held = event.currentTarget as HTMLElement;
-    follow(event, held, {
-      move: (px, py) => {
-        const [dx, dy] = [px / zoom / board.scale, py / zoom / board.scale];
-        if (at || Math.hypot(px, py) > 4) {
-          at = (corner ? [x, y, Math.max(6, w + dx), Math.max(6, h + dy)] : [x + dx, y + dy, w, h]).map(Math.round) as Box; // prettier-ignore
-          setMoving({ id, at });
-        }
-      },
-      up: () => {
-        setMoving(null);
-        const to = at;
-        if (to) {
-          void change(now => {
-            setMark(now, id, { at: to, look: picture && lookAt(picture, to) });
-            orderMarks(now, text?.id ?? '');
-            guessAgain(now, text?.id ?? '');
-          });
-        }
-      },
-      cancel: () => {
-        setMoving(null);
-      },
-    });
-  };
+  const pressMark =
+    (id: string, corner: boolean) =>
+    (event: PointerEvent): void => {
+      if (event.button !== 0) {
+        return;
+      }
+      take(event);
+      pick(event.shiftKey ? pickedOf(toggled(ids, id)) : id);
+      const own = text?.marks?.find(one => one.id === id);
+      if (!own || locked || !board || event.shiftKey) {
+        return;
+      }
+      const zoom = Number((event.currentTarget as HTMLElement).closest<HTMLElement>('[data-zoom]')?.dataset.zoom) || 1;
+      const [x, y, w, h] = own.at;
+      let at: Box | null = null;
+      const held = event.currentTarget as HTMLElement;
+      follow(event, held, {
+        move: (px, py) => {
+          const [dx, dy] = [px / zoom / board.scale, py / zoom / board.scale];
+          if (at || Math.hypot(px, py) > 4) {
+            at = (corner ? [x, y, Math.max(6, w + dx), Math.max(6, h + dy)] : [x + dx, y + dy, w, h]).map(Math.round) as Box; // prettier-ignore
+            setMoving({ id, at });
+          }
+        },
+        up: () => {
+          setMoving(null);
+          const to = at;
+          if (to) {
+            void change(now => {
+              setMark(now, id, { at: to, look: picture && lookAt(picture, to) });
+              orderMarks(now, text?.id ?? '');
+              guessAgain(now, text?.id ?? '');
+            });
+          }
+        },
+        cancel: () => {
+          setMoving(null);
+        },
+      });
+    };
   const find = (): void => {
     if (!picture || !text) {
       return;
@@ -203,6 +208,12 @@ export function useSigns(shown: Shown<ToolDocument>) {
     show: (id: string): void => {
       setNote('');
       pick('');
+      showText(item, id);
+    },
+    /* a picture was added: its text shows, and is looked at again where it was gone */
+    showed: (id: string): void => {
+      setNote('');
+      setTurn(count => count + 1);
       showText(item, id);
     },
     drawBox,
