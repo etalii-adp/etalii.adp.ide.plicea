@@ -2,8 +2,9 @@
    files of the folder brought from one commit to another, and what git keeps of a merge that is going on. */
 import { ignored as letGo } from '../../log';
 import { decoder } from './file-system';
-import { indexOf } from './index-file';
-import { filesOf, refuse, mode, type Leaf, type Who } from './repository';
+import { changeIndex, indexOf } from './index-file';
+import { outsideOf } from './repository/part';
+import { filesOf, refuse, mode, sameLeaf, type Leaf, type Who } from './repository';
 import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
 import { nth } from '../../platform/present';
@@ -32,7 +33,6 @@ export interface Work {
   own: (dir: string, name: string) => string;
   readOwn: (dir: string, name: string) => Promise<string | undefined>;
   removeOwn: (dir: string, ...names: string[]) => Promise<void>;
-  markedAsGit: (dir: string, ours: string | undefined, theirs?: [string, string]) => Promise<void>;
   conflictWords: (dir: string) => Promise<string>;
   isWorktree: (dir: string) => Promise<boolean>;
 }
@@ -159,16 +159,19 @@ export function work(r: Repository): Work {
     }
   };
   /* The files and the index go from one commit to another, as `switch` and a merge do: a file that is the same in both
-     is left as it is, changed or not; a file that differs is refused where it has changes of its own, unless `force`. */
+     is left as it is, changed or not; a file that differs is refused where it has changes of its own, unless `force`.
+     A file outside what the repository holds the files of is not laid out: the index alone says how it is now. */
   const moveFiles = async (dir: string, from: string | undefined, to: string, force = false): Promise<void> => {
     const before = await treeFiles(dir, from);
     const after = await treeFiles(dir, to);
     const index = await indexTree(dir);
-    const touched = [...new Set([...before.keys(), ...after.keys()])].filter(path => {
-      const a = before.get(path);
-      const b = after.get(path);
-      return a?.oid !== b?.oid || a?.mode !== b?.mode;
-    });
+    const outside = await outsideOf(fs, `${dir}/.git`);
+    const elsewhere = [...new Set([...before.keys(), ...after.keys(), ...index.keys()])].filter(
+      path => outside(path) && !sameLeaf(index.get(path), after.get(path)),
+    );
+    const touched = [...new Set([...before.keys(), ...after.keys()])].filter(
+      path => !outside(path) && !sameLeaf(before.get(path), after.get(path)),
+    );
     if (!force) {
       const blocked: string[] = [];
       for (const path of touched) {
@@ -189,6 +192,18 @@ export function work(r: Repository): Work {
         );
       }
     }
+    if (elsewhere.length) {
+      await changeIndex(
+        fs,
+        `${dir}/.git`,
+        new Map(
+          elsewhere.map(path => {
+            const leaf = after.get(path);
+            return [path, leaf && { ...leaf, skip: true }];
+          }),
+        ),
+      );
+    }
     for (const path of touched) {
       const leaf = after.get(path);
       if (leaf) {
@@ -201,7 +216,7 @@ export function work(r: Repository): Work {
     }
     if (force) {
       /* what is staged of a file the two commits have the same, and a file in conflict, is taken back as well */
-      const staged = await indexOf(fs, `${dir}/.git`);
+      const staged = (await indexOf(fs, `${dir}/.git`)).filter(entry => !outside(entry.path));
       for (const path of new Set(staged.map(entry => entry.path))) {
         const leaf = after.get(path);
         const entries = staged.filter(entry => entry.path === path);
@@ -222,7 +237,7 @@ export function work(r: Repository): Work {
         }
       }
       for (const [path, leaf] of after) {
-        if (!(await exists(dir, path))) {
+        if (!outside(path) && !(await exists(dir, path))) {
           await writeFile(dir, path, leaf);
           await git.add({ ...at(dir), filepath: path });
         }
@@ -246,23 +261,6 @@ export function work(r: Repository): Work {
   const removeOwn = async (dir: string, ...names: string[]): Promise<void> => {
     for (const name of names) {
       await fs.promises.unlink(own(dir, name)).catch(letGo('git/browser'));
-    }
-  };
-  /* git marks the side that is checked out HEAD in a conflict, isomorphic-git by its branch */
-  const markedAsGit = async (dir: string, ours: string | undefined, theirs?: [string, string]): Promise<void> => {
-    const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    for (const path of await unmerged(dir)) {
-      if (!(await exists(dir, path))) {
-        continue;
-      }
-      let text = (await fs.promises.readFile(`${dir}/${path}`, 'utf8')) as string;
-      if (ours) {
-        text = text.replace(new RegExp(`^<<<<<<< ${literal(ours)}$`, 'gm'), '<<<<<<< HEAD');
-      }
-      if (theirs) {
-        text = text.replace(new RegExp(`^>>>>>>> ${literal(theirs[0])}$`, 'gm'), `>>>>>>> ${theirs[1]}`);
-      }
-      await fs.promises.writeFile(`${dir}/${path}`, text);
     }
   };
   const conflictWords = async (dir: string): Promise<string> =>
@@ -289,7 +287,6 @@ export function work(r: Repository): Work {
     own,
     readOwn,
     removeOwn,
-    markedAsGit,
     conflictWords,
     isWorktree,
   };

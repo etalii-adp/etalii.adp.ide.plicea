@@ -4,6 +4,7 @@ import { gitHost } from '../port';
 import { refuse, NOT_HERE, SENDS_NOTHING, type Answering } from './repository';
 import type { Repository } from './repository/repository-class';
 import { localRemote } from './local-remote';
+import { folderHeld } from './repository/part';
 import git from 'isomorphic-git';
 import { asText } from '../../platform/texts/as-text';
 import { nonEmpty } from '../../platform/present';
@@ -137,7 +138,16 @@ export function remotes(r: Repository): Answering {
     }
     await fs.promises.mkdir(into, { recursive: true });
     await fs.promises.writeFile(`${into}/.git`, `gitdir: ${own}\n`);
-    await git.checkout({ fs, dir: into, gitdir: own, ref: oid, force: true, cache });
+    const folder = await folderHeld(fs, `${dir}/.git`);
+    await git.checkout({
+      fs,
+      dir: into,
+      gitdir: own,
+      ref: oid,
+      force: true,
+      cache,
+      ...(folder ? { filepaths: [folder] } : {}),
+    });
   };
 
   return {

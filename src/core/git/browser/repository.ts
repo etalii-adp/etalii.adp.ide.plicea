@@ -61,6 +61,8 @@ export interface Leaf {
   mode: number;
   oid: string;
 }
+/* whether two are one file with one content */
+export const sameLeaf = (a: Leaf | undefined, b: Leaf | undefined): boolean => a?.oid === b?.oid && a?.mode === b?.mode;
 /* every file of a tree by its path */
 /* the tree with no file in it, as every git knows it without keeping it: what a commit without a parent is compared with */
 export const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';

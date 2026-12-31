@@ -120,6 +120,8 @@ export async function standIn() {
   const hosting = await startHostingStandIn({ path: '/dana/smart-charging-strategy.git', token: VISITOR_TOKEN });
   const source = await mkdtemp(join(tmpdir(), 'online-clone-'));
   await cp('examples', join(source, 'examples'), { recursive: true });
+  /* what the repository holds besides the examples, which no visitor's browser fetches */
+  await cp('docs', join(source, 'docs'), { recursive: true });
   const git = (...args) => execFileSync('git', args, { cwd: source, encoding: 'utf8' });
   git('init', '--quiet', '--initial-branch=develop');
   const published = message => {
@@ -395,6 +397,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Who lights the fuse',
       'Partner or parasite',
       'Best year ever',
+      'Laugh, then think',
       'Why so late',
     ],
     'the examples offered',

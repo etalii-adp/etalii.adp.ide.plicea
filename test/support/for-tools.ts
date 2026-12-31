@@ -21,6 +21,7 @@ export {
   WHO_LIGHTS,
   PARTNER,
   BEST_YEAR,
+  LAUGH,
   WHY_LATE,
   everyPart,
   examples,

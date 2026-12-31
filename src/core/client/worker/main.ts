@@ -118,6 +118,7 @@ const made = () =>
     address: ADDRESS,
     through: relay + PATH,
     dir: '/plicea',
+    only: 'examples',
     settings: '/settings',
     opens: 'examples/atlas-platform',
     examples: [
@@ -146,6 +147,7 @@ const made = () =>
       'examples/who-lights-the-fuse',
       'examples/partner-or-parasite',
       'examples/best-year-ever',
+      'examples/laugh-then-think',
       'examples/why-so-late',
     ],
     commit: given.get('commit') ?? '',

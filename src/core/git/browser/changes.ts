@@ -102,7 +102,8 @@ export function changes(r: Repository, w: Work): Answering {
       let y = '.';
       if (entry) {
         if (!file) {
-          y = 'D';
+          /* a file that is not laid out here is not gone (part.ts) */
+          y = entry.skip ? '.' : 'D';
         } else if (file.mode !== entry.mode) {
           y = 'M';
         } else if (file.size !== entry.size || file.mtime !== entry.mtime || entry.mtime >= indexed) {

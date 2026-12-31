@@ -279,6 +279,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['who-lights-the-fuse', 'Who lights the fuse', 'main'],
       ['partner-or-parasite', 'Partner or parasite', 'main'],
       ['best-year-ever', 'Best year ever', 'main'],
+      ['laugh-then-think', 'Laugh, then think', 'main'],
       ['why-so-late', 'Why so late', 'main'],
     ],
   );

@@ -4,6 +4,7 @@
    nothing leaves the browser. It is used for an address that is a folder of the worker's file system, and for no
    other. */
 import { ignored as letGo } from '../../log';
+import { folderHeld, holdOnly } from './repository/part';
 import { refuse } from './repository';
 import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
@@ -71,6 +72,11 @@ export function localRemote(r: Repository): LocalRemoteMade {
   const fetchFolder = async (dir: string, from: string, remote: string): Promise<void> => {
     const theirs = (await keptIn(from)) ?? notOne(from);
     await copyMissing(`${theirs}/objects`, `${dir}/.git/objects`);
+    /* what the other has no files of, this one has none of either */
+    const folder = await folderHeld(fs, theirs);
+    if (folder) {
+      await holdOnly(fs, dir, folder);
+    }
     const shallow = (await fs.promises.readFile(`${theirs}/shallow`, 'utf8').catch(() => '')) as string;
     if (shallow) {
       const known = await shallowOf(dir);
