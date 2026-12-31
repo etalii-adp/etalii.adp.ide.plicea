@@ -31,13 +31,14 @@ import {
   SHARED_WHEELS,
   ONE_SUBSTATION,
   ONE_WALL,
+  WALLS,
   typeOf,
 } from '../../../../../../test/support/for-tools';
 import { present } from '../../../../../core/platform/present';
 
 /* the knowledge tables of the examples: three in the project that opens, five in the knowledge management example
-   four in the field service app and twenty-six in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
-test('the examples hold their forty knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
+   four in the field service app and twenty-seven in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
+test('the examples hold their forty-one knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
   const tables: Array<[string, string, string]> = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
@@ -82,6 +83,7 @@ test('the examples hold their forty knowledge tables, each an element of its lev
     [BEST_YEAR, 'three-companies/year-against-year.adp', 'Year against year'],
     [LAUGH, 'silly-science/every-prize.adp', 'Every prize'],
     [ONE_BOX, 'a-tangled-world/when-somebody-made-it-clear.adp', 'When somebody made it clear'],
+    [WALLS, 'research/who-cracked-what.adp', 'Who cracked what'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)
