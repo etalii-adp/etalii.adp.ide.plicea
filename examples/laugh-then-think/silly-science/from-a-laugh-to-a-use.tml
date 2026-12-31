@@ -1,0 +1,12 @@
+timeline: 1
+elements:
+  - { id: 42qjxwsl65maj26vcsmbxp95e, label: "A frog floats in a magnet", begin: 1997-04-01, row: 0 }
+  - { id: dwynxjsbxlkrea07zzaryucfj, label: "Ig Nobel Prize", begin: 2000-10-05, row: 0 }
+  - { id: 3qcs94glntjpffzr695hmkrwp, label: Graphene, begin: 2004-10-22, row: 0 }
+  - { id: do3oq7vs6jbu91ayl2rt3ipn9, label: "Nobel Prize in Physics", begin: 2010-10-05, row: 0 }
+  - { id: 464n6irw56ltbge2jvjcxikwn, label: "Mosquitoes love Limburger cheese", begin: 1996-11-09, row: 1 }
+  - { id: aiwo74s6dqsjmmh03x47ix1iz, label: "Ig Nobel Prize for the cheese", begin: 2006-10-05, row: 1 }
+  - { id: 19pva16ctrziheib8d0wfng5d, label: "Slime mould draws the railways of Tokyo", begin: 2010-01-22, row: 2 }
+  - { id: 2gtd63jz64kh2u5wz7fidra0p, label: "The underpants study", begin: 2021-04-01, end: 2026-08-26, row: 3 }
+  - { id: 5jw1pv4bm4yotmq19gnyyayoh, label: "Ig Nobel Prize, 2026", begin: 2026-09-03, row: 3 }
+connections: []

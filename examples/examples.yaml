@@ -223,3 +223,11 @@ examples:
     parts: [ Knowledge table, Sankey diagram, Timeline, Causal loops, Requirements ]
     summary: Knowledge · 1 area, 5 items
     branch: main
+  - id: laugh-then-think
+    field: think
+    folder: laugh-then-think
+    about: A thousand buried underpants won a prize in 2026. Silly science, or smart? 222 prizes, unfolded.
+    icon: table
+    parts: [ Knowledge table, Timeline, Sankey diagram, Causal loops, Requirements ]
+    summary: Knowledge · 1 area, 5 items
+    branch: main
