@@ -1,0 +1,408 @@
+/* What a path dependency graph draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css): its lines and doors, its steps, what holds the path, and its legend. */
+.pdg-body.drawing .surf {
+  cursor: crosshair;
+}
+.pdg path.pdg-tie {
+  stroke: var(--orange);
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+/* the gravity the main path has come to: one shape, so that two parts of it do not darken where they meet */
+.pdg-halo {
+  opacity: 0.16;
+}
+.pdg .pdg-halo path {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+/* an icon is drawn in the color of what it is on, and not as a line of the graph */
+.pdg .i path {
+  stroke: currentColor;
+  stroke-width: inherit;
+}
+
+/* a line, up to its door and behind it */
+.pdg-way {
+  --line-of: var(--muted);
+}
+.pdg-way path.pdg-before,
+.pdg-way path.pdg-after {
+  fill: none;
+  stroke: var(--line-of);
+  stroke-width: 1.5;
+}
+.pdg-way.main {
+  --line-of: var(--accent);
+}
+.pdg-way.main path.pdg-before,
+.pdg-way.main path.pdg-after {
+  stroke-width: 3.2;
+}
+.pdg-way.ajar path.pdg-after {
+  stroke-dasharray: 5 4;
+}
+.pdg-way.shut path.pdg-after {
+  stroke-dasharray: 1.5 4.5;
+  opacity: 0.75;
+}
+.pdg-way.main.future path.pdg-before,
+.pdg-way.main.future path.pdg-after {
+  stroke-dasharray: 9 5;
+}
+.pdg-way.away {
+  opacity: 0.45;
+}
+.pdg-way.on path.pdg-before,
+.pdg-way.on path.pdg-after {
+  --line-of: var(--accent);
+}
+#pdg-end path {
+  fill: context-stroke;
+  stroke: none;
+}
+
+/* a door, with its middle where it is placed */
+.pdg-door {
+  position: absolute;
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  cursor: pointer;
+  touch-action: none;
+}
+.pdg-leaf {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--ctl);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.pdg-leaf .i {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.pdg-door.main .pdg-leaf {
+  border-color: var(--accent);
+}
+/* what happened at a door is its icon, in a color of its own */
+.pdg [data-happened='taken'] .pdg-leaf,
+.pdg-says [data-happened='taken'] .i {
+  color: var(--accent);
+}
+.pdg [data-happened='opened'] .pdg-leaf,
+.pdg-says [data-happened='opened'] .i {
+  color: var(--green);
+}
+.pdg [data-happened='ajar'] .pdg-leaf,
+.pdg-says [data-happened='ajar'] .i {
+  color: var(--yellow);
+}
+.pdg [data-happened='shut'] .pdg-leaf,
+.pdg-says [data-happened='shut'] .i {
+  color: var(--red);
+}
+.pdg [data-happened='untried'] .pdg-leaf,
+.pdg-says [data-happened='untried'] .i {
+  color: var(--muted);
+}
+.pdg [data-happened='unknown'] .pdg-leaf,
+.pdg-says [data-happened='unknown'] .i {
+  color: var(--purple);
+}
+.pdg-door:hover .pdg-leaf {
+  border-color: var(--muted);
+}
+.pdg-leaf.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pdg-door.away {
+  opacity: 0.6;
+}
+.pdg-door.wrong .pdg-leaf {
+  border-style: dashed;
+  border-color: var(--yellow);
+}
+/* the values say something else than what happened */
+.pdg-door.differs::after,
+.pdg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.pdg-door.differs::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  border: 2px solid var(--editor);
+}
+/* what a way is called, under its door */
+.pdg-called {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 150px;
+  translate: -50% 0;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pdg-called .i {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+.pdg-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.pdg-name > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* a step: its name on at most two lines, and when it was under it */
+.pdg-step .kn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 1px 6px;
+  padding: 4px 10px;
+  touch-action: none;
+}
+.pdg-step .kn > .i {
+  grid-row: 1 / span 2;
+  width: 16px;
+  height: 16px;
+}
+.pdg-step .kn > .pdg-name,
+.pdg-step .kn > small,
+.pdg-step .kn > .pdg-edit {
+  grid-column: 2;
+}
+.pdg-step .pdg-name > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  white-space: normal;
+}
+.pdg-step .kn > small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+.pdg-step.main .kn {
+  border-color: var(--accent);
+}
+.pdg-step.away .kn {
+  border-style: dashed;
+  color: var(--muted);
+}
+.pdg-step.away .pdg-name {
+  color: var(--muted);
+}
+.pdg-hold .kn {
+  border-radius: 21px;
+  border-color: color-mix(in srgb, var(--orange) 55%, var(--ctl));
+  touch-action: none;
+}
+.pdg-hold .kn > .i {
+  color: var(--orange);
+}
+.pdg-hold .kn > .pdg-name {
+  flex: 1;
+}
+.pdg-hold .pdg-name > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: normal;
+}
+.pdg-hold .kn > b {
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+.pdg .kx.wrong .kn {
+  border-style: dashed;
+  border-color: var(--yellow);
+}
+.pdg .kn.on {
+  border-color: var(--accent);
+}
+
+/* the dot a path is drawn from */
+.pdg-anchor {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  margin-top: -6px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: crosshair;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.pdg .kx:hover .pdg-anchor,
+.pdg .kx:has(.kn.on) .pdg-anchor,
+.pdg.relating .pdg-anchor {
+  opacity: 1;
+}
+.pdg-anchor:hover {
+  background: var(--accent);
+}
+.pdg.relating [data-element] {
+  cursor: crosshair;
+}
+/* a name, typed in place */
+.pdg .pdg-edit {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.pdg .pdg-called .pdg-edit {
+  width: 140px;
+}
+.pdg-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0 auto;
+  max-width: 420px;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+.pdg-refused {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* the legend, at the bottom left, above who takes part while the graph is shared */
+.pdg-legend-open,
+.pdg-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.pdg-body:has(#co-row) :is(.pdg-legend, .pdg-legend-open) {
+  bottom: 64px;
+}
+.pdg-legend-open {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.pdg-legend-open:hover {
+  background: var(--hover);
+}
+.pdg-legend-open .i {
+  margin: 0;
+}
+.pdg-legend {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+}
+.pdg-legend header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 18px 2px 12px;
+}
+.pdg-says {
+  flex: 1;
+  min-height: 0;
+  padding: 0 12px 8px;
+  overflow: auto;
+}
+.pdg-says > b {
+  display: block;
+  padding: 6px 0 2px;
+}
+.pdg-says p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 3px 0;
+}
+.pdg-says :is(svg.pdg-way, .i, .pdg-dot) {
+  flex: none;
+}
+.pdg-says svg.pdg-way {
+  width: 34px;
+  height: 12px;
+}
+.pdg-says .i {
+  margin: 0 9px;
+}
+.pdg-dot {
+  margin: 0 13px;
+}
+.pdg-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--ctl);
+  border-right: 2px solid var(--ctl);
+  border-top-right-radius: 7px;
+  cursor: nesw-resize;
+  touch-action: none;
+}
+.pdg-corner:hover {
+  border-color: var(--accent);
+}

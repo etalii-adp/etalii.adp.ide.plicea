@@ -212,6 +212,7 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.animated': 'whether moving is animated, for any tool that shows the button that says so beside its zoom',
   'shell.animate': 'turns animated moving on or off, for any tool that shows that button beside its zoom',
   'hierarchy.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
+  'symbols.pickIcon': 'picks an icon of Plicea for a part of a document, for any tool whose parts can have one',
   'shell.setView': 'keeps how a plane was left, for any tool with a plane',
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
   'links.link': 'links items of several documents as one command, for any tool that makes an item as one that exists',

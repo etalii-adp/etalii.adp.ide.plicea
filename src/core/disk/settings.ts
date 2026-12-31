@@ -26,7 +26,7 @@ import {
   isNote,
   isPlace,
 } from '../platform/adp-file';
-import { iconColors } from '../symbols';
+import { iconColors } from '../platform/kind/symbols';
 import { entryKeysOf, entryValueFault, kindKnown } from '../loader/entry-keys';
 import { typeNow } from '../platform/formerly';
 import { isAdpDocument } from '../storage/rules/names-and-paths';

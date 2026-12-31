@@ -5,14 +5,14 @@ import type { Item, ViewMode } from '../types';
 import { crumbsOf, fileOf, inside, shownChildren } from '../model/shown-items';
 import { byId, inOrder, linkOf, lockedWhy, ownerOf, path, rootItem } from '../model';
 import { nonEmpty, nonZero, present } from '../../../../platform/present';
-import { $, $maybe, raise, redraw } from '../../dom';
-import { act, inTurn, openedProject, pageStorage, refused } from '../storage';
+import { $, $maybe } from '../../dom';
+import { act, inTurn, openedProject, refused } from '../storage';
 import { openDoc, pick, reveal } from '../open';
 import { KINDS, acceptsOf, iconColor, inSentence } from '../kinds';
-import { closePopup, dialog, place, toast } from '../../dialogs/popups';
+import { dialog, toast } from '../../dialogs/popups';
 import { h } from 'preact';
 import { FileName, LinkRepository, MoveItem } from './explorer.tsx';
-import { IconPicker, iconColors } from '../../symbols';
+import { openIconPicker } from './icon-picking';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 export const mine = own();
@@ -173,96 +173,29 @@ export async function remove(item: Item): Promise<void> {
   });
 }
 
-/* the icon picker, at a point: every icon of the library by category, with search and a choice of one category or
-   domain, and under them the colors an icon is drawn in */
+/* the icon picker of an item, at a point: no name gives the item the icon of its kind again, and the color of the kind
+   is no color of the item's own, so nothing is kept of it */
 export function iconPick(item: Item, atX: number, atY: number): void {
-  closePopup();
-  const { general, byDomain, all: groups, count } = pageStorage().catalogue.icons;
-  const current = nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon;
-  const all = groups.flatMap(group => group[1]);
-  const nameOf = (i: string) => (all.find(choice => choice.name === i) ?? { label: i }).label;
-  /* what was searched for, the category or domain the search is kept to, and the icon the pointer is over, by its
-     label */
-  let query = '';
-  let only = '';
-  let over: string | null = null;
-  const found = () => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return groups
-      .filter(([category]) => !only || category === only)
-      .map(
-        ([category, icons]) =>
-          [category, icons.filter(icon => words.every(word => icon.keywords.includes(word)))] as const,
-      )
-      .filter(([, icons]) => icons.length);
-  };
-  /* no name gives the item the icon of its kind again */
-  const choose = (icon: string): void => {
-    closePopup();
-    void act(openedProject().solution.setIcon(item, icon));
-  };
-  /* the color of the kind is no color of the item's own: nothing is kept of it */
-  const colour = (chosen: string): void => {
-    closePopup();
-    if (chosen === iconColor(item)) {
-      return;
-    }
-    void act(
-      openedProject().solution.setColor(
-        item,
-        chosen === present(KINDS[item.kind], 'KINDS[item.kind]').colour ? '' : chosen,
-      ),
-    );
-  };
-  /* another search starts at the top of what it finds */
-  const searched = (): void => {
-    over = null;
-    redraw(popup, view());
-    $('#ip-list', popup).scrollTop = 0;
-  };
-  const view = () =>
-    h(IconPicker, {
+  const kind = present(KINDS[item.kind], 'KINDS[item.kind]');
+  openIconPicker(
+    {
       name: item.name,
-      kind: inSentence(item.kind),
-      count,
-      general,
-      domains: byDomain,
-      found: found(),
-      current,
-      colours: iconColors(),
-      colour: iconColor(item),
-      ofKind: present(KINDS[item.kind], 'KINDS[item.kind]').colour,
-      query,
-      only,
-      note: over ?? 'Current: ' + nameOf(current),
-      on: {
-        search: text => {
-          query = text.trim();
-          searched();
-        },
-        only: category => {
-          only = category;
-          searched();
-        },
-        over: label => {
-          if (label !== over) {
-            over = label;
-            redraw(popup, view());
+      current: nonEmpty(item.icon) ?? kind.icon,
+      none: `Use the default for ${inSentence(item.kind)}`,
+      choose: icon => void act(openedProject().solution.setIcon(item, icon)),
+      colours: {
+        current: iconColor(item),
+        usual: kind.colour,
+        of: inSentence(item.kind),
+        choose: chosen => {
+          if (chosen !== iconColor(item)) {
+            void act(openedProject().solution.setColor(item, chosen === kind.colour ? '' : chosen));
           }
         },
-        first: () => {
-          const first = found()[0]?.[1][0];
-          if (first) {
-            choose(first.name);
-          }
-        },
-        choose,
-        colour,
       },
-    });
-  const popup: HTMLElement = raise(view());
-  place(popup, atX, atY);
-  $('#ip-q', popup).focus();
+    },
+    { x: atX, y: atY },
+  );
 }
 
 /* links a repository from outside the project into a level; its items continue the hierarchy there */

@@ -118,6 +118,26 @@ export const libraryIcons: Record<string, string> = {
   tension:
     circle(8, 8, 6.25) +
     '<path d="M8 1.750v12.500M2.600 4.900l10.800 6.200M2.600 11.100l10.800-6.200"/><path d="M8 4.500l3.200 1.700-.7 3.200L8 12.200 6 9.200l-1.200-3z"/>',
+  /* a path that goes on where another one was left */
+  'path-dependence':
+    '<path d="M2 8h3.500M7.500 8H14M11.500 5.500L14 8l-2.500 2.500M7 7l2.500-3.500M7 9l2.500 3.500M9 1.750l2 1.500M9 14.250l2-1.500"/>' +
+    circle(6.5, 8, 1),
+  /* what the lines and shapes of a drawing mean */
+  legend: '<path d="M2.500 3h3v3h-3zM2.500 10h3v3h-3zM8.500 4.500h5M8.500 11.500h5"/>',
+  /* what holds something where it is: what falls towards a heavy thing */
+  gravity:
+    circle(8, 11, 3) +
+    '<path d="M8 1.500V5.500M6.250 4L8 5.750 9.750 4M2.750 3.500v3.500M1.500 5.750L2.750 7 4 5.750M13.250 3.500v3.500M12 5.750L13.250 7l1.250-1.250"/>',
+  /* the states of a door: in its frame, each open as far as it is */
+  'door-wide':
+    '<path d="M1.500 14.500H4.500M11.500 14.500h3M4.500 14.500v-13h7v13M4.500 1.500L1.750 3v10.250l2.750 1.250M6.500 8h5.500M10 6l2 2-2 2"/>',
+  'door-open': '<path d="M1.500 14.500h13M4 14.500v-13h8v13M4 1.500l3 2.250v8.500L4 14.500"/>',
+  'door-ajar': '<path d="M1.500 14.500h13M4 14.500v-13h8v13M4 1.500l6 1v11.250L4 14.500"/>' + circle(8.25, 8.25, 0.5),
+  'door-shut': '<path d="M1.500 14.500h13M4 14.500v-13h8v13"/>' + circle(9.75, 8, 0.6) + '<path d="M6 4l4 0M6 12h4"/>',
+  'door-untried':
+    '<path d="M1.500 14.500h13M4 14.500v-13h8v13" stroke-dasharray="1.800 1.500"/>' + circle(9.75, 8, 0.6),
+  'door-unknown':
+    '<path d="M1.500 14.500h13M4 14.500v-13h8v13M6.500 6.250a1.500 1.500 0 1 1 2.200 1.300c-.5.300-.7.600-.7 1.200M8 10.750v.1"/>',
   goals:
     circle(8, 8, 2) +
     '<path d="M8 1.750a6.250 6.250 0 0 1 5.100 2.600M14.200 7.300a6.250 6.250 0 0 1-1.700 5.100M10.600 13.700a6.250 6.250 0 0 1-5.200 0M3.500 12.400a6.250 6.250 0 0 1-1.700-5.100M2.900 4.350A6.250 6.250 0 0 1 6.500 1.900"/>',
@@ -223,7 +243,7 @@ const portfolio: Array<[category: string, icons: string]> = [
   ],
   [
     'Flow and delivery',
-    'flow:Pipeline;flow steps process|sankey:Sankey;flows quantities bands energy money|split:Split;branch fork route|merge:Merge;combine|cycle:Cycle;loop refresh sync retry|route:Route;path journey|queue:Queue;backlog buffer|gate:Gate;approval checkpoint|zap:Trigger;event lightning fast|bell:Alert;notification bell|clock:Schedule;time clock|calendar:Calendar;date planning|hourglass:Hourglass;wait timeout duration|rocket:Release;launch deploy rocket|server:Server;environment host machine|network:Network;topology nodes cluster|balance:Balance;scales load balancer compare|gauge:Gauge;performance speed|wall:Firewall;wall barrier|signal:Signal;wifi wireless connectivity|power:Power;on off switch|terminal:Terminal;console shell command|branch:Branch;git version|commit:Commit;change revision|history:History;log audit versions|play:Run;start play|pause:Pause;hold|stop:Stop;halt end|truck:Delivery;shipping logistics truck|send:Send;publish submit outbox',
+    'flow:Pipeline;flow steps process|sankey:Sankey;flows quantities bands energy money|split:Split;branch fork route|door-wide:Door wide open;path taken entrance|door-open:Open door;opened access entrance|door-ajar:Door ajar;door opened a little|door-shut:Shut door;closed door never opened|door-untried:Untried door;door nobody tried missed|door-unknown:Unknown door;door question future undecided|merge:Merge;combine|cycle:Cycle;loop refresh sync retry|route:Route;path journey|queue:Queue;backlog buffer|gate:Gate;approval checkpoint|zap:Trigger;event lightning fast|bell:Alert;notification bell|clock:Schedule;time clock|calendar:Calendar;date planning|hourglass:Hourglass;wait timeout duration|rocket:Release;launch deploy rocket|server:Server;environment host machine|network:Network;topology nodes cluster|balance:Balance;scales load balancer compare|gauge:Gauge;performance speed|wall:Firewall;wall barrier|signal:Signal;wifi wireless connectivity|power:Power;on off switch|terminal:Terminal;console shell command|branch:Branch;git version|commit:Commit;change revision|history:History;log audit versions|play:Run;start play|pause:Pause;hold|stop:Stop;halt end|truck:Delivery;shipping logistics truck|send:Send;publish submit outbox',
   ],
   [
     'Modeling and AI',
@@ -231,7 +251,7 @@ const portfolio: Array<[category: string, icons: string]> = [
   ],
   [
     'Analysis',
-    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|tension:Tension graph;wicked problem stakeholders conflict wishes trade-off|goals:SDG evaluation;sustainable development goals targets sustainability|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behavior|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
+    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|tension:Tension graph;wicked problem stakeholders conflict wishes trade-off|path-dependence:Path dependency graph;path dependence lock-in history alternatives transition|gravity:Gravity;pull hold inertia weight|legend:Legend;key explanation of symbols|goals:SDG evaluation;sustainable development goals targets sustainability|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behavior|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
   ],
   [
     'Web and interface',
