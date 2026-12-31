@@ -74,10 +74,31 @@ async function pageOf(size = { width: 1440, height: 900 }) {
   return page;
 }
 
-/* everything the host's browser keeps, as text: its storage in the browser and its local storage */
+/* everything a page's browser keeps, in its storage in the browser and its local storage: a digest of each thing, and
+   whether one of them says the words of the drawing. Only that leaves the page: the examples it keeps are too large
+   together for the one message that Playwright reads as text. */
 const keptAt = page =>
-  page.evaluate(async () => {
+  page.evaluate(async words => {
     const all = [];
+    let saysWords = false;
+    const bytesOf = value =>
+      value instanceof ArrayBuffer
+        ? new Uint8Array(value)
+        : ArrayBuffer.isView(value)
+          ? new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+          : undefined;
+    const keep = async (where, what) => {
+      const text =
+        typeof what === 'string'
+          ? what
+          : (JSON.stringify(what, (_, value) => {
+              const bytes = bytesOf(value);
+              return bytes ? `bytes ${new TextDecoder('latin1').decode(bytes)}` : value;
+            }) ?? 'nothing');
+      saysWords ||= text.includes(words);
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+      all.push(`${where} ${[...digest].map(byte => byte.toString(16).padStart(2, '0')).join('')}`);
+    };
     for (const { name } of await indexedDB.databases()) {
       const database = await new Promise((done, failed) => {
         const request = indexedDB.open(name);
@@ -101,15 +122,17 @@ const keptAt = page =>
               ),
           ),
         );
-        all.push(JSON.stringify([name, store, keys, values]));
+        for (const [i, key] of keys.entries()) {
+          await keep(JSON.stringify([name, store, key]), values[i]);
+        }
       }
       database.close();
     }
     for (let i = 0; i < localStorage.length; i++) {
-      all.push(`${localStorage.key(i)}=${localStorage.getItem(localStorage.key(i))}`);
+      await keep(localStorage.key(i), localStorage.getItem(localStorage.key(i)));
     }
-    return all.sort().join('\n');
-  });
+    return { all: all.sort().join('\n'), saysWords };
+  }, OF_THE_DRAWING);
 const drawnOf = page =>
   page
     .locator('#sc-plane [data-el]')
@@ -173,7 +196,7 @@ await probe(
   async () => {
     const link = await share(host, 'look');
     await settle();
-    const kept = await keptAt(host);
+    const kept = (await keptAt(host)).all;
     const drawn = await drawnOf(host);
     const undo = await undoLabelOf(host);
     const page = await hostile(link);
@@ -189,7 +212,7 @@ await probe(
     if ((await drawnOf(host)) !== drawn) {
       fail('the drawing at the host changed');
     }
-    if ((await keptAt(host)) !== kept) {
+    if ((await keptAt(host)).all !== kept) {
       fail("the host's files changed");
     }
     if ((await undoLabelOf(host)) !== undo) {
@@ -204,7 +227,7 @@ await probe(
   async () => {
     const link = await share(host, 'edit');
     await settle();
-    const kept = await keptAt(host);
+    const kept = (await keptAt(host)).all;
     const drawn = await drawnOf(host);
     const undo = await undoLabelOf(host);
     /* a code that is no link's: refused, and the drawing is not sent */
@@ -247,7 +270,7 @@ await probe(
     if ((await drawnOf(host)) !== drawn) {
       fail('the drawing at the host changed');
     }
-    if ((await keptAt(host)) !== kept) {
+    if ((await keptAt(host)).all !== kept) {
       fail("the host's files changed");
     }
     if ((await undoLabelOf(host)) !== undo) {
@@ -272,7 +295,7 @@ await probe('a guest that left keeps nothing of the drawing in its browser', asy
   await guest.waitForFunction(() => document.documentElement.classList.contains('ready'));
   const kept = await keptAt(guest);
   const cached = await guest.evaluate(async () => (await caches.keys()).length);
-  if (kept.includes(OF_THE_DRAWING)) {
+  if (kept.saysWords) {
     fail('the guest keeps the drawing in its browser after it left');
   }
   if (cached) {
