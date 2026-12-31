@@ -5,7 +5,7 @@
    and says it on round times, never on offsets from its edge. Nothing here draws. */
 import type { TimelineDocument } from '../document';
 import { beginOf, finishOf, spanOf } from '../format/operations';
-import { DAY, monthShort, today } from '../format/times';
+import { DAY, monthShort, monthStart, today, yearName } from '../format/times';
 import type { DeepReadonly, Point } from '../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../core/platform/present';
 
@@ -156,6 +156,8 @@ const STEPS: ReadonlyArray<{ ms: number } | { months: number }> = [
   { months: 240 },
   { months: 600 },
   { months: 1200 },
+  { months: 6000 },
+  { months: 12_000 },
 ];
 const AVERAGE_MONTH = 30.44 * DAY;
 const two = (value: number): string => String(value).padStart(2, '0');
@@ -172,8 +174,8 @@ function said(time: number, step: (typeof STEPS)[number]): string {
   const [month, day] = [at.getUTCMonth(), at.getUTCDate()];
   if ('months' in step) {
     return step.months >= 12 || month === 0
-      ? String(at.getUTCFullYear())
-      : `${monthShort(month)} ${at.getUTCFullYear()}`;
+      ? yearName(at.getUTCFullYear())
+      : `${monthShort(month)} ${yearName(at.getUTCFullYear())}`;
   }
   if (step.ms < MINUTE) {
     return `${two(at.getUTCHours())}:${two(at.getUTCMinutes())}:${two(at.getUTCSeconds())}`;
@@ -182,9 +184,9 @@ function said(time: number, step: (typeof STEPS)[number]): string {
     return `${two(at.getUTCHours())}:${two(at.getUTCMinutes())}`;
   }
   if (month === 0 && day === 1) {
-    return String(at.getUTCFullYear());
+    return yearName(at.getUTCFullYear());
   }
-  return day === 1 ? `${monthShort(month)} ${at.getUTCFullYear()}` : `${monthShort(month)} ${day}`;
+  return day === 1 ? `${monthShort(month)} ${yearName(at.getUTCFullYear())}` : `${monthShort(month)} ${day}`;
 }
 /* The times the ruler says between two times, for how many points a millisecond is drawn as on the page. */
 export function ticks(from: number, to: number, perOnPage: number): Tick[] {
@@ -210,16 +212,21 @@ export function ticks(from: number, to: number, perOnPage: number): Tick[] {
   }
   const start = new Date(from);
   let month = start.getUTCFullYear() * 12 + start.getUTCMonth();
-  month = Math.ceil(month / step.months) * step.months;
+  /* Steps of years are said on round years as they are named: 500 BCE is the counted year -499, so before the common
+     era the round times lie a year later than the round counted ones. */
+  const named = step.months >= 12 ? 12 : 0;
+  month = Math.ceil((month - named) / step.months) * step.months;
   for (; ; month += step.months) {
-    const time = Date.UTC(Math.floor(month / 12), month % 12, 1);
+    const counted = month < 0 ? month + named : month;
+    const year = Math.floor(counted / 12);
+    const time = monthStart(year === 0 && named ? 1 : year, counted - year * 12);
     if (time < from) {
       continue;
     }
     if (time > to || found.length > 2000) {
       break;
     }
-    found.push({ time, label: said(time, step), year: month % 12 === 0 });
+    found.push({ time, label: said(time, step), year: counted - year * 12 === 0 });
   }
   return found;
 }
