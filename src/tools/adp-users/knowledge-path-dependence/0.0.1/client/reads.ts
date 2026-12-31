@@ -12,6 +12,7 @@ import {
   text,
   type Fault,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 import { HAPPENED, LEAST, MOST } from '../disk/values';
 
 const percent = (value: unknown, path: string): Fault | undefined =>
@@ -61,5 +62,6 @@ export const reads = document(doc =>
     needed(doc.steps, 'steps', list(step)),
     needed(doc.ways, 'ways', list(way)),
     needed(doc.gravity, 'gravity', list(hold)),
+    notesOf(doc),
   ),
 );

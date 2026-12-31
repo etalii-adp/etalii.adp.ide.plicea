@@ -19,6 +19,7 @@ const KINDS = [
   'Graph view',
   'Mind map',
   'Organization structure',
+  'Path dependency graph',
   'Sankey diagram',
   'Scribbles',
   'SDG evaluation',

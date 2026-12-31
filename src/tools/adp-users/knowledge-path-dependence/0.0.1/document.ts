@@ -3,6 +3,8 @@
    step on. A step without a way to it is where a path begins. Which ways the main path takes is never kept: it is worked
    out from the values (format/route.ts), so that another value can lead it elsewhere. */
 
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 /** What happened at the door of a way. */
 export type PathHappened = 'taken' | 'opened' | 'ajar' | 'shut' | 'untried' | 'unknown';
 
@@ -44,7 +46,7 @@ export interface PathGravity {
   note?: string;
   icon?: string;
 }
-export interface PathDocument {
+export interface PathDocument extends Noted {
   steps: PathStep[];
   ways: PathWay[];
   gravity: PathGravity[];
