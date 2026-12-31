@@ -52,12 +52,12 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | --- | --- | --- |
 | `id` | The element's id: a ShortGuid, 25 characters of `0-9a-z` | Always |
 | `name` | The element's name, as the person gave it | Always |
-| `kind` | The element's kind with its version, as `adp/structure-group@0.0.1` | Always |
-| `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `kind` | The element's tool type with its version, as `adp/structure-group@0.0.1` | Always |
+| `icon` | An icon chosen in place of the icon of its tool type | When chosen |
 | `colour` | A color chosen for its icon in place of the color of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
 | `view` | `logical` or `files`: how the folder shows to everyone | When not `logical` |
 | `showAllFiles` | Whether the files git ignores show too | When `true` |
-| `accepts` | The kinds the level takes, as a list on the key's own line | When the level says so itself |
+| `accepts` | The tool types the level takes, as a list on the key's own line | When the level says so itself |
 | `tools` | The tools a person added to the element, each named as a tool without its version (`adp/code-net-tests-xunit`), once | When any was added |
 | `link` | For a link only: `repository`, `ref`, `root` (section 8) | For a link |
 | `children` | The elements of the level (section 4) | When it has any |
@@ -66,7 +66,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `components` | For a web page only: the names of the components that can be added to it, as a list on the key's own line | When it has any |
 | `sections` | For a web page only: what is known of each section beside its HTML, a line a section (section 12) | When it has any |
 
-The JSON Schema of each kind's `.adp` is the `settings-schema.json` at the root of that tool's folder (`src/tools/adp-users/<tool>/<version>/`), with what the kinds of every set share in `src/tools/tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
+The JSON Schema of each tool type's `.adp` is the `settings-schema.json` at the root of that tool's folder (`src/tools/adp-users/<tool>/<version>/`), with what the tool types of every set share in `src/tools/tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the tool type it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
 
 Lines of comment before the first key are kept when a program writes the file. A comment anywhere else is not.
 
@@ -102,32 +102,32 @@ children:
 
 | Form | For | Keys |
 | --- | --- | --- |
-| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind, icon, the color of its icon and its tools are in its own `.adp` |
-| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, `icon` and `colour` when chosen, `tools` when any was added, and the keys of its kind when set |
+| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, tool type, icon, the color of its icon and its tools are in its own `.adp` |
+| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, `icon` and `colour` when chosen, `tools` when any was added, and the keys of its tool type when set |
 | A plain file | A file beside the elements that is entered | The keys of a file element, with the file's name as its `name` and `adp/structure-file` as its `kind` |
-| A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, kind, icon and the color of its icon are in the file itself |
+| A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, tool type, icon and the color of its icon are in the file itself |
 
 Rules:
 
 - The order of the list is the order of the elements in the level.
 - An `id` **MUST** be carried by one element of a project. The `id` of a folder entry **MUST** be the `id` in that folder's `.adp`, and the `id` of the entry of a document that is an `.adp` of its own **MUST** be the `id` in that file.
 - `folder` and `file` are names in the folder itself, never a path. A name **MUST NOT** hold `\ / : * ? " < > |` or a control character, end in a space or a dot, be a name Windows reserves (`CON`, `NUL`, `COM1` and the like), or differ from another name in the folder only in case.
-- A new element is given the name `rules.ts` makes of its name (`slug`), with the ending of its kind for a file element.
+- A new element is given the name `rules.ts` makes of its name (`slug`), with the ending of its tool type for a file element.
 - The name of a document that is an `.adp` of its own **MUST NOT** be empty before its ending: a file named `.adp` is the settings of a folder.
 - A writer adds a new entry as the last line of the list. It rewrites no other line.
-- A `kind` or an `accepts` that names a kind as it was called before (its tool's `formerly`, as `adp/data-geojson` for `adp/data-gis-geojson`) is read as that kind, with no error, and is written as the kind is called now the next time the file is written.
-- The keys of its kind are the properties of `$defs/entry` of the settings schema of its tool (the tool's `settings-schema.json`), as a NATO Vector Graphics file keeps the version of NVG it is read as: `- { id: …, file: outage-response.nvg, name: "Outage response", kind: adp/data-gis-nvg@0.0.1, nvg: 2.0.2 }`. Only a file element carries them, each a text, and only the keys its kind names: any other key is an error (section 9), as a value the schema does not allow is. A writer writes them after `colour`, in the order the schema lists them, and a change of one rewrites the line of that entry alone. Properties shows a row for each, and an empty value takes the key out.
-- The tools added to an element are tools that add a way to show it in, as .NET xUnit tests adds Tests to a .NET solution, a .NET project, a group or an area, .NET Sonar analysis adds Analysis to a .NET solution or a .NET project, and .NET C# project structure, whose canvases are elements of a kind of its own, adds Canvas to a .NET project: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `colour` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-net-solution@0.0.1, tools: [adp/code-net-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
+- A `kind` or an `accepts` that names a tool type as it was called before (its tool's `formerly`, as `adp/data-geojson` for `adp/data-gis-geojson`) is read as that tool type, with no error, and is written as the tool type is called now the next time the file is written.
+- The keys of its tool type are the properties of `$defs/entry` of the settings schema of its tool (the tool's `settings-schema.json`), as a NATO Vector Graphics file keeps the version of NVG it is read as: `- { id: …, file: outage-response.nvg, name: "Outage response", kind: adp/data-gis-nvg@0.0.1, nvg: 2.0.2 }`. Only a file element carries them, each a text, and only the keys its tool type names: any other key is an error (section 9), as a value the schema does not allow is. A writer writes them after `colour`, in the order the schema lists them, and a change of one rewrites the line of that entry alone. Properties shows a row for each, and an empty value takes the key out.
+- The tools added to an element are tools that add a way to show it in, as .NET xUnit tests adds Tests to a .NET solution, a .NET project, a group or an area, .NET Sonar analysis adds Analysis to a .NET solution or a .NET project, and .NET C# project structure, whose canvases are elements of a tool type of its own, adds Canvas to a .NET project: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `colour` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-net-solution@0.0.1, tools: [adp/code-net-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
 - A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
-- A file beside the elements that has the ending of a kind the level takes **MUST** be entered as a plain file, since it would read as an element of that kind otherwise. Another file beside the elements is entered only to give it a place among the files.
+- A file beside the elements that has the ending of a tool type the level takes **MUST** be entered as a plain file, since it would read as an element of that tool type otherwise. Another file beside the elements is entered only to give it a place among the files.
 
 What is on disk and not in the list:
 
 - A subfolder with an `.adp` that no entry names is an element of the level all the same, after the entered ones, in the order of their names.
-- A file `<name>.adp` that no entry names, that reads as a document of a kind that is kept that way, and whose kind the level takes is an element of the level all the same, by the id it holds, among those subfolders. One that reads as something else is a file beside the elements, and one that cannot be read is that and an error (section 9).
-- Any other file that no entry names is shown as an element of the kind its ending gives it when exactly one kind the level takes has that ending, and as a file beside the elements otherwise. Until it is entered its id is made from its path, and is not kept.
-- A level takes the kinds its `accepts` names, or else the kinds its own kind names, or else the kinds any folder takes.
-- A kind that is kept as the files of a folder, as a pipeline is kept as `pipeline.did`, `mapping.yaml` and `transform.sql`, has those files for itself: they are never elements of it, whatever their ending. Its document is the first of them. Of the other files nobody entered, such a folder takes only the kinds its kind names. A file of such a kind can be named after the folder: a .NET project is the folder `Atlas.Grid` and its document `Atlas.Grid/Atlas.Grid.csproj`, and a .NET solution the folder `Atlas.Grid` and its document `Atlas.Grid/Atlas.Grid.slnx`. Such an element wraps its folder: it holds what else the folder holds, the Explorer shows every file of the folder under it, and a new name for the folder is a new name for that file too. An element of such a kind that a level enters as one file, as solutions and projects were kept before they wrapped their folders, is still read as that file.
+- A file `<name>.adp` that no entry names, that reads as a document of a tool type that is kept that way, and whose tool type the level takes is an element of the level all the same, by the id it holds, among those subfolders. One that reads as something else is a file beside the elements, and one that cannot be read is that and an error (section 9).
+- Any other file that no entry names is shown as an element of the tool type its ending gives it when exactly one tool type the level takes has that ending, and as a file beside the elements otherwise. Until it is entered its id is made from its path, and is not kept.
+- A level takes the tool types its `accepts` names, or else the tool types its own tool type names, or else the tool types any folder takes.
+- A tool type that is kept as the files of a folder, as a pipeline is kept as `pipeline.did`, `mapping.yaml` and `transform.sql`, has those files for itself: they are never elements of it, whatever their ending. Its document is the first of them. Of the other files nobody entered, such a folder takes only the tool types its tool type names. A file of such a tool type can be named after the folder: a .NET project is the folder `Atlas.Grid` and its document `Atlas.Grid/Atlas.Grid.csproj`, and a .NET solution the folder `Atlas.Grid` and its document `Atlas.Grid/Atlas.Grid.slnx`. Such an element wraps its folder: it holds what else the folder holds, the Explorer shows every file of the folder under it, and a new name for the folder is a new name for that file too. An element of such a tool type that a level enters as one file, as solutions and projects were kept before they wrapped their folders, is still read as that file.
 - An element nobody entered is entered the next time a program writes this `.adp` for any change. A file is entered under the id it goes by, the one made from its path, so that a window that shows it keeps it; where another element carries that id already, as a file that was entered from the same path and moved since, it is entered with a new id. A program **MUST NOT** write an `.adp` only to enter it.
 
 An element kept inside the file of another, as an entity type in the file of its model, has no entry. It is addressed as `<file>#<name>` and is read from that file by its tool.
@@ -141,7 +141,7 @@ A YAML list in block style, each entry one line in flow style, in the order the 
 | A place | Where an element of the level is | `place`: the element's id, `x`, `y` |
 | An arrow | A flow from one element of the level to another | `from` and `to`: the ids of the two |
 | A note | A note for everyone who opens the level | `note`: the note's own id, `by`, `at`, `colour`, `box` with `x`, `y`, `width` and `height`, and `text`: its Markdown |
-| An element shown as a note | An element whose kind can show as a note (a Markdown document, section 15), shown in the place of its card | As a note, with `of`: the element's id, and no `text`: the text is the element's own file |
+| An element shown as a note | An element whose tool type can show as a note (a Markdown document, section 15), shown in the place of its card | As a note, with `of`: the element's id, and no `text`: the text is the element's own file |
 
 A writer changes the line of the entry that changed, and adds a new entry as the last line of the list.
 
@@ -154,7 +154,7 @@ canvas:
 
 ## 6. `.user.adp`: what one person set
 
-A YAML document with the same rules of writing. Its keys: `view` and `showAllFiles`, where the person set them for this level, and `canvas`, with the places the person gave the elements for themselves and no other form of entry. Its schema is `#/$defs/userSettings` of the kind's schema. It is never committed.
+A YAML document with the same rules of writing. Its keys: `view` and `showAllFiles`, where the person set them for this level, and `canvas`, with the places the person gave the elements for themselves and no other form of entry. Its schema is `#/$defs/userSettings` of the tool type's schema. It is never committed.
 
 ## 7. Merging
 
@@ -178,7 +178,7 @@ A merge cannot tell a line one person changed from the line as it was, where the
 
 ## 8. A link
 
-A link is a folder element of the kind `adp/structure-link@0.0.1`. Its `.adp` has no `children` and no `canvas`, and has:
+A link is a folder element of the tool type `adp/structure-link@0.0.1`. Its `.adp` has no `children` and no `canvas`, and has:
 
 ```yaml
 link:
@@ -193,7 +193,7 @@ link:
 | `ref` | A branch or a tag of it. For `.` this **MAY** be left out, and for a repository beside it it **MUST** be: the folder is then read as it is checked out |
 | `root` | A folder in that repository, from its root, with `/` between its parts; left out for the repository's root |
 
-What shows under a link is what the `.adp` in that root folder holds, as a project is read. Where the link names a `ref` it is read-only. Where it names none, what shows is the folder itself, and it is changed there as the project's own files are: each change is one of the repository the folder is in, which commits it. In the hierarchy a link shows as the element that `.adp` is: of its kind, taking what it takes, with its elements, its files and its canvas. The id and the name it shows under are the link's own, and so is its icon where one was chosen for the link. A link **MUST NOT** lead to a folder that holds, or is held by, the project's own root folder at the same commit, directly or through another link.
+What shows under a link is what the `.adp` in that root folder holds, as a project is read. Where the link names a `ref` it is read-only. Where it names none, what shows is the folder itself, and it is changed there as the project's own files are: each change is one of the repository the folder is in, which commits it. In the hierarchy a link shows as the element that `.adp` is: of its tool type, taking what it takes, with its elements, its files and its canvas. The id and the name it shows under are the link's own, and so is its icon where one was chosen for the link. A link **MUST NOT** lead to a folder that holds, or is held by, the project's own root folder at the same commit, directly or through another link.
 
 ## 9. Errors
 
@@ -204,10 +204,10 @@ Each of these is an error of the files it names. A program shows it in the error
 | An `id` that two elements carry | The `.adp` files that carry it, and the two elements |
 | A folder entry whose `id` is not the one in the folder's `.adp` | Both `.adp` files |
 | The entry of a document that is an `.adp` of its own whose `id` is not the one in that file | The level's `.adp` and the document |
-| A document that is an `.adp` of its own that cannot be read (sections 11, 13 and 17), or that names a kind that is not kept that way | That file: its tool does not open it and nothing writes it |
+| A document that is an `.adp` of its own that cannot be read (sections 11, 13 and 17), or that names a tool type that is not kept that way | That file: its tool does not open it and nothing writes it |
 | An entry whose file or folder is gone | The `.adp` that holds it |
-| An `.adp` or `.user.adp` that cannot be read, or that its kind's schema refuses | That file, and with it adding to, ordering and laying out that level |
-| A kind no tool knows, or a version of it that is newer than the tool | The element |
+| An `.adp` or `.user.adp` that cannot be read, or that its tool type's schema refuses | That file, and with it adding to, ordering and laying out that level |
+| A tool type no tool knows, or a version of it that is newer than the tool | The element |
 | A file that holds git's conflict markers, or that git lists as unmerged | That file. Until git is read, the markers are looked for in the settings files and in the files of the elements |
 | A file its tool cannot read, and a document that is an `.adp` of its own that holds what its tool does not have (13.10) | That file |
 | A web page whose `page.html` or `page.css` is not there or cannot be read, or whose `.adp` names a section `page.html` does not hold (section 12) | The page: no page is drawn from a part of it, and the file that is wrong opens as text |
@@ -222,7 +222,7 @@ A text file's error is repaired in the text itself: the error panel opens such a
 
 ## 10. Examples
 
-The storage in the page writes the `.adp` and `.user.adp` of every folder of its projects in this form, and the File System view shows them. A unit test checks each against the schema of its kind.
+The storage in the page writes the `.adp` and `.user.adp` of every folder of its projects in this form, and the File System view shows them. A unit test checks each against the schema of its tool type.
 
 The four tables of the Smart Charging Strategy example, `risks.adp`, `technologies.adp`, `stakeholders.adp` and `milestones.adp` in `examples/smart-charging-strategy/knowledge/`, are files in the form of section 11, and a unit test holds that each is read and written again as the same bytes.
 
@@ -230,7 +230,7 @@ The six web pages of the examples, Home, Outage map, My usage, Report an outage 
 
 ## 11. A knowledge table: a document that is an `.adp` of its own
 
-A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. A knowledge table (this section), a Scribbles document (section 13), a cascading dependency graph (section 17) and the kinds section 19 lists are kept this way. Which of them a file is, is said by the `kind` its file names: `src/core/loader/documents.ts` reads what identifies a document, which is the same for all, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
+A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. A knowledge table (this section), a Scribbles document (section 13), a cascading dependency graph (section 17) and the tool types section 19 lists are kept this way. Which of them a file is, is said by the `kind` its file names: `src/core/loader/documents.ts` reads what identifies a document, which is the same for all, and reads and writes the rest by the form of that tool type. A file that names another tool type is the error of 11.8.
 
 A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
 
@@ -245,7 +245,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `id` | The table's id: a ShortGuid, 25 characters of `0-9a-z` | Always |
 | `name` | The table's name, as the person gave it | Always |
 | `kind` | `adp/knowledge-designer` with its version, as `adp/knowledge-designer@0.0.1` | Always |
-| `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `icon` | An icon chosen in place of the icon of its tool type | When chosen |
 | `colour` | A color chosen for its icon in place of the color of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
 | `activeView` | The id of the view the table was last left in | When it is not the first view |
 | `properties` | The properties, in the order of the columns (11.2) | Always: a table has its title property |
@@ -337,7 +337,7 @@ A value that no longer fits its property's type, as after a change of type that 
 - A writer writes a table in one form, the form of this section, as the writer of a folder's `.adp` does. A file in that form that is read and written again **MUST** be the same text, byte for byte, and a table that was not changed **MUST NOT** be written at all. A change then differs from the file before in the lines of what changed alone: a changed property, view or row is its line written anew in its place, an added one is one line added at its place in its list, a deleted one is its line taken out.
 - A file that is read in another layout of YAML, as one written by hand, or with what a merge left in it, is written in this form at its next change.
 - A key is written only when the tables above say so, in their order. A list key (`properties:`, `views:`, `rows:`) is written once.
-- A program that makes a table writes what its tool starts one with, with a new id, the name the person gave it and its kind.
+- A program that makes a table writes what its tool starts one with, with a new id, the name the person gave it and its tool type.
 - Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line, and giving its icon a color its `colour` line. Moving it moves its file and its entry. Deleting it deletes both.
 
 ### 11.6 Where it differs from the definition
@@ -376,7 +376,7 @@ Each is an error as section 9 has it: in the error panel with what is wrong, the
 | The file is empty or is not YAML | `<path> cannot be read. It is empty.`, or `It is not YAML:` with what the reader of YAML says |
 | A key the form does not know, a key of the document twice, an entry that is none of the forms, or a value its key does not take | `<path> cannot be read.` with what is wrong: the key by its name for a key of the document, and the line for what is wrong in an entry |
 | Two different lines with one id in one list | `<path> cannot be read. The <property, view or row> "<id>" is there twice, on lines <a> and <b>; take one of them out.` |
-| The file names a kind that is not kept as an `.adp` of its own | `<path> cannot be read. It names the kind <kind>, which is not kept as an .adp of its own.` |
+| The file names a tool type that is not kept as an `.adp` of its own | `<path> cannot be read. It names the kind <kind>, which is not kept as an .adp of its own.` |
 | The file's `id` is not the id of its entry in the level | `<level>/.adp enters <path> with the id <a>, and <path> gives it <b>.` |
 | The entry's file is not there | `"<file>" is entered in <level>/.adp and its file, <path>, is not there.` |
 | The file holds git's conflict markers, or git lists it as unmerged | As for every file |
@@ -387,7 +387,7 @@ What the definition calls findings of the content are no errors: a cell, a sort,
 
 ### 12.1 The folder
 
-A web page is a folder element of the kind `adp/web-page` (section 4): its level enters it as `{ id, folder }`. The folder holds three files, and each says one thing:
+A web page is a folder element of the tool type `adp/web-page` (section 4): its level enters it as `{ id, folder }`. The folder holds three files, and each says one thing:
 
 | File | Holds | Read by |
 | --- | --- | --- |
@@ -567,8 +567,8 @@ children:
   - { id: 5v0e2a6k1m9q3s7u4w8y0b2d4, file: platform-sketch.adp }
 ```
 
-- The document's name, kind, icon and the color of its icon are in its own file. The `id` of the file **MUST** be the `id` of the entry.
-- A file `<name>.adp` in the folder of a level that no entry names, that reads as a Scribbles document, and whose kind the level takes is an element of the level, after the entered ones.
+- The document's name, tool type, icon and the color of its icon are in its own file. The `id` of the file **MUST** be the `id` of the entry.
+- A file `<name>.adp` in the folder of a level that no entry names, that reads as a Scribbles document, and whose tool type the level takes is an element of the level, after the entered ones.
 - The root folder's `.gitattributes` **MUST** hold the line `*.adp text eol=lf merge=union`, as for every document that is an `.adp` of its own.
 - Which reader reads a document that is an `.adp` of its own is said by the `kind` its file names. A file whose `kind` is not one that is kept that way is the error of 13.8.
 
@@ -581,8 +581,8 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `id` | The document's id: a ShortGuid, 25 characters of `0-9a-z` | Always |
 | `name` | The document's name, as the person gave it | Always |
 | `kind` | `adp/knowledge-scribbles` with its version, as `adp/knowledge-scribbles@0.0.1` | Always |
-| `icon` | An icon chosen in place of the icon of its kind | When chosen |
-| `colour` | A color chosen for its icon in place of the color of its kind | When chosen |
+| `icon` | An icon chosen in place of the icon of its tool type | When chosen |
+| `colour` | A color chosen for its icon in place of the color of its tool type | When chosen |
 | `objects` | The objects on the surface (13.3 to 13.7), each one line | When it has any |
 
 Every line of the file is whole by itself: a key with its value, the key `objects:`, or one object between braces, with everything of that object on its line. A text is written between double quotes, with a line end in it as `\n`. Lines of comment before the first key are kept when a program writes the file; a comment anywhere else is not.
@@ -730,7 +730,7 @@ The `fill` of a memo that is a color of the palette is drawn as a tint of that c
 
 ## 14. A data folder: the project of an administration portal
 
-The folder in which an administration portal keeps the data of all users ([specs/101-hosted-admin-portal](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/101-hosted-admin-portal/hosted-admin-portal.spec.md)). It is a project as sections 1 to 9 have it, with a root of its own kind and elements of four more kinds, which no other project holds (`kinds.md`, "The administration portal"). What this section does not say is as those sections say it. Nothing that authenticates is in a data folder: what is kept of a password, a sign-in, a token and a key are in the system's own folders, in no repository.
+The folder in which an administration portal keeps the data of all users ([specs/101-hosted-admin-portal](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/101-hosted-admin-portal/hosted-admin-portal.spec.md)). It is a project as sections 1 to 9 have it, with a root of its own tool type and elements of four more tool types, which no other project holds (`kinds.md`, "The administration portal"). What this section does not say is as those sections say it. Nothing that authenticates is in a data folder: what is kept of a password, a sign-in, a token and a key are in the system's own folders, in no repository.
 
 ### 14.1 The folder
 
@@ -751,7 +751,7 @@ The folder in which an administration portal keeps the data of all users ([specs
     └── .adp                        kind adp/admin-users@0.0.1, name "Without a user"
 ```
 
-The root folder **MUST** hold an `.adp` whose kind is `adp/admin-portal@0.0.1`. A folder whose root `.adp` is of another kind is no data folder.
+The root folder **MUST** hold an `.adp` whose tool type is `adp/admin-portal@0.0.1`. A folder whose root `.adp` is of another tool type is no data folder.
 
 ### 14.2 `.gitignore` and `.gitattributes`
 
@@ -850,7 +850,7 @@ Every list entry is one line and `account` and `settings` are one line each, so 
 
 ## 15. A Markdown document: a file that is its text
 
-A Markdown document (`adp/document-markdown`) is one file ending in `.md`, an element of its level. The file holds Markdown and nothing else: no id, no name, no kind and no front matter of Plicea's. What the element is, its id, its name and its kind, is its entry in the `children` of its level's `.adp` (section 4), as for every element that is one file:
+A Markdown document (`adp/document-markdown`) is one file ending in `.md`, an element of its level. The file holds Markdown and nothing else: no id, no name, no tool type and no front matter of Plicea's. What the element is, its id, its name and its tool type, is its entry in the `children` of its level's `.adp` (section 4), as for every element that is one file:
 
 ```yaml
 children:
@@ -867,7 +867,7 @@ A new Markdown document starts as a heading of its name and a paragraph to type 
 
 ## 16. An HTML document: a file that is its text
 
-An HTML document (`adp/document-html`) is one file ending in `.html` or `.htm`, an element of its level, which holds HTML and nothing else of Plicea's. Its id, its name and its kind are its entry in the `children` of its level's `.adp` (section 4), as for a Markdown document (section 15); a `.html` file of a level that no entry names is an HTML document all the same. A web page of the project (section 12) is not an HTML document: its `page.html` is the web page's.
+An HTML document (`adp/document-html`) is one file ending in `.html` or `.htm`, an element of its level, which holds HTML and nothing else of Plicea's. Its id, its name and its tool type are its entry in the `children` of its level's `.adp` (section 4), as for a Markdown document (section 15); a `.html` file of a level that no entry names is an HTML document all the same. A web page of the project (section 12) is not an HTML document: its `page.html` is the web page's.
 
 The tool reads the file as a browser does, and shows its body as it looks, with the document's own `<style>` and nothing that runs or loads: no script, no handler, no frame, no form that sends, no style sheet or picture from the network. A picture shows where it is in the document (a `data:` address) or a PNG, JPEG, GIF or WebP file of the project, by its path from the document's folder; any other is its words. A paragraph, a heading, a list, a quote or a block of code that holds only text and its marks is typed in where it shows, and a change of it changes that element and nothing else of the file: its start and end tags, the head, the scripts and every element it leaves out are kept byte for byte. Everything else, as a table or a form, shows as it looks and is changed in the text. The document is looked at in the widths of a web page: Desktop, Tablet and Phone.
 
@@ -911,7 +911,7 @@ A document of the Hierarchical requirement designer (`adp/requirements-hierarchi
 
 | File | Holds |
 | --- | --- |
-| `<name>.md` | The document: a Markdown file whose first line is `<!-- ded: 0.2 designer: etalii/hierarchical-requirement -->` and whose second, `<!-- last: ITEM-nnnn REQ-nnnn -->`, holds the last number given of each kind. Under `## Requirements` every bullet is an item (`ITEM-0001`) or a requirement (`REQ-0001`), nested by its indent, with its tags (`#name`), and for a requirement its category (`category:name`) and state (`state:name`), at the end of its first line and its description on the lines under it. Under `## Assessments` every bullet is a question, remark, warning or idea about one entry. |
+| `<name>.md` | The document: a Markdown file whose first line is `<!-- ded: 0.2 designer: etalii/hierarchical-requirement -->` and whose second, `<!-- last: ITEM-nnnn REQ-nnnn -->`, holds the last number given of each tool type. Under `## Requirements` every bullet is an item (`ITEM-0001`) or a requirement (`REQ-0001`), nested by its indent, with its tags (`#name`), and for a requirement its category (`category:name`) and state (`state:name`), at the end of its first line and its description on the lines under it. Under `## Assessments` every bullet is a question, remark, warning or idea about one entry. |
 | `<name>.adp` | The registration: its first line is `etalii/hierarchical-requirement` alone, and under it the blocks `tags`, `categories` and `states` (a color for each name), `collapsed`, `filters` and `widths` hold how the document is shown. It is written with the first change of what it holds, and a document without one is shown with what the designer starts from. |
 
 The level names the Markdown file as its element (`file: web-shop.md`). The registration is no element and no document of its own: an `.adp` whose first line is a designer's name alone is a file beside the elements, which the listing of a folder shows as a file and never reads as the settings of a level or as a knowledge table (`isRegistration` in `src/core/storage/rules.ts`).
@@ -926,8 +926,8 @@ A document of the tool this one replaced, `adp/knowledge-requirements@0.0.1`, a 
 
 A tool whose document is plain data, as the nodes and flows of a Sankey diagram, keeps it in a file of YAML 1.2 (`src/core/disk/yaml-document.ts`). These rules say how such a file is named and written, for every tool that comes:
 
-- The file is YAML, unless something else was decided for the kind.
-- Its ending is `.adp`, unless the kind has an ending of its own. The file is then a document that is an `.adp` of its own (section 11): the keys that identify it come first, then the document's own.
+- The file is YAML, unless something else was decided for the tool type.
+- Its ending is `.adp`, unless the tool type has an ending of its own. The file is then a document that is an `.adp` of its own (section 11): the keys that identify it come first, then the document's own.
 - A file that says something about another file has that file's name and the ending `.adp`: what is marked in `policy.pdf` is in `policy.adp`.
 - A file about a folder that is about one thing of it says that thing before the ending: `<name>.structure.adp`.
 - A key of the document is a line. A list has each of its entries on a line of its own, between braces, so that two people who each add one merge without a conflict. An entry that is a list with a list of lists in it, as the section of a form with its settings, has each of those on a line of its own too. A list that is in the file twice, as a merge can leave it, is read as one.
@@ -942,7 +942,7 @@ nodes:
 flows: []
 ```
 
-| Kind | Its file | What was read before, and still is |
+| Tool type | Its file | What was read before, and still is |
 | --- | --- | --- |
 | Sankey diagram | `<name>.adp` | `<name>.skv`, JSON |
 | Scene story | `<name>.adp`, beside the scene it names | |

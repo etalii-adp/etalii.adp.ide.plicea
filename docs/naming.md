@@ -26,3 +26,9 @@ A tool's files that every tool has are named alike and are in the same folder in
 - **Everything else is in sentence case**: the label of a field, a row of the Properties, a heading of the Settings, a button, a message. Only the first word and a proper name begin with a capital: Font size, Check for updates, REST API client.
 - **The label of a tool is in sentence case** too, as a person reads it in the Toolbox and in New: Causal loop diagram, Tension graph, Values compass. A name that is another's keeps its capitals: GitHub Actions, Spec Kit, OSM Overpass.
 - **Delete takes a thing away for good; Remove takes it out of a set it stays outside of.** A row, a node, a relation or a file is deleted; a project is removed from the list of projects and a sort from a view.
+
+## Words
+
+Plicea uses the words of [ADP terminology](https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md): a tool is a diagram, a designer or an editor, and what a tool is of is its **tool type**. These pages and the texts a person reads say tool type: the Properties show the tool type of an item, and [kinds.md](kinds.md) lists the tool types of the catalogue.
+
+The files and the code say `kind`, and keep it: `kind:` is the key of every `.adp` file that people have, and `Kind`, `KINDS` and `kind.ts` are named after it. So a tool type is written `kind` wherever it is a key, a name of the code or the name of a file, and "tool type" wherever it is told to a person. The word kind stays free for everything else that has kinds: a kind of step, a setting of kind `entries`.

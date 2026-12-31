@@ -1,16 +1,16 @@
-# Element kinds
+# Element tool types
 
-Every element of a solution is of one kind. The `.adp` file of an element names its kind by its type: a media type, `adp/` and then the family of the kind and what it is, with a semantic version after an `@`.
+Every element of a solution is of one tool type, which the files and the code of Plicea name its `kind`. The `.adp` file of an element names its tool type by its type: a media type, `adp/` and then the family of the tool type and what it is, with a semantic version after an `@`.
 
-Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and SQL query and GraphQL query and SPARQL query and Cypher query and KQL query and PromQL query and Prompt queue and Claude project viewer and Markdown document and SVG drawing and Website bookmark and PDF document and Image and .NET solution and .NET project and .NET package management and Node.js solution and .NET C# project structure and Node.js project and Node.js project structure and Rust solution and Rust project and Rust project structure and Python solution and Python project and JSON file and YAML file and CSS file and Tool builder and REST API client and WebSocket client and gRPC client and TCP client and UDP client and SNMP devices and USD scene and glTF model and GLB model and USD scene (binary) and Scene story and BIM model and RDL report and JRXML report and Spec Kit.
+Kept as says how an element of the tool type is stored in the project, and Opens in what the document area shows it in. Takes names the tool types an element of the tool type can hold, where the tool type decides that; a container that names none takes what the element itself says, or else Group and SQL query and GraphQL query and SPARQL query and Cypher query and KQL query and PromQL query and Prompt queue and Claude project viewer and Markdown document and SVG drawing and Website bookmark and PDF document and Image and .NET solution and .NET project and .NET package management and Node.js solution and .NET C# project structure and Node.js project and Node.js project structure and Rust solution and Rust project and Rust project structure and Python solution and Python project and JSON file and YAML file and CSS file and Tool builder and REST API client and WebSocket client and gRPC client and TCP client and UDP client and SNMP devices and USD scene and glTF model and GLB model and USD scene (binary) and Scene story and BIM model and RDL report and JRXML report and Spec Kit.
 
-In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: OWL ontology, Knowledge graph, Graph view, Graph query, GeoJSON data, NATO Vector Graphics data, Map view, Prompt queue, Claude project viewer, Web page, Mind map, Timeline, Dependency graph, Cascading dependency graph, Tension graph, Calendar, Values compass, SDG evaluation, Knowledge table, Scribbles, Gartner technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirement designer, Music engraving designer, Chemistry structural formula, Organization structure, Sankey diagram, MathML math notation designer, Markdown document, OpenMath designer, Jupyter notebook editor, Agent behavior modeling, SVG drawing, Website bookmark, PDF document, Image, .NET solution, HTML document, .NET project, .NET package management, Node.js solution, .NET C# project structure, Node.js project, Node.js project structure, Rust solution, Rust project, Rust project structure, Python solution, Python project, Tool builder, REST API client, WebSocket client, gRPC client, TCP client, UDP client, SNMP devices, USD scene, glTF model, GLB model, USD scene (binary), Scene story, BIM model, RDL report, JRXML report, Spec Kit, GitHub Actions. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
+In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its tool type where that tool reads real files: OWL ontology, Knowledge graph, Graph view, Graph query, GeoJSON data, NATO Vector Graphics data, Map view, Prompt queue, Claude project viewer, Web page, Mind map, Timeline, Dependency graph, Cascading dependency graph, Tension graph, Calendar, Values compass, SDG evaluation, Knowledge table, Scribbles, Gartner technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirement designer, Music engraving designer, Chemistry structural formula, Organization structure, Sankey diagram, MathML math notation designer, Markdown document, OpenMath designer, Jupyter notebook editor, Agent behavior modeling, SVG drawing, Website bookmark, PDF document, Image, .NET solution, HTML document, .NET project, .NET package management, Node.js solution, .NET C# project structure, Node.js project, Node.js project structure, Rust solution, Rust project, Rust project structure, Python solution, Python project, Tool builder, REST API client, WebSocket client, gRPC client, TCP client, UDP client, SNMP devices, USD scene, glTF model, GLB model, USD scene (binary), Scene story, BIM model, RDL report, JRXML report, Spec Kit, GitHub Actions. An element of any other tool type that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
 
-This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder under `src/tools/adp-users/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
+This file lists the 111 tool types of the catalogue (the `tool.ts` of each folder under `src/tools/adp-users/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs tool types` writes it again.
 
 ## Structure
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Solution | `adp/structure-solution@0.0.1` | A folder | Canvas |  |
 | Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, Knowledge graph, GeoJSON data, Map view, AI model, Prompt, Agent, Evaluation set, RDL report, JRXML report, SQL query, Jupyter notebook editor, Web page, Theme, Component, TypeScript component, Release pipeline, Environment, Test suite, Validation procedure, REST API client, WebSocket client, gRPC client, TCP client, UDP client, SNMP devices, Mind map, Timeline, Dependency graph, Cascading dependency graph, Tension graph, Calendar, Values compass, SDG evaluation, Organization structure, Sankey diagram, Agent behavior modeling, Knowledge table, Scribbles, Gartner technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirement designer, Markdown document |
@@ -20,7 +20,7 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Data
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Data source | `adp/data-source@0.0.1` | One file, `*.source.yaml` | Designer |  |
 | Data pipeline | `adp/data-pipeline@0.0.1` | A folder with `pipeline.did`, `mapping.yaml`, `transform.sql` | Diagram |  |
@@ -43,13 +43,13 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Analysis
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Map view | `adp/analysis-map@0.0.1` | One file, `*.gmap` | Designer |  |
 
 ## AI
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | AI model | `adp/ai-model@0.0.1` | A folder with `model.ded`, `evaluation.yaml` | Designer |  |
 | Prompt | `adp/ai-prompt@0.0.1` | One file, `*.prompt.md` | Editor |  |
@@ -61,21 +61,21 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Web
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Web page | `adp/web-page@0.0.1` | A folder with `page.html`, `page.css` | Designer |  |
 | Theme | `adp/web-theme@0.0.1` | One file, `*.theme.json` | Designer |  |
 
 ## Component
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Component | `adp/component-web@0.0.1` | A folder with `component.ded`, `component.tsx`, `component.css` | Designer |  |
 | TypeScript component | `adp/component-tscript@0.0.1` | A folder | Canvas | TypeScript file, Group |
 
 ## Source
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | TypeScript file | `adp/source-tscript@0.0.1` | One file, `*.ts` | Editor |  |
 | C# file | `adp/source-csharp@0.0.1` | One file, `*.cs` | Editor |  |
@@ -88,21 +88,21 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Deployment
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Release pipeline | `adp/deployment-release@0.0.1` | A folder with `pipeline.did`, `stages.yaml` | Diagram |  |
 | Environment | `adp/deployment-environment@0.0.1` | One file, `*.env.yaml` | Designer |  |
 
 ## Quality
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Test suite | `adp/quality-test-suite@0.0.1` | A folder with `suite.yaml`, `cases.jsonl` | Designer |  |
 | Validation procedure | `adp/quality-procedure@0.0.1` | One file, `*.procedure.ded` | Designer |  |
 
 ## Knowledge
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Mind map | `adp/knowledge-mind-map@0.0.1` | One file, `*.mm` | Diagram |  |
 | Timeline | `adp/knowledge-timeline@0.0.1` | One file, `*.tml` | Diagram |  |
@@ -120,38 +120,38 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Gartner
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Gartner technology radar | `adp/gartner-technology-radar@0.0.1` | One file, `*.radar` | Diagram |  |
 | Gartner hype cycle graph | `adp/gartner-hype-cycle-graph@0.0.1` | One file, `*.ghg` | Diagram |  |
 
 ## Requirements
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Hierarchical requirement designer | `adp/requirements-hierarchical-designer@0.0.1` | One file, `*.requirements.md` | Designer |  |
 
 ## Arts
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Music engraving designer | `adp/arts-music-engraving@0.0.1` | One file, `*.ly` | Designer |  |
 
 ## Chemistry
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Chemistry structural formula | `adp/chemistry-structural-formulas@0.0.1` | One file, `*.cml` | Diagram |  |
 
 ## Process
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Sankey diagram | `adp/process-sankey@0.0.1` | One file, `*.adp` | Diagram |  |
 
 ## Science
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | MathML math notation designer | `adp/science-math-mathml@0.0.1` | One file, `*.mml` | Designer |  |
 | OpenMath designer | `adp/science-math-openmath@0.0.1` | One file, `*.omt` | Designer |  |
@@ -159,7 +159,7 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Document
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Markdown document | `adp/document-markdown@0.0.1` | One file, `*.md` | Editor |  |
 | SVG drawing | `adp/document-svg@0.0.1` | One file, `*.svg` | Designer |  |
@@ -169,13 +169,13 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Content
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Website bookmark | `adp/content-bookmark-website@0.0.1` | One file, `*.url` | Designer |  |
 
 ## Code
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | .NET solution | `adp/code-net-solution@0.0.1` | A folder with `*.slnx` | Designer | .NET project, .NET package management |
 | .NET project | `adp/code-net-project@0.0.1` | A folder with `*.csproj` | Designer | C# file, .NET C# project structure |
@@ -192,7 +192,7 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Application
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Web application | `adp/application-web@0.0.1` | A folder | Canvas | Group, Web page, Component, TypeScript component, Theme |
 | Mobile app | `adp/application-mobile@0.0.1` | A folder | Canvas | Group, Web page, Component, TypeScript component, Theme |
@@ -201,13 +201,13 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Ide
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Tool builder | `adp/ide-tool-builder@0.0.1` | One file, `*.adpt` | Designer |  |
 
 ## Platform
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Data store | `adp/platform-data-store@0.0.1` | One file, `*.store.yaml` | Designer |  |
 | Message channel | `adp/platform-channel@0.0.1` | One file, `*.channel.yaml` | Designer |  |
@@ -215,7 +215,7 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Network
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | REST API client | `adp/network-client-rest@0.0.1` | One file, `*.adp` | Designer |  |
 | WebSocket client | `adp/network-client-websockets@0.0.1` | One file, `*.adp` | Designer |  |
@@ -226,7 +226,7 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Scene
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | USD scene | `adp/scene-usd@0.0.1` | One file, `*.usda` | Designer |  |
 | glTF model | `adp/scene-gltf@0.0.1` | One file, `*.gltf` | Designer |  |
@@ -236,29 +236,29 @@ This file lists the 111 kinds of the catalogue (the `tool.ts` of each folder und
 
 ## Construction
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | BIM model | `adp/construction-bim-ifc@0.0.1` | One file, `*.ifc` | Designer |  |
 
 ## Reporting
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | RDL report | `adp/reporting-rdl@0.0.1` | One file, `*.rdl` | Designer |  |
 | JRXML report | `adp/reporting-jrxml@0.0.1` | One file, `*.jrxml` | Designer |  |
 
 ## Github
 
-| Kind | Type | Kept as | Opens in | Takes |
+| Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Spec Kit | `adp/github-spec-kit@0.0.1` | One file, `*.speckit.yaml` | Designer |  |
 | GitHub Actions | `adp/github-actions@0.0.1` | One file, `*.yml` | Diagram |  |
 
 ## The administration portal
 
-The administration portal has a catalogue of its own, of 5 kinds (the `tool.ts` of each folder under `src/tools/adp-admin/`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these kinds, and a data folder holds no other.
+The administration portal has a catalogue of its own, of 5 tool types (the `tool.ts` of each folder under `src/tools/adp-admin/`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these tool types, and a data folder holds no other.
 
-| Kind | Type | Kept as | Takes |
+| Tool type | Type | Kept as | Takes |
 | --- | --- | --- | --- |
 | Administration | `adp/admin-portal@0.0.1` | A folder | Users |
 | Users | `adp/admin-users@0.0.1` | A folder | User |
