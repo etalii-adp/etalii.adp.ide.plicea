@@ -255,3 +255,11 @@ examples:
     parts: [ Mind map, Map view, Knowledge table, Causal loops, Cascading graph ]
     summary: Knowledge · 1 area, 15 items
     branch: main
+  - id: which-new-year
+    field: think
+    folder: which-new-year
+    about: Midnight takes 26 hours to cross the Earth. And a dozen new years begin in 2027.
+    icon: moon
+    parts: [ Mind map, Knowledge table, Timeline, Notes ]
+    summary: Knowledge · 1 area, 3 items
+    branch: main

@@ -1,0 +1,36 @@
+timeline: 1
+elements:
+  - { id: 05k5kicbyzqj3dd172lbci5mv, label: "Babylon: the year begins in spring, for eleven days", begin: "-2000-03-20", row: 0 }
+  - { id: 1sm6z9gnpvuhy3y0m0yevy0h8, label: "Rome: the consuls now start on 1 January", begin: "-0153-01-01", row: 1 }
+  - { id: 1fdyb02nf8g87i9i40f94uy2r, label: "Julius Caesar’s calendar", begin: "-0045-01-01", row: 1 }
+  - { id: 0v8x3ltdmt8s37t9497l13y2q, label: "Bali’s count of years begins", begin: 0078-03-01, row: 3 }
+  - { id: 0bznm0i3i0ijzew8qv37rpc1g, label: "A church council turns against 1 January", begin: 0567-11-01, row: 1 }
+  - { id: 1vvj5zmfg9oyvb70kjp4utpp0, label: "Europe starts its year at Easter, at Christmas or on 25 March", begin: 0567-11-01, end: 1582-10-15, row: 2 }
+  - { id: 0504psnuzvrckzvk3ml1yk7tn, label: "Year one of the Islamic calendar", begin: 0622-07-16, row: 3 }
+  - { id: 0bx8rhvfj2ljhhtupi76wn292, label: "Pope Gregory’s calendar: 1 January again", begin: 1582-10-15, row: 1 }
+  - { id: 130glqbfq373l67rt6fmlpy29, label: Scotland, begin: 1600-01-01, row: 4 }
+  - { id: 0251nkaha1p1ngbejov7j8edl, label: "Britain and its colonies", begin: 1752-01-01, row: 4 }
+  - { id: 1ipgm3dxejtwsjw0lk30lvkrh, label: Japan, begin: 1873-01-01, row: 4 }
+  - { id: 1bp8c93rkbc1xyepfrvz7oy9n, label: Korea, begin: 1896-01-01, row: 5 }
+  - { id: 0h6riw3x8fzrp872undinbybh, label: China, begin: 1912-01-01, row: 3 }
+  - { id: 0tir79fo5i1brs6qp74g2olcj, label: Russia, begin: 1918-02-14, row: 4 }
+  - { id: 0pzyt9bo9scvq01cua3kb9gr9, label: Greece, begin: 1923-03-01, row: 5 }
+  - { id: 0uff9tu04c2w1g13bobyejfvv, label: Turkey, begin: 1926-01-01, row: 2 }
+  - { id: 0638bdrusaromx27ozt5qul2s, label: Thailand, begin: 1940-01-01, row: 3 }
+  - { id: 0m37457nq2dmbi0jzl2ivxk86, label: "Greenwich becomes the world’s zero", begin: 1884-10-13, row: 6 }
+  - { id: 085je7r0x6vp0l62phfl8usxu, label: "Kiribati moves the date line", begin: 1995-01-01, row: 6 }
+  - { id: 0vcr6m0qo32c832dk4hhsg1q3, label: "Samoa skips 30 December", begin: 2011-12-30, row: 7 }
+  - { id: 0wh6zwryu3g7dcz0nun3dar2r, label: "The first ball drops on Times Square", begin: 1907-12-31, row: 8 }
+  - { id: 1abk214w4ebiw0ppdrxquilyp, label: "Spain’s twelve grapes take off", begin: 1909-12-31, row: 9 }
+  - { id: 0kjyx5n18vacy68pjiz7vme1u, label: "Dinner for One is filmed", begin: 1963-07-01, row: 8 }
+  - { id: 0pcarz89wlblhzd0m6ztpso50, label: "Matariki becomes a public holiday", begin: 2022-06-24, row: 9 }
+  - { id: 16vqfrrtbx33a66tjvwyvak70, label: Tonight, begin: 2027-01-01, row: 0 }
+connections:
+  - { id: 1r1ivgduqjpdbqrrj5lahnxso, from: 1sm6z9gnpvuhy3y0m0yevy0h8, to: 1fdyb02nf8g87i9i40f94uy2r }
+  - { id: 0in8uj5sd7i56u40nxdini7v5, from: 1fdyb02nf8g87i9i40f94uy2r, to: 0bznm0i3i0ijzew8qv37rpc1g }
+  - { id: 1o8fa813u8wvtsz0i77a4ustk, from: 0bznm0i3i0ijzew8qv37rpc1g, to: 0bx8rhvfj2ljhhtupi76wn292 }
+  - { id: 0zjnc34bky5jzxqexcau7sb4t, from: 0bx8rhvfj2ljhhtupi76wn292, to: 130glqbfq373l67rt6fmlpy29 }
+  - { id: 18q102ogwu4213xs6f68lz2qa, from: 130glqbfq373l67rt6fmlpy29, to: 0251nkaha1p1ngbejov7j8edl }
+  - { id: 0655itam0dhuobvq9diemfexc, from: 0251nkaha1p1ngbejov7j8edl, to: 1ipgm3dxejtwsjw0lk30lvkrh }
+  - { id: 0juhqmbmajemsvri9a3byjymy, from: 0m37457nq2dmbi0jzl2ivxk86, to: 085je7r0x6vp0l62phfl8usxu }
+  - { id: 19lbkripvbira9d5f58zojk32, from: 085je7r0x6vp0l62phfl8usxu, to: 0vcr6m0qo32c832dk4hhsg1q3 }

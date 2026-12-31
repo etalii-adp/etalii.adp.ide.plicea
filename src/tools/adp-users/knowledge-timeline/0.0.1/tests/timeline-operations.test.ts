@@ -19,7 +19,7 @@ import {
   SELF,
 } from '../format/operations';
 import { arrange, findingsOf } from '../format/arrange-and-check';
-import { DAY, lasting, readTime } from '../format/times';
+import { DAY, dateText, lasting, readTime, timeName } from '../format/times';
 import { laidOut, ticks } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
 import { nth, present } from '../../../../../core/platform/present';
@@ -44,6 +44,15 @@ test('a time is read at face value, at offset zero, in the forms every host read
   assert.equal(readTime('July 5, 2026'), Date.UTC(2026, 6, 5));
   assert.equal(readTime('2026/07/01'), Date.UTC(2026, 6, 1));
   assert.equal(readTime('2026-02-30'), undefined);
+  /* a year before the common era is written with a minus, and counted without a gap over the turn of the era */
+  const caesar = present(readTime('-0045-01-01'), 'caesar');
+  assert.equal(new Date(caesar).getUTCFullYear(), -44);
+  assert.equal(dateText(caesar), '-0045-01-01');
+  assert.equal(timeName('-0045-01-01'), '1 Jan 45 BCE');
+  assert.equal(
+    Math.round((present(readTime('0001-01-01'), 'one') - present(readTime('-0001-01-01'), 'before')) / DAY),
+    366,
+  );
   assert.equal(readTime(''), undefined);
   assert.equal(lasting('2026-01-01', '2026-01-15'), '14 days');
   assert.equal(lasting('2026-01-01', undefined), 'A moment');
@@ -188,6 +197,12 @@ test('the scale is fitted once and kept; the ruler says round times as often as 
   assert.deepEqual(
     months.map(tick => tick.label),
     ['Feb 2026', 'Mar 2026', 'Apr 2026', 'May 2026', 'Jun 2026', 'Jul 2026'],
+  );
+  /* millennia are said on round years as they are named, on both sides of the turn of the era */
+  const ages = ticks(present(readTime('-2100-01-01'), 'from'), Date.UTC(2100, 0, 1), 100 / (500 * 365.25 * DAY));
+  assert.deepEqual(
+    ages.map(tick => tick.label),
+    ['2000 BCE', '1500 BCE', '1000 BCE', '500 BCE', '1', '500', '1000', '1500', '2000'],
   );
   const years = ticks(Date.UTC(2025, 5, 1), Date.UTC(2029, 5, 1), 100 / (365 * DAY));
   assert.deepEqual(

@@ -401,6 +401,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'One small box',
       'Walls that talk',
       'Why so late',
+      'Which new year',
     ],
     'the examples offered',
   );
