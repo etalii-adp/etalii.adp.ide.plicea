@@ -136,6 +136,7 @@ before(async () => {
       'examples/one-small-box',
       'examples/walls-that-talk',
       'examples/why-so-late',
+      'examples/which-new-year',
     ],
     commit: published,
     userPortal: '../',

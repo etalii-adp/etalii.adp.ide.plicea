@@ -23,10 +23,26 @@ const monthNamed = (word: string): number | undefined => {
   const index = named(ALL_MONTHS, word);
   return index === undefined ? undefined : index + 1;
 };
+/* A year before the common era is written with a minus, -0045 for 45 BCE, and counted without a gap: the year before
+   the year 1 is the year 0, so that a length over the turn of the era comes out right. */
+const counted = (written: string | undefined): number => {
+  const year = Number(written);
+  return year < 0 ? year + 1 : year;
+};
+const written = (year: number): string =>
+  year < 1 ? `-${String(1 - year).padStart(4, '0')}` : String(year).padStart(4, '0');
+/* A year as a timeline names it: 2027, or 45 BCE. */
+export const yearName = (year: number): string => (year < 1 ? `${1 - year} BCE` : String(year));
+/* The first day of a month of a counted year, also of a year before 100, which Date.UTC reads as 1900 and later. */
+export function monthStart(year: number, month: number): number {
+  const at = new Date(0);
+  at.setUTCFullYear(year, month, 1);
+  return at.getTime();
+}
 const CLOCK = String.raw`(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,7}))?)?)?(Z|[+-]\d{2}:\d{2})?`;
 /* each form that is read, and how its parts give the year, the month (from 1) and the day */
 const FORMS: ReadonlyArray<[RegExp, (parts: readonly string[]) => [number, number | undefined, number]]> = [
-  [new RegExp(`^(\\d{4})-(\\d{1,2})-(\\d{1,2})${CLOCK}$`, 'i'), ([y, m, d]) => [Number(y), Number(m), Number(d)]],
+  [new RegExp(`^(-?\\d{4})-(\\d{1,2})-(\\d{1,2})${CLOCK}$`, 'i'), ([y, m, d]) => [counted(y), Number(m), Number(d)]],
   [new RegExp(`^(\\d{4})/(\\d{1,2})/(\\d{1,2})${CLOCK}$`, 'i'), ([y, m, d]) => [Number(y), Number(m), Number(d)]],
   [new RegExp(`^(\\d{1,2})/(\\d{1,2})/(\\d{4})${CLOCK}$`, 'i'), ([m, d, y]) => [Number(y), Number(m), Number(d)]],
   [new RegExp(`^(\\d{4})-(\\d{1,2})${CLOCK}$`, 'i'), ([y, m]) => [Number(y), Number(m), 1]],
@@ -98,7 +114,7 @@ const two = (value: number): string => String(value).padStart(2, '0');
 /* a time as a date, yyyy-MM-dd */
 export function dateText(time: number): string {
   const at = new Date(time);
-  return `${String(at.getUTCFullYear()).padStart(4, '0')}-${two(at.getUTCMonth() + 1)}-${two(at.getUTCDate())}`;
+  return `${written(at.getUTCFullYear())}-${two(at.getUTCMonth() + 1)}-${two(at.getUTCDate())}`;
 }
 /* a time as a date and a time of day, yyyy-MM-ddTHH:mm:ss, to the whole second */
 export function clockText(time: number): string {
@@ -123,7 +139,7 @@ export function timeName(text: string | undefined): string {
     return text ? `"${text}"` : 'no time';
   }
   const at = new Date(time);
-  const day = `${at.getUTCDate()} ${SHORT[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
+  const day = `${at.getUTCDate()} ${SHORT[at.getUTCMonth()]} ${yearName(at.getUTCFullYear())}`;
   return hasClock(text) ? `${day}, ${two(at.getUTCHours())}:${two(at.getUTCMinutes())}` : day;
 }
 export const monthShort = (month: number): string => nth(SHORT, month);

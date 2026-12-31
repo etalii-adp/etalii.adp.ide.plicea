@@ -25,6 +25,7 @@ export {
   ONE_BOX,
   WALLS,
   WHY_LATE,
+  NEW_YEAR,
   everyPart,
   examples,
   FIELD_SERVICE,
