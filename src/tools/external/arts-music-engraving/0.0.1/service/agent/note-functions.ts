@@ -39,7 +39,7 @@ import { asText } from '../../../../../../core/platform/texts/as-text';
 
 export const noting: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
-    'insert_notes',
+    'add_notes',
     "Adds notes, chords or rests after a note, chord or rest of a staff, in its voice, one after the other; without after, after the staff's last note, chord or rest, or from its start where it has none yet, which is how a new score or a new staff is filled. Notes added where the music is empty time (a spacer, s) take its place.",
     {
       book: BOOK,

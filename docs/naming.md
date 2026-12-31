@@ -38,3 +38,23 @@ The files and the code say `kind`, and keep it: `kind:` is the key of every `.ad
 The style sheets of the tools are on one page together. A tool begins the classes of its own with a prefix no other tool has, short and after its name: `pq-` of the prompt queue, `owl-` of the OWL ontology. What the tool kit draws has the kit's classes, which a tool styles only under a class of its own.
 
 `test/unit/tool-styles.test.ts` refuses a class that two tools give a look for the whole page, and a prefix that a second tool begins its own classes with. The tools of a canvas began theirs with `km-`, the prefix of the tool kit's canvas, before this rule, and a few others share one as well; `test/unit/tool-styles.prefixes.json` lists them, and no tool is added to it.
+
+## Functions of the agent
+
+A function a tool offers the agent is named in words with `_` between them: a verb and what it works on, as `add_node` and `set_state`. The same verb does the same in every tool:
+
+| Verb | Does |
+|---|---|
+| `read_` | Answers one thing in words: a document, a cell, a page |
+| `list_` | Answers what there is of something, each with what names it |
+| `find_` | Answers what matches the words it is given |
+| `add_` | Adds something new, and takes nothing away |
+| `remove_` | Takes something away |
+| `set_` | Gives one value of a thing: its color, its state, its text |
+| `change_` | Changes a thing by several of its values at once |
+| `move_`, `rename_` | Change where a thing is, and what it is called |
+| `duplicate_` | Adds a second one of what is there |
+
+Another word for one of them is not used: not `update_`, `edit_` or `modify_` for `change_`, not `get_`, `show_` or `fetch_` for `read_`, not `search_` for `find_`, not `create_`, `new_` or `insert_` for `add_`, not `delete_` for `remove_`, not `copy_` for `duplicate_`. A tool has verbs of its own for what only it does, as `crop_image` and `merge_cells`.
+
+`test/unit/agent-meta.test.ts` refuses another word for a shared verb, and a function whose verb says another effect than the function tells the agent it has.

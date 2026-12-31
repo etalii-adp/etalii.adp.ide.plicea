@@ -48,7 +48,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'changes' },
     examples: [{ field: 'title', value: 'Evening Song' }],
   },
-  insert_notes: {
+  add_notes: {
     title: 'Add notes to a staff',
     effect: { does: 'adds' },
     when: 'Use it to write music after a note that is there; a new score has one rest to write after.',

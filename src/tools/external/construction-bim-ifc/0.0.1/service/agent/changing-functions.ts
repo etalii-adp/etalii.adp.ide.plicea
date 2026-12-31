@@ -78,7 +78,7 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
       }),
   ),
   fn(
-    'copy_elements',
+    'duplicate_elements',
     'Copy elements to a distance further, on the same or another storey; a wall with its doors and windows.',
     { elements: IDS, dx: inMeters('How far along x'), dy: inMeters('How far along y'), storey: NEW.storey },
     ['elements', 'dx', 'dy'],
