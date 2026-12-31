@@ -11,7 +11,9 @@ export type Environment = Readonly<Record<string, string | undefined>>;
 /* the level the program's records are kept from (src/service/logging.ts) */
 const LOG = 'PLICEA_LOG';
 /* the file every start of git is written to, with how long it took (git/program/run.ts) */
-const GIT_TRACE = 'ADP_GIT_TRACE';
+const GIT_TRACE = 'PLICEA_GIT_TRACE';
+/* the name it had before it was Plicea's, which is still read (docs/naming.md) */
+const FORMER_GIT_TRACE = 'ADP_GIT_TRACE';
 
 /** The environment as it is now. */
 export const environment = (): Environment => process.env;
@@ -19,7 +21,8 @@ export const environment = (): Environment => process.env;
 /** What the environment says of the level the records are kept from. */
 export const logLevelSet = (env: Environment = environment()): string | undefined => env[LOG]?.trim();
 /** The file the environment names for the starts of git; undefined where none are written. */
-export const gitTraceSet = (env: Environment = environment()): string | undefined => env[GIT_TRACE];
+export const gitTraceSet = (env: Environment = environment()): string | undefined =>
+  env[GIT_TRACE] ?? env[FORMER_GIT_TRACE];
 
 /** What is wrong with the variables that are no part of the deployment, in words; undefined where nothing is. */
 export function faultIn(env: Environment): string | undefined {

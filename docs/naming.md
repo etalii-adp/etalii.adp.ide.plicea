@@ -58,3 +58,9 @@ A function a tool offers the agent is named in words with `_` between them: a ve
 Another word for one of them is not used: not `update_`, `edit_` or `modify_` for `change_`, not `get_`, `show_` or `fetch_` for `read_`, not `search_` for `find_`, not `create_`, `new_` or `insert_` for `add_`, not `delete_` for `remove_`, not `copy_` for `duplicate_`. A tool has verbs of its own for what only it does, as `crop_image` and `merge_cells`.
 
 `test/unit/agent-meta.test.ts` refuses another word for a shared verb, and a function whose verb says another effect than the function tells the agent it has.
+
+## Plicea's own name
+
+What is Plicea's is named after Plicea. A variable of the environment begins with `PLICEA_`: `PLICEA_DATA_FOLDER`, `PLICEA_PUBLIC_URL`, `PLICEA_LOG`. The variables a deployment sets were named `ADP_` while Plicea was an experiment of ADP; the program still reads a variable by that former name where the name of now is not set (`withFormerNames` in `src/core/service/workspace/deployment.ts`), and tells what is wrong with it by the name of now.
+
+Two sorts of names keep `adp`, because they are ADP's and not Plicea's: the type of a tool type (`adp/knowledge-mind-map`), the ending `.adp` and the sets `adp-users` and `adp-admin`; and the names a browser keeps a person's work under (`adp-workspace`, `adp-settings`), which stay so that nobody's work is lost.

@@ -13,9 +13,9 @@ COPY adp-workspace.mjs LICENSE ./
 
 # It listens on every address of the container; what is kept of accounts and sign-ins goes to /data, and the folders a
 # person opens are under /workspace. The administration portal sets up its own data folder, which can be /data/portal.
-ENV ADP_BIND_ADDRESS=0.0.0.0 \
-    ADP_DATA_FOLDER=/data/system \
-    ADP_SETTINGS_FOLDER=/data/settings
+ENV PLICEA_BIND_ADDRESS=0.0.0.0 \
+    PLICEA_DATA_FOLDER=/data/system \
+    PLICEA_SETTINGS_FOLDER=/data/settings
 
 USER node
 VOLUME ["/data", "/workspace"]

@@ -25,7 +25,7 @@ export interface Deployment {
      TURN server where the variables say nothing, and then the page's own defaults hold */
   collaborate: Collaborating;
   /* whether its tools may run the commands they declare (ide-io, etalii.adp spec 116): on a person's own computer
-     unless ADP_TOOL_PROCESSES says off, and where others reach it only where it says on */
+     unless PLICEA_TOOL_PROCESSES says off, and where others reach it only where it says on */
   toolProcesses: boolean;
 }
 
@@ -65,18 +65,32 @@ export const LOOPBACK = '127.0.0.1';
 export const PUBLISHED_SHARED_VIEW = 'https://plicea.net/collaborate/';
 /* the variables it reads, by what they say */
 export const VARIABLES = {
-  address: 'ADP_BIND_ADDRESS',
-  hosts: 'ADP_TRUSTED_HOSTS',
-  origins: 'ADP_TRUSTED_ORIGINS',
-  publicUrl: 'ADP_PUBLIC_URL',
-  data: 'ADP_DATA_FOLDER',
-  settings: 'ADP_SETTINGS_FOLDER',
-  relays: 'ADP_COLLABORATE_RELAYS',
-  stun: 'ADP_COLLABORATE_STUN',
-  turn: 'ADP_COLLABORATE_TURN',
-  turnSecret: 'ADP_COLLABORATE_TURN_SECRET',
-  processes: 'ADP_TOOL_PROCESSES',
+  address: 'PLICEA_BIND_ADDRESS',
+  hosts: 'PLICEA_TRUSTED_HOSTS',
+  origins: 'PLICEA_TRUSTED_ORIGINS',
+  publicUrl: 'PLICEA_PUBLIC_URL',
+  data: 'PLICEA_DATA_FOLDER',
+  settings: 'PLICEA_SETTINGS_FOLDER',
+  relays: 'PLICEA_COLLABORATE_RELAYS',
+  stun: 'PLICEA_COLLABORATE_STUN',
+  turn: 'PLICEA_COLLABORATE_TURN',
+  turnSecret: 'PLICEA_COLLABORATE_TURN_SECRET',
+  processes: 'PLICEA_TOOL_PROCESSES',
 } as const;
+/* The name a variable had before it was Plicea's (docs/naming.md): PLICEA_DATA_FOLDER was ADP_DATA_FOLDER. */
+export const formerNameOf = (name: string): string => name.replace(/^PLICEA_/, 'ADP_');
+/** An environment in which a variable that is set by its former name alone is set by its name too, so that what a
+    deployment set before the names changed still holds. The name of now wins where both are set. */
+export function withFormerNames(
+  env: Record<string, string | undefined>,
+  names: readonly string[] = Object.values(VARIABLES),
+): Record<string, string | undefined> {
+  const read = { ...env };
+  for (const name of names) {
+    read[name] ??= env[formerNameOf(name)];
+  }
+  return read;
+}
 
 const listOf = (text: string | undefined): string[] =>
   (text ?? '')
@@ -86,7 +100,8 @@ const listOf = (text: string | undefined): string[] =>
 
 /* The deployment the environment says, or what is wrong with it in words. A public address is answered as a host and
    trusted as an origin by itself. */
-export function deploymentOf(env: Record<string, string | undefined>): Deployment | { error: string } {
+export function deploymentOf(set: Record<string, string | undefined>): Deployment | { error: string } {
+  const env = withFormerNames(set);
   const address = nonEmpty(env[VARIABLES.address]?.trim()) ?? LOOPBACK;
   if (!isIP(address)) {
     return { error: `${VARIABLES.address} is "${address}", which is no IP address.` };
@@ -145,9 +160,9 @@ export function deploymentOf(env: Record<string, string | undefined>): Deploymen
   return publicUrl ? { ...deployment, publicUrl } : deployment;
 }
 
-/* What a collaboration connects through, from the environment: ADP_COLLABORATE_RELAYS the signaling relays (wss://
-   addresses), ADP_COLLABORATE_STUN the STUN servers (stun: addresses), each separated by commas, and
-   ADP_COLLABORATE_TURN one TURN server as its address, the name and the credential, separated by spaces. */
+/* What a collaboration connects through, from the environment: PLICEA_COLLABORATE_RELAYS the signaling relays (wss://
+   addresses), PLICEA_COLLABORATE_STUN the STUN servers (stun: addresses), each separated by commas, and
+   PLICEA_COLLABORATE_TURN one TURN server as its address, the name and the credential, separated by spaces. */
 function collaboratingOf(env: Record<string, string | undefined>): Collaborating | { error: string } {
   const relays = listOf(env[VARIABLES.relays]);
   for (const relay of relays) {

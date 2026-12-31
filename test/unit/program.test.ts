@@ -6,7 +6,8 @@ import { mkdtemp } from 'node:fs/promises';
 import { request } from 'node:http';
 import { createHmac } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { gitTraceSet } from '../../src/core/environment';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
@@ -191,10 +192,10 @@ test('a host and an origin are its own only when they name its address and its p
 test('a deployment is read from the environment, with this computer alone as what it is without one', () => {
   assert.deepEqual(deploymentOf({}), ON_THIS_COMPUTER);
   const behind = deploymentOf({
-    ADP_BIND_ADDRESS: '0.0.0.0',
-    ADP_TRUSTED_HOSTS: 'ide.internal:8080, ide.internal:8080',
-    ADP_PUBLIC_URL: 'https://ide.example.org',
-    ADP_DATA_FOLDER: '/data/program',
+    PLICEA_BIND_ADDRESS: '0.0.0.0',
+    PLICEA_TRUSTED_HOSTS: 'ide.internal:8080, ide.internal:8080',
+    PLICEA_PUBLIC_URL: 'https://ide.example.org',
+    PLICEA_DATA_FOLDER: '/data/program',
   });
   assert.deepEqual(behind, {
     address: '0.0.0.0',
@@ -209,24 +210,24 @@ test('a deployment is read from the environment, with this computer alone as wha
   /* tools run the commands they declare on a person's own computer, and where others reach it only where it says so */
   const local = deploymentOf({});
   assert.ok(!('error' in local) && local.toolProcesses);
-  const allowed = deploymentOf({ ADP_BIND_ADDRESS: '0.0.0.0', ADP_TOOL_PROCESSES: 'on' });
+  const allowed = deploymentOf({ PLICEA_BIND_ADDRESS: '0.0.0.0', PLICEA_TOOL_PROCESSES: 'on' });
   assert.ok(!('error' in allowed) && allowed.toolProcesses);
-  const off = deploymentOf({ ADP_TOOL_PROCESSES: 'off' });
+  const off = deploymentOf({ PLICEA_TOOL_PROCESSES: 'off' });
   assert.ok(!('error' in off) && !off.toolProcesses);
-  assert.match((deploymentOf({ ADP_TOOL_PROCESSES: 'maybe' }) as { error: string }).error, /neither on nor off/);
+  assert.match((deploymentOf({ PLICEA_TOOL_PROCESSES: 'maybe' }) as { error: string }).error, /neither on nor off/);
   assert.ok(!reachable(ON_THIS_COMPUTER));
   for (const [name, value] of [
-    ['ADP_BIND_ADDRESS', 'example.org'],
-    ['ADP_TRUSTED_HOSTS', 'ide.example.org/path'],
-    ['ADP_TRUSTED_ORIGINS', 'https://ide.example.org/'],
-    ['ADP_TRUSTED_ORIGINS', 'ftp://ide.example.org'],
-    ['ADP_PUBLIC_URL', 'ide.example.org'],
-    ['ADP_DATA_FOLDER', 'relative/folder'],
-    ['ADP_COLLABORATE_RELAYS', 'https://relay.example.org'],
-    ['ADP_COLLABORATE_STUN', 'stun.example.org:3478'],
-    ['ADP_COLLABORATE_TURN', 'turn.example.org name secret'],
-    ['ADP_COLLABORATE_TURN', 'turn:turn.example.org name secret more'],
-    ['ADP_COLLABORATE_TURN_SECRET', 'shared'],
+    ['PLICEA_BIND_ADDRESS', 'example.org'],
+    ['PLICEA_TRUSTED_HOSTS', 'ide.example.org/path'],
+    ['PLICEA_TRUSTED_ORIGINS', 'https://ide.example.org/'],
+    ['PLICEA_TRUSTED_ORIGINS', 'ftp://ide.example.org'],
+    ['PLICEA_PUBLIC_URL', 'ide.example.org'],
+    ['PLICEA_DATA_FOLDER', 'relative/folder'],
+    ['PLICEA_COLLABORATE_RELAYS', 'https://relay.example.org'],
+    ['PLICEA_COLLABORATE_STUN', 'stun.example.org:3478'],
+    ['PLICEA_COLLABORATE_TURN', 'turn.example.org name secret'],
+    ['PLICEA_COLLABORATE_TURN', 'turn:turn.example.org name secret more'],
+    ['PLICEA_COLLABORATE_TURN_SECRET', 'shared'],
   ] as const) {
     const read = deploymentOf({ [name]: value });
     assert.ok('error' in read && read.error.startsWith(name), `${name}=${value}`);
@@ -235,9 +236,9 @@ test('a deployment is read from the environment, with this computer alone as wha
 
 test('a deployment names the relays, STUN servers and TURN server of a collaboration (spec 102, R11)', () => {
   const read = deploymentOf({
-    ADP_COLLABORATE_RELAYS: 'wss://relay.example.org, wss://other.example.org',
-    ADP_COLLABORATE_STUN: 'stun:stun.example.org:3478',
-    ADP_COLLABORATE_TURN: ' turn:turn.example.org:3478  ada  s3cret ',
+    PLICEA_COLLABORATE_RELAYS: 'wss://relay.example.org, wss://other.example.org',
+    PLICEA_COLLABORATE_STUN: 'stun:stun.example.org:3478',
+    PLICEA_COLLABORATE_TURN: ' turn:turn.example.org:3478  ada  s3cret ',
   });
   assert.ok(!('error' in read));
   assert.deepEqual(read.collaborate, {
@@ -249,8 +250,8 @@ test('a deployment names the relays, STUN servers and TURN server of a collabora
 
 test('with a secret it shares with its TURN server, each person is given a TURN credential of their own that ends', () => {
   const read = deploymentOf({
-    ADP_COLLABORATE_TURN: 'turn:turn.example.org:3478',
-    ADP_COLLABORATE_TURN_SECRET: 'shared secret',
+    PLICEA_COLLABORATE_TURN: 'turn:turn.example.org:3478',
+    PLICEA_COLLABORATE_TURN_SECRET: 'shared secret',
   });
   assert.ok(!('error' in read));
   assert.equal(read.collaborate.turn?.url, 'turn:turn.example.org:3478');
@@ -264,8 +265,8 @@ test('with a secret it shares with its TURN server, each person is given a TURN 
     made.credential,
   );
   /* with a secret, the server is named by its address alone */
-  const both = deploymentOf({ ADP_COLLABORATE_TURN: 'turn:t.example.org a b', ADP_COLLABORATE_TURN_SECRET: 's' });
-  assert.ok('error' in both && both.error.startsWith('ADP_COLLABORATE_TURN '));
+  const both = deploymentOf({ PLICEA_COLLABORATE_TURN: 'turn:t.example.org a b', PLICEA_COLLABORATE_TURN_SECRET: 's' });
+  assert.ok('error' in both && both.error.startsWith('PLICEA_COLLABORATE_TURN '));
   /* and a credential that the deployment names is told as it is */
   assert.deepEqual(turnFor({ url: 'turn:t.example.org', username: 'ada', credential: 'c' }, 'dana'), {
     url: 'turn:t.example.org',
@@ -275,7 +276,7 @@ test('with a secret it shares with its TURN server, each person is given a TURN 
 });
 
 test('a deployment adds the names and origins of a proxy in front of it, and nothing else', () => {
-  const read = deploymentOf({ ADP_TRUSTED_HOSTS: 'ide.internal', ADP_PUBLIC_URL: 'https://ide.example.org/' });
+  const read = deploymentOf({ PLICEA_TRUSTED_HOSTS: 'ide.internal', PLICEA_PUBLIC_URL: 'https://ide.example.org/' });
   assert.ok(!('error' in read));
   assert.ok(ownHost('ide.example.org', 4850, read));
   assert.ok(ownHost('ide.internal', 4850, read));
@@ -571,4 +572,23 @@ test('every account that signs in has the project the program was started on fir
   const fay = await account(plain.workspace, 'Fay Moss', 'fay@example.test');
   assert.deepEqual(await list(fay), [[], '', '']);
   fay.wire.close();
+});
+
+test('a variable set by the name it had before Plicea had its own is still read, and the name of now wins', () => {
+  const former = deploymentOf({
+    ADP_BIND_ADDRESS: '0.0.0.0',
+    ADP_DATA_FOLDER: '/data/program',
+    ADP_TOOL_PROCESSES: 'on',
+  });
+  assert.ok(!('error' in former));
+  assert.equal(former.address, '0.0.0.0');
+  assert.equal(former.folders.data, resolve('/data/program'));
+  assert.equal(former.toolProcesses, true);
+  const both = deploymentOf({ ADP_BIND_ADDRESS: '0.0.0.0', PLICEA_BIND_ADDRESS: '127.0.0.1' });
+  assert.ok(!('error' in both));
+  assert.equal(both.address, '127.0.0.1');
+  /* what is wrong with it is told by the name of now */
+  assert.match((deploymentOf({ ADP_BIND_ADDRESS: 'example.org' }) as { error: string }).error, /^PLICEA_BIND_ADDRESS /);
+  assert.equal(gitTraceSet({ ADP_GIT_TRACE: '/tmp/trace' }), '/tmp/trace');
+  assert.equal(gitTraceSet({ ADP_GIT_TRACE: '/tmp/old', PLICEA_GIT_TRACE: '/tmp/new' }), '/tmp/new');
 });
