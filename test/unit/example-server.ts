@@ -129,6 +129,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/four-years-left',
       'examples/who-lights-the-fuse',
       'examples/partner-or-parasite',
+      'examples/best-year-ever',
     ],
     commit: '',
     userPortal: '../',

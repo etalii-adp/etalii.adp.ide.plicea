@@ -1,0 +1,16 @@
+variables:
+  - { id: 2skxawswffjo9udrukaecw69f, name: "The bonus", x: 0, y: -190 }
+  - { id: 02cos02tj27nr6neci37j1qkr, name: "Pressure on the number", x: 0, y: 40 }
+  - { id: av3mkxwb91bsdma0q23znfx6m, name: "The ruler bends", x: 420, y: -100 }
+  - { id: 0n5imjsgh2ycg52w6m64r42cz, name: "The number looks good", x: 840, y: 40 }
+  - { id: 8vfue2xju0azwgfyvvtufgwbx, name: "Questions asked", x: 700, y: 430 }
+  - { id: 4hycyisxih1yqw7dk9hec9x4f, name: "Real trouble", x: 140, y: 430 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 3, sign: "+" }
+  - { from: 3, to: 4, sign: "-" }
+  - { from: 4, to: 5, sign: "-" }
+  - { from: 5, to: 1, sign: "+" }
+loops:
+  - { id: akjvkzkhodx0vd9o3jp557zjw, name: "Nobody looks", type: R, x: 420, y: 210, members: [02cos02tj27nr6neci37j1qkr, av3mkxwb91bsdma0q23znfx6m, 0n5imjsgh2ycg52w6m64r42cz, 8vfue2xju0azwgfyvvtufgwbx, 4hycyisxih1yqw7dk9hec9x4f] }

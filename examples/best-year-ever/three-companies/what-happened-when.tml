@@ -1,0 +1,13 @@
+timeline: 1
+elements:
+  - { id: 2nrwkoakzf8ocndscttn3yluf, label: "Late is now 15 minutes", begin: 2026-01-01, row: 0 }
+  - { id: akylppsuoj6y2jnjuydp1bsfb, label: "The leak", begin: 2026-02-11, row: 1 }
+  - { id: 3kl624aj2p42ga7cx5zv9a9gp, label: "The robot starts", begin: 2026-04-01, row: 2 }
+  - { id: 47agebyy60ocv0w4ftkztbr3z, label: "Only those who stayed are asked", begin: 2026-06-01, row: 3 }
+  - { id: 5373oqd3pqc2uyofsxsxl1vw0, label: "The risky work goes to a contractor", begin: 2025-11-01, row: 4 }
+  - { id: 3jgvivrx819oexzqgsk246iye, label: "9 days", begin: 2025-03-03, end: 2025-03-12, row: 5 }
+  - { id: e9k31d7y00lb13xmgz4npoyrt, label: "58 days", begin: 2026-07-06, end: 2026-09-02, row: 5 }
+  - { id: 0z88uqvytqu1mzjmy4cjzo7ma, label: "Recall after 9 days", begin: 2025-03-12, row: 6 }
+  - { id: e1q0pkwbb03smqw7cwn2w46oy, label: "Recall after 58 days", begin: 2026-09-02, row: 6 }
+  - { id: 0b9bim03eefderbogzki9mgrr, label: "Best year ever, says the report", begin: 2026-12-15, row: 7 }
+connections: []

@@ -215,3 +215,11 @@ examples:
     parts: [ Causal loops, Cascading graph, Requirements, Mind map, Knowledge table ]
     summary: Knowledge · 1 area, 5 items
     branch: main
+  - id: best-year-ever
+    field: think
+    folder: best-year-ever
+    about: Three companies with bad news and a better score. What does a year look like, unfolded?
+    icon: table
+    parts: [ Knowledge table, Sankey diagram, Timeline, Causal loops, Requirements ]
+    summary: Knowledge · 1 area, 5 items
+    branch: main
