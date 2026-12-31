@@ -55,6 +55,7 @@ export async function startGitStandIn(from) {
   const bare = join(root, REPOSITORY_PATH);
   git(root, 'clone', '--quiet', '--bare', '--mirror', from, bare);
   git(bare, 'config', 'uploadpack.allowReachableSHA1InWant', 'true');
+  git(bare, 'config', 'uploadpack.allowFilter', 'true');
   git(bare, 'config', 'http.uploadpack', 'true');
   git(bare, 'config', 'http.receivepack', 'false');
   let blocked = false;

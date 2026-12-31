@@ -1,8 +1,10 @@
 /* Merging, cherry-picking and reverting, a conflict resolved, continued or given up, and what the browser's git does
    not do. */
 import { ignored as letGo } from '../../log';
-import { indexOf } from './index-file';
-import { refuse, short, NOT_HERE, NOT_AVAILABLE, type Answering } from './repository';
+import { indexOf, writeConflict } from './index-file';
+import { merged } from '../diff/three-way';
+import { decoder, encoder } from './file-system';
+import { refuse, sameLeaf, short, type Leaf, NOT_HERE, NOT_AVAILABLE, type Answering } from './repository';
 import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
@@ -10,7 +12,7 @@ import { nth } from '../../platform/present';
 
 /* How the browser's git answers the rows about merges: merge, its conflicts, and how it ends or is called off. */
 export function merges(r: Repository, w: Work): Answering {
-  const { fs, at, commitOf, commitNamed, headOf, branchOf, reachable } = r;
+  const { fs, at, commitOf, commitNamed, headOf, branchOf, reachable, hashOf } = r;
   const {
     person,
     cleaned,
@@ -21,12 +23,79 @@ export function merges(r: Repository, w: Work): Answering {
     moveFiles,
     makeCommit,
     unmerged,
+    exists,
+    treeFiles,
     own,
     readOwn,
     removeOwn,
-    markedAsGit,
     conflictWords,
   } = w;
+
+  /* A merge of two commits that stopped at a conflict, laid in the folder as git leaves it: what merged is staged, and
+     a file in conflict has the text of both sides and an entry for each. isomorphic-git writes every file of the
+     repository for this, also the ones that are not in conflict and the ones that are not held here (part.ts). */
+  const layConflict = async (dir: string, head: string, base: string, theirs: string, name: string): Promise<void> => {
+    const [was, ours, other] = [await treeFiles(dir, base), await treeFiles(dir, head), await treeFiles(dir, theirs)];
+    const read = async (leaf: Leaf | undefined): Promise<string> =>
+      leaf ? decoder.decode((await git.readBlob({ ...at(dir), oid: leaf.oid })).blob) : '';
+    const files = new Map(ours);
+    const conflicts: Array<{ path: string; text: string; sides: Array<[1 | 2 | 3, Leaf | undefined]> }> = [];
+    for (const path of new Set([...was.keys(), ...other.keys()])) {
+      const [b, o, t] = [was.get(path), ours.get(path), other.get(path)];
+      if (sameLeaf(t, b) || sameLeaf(t, o)) {
+        continue;
+      }
+      if (sameLeaf(o, b)) {
+        if (t) {
+          files.set(path, t);
+        } else {
+          files.delete(path);
+        }
+        continue;
+      }
+      const both =
+        o && t
+          ? merged(await read(b), await read(o), await read(t), ['HEAD', name])
+          : { text: await read(o ?? t), conflicted: true };
+      if (o && !both.conflicted) {
+        files.set(path, { mode: o.mode, oid: await git.writeBlob({ ...at(dir), blob: encoder.encode(both.text) }) });
+      } else {
+        conflicts.push({
+          path,
+          text: both.text,
+          sides: [
+            [1, b],
+            [2, o],
+            [3, t],
+          ],
+        });
+      }
+    }
+    for (const { path } of conflicts) {
+      const committed = ours.get(path)?.oid;
+      if (((await exists(dir, path)) ? await hashOf(dir, path) : undefined) !== committed) {
+        refuse(
+          `error: Your local changes to the following files would be overwritten by merge:\n\t${path}\nAborting`,
+          1,
+        );
+      }
+    }
+    const who = await person(dir);
+    /* what merged, as a commit nothing refers to: the files go to it as to any other */
+    await moveFiles(dir, head, await makeCommit(dir, await writeTree(dir, files), [head], '', who, who));
+    for (const { path, text, sides } of conflicts) {
+      const held = sides.flatMap(([stage, leaf]) => (leaf ? [{ stage, leaf }] : []));
+      const leaf = nth(held, held.length - 1).leaf;
+      await writeFile(dir, path, { ...leaf, oid: await git.writeBlob({ ...at(dir), blob: encoder.encode(text) }) });
+      await writeConflict(
+        fs,
+        `${dir}/.git`,
+        path,
+        leaf.mode,
+        held.map(side => [side.stage, side.leaf.oid]),
+      );
+    }
+  };
 
   /* `merge`, `cherry-pick` or `revert` with `--abort` or `--continue` */
   const going = async (dir: string, kept: 'MERGE_HEAD' | 'CHERRY_PICK_HEAD' | 'REVERT_HEAD', how: string) => {
@@ -108,7 +177,6 @@ export function merges(r: Repository, w: Work): Answering {
           ours: branch,
           theirs: name,
           noUpdateBranch: true,
-          abortOnConflict: false,
           fastForward: false,
           message,
           author,
@@ -121,10 +189,11 @@ export function merges(r: Repository, w: Work): Answering {
         if ((error as { code?: string }).code !== 'MergeConflictError') {
           throw error;
         }
+        const bases = (await git.findMergeBase({ ...at(dir), oids: [head, theirOid] })) as string[];
+        await layConflict(dir, head, nth(bases, 0), theirOid, name);
         await fs.promises.writeFile(own(dir, 'MERGE_HEAD'), `${theirOid}\n`);
         await fs.promises.writeFile(own(dir, 'MERGE_MSG'), message);
         await fs.promises.writeFile(own(dir, 'ORIG_HEAD'), `${head}\n`);
-        await markedAsGit(dir, branch);
         return refuse(
           `${await conflictWords(dir)}Automatic merge failed; fix conflicts and then commit the result.`,
           1,
@@ -145,7 +214,6 @@ export function merges(r: Repository, w: Work): Answering {
           ...at(dir),
           oid,
           noUpdateBranch: true,
-          abortOnConflict: false,
           committer: await person(dir),
         });
         await moveFiles(dir, head, made);
@@ -154,9 +222,9 @@ export function merges(r: Repository, w: Work): Answering {
         if ((error as { code?: string }).code !== 'MergeConflictError') {
           throw error;
         }
+        await layConflict(dir, head, nth(picked.parents, 0), oid, `${short(oid)} (${picked.message.split('\n')[0]})`);
         await fs.promises.writeFile(own(dir, 'CHERRY_PICK_HEAD'), `${oid}\n`);
         await fs.promises.writeFile(own(dir, 'MERGE_MSG'), picked.message);
-        await markedAsGit(dir, branch, [short(oid), `${short(oid)} (${picked.message.split('\n')[0]})`]);
         return refuse(
           `error: could not apply ${short(oid)}... ${picked.message.split('\n')[0]}\nhint: After resolving the conflicts, mark them with\nhint: "git add/rm <pathspec>", then run\nhint: "git cherry-pick --continue".`,
           1,
@@ -191,7 +259,6 @@ export function merges(r: Repository, w: Work): Answering {
           ...at(dir),
           oid: back,
           noUpdateBranch: true,
-          abortOnConflict: false,
           committer: me,
         });
         await moveFiles(dir, head, made);
@@ -200,9 +267,9 @@ export function merges(r: Repository, w: Work): Answering {
         if ((error as { code?: string }).code !== 'MergeConflictError') {
           throw error;
         }
+        await layConflict(dir, head, oid, back, `parent of ${short(oid)} (${subject})`);
         await fs.promises.writeFile(own(dir, 'REVERT_HEAD'), `${oid}\n`);
         await fs.promises.writeFile(own(dir, 'MERGE_MSG'), message);
-        await markedAsGit(dir, branch, [short(back), `parent of ${short(oid)} (${subject})`]);
         return refuse(
           `error: could not revert ${short(oid)}... ${subject}\nhint: After resolving the conflicts, mark them with\nhint: "git add/rm <pathspec>", then run\nhint: "git revert --continue".`,
           1,
