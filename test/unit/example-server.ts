@@ -135,6 +135,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/one-small-box',
       'examples/walls-that-talk',
       'examples/why-so-late',
+      'examples/which-new-year',
     ],
     commit: '',
     userPortal: '../',
