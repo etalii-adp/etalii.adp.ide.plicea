@@ -71,7 +71,7 @@ export const openingsOf = (model: Model, object: Entity): Array<{ opening: Entit
           ]
         : [];
     });
-/** How high something stands, in metres: the elevation of a storey as its placement has it. */
+/** How high something stands, in meters: the elevation of a storey as its placement has it. */
 export const heightOf = (model: Model, object: Entity | undefined): number =>
   object ? round(placeOf(model, model.one(object, 'ObjectPlacement')).o[2] * unitsOf(model).length) : 0;
 /** The frame a wall is measured in: its origin at the start of its line, x along the line. Where its thickness lies

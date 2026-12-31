@@ -1,6 +1,6 @@
 /* What an output of a cell says (etalii.adp spec 123, FR-024): which of a bundle's kinds is shown, in the order Jupyter
    prefers them, a stream's text as a terminal leaves it (a carriage return writes over its line, a backspace takes the
-   character before it), and an output said in words, without the colours of its ANSI codes, as the agent reads it.
+   character before it), and an output said in words, without the colors of its ANSI codes, as the agent reads it.
    Nothing here draws. */
 import { perhaps } from '../../../../../core/platform/present';
 import { withoutAnsi } from './ansi';

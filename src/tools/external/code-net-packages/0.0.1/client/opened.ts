@@ -31,7 +31,7 @@ import type { DotnetRuns } from '../../../../libraries/library-dotnet/0.0.1/clie
 import type { PropsBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
 import type { FoundPackage } from '../format/nuget';
-import { centralised, installed, removed, uninstalled, versioned } from './operations';
+import { centralized, installed, removed, uninstalled, versioned } from './operations';
 import { forgetDetails, isLooking, lookUp, offlineWhy, readRestored } from './live';
 import { usePackagesState } from './opened/packages-state';
 import { makePackagesEdits } from './opened/packages-edits';
@@ -304,7 +304,7 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
       projects: new Set(ownSaid.map(one => one.at)).size,
     },
     moveHere: () => {
-      edit('Move the versions to Directory.Packages.props', centralised);
+      edit('Move the versions to Directory.Packages.props', centralized);
     },
     offline: offlineWhy(),
     looking: isLooking(),

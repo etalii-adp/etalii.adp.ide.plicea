@@ -2,7 +2,7 @@
 import { type Staged, collaborationOf, rowsOf, stagedKey, valueWith } from '../settings';
 import { LEVELS, LEVEL_NAMES, type LevelName, PAGES, PAGE_ABOUT } from '../layered/setting';
 import { LOCATION_KEYS, TOOL_LOCATIONS, placesOf } from '../../app/tool-locations';
-import { levelledSettingOf, locationsIn, settableAt } from '../../../../../storage/rules';
+import { leveledSettingOf, locationsIn, settableAt } from '../../../../../storage/rules';
 import { type OwnSettings, pagePortal } from '../../window/portal';
 import { lockedWhy, onLayersChanged, setAt, settingOf, toolPages, whereOf } from '../layered/apply-layered';
 import { visitsClone } from '../../../connect';
@@ -159,7 +159,7 @@ const Body = ({
           return;
         }
         /* "Not set", or a field left empty, takes an agent's setting away at the level: none has an empty value */
-        if (value === '' && levelledSettingOf(key)) {
+        if (value === '' && leveledSettingOf(key)) {
           value = undefined;
         }
         /* what is set of a setting only a person sets while the dialog shows another level, as the program a tool
@@ -286,7 +286,7 @@ export function openSettings(page: string = PAGES.appearance, words = '', done?:
 
 /* what the field that searches the settings finds this section by, beside the name of its page */
 export const COLLABORATION_WORDS = [
-  'Signalling relays',
+  'Signaling relays',
   'Nostr',
   'STUN servers',
   'TURN server',

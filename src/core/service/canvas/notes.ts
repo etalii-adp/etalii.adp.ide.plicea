@@ -1,4 +1,4 @@
-/* What a note on a level's canvas can be, the same for every backend: its place and size, its colour and its text, and
+/* What a note on a level's canvas can be, the same for every backend: its place and size, its color and its text, and
    what a change to one is called. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
@@ -24,13 +24,13 @@ export const boxOf = (box: Box | undefined, otherwise?: Box): NoteBox =>
       within(nonZero(box?.height) ?? nonZero(otherwise?.height) ?? 150, SMALLEST.height, LARGEST.height),
     ),
   });
-const colours = (): string[] => present(options()['note-colours'], "options()['note-colours']");
-/* the colour a note has when nobody says one: the first of the note colours (catalogue/kinds.ts) */
-export const FIRST_COLOUR = 'yellow';
-/* The colour of a note, refusing one that notes do not have. */
-export function colourOf(colour: string): string {
+const colours = (): string[] => present(options()['note-colors'], "options()['note-colors']");
+/* the color a note has when nobody says one: the first of the note colors (catalogue/kinds.ts) */
+export const FIRST_COLOR = 'yellow';
+/* The color of a note, refusing one that notes do not have. */
+export function colorOf(colour: string): string {
   if (!colours().includes(colour)) {
-    throw new Refused('invalid', `A note cannot be ${colour || 'without a colour'}.`);
+    throw new Refused('invalid', `A note cannot be ${colour || 'without a color'}.`);
   }
   return colour;
 }
@@ -41,14 +41,14 @@ export function textOf(text: string): string {
   }
   return text.replace(/\r\n?/g, '\n');
 }
-/* What a change to a note is called, by what of it is another: Edit, Recolour, Resize or Move, and nothing where
+/* What a change to a note is called, by what of it is another: Edit, Recolor, Resize or Move, and nothing where
    nothing is. Only what is given changes. */
 export function changeOf(
   note: { box?: Box; colour: string; text: string },
   box: Box | undefined,
   colour: string | undefined,
   text: string | undefined,
-): '' | 'Edit' | 'Recolour' | 'Resize' | 'Move' {
+): '' | 'Edit' | 'Recolor' | 'Resize' | 'Move' {
   const moved =
     !!box &&
     !!note.box &&
@@ -56,7 +56,7 @@ export function changeOf(
   return text !== undefined && text !== note.text
     ? 'Edit'
     : colour !== undefined && colour !== note.colour
-      ? 'Recolour'
+      ? 'Recolor'
       : moved
         ? box.width !== present(note.box, 'note.box').width || box.height !== present(note.box, 'note.box').height
           ? 'Resize'

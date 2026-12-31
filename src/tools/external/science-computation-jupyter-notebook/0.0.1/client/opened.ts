@@ -1,5 +1,5 @@
 /* Editor: a Jupyter notebook (etalii.adp spec 123). Its cells show in one column, in order (opened.tsx): a code cell
-   with its run count in the gutter, its code coloured in the notebook's language and the outputs its last run left; a
+   with its run count in the gutter, its code colored in the notebook's language and the outputs its last run left; a
    Markdown cell drawn as it reads, with its formulas and attachments; a raw cell as its text. It is worked as Jupyter
    is (FR-027, FR-028): cells are chosen (command mode), and Enter, a double click or a click into a cell's text types in
    it (edit mode), which Escape leaves; the keys of the Keymap's notebook commands insert, delete, retype, cut, copy,
@@ -183,5 +183,5 @@ export const TYPES = { code: 'Code', markdown: 'Markdown', raw: 'Raw' } as const
 
 export const DRAG = 'application/x-plicea-notebook-cells';
 
-/* a text coloured as nothing: its lines only */
+/* a text colored as nothing: its lines only */
 export const PLAIN = { endings: [], words: '', comment: /^(.*)()$/, prose: true };

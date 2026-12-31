@@ -270,9 +270,9 @@ test('what cannot be is refused in words', () => {
   assert.throws(
     () =>
       change(house, edit => {
-        edit.setMeasure(south, 'Colour', 1);
+        edit.setMeasure(south, 'Color', 1);
       }),
-    /no measure Colour/,
+    /no measure Color/,
   );
   assert.throws(() => change(house, edit => edit.addWall([1, 1], [1, 1])), /longer than/);
   assert.throws(

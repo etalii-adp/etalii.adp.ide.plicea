@@ -1,5 +1,5 @@
 /* What the Properties say of an item of a formula, selected while typing (etalii.adp spec 121, FR-036, FR-037): its text
-   and the presentation MathML gives it: its variant, colour, background, size, for an operator its form, stretchiness,
+   and the presentation MathML gives it: its variant, color, background, size, for an operator its form, stretchiness,
    spacing and limits, for a fraction its line, for a table its alignment and lines, and its intent. Every change is one
    step of Undo, and a property left at its default is not written. */
 import {
@@ -50,7 +50,7 @@ const TRUTH: readonly Choice[] = [
   ['false', 'No'],
 ];
 const ALIGNS: readonly Choice[] = [
-  ['', 'Centre'],
+  ['', 'Center'],
   ['left', 'Left'],
   ['right', 'Right'],
   ['left right', 'Left, right'],
@@ -98,7 +98,7 @@ export function itemSheet(sheet: Sheet, part: ItemPlace, sheets: Sheets<MmlBox>)
   const value = (name: string): string => item.attributes[name] ?? '';
   const rows: PropRow[] = [
     ['Variant', choice(value('mathvariant'), VARIANTS, set('mathvariant'), locked)],
-    ['Colour', typed(value('mathcolor'), set('mathcolor'), locked)],
+    ['Color', typed(value('mathcolor'), set('mathcolor'), locked)],
     ['Background', typed(value('mathbackground'), set('mathbackground'), locked)],
     ['Size', typed(value('mathsize'), set('mathsize'), locked)],
     ['Display style', choice(value('displaystyle'), TRUTH, set('displaystyle'), locked)],

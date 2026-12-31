@@ -47,7 +47,7 @@ export interface GitReadParts {
   ) => Snapshot;
   readonly statesOf: (opened: Opened) => Promise<Map<string, RootRead>>;
   readonly known: (opened: Opened) => Promise<void>;
-  readonly learnt: (opened: Opened) => Promise<void>;
+  readonly learned: (opened: Opened) => Promise<void>;
   readonly snapshot: (opened: Opened, account: Account) => Promise<Snapshot>;
   readonly tell: (one: Opened, call?: Call) => Promise<void>;
 }
@@ -248,8 +248,8 @@ export function makeGitRead(workspace: Workspace): GitReadParts {
     );
   };
   const known = (opened: Opened): Promise<void> =>
-    (opened.knowing = opened.knowing.catch(ignored('git/stores/context')).then(() => learnt(opened)));
-  const learnt = async (opened: Opened): Promise<void> => {
+    (opened.knowing = opened.knowing.catch(ignored('git/stores/context')).then(() => learned(opened)));
+  const learned = async (opened: Opened): Promise<void> => {
     const { disk } = opened;
     await disk.levelsRead();
     const changed = [...(await statesOf(opened)).values()].flatMap(state => state.changed);
@@ -314,5 +314,5 @@ export function makeGitRead(workspace: Workspace): GitReadParts {
      command's files in the middle of it, as a folder renamed before the .adp that names it is written, and the
      levels read for them then would tell the windows of a hierarchy that never was. */
   workspace.opened.gitChanged = opened => void inTurn(opened, () => tell(opened)).catch(ignored('git/stores/context'));
-  return { server, lists, listsOf, shelves, shelfOf, built, statesOf, known, learnt, snapshot, tell };
+  return { server, lists, listsOf, shelves, shelfOf, built, statesOf, known, learned, snapshot, tell };
 }

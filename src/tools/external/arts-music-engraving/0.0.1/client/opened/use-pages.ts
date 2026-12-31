@@ -54,7 +54,7 @@ export function usePages({
   const zoom = zoomOf(look, engraved, room);
   const { sheet } = engraved;
   /* a staff space in pixels, at this zoom */
-  const space = (zoom * PIXELS_PER_MM) / sheet.perMillimetre;
+  const space = (zoom * PIXELS_PER_MM) / sheet.perMillimeter;
   const one = Math.min(look.page, engraved.pages.length - 1);
   const shown = look.mode === 'one' ? [one] : engraved.pages.map((_, index) => index);
   const holder = useRef<HTMLDivElement>(null);

@@ -56,7 +56,7 @@ export const MODIFIER_FIELDS: readonly ModifierField[] = [
   {
     letter: 'Z',
     label: 'Speed',
-    about: 'Its speed, in kilometres per hour',
+    about: 'Its speed, in kilometers per hour',
     input: { kind: 'number', min: 0, unit: 'km/h' },
   },
   {
@@ -68,7 +68,7 @@ export const MODIFIER_FIELDS: readonly ModifierField[] = [
   {
     letter: 'X',
     label: 'Altitude/Depth',
-    about: 'Its altitude above sea level in metres, or its depth below it as a negative number',
+    about: 'Its altitude above sea level in meters, or its depth below it as a negative number',
     input: { kind: 'number', unit: 'm' },
   },
   { letter: 'W', label: 'Date & time', about: 'The date-time group (DDHHMMZMONYYYY)', input: { kind: 'time' } },
@@ -143,7 +143,7 @@ export const MODIFIER_FIELDS: readonly ModifierField[] = [
     input: { kind: 'number', min: 0, whole: true },
   },
   { letter: 'AF', label: 'Common identifier', about: 'A common name, as Hawk for a Hawk SAM system', input: text },
-  { letter: 'AM', label: 'Distance', about: 'A distance, in metres', input: { kind: 'number', min: 0 } },
+  { letter: 'AM', label: 'Distance', about: 'A distance, in meters', input: { kind: 'number', min: 0 } },
   {
     letter: 'AN',
     label: 'Azimuth',

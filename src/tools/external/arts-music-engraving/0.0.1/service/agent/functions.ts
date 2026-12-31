@@ -70,7 +70,7 @@ const arranging: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'add_staff',
-    'Adds an instrument: a staff of its own with its name and clef, the key the score starts in and an empty bar for each bar of the score, below the staff named (below the group it is in) or below the last; fill it with insert_notes without after. Clef percussion adds a staff of drums (a drum kit), filled with drums in place of pitches; guitars are written in treble_8, a bass guitar in bass_8. Its name chooses the sound it is played with (Electric Guitar, Distortion Guitar, Bass Guitar, Piano, Strings and the like).',
+    'Adds an instrument: a staff of its own with its name and clef, the key the score starts in and an empty bar for each bar of the score, below the staff named (below the group it is in) or below the last; fill it with add_notes without after. Clef percussion adds a staff of drums (a drum kit), filled with drums in place of pitches; guitars are written in treble_8, a bass guitar in bass_8. Its name chooses the sound it is played with (Electric Guitar, Distortion Guitar, Bass Guitar, Piano, Strings and the like).',
     {
       book: BOOK,
       instrument: { type: 'string', minLength: 1, maxLength: 80, description: 'The name before the new staff.' },

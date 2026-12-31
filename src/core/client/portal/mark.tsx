@@ -19,7 +19,7 @@ export const Mark = ({ size }: { size: string }): VNode => (
   </>
 );
 
-/* the mark as the icon of the browser tab, in the variant that fits the browser's own colour scheme */
+/* the mark as the icon of the browser tab, in the variant that fits the browser's own color scheme */
 export const MarkAsPageIcon = ({ scheme }: { scheme: 'light' | 'dark' }): VNode => (
   <link rel="icon" type="image/svg+xml" media={'(prefers-color-scheme: ' + scheme + ')'} href={markSrc(scheme)} />
 );

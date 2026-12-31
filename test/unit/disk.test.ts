@@ -340,15 +340,15 @@ test('a .user.adp holds what a person set, and nothing when nothing was set', ()
   }
 });
 
-test('the colour of an icon is kept beside the icon, is one of the eight an icon is drawn in, and is with the name and the kind of what it is of', () => {
+test('the color of an icon is kept beside the icon, is one of the eight an icon is drawn in, and is with the name and the kind of what it is of', () => {
   const text = writeSettings(full);
   const read = settingsOf(text);
   assert.equal(read.colour, 'orange');
   assert.equal(nth(read.children, 2).colour, 'red');
-  /* without an icon of its own an element can still have a colour of its own, and without a colour it has no line */
+  /* without an icon of its own an element can still have a color of its own, and without a color it has no line */
   const { icon: _icon, ...plain } = full;
   assert.match(writeSettings(plain), /\nkind: adp\/structure-area@0\.0\.1\ncolour: orange\nview: files\n/);
-  const { colour: _colour, ...grey } = full;
+  const { colour: _color, ...grey } = full;
   assert.match(writeSettings(grey), /\nicon: database\nview: files\n/);
   assert.match(
     writeSettings({
@@ -364,17 +364,17 @@ test('the colour of an icon is kept beside the icon, is one of the eight an icon
   assert.match(errorOf(text.replace('colour: red }', 'colour: pink }')), /colour is "pink", and is one of blue, /);
   assert.match(
     errorOf(text.replace('folder: meter-readings }', 'folder: meter-readings, colour: teal }')),
-    /is a folder: its name, kind, icon, colour and tools are in the folder's own \.adp\./,
+    /is a folder: its name, kind, icon, color and tools are in the folder's own \.adp\./,
   );
   assert.match(
     errorOf(
       text.replace(/\{ id: (\w+), file: outage-report\.sql,[^}]*\}/, '{ id: $1, file: risks.adp, colour: teal }'),
     ),
-    /is an \.adp of its own: its colour is in that file\./,
+    /is an \.adp of its own: its color is in that file\./,
   );
 });
 
-test("the tools added to an element are kept after its colour, a file's in its entry and a folder's in its own .adp, each once, and a name that is no tool is refused", () => {
+test("the tools added to an element are kept after its color, a file's in its entry and a folder's in its own .adp, each once, and a name that is no tool is refused", () => {
   const file = { id: N, file: 'a.csproj', name: 'A', kind: 'adp/code-net-project@0.0.1', colour: 'teal' as const };
   const text = writeSettings({
     ...full,
@@ -1378,7 +1378,7 @@ test("a user's .adp keeps the account and the settings one line each, after the 
     is.filter((line, at) => line !== was[at]),
     ['account: { email: "priya.nair@example.org", state: locked, created: "2026-11-30T16:05:00Z" }'],
   );
-  /* with an icon and a colour the two stand after them; settings that say nothing are no line */
+  /* with an icon and a color the two stand after them; settings that say nothing are no line */
   const drawn = writeSettings({ ...read.settings, icon: 'user', colour: 'teal', settings: {} });
   assert.deepEqual(drawn.split('\n').slice(2, 6), [
     'kind: adp/admin-user@0.0.1',

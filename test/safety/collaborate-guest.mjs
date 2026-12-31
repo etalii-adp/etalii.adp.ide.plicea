@@ -91,10 +91,12 @@ const keptAt = page =>
       const text =
         typeof what === 'string'
           ? what
-          : (JSON.stringify(what, (_, value) => {
-              const bytes = bytesOf(value);
-              return bytes ? `bytes ${new TextDecoder('latin1').decode(bytes)}` : value;
-            }) ?? 'nothing');
+          : String(
+              JSON.stringify(what, (_, value) => {
+                const bytes = bytesOf(value);
+                return bytes ? `bytes ${new TextDecoder('latin1').decode(bytes)}` : value;
+              }),
+            );
       saysWords ||= text.includes(words);
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
       all.push(`${where} ${[...digest].map(byte => byte.toString(16).padStart(2, '0')).join('')}`);
@@ -152,7 +154,7 @@ async function share(host, access) {
   await host.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
   await host.locator('body > .menu .mi', { hasText: /^Collaborat/ }).click();
   if (await host.locator('#co-running').count()) {
-    await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+    await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
     await host.locator('.dlg').waitFor({ state: 'detached' });
     await host.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
     await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();

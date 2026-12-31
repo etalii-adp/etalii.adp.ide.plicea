@@ -88,7 +88,7 @@ await test('the release notes show with their own style, their pictures and thei
   await opened(page, 'Release notes', 'Documentation');
   const doc = page.locator(RICH);
   const h1 = await doc.locator('h1').evaluate(element => getComputedStyle(element).color);
-  assert(h1 === 'rgb(31, 111, 92)', `the heading is ${h1}, not the colour of the document's style`);
+  assert(h1 === 'rgb(31, 111, 92)', `the heading is ${h1}, not the color of the document's style`);
   const font = await doc.evaluate(element => getComputedStyle(element).fontFamily);
   assert(/Georgia/.test(font), `the document is in ${font}`);
   await doc.locator('table td', { hasText: 'Ingestion service' }).waitFor();

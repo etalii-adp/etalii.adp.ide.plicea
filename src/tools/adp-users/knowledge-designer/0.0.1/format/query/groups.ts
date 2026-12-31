@@ -17,7 +17,7 @@ import {
 export const NO_VALUE = 'none';
 
 /* A group of a grouped view: its key (the option's id, the related row's id, true or false, or none), what it is
-   called, whether it is an option, which is drawn as a tag in its colour, its rows in the order of the view, and
+   called, whether it is an option, which is drawn as a tag in its color, its rows in the order of the view, and
    whether the view hides it, folds it, and shows it: a hidden one does not show, and neither does one without rows
    where the view hides those. */
 export interface TableGroup {

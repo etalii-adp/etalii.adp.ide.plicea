@@ -126,7 +126,7 @@ export const OPERATORS: ReadonlyArray<readonly [string, string, string]> = [
   ['partial', '∂', 'partial'],
   ['prime', '′', 'prime'],
   ['ldots', '…', 'dots'],
-  ['cdots', '⋯', 'centred dots'],
+  ['cdots', '⋯', 'centered dots'],
   ['vdots', '⋮', 'vertical dots'],
   ['ddots', '⋱', 'diagonal dots'],
   ['angle', '∠', 'angle'],

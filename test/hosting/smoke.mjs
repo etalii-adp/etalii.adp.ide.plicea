@@ -27,7 +27,7 @@ console.log(`ok the program says it is Plicea ${version}`);
 const scratch = await mkdtemp(join(tmpdir(), 'plicea-hosting-'));
 const program = spawn(command, [...before, scratch, '--no-open'], {
   cwd: scratch,
-  env: { ...process.env, ADP_DATA_FOLDER: join(scratch, 'data'), ADP_SETTINGS_FOLDER: join(scratch, 'settings') },
+  env: { ...process.env, PLICEA_DATA_FOLDER: join(scratch, 'data'), PLICEA_SETTINGS_FOLDER: join(scratch, 'settings') },
   stdio: ['ignore', 'pipe', 'inherit'],
 });
 let output = '';

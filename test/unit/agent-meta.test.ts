@@ -237,3 +237,34 @@ test('the functions on a document speak one vocabulary: a verb with what it is d
     }
   }
 });
+
+/* The verbs every tool uses alike, and what a function that begins with one does (docs/naming.md). */
+const DOES: Readonly<Record<string, string>> = {
+  ...{ read: 'reads', list: 'reads', find: 'reads' },
+  ...{ add: 'adds', remove: 'removes' },
+  ...{ set: 'changes', change: 'changes', move: 'changes', rename: 'changes' },
+};
+/* another word for one of those verbs, and the verb the functions say */
+const SAID_AS: Readonly<Record<string, string>> = {
+  ...{ update: 'change', edit: 'change', modify: 'change' },
+  ...{ get: 'read', show: 'read', fetch: 'read', search: 'find', lookup: 'find' },
+  ...{ create: 'add', new: 'add', insert: 'add', delete: 'remove', copy: 'duplicate' },
+};
+
+test('the verb of a function is the one every tool says, and does what that verb says', () => {
+  const found: string[] = [];
+  for (const [, form] of agentForms()) {
+    for (const one of form.functions) {
+      const verb = present(one.name.split('_')[0], 'verb');
+      const does = present(one.meta, 'meta').effect.does;
+      if (SAID_AS[verb]) {
+        found.push(`${form.name}_${one.name}: the functions say ${SAID_AS[verb]}_, not ${verb}_ (docs/naming.md)`);
+      } else if (DOES[verb] && DOES[verb] !== does) {
+        found.push(
+          `${form.name}_${one.name}: a function that begins with ${verb}_ ${DOES[verb]}, and this one ${does}`,
+        );
+      }
+    }
+  }
+  assert.deepEqual(found, []);
+});

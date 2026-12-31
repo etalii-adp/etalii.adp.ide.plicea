@@ -1,4 +1,4 @@
-/* The Markdown file of a behavior model as the standalone IDE's Agent behavior modelling diagram reads and writes it
+/* The Markdown file of a behavior model as the standalone IDE's Agent behavior modeling diagram reads and writes it
    (format/): the tree under the Behavior heading, each edit a splice of the lines it is about so that everything else
    comes back byte for byte, the Plicea line of links following the nodes to their new places, what is found wrong,
    and the registration that keeps where nodes were dragged to. */

@@ -24,8 +24,8 @@ export const capital = (text: string): string => (text ? nth(text, 0).toUpperCas
 /* a circle as the text an SVG has, which is how an icon keeps its shapes */
 export const circle = (x: number, y: number, radius: number): string => `<circle cx="${x}" cy="${y}" r="${radius}"/>`;
 
-/* the colours the badge of a new project gets, by turns */
-export const BADGE_COLOURS: readonly string[] = ['teal', 'orange', 'purple', 'green', 'blue', 'red'];
+/* the colors the badge of a new project gets, by turns */
+export const BADGE_COLORS: readonly string[] = ['teal', 'orange', 'purple', 'green', 'blue', 'red'];
 /* two letters for a badge: the first letters of the first two words, or of the one word */
 export const initialsOf = (name: string): string => {
   const words = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);

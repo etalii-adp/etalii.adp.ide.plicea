@@ -5,7 +5,7 @@
      application) and the frameworks it targets, and whether it uses Windows Forms or WPF;
    - Build: nullable reference types, implicit usings, the language version, the constants it defines and how warnings
      are taken;
-   - Package: what NuGet says of it when it is packed (its id, version, authors, description, licence and repository);
+   - Package: what NuGet says of it when it is packed (its id, version, authors, description, license and repository);
    - References: its NuGet packages, each with its version, and the other projects it references, chosen from the
      projects of the hierarchy;
 
@@ -88,7 +88,7 @@ export const PACKAGE_FIELDS: ReadonlyArray<readonly [string, string]> = [
   ['Product', 'Product'],
   ['Description', 'Description'],
   ['PackageTags', 'Tags'],
-  ['PackageLicenseExpression', 'Licence (SPDX)'],
+  ['PackageLicenseExpression', 'License (SPDX)'],
   ['PackageProjectUrl', 'Project address'],
   ['RepositoryUrl', 'Repository address'],
 ];

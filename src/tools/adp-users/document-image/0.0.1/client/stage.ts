@@ -43,7 +43,7 @@ export interface Scene {
   readonly selected: readonly string[];
   readonly way: string;
   readonly locked: boolean;
-  /* the colour something new is drawn in */
+  /* the color something new is drawn in */
   readonly colour: string;
 }
 

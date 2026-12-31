@@ -86,7 +86,7 @@ export const Wizard = ({
 }): VNode => (
   <form
     class="sheet wz"
-    aria-labelledby="wz-t"
+    aria-labeledby="wz-t"
     novalidate
     onSubmit={event => {
       event.preventDefault();

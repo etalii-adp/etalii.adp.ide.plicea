@@ -166,7 +166,7 @@ export abstract class ProjectReading extends ProjectListing {
   }
   /* whether an element holds a level: a folder with an .adp of its own, and a link once it was followed, which holds
      what the folder it leads to has */
-  protected levelled(node: Node): boolean {
+  protected leveled(node: Node): boolean {
     if (!node.found.folder || !node.found.own) {
       return false;
     }
@@ -176,7 +176,7 @@ export abstract class ProjectReading extends ProjectListing {
     if (this.isLink(node) && !node.linked) {
       await this.follow(node);
     }
-    if (!this.levelled(node)) {
+    if (!this.leveled(node)) {
       return undefined;
     }
     return (node.held ??= await this.read(node));

@@ -1,5 +1,5 @@
 /* The ANSI codes in the text of an output (etalii.adp spec 123, FR-024): which characters are a code, what is left
-   without them, and the pieces with their colours. */
+   without them, and the pieces with their colors. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ansiCodesOf, withoutAnsi } from '../format/ansi';
@@ -36,7 +36,7 @@ test('only a code that sets the look says its numbers', () => {
   );
 });
 
-test('a text comes as pieces with their colours', () => {
+test('a text comes as pieces with their colors', () => {
   assert.deepEqual(piecesOf(`plain ${ESCAPE}[1;31mred${ESCAPE}[2K still${ESCAPE}[0m plain`), [
     { text: 'plain ' },
     { text: 'red', bold: true, fg: 'red' },

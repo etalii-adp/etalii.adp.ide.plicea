@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/knowledge-cascading-dependency-graph/settings-schema.json",
   "title": "Cascading dependency graph",
-  "description": "What the .adp file of a cascading dependency graph says of the element: its id, name, kind, icon and the colour of its icon. A cascading dependency graph is kept as one file, <name>.adp, which holds its elements and its dependencies after them, each one line (project-format.md, section 17); it has no folder of its own. The file is read by its Lark grammar, which refuses what a schema cannot say.",
+  "description": "What the .adp file of a cascading dependency graph says of the element: its id, name, kind, icon and the color of its icon. A cascading dependency graph is kept as one file, <name>.adp, which holds its elements and its dependencies after them, each one line (project-format.md, section 17); it has no folder of its own. The file is read by its Lark grammar, which refuses what a schema cannot say.",
   "type": "object",
   "allOf": [
     {

@@ -5,7 +5,7 @@ import {
   type HandleMode,
   type Looked,
   type ViewportAsks,
-  cssColour,
+  cssColor,
   dispose,
   distanceFor,
   expandByShapes,
@@ -59,8 +59,8 @@ export class Viewport {
     this.target = new THREE.Vector3(0, 0.5, 0);
     this.content = new THREE.Group();
     this.marks = new THREE.Group();
-    const line = new THREE.Color(cssColour(host, '--ctl', '#4e5157'));
-    const faint = new THREE.Color(cssColour(host, '--grid', '#33353a'));
+    const line = new THREE.Color(cssColor(host, '--ctl', '#4e5157'));
+    const faint = new THREE.Color(cssColor(host, '--grid', '#33353a'));
     this.grid = new THREE.GridHelper(20, 20, line, faint);
     /* light that is always there, so that a scene without lights of its own still shows its shapes */
     const sky = new THREE.HemisphereLight(0xffffff, 0x555560, 1.1);
@@ -138,7 +138,7 @@ export class Viewport {
       this.marks.remove(mark);
       dispose(mark);
     }
-    const accent = new THREE.Color(cssColour(this.host, '--accent', '#3574f0'));
+    const accent = new THREE.Color(cssColor(this.host, '--accent', '#3574f0'));
     const objects = keys.map(key => this.objectOf(key)).filter((one): one is Three.Object3D => !!one);
     for (const object of objects) {
       const box = new THREE.Box3().setFromObject(object);

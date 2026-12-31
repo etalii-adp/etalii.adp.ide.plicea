@@ -51,7 +51,7 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   agentFunction<Doc>(
     'change_flow',
-    'Changes a flow: its value, step, colour, description, or one of its nodes. What is not given stays as it is.',
+    'Changes a flow: its value, step, color, description, or one of its nodes. What is not given stays as it is.',
     {
       flow: { type: 'string', description: 'A flow, by its id.' },
       from: { ...NODE, description: 'Where no id is given: the node it leaves.' },
@@ -78,7 +78,7 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
         said.push(`it runs from "${nameOf(doc, from)}" to "${nameOf(doc, to)}"`);
       }
       if (!said.length) {
-        throw new Error('Say what to change: value, step, colour, description, new_from or new_to.');
+        throw new Error('Say what to change: value, step, color, description, new_from or new_to.');
       }
       return { document: doc, said: `Changed flow ${flow.id}: ${said.join(', ')}.`, label: 'Change flow' };
     },
@@ -104,7 +104,7 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   agentFunction<Doc>(
     'change_diagram',
-    'Changes what holds for the whole diagram: how a value is written, whose colour a flow that states none takes, and how thick the bars and bands are drawn.',
+    'Changes what holds for the whole diagram: how a value is written, whose color a flow that states none takes, and how thick the bars and bands are drawn.',
     {
       format: {
         type: 'string',
@@ -115,7 +115,7 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
         type: 'string',
         enum: ['source', 'target'],
         description:
-          'Whose colour a flow that states none takes: source, the node it leaves, or target, the node it reaches.',
+          'Whose color a flow that states none takes: source, the node it leaves, or target, the node it reaches.',
       },
       thickness: {
         type: 'number',
@@ -151,7 +151,7 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
         } else {
           delete doc['flow-color'];
         }
-        said.push(`flows take the colour of the node they ${args.flow_colour === 'source' ? 'leave' : 'reach'}`);
+        said.push(`flows take the color of the node they ${args.flow_colour === 'source' ? 'leave' : 'reach'}`);
       }
       const thickness = numberArg(args, 'thickness');
       if (thickness !== undefined) {

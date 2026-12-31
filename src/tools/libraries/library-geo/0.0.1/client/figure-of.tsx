@@ -3,7 +3,7 @@ import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { FigurePart, Position } from '../geojson';
 import type { VNode } from 'preact';
 
-/* What a figure of a feature is drawn as (GeoFeature.figure): its lines and areas in their own colours, and its texts and
+/* What a figure of a feature is drawn as (GeoFeature.figure): its lines and areas in their own colors, and its texts and
    pictures at their places, as large at every zoom. None of it is clicked: the feature's own places are. */
 export function figureOf(
   parts: ReadonlyArray<DeepReadonly<FigurePart>>,

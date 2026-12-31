@@ -327,7 +327,7 @@ TextLiteral<GeometricRepresentationItem Literal:s Placement:m Path:e
 TextLiteralWithExtent<TextLiteral Extent:>PlanarExtent BoxAlignment:s
 TextStyle<PresentationStyle TextCharacterAppearance:>TextStyleForDefinedFont? TextStyle:>TextStyleTextModel? TextFontStyle:m ModelOrDraughting:b?
 TextStyleFontModel<PreDefinedTextFont FontFamily:s* FontStyle:s? FontVariant:s? FontWeight:s? FontSize:v
-TextStyleForDefinedFont<PresentationItem Colour:m BackgroundColour:m?
+TextStyleForDefinedFont<PresentationItem Color:m BackgroundColour:m?
 TextStyleTextModel<PresentationItem TextIndent:v? TextAlign:s? TextDecoration:s? LetterSpacing:v? WordSpacing:v? TextTransform:s? LineHeight:v?
 -TextureCoordinate<PresentationItem Maps:>SurfaceTexture*
 TextureCoordinateGenerator<TextureCoordinate Mode:s Parameter:r*?

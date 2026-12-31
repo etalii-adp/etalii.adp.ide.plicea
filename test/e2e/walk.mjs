@@ -616,7 +616,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   await step('properties: follow another tag', () => page.locator('#p-ref').selectOption('v0.8.0'));
   await step('properties: rename', async () => {
     await open('Customer sync');
-    await page.fill('#p-name', 'Customer synchronisation');
+    await page.fill('#p-name', 'Customer synchronization');
     await page.locator('#p-name').press('Tab');
   });
   await step('properties: a name that is taken', async () => {
@@ -695,7 +695,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   await step('git: one branch', () => panel('git').locator('[data-b="features/load-forecast"]').click());
   await step('git: all branches', async () => {
     await page.locator('#g-fb').click();
-    await item('All branches').click();
+    await item('All Branches').click();
   });
   await step('git: one user', async () => {
     await page.locator('#g-fu').click();
@@ -810,7 +810,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   });
   await step('settings: back', async () => {
     await page.locator('#w-gear').click();
-    await item('Follow the system').click();
+    await item('Follow the System').click();
     await page.locator('#w-gear').click();
     await page.locator('body > .menu > .mi', { hasText: 'Default' }).first().click();
     await page.locator('#w-gear').click();
@@ -890,7 +890,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
 
 /* Ids and commit hashes that are made anew on every visit are replaced by the order in which they first show, so two
    visits can be compared. */
-export function normalise(trace) {
+export function normalize(trace) {
   /* a message that says what was done stays for a few seconds, so it shows in the steps that happen to follow; it
      counts in the step it came up in */
   trace = trace.map((step, i) =>

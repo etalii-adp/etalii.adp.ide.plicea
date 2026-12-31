@@ -5,7 +5,7 @@ import {
   SEVERITIES,
   SEVERITY_SAID,
   minutesSaid,
-  type AnalysedFile,
+  type AnalyzedFile,
   type AnalysisFinding,
   type AnalysisReport,
   type FindingSeverity,
@@ -208,7 +208,7 @@ export function findingsSaid(report: AnalysisReport, findings: readonly Analysis
 }
 
 /** The files with the most lines no test runs, the most first. */
-export const leastCovered = (files: readonly AnalysedFile[]): AnalysedFile[] =>
+export const leastCovered = (files: readonly AnalyzedFile[]): AnalyzedFile[] =>
   files
     .filter(one => (one.toCover ?? 0) > 0)
     .sort((a, b) => (b.uncovered ?? 0) - (a.uncovered ?? 0) || textOrder(a.path, b.path));

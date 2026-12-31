@@ -108,7 +108,7 @@ export function effectSheet(doc: Doc, one: Effect, sheets: Sheets<Box>): PropShe
             ),
           ],
           [
-            'Colour',
+            'Color',
             typed(
               one.color ?? '',
               value => {

@@ -15,6 +15,13 @@ const SIDES = new Map([
 const SIDE = /^src\/tools\/.+?\/\d+\.\d+\.\d+\/([^/]+)\/|^src\/tools\/(?:external\/github|[^/]+)\/[^/]+\/([^/]+)\//;
 /* the templates of a tool are files of a person's project, with the folders the makers of its frameworks ask for */
 const NOT_OURS = /\/(?:templates|gen|tests)\//;
+/* the files every tool names alike, and the folder of a tool they are in (docs/naming.md) */
+const PLACES = new Map([
+  ['agent.ts', 'service/agent'],
+  ['meta.ts', 'service/agent'],
+  ['calls.ts', 'service/calls'],
+]);
+const OF_TOOL = /^((?:src\/tools|test\/support\/tools)\/.+?\/\d+\.\d+\.\d+)\/(.+)$/;
 /** The most files of code a folder holds before they are grouped. */
 export const MOST_FILES = 15;
 
@@ -23,6 +30,13 @@ export function foldersIn(paths) {
   const found = new Set();
   const held = new Map();
   for (const file of paths) {
+    const [, tool, within] = OF_TOOL.exec(file) ?? [];
+    const place = PLACES.get(posix.basename(file));
+    if (tool && place && posix.dirname(within) !== place) {
+      found.add(
+        `${file}: ${posix.basename(file)} of a tool is in its ${place}/ folder, as in every tool; a file that is something else has another name (docs/naming.md)`,
+      );
+    }
     if (!/^src\/.*\.tsx?$/.test(file) || NOT_OURS.test(file)) {
       continue;
     }

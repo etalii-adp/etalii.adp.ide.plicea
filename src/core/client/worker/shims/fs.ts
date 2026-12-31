@@ -26,7 +26,7 @@ export const existsSync = notAtOnce('existsSync');
 export const readdirSync = notAtOnce('readdirSync');
 export const statSync = notAtOnce('statSync');
 export const readFileSync = notAtOnce('readFileSync');
-/* a trace of git's starts (ADP_GIT_TRACE) is not written in a browser */
+/* a trace of git's starts (PLICEA_GIT_TRACE) is not written in a browser */
 export const appendFileSync = (): void => undefined;
 
 // oxlint-disable-next-line import/no-default-export -- a module of Node is imported as one thing too

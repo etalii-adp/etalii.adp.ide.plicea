@@ -222,7 +222,7 @@ test('each of the seven types of begin and end is a path that is larger with a t
     );
     assert.ok(Math.max(...xs) <= 0.01 && Math.min(...xs) <= 0, `${type}: ${thin.d}`);
   }
-  /* an arrow and a dot are filled with the colour of the line, and the others are lines alone */
+  /* an arrow and a dot are filled with the color of the line, and the others are lines alone */
   assert.deepEqual(
     LINE_ENDS.filter(type => markOf(type, 2)?.filled),
     ['arrow', 'dot'],

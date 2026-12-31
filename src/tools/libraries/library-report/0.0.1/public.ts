@@ -126,7 +126,7 @@ export { drawn, rowsSaid } from './chart/draw';
 export { inkOn } from './chart/draw-parts';
 export type { Shape } from './chart/frame';
 export { LINE, linesIn, shortened, textWidth } from './layout/text';
-export { colourOf, isColour, placedText, PLAIN, shifted, textIn } from './layout/dress';
+export { colorOf, isColor, placedText, PLAIN, shifted, textIn } from './layout/dress';
 export {
   allOf,
   attributeOf,

@@ -5,7 +5,7 @@
    With Select, a drag selects text and a click a passage; with Sentence or Paragraph the one under the pointer shows,
    and a click marks it. A right click offers to link or mark the sentence, the paragraph or the text that is selected.
    A document that shows no PDF file yet asks for one: of the project, or from the computer. While the document is shared
-   with others, what they selected is framed in their colours; a guest, whose page has no PDF file, sees what is marked
+   with others, what they selected is framed in their colors; a guest, whose page has no PDF file, sees what is marked
    as a list. Everything this draws is worked out in opened.ts. */
 import {
   type Item,

@@ -49,7 +49,7 @@ export interface CalendarState extends Diagram<CalendarDocument, Finding> {
   readonly draw: (draft: Draft | null) => void;
   /* the one time of the entry that is renamed which holds the field, and the day of it that is drawn first */
   readonly named: { readonly day: number; readonly on: number } | null;
-  /* the colour of whoever else has an entry selected */
+  /* the color of whoever else has an entry selected */
   readonly theirs: ReadonlyMap<string, string>;
   /* shows an entry at the next time it is there, and selects it */
   readonly goTo: (entry: Entry) => void;

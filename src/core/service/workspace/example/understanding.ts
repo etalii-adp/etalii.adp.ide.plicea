@@ -39,7 +39,7 @@ const CLEARER: ReadonlyArray<readonly [label: string, shows: string]> = [
   ['Dependency graph', 'what needs what, and in which order'],
   ['Cascading dependency graph', 'how far a failure or a change travels'],
   ['Knowledge table', 'facts, sources and how sure you are of them, side by side'],
-  ['Tension Graph', 'what people want of the same things, and who is left out'],
+  ['Tension graph', 'what people want of the same things, and who is left out'],
   ['Timeline', 'what happened when, and what comes next'],
   ['Wardley map', 'what is common by now and what still sets you apart'],
 ];

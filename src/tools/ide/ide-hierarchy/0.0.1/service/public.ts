@@ -53,8 +53,8 @@ export {
   type Kept,
   keptName,
   keptNames,
-  levelledSettingOf,
-  levelledValueRefused,
+  leveledSettingOf,
+  leveledValueRefused,
   linkOf,
   locationsIn,
   notSettableWhy,
@@ -166,7 +166,7 @@ export {
 } from '../../../../../core/storage/backend';
 export {
   agoOf,
-  BADGE_COLOURS,
+  BADGE_COLORS,
   capital,
   circle,
   daysBetween,

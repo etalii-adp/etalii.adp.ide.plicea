@@ -1,5 +1,5 @@
 /* Collaborate on a map view and on GeoJSON data (spec 102, applied to both): a host in the online version and a guest, each in
-   a browser context of its own, connected through the tests' signalling relay on the loopback. A right click on the map
+   a browser context of its own, connected through the tests' signaling relay on the loopback. A right click on the map
    offers Collaborate; the guest joins and sees the map with every feature the host sees, the GeoJSON data of the layers
    among the items it can open; a point the guest draws on the map goes into the data of the layer it marked and shows
    at the host; each sees the other's pointer and what the other selected; the guest's Undo takes its point back. The
@@ -114,7 +114,7 @@ async function stop(page) {
   const room = await page.locator('#doc .gm-map').boundingBox();
   await page.mouse.click(room.x + 40, room.y + room.height / 2, { button: 'right' });
   await page.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
-  await page.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await page.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
 }
 
 const host = await pageOf({ width: 1440, height: 900 });

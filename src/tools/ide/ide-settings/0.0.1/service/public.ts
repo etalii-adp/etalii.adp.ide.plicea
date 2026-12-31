@@ -4,7 +4,7 @@ export {
   fail,
   flag,
   headerOf,
-  iconColour,
+  iconColor,
   list,
   number,
   once,

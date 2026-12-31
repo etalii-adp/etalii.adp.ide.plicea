@@ -1,4 +1,4 @@
-/* What the page knows of Agent behavior modelling before it opens: the ways it shows in and the small picture of its
+/* What the page knows of Agent behavior modeling before it opens: the ways it shows in and the small picture of its
    cards. The diagram itself (opened.ts) is loaded the first time a behavior model is drawn. */
 import { later } from '../../../../../core/client/portal/tool/kit';
 

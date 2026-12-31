@@ -7,7 +7,7 @@ import { chosenOf, withChosen } from '../document';
 import { newExampleFile } from '../disk/starter';
 import { checks } from '../service/checks/checks';
 import { functions } from '../service/agent/agent';
-import { isSecretKey, levelledSettingOf } from '../../../../../core/storage/rules';
+import { isSecretKey, leveledSettingOf } from '../../../../../core/storage/rules';
 import { present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
@@ -66,7 +66,7 @@ test('the agent chooses a project and clears it again', () => {
 
 test('a tool secret is kept for a person or the host instance, and no other key is a secret', () => {
   assert.equal(isSecretKey('toolSecrets.ai-anthropic-project.apiKey'), true);
-  assert.deepEqual(levelledSettingOf('toolSecrets.ai-anthropic-project.apiKey')?.levels, ['host', 'user']);
+  assert.deepEqual(leveledSettingOf('toolSecrets.ai-anthropic-project.apiKey')?.levels, ['host', 'user']);
   assert.equal(isSecretKey('toolSettings.ai-anthropic-project.apiKey'), false);
   assert.equal(isSecretKey('toolSecrets.ai-anthropic-project.api.key'), false);
 });

@@ -1,9 +1,9 @@
 /* What each entry of a structural formula's Toolbox looks like (toolbox.ts says what it does): an element as its symbol
-   in its colour, a bond as its lines, a wedge or a hash as it is drawn, a ring as its polygon with the double bonds of
+   in its color, a bond as its lines, a wedge or a hash as it is drawn, a ring as its polygon with the double bonds of
    benzene inside it, and a group, a molecule or a charge as a short word. */
 import type { VNode } from 'preact';
 import type { ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
-import { colourOf } from '../format/elements';
+import { colorOf } from '../format/elements';
 import { entryGroups, ringPoints, type Look } from './toolbox';
 
 const Drawn = ({ look }: { look: Look }): VNode => (
@@ -39,7 +39,7 @@ const Drawn = ({ look }: { look: Look }): VNode => (
 
 /** The groups of the Toolbox, each entry with its drawing. */
 export const toolboxGroups = (): readonly ToolboxGroup[] =>
-  entryGroups(colourOf).map(group => ({
+  entryGroups(colorOf).map(group => ({
     title: group.title,
     ...(group.folded ? { folded: true } : {}),
     entries: group.entries.map(({ look, ...entry }) => ({ ...entry, drawing: <Drawn look={look} /> })),

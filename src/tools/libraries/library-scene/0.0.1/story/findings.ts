@@ -20,7 +20,7 @@ export interface SceneKnown {
   readonly start?: number;
   readonly end?: number;
 }
-const COLOUR = /^#[0-9a-fA-F]{6}$/;
+const COLOR = /^#[0-9a-fA-F]{6}$/;
 const called = (one: Entry): string => `"${one.name || one.id}"`;
 
 /** What is wrong with a story by itself, and with what it names of its scene where the scene is known. */
@@ -120,10 +120,10 @@ export function findingsOf(doc: StoryDocument, scene?: SceneKnown): StoryFinding
     if (!EFFECTS.includes(one.kind)) {
       say('error', `The effect ${called(one)} is "${String(one.kind)}": it is one of ${EFFECTS.join(', ')}`, key);
     }
-    if (one.color !== undefined && (typeof one.color !== 'string' || !COLOUR.test(one.color))) {
+    if (one.color !== undefined && (typeof one.color !== 'string' || !COLOR.test(one.color))) {
       say(
         'error',
-        `The effect ${called(one)} has the colour "${String(one.color)}": a colour is written as #rrggbb`,
+        `The effect ${called(one)} has the color "${String(one.color)}": a color is written as #rrggbb`,
         key,
       );
     }

@@ -1,7 +1,7 @@
 /* The file of a requirement document as the standalone IDE's designer reads and writes it (format/): the Markdown body
    with its two first lines, the entries and assessments in it, what is found wrong with it in the standalone's words,
    and the operations of the designer's definition, each one edit of the text that leaves every other line as it was.
-   What is shown and not said (colours, what is collapsed, stored filters, widths) goes to the registration beside the
+   What is shown and not said (colors, what is collapsed, stored filters, widths) goes to the registration beside the
    file, which is made with the first of them. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

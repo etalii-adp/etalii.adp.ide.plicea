@@ -40,9 +40,9 @@ const GPRIM: Attributes = {
 const LIGHT: Attributes = {
   'inputs:intensity': real('Intensity', 1),
   'inputs:exposure': real('Exposure', 0),
-  'inputs:color': { types: ['color3f'], label: 'Colour' },
+  'inputs:color': { types: ['color3f'], label: 'Color' },
   'inputs:enableColorTemperature': { types: ['bool'] },
-  'inputs:colorTemperature': real('Colour temperature', 6500),
+  'inputs:colorTemperature': real('Color temperature', 6500),
 };
 
 export interface PrimSchema {

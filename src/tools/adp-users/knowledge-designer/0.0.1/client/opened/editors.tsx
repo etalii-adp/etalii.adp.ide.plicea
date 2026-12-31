@@ -1,6 +1,6 @@
 /* The editors of a view: its filters, its order and its groups. */
 import { type DeepReadonly, Dropdown } from '../../../../../../core/client/portal/tool/kit';
-import { COLOURS, type Of, menuUnder, signOf } from '../parts';
+import { COLORS, type Of, menuUnder, signOf } from '../parts';
 import type { TableFilter } from '../../document';
 import type { VNode } from 'preact';
 import { useConditions, useGroups, useSorts } from '../opened';
@@ -134,14 +134,14 @@ export const Sorts = (props: Of): VNode => {
               }}
               lines={() => [
                 {
-                  label: 'Move up',
+                  label: 'Move Up',
                   disabled: i === 0,
                   action: () => {
                     act(table => moveSort(table, view.id, i, i < 2 ? undefined : i - 2));
                   },
                 },
                 {
-                  label: 'Move down',
+                  label: 'Move Down',
                   disabled: i === sorts.length - 1,
                   action: () => {
                     act(table => moveSort(table, view.id, i, i + 1));
@@ -216,7 +216,7 @@ export const Sorts = (props: Of): VNode => {
 /* what a group is called: an option as its tag, the rows without a value by what they have none of */
 export const GroupLabel = ({ group, by }: { group: TableGroup; by: Property | undefined }): VNode =>
   group.tag ? (
-    <span class={'pill c-' + (group.colour && COLOURS.includes(group.colour) ? group.colour : 'muted')}>
+    <span class={'pill c-' + (group.colour && COLORS.includes(group.colour) ? group.colour : 'muted')}>
       {group.label}
     </span>
   ) : group.key === NO_VALUE && !group.label ? (
@@ -272,8 +272,8 @@ export const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }
                     act(table => moveGroup(table, view.id, group.key, keys, after));
                   }}
                   lines={() => [
-                    { label: 'Move up', disabled: !up, action: up },
-                    { label: 'Move down', disabled: !down, action: down },
+                    { label: 'Move Up', disabled: !up, action: up },
+                    { label: 'Move Down', disabled: !down, action: down },
                   ]}
                 />
                 <input

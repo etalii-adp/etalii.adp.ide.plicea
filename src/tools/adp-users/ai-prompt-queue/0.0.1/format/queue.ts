@@ -216,7 +216,7 @@ export interface EntryChange {
 /* an entry changed: only its own lines are written, and the empty ones after it stay */
 export const changedEntry = (text: string, at: number, change: EntryChange): string =>
   changedEntries(text, [at], change);
-/* several entries changed alike, as Set state does, as one text */
+/* several entries changed alike, as Set State does, as one text */
 export function changedEntries(text: string, ats: readonly number[], change: EntryChange): string {
   const queue = readQueue(text);
   const splices = ats

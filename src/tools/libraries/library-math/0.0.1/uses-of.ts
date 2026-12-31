@@ -89,7 +89,7 @@ export function labelsOf(sheet: Sheet): Map<string, string> {
 }
 
 /** The card a label names, as a justification writes it: (2), or a label given by hand. */
-export function cardLabelled(sheet: Sheet, label: string): Card | undefined {
+export function cardLabeled(sheet: Sheet, label: string): Card | undefined {
   const labels = labelsOf(sheet);
   const wanted = label.trim();
   for (const [id, shown] of labels) {

@@ -18,7 +18,7 @@ import { Arrow, keyScope, Side, Surface, type Shown, NameField } from '../../../
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { NODE } from './layout';
-import { COLOUR_OF, elementOf, type OwlBox } from './shared';
+import { COLOR_OF, elementOf, type OwlBox } from './shared';
 import { PEOPLE, HAS, HEAD, SAYS, useOwlGraph } from './graph';
 import { nth } from '../../../../../core/platform/present';
 
@@ -137,7 +137,7 @@ export const OwlGraph = (
             <button
               class={'ib' + (animated ? ' on' : '')}
               id="owl-g-an"
-              title="Animate moving between levels: a short zoom when going deeper or higher, a short slide between neighbours"
+              title="Animate moving between levels: a short zoom when going deeper or higher, a short slide between neighbors"
               aria-pressed={animated}
               onClick={() => {
                 host.shell.animate();
@@ -252,7 +252,7 @@ export const OwlGraph = (
                         }
                       }}
                     >
-                      <i class={'sq c-' + COLOUR_OF[node.sort]}></i>
+                      <i class={'sq c-' + COLOR_OF[node.sort]}></i>
                       <ItemLabel host={host} item={item} linkKey={entity?.id} name={node.name} />
                     </button>
                   )}

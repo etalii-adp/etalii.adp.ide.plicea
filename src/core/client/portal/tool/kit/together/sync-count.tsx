@@ -1,5 +1,5 @@
 /* How many commits a branch has to take in and to push, as the title bar's Update Project and Push buttons draw it:
-   the diagonal arrow of each, blue to take in and green to push, coloured where there are any. One definition, so
+   the diagonal arrow of each, blue to take in and green to push, colored where there are any. One definition, so
    that the title bar and the Git tool window cannot come to draw it in two ways. */
 import type { VNode } from 'preact';
 import { ico } from '../../../symbols';

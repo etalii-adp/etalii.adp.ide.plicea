@@ -23,16 +23,16 @@ export const typeWords = (type: string): string => {
 /** What a thing is called, or what it is where it has no name. */
 export const nameOf = (model: Model, entity: Entity | undefined): string =>
   entity ? model.words(entity, 'Name') || typeWords(entity.type) : '';
-/** A length in metres, to the millimetre. */
+/** A length in meters, to the millimeter. */
 export const metres = (value: number): string => String(Math.round(value * 1000) / 1000 || 0);
 const place = ([x, y]: Vec2): string => `${metres(x)}, ${metres(y)}`;
 const hex = (share: number): string =>
   Math.round(Math.max(0, Math.min(1, share)) * 255)
     .toString(16)
     .padStart(2, '0');
-export const colourSaid = ({ colour }: Look): string => `#${colour.map(hex).join('')}`;
-/** The colour of #rrggbb; nothing for anything else. */
-export function colourRead(said: string, clear = 0): Look | undefined {
+export const colorSaid = ({ colour }: Look): string => `#${colour.map(hex).join('')}`;
+/** The color of #rrggbb; nothing for anything else. */
+export function colorRead(said: string, clear = 0): Look | undefined {
   const found = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(said.trim());
   const part = (at: number): number => Math.round((Number.parseInt(found?.[at] ?? '0', 16) / 255) * 1000) / 1000;
   return found ? { colour: [part(1), part(2), part(3)], clear } : undefined;
@@ -69,7 +69,7 @@ export function modelSaid(model: Model): string {
   const project = model.first('IfcProject');
   const elements = elementsOf(model);
   const lines = [
-    `BIM model ${nameOf(model, project)} (${model.schema.name}, ${model.form === 'xml' ? 'ifcXML' : 'IFC STEP'}), lengths in metres, angles in degrees, z up. Everything is named by its id.`,
+    `BIM model ${nameOf(model, project)} (${model.schema.name}, ${model.form === 'xml' ? 'ifcXML' : 'IFC STEP'}), lengths in meters, angles in degrees, z up. Everything is named by its id.`,
   ];
   const parameters = parametersOf(model);
   if (parameters.length) {
@@ -122,7 +122,7 @@ export function modelSaid(model: Model): string {
       'Materials:',
       ...materials.slice(0, MOST).map(one => {
         const look = lookOfMaterial(model, one);
-        return `- ${one.id} "${model.words(one, 'Name')}"${look ? ` ${colourSaid(look)}` : ''}`;
+        return `- ${one.id} "${model.words(one, 'Name')}"${look ? ` ${colorSaid(look)}` : ''}`;
       }),
     );
   }

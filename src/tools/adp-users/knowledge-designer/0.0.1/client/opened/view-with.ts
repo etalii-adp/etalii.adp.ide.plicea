@@ -1,6 +1,6 @@
 /* The knowledge table as the page opens it: its items, its toolbox and its properties. */
 import { followElements } from '../follow';
-import { COLOURS, OFFERED, TYPES, type TableShown } from '../parts';
+import { COLORS, OFFERED, TYPES, type TableShown } from '../parts';
 import { type VNode, h } from 'preact';
 import { type Shown, type Tool, toolBy, togetherOf } from '../../../../../../core/client/portal/tool/kit';
 import type { KnowledgeTableDocument, TablePropertyKind } from '../../document';
@@ -254,8 +254,8 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
           options:
             type === 'selection' || type === 'multipleSelection'
               ? [
-                  { id: 'first', name: 'First', colour: nth(COLOURS, 0) },
-                  { id: 'second', name: 'Second', colour: nth(COLOURS, 1) },
+                  { id: 'first', name: 'First', colour: nth(COLORS, 0) },
+                  { id: 'second', name: 'Second', colour: nth(COLORS, 1) },
                 ]
               : undefined,
         });

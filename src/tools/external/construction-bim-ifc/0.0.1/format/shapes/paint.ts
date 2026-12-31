@@ -1,10 +1,10 @@
-/* The looks of a model: the colour a shape or a material is drawn with. */
+/* The looks of a model: the color a shape or a material is drawn with. */
 import { contextOf } from '../context';
 import type { Entity, Model } from '../model';
 import type { Look } from './shapes';
 import { ref, tidy, word, type Ref } from '../schema/values';
 
-/** A new style of a surface, which says one colour and how much light it lets through. */
+/** A new style of a surface, which says one color and how much light it lets through. */
 export function styleOf(model: Model, { colour, clear }: Look, name: string | null = null): Ref {
   const [red, green, blue] = colour.map(one => tidy(Math.round(one * 1000) / 1000));
   const style = model.create('IfcSurfaceStyle', {
@@ -20,7 +20,7 @@ export function styleOf(model: Model, { colour, clear }: Look, name: string | nu
   });
   return model.schema.name === 'IFC2X3' ? model.create('IfcPresentationStyleAssignment', { Styles: [style] }) : style;
 }
-/** Gives an item of a shape a colour of its own, or takes it away. */
+/** Gives an item of a shape a color of its own, or takes it away. */
 export function paint(model: Model, item: Entity, look: Look | undefined): void {
   for (const styled of model.usersOf(item.id, 'IfcStyledItem')) {
     if (model.one(styled, 'Item') === item) {
@@ -33,7 +33,7 @@ export function paint(model: Model, item: Entity, look: Look | undefined): void 
     model.create('IfcStyledItem', { Item: ref(item.id), Styles: [styleOf(model, look)] });
   }
 }
-/** Gives a material a colour, which every element of it without a colour of its own is drawn in. */
+/** Gives a material a color, which every element of it without a color of its own is drawn in. */
 export function paintMaterial(model: Model, material: Entity, look: Look): void {
   for (const one of model.usersOf(material.id, 'IfcMaterialDefinitionRepresentation')) {
     model.remove(one.id);

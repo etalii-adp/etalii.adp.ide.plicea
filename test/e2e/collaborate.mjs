@@ -1,5 +1,5 @@
 /* Collaborate on a Scribbles document (spec 102, US1 to US3): a host in the online version and two guests, each in a browser
-   context of its own, connected through the tests' signalling relay on the loopback. The guests join within five
+   context of its own, connected through the tests' signaling relay on the loopback. The guests join within five
    seconds and see the drawing as the host has it; pointers, strokes as they grow, selections and finished gestures
    of each are shown at the others and written in the host's document; Undo and Redo take back one's own steps and
    keep another's work. node test/e2e/collaborate.mjs */
@@ -491,7 +491,7 @@ await test('collaborate: ten guests take part at once', async () => {
 
 await test('collaborate: stopping ends it for everyone', async () => {
   await hostPanel();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await cannotAt(ana, 'The host ended the collaboration');
   if (await host.locator('#tabs .co-shared').count()) {
     fail('the tab still says the document is shared');

@@ -58,7 +58,7 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
         type: 'string',
         description: 'Its name: letters, digits and _, starting with a letter, as WallHeight.',
       },
-      value: { type: 'number', description: 'Its value, a length in metres. Give this or a formula.' },
+      value: { type: 'number', description: 'Its value, a length in meters. Give this or a formula.' },
       formula: VALUE.formula,
       plain_number: { type: 'boolean', description: 'True where it is a number and no length, as a count of steps.' },
     },
@@ -139,7 +139,7 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
     'Add a material.',
     {
       name: NAME,
-      colour: { type: 'string', description: 'Its colour as #rrggbb.' },
+      colour: { type: 'string', description: 'Its color as #rrggbb.' },
       transparency: { type: 'number', minimum: 0, maximum: 1, description: 'From 0, solid, to 1, not to be seen.' },
     },
     ['name'],

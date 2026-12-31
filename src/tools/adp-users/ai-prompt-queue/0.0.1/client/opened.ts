@@ -102,7 +102,7 @@ export interface QueuePage {
   together?: Together;
 }
 
-/* the icon, the colour and the name of each state */
+/* the icon, the color and the name of each state */
 export const LOOKS: Record<EntryState, { icon: string; colour: string }> = {
   prepared: { icon: 'clock', colour: 'c-muted' },
   processing: { icon: 'play', colour: 'c-orange' },

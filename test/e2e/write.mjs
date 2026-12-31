@@ -730,19 +730,19 @@ await test('an add, a rename, a move and a delete are each that change in the fi
   }
 });
 
-/* the colour the icon of a row of the Explorer is drawn in */
+/* the color the icon of a row of the Explorer is drawn in */
 const iconOf = (page, name) =>
   row(page, name)
     .locator(':scope > svg.i')
     .evaluate(svg => [...svg.classList].filter(one => one.startsWith('c-')).join(' '));
-const colourIn = async (page, name, colour) => {
+const colorIn = async (page, name, colour) => {
   await row(page, name).click({ button: 'right' });
   await menuItem(page, 'Change Icon').click();
   await page.locator(`.ipick [data-colour="${colour}"]`).click();
   await page.waitForFunction(() => !document.querySelector('.ipick'));
 };
 
-await test('the colour of an icon is one line of the .adp that keeps the icon and nothing else, a second window shows it within a second, the colour of the kind leaves the files as they were, and Undo takes a colour back', async ({
+await test('the color of an icon is one line of the .adp that keeps the icon and nothing else, a second window shows it within a second, the color of the kind leaves the files as they were, and Undo takes a color back', async ({
   another,
   errors,
 }) => {
@@ -770,54 +770,54 @@ await test('the colour of an icon is one line of the .adp that keeps the icon an
         await window.waitForTimeout(25);
       }
     };
-    /* an item that is one file: its colour is in its line of the .adp of its level */
+    /* an item that is one file: its color is in its line of the .adp of its level */
     const ofKind = (await iconOf(page, 'Onboarding guide')).slice(2);
     const other = ofKind === 'orange' ? 'teal' : 'orange';
-    await colourIn(page, 'Onboarding guide', other);
+    await colorIn(page, 'Onboarding guide', other);
     await shows(page, 'Onboarding guide', other);
     await shows(two, 'Onboarding guide', other, SOON);
-    equal(status(clone), [` M ${DOCS}/.adp`], 'what git says changed after the colour of an icon');
+    equal(status(clone), [` M ${DOCS}/.adp`], 'what git says changed after the color of an icon');
     equal(
       changedLines(clone, `${DOCS}/.adp`).map(line => line.replace(/id: \w+/, 'id').replace(/@[\d.]+/, '')),
       [
         '-  - { id, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown }',
         `+  - { id, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown, colour: ${other} }`,
       ],
-      'what the colour of an icon changes in the .adp',
+      'what the color of an icon changes in the .adp',
     );
-    /* a level: its colour is in its own .adp, under its icon */
+    /* a level: its color is in its own .adp, under its icon */
     const ofLevel = (await iconOf(page, 'Documentation')).slice(2);
-    await colourIn(page, 'Documentation', 'purple');
+    await colorIn(page, 'Documentation', 'purple');
     await shows(page, 'Documentation', 'purple');
     await shows(two, 'Documentation', 'purple', SOON);
     equal(
       changedLines(clone, `${DOCS}/.adp`).filter(line => !line.includes('onboarding-guide.md')),
       ['+colour: purple'],
-      'what the colour of the icon of a level changes in its .adp',
+      'what the color of the icon of a level changes in its .adp',
     );
     assert(
       /^icon: book\ncolour: purple$/m.test(await text(clone, `${DOCS}/.adp`)),
-      'The colour of the icon of a level is not under its icon.',
+      'The color of the icon of a level is not under its icon.',
     );
-    /* the colour of the kind takes the line away again: the file is as it was, and so is git */
-    await colourIn(page, 'Documentation', ofLevel);
+    /* the color of the kind takes the line away again: the file is as it was, and so is git */
+    await colorIn(page, 'Documentation', ofLevel);
     await onDisk(clone, `${DOCS}/.adp`, now => !now.includes('colour: purple'));
-    await colourIn(page, 'Onboarding guide', ofKind);
+    await colorIn(page, 'Onboarding guide', ofKind);
     await shows(page, 'Onboarding guide', ofKind);
     await shows(two, 'Onboarding guide', ofKind, SOON);
-    equal(status(clone), [], 'what git says changed once every icon has the colour of its kind again');
-    /* Undo gives the colour back */
+    equal(status(clone), [], 'what git says changed once every icon has the color of its kind again');
+    /* Undo gives the color back */
     await row(page, 'Onboarding guide').click();
     await page.keyboard.press('Control+z');
     await shows(page, 'Onboarding guide', other);
-    equal(status(clone), [` M ${DOCS}/.adp`], 'what git says changed after Undo of the last colour');
+    equal(status(clone), [` M ${DOCS}/.adp`], 'what git says changed after Undo of the last color');
     await page.keyboard.press('Control+z');
     await shows(page, 'Documentation', 'purple');
     await page.keyboard.press('Control+z');
     await shows(page, 'Documentation', ofLevel);
     await page.keyboard.press('Control+z');
     await shows(page, 'Onboarding guide', ofKind);
-    equal(status(clone), [], 'what git says changed after Undo of every colour');
+    equal(status(clone), [], 'what git says changed after Undo of every color');
   } finally {
     await program.stop();
   }

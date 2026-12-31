@@ -172,7 +172,7 @@ examples:
     folder: turn-it-down
     about: When should the music stop? Every answer is wrong for somebody.
     icon: moon
-    parts: [ Mind map, Tension Graph, Causal loops, Timeline ]
+    parts: [ Mind map, Tension graph, Causal loops, Timeline ]
     summary: Knowledge · 1 area, 4 items
     branch: main
   - id: where-was-it
@@ -188,7 +188,7 @@ examples:
     folder: not-the-phone
     about: Should Mia, thirteen, be on social media? Two people, one breakfast table.
     icon: heart
-    parts: [ Values Compass, Mind map, Causal loops, Timeline, Knowledge table ]
+    parts: [ Values compass, Mind map, Causal loops, Timeline, Knowledge table ]
     summary: Knowledge · 1 area, 6 items
     branch: main
   - id: four-years-left
@@ -204,7 +204,7 @@ examples:
     folder: who-lights-the-fuse
     about: Ban fireworks, or not? One question that turns out to be five, and a verdict left open.
     icon: flame
-    parts: [ Tension Graph, Causal loops, Mind map, Timeline, Knowledge table ]
+    parts: [ Tension graph, Causal loops, Mind map, Timeline, Knowledge table ]
     summary: Knowledge · 1 area, 5 items
     branch: main
   - id: partner-or-parasite

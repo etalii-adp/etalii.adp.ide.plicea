@@ -13,7 +13,7 @@ const SHARED = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: 'https://example.test/schemas/shared.json',
   $defs: {
-    colour: { description: 'The colour it is drawn in.', enum: ['blue', 'green', 'red'] },
+    colour: { description: 'The color it is drawn in.', enum: ['blue', 'green', 'red'] },
     part: {
       type: 'object',
       properties: {
@@ -111,7 +111,7 @@ test('a place of a YAML text is offered the keys its mapping lacks, as text of t
   );
   const colour = offered[0];
   assert.equal(colour?.kind, 10);
-  assert.equal(colour.documentation, 'The colour it is drawn in.');
+  assert.equal(colour.documentation, 'The color it is drawn in.');
   assert.deepEqual(colour.textEdit, {
     range: { start: { line: 2, character: 0 }, end: { line: 2, character: 0 } },
     newText: 'colour: ',
@@ -231,7 +231,7 @@ test('a key answers what its schema says it is for, in YAML and in JSON', async 
   assert.equal(yaml?.contents.value, 'What a person calls it.');
   assert.deepEqual(yaml.range, { start: { line: 1, character: 0 }, end: { line: 1, character: 4 } });
   const referred = await described({ as: 'yaml', text: YAML_GOOD, schemas, position: { line: 2, character: 2 } });
-  assert.equal(referred?.contents.value, 'The colour it is drawn in.');
+  assert.equal(referred?.contents.value, 'The color it is drawn in.');
   const json = await described({
     as: 'json',
     text: '{ "kind": "thing", "name": "First" }',

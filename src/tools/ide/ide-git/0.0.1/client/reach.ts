@@ -82,7 +82,7 @@ export const show: PageReach['windows']['show'] = id => {
   page().windows.show(id);
 };
 export const KINDS: Readonly<Record<KindName, KindInfo>> = live(() => page().kinds.of);
-export const iconColour: PageReach['kinds']['colour'] = item => page().kinds.colour(item);
+export const iconColor: PageReach['kinds']['colour'] = item => page().kinds.colour(item);
 export const annotate: PageReach['editors']['annotate'] = (item, on) => {
   page().editors.annotate(item, on);
 };

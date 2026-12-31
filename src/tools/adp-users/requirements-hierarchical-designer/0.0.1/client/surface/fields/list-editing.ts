@@ -26,7 +26,7 @@ export interface ListOperations {
 export const DOCUMENT_TARGET = 'document';
 
 /**
- * A label's list as the table's options editor edits a column's: its members in their colours, and under the setting the
+ * A label's list as the table's options editor edits a column's: its members in their colors, and under the setting the
  * editor reads, how many nodes carry each, which a delete asks about.
  */
 export function listColumn(

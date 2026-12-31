@@ -12,13 +12,13 @@ test('a setting is found where every word that is typed is part of one of the wo
   assert.equal(found('font', ['Font size', 'Appearance']), true);
   assert.equal(found('SIZE font', ['Font size', 'Appearance']), true);
   assert.equal(found('appear', ['Font size', 'Appearance']), true);
-  assert.equal(found('font colour', ['Font size', 'Appearance']), false);
+  assert.equal(found('font color', ['Font size', 'Appearance']), false);
   assert.equal(found('   ', ['Font size']), false);
 });
 
 test('the fields of Collaboration are found by what they are called', () => {
   const words = ['Collaboration', ...COLLABORATION_WORDS];
-  for (const sought of ['collab', 'relay', 'signalling', 'nostr', 'stun', 'turn', 'credential', 'turn server']) {
+  for (const sought of ['collab', 'relay', 'signaling', 'nostr', 'stun', 'turn', 'credential', 'turn server']) {
     assert.equal(found(sought, words), true, `"${sought}" does not find Collaboration`);
   }
   assert.equal(found('theme', words), false);

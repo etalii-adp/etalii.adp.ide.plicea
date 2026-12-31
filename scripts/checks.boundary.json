@@ -9,9 +9,9 @@
       "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/icons",
       "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/menu-icons",
       "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/picker",
-      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/colours",
+      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/colors",
       "src/core/client/ide/main.ts -> src/tools/base/library-designers/code/highlight",
-      "src/core/service/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/colours",
+      "src/core/service/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/colors",
       "src/core/service/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/service/icon-library"
     ]
   }

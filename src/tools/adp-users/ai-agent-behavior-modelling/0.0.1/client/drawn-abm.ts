@@ -28,7 +28,7 @@ import {
   OFFERS,
   WAYS,
   addedFrom,
-  colourOf,
+  colorOf,
   elementOf,
   laidOf,
   laidOut,
@@ -102,7 +102,7 @@ function sheetOf(box: DeepReadonly<AbmBox>, element: string, sheets: Sheets<AbmB
   const look = kindOf(node.kind);
   return {
     icon: look.icon,
-    colour: colourOf(node.kind),
+    colour: colorOf(node.kind),
     title: node.label || keywordOfNode(node),
     subtitle: `${look.menu} · ${FAMILIES[look.family].label.replace(/s$/, '')}`,
     groups: [

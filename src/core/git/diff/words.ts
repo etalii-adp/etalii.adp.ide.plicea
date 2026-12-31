@@ -11,7 +11,7 @@ export interface Piece {
   changed: boolean;
 }
 /* the pieces of a line, where some of it changed and some did not; nothing where all of it is the same, or where none
-   of its words is left, which the colour of the line already says */
+   of its words is left, which the color of the line already says */
 export type Pieces = readonly Piece[];
 
 /* how many words two sides of a change may differ by and still be compared word by word */
@@ -44,7 +44,7 @@ function piecesOf(words: readonly string[], changed: readonly boolean[]): Array<
       }
     }
     /* space alone that changed, with no changed word beside it, is where a line was broken or joined, or spaces
-       that are more or fewer: the colour of the line says that much */
+       that are more or fewer: the color of the line says that much */
     line.forEach((piece, at) => {
       if (piece.changed && blank(piece.text) && !line[at - 1]?.changed && !line[at + 1]?.changed) {
         piece.changed = false;

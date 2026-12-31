@@ -32,7 +32,7 @@
 .mi.open {
   background: var(--sel);
 }
-/* a line with a second, smaller line under its label; the one a menu is for has its icon in the accent colour */
+/* a line with a second, smaller line under its label; the one a menu is for has its icon in the accent color */
 .mi.two {
   height: auto;
   min-height: 26px;

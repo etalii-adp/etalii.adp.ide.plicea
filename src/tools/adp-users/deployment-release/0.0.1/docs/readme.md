@@ -1,6 +1,6 @@
 # Release pipeline
 
-A diagram of how a solution is released: its stages from the artefacts to shifting the traffic, with the gates between them.
+A diagram of how a solution is released: its stages from the artifacts to shifting the traffic, with the gates between them.
 
 ![The stages of Deploy to production, the approval gate marked](release-pipeline.png)
 

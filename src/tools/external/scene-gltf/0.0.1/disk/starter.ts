@@ -1,4 +1,4 @@
-/* What a new glTF model starts with: where a person adds one, a crate of a metre, its buffer inside the file, to show
+/* What a new glTF model starts with: where a person adds one, a crate of a meter, its buffer inside the file, to show
    what the tool is for; where the agent adds one, an empty model, to which it adds nodes and materials. */
 const EMPTY =
   '{\n  "asset": {\n    "version": "2.0",\n    "generator": "Plicea"\n  },\n  "scene": 0,\n  "scenes": [\n    {\n      "name": "Scene"\n    }\n  ]\n}\n';

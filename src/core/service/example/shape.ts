@@ -1,6 +1,6 @@
 /* The shapes of the YAML files of what the example parts of the program's service say around the examples (etalii.adp
    spec 109, research R9), one per file. The build writes what the worker carries of them as modules (gen/) that are
-   checked against these shapes, so a field that is missing or misspelt in a file fails the build. */
+   checked against these shapes, so a field that is missing or misspelled in a file fails the build. */
 
 import type { KindName } from '../../platform/shapes';
 

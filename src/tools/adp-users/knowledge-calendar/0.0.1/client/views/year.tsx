@@ -1,4 +1,4 @@
-/* A year of a calendar: its months, with a mark in the colour of what is there under every day that holds something. A
+/* A year of a calendar: its months, with a mark in the color of what is there under every day that holds something. A
    day opens the day, and the name of a month the month. */
 import type { VNode } from 'preact';
 import { MONTHS, WEEKDAYS, daySaid, dayOf, daysIn, partsOf, weekOf, weekdayOf } from '../../disk/days';

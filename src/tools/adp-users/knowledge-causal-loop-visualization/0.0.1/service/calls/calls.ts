@@ -1,4 +1,4 @@
-/* Generate visualization, for the agent: the page a person's browser saves is written beside the diagram in the project,
+/* Generate Visualization, for the agent: the page a person's browser saves is written beside the diagram in the project,
    as one command, which Undo takes back. */
 import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
 import { readDiagram } from '../../../../knowledge-causal-loop/0.0.1/public';

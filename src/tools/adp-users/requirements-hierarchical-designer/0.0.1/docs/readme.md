@@ -8,7 +8,7 @@ A designer for the requirements of one subject: the parts of the subject as item
 
 - Add items and requirements with the controls at the end of every item, or with Ctrl+Enter on a selected one, and type their titles and descriptions in place.
 - Drag an item or a requirement by its grip to another place, with everything in it, and delete one with the Delete key.
-- Give an entry tags, and a requirement a category and a state, each from a list you can rename, recolour and reorder.
+- Give an entry tags, and a requirement a category and a state, each from a list you can rename, recolor and reorder.
 - Refer to another entry from a description with `#`, and select the reference to go to it.
 - Keep questions, remarks, warnings and ideas about an entry as its assessments, and resolve them.
 - Narrow the page with a query such as `#legal category:functional` and sort the entries, each from its button at the right of the breadcrumbs, and store a query under a name. The status bar says how many requirements show.
@@ -18,7 +18,7 @@ A designer for the requirements of one subject: the parts of the subject as item
 
 ## How it is kept
 
-One Markdown file, `<name>.requirements.md`, that people and agents write together: its first line says what it is, and its entries are bullets with numbers that are never changed or used again (`ITEM-0001`, `REQ-0001`). The colours and order of the lists, what is collapsed, the stored filters and the widths of the columns are in a registration beside it, `<name>.requirements.adp`. Both are the files of the standalone IDE's designer, so a document opens in either.
+One Markdown file, `<name>.requirements.md`, that people and agents write together: its first line says what it is, and its entries are bullets with numbers that are never changed or used again (`ITEM-0001`, `REQ-0001`). The colors and order of the lists, what is collapsed, the stored filters and the widths of the columns are in a registration beside it, `<name>.requirements.adp`. Both are the files of the standalone IDE's designer, so a document opens in either.
 
 ---
 

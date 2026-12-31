@@ -21,11 +21,11 @@ import {
   bandsIn,
   changeBy,
   cm,
-  colourRows,
+  colorRows,
   listed,
 } from '../properties';
 import { dataOf, putAt } from '../../format/compose';
-import { colourOf } from '../../layout/dress';
+import { colorOf } from '../../layout/dress';
 
 /** Draws the bands, texts and data of a report. */
 export abstract class SheetText {
@@ -125,9 +125,9 @@ export abstract class SheetText {
   }
   colour(label: string, keys: readonly string[], name: 'colour' | 'fill' | 'lineColour'): PropRow[] {
     const now = this.look(keys, name);
-    return colourRows(label, now.value, now.differs, this.locked, value => {
-      if (value && !colourOf(value) && this.format.expressions.plain(value) !== undefined) {
-        throw new Error(`"${value}" is no colour. Type a name, as Teal, or a value, as #0d9488.`);
+    return colorRows(label, now.value, now.differs, this.locked, value => {
+      if (value && !colorOf(value) && this.format.expressions.plain(value) !== undefined) {
+        throw new Error(`"${value}" is no color. Type a name, as Teal, or a value, as #0d9488.`);
       }
       this.set(keys, { [name]: value });
     });
@@ -189,7 +189,7 @@ export abstract class SheetText {
         this.tick('Bold', keys, 'bold'),
         this.tick('Italic', keys, 'italic'),
         this.tick('Underline', keys, 'underline'),
-        ...this.colour('Colour', keys, 'colour'),
+        ...this.colour('Color', keys, 'colour'),
         chosen('Alignment', 'align', SIDES(of('align').value)),
         chosen('Upright', 'valign', UPRIGHT(of('valign').value)),
         chosen('Written as', 'format', FORMATS),
@@ -275,7 +275,7 @@ export abstract class SheetText {
       ),
     ];
   }
-  /* the bands of a dial, as from-to in a colour */
+  /* the bands of a dial, as from-to in a color */
   bands(chart: ChartSaid, set: (change: Partial<ChartSaid>) => void): PropRow[] {
     return [
       [

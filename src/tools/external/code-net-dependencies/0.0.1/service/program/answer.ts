@@ -1,4 +1,4 @@
-/* The start of the C# program (analyser.ts), and the shapes of the JSON it writes. */
+/* The start of the C# program (analyzer.ts), and the shapes of the JSON it writes. */
 export const ANSWER = String.raw`// Reads how a C# program is composed, with Roslyn, and writes it as JSON: which types take which others, what is
 // registered for a service, for how long and under which condition, and what could not be read.
 // It compiles nothing to disk, runs nothing of the program and reaches no network.
@@ -25,7 +25,7 @@ public static class Program
 {
     private static string _compiler = "";
 
-    // analyser <folder of the compiler> <folder of dotnet> <root> <item>
+    // analyzer <folder of the compiler> <folder of dotnet> <root> <item>
     public static int Main(string[] args)
     {
         _compiler = args[0];

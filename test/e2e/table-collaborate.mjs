@@ -1,6 +1,6 @@
 /* A knowledge table's rows that are seen to move while they are dragged, and Collaborate on a knowledge table (spec
    102, applied to the knowledge designer): a host in the online version and a guest, each in a browser context of its own,
-   connected through the tests' signalling relay on the loopback. While a row is dragged it is lifted and follows the
+   connected through the tests' signaling relay on the loopback. While a row is dragged it is lifted and follows the
    pointer, and the rows between move aside to open the gap it lands in. The host starts collaborating from the context
    menu of the table; the guest joins and sees the table as the host has it; each sees the row the other picked; a
    title the guest changes and a row the host moves show at the other; the view one shows is its own; Undo of the guest
@@ -212,7 +212,7 @@ await test('table: a title the guest changes shows at the host, and a row the ho
   );
   await (await line(host, start[2])).hover();
   await (await line(host, start[2])).locator('.km-handle').click();
-  await host.locator('body > .menu > .mi', { hasText: 'Move up' }).click();
+  await host.locator('body > .menu > .mi', { hasText: 'Move Up' }).click();
   await until(
     async () =>
       JSON.stringify(await titlesOf(ana)) === JSON.stringify(['Renamed by Ana', start[2], start[1], ...start.slice(3)]),
@@ -258,7 +258,7 @@ await test('table: stopping ends it for the guest', async () => {
   const at = await under(host);
   await host.mouse.click(at.x, at.y, { button: 'right' });
   await host.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest is not told that the collaboration ended',

@@ -22,11 +22,11 @@ import { isPaint, lengthOf } from '../format/style';
 import { said } from '../format/matrix';
 import { linesOf } from '../format/geometry';
 
-/* the colours that are picked with a click; any other is typed */
+/* the colors that are picked with a click; any other is typed */
 const PALETTE: ReadonlyArray<readonly [css: string, name: string]> = [
   ['#111827', 'Black'],
-  ['#6b7280', 'Grey'],
-  ['#d1d5db', 'Light grey'],
+  ['#6b7280', 'Gray'],
+  ['#d1d5db', 'Light gray'],
   ['#ffffff', 'White'],
   ['#dc2626', 'Red'],
   ['#ea580c', 'Orange'],
@@ -49,7 +49,7 @@ const DASHES: readonly Choice[] = [
 ];
 const ANCHORS: readonly Choice[] = [
   ['start', 'Left'],
-  ['middle', 'Centre'],
+  ['middle', 'Center'],
   ['end', 'Right'],
 ];
 const FONTS: readonly Choice[] = [
@@ -85,7 +85,7 @@ function shared(values: readonly string[]): { value: string; differs: boolean } 
   const [first = ''] = values;
   return { value: first, differs: values.some(one => one !== first) };
 }
-/* the rows of a paint: a colour to pick, and any other to type */
+/* the rows of a paint: a color to pick, and any other to type */
 function paintRows(
   label: string,
   property: 'fill' | 'stroke',
@@ -143,7 +143,7 @@ export function lookGroups(
   const setPaint = (property: string, value: string | null): void => {
     run((text, named) => {
       if (value !== null && !isPaint(value)) {
-        throw new Error(`"${value}" is no colour. Type a name, as teal, or a value, as #0d9488.`);
+        throw new Error(`"${value}" is no color. Type a name, as teal, or a value, as #0d9488.`);
       }
       return setStyle(text, named.all(keys), { [property]: value });
     });

@@ -4,9 +4,9 @@
 
    - An element keeps its id through a rename and a move, and its file or folder is renamed, never copied: git sees one
      rename.
-   - A file that is an .adp of its own (a knowledge table) says its id, name, kind, icon and the colour of its icon
+   - A file that is an .adp of its own (a knowledge table) says its id, name, kind, icon and the color of its icon
      itself, as a folder does in its .adp: its entry names its file and nothing else, and a rename, an icon and a
-     colour are written in the file.
+     color are written in the file.
    - A new entry is the last line of its list, and no other line is rewritten.
    - An .adp is written only where the command changes what it holds. The elements of that level nobody entered are
      entered with it then, each under the id it goes by and in the place it shows at, so a window that shows one keeps
@@ -30,7 +30,7 @@ import {
 } from './hierarchy/sheets';
 import { levelOf, nameFree, own } from './hierarchy/add';
 import { present } from '../../platform/present';
-import { iconColours } from '../../symbols';
+import { iconColors } from '../../symbols';
 import { entryKeysOf, entryValueFault } from '../catalogue/entry-keys';
 import { drop } from '../../platform/drop';
 import { Refused } from '../../storage/backend';
@@ -79,16 +79,16 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
   return { label, steps: written(sheet), answer: { message: `Icon saved in ${sheet.path}` } };
 }
 
-/* The colour the icon of an element is drawn in, kept where its icon is: a folder's in its own .adp, a file's in its
-   entry, and that of a file that is an .adp of its own in that file. Without one its icon has the colour of its kind
+/* The color the icon of an element is drawn in, kept where its icon is: a folder's in its own .adp, a file's in its
+   entry, and that of a file that is an .adp of its own in that file. Without one its icon has the color of its kind
    again. */
-export async function setColour(disk: DiskProject, node: Node, colour: string): Promise<Worked<{ message: string }>> {
-  if (colour && !iconColours().includes(colour)) {
-    throw invalid(`An icon cannot be ${colour}. It is one of ${iconColours().join(', ')}.`);
+export async function setColor(disk: DiskProject, node: Node, colour: string): Promise<Worked<{ message: string }>> {
+  if (colour && !iconColors().includes(colour)) {
+    throw invalid(`An icon cannot be ${colour}. It is one of ${iconColors().join(', ')}.`);
   }
   const { found, parent } = own(node);
   untouched(disk, ...filesOf(node));
-  const label = `Change the colour of ${found.name}`;
+  const label = `Change the color of ${found.name}`;
   if (found.own || !parent) {
     const sheet = await ownSheetOf(disk, node);
     if (colour) {
@@ -96,13 +96,13 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
     } else {
       delete sheet.settings.colour;
     }
-    return { label, steps: written(sheet), answer: { message: `Colour saved in ${sheet.path}` } };
+    return { label, steps: written(sheet), answer: { message: `Color saved in ${sheet.path}` } };
   }
   if (found.adp) {
     return {
       label,
       steps: await stamped(disk, node, { colour }),
-      answer: { message: `Colour saved in ${node.path}` },
+      answer: { message: `Color saved in ${node.path}` },
     };
   }
   const sheet = await sheetOf(disk, parent);
@@ -112,11 +112,11 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
   } else {
     delete entry.colour;
   }
-  return { label, steps: written(sheet), answer: { message: `Colour saved in ${sheet.path}` } };
+  return { label, steps: written(sheet), answer: { message: `Color saved in ${sheet.path}` } };
 }
 
 /* The tools added to an element, as the .NET xUnit tests to a solution (Peter, 2026-12-20): the ways they add to its
-   kind show on it alone. Kept where its colour is: a folder's in its own .adp, a file's in its entry. A file that is an
+   kind show on it alone. Kept where its color is: a folder's in its own .adp, a file's in its entry. A file that is an
    .adp of its own takes none. One step of the level's Undo, as every change of an .adp is. */
 export async function setTools(
   disk: DiskProject,

@@ -99,8 +99,8 @@ test('what cannot be done is said in words, and changes nothing', () => {
     /"many" is not a number/,
   );
   assert.throws(
-    () => run(row, 'remove_property', { property: 'Colour' }),
-    /No property is called "Colour"\. The properties are: "Name", "Chance"\./,
+    () => run(row, 'remove_property', { property: 'Color' }),
+    /No property is called "Color"\. The properties are: "Name", "Chance"\./,
   );
   const removed = run(row, 'remove_rows', { rows: ['A'] });
   assert.equal(present(removed.document, 'removed.document').table.rows.length, 0);

@@ -11,7 +11,7 @@ import {
   attributeOf,
   childOf,
   childrenOf,
-  colourOf,
+  colorOf,
   partsOf,
   saidAt,
   under,
@@ -101,7 +101,7 @@ const numberSaid = (said: string | undefined): number | undefined => {
   const value = Number(spoken(said) || Number.NaN);
   return Number.isFinite(value) ? value : undefined;
 };
-/* the bands of colour of a dial: the parts of a meter, or how low and how high a thermometer goes */
+/* the bands of color of a dial: the parts of a meter, or how low and how high a thermometer goes */
 function rangesOf(plot: XmlElement | undefined, seven: boolean): ChartRange[] {
   const rangeOf = (of: XmlElement | undefined, colour: string | undefined, label = ''): ChartRange[] => {
     const [from, to] = [numberSaid(saidAt(of, 'lowExpression')), numberSaid(saidAt(of, 'highExpression'))];
@@ -112,7 +112,7 @@ function rangesOf(plot: XmlElement | undefined, seven: boolean): ChartRange[] {
   const inner = childrenOf(plot, seven ? 'interval' : 'meterInterval').flatMap(one =>
     rangeOf(
       childOf(one, 'dataRange'),
-      colourOf(attributeOf(one, seven ? 'backgroundColor' : 'color')),
+      colorOf(attributeOf(one, seven ? 'backgroundColor' : 'color')),
       attributeOf(one, 'label'),
     ),
   );
@@ -179,8 +179,8 @@ export function chartIn(element: XmlElement): ChartSaid {
     labels: attributeAt(element, paths.labels) === 'true' || (kind === 'pie' && !attributeAt(element, paths.labels)),
     palette: childrenOf(under(element, paths.colours), 'seriesColor')
       .map(one => ({
-        at: Number(attributeOf(one, paths.colourOrder)) || 0,
-        colour: colourOf(attributeOf(one, 'color')) ?? '',
+        at: Number(attributeOf(one, paths.colorOrder)) || 0,
+        colour: colorOf(attributeOf(one, 'color')) ?? '',
       }))
       .sort((a, b) => a.at - b.at)
       .map(one => one.colour)

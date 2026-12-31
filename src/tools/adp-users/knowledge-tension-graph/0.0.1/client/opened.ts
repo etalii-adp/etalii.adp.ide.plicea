@@ -41,7 +41,7 @@ export const viewWith = ({
       View: given => Tension({ ...given, together: togetherOf(host, given.item) }),
       empty: newEmptyFile,
       follow: followElements,
-      offers: [{ title: 'Tension Graph', entries: OFFERS }],
+      offers: [{ title: 'Tension graph', entries: OFFERS }],
       ways: WAYS,
       selection: {
         /* an attempt is no part of the wheel, so that Select All and Delete take no attempt away */

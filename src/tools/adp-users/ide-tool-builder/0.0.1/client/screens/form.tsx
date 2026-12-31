@@ -66,7 +66,7 @@ const About = ({ p: { doc, locked, set, icon } }: { p: BuilderPage }): VNode => 
           <Choose
             value={doc.colour}
             among={colours}
-            label="Colour of the icon"
+            label="Color of the icon"
             locked={locked}
             choose={colour => {
               set({ colour });

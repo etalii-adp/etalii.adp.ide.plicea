@@ -140,7 +140,7 @@ export class Session {
     stop?: AbortSignal,
   ): Promise<Answer> {
     await this.started;
-    /* the person stopped the answer: the agent is told to cancel the turn, and ends it as cancelled */
+    /* the person stopped the answer: the agent is told to cancel the turn, and ends it as canceled */
     const cancel = (): void => {
       this.notify('session/cancel', { sessionId: this.sessionId });
     };

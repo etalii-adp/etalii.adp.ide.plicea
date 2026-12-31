@@ -2,12 +2,12 @@
    drawn with, so that its page.css is never empty. The six pages of the examples have this style sheet as their
    page.css.
 
-   Every colour is one of the custom properties the page tool gives its sheet, with the value of the light theme to fall
+   Every color is one of the custom properties the page tool gives its sheet, with the value of the light theme to fall
    back on: a browser that opens page.html shows the page in those values, and the page tool shows it in the theme of
    the IDE. */
 import type { PageDocument } from '../document';
 
-export const STYLE_SHEET = `/* How this page looks. A colour is a custom property of the tool that shows the page, or else the value after it. */
+export const STYLE_SHEET = `/* How this page looks. A color is a custom property of the tool that shows the page, or else the value after it. */
 * {
   box-sizing: border-box;
 }

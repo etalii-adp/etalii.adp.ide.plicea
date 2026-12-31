@@ -24,7 +24,7 @@ const START = (): Doc => ({
   graph: {
     elements: [
       { id: 'power', name: 'Power supply', x: 0, y: 0, knockout: 25, critical: true },
-      { id: 'dc', name: 'Data centre', x: 220, y: 0, knockout: 25, warning: 75 },
+      { id: 'dc', name: 'Data center', x: 220, y: 0, knockout: 25, warning: 75 },
       { id: 'cooling', name: 'Cooling', x: 0, y: 160, knockout: 25 },
     ],
     dependencies: [
@@ -50,7 +50,7 @@ test('the agent reads a graph from its file, and in words with each state and wh
   );
   assert.match(
     described,
-    /- "Data centre" \(.*warning 75%\): Yellow\. 1 of 2 inputs healthy \(50%\), at most the warning threshold of 75%\.\n {2}- depends on "Power supply" \(dependency d1\)/,
+    /- "Data center" \(.*warning 75%\): Yellow\. 1 of 2 inputs healthy \(50%\), at most the warning threshold of 75%\.\n {2}- depends on "Power supply" \(dependency d1\)/,
   );
   assert.equal(agent.write(doc), writeCascading(doc.identity, doc.graph));
 });
@@ -64,13 +64,13 @@ test('the agent adds an element with its inputs and thresholds, and says what is
   assert.equal(added.knockout, 50);
   assert.equal(added.warning, undefined);
   assert.deepEqual(graph.dependencies[2], { id: nth(graph.dependencies, 2).id, from: 'dc', to: added.id });
-  assert.match(done.said, /Red: "Power supply"\. Yellow: "Data centre"\./);
+  assert.match(done.said, /Red: "Power supply"\. Yellow: "Data center"\./);
 });
 
 test('the agent changes thresholds and critical, takes a warning away, and refuses what is not typed as it says', () => {
   const doc = START();
   const done = run(doc, 'change_element', { element: 'Cooling', critical: true });
-  assert.match(done.said, /Red: "Power supply", "Data centre", "Cooling"\./);
+  assert.match(done.said, /Red: "Power supply", "Data center", "Cooling"\./);
   const off = run(doc, 'change_element', { element: 'dc', no_warning: true, knockout: 0 });
   assert.equal(nth(present(off.document, 'off.document').graph.elements, 1).warning, undefined);
   assert.equal(nth(present(off.document, 'off.document').graph.elements, 1).knockout, 0);
@@ -92,7 +92,7 @@ test('the agent changes thresholds and critical, takes a warning away, and refus
 test('the agent adds, turns and removes dependencies, and refuses one on itself or one twice', () => {
   const doc = START();
   const added = run(doc, 'add_dependency', { from: 'dc', to: 'cooling' });
-  assert.match(added.said, /"Cooling" depends on "Data centre" now/);
+  assert.match(added.said, /"Cooling" depends on "Data center" now/);
   assert.throws(() => run(doc, 'add_dependency', { from: 'dc', to: 'dc' }), /cannot depend on itself/);
   assert.throws(() => run(doc, 'add_dependency', { from: 'power', to: 'dc' }), /already/);
   const turned = run(doc, 'turn_dependency', { dependency: 'd2' });

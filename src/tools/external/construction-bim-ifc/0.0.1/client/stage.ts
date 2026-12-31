@@ -7,7 +7,7 @@ import { lookOfMaterial, materialsOf, shapeOf, type Look } from '../format/shape
 import { normalOf, type Face } from '../format/shapes/solids';
 import type { Vec3 } from '../format/shapes/vectors';
 
-/* what an element is drawn in that no material and no style gives a colour */
+/* what an element is drawn in that no material and no style gives a color */
 const PLAIN: ReadonlyArray<readonly [type: string, look: Look]> = [
   ['IfcSpace', { colour: [0.45, 0.65, 0.95], clear: 0.85 }],
   ['IfcWindow', { colour: [0.62, 0.78, 0.86], clear: 0.5 }],
@@ -80,7 +80,7 @@ export function stageOf({ THREE }: ThreeKit, model: Model, storeys?: ReadonlySet
     }
     const usual = PLAIN.find(([type]) => model.is(entity, type))?.[1] ?? USUAL;
     const isSpace = model.is(entity, 'IfcSpace');
-    /* a style on the shape goes before the colour of the material, and that before what is usual */
+    /* a style on the shape goes before the color of the material, and that before what is usual */
     const made = lookOfMaterial(model, materialsOf(model, entity)[0]) ?? usual;
     const group = new THREE.Group();
     group.name = one.name;

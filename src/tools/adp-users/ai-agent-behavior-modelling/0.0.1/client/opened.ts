@@ -1,4 +1,4 @@
-/* What Agent behavior modelling is made of beside what it draws (opened.tsx): the Toolbox, which offers the eleven kinds
+/* What Agent behavior modeling is made of beside what it draws (opened.tsx): the Toolbox, which offers the eleven kinds
    of node by their family, the ways to work (Select, and Relation to move a node under another by a line drawn from the
    new parent), where a node dropped from the Toolbox goes, the Properties of a node, its context menu and keys, and the
    drag that moves a row and reorders it. Every change is an edit of the Markdown file (format/edit.ts) through the
@@ -29,17 +29,17 @@ import { namesIn } from '../../../../../core/platform/fields';
 /* the room around the tree on its plane */
 export const MARGIN = 40;
 
-/* what a family of node is called, and the colour it is drawn in, as the standalone IDE colours it */
+/* what a family of node is called, and the color it is drawn in, as the standalone IDE colors it */
 export const FAMILIES: Readonly<Record<Family, { label: string; colour: string }>> = {
   composite: { label: 'Composites', colour: 'green' },
   decorator: { label: 'Wrappers', colour: 'yellow' },
   leaf: { label: 'Leaves', colour: 'blue' },
 };
-const FAMILY_COLOURS: Partial<Record<string, string>> = { composite: 'green', decorator: 'yellow' };
-/* the colour a node is filled with: composites green, wrappers yellow, a Check blue, a Do grey, an Ask the user and a
+const FAMILY_COLORS: Partial<Record<string, string>> = { composite: 'green', decorator: 'yellow' };
+/* the color a node is filled with: composites green, wrappers yellow, a Check blue, a Do gray, an Ask the user and a
    Delegate teal */
-export const colourOf = (kind: string): string =>
-  FAMILY_COLOURS[familyOf(kind)] ?? (kind === 'check' ? 'blue' : kind === 'action' ? 'muted' : 'teal');
+export const colorOf = (kind: string): string =>
+  FAMILY_COLORS[familyOf(kind)] ?? (kind === 'check' ? 'blue' : kind === 'action' ? 'muted' : 'teal');
 
 /* the element of a node, as the page names what is selected */
 export const elementOf = (id: string): string => `n.${id}`;
@@ -53,7 +53,7 @@ export const OFFERS: readonly ToolboxGroup[] = namesIn(FAMILIES).map(family => (
     id: one.id,
     label: one.menu,
     icon: one.icon,
-    colour: colourOf(one.id),
+    colour: colorOf(one.id),
   })),
 }));
 

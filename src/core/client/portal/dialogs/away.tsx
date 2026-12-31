@@ -7,7 +7,7 @@ export const Away = ({ why, again, itself }: { why: string; again: () => void; i
     <form
       class="dlg"
       role={alertdialog}
-      aria-labelledby="away-t"
+      aria-labeledby="away-t"
       onSubmit={event => {
         event.preventDefault();
         again();

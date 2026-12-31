@@ -254,7 +254,7 @@ test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
     ['a tie', 'set_note', { staff: 1, at: { bar: 1, index: 3 }, field: 'tie', tie: true }],
     [
       'notes inserted',
-      'insert_notes',
+      'add_notes',
       {
         staff: 1,
         after: { bar: 2, index: 1 },
@@ -277,7 +277,7 @@ test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
     ['lyrics', 'set_lyrics', { staff: 1, verse: 1, words: 'Sing a -- long, sing' }],
     ['a composer', 'set_header', { field: 'composer', value: 'Anon "the elder"' }],
     ['no title', 'set_header', { field: 'title', value: '' }],
-    ['notes at the end', 'insert_notes', { staff: 1, notes: [{ duration: 8 }] }],
+    ['notes at the end', 'add_notes', { staff: 1, notes: [{ duration: 8 }] }],
     ['an instrument', 'add_staff', { instrument: 'Viola', clef: 'alto' }],
     ['a staff', 'set_staff', { staff: 1, instrument: 'Piccolo', short_name: 'Picc.', clef: 'treble_8' }],
     ['a bar', 'set_bar', { staff: 1, bar: 2, key: { tonic: 'e', mode: 'minor' }, time: { beats: 6, unit: 8 } }],

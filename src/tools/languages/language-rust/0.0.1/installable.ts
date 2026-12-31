@@ -22,7 +22,7 @@ export const RUST_ANALYZER: Installable = {
   name: 'rust-analyzer',
   publisher: 'the Rust project',
   version: VERSION,
-  licence: 'MIT or Apache-2.0',
+  license: 'MIT or Apache-2.0',
   from: 'https://rust-analyzer.github.io/book/installation.html',
   systems: {
     'linux-x64': released(

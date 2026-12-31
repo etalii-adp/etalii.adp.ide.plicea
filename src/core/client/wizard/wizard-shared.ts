@@ -13,7 +13,7 @@ export interface Level {
   children: Level[];
 }
 
-/* an icon and the colour it is drawn in */
+/* an icon and the color it is drawn in */
 export interface Drawn {
   icon: string;
   colour: string;

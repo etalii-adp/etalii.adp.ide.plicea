@@ -43,7 +43,7 @@ const nameOf = (item: Item): string =>
   nonEmpty(item.pseudo ? item.name : path(item).split('/').pop()) ?? nonEmpty(item.name) ?? 'project';
 
 /* a person who closes the browser's dialog has chosen not to save, which is no fault */
-const cancelled = (error: unknown): boolean => error instanceof DOMException && error.name === 'AbortError';
+const canceled = (error: unknown): boolean => error instanceof DOMException && error.name === 'AbortError';
 /* a browser that refuses its dialog to a page, as it does once the click that asked for it is too long ago */
 const notAllowed = (error: unknown): boolean =>
   error instanceof DOMException && (error.name === 'SecurityError' || error.name === 'NotAllowedError');
@@ -78,7 +78,7 @@ export async function saveAs(item: Item): Promise<void> {
       await saveFile(owner, under, name);
     }
   } catch (error) {
-    if (cancelled(error)) {
+    if (canceled(error)) {
       return;
     }
     refused(error);

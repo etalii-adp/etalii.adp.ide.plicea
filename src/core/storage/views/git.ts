@@ -131,7 +131,7 @@ export interface Compared {
 /* how a checkout goes on where local changes are in its way: it sets them aside and puts them back, or gives them up */
 export type CheckoutWay = '' | 'smart' | 'force';
 
-/* a file beside the items: its text, what it holds in a few words, and how to colour it where its name does not say */
+/* a file beside the items: its text, what it holds in a few words, and how to color it where its name does not say */
 export interface FileText extends FileState {
   readonly text: string;
   readonly holds: string;

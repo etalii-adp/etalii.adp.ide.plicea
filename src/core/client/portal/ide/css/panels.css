@@ -130,7 +130,7 @@
   max-width: 100%;
   color: var(--muted);
 }
-/* a palette: each colour a small square in that colour, the one that is picked with a ring around it */
+/* a palette: each color a small square in that color, the one that is picked with a ring around it */
 .pr .pswatch {
   flex-wrap: wrap;
   gap: 4px;
@@ -366,7 +366,7 @@
 .sf-f.sf-u {
   padding-left: 46px;
 }
-/* the name stays whole; what is said of it in grey (a RowNote) gives way where the part is narrow */
+/* the name stays whole; what is said of it in gray (a RowNote) gives way where the part is narrow */
 .sf-s > span,
 .sf-f > span {
   flex: none;
@@ -585,7 +585,7 @@ button.tx-g:hover {
 .tx-e.drag {
   background: var(--sel);
 }
-/* an entry with a drawing of its own, in the colour of its name */
+/* an entry with a drawing of its own, in the color of its name */
 .tx-d {
   display: flex;
   flex: none;

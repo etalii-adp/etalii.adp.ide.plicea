@@ -1,4 +1,4 @@
-/* What Autofac registers, what is asked of a container and what is made by hand: a part of the C# program of analyser.ts. */
+/* What Autofac registers, what is asked of a container and what is made by hand: a part of the C# program of analyzer.ts. */
 export const CONTAINERS = String.raw`
     // builder.RegisterType<Planner>().As<IPlanner>().SingleInstance(), as Autofac has it
     private bool Autofac(InvocationExpressionSyntax call, string name, SemanticModel model, Place place)
@@ -106,7 +106,7 @@ export const CONTAINERS = String.raw`
             {
                 continue;
             }
-            foreach (var property in Initialised(made, model).Where(one => gives?.ContainsKey(one.Name) == true || one.Type.TypeKind == TypeKind.Interface))
+            foreach (var property in Initialized(made, model).Where(one => gives?.ContainsKey(one.Name) == true || one.Type.TypeKind == TypeKind.Interface))
             {
                 _byHand.Add((Name(type), property.Name));
             }
@@ -163,7 +163,7 @@ export const CONTAINERS = String.raw`
     }
 
     // the properties that are set where a class is made
-    private static IEnumerable<IPropertySymbol> Initialised(BaseObjectCreationExpressionSyntax made, SemanticModel model) =>
+    private static IEnumerable<IPropertySymbol> Initialized(BaseObjectCreationExpressionSyntax made, SemanticModel model) =>
         (made.Initializer?.Expressions ?? default).OfType<AssignmentExpressionSyntax>().Select(one => model.GetSymbolInfo(one.Left).Symbol).OfType<IPropertySymbol>().Where(one => Matters(one.Type));
 
     // ---- the types ---------------------------------------------------------------------------------------------------

@@ -1,8 +1,8 @@
-/* What a person chooses while the history plays: speed, place, colours and view. */
+/* What a person chooses while the history plays: speed, place, colors and view. */
 import { Scene } from '../../format/scene-class';
-import { type Colours, Types } from '../draw';
+import { type Colors, Types } from '../draw';
 import {
-  type ColouredBy,
+  type ColoredBy,
   type Commit,
   type Course,
   PORTION,
@@ -16,7 +16,7 @@ import { type Asks, BEFORE, LIMITS, type Mode, SLOW, type Says } from '../stage'
 import type { Person, Thing } from '../../format/scene';
 import { type PlaneView, zoomedAround } from '../../../../../../core/client/portal/tool/kit';
 
-/** What a person chooses while the history plays: speed, place, colours and view. */
+/** What a person chooses while the history plays: speed, place, colors and view. */
 export abstract class PlayerControls {
   protected abstract measure(): boolean;
   protected abstract advance(seconds: number): void;
@@ -36,8 +36,8 @@ export abstract class PlayerControls {
   names = true;
   picked: Thing | undefined;
   only: string | undefined;
-  /* what the files are coloured by, and whether it is still being read who changed some of them last */
-  by: ColouredBy = 'type';
+  /* what the files are colored by, and whether it is still being read who changed some of them last */
+  by: ColoredBy = 'type';
   learning = false;
   /* what stands over the left of the picture: what is fitted into view is kept beside it */
   beside = 0;
@@ -58,8 +58,8 @@ export abstract class PlayerControls {
   protected wide = 0;
   protected high = 0;
   protected placed = false;
-  protected colours: Colours | undefined;
-  protected coloursAt = 0;
+  protected colours: Colors | undefined;
+  protected colorsAt = 0;
   private told = 0;
   /* until when the picture is drawn while nothing plays: what stands still is not drawn sixty times a second */
   private awake = 0;
@@ -164,8 +164,8 @@ export abstract class PlayerControls {
     this.mode = mode;
     this.tell();
   }
-  /** Colours the files by something else. */
-  colourBy(by: ColouredBy): void {
+  /** Colors the files by something else. */
+  colorBy(by: ColoredBy): void {
     this.by = by;
     this.only = undefined;
     void this.learn();
@@ -294,7 +294,7 @@ export abstract class PlayerControls {
     this.turnedAt = time;
     if (this.playing) {
       this.advance(seconds);
-    } else if (time > this.awake && !this.scene.moving && time - this.coloursAt < 700) {
+    } else if (time > this.awake && !this.scene.moving && time - this.colorsAt < 700) {
       return;
     }
     this.scene.step(seconds, this.playing && !this.reading);

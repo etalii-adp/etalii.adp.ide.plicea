@@ -100,7 +100,7 @@ test('Undo puts back only the properties that are still as the step left them', 
   let doc = drawing(shape('aaaaaaaaaa'));
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x: 50, fill: 'red' })), 'Change');
   /* the host then turns the same shape blue */
-  doc = make(steps, 'h', doc, drawing(shape('aaaaaaaaaa', { x: 50, fill: 'blue' })), 'Colour');
+  doc = make(steps, 'h', doc, drawing(shape('aaaaaaaaaa', { x: 50, fill: 'blue' })), 'Color');
   doc = take(doc, steps.undo('a', doc));
   assert.deepEqual(lines(doc), lines(drawing(shape('aaaaaaaaaa', { x: 0, fill: 'blue' }))));
 });

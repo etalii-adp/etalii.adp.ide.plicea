@@ -85,9 +85,9 @@ export class ReportTables extends ReportCharts {
     bold: { type: 'boolean', description: 'Whether the letters are bold.' },
     italic: { type: 'boolean', description: 'Whether the letters are slanted.' },
     underline: { type: 'boolean', description: 'Whether the letters are underlined.' },
-    colour: text('The colour of the letters, as #rrggbb, or an expression.', 4000),
+    colour: text('The color of the letters, as #rrggbb, or an expression.', 4000),
     fill: text(
-      'The colour behind it, as #rrggbb, or an expression, so that a cell of a table is coloured by its value; empty for nothing.',
+      'The color behind it, as #rrggbb, or an expression, so that a cell of a table is colored by its value; empty for nothing.',
       4000,
     ),
     align: { type: 'string', enum: SIDES, description: 'Where the words stand across.' },
@@ -97,7 +97,7 @@ export class ReportTables extends ReportCharts {
       description: 'Where the words stand up and down.',
     },
     format: text('How a number or a date is written, as #,##0.0 or yyyy-MM-dd; empty for as it is.', 100),
-    line_colour: text('The colour of its line, as #rrggbb; empty for none.', 200),
+    line_colour: text('The color of its line, as #rrggbb; empty for none.', 200),
     line_width: { type: 'number', minimum: 0, maximum: 50, description: 'How wide its line is, in points.' },
   } as const satisfies Readonly<Record<string, AgentParameter>>;
 
@@ -108,7 +108,7 @@ export class ReportTables extends ReportCharts {
         return value === '' ? null : undefined;
       }
       if (this.expressions.plain(value) !== undefined) {
-        return this.colourArg(value);
+        return this.colorArg(value);
       }
       return this.expressed(undefined, value);
     };

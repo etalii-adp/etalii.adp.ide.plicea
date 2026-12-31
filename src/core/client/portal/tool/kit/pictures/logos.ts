@@ -1,5 +1,5 @@
 /* The marks of the hosting services the set-up of a remote offers (etalii.adp spec 106), by the id hosting.yaml gives
-   each, drawn in the colour of the service; GitHub's takes the colour of the text, which shows in both themes.
+   each, drawn in the color of the service; GitHub's takes the color of the text, which shows in both themes.
    GitHub, GitLab and Bitbucket are from Simple Icons (https://simpleicons.org, CC0-1.0). Azure DevOps is from Devicon
    (https://devicon.dev), under the MIT License: Copyright (c) 2015 konpa. Permission is hereby granted, free of
    charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to

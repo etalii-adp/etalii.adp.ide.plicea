@@ -83,7 +83,7 @@ export const chartFunctions = (agent: ReportRows): ReadonlyArray<AgentFunction<D
   ),
   agent.reading(
     'set_chart',
-    `Changes a chart: its kind, its data, what it shows, its titles, its legend, its scale and its colours. Only what is given changes. ${agent.expressions.about}`,
+    `Changes a chart: its kind, its data, what it shows, its titles, its legend, its scale and its colors. Only what is given changes. ${agent.expressions.about}`,
     {
       chart: ITEM,
       kind: { ...agent.KIND, description: `The kind it becomes: ${agent.format.charts.join(', ')}.` },

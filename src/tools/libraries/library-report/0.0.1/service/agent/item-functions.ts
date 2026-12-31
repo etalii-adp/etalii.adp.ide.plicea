@@ -77,7 +77,7 @@ export const itemFunctions = (agent: ReportRows): ReadonlyArray<AgentFunction<Do
   ),
   fn(
     'set_look',
-    'Sets what texts, cells of tables and shapes look like: letters, colours, lines, and how a number is written. Only what is given changes. An expression as fill colours the cells of a table by their values.',
+    'Sets what texts, cells of tables and shapes look like: letters, colors, lines, and how a number is written. Only what is given changes. An expression as fill colors the cells of a table by their values.',
     { items: ITEMS, ...agent.LOOK },
     ['items'],
     (doc, args) => {
@@ -134,7 +134,7 @@ export const itemFunctions = (agent: ReportRows): ReadonlyArray<AgentFunction<Do
         type: 'string',
         enum: [...LINES, ...ORDERINGS],
         description:
-          'left, centre, right, top, middle or bottom lines them up; across and down put the same room between them; width and height make them as large as the first; front, forward, backward and back order them.',
+          'left, center, right, top, middle or bottom lines them up; across and down put the same room between them; width and height make them as large as the first; front, forward, backward and back order them.',
       },
     },
     ['items', 'how'],

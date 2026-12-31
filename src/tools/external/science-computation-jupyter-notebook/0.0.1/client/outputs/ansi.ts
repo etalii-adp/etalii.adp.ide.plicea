@@ -1,6 +1,6 @@
-/* The colours of a terminal in the text of an output (etalii.adp spec 123, FR-024): a text with ANSI codes as pieces,
-   each with the colours and weight its codes set (the 16 colours as classes of the page's palette, the 256 and the
-   true colours as they are), and every other code left out. Nothing here draws. */
+/* The colors of a terminal in the text of an output (etalii.adp spec 123, FR-024): a text with ANSI codes as pieces,
+   each with the colors and weight its codes set (the 16 colors as classes of the page's palette, the 256 and the
+   true colors as they are), and every other code left out. Nothing here draws. */
 import { present } from '../../../../../../core/platform/present';
 import { ansiCodesOf } from '../../format/ansi';
 
@@ -16,8 +16,8 @@ export interface Piece {
 
 const NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
 
-/* one of the 256 colours: the 16 by their names, the cube and the greys as they are */
-function colour256(n: number): string {
+/* one of the 256 colors: the 16 by their names, the cube and the grays as they are */
+function color256(n: number): string {
   if (n < 8) {
     return present(NAMES[n], 'NAMES[n]');
   }
@@ -83,7 +83,7 @@ export function piecesOf(text: string): Piece[] {
       } else if (code >= 100 && code <= 107) {
         next.bg = `bright-${NAMES[code - 100]}`;
       } else if ((code === 38 || code === 48) && codes[i + 1] === 5) {
-        next[code === 38 ? 'fg' : 'bg'] = colour256(codes[i + 2] ?? 0);
+        next[code === 38 ? 'fg' : 'bg'] = color256(codes[i + 2] ?? 0);
         i += 2;
       } else if ((code === 38 || code === 48) && codes[i + 1] === 2) {
         next[code === 38 ? 'fg' : 'bg'] = `rgb(${codes[i + 2] ?? 0},${codes[i + 3] ?? 0},${codes[i + 4] ?? 0})`;

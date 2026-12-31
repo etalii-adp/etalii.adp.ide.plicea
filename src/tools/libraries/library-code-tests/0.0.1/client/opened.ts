@@ -182,7 +182,7 @@ export function useTests<One extends Test, Result extends Case>(
 export const tookOf = (ms: number): string =>
   ms >= 1000 ? `${(ms / 1000).toFixed(ms >= 10_000 ? 0 : 1)} s` : `${Math.round(ms)} ms`;
 
-/* the mark of what a test came to: its icon, the class of its colour, and what it says */
+/* the mark of what a test came to: its icon, the class of its color, and what it says */
 const MARKS: Readonly<Record<string, readonly [icon: string, cls: string, said: string]>> = {
   passed: ['check', 'c-green', 'Passed'],
   failed: ['x', 'c-red', 'Failed'],

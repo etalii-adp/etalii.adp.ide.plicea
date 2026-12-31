@@ -1,6 +1,6 @@
 /* What the canvas of a project's structure draws inside the document area beside what every diagram shares
    (ide/css/document.css) and a note on a canvas (ide/css/notes.css): an element is its figure with what it says over
-   it, in the colour of its sort, and its anchors show where the pointer is on it. */
+   it, in the color of its sort, and its anchors show where the pointer is on it. */
 .ns {
   --ns: var(--blue);
 }

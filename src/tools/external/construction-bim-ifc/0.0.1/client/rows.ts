@@ -1,4 +1,4 @@
-/* The rows of the Properties: a measure, a place, a name, a choice and a colour. */
+/* The rows of the Properties: a measure, a place, a name, a choice and a color. */
 import {
   choice,
   numbered,
@@ -14,7 +14,7 @@ import { storeysOf } from '../format/elements';
 import { fitsType } from '../format/schema/kinds';
 import type { Entity, Model } from '../format/model';
 import type { Look } from '../format/shapes/shapes';
-import { colourRead, colourSaid, metres, nameOf, typesOf } from '../format/words';
+import { colorRead, colorSaid, metres, nameOf, typesOf } from '../format/words';
 import { change, type Box } from './working';
 
 /* a group that is left out where there is nothing to say */
@@ -169,7 +169,7 @@ export const typeChoice = (
       )
     : undefined;
 };
-/* a colour as #rrggbb, and how far it is seen through */
+/* a color as #rrggbb, and how far it is seen through */
 export function looks(
   making: Making,
   look: Look | undefined,
@@ -179,14 +179,14 @@ export function looks(
   const { locked } = making;
   return [
     [
-      'Colour',
+      'Color',
       {
         ...typed(
-          look ? colourSaid(look) : '',
+          look ? colorSaid(look) : '',
           said => {
-            const read = said.trim() ? colourRead(said, look?.clear ?? 0) : undefined;
+            const read = said.trim() ? colorRead(said, look?.clear ?? 0) : undefined;
             if (said.trim() && !read) {
-              refuse(making, `A colour is written as #rrggbb, and not "${said}".`);
+              refuse(making, `A color is written as #rrggbb, and not "${said}".`);
               return;
             }
             set(read);

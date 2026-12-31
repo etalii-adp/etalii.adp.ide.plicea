@@ -1,5 +1,5 @@
 /* The Visualize view of a causal loop diagram: Save as a page beside the breadcrumbs, over the frame of its flow page,
-   which has colours of its own. */
+   which has colors of its own. */
 .kv-visualized {
   display: flex;
   flex-direction: column;

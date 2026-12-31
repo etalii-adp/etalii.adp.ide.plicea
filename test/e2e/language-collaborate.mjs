@@ -1,7 +1,7 @@
 /* What a language service found, at a guest of a collaboration (etalii.adp spec 126, FR-044): the host shares the
    level that holds an HTML document and has it open as its text, which is when its language service checks it; a tag of it stops closing anything, and the guest's Problems say
    so as the host's do, until the file is put right. Each has a browser context of its own, connected through the
-   tests' signalling relay on the loopback: node test/e2e/language-collaborate.mjs; it needs dist/pages/ and
+   tests' signaling relay on the loopback: node test/e2e/language-collaborate.mjs; it needs dist/pages/ and
    dist/workspace/ (npm run build). */
 import '../git-settings.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -19,7 +19,7 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-/* bypassCSP: the program lets a page reach signalling relays at wss: addresses alone, and the tests' relay on the
+/* bypassCSP: the program lets a page reach signaling relays at wss: addresses alone, and the tests' relay on the
    loopback is a ws: one */
 async function pageOf(errors) {
   const context = await browser.newContext({

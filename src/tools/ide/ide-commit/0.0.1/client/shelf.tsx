@@ -1,6 +1,6 @@
 /* What the Shelf tab of the Commit tool window looks like, as a JetBrains IDE has it: a toolbar, and each shelved
-   change as its name followed in grey by how many files it holds and when it was made, with its files under it, each
-   as its coloured name followed in grey by its folder. What was unshelved or deleted is under "Recently Deleted".
+   change as its name followed in gray by how many files it holds and when it was made, with its files under it, each
+   as its colored name followed in gray by its folder. What was unshelved or deleted is under "Recently Deleted".
    Beside it, what "Unshelve" asks. */
 import type { VNode } from 'preact';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';

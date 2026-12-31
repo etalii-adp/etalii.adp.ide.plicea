@@ -1,4 +1,4 @@
-/* The catalogue's kinds of item: what the kind is called in the files of a project, label, icon, colour, stored form,
+/* The catalogue's kinds of item: what the kind is called in the files of a project, label, icon, color, stored form,
    tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a
    choice from. Each kind is what a tool says of itself, in the tool.ts of its folder under src/tools/adp-users. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
@@ -80,8 +80,8 @@ export const options = once((): Record<string, string[]> => ({
   ...Object.fromEntries(
     TOOLS().flatMap(tool => Object.entries(tool.options ?? {}).map(([name, list]) => [name, [...list]])),
   ),
-  /* the colours a note on a canvas can have; a new note gets the first */
-  'note-colours': ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'],
+  /* the colors a note on a canvas can have; a new note gets the first */
+  'note-colors': ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'],
 }));
 
 /* what a level takes when it does not say: the kinds that say they are taken everywhere */

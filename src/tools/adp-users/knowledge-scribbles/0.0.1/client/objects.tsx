@@ -161,7 +161,7 @@ const ShapeText = ({
   </foreignObject>
 );
 
-/* The text a connection line carries (FR-035): at the middle of its route, wherever its ends are, on the colour of
+/* The text a connection line carries (FR-035): at the middle of its route, wherever its ends are, on the color of
    the surface so that the line does not go through it. */
 const LineText = ({
   line,
@@ -250,7 +250,7 @@ const formed = (form: Stretched, fill: string): VNode => {
 };
 
 /* A primitive as the Toolbox shows it (FR-015): its forms, as large as fits with the proportions it is dropped with,
-   in the colour of the text beside it. What a shape fills is not filled, and what is filled with the line is. */
+   in the color of the text beside it. What a shape fills is not filled, and what is filled with the line is. */
 export const Sketch = (props: { primitive: Primitive }): VNode => {
   const { width, height, primitive } = useSketch(props);
 

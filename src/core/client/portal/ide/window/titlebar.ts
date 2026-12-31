@@ -200,7 +200,7 @@ export function mountTitlebar(): void {
         },
       },
       {
-        label: 'Follow the system',
+        label: 'Follow the System',
         checked: !theme,
         action: () => {
           setTheme(null);

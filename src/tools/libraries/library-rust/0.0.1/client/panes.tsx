@@ -5,7 +5,7 @@ import { Dropdown } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { PROFILES } from '../calls';
+import { PROFILES } from '../service/calls/calls';
 import type { RustActions } from './look';
 import { doingOf } from './runner';
 

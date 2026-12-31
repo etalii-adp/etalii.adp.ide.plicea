@@ -1,4 +1,4 @@
-/* The projects an item is of, each as the compiler sees it: a part of the C# program of analyser.ts. */
+/* The projects an item is of, each as the compiler sees it: a part of the C# program of analyzer.ts. */
 export const SOURCES = String.raw`
 // The projects an item is of, each as the compiler sees it. An item is a folder, a project or a C# file: the projects
 // are those at or below the folder, or else the nearest above it, with the projects they refer to.

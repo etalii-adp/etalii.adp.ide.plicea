@@ -1,4 +1,4 @@
-/* The tasks of a tasks.md, a tick, and Copy prompt (etalii.adp spec 112, contracts/spec-kit-reading.md, sections 4
+/* The tasks of a tasks.md, a tick, and Copy Prompt (etalii.adp spec 112, contracts/spec-kit-reading.md, sections 4
    and 5). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -62,7 +62,7 @@ test('a tick changes the one character in each box and nothing else', () => {
   assert.equal(ticked(TASKS, [9, 7, 0], true), TASKS);
 });
 
-test('Copy prompt names the feature and every task as written, in the order of the file', () => {
+test('Copy Prompt names the feature and every task as written, in the order of the file', () => {
   const { tasks } = readTasks(TASKS);
   assert.equal(
     promptOf('specs/002-second', [nth(tasks, 1)]),

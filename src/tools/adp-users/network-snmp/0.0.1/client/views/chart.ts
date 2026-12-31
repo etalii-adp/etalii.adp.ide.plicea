@@ -5,7 +5,7 @@ import type { Point } from '../../format/ports';
 
 export interface Series {
   readonly name: string;
-  /** which of the colours of the page (view.css) it has: a line keeps its colour whichever others show */
+  /** which of the colors of the page (view.css) it has: a line keeps its color whichever others show */
   readonly tone: 'first' | 'second';
   readonly points: readonly Point[];
 }

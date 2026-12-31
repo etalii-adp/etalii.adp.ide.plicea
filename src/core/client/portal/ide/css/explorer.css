@@ -177,18 +177,18 @@
 .ip-list .ib {
   color: var(--fg);
 }
-.ip-colours {
+.ip-colors {
   display: flex;
   align-items: center;
   gap: 1px;
   padding: 0 2px 0 8px;
 }
-.ip-colours span {
+.ip-colors span {
   flex: 1;
   color: var(--muted);
   font-size: 12px;
 }
-.ip-colours i {
+.ip-colors i {
   width: 12px;
   height: 12px;
   border-radius: 50%;

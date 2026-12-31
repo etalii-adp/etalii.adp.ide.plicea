@@ -18,7 +18,7 @@ import { ConfirmDelete } from './dialogs/confirm-delete.tsx';
 /**
  * A designer document of the hierarchy kind as one page that scrolls from top to bottom, with no tree beside it
  * (DESL section 7.7, FR-006): each item a box with its requirements and then its sub-items to its right, as high as
- * what stands to its right, neighbouring boxes sharing their borders (FR-007). As many levels as fit the page's width
+ * what stands to its right, neighboring boxes sharing their borders (FR-007). As many levels as fit the page's width
  * are shown; an item whose deeper levels do not fit carries a mark, and any item can be made the left edge of the page,
  * with a trail leading back (FR-008). Focus is this component's own state and is never sent.
  *

@@ -34,7 +34,7 @@ export const fabric = (): Promise<typeof Fabric> =>
 /* how much of a JPEG file's picture is kept: hardly anything of it is seen to be gone */
 const QUALITY = 0.92;
 /** A canvas as a file of a format. JPEG and BMP keep nothing of what shows through, which is white in them; a GIF file
-    has 256 colours at most and is a still picture. */
+    has 256 colors at most and is a still picture. */
 export async function savedAs(canvas: HTMLCanvasElement, format: ImageFormat): Promise<Uint8Array> {
   const { width, height } = canvas;
   let from = canvas;

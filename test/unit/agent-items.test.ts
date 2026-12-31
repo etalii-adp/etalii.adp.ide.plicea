@@ -60,16 +60,16 @@ async function group(name: string): Promise<string> {
   return changed[0];
 }
 
-test('an item is given an icon and a colour, and those of its kind again', async () => {
+test('an item is given an icon and a color, and those of its kind again', async () => {
   const item = await group('Looks');
-  assert.match(await read(item), /Icon: that of its kind\nColour: that of its kind/);
+  assert.match(await read(item), /Icon: that of its kind\nColor: that of its kind/);
   const found = (await run('find_icons', { query: 'rocket' })).said;
   const icon = /^- (\S+) /.exec(found)?.[1] ?? '';
   assert.ok(icon, found);
   await run('set_item_look', { item, icon, colour: 'teal' });
-  assert.match(await read(item), new RegExp(`Icon: ${icon}\nColour: teal`));
+  assert.match(await read(item), new RegExp(`Icon: ${icon}\nColor: teal`));
   await undo();
-  assert.match(await read(item), new RegExp(`Icon: ${icon}\nColour: that of its kind`));
+  assert.match(await read(item), new RegExp(`Icon: ${icon}\nColor: that of its kind`));
   await run('set_item_look', { item, icon: '' });
   assert.match(await read(item), /Icon: that of its kind/);
   await wrong('set_item_look', { item, icon: 'no-such-icon' }, /No icon is called/);

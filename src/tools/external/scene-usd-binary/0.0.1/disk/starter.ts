@@ -1,4 +1,4 @@
-/* What a new binary USD scene starts with: a crate of a metre, as a .usdz package written by OpenUSD. Its bytes are
+/* What a new binary USD scene starts with: a crate of a meter, as a .usdz package written by OpenUSD. Its bytes are
    here as base64, as the document of a binary kind is handed over. */
 const CRATE =
   'UEsDBAoAAAAAANutmV2tWcB9TQkAAE0JAAAKABgAY3JhdGUudXNkY4YZFAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBYUi1VU0RDAAgA' +

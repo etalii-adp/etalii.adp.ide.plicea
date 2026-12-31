@@ -1,9 +1,9 @@
-/* A Values Compass, as the catalogue has it. */
+/* A Values compass, as the catalogue has it. */
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'knowledge-values-compass',
-  label: 'Values Compass',
+  label: 'Values compass',
   icon: 'compass',
   colour: 'purple',
   stored: '.adp',

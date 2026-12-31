@@ -18,6 +18,6 @@ export const TREE: ReadonlyArray<[number, number]> = [
   [1, 92],
 ];
 
-/* a text that is on its way: grey lines of the widths a text has, where its lines will be. It is no .code: what reads a
+/* a text that is on its way: gray lines of the widths a text has, where its lines will be. It is no .code: what reads a
    text, a person's walk among them, waits for the text itself */
 export const LINES = [38, 62, 0, 24, 70, 54, 66, 0, 30, 58, 74, 46, 0, 34, 64, 50];

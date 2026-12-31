@@ -10,7 +10,7 @@ import {
   object,
   text,
 } from '../../../../../core/platform/client/reading';
-import { type BuilderDocument, COLOURS, PLACES, shortOf, TOOL_IS, whole } from '../document';
+import { type BuilderDocument, COLORS, PLACES, shortOf, TOOL_IS, whole } from '../document';
 import { PURPOSES } from '../../../../../core/platform/kind/wizard';
 
 /** What keeps the tool from reading a document, or nothing: whatever else is missing is read as what it usually is. */
@@ -102,9 +102,9 @@ export function findingsOf(read: unknown): Finding[] {
     ...(Object.hasOwn(PURPOSES, doc.purpose)
       ? []
       : [`"${doc.purpose}" is no purpose a tool is listed under, which are ${oneOf(Object.keys(PURPOSES))}.`]),
-    ...(COLOURS.some(one => one === doc.colour)
+    ...(COLORS.some(one => one === doc.colour)
       ? []
-      : [`"${doc.colour}" is no colour of an icon, which are ${oneOf(COLOURS)}.`]),
+      : [`"${doc.colour}" is no color of an icon, which are ${oneOf(COLORS)}.`]),
     ...(doc.runsOn.length ? [] : [`It does not say where it runs: ${oneOf(PLACES)}, or both.`]),
     ...appliesFindings(doc),
     ...needFindings(doc),

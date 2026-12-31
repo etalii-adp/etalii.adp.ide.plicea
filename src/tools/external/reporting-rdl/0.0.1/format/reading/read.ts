@@ -10,7 +10,7 @@ import {
   attributeOf,
   childOf,
   childrenOf,
-  colourOf,
+  colorOf,
   saidAt,
   under,
 } from '../../../../../libraries/library-report/0.0.1/public';
@@ -89,7 +89,7 @@ export function chartIn(chart: XmlElement): ChartSaid {
       name: labels[at]?.label ?? attributeOf(one, 'Name') ?? `Series ${at + 1}`,
       values,
       ...(kinds[at] === kind ? {} : { kind: kinds[at] ?? kind }),
-      ...(colour && colourOf(colour) ? { colour } : {}),
+      ...(colour && colorOf(colour) ? { colour } : {}),
     };
   });
   const [across, up] = [axisOf(chart, 'ChartCategoryAxes'), axisOf(chart, 'ChartValueAxes')];
@@ -113,7 +113,7 @@ export function chartIn(chart: XmlElement): ChartSaid {
     labels: all.some(one => saidAt(pointOf(one), 'ChartDataLabel/Visible')?.toLowerCase() === 'true'),
     palette: childrenOf(childOf(chart, 'ChartCustomPaletteColors'), 'ChartCustomPaletteColor')
       .map(one => textOf(one).trim())
-      .filter(one => colourOf(one)),
+      .filter(one => colorOf(one)),
     ranges: [],
   };
 }
@@ -147,7 +147,7 @@ export function dialIn(panel: XmlElement): ChartSaid {
     title: saidAt(panel, 'GaugeLabels/GaugeLabel/Text') ?? '',
     category: '',
     group: '',
-    series: [{ name: 'Value', values: value ? { value } : {}, ...(colour && colourOf(colour) ? { colour } : {}) }],
+    series: [{ name: 'Value', values: value ? { value } : {}, ...(colour && colorOf(colour) ? { colour } : {}) }],
     legend: 'none',
     categoryTitle: '',
     valueTitle: '',
@@ -158,7 +158,7 @@ export function dialIn(panel: XmlElement): ChartSaid {
     palette: [],
     ranges: childrenOf(childOf(found?.scale, 'ScaleRanges'), 'ScaleRange').flatMap(range => {
       const [from, to] = [numberSaid(saidAt(range, 'StartValue/Value')), numberSaid(saidAt(range, 'EndValue/Value'))];
-      const own = colourOf(saidAt(range, 'Style/BackgroundColor'));
+      const own = colorOf(saidAt(range, 'Style/BackgroundColor'));
       return from === undefined || to === undefined ? [] : [{ from, to, ...(own ? { colour: own } : {}) }];
     }),
   };

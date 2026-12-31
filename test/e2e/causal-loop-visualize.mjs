@@ -1,7 +1,7 @@
 /* The visualization of a causal loop diagram (knowledge-causal-loop-visualization): a tool without a kind of its own
    adds Visualize to the ways a causal loop diagram shows in, right of Text and Diagram, while the diagram still opens
    as Diagram. Visualize shows the diagram's flow page in a frame, its title and its loops the diagram's, and the
-   context menu of the diagram's file offers Generate visualization. node test/e2e/causal-loop-visualize.mjs */
+   context menu of the diagram's file offers Generate Visualization. node test/e2e/causal-loop-visualize.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { errorsTo, expand, pageDrawn, row } from './page.mjs';
@@ -49,8 +49,8 @@ try {
   /* the context menu of the diagram's file offers its visualization */
   await row(page, 'Data quality dynamics').click({ button: 'right' });
   const menu = await page.locator('body > .menu').innerText();
-  if (!menu.includes('Generate visualization')) {
-    fail(`the context menu has no Generate visualization: ${menu}`);
+  if (!menu.includes('Generate Visualization')) {
+    fail(`the context menu has no Generate Visualization: ${menu}`);
   }
   await page.keyboard.press('Escape');
 

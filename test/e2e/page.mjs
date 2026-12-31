@@ -187,7 +187,7 @@ export const typeOver = async (field, text, within = 3000) => {
 };
 /* An entry of the Edit menu, chosen once it is in use. Undo and Redo are in use when the page was told that there is
    something to take back or to do again, which is a moment after the change: a menu that was opened before that is
-   closed and opened again, as a person would who found the entry greyed. With caret the text keeps the caret, as when
+   closed and opened again, as a person would who found the entry grayed. With caret the text keeps the caret, as when
    the menu is opened by a key. */
 export const fromEdit = async (page, name, { caret = false, within = 3000 } = {}) => {
   const until = Date.now() + within;

@@ -1,4 +1,4 @@
-/* What a line of the console is made of: the colours of its escape codes and the files it names, each read where the
+/* What a line of the console is made of: the colors of its escape codes and the files it names, each read where the
    compilers, test runners and programs Plicea runs write them. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -39,7 +39,7 @@ test('what only looks like a file is none', () => {
     assert.deepEqual(links(line), [], line);
   }
 });
-test('the colours of a line show, and its other codes do not', () => {
+test('the colors of a line show, and its other codes do not', () => {
   assert.deepEqual(piecesOf('\u001b[31;1mfailed\u001b[0m a\u001b[2K.ts:3'), [
     { text: 'failed', style: 'con-red con-bold' },
     { text: ' a' },

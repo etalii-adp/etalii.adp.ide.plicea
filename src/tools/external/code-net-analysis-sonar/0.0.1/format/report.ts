@@ -1,6 +1,6 @@
 /* What an analysis came to, as the service keeps it for a person and the page and the agent read it: one shape for what
    SonarQube says of the code and what the tests came to. Every path is one from the folder of the solution or project
-   that was analysed, with forward slashes. */
+   that was analyzed, with forward slashes. */
 import type { TestResult } from '../../../../libraries/library-dotnet/0.0.1/public';
 
 /** How bad a finding is, the worst first, in SonarQube's own words. */
@@ -41,7 +41,7 @@ export interface AnalysisFinding {
 }
 
 /** A file of the code and what was measured of it. */
-export interface AnalysedFile {
+export interface AnalyzedFile {
   readonly path: string;
   /* the lines of code in it, without the empty ones and the comments */
   readonly lines: number;
@@ -106,7 +106,7 @@ export interface AnalysisReport {
   readonly folder: string;
   readonly gate: Gate;
   readonly totals: Totals;
-  readonly files: readonly AnalysedFile[];
+  readonly files: readonly AnalyzedFile[];
   readonly findings: readonly AnalysisFinding[];
   /* how many findings SonarQube has, which may be more than are listed */
   readonly found: number;

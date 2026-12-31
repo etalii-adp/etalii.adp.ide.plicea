@@ -255,7 +255,7 @@ export function rollupShows(
 }
 
 /* The relation a row of a table is under another row of it by, among those of the table to itself: the one that
-   nests the rows ("Nest rows by this"); where none does, the one given (a rollup through it); else the one that holds
+   nests the rows ("Nest Rows by This"); where none does, the one given (a rollup through it); else the one that holds
    one row, or the first. */
 function upwardOf(doc: Doc, own: string, given?: Property): Property | undefined {
   const itself = doc.properties.filter(one => one.type === 'relation' && (!one.target || one.target === own));

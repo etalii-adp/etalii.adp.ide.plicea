@@ -1,5 +1,5 @@
 /* What a storey looks like from above, worked out without a page: the lines of each element as a floor plan has them,
-   and where the pointer is taken to while something is drawn. Everything is in metres, x to the right and y up; what
+   and where the pointer is taken to while something is drawn. Everything is in meters, x to the right and y up; what
    draws it (plan.tsx) turns y over. */
 import { elementsOf, type Element } from '../../format/elements';
 import { hostOf, openingBox, openingOf, wallFrame } from '../../format/shapes/frames';
@@ -220,17 +220,17 @@ export function onLine(a: Vec2, b: Vec2, p: Vec2): { at: Vec2; along: number } {
 const toGrid = (value: number, step: number): number => Math.round(Math.round(value / step) * step * 1e4) / 1e4 || 0;
 
 export interface Snapping {
-  /** how far, in metres, something takes the pointer to it */
+  /** how far, in meters, something takes the pointer to it */
   readonly reach: number;
   /** the place the line that is drawn comes from, which it is kept level or upright with */
   readonly from?: Vec2 | undefined;
   /** what is not snapped to: what is dragged itself */
   readonly but?: string | undefined;
-  /** whether nothing takes the pointer but a grid of a centimetre */
+  /** whether nothing takes the pointer but a grid of a centimeter */
   readonly free?: boolean;
 }
 /** Where a point is taken to: a corner or an end that is near, a line that is near, or else the grid of ten
-    centimetres, level or upright with where the line comes from. */
+    centimeters, level or upright with where the line comes from. */
 export function snapped(elements: readonly Element[], p: Vec2, { reach, from, but, free }: Snapping): Vec2 {
   if (free) {
     return [toGrid(p[0], 0.01), toGrid(p[1], 0.01)];

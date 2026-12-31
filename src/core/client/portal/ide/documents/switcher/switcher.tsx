@@ -2,7 +2,7 @@
    where the marked one is in the project. */
 import type { VNode } from 'preact';
 import { ico } from '../../../symbols';
-import { tabColour, tabIcon } from '../document-area-shared';
+import { tabColor, tabIcon } from '../document-area-shared';
 import { lineId, type SwitcherLine } from './switcher-shared';
 
 export const Switcher = ({
@@ -46,7 +46,7 @@ export const Switcher = ({
             choose(i);
           }}
         >
-          <span class="lead">{ico(tabIcon(line.item), tabColour(line.item))}</span>
+          <span class="lead">{ico(tabIcon(line.item), tabColor(line.item))}</span>
           <span class={'switcher-name' + (line.item.vcs ? ' nm v' + line.item.vcs : '')}>{line.item.name}</span>
           {line.where ? <span class="mi-hint">{line.where}</span> : null}
         </div>

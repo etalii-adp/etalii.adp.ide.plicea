@@ -1,5 +1,5 @@
 /* The functions with which the agent works on what a requirement document keeps in the registration beside its file, as a
-   person does in the menus of the page: its lists of tags, categories and states, with the colour of each member and
+   person does in the menus of the page: its lists of tags, categories and states, with the color of each member and
    their order, and its stored filters. A member that is renamed or taken away is so in every entry that has it, as one
    step. They are the operations of the designer (format/operations.ts). */
 import type { AgentContext, AgentDone, AgentFunction } from '../../../../../../core/platform/service/agent';
@@ -8,7 +8,7 @@ import { readBody } from '../../format/read-body';
 import { sameName } from '../../format/body';
 import { apply, FILTER_ID } from '../../format/operations';
 import { LISTS, membersOf, type Member, type Params } from '../../format/members-of';
-import { blockOf, COLOURS, readRegistration, type Registration } from '../../format/registration';
+import { blockOf, COLORS, readRegistration, type Registration } from '../../format/registration';
 import { namesIn } from '../../../../../../core/platform/fields';
 
 type Doc = string;
@@ -88,7 +88,7 @@ function filterNamed(context: AgentContext | undefined, name: string): string {
 }
 
 const LIST = { type: 'string', enum: Object.keys(NAMED), description: 'Which list.' } as const;
-const COLOUR = { type: 'string', enum: COLOURS, description: 'The colour it is shown in.' } as const;
+const COLOR = { type: 'string', enum: COLORS, description: 'The color it is shown in.' } as const;
 const MEMBER = {
   type: 'string',
   minLength: 1,
@@ -101,7 +101,7 @@ const FILTER = { type: 'string', minLength: 1, maxLength: 80, description: 'The 
 export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
     'read_lists',
-    'Reads the lists a person chooses from, in their order: the tags, the categories and the states, each with its colour, and the stored filters with their queries.',
+    'Reads the lists a person chooses from, in their order: the tags, the categories and the states, each with its color, and the stored filters with their queries.',
     {},
     [],
     (document, _args, context) => {
@@ -121,7 +121,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     {
       list: { ...LIST, enum: ['category', 'state'] },
       name: { ...MEMBER, description: 'Its name, one word.' },
-      colour: COLOUR,
+      colour: COLOR,
     },
     ['list', 'name'],
     (document, args, context) => {
@@ -137,12 +137,12 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   agentFunction<Doc>(
     'change_list_member',
-    'Changes a tag, a category or a state of its list: its name, in every entry that has it too, its colour, or its place in the list.',
+    'Changes a tag, a category or a state of its list: its name, in every entry that has it too, its color, or its place in the list.',
     {
       list: LIST,
       name: MEMBER,
       new_name: { ...MEMBER, description: 'What it is called from then on, one word.' },
-      colour: COLOUR,
+      colour: COLOR,
       after: { ...MEMBER, description: 'The member of the list it comes after.' },
       first: { type: 'boolean', description: 'true to put it first in the list.' },
     },
@@ -172,7 +172,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
         steps.push([`rename${operation}`, member.id, { name }]);
       }
       if (!steps.length) {
-        throw new Error('Say what to change: new_name, colour, after or first.');
+        throw new Error('Say what to change: new_name, color, after or first.');
       }
       return changed(document, context, steps, `Changed the ${list} ${member.name}${name ? `, now ${name}` : ''}.`);
     },

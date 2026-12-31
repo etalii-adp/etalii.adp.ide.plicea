@@ -1,6 +1,6 @@
 /* The history of a Git repository as a living picture (Peter, 2026-12-23), after Gource: the files of the repository as a
-   graph of its folders, each file as large as it is and in the colour of its type, and the people who worked on it flying
-   to the files they make, change and take away, in a colour of their own each. It is no film but a view of the document
+   graph of its folders, each file as large as it is and in the color of its type, and the people who worked on it flying
+   to the files they make, change and take away, in a color of their own each. It is no film but a view of the document
    area: below it are the timeline, Play and Pause, how fast time goes, and how the picture is followed.
 
    A person adds it to a Git repository, whichever it is: the project itself, or a link to another repository (Add Tool in

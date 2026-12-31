@@ -2,7 +2,7 @@
    the page and holds nothing. The online version and a clone make the same gestures, so they are written once: a line of
    every route is drawn between shapes, with the anchor points of the shape under the pointer showing and each end on
    the one that is nearest, or loose beside every shape; a line is drawn with what the Properties say it is drawn with
-   next; every type of begin and end, the size, the stroke type, the colour and the route are changed afterwards, for
+   next; every type of begin and end, the size, the stroke type, the color and the route are changed afterwards, for
    one line and for two at once; a shape is moved, turned and scaled with its lines following; an end is dragged loose
    and onto another anchor point, and the bend of a curve is dragged; a shape is deleted, whose line stays with a
    loose end; and a line is copied without its shapes and with them. Where the document is a file, read gives what the
@@ -293,7 +293,7 @@ export async function connects(page, { read } = {}) {
   }
   await panel(page, 'properties');
   await shows('the sheet of the Properties with the line chosen', () => sheetOf(page), 'Line Draws next');
-  if (!same(await rowsOf(page), ['Begin', 'End', 'Stroke type', 'Size', 'Colour', 'Colour value'])) {
+  if (!same(await rowsOf(page), ['Begin', 'End', 'Stroke type', 'Size', 'Color', 'Color value'])) {
     fail(`the sheet of a line that is drawn next has the rows ${JSON.stringify(await rowsOf(page))}`);
   }
   const choices = label => field(page, label).evaluate(list => [...list.options].map(option => option.textContent));
@@ -448,7 +448,7 @@ export async function connects(page, { read } = {}) {
   await field(page, 'End').selectOption('triangle');
   await field(page, 'Stroke type').selectOption('dashed');
   await field(page, 'Size').selectOption('3');
-  await field(page, 'Colour').locator('.sw[data-sw="red"]').click();
+  await field(page, 'Color').locator('.sw[data-sw="red"]').click();
   /* ] makes the line a size wider, as it does a pen */
   await tool.locator('#sc-surface').focus();
   await page.keyboard.press(']');
@@ -499,7 +499,7 @@ export async function connects(page, { read } = {}) {
   }
   await panel(page, 'properties');
   await shows('the sheet of a line between two shapes', () => sheetOf(page), 'Line Between two anchor points');
-  if (!same(await rowsOf(page), ['Route', 'Begin', 'End', 'Stroke type', 'Size', 'Colour', 'Colour value'])) {
+  if (!same(await rowsOf(page), ['Route', 'Begin', 'End', 'Stroke type', 'Size', 'Color', 'Color value'])) {
     fail(`the sheet of a line has the rows ${JSON.stringify(await rowsOf(page))}`);
   }
   if (!same(await choices('Route'), ['Straight', 'Curve', 'Angled', 'Rounded'])) {
@@ -525,17 +525,17 @@ export async function connects(page, { read } = {}) {
   /* both ends stay where they are whatever is drawn at them */
   await on('the ends were changed', straight, 'from', a, 'right');
   await on('the ends were changed', straight, 'to', b, 'left');
-  /* its size, its stroke type and its colour */
+  /* its size, its stroke type and its color */
   before = await text();
   await field(page, 'Size').selectOption('3');
   await looks('another size', straight, 'size', 3);
   await field(page, 'Stroke type').selectOption('dotted');
   await looks('another stroke type', straight, 'dash', 'dotted');
-  await field(page, 'Colour').locator('.sw[data-sw="blue"]').click();
-  await looks('another colour', straight, 'colour', 'var(--blue)');
+  await field(page, 'Color').locator('.sw[data-sw="blue"]').click();
+  await looks('another color', straight, 'colour', 'var(--blue)');
   await filed('the look of a line is changed', straight, 'end: arrow, size: 3, dash: dotted, colour: blue }', before);
   await undo('Change line');
-  await looks('Undo of another colour', straight, 'colour', 'var(--fg)');
+  await looks('Undo of another color', straight, 'colour', 'var(--fg)');
   /* its route, afterwards (FR-020) */
   await field(page, 'Route').selectOption('angled');
   await looks('another route', straight, 'route', 'angled');

@@ -71,7 +71,7 @@ const MOST = 512 * 1024 * 1024;
 /* What carries out a row: git itself, or in a test that is not about git, a runner of the test's own, which is given
    the row by its name and the values that were checked, and answers as git would or refuses as git does. */
 export type GitRunner = (within: string, name: GitRow, values: readonly unknown[]) => Promise<Ran>;
-/* Where the environment names a file with ADP_GIT_TRACE, every start of git is written there with how long it took,
+/* Where the environment names a file with PLICEA_GIT_TRACE, every start of git is written there with how long it took,
    and what the watcher of a repository's state heard and did: for finding out where the time between a change and
    the page showing it goes on a computer where it is long. Nothing is written otherwise. */
 const traceTo = gitTraceSet();

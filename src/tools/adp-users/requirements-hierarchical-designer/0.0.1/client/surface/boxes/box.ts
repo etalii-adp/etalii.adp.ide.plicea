@@ -53,8 +53,8 @@ export function lookOf(label: HierarchySurfaceLabelDefinition): string {
   return `hs-look hs-look-${label.look ?? (label.many ? 'tag' : 'badge')}`;
 }
 
-/** The colour the option list of `label` gives `value`, matched by name as a person types it. */
-export function colourOf(optionLists: readonly SurfaceOptionList[], label: string, value: string): string {
+/** The color the option list of `label` gives `value`, matched by name as a person types it. */
+export function colorOf(optionLists: readonly SurfaceOptionList[], label: string, value: string): string {
   const options = optionLists.find(list => list.label === label)?.options ?? [];
   const wanted = value.toLowerCase();
   return (

@@ -1,5 +1,5 @@
 /* What the outputs a cell left look like (etalii.adp spec 123, FR-024 and FR-025): a stream as a terminal shows it, in
-   red where it is stderr; an error with its name, value and traceback in their colours; a bundle as its richest kind
+   red where it is stderr; an error with its name, value and traceback in their colors; a bundle as its richest kind
    that is drawn here, with a row to switch to another kind it holds. Nothing an output holds runs: HTML is drawn in a
    closed frame that runs no script and loads nothing from the network, SVG as a picture, and JavaScript and widgets as
    their plain text with a line that says why. */
@@ -13,7 +13,7 @@ import { frameStyle, textOf, useBundle, useClosedHtml, POLICY } from './outputs'
 /* what draws a formula, handed in by the editor */
 export type Formula = (latex: string, display: boolean) => ComponentChildren;
 
-/** A text with ANSI codes drawn in its colours. */
+/** A text with ANSI codes drawn in its colors. */
 export const Ansi = ({ text }: { text: string }): VNode => (
   <>
     {piecesOf(text).map((piece, at) => {

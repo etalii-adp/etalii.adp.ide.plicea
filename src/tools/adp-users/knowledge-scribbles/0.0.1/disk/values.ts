@@ -5,7 +5,7 @@
 export const OBJECT_TYPES = ['stroke', 'shape', 'line', 'text'] as const;
 export const PENS = ['pen', 'pencil', 'brush', 'marker', 'highlighter'] as const;
 export const DASHES = ['solid', 'dashed', 'dotted', 'dash-dot'] as const;
-/* the colours of the palette; ink is the colour of text in the theme that shows */
+/* the colors of the palette; ink is the color of text in the theme that shows */
 export const PALETTE = [
   'ink',
   'grey',
@@ -20,8 +20,8 @@ export const PALETTE = [
   'pink',
   'brown',
 ] as const;
-/* a colour that is none of the palette: its value, drawn as chosen in both themes */
-export const COLOUR_VALUE = /^#[0-9a-f]{6}$/;
+/* a color that is none of the palette: its value, drawn as chosen in both themes */
+export const COLOR_VALUE = /^#[0-9a-f]{6}$/;
 export const NO_FILL = 'none';
 export const ROUTES = ['straight', 'curve', 'angled', 'rounded'] as const;
 export const LINE_ENDS = ['none', 'arrow', 'open-arrow', 'triangle', 'dot', 'diamond', 'bar'] as const;

@@ -55,7 +55,7 @@ export function typeSheet(making: Making, entity: Entity): PropSheet {
     ],
   };
 }
-/** The Properties of a material: its name and its colour. */
+/** The Properties of a material: its name and its color. */
 export function materialSheet(making: Making, entity: Entity): PropSheet {
   const { model, locked, sheets } = making;
   const uses = elementsOf(model).filter(one => materialsOf(model, model.get(one.id)).includes(entity)).length;
@@ -74,7 +74,7 @@ export function materialSheet(making: Making, entity: Entity): PropSheet {
             to => {
               if (to) {
                 does(making, edit => {
-                  edit.colourMaterial(entity.id, to);
+                  edit.colorMaterial(entity.id, to);
                 });
               }
             },

@@ -37,8 +37,8 @@ export interface Applies {
   adopts?: boolean;
 }
 
-/** The colours an icon of Plicea can have. */
-export const COLOURS = ['blue', 'green', 'red', 'yellow', 'purple', 'orange', 'teal', 'muted'] as const;
+/** The colors an icon of Plicea can have. */
+export const COLORS = ['blue', 'green', 'red', 'yellow', 'purple', 'orange', 'teal', 'muted'] as const;
 /** Where a tool can run. */
 export const PLACES = ['web', 'local'] as const satisfies readonly ToolPlace[];
 

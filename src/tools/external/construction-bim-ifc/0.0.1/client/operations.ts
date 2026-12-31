@@ -17,7 +17,7 @@ import { ignored } from '../../../../../core/log';
 export interface Showing {
   storey: string | undefined;
   readonly types: Map<KindName, string>;
-  /** where a place of the page is on the plan, in metres; nothing beside the plan */
+  /** where a place of the page is on the plan, in meters; nothing beside the plan */
   onPlan: ((x: number, y: number) => Vec2 | undefined) | undefined;
 }
 const showings = new Map<string, Showing>();
@@ -33,7 +33,7 @@ export function showingOf(item: string): Showing {
 /** The kind an entry of the Toolbox makes; nothing for one that makes no element. */
 export const kindIn = (entry: string): KindName | undefined =>
   entry === 'gable' ? 'roof' : KIND_NAMES.find(one => one === entry);
-/** How far from a wall a door or a window still finds it, in metres. */
+/** How far from a wall a door or a window still finds it, in meters. */
 export const REACH = 0.6;
 
 /** The types of a model that fit what an entry makes. */
@@ -155,7 +155,7 @@ export function addType(edit: Edit, picked: readonly string[]): string {
   }
   return id;
 }
-/** Adds a material with a colour, and makes what is selected of it. */
+/** Adds a material with a color, and makes what is selected of it. */
 export function addMaterial(edit: Edit, picked: readonly string[]): string {
   const { model } = edit;
   const names = model.all('IfcMaterial').map(one => model.words(one, 'Name'));
@@ -169,7 +169,7 @@ export function addMaterial(edit: Edit, picked: readonly string[]): string {
   }
   return id;
 }
-/** Adds a parameter of one metre. */
+/** Adds a parameter of one meter. */
 export function addParameter(edit: Edit): string {
   const name = freeName(
     parametersOf(edit.model).map(one => one.name),

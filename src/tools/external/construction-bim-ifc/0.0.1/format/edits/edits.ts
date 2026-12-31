@@ -1,7 +1,7 @@
 /* Everything that can be changed of a model, the same for a person and for the agent: elements are made, given measures,
    moved, turned and removed; storeys, types, materials, parameters and properties are kept. After each change the
    measures that follow a formula are worked out again, and the walls that meet at a corner are cut to fit. Lengths are
-   metres and angles degrees. What cannot be done is thrown, in words. */
+   meters and angles degrees. What cannot be done is thrown, in words. */
 import { mitred, square } from '../shapes/corners';
 import { EditPlaces } from './edit-places';
 import { elementOf, isShown, storeysOf } from '../elements';

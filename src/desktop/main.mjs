@@ -169,7 +169,7 @@ function isOwn(url) {
 
 /* On Windows and Linux the window has no title bar of its own: Plicea's own header is the title bar, as in IntelliJ,
    with the system's window buttons drawn over its right end (Window Controls Overlay). The header's empty space moves
-   the window, a double click on it maximises it, and snapping is the system's. macOS keeps its title bar, since its
+   the window, a double click on it maximizes it, and snapping is the system's. macOS keeps its title bar, since its
    window buttons would sit on the left end of the header, where its menus are. */
 const OVERLAY = process.platform === 'win32' || process.platform === 'linux';
 /* the height of the window buttons: the header of the IDE is 40 pixels with its border at the bottom */
@@ -230,7 +230,7 @@ function createWindow() {
   });
 }
 
-/* the window buttons take the colours of the header under them, in either theme (preload.cjs says them) */
+/* the window buttons take the colors of the header under them, in either theme (preload.cjs says them) */
 ipcMain.on('plicea:colours', (event, colours) => {
   const owner = BrowserWindow.fromWebContents(event.sender);
   const hex = /^#[0-9a-f]{6}$/i;

@@ -12,7 +12,7 @@ export const PENS = ['pen', 'pencil', 'brush', 'marker', 'highlighter'] as const
 export type ScribblesPen = (typeof PENS)[number];
 export const DASHES = ['solid', 'dashed', 'dotted', 'dash-dot'] as const;
 export type ScribblesDash = (typeof DASHES)[number];
-/* the colours of the palette; ink is the colour of text in the theme that shows */
+/* the colors of the palette; ink is the color of text in the theme that shows */
 export const PALETTE = [
   'ink',
   'grey',
@@ -27,8 +27,8 @@ export const PALETTE = [
   'pink',
   'brown',
 ] as const;
-/* a colour that is none of the palette: its value, drawn as chosen in both themes */
-export const COLOUR_VALUE = /^#[0-9a-f]{6}$/;
+/* a color that is none of the palette: its value, drawn as chosen in both themes */
+export const COLOR_VALUE = /^#[0-9a-f]{6}$/;
 export const NO_FILL = 'none';
 /* the routes a connection line can take, and what can be drawn at its ends */
 export { LINE_ENDS, ROUTES };
@@ -91,7 +91,7 @@ export interface ScribblesWords {
   weight?: ScribblesWeight;
   italic?: true;
   align?: ScribblesAlign;
-  /* the colour of a shape's and a line's own text; a label and a memo have it as their colour */
+  /* the color of a shape's and a line's own text; a label and a memo have it as their color */
   textColour?: string;
 }
 export interface ScribblesStroke extends Placed, Boxed {

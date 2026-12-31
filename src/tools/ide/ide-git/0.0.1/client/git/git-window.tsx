@@ -13,7 +13,7 @@ import { type Item, RowNote, Sash, Tab, TabStrip, pressKeys } from '../../../../
 import type { VNode } from 'preact';
 import { Ref } from './ref.tsx';
 import { ico } from '../../../../ide-symbols/0.0.1/client/public';
-import { KINDS, iconColour } from '../reach';
+import { KINDS, iconColor } from '../reach';
 import { nonEmpty, present } from '../../../../../../core/platform/present';
 
 /* filters are what the three filter buttons say; head is the row of what is checked out, more says that the log goes
@@ -256,7 +256,7 @@ export const Git = ({
                 <div>
                   {ico(
                     nonEmpty(node.icon) ?? present(KINDS[node.kind], 'KINDS[node.kind]').icon,
-                    'c-' + iconColour(node),
+                    'c-' + iconColor(node),
                   )}
                   <span class={'nm v' + vcs}>{node.name}</span>
                 </div>

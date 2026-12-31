@@ -4,7 +4,7 @@
    and the changes of several people are told apart while the diagram is shared (spec 102). The order of the nodes of a
    column is their order in the list of nodes. The agent changes a diagram with these as a person does, so nothing here
    reads a page. The words a refusal and a finding say are those of the standalone host's Sankey diagram. */
-import type { FlowColour, SankeyDocument, SankeyFlow, SankeyNode } from '../document';
+import type { FlowColor, SankeyDocument, SankeyFlow, SankeyNode } from '../document';
 import type { DeepReadonly, Point } from '../../../../../core/platform/shapes';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { columnAt, drawnOf, laidOut, valueOf } from './arranging/layout';
@@ -16,7 +16,7 @@ export type Read = DeepReadonly<SankeyDocument>;
 
 /* the version of the form this tool reads and writes */
 export const VERSION = 1;
-/* the words of the palette, in the order the Properties offer them, each with the colour it is drawn in */
+/* the words of the palette, in the order the Properties offer them, each with the color it is drawn in */
 export const PALETTE: Readonly<Record<string, string>> = {
   grey: 'var(--muted)',
   slate: 'color-mix(in srgb, var(--blue) 55%, var(--muted))',
@@ -31,30 +31,29 @@ export const PALETTE: Readonly<Record<string, string>> = {
   pink: 'var(--pink)',
   brown: 'var(--brown)',
 };
-export const COLOURS = Object.keys(PALETTE);
-/* what a node that states no colour is drawn in */
-export const DEFAULT_COLOUR = 'grey';
-export const FLOW_COLOURS: readonly FlowColour[] = ['target', 'source'];
+export const COLORS = Object.keys(PALETTE);
+/* what a node that states no color is drawn in */
+export const DEFAULT_COLOR = 'grey';
+export const FLOW_COLORS: readonly FlowColor[] = ['target', 'source'];
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 export const isHex = (colour: string): boolean => HEX.test(colour);
-/* whether a colour is one this diagram draws: a word of the palette, #rgb or #rrggbb, or none */
-export const isColour = (colour: string | undefined): boolean =>
+/* whether a color is one this diagram draws: a word of the palette, #rgb or #rrggbb, or none */
+export const isColor = (colour: string | undefined): boolean =>
   !colour || Object.hasOwn(PALETTE, colour) || isHex(colour);
-/* the colour a style draws a word or a hex in; the fallback's where it is no colour this diagram knows */
-export const paintOf = (colour: string | undefined, fallback = DEFAULT_COLOUR): string =>
+/* the color a style draws a word or a hex in; the fallback's where it is no color this diagram knows */
+export const paintOf = (colour: string | undefined, fallback = DEFAULT_COLOR): string =>
   colour && Object.hasOwn(PALETTE, colour)
     ? present(PALETTE[colour], 'PALETTE[colour]')
     : colour && isHex(colour)
       ? colour.toLowerCase()
-      : (PALETTE[fallback] ??
-        (isHex(fallback) ? fallback : present(PALETTE[DEFAULT_COLOUR], 'PALETTE[DEFAULT_COLOUR]')));
-/* whose colour the flows of a diagram take that state none */
-export const flowColourOf = (doc: Read): FlowColour => (doc['flow-color'] === 'source' ? 'source' : 'target');
-/* the colour a flow is drawn in: its own, or that of the end the diagram names */
+      : (PALETTE[fallback] ?? (isHex(fallback) ? fallback : present(PALETTE[DEFAULT_COLOR], 'PALETTE[DEFAULT_COLOR]')));
+/* whose color the flows of a diagram take that state none */
+export const flowColorOf = (doc: Read): FlowColor => (doc['flow-color'] === 'source' ? 'source' : 'target');
+/* the color a flow is drawn in: its own, or that of the end the diagram names */
 export function flowPaint(doc: Read, flow: DeepReadonly<SankeyFlow>): string {
-  const end = doc.nodes[nodeOf(doc, flowColourOf(doc) === 'source' ? flow.from : flow.to)];
-  const endColour = end?.color && isColour(end.color) ? end.color : DEFAULT_COLOUR;
-  return paintOf(flow.color, endColour);
+  const end = doc.nodes[nodeOf(doc, flowColorOf(doc) === 'source' ? flow.from : flow.to)];
+  const endColor = end?.color && isColor(end.color) ? end.color : DEFAULT_COLOR;
+  return paintOf(flow.color, endColor);
 }
 
 /* A value as a reader reads it, thousands grouped and at most two decimals, written into a format, in which {value}

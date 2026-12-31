@@ -9,7 +9,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'adds' },
     examples: [
       { kind: 'point', places: [5.12, 52.09], name: 'Utrecht Centraal' },
-      { kind: 'area', places: [5.1, 52.08, 5.13, 52.08, 5.13, 52.1], name: 'Centre' },
+      { kind: 'area', places: [5.1, 52.08, 5.13, 52.08, 5.13, 52.1], name: 'Center' },
     ],
   },
   import_features: {

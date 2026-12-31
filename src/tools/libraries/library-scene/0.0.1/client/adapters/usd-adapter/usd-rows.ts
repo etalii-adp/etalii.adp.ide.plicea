@@ -144,7 +144,7 @@ function parentFor(layer: UsdLayer, picked: readonly string[]): string {
   return chosen && layer.byPath.has(`/${chosen}`) ? `/${chosen}` : '';
 }
 
-/** A material with a preview surface of a colour, as the lines of a new prim cannot say it: added as text under a parent. */
+/** A material with a preview surface of a color, as the lines of a new prim cannot say it: added as text under a parent. */
 function addMaterial(text: string, parent: string, name: string): Edited {
   const made = addPrim(text, parent, { type: 'Material', name });
   const path = made.paths[0] ?? '';

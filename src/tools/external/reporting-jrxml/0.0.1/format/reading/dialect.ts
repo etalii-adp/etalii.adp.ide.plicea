@@ -147,9 +147,9 @@ export interface ChartPaths {
   /* the name a series has in the data; empty where there is only one, in the data itself */
   readonly series: string;
   readonly plot: string;
-  /* where the colours of the series stand, and the attributes of the order and the way it lies */
+  /* where the colors of the series stand, and the attributes of the order and the way it lies */
   readonly colours: string;
-  readonly colourOrder: string;
+  readonly colorOrder: string;
   readonly acrossTitle: string;
   readonly upTitle: string;
   readonly acrossFormat: Slot;
@@ -178,7 +178,7 @@ export function chartPaths(element: XmlElement, type = chartTypeOf(element)): Ch
       series: form.series ? 'series' : '',
       plot,
       colours: plot,
-      colourOrder: 'order',
+      colorOrder: 'order',
       acrossTitle: `${plot}/${inSeven(across)}LabelExpression`,
       upTitle: `${plot}/${inSeven(up)}LabelExpression`,
       acrossFormat: [plot, `${inSeven(across)}TickLabelMask`],
@@ -200,7 +200,7 @@ export function chartPaths(element: XmlElement, type = chartTypeOf(element)): Ch
     series: form.series,
     plot,
     colours: `${plot}/plot`,
-    colourOrder: 'seriesOrder',
+    colorOrder: 'seriesOrder',
     acrossTitle: `${plot}/${across}LabelExpression`,
     upTitle: `${plot}/${up}LabelExpression`,
     acrossFormat: [`${plot}/${across}Format/axisFormat`, 'tickLabelMask'],

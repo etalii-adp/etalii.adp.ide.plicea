@@ -304,17 +304,17 @@ await test('a story of a scene plays its shots through their cameras, with capti
   await quiet(page);
 });
 
-await test('a material of a scene reads its colour from a picture, or is a colour alone', async page => {
+await test('a material of a scene reads its color from a picture, or is a color alone', async page => {
   await open(page, 'Riverside substation');
   const picture = part(page, '/Substation/Looks/Gravel/Picture');
   await picture.waitFor();
   await part(page, '/Substation/Looks/Gravel').click();
-  await valued(page, 'Colour picture', './textures/gravel.png', 'the Properties do not name the picture of the gravel');
-  await type(page, 'Colour picture', '');
+  await valued(page, 'Color picture', './textures/gravel.png', 'the Properties do not name the picture of the gravel');
+  await type(page, 'Color picture', '');
   await until(page, async () => (await picture.count()) === 0, 'the picture is not taken away');
   await part(page, '/Substation/Looks/Gravel').click();
-  await valued(page, 'Colour picture', '', 'the material is still said to have a picture');
-  await type(page, 'Colour picture', './textures/gravel.png');
+  await valued(page, 'Color picture', '', 'the material is still said to have a picture');
+  await type(page, 'Color picture', './textures/gravel.png');
   await picture.waitFor();
   await part(page, '/Substation/Looks/Gravel/Coordinates').waitFor();
 });
@@ -330,16 +330,16 @@ await test('a material of a glTF model is changed, and its animation is played',
   await part(page, 'materials/0').click();
   await part(page, 'materials/1').click();
   await valued(page, 'Roughness', '0.2', 'the material is not as it was set');
-  /* a picture for its colour is an image of the model from then on */
+  /* a picture for its color is an image of the model from then on */
   await tab(page, 'Textures');
   const pictures = await parts(page).count();
   await tab(page, 'Materials');
   await part(page, 'materials/1').click();
-  await valued(page, 'Colour picture', '', 'the material is said to have a picture');
-  await type(page, 'Colour picture', 'brushed-steel.png');
+  await valued(page, 'Color picture', '', 'the material is said to have a picture');
+  await type(page, 'Color picture', 'brushed-steel.png');
   await part(page, 'materials/0').click();
   await part(page, 'materials/1').click();
-  await valued(page, 'Colour picture', 'brushed-steel.png', 'the material does not keep its picture');
+  await valued(page, 'Color picture', 'brushed-steel.png', 'the material does not keep its picture');
   await tab(page, 'Textures');
   await until(page, async () => (await parts(page).count()) === pictures + 1, 'the picture is no image of the model');
   const moment = page.locator('#doc .scene-moment');

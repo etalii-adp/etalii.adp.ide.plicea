@@ -55,7 +55,7 @@ import { boundsOf, shapeAt, under } from '../format/geometry';
 import { type Left, type Pens, type Selects, type Texts, type Together, viewWith } from './opened/view-with';
 import { useLayers } from './opened/use-layers';
 import { useScribbles } from './opened/use-scribbles';
-import { colourOf } from './objects/letters';
+import { colorOf } from './objects/letters';
 import { Anchors, Ends, Framed } from './opened/framed.tsx';
 import { CLICK, LIMITS, reachOf } from './opened';
 import { MEMO, SELECT } from './ways';
@@ -64,7 +64,7 @@ import { LinkIcon } from '../../../../ide/ide-links/0.0.1/client/public';
 import { nonZero, nth } from '../../../../../core/platform/present';
 
 /* What the others are doing on the drawing (FR-014 to FR-016): the object each is drawing, faint, the frame of what
-   each has selected, and each pointer with its name, in the colour of its avatar. */
+   each has selected, and each pointer with its name, in the color of its avatar. */
 const Others = ({
   others,
   objects,
@@ -309,7 +309,7 @@ export const Scribbles = (
               ref={live}
               id="sc-live"
               fill="none"
-              stroke={look ? colourOf(look.colour) : 'none'}
+              stroke={look ? colorOf(look.colour) : 'none'}
               stroke-width={wide}
               stroke-linecap={pens?.ends ?? 'round'}
               stroke-linejoin="round"

@@ -7,7 +7,7 @@ import { metres } from '../../format/words';
 import { spanOf, type Drawn, type wallNear } from './floor';
 import type { Handle, PlanLooks } from './plan-looks';
 
-/* how far the plan is zoomed out and in, in pixels a metre */
+/* how far the plan is zoomed out and in, in pixels a meter */
 export const LIMITS = { least: 0.2, most: 2000 };
 /* how near the pointer is to something for it to be taken there, in pixels */
 export const NEAR = 10;
@@ -45,7 +45,7 @@ export function ghostOf(entry: string, kind: KindName, at: Vec2): Vec2[] {
     [x + from, y + half],
   ];
 }
-/* the steps of the grid in metres, each with the number of steps from one strong line to the next */
+/* the steps of the grid in meters, each with the number of steps from one strong line to the next */
 const STEPS = [
   { step: 0.1, every: 10 },
   { step: 0.5, every: 2 },

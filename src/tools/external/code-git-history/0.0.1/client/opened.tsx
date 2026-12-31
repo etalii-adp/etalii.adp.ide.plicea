@@ -6,7 +6,7 @@ import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit'
 import { Dropdown, StatusNote } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { SPEEDS } from '../format/history';
-import { BARS, COLOURED, type HistoryView, type Legend as LegendOf } from './opened';
+import { BARS, COLORED, type HistoryView, type Legend as LegendOf } from './opened';
 import { useHistory } from './use-history';
 import { viewWith } from './view-with';
 import { MODES } from './stage';
@@ -14,14 +14,14 @@ import { MODES } from './stage';
 const Legend = ({ of, legend }: { of: HistoryView; legend: LegendOf }): VNode => (
   <div class="gh-legend">
     <Dropdown
-      aria-label="Colour files by"
-      title="What the files are coloured by"
+      aria-label="Color files by"
+      title="What the files are colored by"
       value={of.by}
       onChange={event => {
-        of.colourBy(event.currentTarget.value === 'person' ? 'person' : 'type');
+        of.colorBy(event.currentTarget.value === 'person' ? 'person' : 'type');
       }}
     >
-      {COLOURED.map(({ by, label }) => (
+      {COLORED.map(({ by, label }) => (
         <option key={by} value={by}>
           {label}
         </option>

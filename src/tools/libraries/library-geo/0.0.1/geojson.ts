@@ -16,7 +16,7 @@ export interface FeatureMark {
   readonly height: number;
   readonly anchor: { readonly x: number; readonly y: number };
   /* the box of what the mark is of itself in the picture, without what is written beside it (a military symbol's
-     modifiers), which its name is centred across; the whole picture where it is not said */
+     modifiers), which its name is centered across; the whole picture where it is not said */
   readonly body?: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
   /* what the mark stands for, as the name of a military symbol, said when it is pointed at */
   readonly said?: string;
@@ -34,7 +34,7 @@ export interface GeoFeature {
   figure?: readonly FigurePart[];
 }
 /* A part of what a line or an area is drawn as (GeoFeature.figure), as mil-sym-ts draws a tactical graphic: a line or an
-   area of places on the map, in its own colour, width, dashes and fill where it says them; a text, as a graphic's
+   area of places on the map, in its own color, width, dashes and fill where it says them; a text, as a graphic's
    modifiers and its letters are written (the M of a minefield, ENY); and a picture, as the mines inside a minefield are
    drawn. A text and a picture are as large at every zoom, at a place with an offset in pixels and turned by an angle in
    degrees; a picture is an image, so nothing in it runs. */
@@ -54,9 +54,9 @@ export type FigurePart =
       readonly text: string;
       readonly colour?: string | undefined;
       readonly size?: number | undefined;
-      /* where the text stands to its place: begins, is centred on or ends at it (middle where not said) */
+      /* where the text stands to its place: begins, is centered on or ends at it (middle where not said) */
       readonly align?: 'start' | 'middle' | 'end';
-      /* the colour of the outline that keeps it readable on any ground */
+      /* the color of the outline that keeps it readable on any ground */
       readonly outline?: string | undefined;
       readonly dx?: number;
       readonly dy?: number;

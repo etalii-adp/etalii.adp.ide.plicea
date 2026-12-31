@@ -1,5 +1,5 @@
 /* Collaborate on a Spec Kit item (spec 102, applied to etalii.adp spec 112): a host and a guest, each in a browser
-   context of its own, connected through the tests' signalling relay on the loopback. In the online version the host starts
+   context of its own, connected through the tests' signaling relay on the loopback. In the online version the host starts
    collaborating from the context menu of the designer; the guest joins and reads the same project, its features,
    specification and tasks, from what the host sent, and ticks none of them: guests look at a Spec Kit project (Peter,
    2026-12-24). There and on the program, with a clone of the example, a task the host ticks shows at the guest. node test/e2e/spec-kit-collaborate.mjs; it needs
@@ -23,7 +23,7 @@ const fail = message => {
   throw new Error(message);
 };
 
-/* bypassCSP: the program lets a page reach signalling relays at wss: addresses alone, and the tests' relay on the
+/* bypassCSP: the program lets a page reach signaling relays at wss: addresses alone, and the tests' relay on the
    loopback is a ws: one */
 async function pageOf(size, bypassCSP = false) {
   const context = await browser.newContext({ viewport: size, reducedMotion: 'reduce', bypassCSP });

@@ -40,7 +40,7 @@ test('the agent changes notes, marks and headers where it says, and nothing else
   const duration = run(SCORE, 'set_note', { staff: 1, at: { bar: 1, index: 3 }, field: 'duration', duration: 8 });
   assert.match(present(duration.document, 'duration.document'), /g4 a b8 \|/);
   assert.match(duration.said, /caused/, 'a bar that no longer adds up is said');
-  const added = run(SCORE, 'insert_notes', {
+  const added = run(SCORE, 'add_notes', {
     staff: 1,
     after: { bar: 2, index: 1 },
     notes: [{ pitches: [{ step: 'd', octave: 5 }], duration: 4 }, { duration: 4 }],
@@ -168,16 +168,16 @@ test("the agent names a staff, sets its clef, a bar's key and time, and places a
 test('the agent fills a new, empty score: notes without after go to the end of the staff, in place of its empty time', () => {
   const blank = newExampleFile();
   assert.throws(
-    () => run(blank, 'insert_notes', { staff: 1, after: { bar: 1, index: 1 }, notes: [{ duration: 4 }] }),
+    () => run(blank, 'add_notes', { staff: 1, after: { bar: 1, index: 1 }, notes: [{ duration: 4 }] }),
     /no notes or rests yet: leave out after/,
   );
-  const one = run(blank, 'insert_notes', {
+  const one = run(blank, 'add_notes', {
     staff: 1,
     notes: [{ pitches: [{ step: 'c', octave: 4 }], duration: 4 }],
   });
   assert.match(one.said, /Added 1 at the end of/);
   assert.match(present(one.document, 'one.document'), /c'4 s2\./);
-  const more = run(present(one.document, 'one.document'), 'insert_notes', {
+  const more = run(present(one.document, 'one.document'), 'add_notes', {
     staff: 1,
     notes: [
       {
@@ -203,7 +203,7 @@ test('the agent adds instruments, names them, fills them and takes one out again
   );
   const read = run(present(viola.document, 'viola.document'), 'read_score', {}).said;
   assert.match(read, /Staff 2: Viola; clef alto/);
-  const filled = run(present(viola.document, 'viola.document'), 'insert_notes', {
+  const filled = run(present(viola.document, 'viola.document'), 'add_notes', {
     staff: 2,
     notes: [{ pitches: [{ step: 'd', octave: 4 }], duration: 2 }, { duration: 4 }],
   });
@@ -232,7 +232,7 @@ test('the agent adds a guitar and drums, and fills the drums by their names (Pet
     present(drums.document, 'drums.document'),
     /\\new DrumStaff \\with \{ instrumentName = "Drums" \} \\drummode \{/,
   );
-  const beat = run(present(drums.document, 'drums.document'), 'insert_notes', {
+  const beat = run(present(drums.document, 'drums.document'), 'add_notes', {
     staff: 3,
     notes: [
       { drums: ['bd', 'hihat'], duration: 4 },
@@ -252,7 +252,7 @@ test('the agent adds a guitar and drums, and fills the drums by their names (Pet
   assert.match(present(changed.document, 'changed.document'), /<bd hh>4 tomh4 cymc4/);
   assert.throws(
     () =>
-      run(present(beat.document, 'beat.document'), 'insert_notes', {
+      run(present(beat.document, 'beat.document'), 'add_notes', {
         staff: 2,
         notes: [{ drums: ['sn'], duration: 4 }],
       }),
@@ -260,7 +260,7 @@ test('the agent adds a guitar and drums, and fills the drums by their names (Pet
   );
   assert.throws(
     () =>
-      run(present(beat.document, 'beat.document'), 'insert_notes', {
+      run(present(beat.document, 'beat.document'), 'add_notes', {
         staff: 3,
         notes: [{ drums: ['kazoo'], duration: 4 }],
       }),

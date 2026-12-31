@@ -28,7 +28,7 @@ export const GROUPS = ['g', 'composite'] as const;
 export type NvgKind = (typeof SHAPES)[number] | (typeof GROUPS)[number];
 export const TYPES: ReadonlySet<string> = new Set([...SHAPES, ...GROUPS]);
 
-/* the measures an element of NVG may have, in metres and degrees (nvg.data.2.0.xsd) */
+/* the measures an element of NVG may have, in meters and degrees (nvg.data.2.0.xsd) */
 export const MEASURES = [
   'r',
   'rx',
@@ -72,7 +72,7 @@ export interface NvgElement {
   /* the modifiers of its symbol, by their names, from `name:value;name:value` */
   readonly modifiers: Readonly<Record<string, string>>;
   readonly style?: string;
-  /* its places, longitude and latitude in degrees: its point, its centre, or the points of its line */
+  /* its places, longitude and latitude in degrees: its point, its center, or the points of its line */
   readonly places: ReadonlyArray<readonly [number, number]>;
   readonly measures: Readonly<Partial<Record<Measure, number>>>;
   readonly time?: { readonly stamp?: string; readonly begin?: string; readonly end?: string };

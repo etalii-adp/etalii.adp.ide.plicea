@@ -203,7 +203,7 @@ export interface Dressed {
   readonly valign: 'top' | 'middle' | 'bottom';
   /* the room around what a text says */
   readonly pad: { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
-  /* a line at each side that has one: its width and its colour */
+  /* a line at each side that has one: its width and its color */
   readonly lines: Readonly<
     Partial<Record<'left' | 'right' | 'top' | 'bottom', readonly [width: number, colour: string]>>
   >;

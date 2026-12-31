@@ -1,4 +1,4 @@
-/* A node of a mind map and everything under it as text, as "Copy hierarchy" puts it on the clipboard and the agent reads
+/* A node of a mind map and everything under it as text, as "Copy Hierarchy" puts it on the clipboard and the agent reads
    it: a line for each node, further in for each level, behind the bullet of its level. */
 import type { DeepReadonly } from '../../../../../core/platform/shapes';
 import { nth } from '../../../../../core/platform/present';

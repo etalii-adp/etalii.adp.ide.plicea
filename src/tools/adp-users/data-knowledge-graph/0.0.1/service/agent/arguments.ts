@@ -1,6 +1,6 @@
 /* How the agent names a node, a relation and their types, and sets their values. */
 import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../../document';
-import { COLOURS } from '../../format/operations';
+import { COLORS } from '../../format/operations';
 import { namedIn, textArg } from '../../../../../../core/platform/service/agent-kit';
 import { drop } from '../../../../../../core/platform/drop';
 import { nonEmpty, nth } from '../../../../../../core/platform/present';
@@ -16,10 +16,10 @@ export const NODE = {
   description: 'The node, by its id, or by its name where no other has it.',
 } as const;
 export const TYPE = { type: 'string', description: 'The node type, by its name.' } as const;
-export const COLOUR = {
+export const COLOR = {
   type: 'string',
-  enum: [...COLOURS, 'muted'],
-  description: 'The colour its nodes are drawn in.',
+  enum: [...COLORS, 'muted'],
+  description: 'The color its nodes are drawn in.',
 } as const;
 export const PROPERTIES = {
   type: 'array',

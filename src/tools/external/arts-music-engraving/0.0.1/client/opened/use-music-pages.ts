@@ -52,7 +52,7 @@ export function zoomOf(look: Look, engraved: Engraved, room: { width: number; he
     return look.zoom;
   }
   const { sheet } = engraved;
-  const paper = (spaces: number): number => (spaces / sheet.perMillimetre) * PIXELS_PER_MM;
+  const paper = (spaces: number): number => (spaces / sheet.perMillimeter) * PIXELS_PER_MM;
   const columns = across(look.mode);
   const wide = (room.width - GAP * (columns + 1)) / (columns * paper(sheet.width));
   const high = (room.height - GAP * 2) / paper(sheet.height);

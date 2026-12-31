@@ -1,6 +1,6 @@
-/* What a structural formula draws inside the document area: bonds as lines in the colour of the text, an atom's label
-   in its element's colour on a halo of the editor's background that hides the bonds behind it, the captions of the
-   molecules quiet under them, and what is selected in the accent's colour. */
+/* What a structural formula draws inside the document area: bonds as lines in the color of the text, an atom's label
+   in its element's color on a halo of the editor's background that hides the bonds behind it, the captions of the
+   molecules quiet under them, and what is selected in the accent's color. */
 .cml-plane {
   position: relative;
   touch-action: none;

@@ -113,7 +113,7 @@ export const volumeOf = (faces: readonly Face[]): number =>
 
 /* ---- cutting ---- */
 
-/* how near a plane a corner counts as on it, in metres */
+/* how near a plane a corner counts as on it, in meters */
 const NEAR = 1e-5;
 interface Plane {
   readonly n: Vec3;

@@ -54,7 +54,7 @@ export function rowLines({ shown, doc, view }: Of, row: Row, among: readonly Row
   const together = shown.together?.offer();
   return [
     {
-      label: 'Move up',
+      label: 'Move Up',
       shortcut: KEYS.moveUp,
       icon: 'up',
       disabled: no ?? (sorted ? SORTED : !above),
@@ -63,7 +63,7 @@ export function rowLines({ shown, doc, view }: Of, row: Row, among: readonly Row
       },
     },
     {
-      label: 'Move down',
+      label: 'Move Down',
       shortcut: KEYS.moveDown,
       icon: 'down',
       disabled: no ?? (sorted ? SORTED : !under),

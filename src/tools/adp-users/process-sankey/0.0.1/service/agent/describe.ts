@@ -1,7 +1,7 @@
 /* What the agent is told of a Sankey diagram, and how it names a node and a flow. */
 import type { SankeyDocument, SankeyFlow, SankeyNode } from '../../document';
 import { namedIn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { COLOURS, flowColourOf, formatted, isColour, labelOf, nodeFormat, nodeOf } from '../../format/operations';
+import { COLORS, flowColorOf, formatted, isColor, labelOf, nodeFormat, nodeOf } from '../../format/operations';
 import { drop } from '../../../../../../core/platform/drop';
 import { laidOut } from '../../format/arranging/layout';
 import { leading, nth, present } from '../../../../../../core/platform/present';
@@ -22,16 +22,16 @@ export const nodeNamed = (doc: Doc, named: string): number =>
   );
 export const nameOf = (doc: Doc, id: string): string => labelOf(doc.nodes[nodeOf(doc, id)]) || `${id} (no such node)`;
 
-/* a colour, where one is given: a word of the palette, #rrggbb, or "" for none */
-function colourArg(args: Args): string | undefined {
+/* a color, where one is given: a word of the palette, #rrggbb, or "" for none */
+function colorArg(args: Args): string | undefined {
   const value = args.colour;
   if (value === undefined || value === null) {
     return undefined;
   }
-  if (typeof value === 'string' && isColour(value.trim())) {
+  if (typeof value === 'string' && isColor(value.trim())) {
     return value.trim();
   }
-  throw new Error(`colour is one of ${COLOURS.join(', ')}, a colour as #rrggbb, or "" for none.`);
+  throw new Error(`color is one of ${COLORS.join(', ')}, a color as #rrggbb, or "" for none.`);
 }
 /* a value of a flow: a number from 0 */
 export function valueArg(args: Args, name: string): number | undefined {
@@ -93,14 +93,14 @@ export function setTexts(one: SankeyNode | SankeyFlow, args: Args, keys: readonl
     }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }
-  const colour = colourArg(args);
+  const colour = colorArg(args);
   if (colour !== undefined) {
     if (colour) {
       one.color = colour;
     } else {
       delete one.color;
     }
-    said.push(colour ? `its colour is ${colour}` : 'its own colour taken away');
+    said.push(colour ? `its color is ${colour}` : 'its own color taken away');
   }
   return said;
 }
@@ -111,7 +111,7 @@ export const FLOW_TEXTS = ['description'] as const;
 export function describe(doc: Doc): string {
   const laid = laidOut(doc);
   const lines: string[] = [
-    `Format of values: ${doc.format ? JSON.stringify(doc.format) : 'the number alone'}; flows take the colour of the node they ${flowColourOf(doc) === 'source' ? 'leave' : 'reach'}; thickness ${doc.thickness ?? 1}.`,
+    `Format of values: ${doc.format ? JSON.stringify(doc.format) : 'the number alone'}; flows take the color of the node they ${flowColorOf(doc) === 'source' ? 'leave' : 'reach'}; thickness ${doc.thickness ?? 1}.`,
     '',
     `Nodes (${doc.nodes.length}), column by column, top to bottom, each with its id and its value (the larger of what flows in and what flows out):`,
   ];
@@ -126,7 +126,7 @@ export function describe(doc: Doc): string {
         `id ${node.id}`,
         formatted(nodeFormat(doc, node), present(laid.byNode.get(at), 'laid.byNode.get(at)').value),
         node.column !== undefined ? `column ${node.column} as it states` : '',
-        node.color ? `colour ${node.color}` : '',
+        node.color ? `color ${node.color}` : '',
         node.note ? `note ${JSON.stringify(node.note)}` : '',
         node.format ? `format ${JSON.stringify(node.format)}` : '',
         node.description ? `about ${JSON.stringify(node.description)}` : '',
@@ -145,7 +145,7 @@ export function describe(doc: Doc): string {
   }
   for (const flow of doc.flows) {
     lines.push(
-      `- "${nameOf(doc, flow.from)}" to "${nameOf(doc, flow.to)}": ${flow.value === undefined ? 'no value' : formatted(doc.format, flow.value)} (flow ${flow.id}${flow.step !== undefined ? `, step ${flow.step}` : ''}${flow.color ? `, colour ${flow.color}` : ''}${flow.description ? `, about ${JSON.stringify(flow.description)}` : ''})`,
+      `- "${nameOf(doc, flow.from)}" to "${nameOf(doc, flow.to)}": ${flow.value === undefined ? 'no value' : formatted(doc.format, flow.value)} (flow ${flow.id}${flow.step !== undefined ? `, step ${flow.step}` : ''}${flow.color ? `, color ${flow.color}` : ''}${flow.description ? `, about ${JSON.stringify(flow.description)}` : ''})`,
     );
   }
   const findings = findingsOf(doc);
@@ -159,12 +159,12 @@ export const NODE = {
   type: 'string',
   description: 'A node: its id, or its name where no other node has that name.',
 } as const;
-const COLOUR = {
+const COLOR = {
   type: 'string',
-  description: `A colour: one of ${COLOURS.join(', ')}, or #rrggbb; "" takes it away.`,
+  description: `A colour: one of ${COLORS.join(', ')}, or #rrggbb; "" takes it away.`,
 } as const;
 export const NODE_DETAILS = {
-  colour: COLOUR,
+  colour: COLOR,
   note: { type: 'string', description: 'A line shown under its value; "" takes it away.' },
   format: {
     type: 'string',
@@ -184,8 +184,8 @@ export const FLOW_DETAILS = {
   value: { type: 'number', minimum: 0, description: 'How much flows, in the unit of the diagram.' },
   step: { type: 'number', description: 'How much one step up or down changes its value; above 0.' },
   colour: {
-    ...COLOUR,
-    description: `Its own colour: one of ${COLOURS.join(', ')}, or #rrggbb; "" takes it away, and it takes the colour of one of its nodes.`,
+    ...COLOR,
+    description: `Its own colour: one of ${COLORS.join(', ')}, or #rrggbb; "" takes it away, and it takes the color of one of its nodes.`,
   },
   description: { type: 'string', description: 'A few words of what flows; "" takes it away.' },
 } as const;

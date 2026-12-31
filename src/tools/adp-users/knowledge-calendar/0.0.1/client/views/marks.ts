@@ -1,16 +1,16 @@
 /* What a year and the list of what was found work out before they are drawn. */
 import { DAY } from '../../disk/days';
 import { type Entry, type Occurrence, byStart, nextOf } from '../../format/occurrences';
-import { type Drawing, colourOf } from '../drawing';
+import { type Drawing, colorOf } from '../drawing';
 import { daysOn } from '../layout';
 
-/** The colours of what is there on each day of a year, by the day, one for each entry. */
+/** The colors of what is there on each day of a year, by the day, one for each entry. */
 export function marksOf({ state: { found, from, to } }: Drawing): Map<number, string[]> {
   const marks = new Map<number, string[]>();
   for (const one of found) {
     const [first, last] = daysOn(one);
     for (let day = Math.max(first, from); day < Math.min(last, to); day++) {
-      marks.set(day, [...(marks.get(day) ?? []), colourOf(one.entry)]);
+      marks.set(day, [...(marks.get(day) ?? []), colorOf(one.entry)]);
     }
   }
   return marks;

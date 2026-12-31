@@ -30,7 +30,7 @@ The code of a tool is in `<tool>/<version>/` beside its `.adpt` file. A file is 
 | `client/opened.ts`, `client/opened.tsx` | The page of an item: what it works out in the `.ts`, what it looks like in the `.tsx` |
 | `client/view.css` | Its styles |
 | `client/reads.ts` | What keeps the tool from reading a document |
-| `client/language.ts` | How the code editor colours its files |
+| `client/language.ts` | How the code editor colors its files |
 | `service/service.ts` | What the tool says of itself to the service (`ToolService`) |
 | `service/agent/agent.ts` | What the agent reads of a document and the functions it changes it with |
 | `service/calls/calls.ts` | What the page and the agent ask the service |
@@ -170,7 +170,7 @@ The host has a face for each part of the IDE: `host.shell` (menus with `menu`, q
 
 ## Looks and styles
 
-The styles of the tool are in `client/view.css`, and every class begins with the id of the tool, so that no other tool's page changes. Never write a colour: use the properties of `src/core/client/portal/css/tokens.css`, which follow the theme, such as `--bg`, `--editor`, `--fg`, `--muted`, `--line`, `--accent`, `--hover`, `--sel`, `--red` and `--green`. What Plicea draws already is used as it is: a button is `class="btn"`, a row of tabs is `TabStrip` with `Tab`, a panel at the side is `Side`, a border that is dragged is `Sash`, what is being worked on is `InfinitySpark`, and an empty page is `Nothing`. An icon is `ico('name')` of ide-symbols.
+The styles of the tool are in `client/view.css`, and every class begins with the id of the tool, so that no other tool's page changes. Never write a color: use the properties of `src/core/client/portal/css/tokens.css`, which follow the theme, such as `--bg`, `--editor`, `--fg`, `--muted`, `--line`, `--accent`, `--hover`, `--sel`, `--red` and `--green`. What Plicea draws already is used as it is: a button is `class="btn"`, a row of tabs is `TabStrip` with `Tab`, a panel at the side is `Side`, a border that is dragged is `Sash`, what is being worked on is `InfinitySpark`, and an empty page is `Nothing`. An icon is `ico('name')` of ide-symbols.
 
 A label is short and says what it does, with capitals as in a title: Add Entry. An entry of a menu never ends in dots.
 

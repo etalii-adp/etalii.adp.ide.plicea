@@ -82,7 +82,7 @@ export function setNumbers(
   }
 }
 export const isPlain = (a: Vec3, b: Vec3): boolean => Math.hypot(...less(a, b)) < 1e-9;
-/** Makes an attribute of an entity say a placement, whose origin is in metres. */
+/** Makes an attribute of an entity say a placement, whose origin is in meters. */
 export function setAxes(model: Model, holder: Entity, attribute: string, at: Placement): void {
   let axes = model.one(holder, attribute);
   if (axes?.type === 'IfcAxis2Placement3D') {
@@ -126,7 +126,7 @@ export function setAxes(model: Model, holder: Entity, attribute: string, at: Pla
   setNumbers(model, axes, 'Axis', 'IfcDirection', at.z);
   setNumbers(model, axes, 'RefDirection', 'IfcDirection', at.x);
 }
-/** The placement of something in the model, in metres. */
+/** The placement of something in the model, in meters. */
 export function frameOf(model: Model, object: Entity | undefined): Placement {
   const at = placeOf(model, model.one(object, 'ObjectPlacement'));
   return { ...at, o: times(at.o, unitsOf(model).length) };

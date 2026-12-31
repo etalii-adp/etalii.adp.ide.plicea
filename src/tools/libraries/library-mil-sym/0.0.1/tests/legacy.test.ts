@@ -17,7 +17,7 @@ const sha = (file: string): string =>
     .update(readFileSync(FOLDER + file))
     .digest('hex');
 
-test('the table and its licence are the files PROVENANCE.md names, byte for byte', () => {
+test('the table and its license are the files PROVENANCE.md names, byte for byte', () => {
   const provenance = readFileSync(FOLDER + 'PROVENANCE.md', 'utf8');
   for (const file of ['All_ID_Mapping_Latest.csv', 'LICENSE']) {
     assert.ok(provenance.includes(`| \`${file}\` | \`${sha(file)}\` |`), `${file} is not the file PROVENANCE.md names`);

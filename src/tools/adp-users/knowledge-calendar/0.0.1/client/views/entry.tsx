@@ -1,11 +1,11 @@
-/* An entry as it is drawn in every view: its icon, its time and its title in its colour, with the field its title is
+/* An entry as it is drawn in every view: its icon, its time and its title in its color, with the field its title is
    typed in while it is named, and the end it is dragged longer by. */
 import type { VNode } from 'preact';
 import { NameField } from '../../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { ItemLabel } from '../../../../../ide/ide-links/0.0.1/client/public';
 import { ruleOf, type Occurrence } from '../../format/occurrences';
-import { type Drawing, colourOf, hoursSaid, startSaid } from '../drawing';
+import { type Drawing, colorOf, hoursSaid, startSaid } from '../drawing';
 
 export const EntryBox = ({
   of: { shown, state, gestures },
@@ -44,7 +44,7 @@ export const EntryBox = ({
   return (
     <div
       class={classes.filter(Boolean).join(' ')}
-      style={`${style};--c:${colourOf(entry)}${who ? `;--av:${who}` : ''}`}
+      style={`${style};--c:${colorOf(entry)}${who ? `;--av:${who}` : ''}`}
       data-el={entry.id}
       data-item={entry.id}
       data-of={one.day}

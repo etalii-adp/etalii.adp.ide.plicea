@@ -46,7 +46,7 @@ export function makeCausalLayout(
           label: other.name,
           submenu: [
             {
-              label: 'Raises it (+)',
+              label: 'Raises It (+)',
               checked: sign === '+',
               disabled: no,
               action: () => {
@@ -57,7 +57,7 @@ export function makeCausalLayout(
               },
             },
             {
-              label: 'Lowers it (−)',
+              label: 'Lowers It (−)',
               checked: sign === '-',
               disabled: no,
               action: () => {

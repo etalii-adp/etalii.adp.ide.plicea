@@ -42,7 +42,7 @@ import {
   type Deed,
   ERASED,
   JOINED,
-  LABELLED,
+  LABELED,
   LOOKED,
   MEMOED,
   called,
@@ -180,7 +180,7 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
          Select chosen, as a shape that is added is */
           wrote: (memo, id, by) => {
             const ids = [id];
-            return adds(host, shown, memo ? MEMOED : LABELLED, doc => by(doc, () => ids.pop() ?? newObjectId()));
+            return adds(host, shown, memo ? MEMOED : LABELED, doc => by(doc, () => ids.pop() ?? newObjectId()));
           },
           /* what an object says once it was typed anew is one command: a label or a memo that says nothing is deleted,
          and is selected no more */

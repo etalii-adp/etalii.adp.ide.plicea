@@ -1,5 +1,5 @@
-/* The figure of a tactical graphic on a map, in its colours. */
-import { OBSTACLE_GREEN, type SymbolPicture, courseOf, graphicColour, idOf, keysOf, loaded } from './draw';
+/* The figure of a tactical graphic on a map, in its colors. */
+import { OBSTACLE_GREEN, type SymbolPicture, courseOf, graphicColor, idOf, keysOf, loaded } from './draw';
 import { drawnCode, schemeOf } from '../symbols';
 import type { FigurePart, Position } from '../../../library-geo/0.0.1/public';
 import { nonEmpty, nonZero } from '../../../../../core/platform/present';
@@ -87,7 +87,7 @@ export async function symbolPicture(
     return undefined;
   }
   const attributes = new Map([[lib.MilStdAttributes.PixelSize, String(size)]]);
-  const colour = graphicColour(lib, drawn);
+  const colour = graphicColor(lib, drawn);
   if (colour) {
     attributes.set(lib.MilStdAttributes.LineColor, colour);
   }
@@ -104,7 +104,7 @@ export async function symbolPicture(
     anchor: { x: made.getSymbolCenterX(), y: made.getSymbolCenterY() },
     body: { x: symbol.x - bounds.x, y: symbol.y - bounds.y, width: symbol.width, height: symbol.height },
   };
-  /* the line as wide as mil-sym-ts draws the arrow of a land unit at this size, in the colour of its lines */
+  /* the line as wide as mil-sym-ts draws the arrow of a land unit at this size, in the color of its lines */
   const degrees = courseOf(lib, drawn, modifiers);
   return degrees === undefined ? picture : behindArrow(picture, degrees, colour ?? '#000000', size / 25);
 }
@@ -163,7 +163,7 @@ function pictureSize(href: string): { width: number; height: number } | undefine
 }
 const ALIGN: Readonly<Record<string, 'start' | 'middle' | 'end'>> = { left: 'start', center: 'middle', right: 'end' };
 
-/* what one feature of the library's GeoJSON is drawn as: a line or an area in its colours, a text, or a picture; none
+/* what one feature of the library's GeoJSON is drawn as: a line or an area in its colors, a text, or a picture; none
    for the area that only says what was drawn (it carries the symbol's id) */
 function partsOf(geometry: Their, properties: Readonly<Record<string, unknown>>): FigurePart[] {
   if (geometry.type === 'Point') {
@@ -223,7 +223,7 @@ export const scaleAt = (zoom: number, latitude: number): number =>
   Math.max(1, Math.round(((156_543.034 * Math.cos((latitude * Math.PI) / 180)) / 2 ** zoom) * 3779.5));
 
 /** What a tactical graphic is drawn as on its places, at a scale of the map (as 1 to 50,000): its lines and areas in
-    the colours of its affiliation, its texts (modifiers and letters) and its pictures (as the mines of a minefield);
+    the colors of its affiliation, its texts (modifiers and letters) and its pictures (as the mines of a minefield);
     nothing where the symbol is no tactical graphic the library draws. */
 export async function graphicFigure(
   scheme: string,
@@ -242,7 +242,7 @@ export async function graphicFigure(
   }
   const xs = places.map(place => place[0]);
   const ys = places.map(place => place[1]);
-  const colourOf = graphicColour(lib, drawn);
+  const colorOf = graphicColor(lib, drawn);
   const box = `${Math.min(...xs) - 1},${Math.min(...ys) - 1},${Math.max(...xs) + 1},${Math.max(...ys) + 1}`;
   let made: string;
   try {
@@ -257,7 +257,7 @@ export async function graphicFigure(
         scale,
         box,
         keysOf(lib, modifiers),
-        new Map(colourOf ? [[lib.MilStdAttributes.LineColor, colourOf]] : []),
+        new Map(colorOf ? [[lib.MilStdAttributes.LineColor, colorOf]] : []),
         lib.WebRenderer.OUTPUT_FORMAT_GEOJSON,
       ),
     );
@@ -273,13 +273,13 @@ export async function graphicFigure(
   const parts = (read.features ?? []).flatMap(feature =>
     feature.geometry ? partsOf(feature.geometry, feature.properties ?? {}) : [],
   );
-  /* an obstacle mil-sym-ts keeps in its own green, whatever colour it is given: in the colour of its affiliation */
-  return colourOf && lib.SymbolUtilities.hasStaticLineColor(drawn)
-    ? parts.map(part => recoloured(part, OBSTACLE_GREEN, colourOf))
+  /* an obstacle mil-sym-ts keeps in its own green, whatever color it is given: in the color of its affiliation */
+  return colorOf && lib.SymbolUtilities.hasStaticLineColor(drawn)
+    ? parts.map(part => recolored(part, OBSTACLE_GREEN, colorOf))
     : parts;
 }
-/* a part drawn in one colour (with or without its opacity) drawn in another instead */
-function recoloured(part: FigurePart, from: string, to: string): FigurePart {
+/* a part drawn in one color (with or without its opacity) drawn in another instead */
+function recolored(part: FigurePart, from: string, to: string): FigurePart {
   const swap = (colour: string | undefined): string | undefined =>
     colour?.slice(0, 7).toUpperCase() === from ? to + colour.slice(7) : colour;
   if (part.kind === 'shape') {
@@ -288,10 +288,10 @@ function recoloured(part: FigurePart, from: string, to: string): FigurePart {
   if (part.kind === 'text') {
     return { ...part, colour: swap(part.colour) };
   }
-  return { ...part, href: recolouredPicture(part.href, from, to) };
+  return { ...part, href: recoloredPicture(part.href, from, to) };
 }
-/* an SVG picture given as a data address (as the mines of a minefield) with one colour of it drawn in another */
-function recolouredPicture(href: string, from: string, to: string): string {
+/* an SVG picture given as a data address (as the mines of a minefield) with one color of it drawn in another */
+function recoloredPicture(href: string, from: string, to: string): string {
   const comma = href.indexOf(',');
   if (!href.startsWith('data:image/svg+xml') || comma < 0) {
     return href;

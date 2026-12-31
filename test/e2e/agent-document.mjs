@@ -1,6 +1,6 @@
 /* The Agent tool window shown as a document of the document area (Peter, 2026-12-19): node test/e2e/agent-document.mjs
 
-   "Document panel" in the menu of the Agent's button on its stripe, and in the menu of the three dots of its header,
+   "Document Panel" in the menu of the Agent's button on its stripe, and in the menu of the three dots of its header,
    shows it as a tab of the document area, without its header: where a document has its ways (Text, Canvas, ...) it
    has "Chat" and "History", and "New conversation" is an icon beside the breadcrumbs. Another document takes its place and its tab brings it back, with what
    is selected kept; the window keeps it there when it is opened again, and a place of the menu takes it back to the
@@ -69,11 +69,11 @@ async function toDocument(page, from) {
   } else {
     await page.locator('[data-panel="agent"] [data-pm]').click();
   }
-  await menuItem(page, 'Document panel').click();
+  await menuItem(page, 'Document Panel').click();
   await page.waitForFunction(() => document.querySelector('#tabs .tab.on .tab-name')?.textContent === 'Agent');
 }
 
-await test('Document panel of the stripe button shows the Agent as a document, with Chat and History', async page => {
+await test('Document Panel of the stripe button shows the Agent as a document, with Chat and History', async page => {
   const before = await shown(page);
   assert(!before.tab && !before.inDoc, 'the Agent starts among the docks');
   await toDocument(page, 'stripe');
@@ -97,7 +97,7 @@ await test('Document panel of the stripe button shows the Agent as a document, w
   assert(await page.locator('#dm button.on', { hasText: 'Chat' }).count(), 'a new conversation is a chat');
 });
 
-await test('Document panel of the three dots, another document in its place, and its tab back', async page => {
+await test('Document Panel of the three dots, another document in its place, and its tab back', async page => {
   await stripeButton(page).click();
   await page.locator('[data-panel="agent"]:not([hidden])').waitFor();
   await toDocument(page, 'dots');
@@ -122,7 +122,7 @@ await test('the window keeps it as a document, and a place of the menu takes it 
   await page.waitForFunction(() => document.querySelector('#tabs .tab.on .tab-name')?.textContent === 'Agent');
   assert((await shown(page)).inDoc, 'it came back as a document');
   await stripeButton(page).click({ button: 'right' });
-  assert(await menuItem(page, 'Document panel').evaluate(item => item.classList.contains('dis')), 'not offered again');
+  assert(await menuItem(page, 'Document Panel').evaluate(item => item.classList.contains('dis')), 'not offered again');
   await menuItem(page, 'Right Top').click();
   await page.locator('#place-right-top [data-panel="agent"]:not([hidden])').waitFor();
   const now = await shown(page);

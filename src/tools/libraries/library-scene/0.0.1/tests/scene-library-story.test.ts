@@ -145,7 +145,7 @@ test('what is wrong with a story is said, with the scene it names where that is 
       'The interaction "Says" names "Pump", which is no path of a prim: a path starts with /',
       'The interaction "Says" says a text and has none',
       'The effect "Fire" is "fire": it is one of smoke, sparks, glow, pulse',
-      'The effect "Fire" has the colour "red": a colour is written as #rrggbb',
+      'The effect "Fire" has the color "red": a color is written as #rrggbb',
       'The effect "Fire" has the size 0: it is above 0 and 100 at most',
       'The effect "Fire" is drawn in a shot the story does not have',
     ],

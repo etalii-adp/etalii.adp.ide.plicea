@@ -1,5 +1,5 @@
 /* How an organization structure is laid out, as an org chart is drawn: each unit at the top with what belongs to it
-   under it, the units under a unit side by side and the unit centred over them, joined by lines at right angles. Where
+   under it, the units under a unit side by side and the unit centered over them, joined by lines at right angles. Where
    three or more units belong to one unit and nothing shows under any of them, they are stacked under it, a little to the
    right, so that a team of many people does not make the chart wide. A unit whose units are hidden shows how many. The
    lines beside the hierarchy (a dotted line, a membership, working together) are soft curves between the sides of their
@@ -155,8 +155,8 @@ export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
       x += present(sizes.get(kid), 'sizes.get(kid)').width + GAP_X;
       return one;
     });
-    const centres = placed.map(one => one.x + BOX.width / 2);
-    const middle = (nth(centres, 0) + nth(centres, centres.length - 1)) / 2;
+    const centers = placed.map(one => one.x + BOX.width / 2);
+    const middle = (nth(centers, 0) + nth(centers, centers.length - 1)) / 2;
     const own = put(at, middle - BOX.width / 2, top);
     const bar = top + BOX.height + GAP_Y / 2;
     for (const one of placed) {

@@ -103,16 +103,16 @@ function lookOf(args: Args): Look {
   return look;
 }
 
-const COLOUR = {
+const COLOR = {
   type: 'string',
-  description: `A colour of the palette (${PALETTE.join(', ')}; ink is the colour of text), or a value as #1f6feb.`,
+  description: `A color of the palette (${PALETTE.join(', ')}; ink is the color of text), or a value as #1f6feb.`,
 } as const;
 const FILL = {
   type: 'string',
-  description: `What it is filled with: a colour as colour takes, or "${NO_FILL}".`,
+  description: `What it is filled with: a color as color takes, or "${NO_FILL}".`,
 } as const;
 const LOOK = {
-  colour: COLOUR,
+  colour: COLOR,
   fill: FILL,
   size: {
     type: 'number',
@@ -133,7 +133,7 @@ const LETTERS = {
   weight: { type: 'string', description: 'How heavy its letters are.', enum: WEIGHTS },
   italic: { type: 'boolean', description: 'Whether its letters are italic.' },
   align: { type: 'string', description: 'Where the lines of its text stand.', enum: ALIGNS },
-  text_colour: { type: 'string', description: 'The colour of the text of a shape or a line, as colour takes it.' },
+  text_colour: { type: 'string', description: 'The color of the text of a shape or a line, as color takes it.' },
 } as const;
 const LINE_LOOK = {
   route: { type: 'string', description: 'How a line goes from end to end.', enum: ROUTES },
@@ -199,7 +199,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       memo: { type: 'boolean', description: 'true for a memo in a box; a label where none.' },
       width: { type: 'number', description: 'How wide a memo is; 200 where none.' },
       height: { type: 'number', description: 'How high a memo is; 120 where none.' },
-      colour: COLOUR,
+      colour: COLOR,
       fill: FILL,
       text_size: LOOK.text_size,
     },
@@ -241,7 +241,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       to: { type: 'string', description: 'The id of the shape it goes to.' },
       text: { type: 'string', description: 'What it says along it.' },
       ...LINE_LOOK,
-      colour: COLOUR,
+      colour: COLOR,
       size: LOOK.size,
       dash: LOOK.dash,
     },

@@ -70,7 +70,7 @@ const way = async (page, key) => {
   await page.locator('#doc .im-room').focus();
   await page.keyboard.press(key);
 };
-/* the colour of the picture as it shows at a share of it */
+/* the color of the picture as it shows at a share of it */
 const colourAt = async (page, across, down) => {
   const { x, y, width, height } = await paper(page);
   const png = await page.screenshot({

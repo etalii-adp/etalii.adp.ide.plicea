@@ -14,7 +14,7 @@ export interface Point {
 }
 export const TAU = Math.PI * 2;
 export const angleOf = (from: Point, to: Point): number => Math.atan2(to.y - from.y, to.x - from.x);
-const normalised = (angle: number): number => ((angle % TAU) + TAU) % TAU;
+const normalized = (angle: number): number => ((angle % TAU) + TAU) % TAU;
 export const along = (from: Point, angle: number, length: number): Point => ({
   x: from.x + Math.cos(angle) * length,
   y: from.y + Math.sin(angle) * length,
@@ -50,7 +50,7 @@ export function anglesFor(
       const one = back + TAU / 3;
       const other = back - TAU / 3;
       if (options.before) {
-        /* the side of the bond the atom before the neighbour is on: the new atom goes to the other */
+        /* the side of the bond the atom before the neighbor is on: the new atom goes to the other */
         const before = sideOf(present(occupied[0], 'occupied[0]'), at, options.before);
         const first = sideOf(present(occupied[0], 'occupied[0]'), at, along(at, one, 1));
         return [Math.sign(before) === Math.sign(first) ? other : one];
@@ -63,7 +63,7 @@ export function anglesFor(
     }
     return Array.from({ length: count }, (_, i) => back + ((i + 1) * TAU) / (count + 1));
   }
-  const angles = occupied.map(point => normalised(angleOf(at, point))).sort((a, b) => a - b);
+  const angles = occupied.map(point => normalized(angleOf(at, point))).sort((a, b) => a - b);
   let widest = 0;
   let from = 0;
   for (let i = 0; i < angles.length; i++) {

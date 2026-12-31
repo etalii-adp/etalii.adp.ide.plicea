@@ -1,9 +1,9 @@
-/* A Tension Graph, as the catalogue has it. */
+/* A Tension graph, as the catalogue has it. */
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'knowledge-tension-graph',
-  label: 'Tension Graph',
+  label: 'Tension graph',
   icon: 'tension',
   colour: 'orange',
   stored: '.tg',
@@ -13,9 +13,9 @@ export const kind = {
   areas: ['Knowledge management'],
   offer: {
     id: 'tension',
-    option: 'Tension Graph',
+    option: 'Tension graph',
     about: 'What people want of the same values',
-    item: 'Tension Graph',
+    item: 'Tension graph',
     itemAbout: 'A wheel of what people want, and who is left out.',
   },
 } as const satisfies ToolKind;

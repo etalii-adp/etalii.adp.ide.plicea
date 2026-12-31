@@ -1,6 +1,6 @@
 /* The scores of the examples, Atlas's Arts area and the Orchestral Scores (etalii.adp spec 120, FR-045 to FR-048, T050,
    T051): each is free to use as
-   its own header says, CC0, public domain or CC BY, with the licence's text and where it comes from beside it, and the
+   its own header says, CC0, public domain or CC BY, with the license's text and where it comes from beside it, and the
    SHA-256 of every file as published; and each opens with no error, its included files read from beside it. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -29,23 +29,23 @@ test('every score of the examples is free to use, says so in its own header, and
   for (const score of scores) {
     const folder = score;
     const music = filesIn(folder).filter(path => /\.i?ly$/.test(path));
-    const licences = new Set(
+    const licenses = new Set(
       music.flatMap(path =>
         [...readFileSync(path, 'utf8').matchAll(/^\s*license\s*=\s*"([^"]*)"/gm)].map(m => present(m[1], 'm[1]')),
       ),
     );
-    assert.ok(licences.size, `${score}: a header says its licence`);
-    for (const licence of licences) {
-      assert.match(licence, FREE, `${score}: ${licence} is free to use`);
+    assert.ok(licenses.size, `${score}: a header says its license`);
+    for (const license of licenses) {
+      assert.match(license, FREE, `${score}: ${license} is free to use`);
     }
-    /* a tagline that names a licence names the same one */
+    /* a tagline that names a license names the same one */
     for (const path of music) {
       const tagline = /tagline\s*=.*creativecommons\.org\/licenses\/(\w+)/.exec(readFileSync(path, 'utf8'));
       if (tagline) {
         assert.equal(tagline[1], 'publicdomain', `${relative(ARTS, path)}: its tagline agrees`);
       }
     }
-    assert.ok(existsSync(join(folder, 'LICENSE')), `${score}: the licence's text`);
+    assert.ok(existsSync(join(folder, 'LICENSE')), `${score}: the license's text`);
     assert.match(readFileSync(join(folder, 'LICENSE'), 'utf8'), /CC0 1\.0 Universal/);
     const provenance = readFileSync(join(folder, 'PROVENANCE.md'), 'utf8');
     for (const path of music) {

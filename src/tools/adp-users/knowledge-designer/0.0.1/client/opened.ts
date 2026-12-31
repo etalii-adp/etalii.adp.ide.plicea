@@ -73,14 +73,14 @@ export function useTabs({
       },
       '-',
       {
-        label: 'Move left',
+        label: 'Move Left',
         disabled: i === 0,
         action: () => {
           act(table => moveView(table, one.id, before), tabOf(one.id));
         },
       },
       {
-        label: 'Move right',
+        label: 'Move Right',
         disabled: i === doc.views.length - 1,
         action: () => {
           act(table => moveView(table, one.id, next), tabOf(one.id));

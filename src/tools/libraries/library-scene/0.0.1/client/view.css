@@ -1,5 +1,5 @@
 /* The page of the scene tools: the outline at the left, the viewport beside it and the bar of time under the viewport.
-   Every colour is one of Plicea's own (tokens.css), in both themes. */
+   Every color is one of Plicea's own (tokens.css), in both themes. */
 .scene {
   display: flex;
   flex-direction: row;

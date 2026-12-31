@@ -74,7 +74,7 @@ function afterBlocks(bytes: Uint8Array, from: number): number {
   }
   return at + 1;
 }
-/* how many bytes the table of colours takes that a byte of flags says is there */
+/* how many bytes the table of colors takes that a byte of flags says is there */
 const tableOf = (flags: number): number => (flags & 0x80 ? 3 * 2 ** ((flags & 7) + 1) : 0);
 function gifInfo(bytes: Uint8Array, view: DataView): ImageInfo {
   let pictures = 0;

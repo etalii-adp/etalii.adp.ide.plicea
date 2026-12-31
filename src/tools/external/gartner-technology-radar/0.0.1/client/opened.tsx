@@ -1,5 +1,5 @@
 /* What the diagram of a Gartner hype cycle looks like: the curve of expectations over time with its five phases, and
-   each trend where it is on the curve, in the colour of how long it has to go to the plateau. */
+   each trend where it is on the curve, in the color of how long it has to go to the plateau. */
 import type { VNode } from 'preact';
 import type { HypeCycleDocument } from '../document';
 import {
