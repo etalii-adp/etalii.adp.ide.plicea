@@ -118,6 +118,7 @@ const made = () =>
     address: ADDRESS,
     through: relay + PATH,
     dir: '/plicea',
+    only: 'examples',
     settings: '/settings',
     opens: 'examples/atlas-platform',
     examples: [

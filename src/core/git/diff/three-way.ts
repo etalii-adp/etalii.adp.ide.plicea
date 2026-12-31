@@ -199,13 +199,18 @@ export function typed(merge: Merging, text: string): void {
 
 /* Three texts merged as git merges them when nobody is asked: what one side changed and the other did not is taken,
    what both changed alike is taken once, and where both changed the same or neighbouring lines differently, both are
-   kept between conflict markers. The result ends in a line break where both sides do. */
-export function merged(base: string, ours: string, theirs: string): { text: string; conflicted: boolean } {
+   kept between conflict markers, each named. The result ends in a line break where both sides do. */
+export function merged(
+  base: string,
+  ours: string,
+  theirs: string,
+  [our, their]: readonly [string, string] = ['ours', 'theirs'],
+): { text: string; conflicted: boolean } {
   const chunks = chunksOf(endedLinesOf(base).lines, endedLinesOf(ours).lines, endedLinesOf(theirs).lines);
   const out: string[] = [];
   for (const chunk of chunks) {
     if (chunk.kind === 'conflict') {
-      out.push('<<<<<<< ours', ...chunk.yours, '=======', ...chunk.theirs, '>>>>>>> theirs');
+      out.push(`<<<<<<< ${our}`, ...chunk.yours, '=======', ...chunk.theirs, `>>>>>>> ${their}`);
     } else {
       out.push(...(chunk.kind === 'theirs' ? chunk.theirs : chunk.yours));
     }

@@ -11,7 +11,12 @@ export interface Entry {
   stage: number;
   size: number;
   mtime: number;
+  /** whether the file is not laid out in the folder, and no change where it is not there */
+  skip: boolean;
 }
+/* The mark of an entry whose file is not laid out (git's skip-worktree), in the flags of version 3. */
+const EXTENDED = 0x4000;
+const SKIP = 0x4000;
 /* The index as git and isomorphic-git write it (versions 2 and 3): every entry with its stage, which isomorphic-git has
    no call for. */
 export async function indexOf(fs: RunnerFs, gitdir: string): Promise<Entry[]> {
@@ -33,7 +38,9 @@ export async function indexOf(fs: RunnerFs, gitdir: string): Promise<Entry[]> {
     const oid = [...bytes.subarray(at + 40, at + 60)].map(byte => byte.toString(16).padStart(2, '0')).join('');
     const flags = view.getUint16(at + 60);
     let name = at + 62;
-    if (version >= 3 && flags & 0x4000) {
+    let skip = false;
+    if (version >= 3 && flags & EXTENDED) {
+      skip = !!(view.getUint16(name) & SKIP);
       name += 2;
     }
     let end = name;
@@ -41,7 +48,7 @@ export async function indexOf(fs: RunnerFs, gitdir: string): Promise<Entry[]> {
       end++;
     }
     const path = decoder.decode(bytes.subarray(name, end));
-    entries.push({ path, mode: entryMode, oid, stage: (flags >> 12) & 3, size, mtime });
+    entries.push({ path, mode: entryMode, oid, stage: (flags >> 12) & 3, size, mtime, skip });
     at += (end - at + 8) & ~7;
   }
   return entries;
@@ -54,10 +61,10 @@ interface RawEntry {
   raw: Bytes;
 }
 /* the entries of the index as they are written, and the version of its form; none where there is no index */
-async function rawEntries(fs: RunnerFs, gitdir: string): Promise<{ version: number; entries: RawEntry[] }> {
+async function rawEntries(fs: RunnerFs, gitdir: string): Promise<RawEntry[]> {
   const read = await fs.promises.readFile(`${gitdir}/index`).catch(ignored('git/browser/index-file'));
   if (!read) {
-    return { version: 2, entries: [] };
+    return [];
   }
   const bytes = read as Bytes;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -68,7 +75,7 @@ async function rawEntries(fs: RunnerFs, gitdir: string): Promise<{ version: numb
   for (let n = 0; n < count; n++) {
     const flags = view.getUint16(at + 60);
     let name = at + 62;
-    if (version >= 3 && flags & 0x4000) {
+    if (version >= 3 && flags & EXTENDED) {
       name += 2;
     }
     let end = name;
@@ -83,13 +90,20 @@ async function rawEntries(fs: RunnerFs, gitdir: string): Promise<{ version: numb
     });
     at += length;
   }
-  return { version, entries };
+  return entries;
 }
 /* an entry made here; `stats` is the file as it lies there, where its content is the entry's, so that git need not
-   read it to know that it did not change */
-function rawEntry(path: string, mode: number, oid: string, stage: number, stats?: FileTimes): RawEntry {
+   read it to know that it did not change; `skip` says that the file is not laid out */
+function rawEntry(
+  path: string,
+  mode: number,
+  oid: string,
+  stage: number,
+  { stats, skip }: { stats?: FileTimes | undefined; skip?: boolean | undefined } = {},
+): RawEntry {
   const named = encoder.encode(path);
-  const raw = new Uint8Array((62 + named.length + 8) & ~7);
+  const name = skip ? 64 : 62;
+  const raw = new Uint8Array((name + named.length + 8) & ~7);
   const entry = new DataView(raw.buffer);
   if (stats) {
     for (const [at, ms] of [
@@ -110,18 +124,22 @@ function rawEntry(path: string, mode: number, oid: string, stage: number, stats?
   for (let n = 0; n < 20; n++) {
     raw[40 + n] = Number.parseInt(oid.slice(2 * n, 2 * n + 2), 16);
   }
-  entry.setUint16(60, (stage << 12) | Math.min(named.length, 0xfff));
-  raw.set(named, 62);
+  entry.setUint16(60, (skip ? EXTENDED : 0) | (stage << 12) | Math.min(named.length, 0xfff));
+  if (skip) {
+    entry.setUint16(62, SKIP);
+  }
+  raw.set(named, name);
   return { path, stage, raw };
 }
-/* the index written from its entries, in git's order, with the checksum git reads it by */
-async function writeEntries(fs: RunnerFs, gitdir: string, version: number, entries: RawEntry[]): Promise<void> {
+/* the index written from its entries, in git's order, with the checksum git reads it by: of version 3 where an entry
+   has the flags that version 2 has no room for, as git writes it */
+async function writeEntries(fs: RunnerFs, gitdir: string, entries: RawEntry[]): Promise<void> {
   entries.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : a.stage - b.stage));
   const size = 12 + entries.reduce((sum, entry) => sum + entry.raw.length, 0);
   const out = new Uint8Array(size + 20);
   const header = new DataView(out.buffer);
   out.set(encoder.encode('DIRC'), 0);
-  header.setUint32(4, version);
+  header.setUint32(4, entries.some(({ raw }) => (raw[60] ?? 0) & (EXTENDED >> 8)) ? 3 : 2);
   header.setUint32(8, entries.length);
   let to = 12;
   for (const entry of entries) {
@@ -142,9 +160,9 @@ export async function writeConflict(
   mode: number,
   sides: Array<[1 | 2 | 3, string]>,
 ): Promise<void> {
-  const { version, entries } = await rawEntries(fs, gitdir);
+  const entries = await rawEntries(fs, gitdir);
   const kept = entries.filter(entry => entry.path !== path);
-  await writeEntries(fs, gitdir, version, [...kept, ...sides.map(([stage, oid]) => rawEntry(path, mode, oid, stage))]);
+  await writeEntries(fs, gitdir, [...kept, ...sides.map(([stage, oid]) => rawEntry(path, mode, oid, stage))]);
 }
 
 /** What the index keeps of a file as it lies in the folder. */
@@ -157,21 +175,29 @@ export interface FileTimes {
   gid: number;
   size: number;
 }
+/** An entry an index gets: with the file as it lies there where its content is the entry's, or as one that is not laid
+    out. */
+export interface IndexChange {
+  mode: number;
+  oid: string;
+  stats?: FileTimes | undefined;
+  skip?: boolean | undefined;
+}
 /* Many entries of the index changed in one write, where isomorphic-git writes the whole index again for each: a path
    gets the entry it is given, or none, and every other entry stays as it was. */
 export async function changeIndex(
   fs: RunnerFs,
   gitdir: string,
-  changes: ReadonlyMap<string, { mode: number; oid: string; stats?: FileTimes | undefined } | undefined>,
+  changes: ReadonlyMap<string, IndexChange | undefined>,
 ): Promise<void> {
-  const { version, entries } = await rawEntries(fs, gitdir);
+  const entries = await rawEntries(fs, gitdir);
   const next = entries.filter(entry => !changes.has(entry.path));
   for (const [path, entry] of changes) {
     if (entry) {
-      next.push(rawEntry(path, entry.mode, entry.oid, 0, entry.stats));
+      next.push(rawEntry(path, entry.mode, entry.oid, 0, entry));
     }
   }
-  await writeEntries(fs, gitdir, version, next);
+  await writeEntries(fs, gitdir, next);
 }
 
 /* The index of files that are all as they were committed, written whole: every entry with its mode, its size and
