@@ -237,7 +237,7 @@ await test('the settings of the TypeScript, Rust and C# languages name what Plic
     await row(page, 'Applications').waitFor();
     for (const [tool, name, says] of [
       [
-        'language-tscript',
+        'language-typescript',
         'tscript',
         /^tsc is not on the PATH\. Plicea can download TypeScript 7\.\d+\.\d+ by Microsoft \(Apache-2\.0, 1\d MB\) from registry\.npmjs\.org and install it for Plicea alone\./,
       ],

@@ -3,7 +3,7 @@ id: bi12ou090iszeiuv2dy45neu1
 name: "Components"
 kind: adp/structure-area@0.0.1
 icon: puzzle
-accepts: [adp/structure-group, adp/component-web, adp/component-tscript]
+accepts: [adp/structure-group, adp/component-web, adp/component-typescript]
 children:
   - { id: 38949x0itgc1vihp3jkdw4jlt, folder: outage-map }
   - { id: bcnj7orbiearrp1ym23dw813c, folder: design-system }

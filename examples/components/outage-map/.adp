@@ -1,8 +1,8 @@
 # Shared settings of this folder. Committed with the project.
 id: 54b4cgm37u1fkws08es7pcxkq
 name: "Live outage map"
-kind: adp/component-tscript@0.0.1
-accepts: [adp/source-tscript, adp/structure-group]
+kind: adp/component-typescript@0.0.1
+accepts: [adp/source-typescript, adp/structure-group]
 children:
   - { id: 7ryklmurr4tupnm38owkunbhy, folder: src }
   - { id: 8v9vx3g20f8sxxqmjhlca3kmk, folder: tests }

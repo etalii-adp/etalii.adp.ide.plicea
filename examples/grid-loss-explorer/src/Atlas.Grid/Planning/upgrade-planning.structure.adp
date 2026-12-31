@@ -1,6 +1,6 @@
 id: cm443j52z1wwdrsb1lwycs8ah
 name: "Upgrade planning"
-kind: adp/code-net-project-structure@0.0.1
+kind: adp/code-dotnet-project-structure@0.0.1
 elements:
   - { id: c807evlovtywubihg8ky7ncn2, x: -40, y: 0, is: note, text: "# When does a feeder need an upgrade?\nThe planner looks for the first year in which the **peak** is more than the weakest segment carries.", colour: yellow, width: 250, height: 170 }
   - { id: ayvvycyvb9wuuvy09ytgfkcwv, x: 0, y: 290, is: type, type: Atlas.Grid.Planning.UpgradePlanner, form: class, file: UpgradePlanner.cs, width: 200, height: 77 }

@@ -21,7 +21,7 @@ export interface Awaited {
   done: (said: string) => void;
 }
 /** Shows the tab of something this page is about to have its service do; type is the tool the service is of, as
-    adp/code-net-project. */
+    adp/code-dotnet-project. */
 export function startOutput(host: ToolHost, item: Item, type: string, started: Started): Awaited {
   hearItem(host, item, type);
   const tab = begin(item, started.key, started.label, { again: started.again });

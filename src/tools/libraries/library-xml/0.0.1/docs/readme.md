@@ -2,7 +2,7 @@
 
 What Plicea's tools that keep their files as XML share: the text read as its elements, each with where it is written, and changes made as splices of that text, so that everything a person or another program wrote around them stays as it was.
 
-![A .NET solution in its designer: its .slnx file is XML read and changed through this library](code-net-solution.png)
+![A .NET solution in its designer: its .slnx file is XML read and changed through this library](code-dotnet-solution.png)
 
 ## What you can do
 

@@ -2,7 +2,7 @@
 
 What checks the types of TypeScript code, with the compiler of TypeScript itself.
 
-![A type error of a component, counted over its canvas and listed in the Problems](component-tscript.png)
+![A type error of a component, counted over its canvas and listed in the Problems](component-typescript.png)
 
 ## What you can do
 

@@ -1,8 +1,8 @@
 # Shared settings of this folder. Committed with the project.
 id: 65d35hxfa5ok56egih8utzp2k
 name: "Ferry.Tickets"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/source-json, adp/code-net-project-structure]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/source-json, adp/code-dotnet-project-structure]
 children:
   - { id: 4i6rgir0afbsfotmr2sjkwv78, file: FareTable.cs, name: "FareTable", kind: adp/source-csharp@0.0.1 }
   - { id: 4z5aioj5tuvpse2o1slqgk705, file: FileTicketStore.cs, name: "FileTicketStore", kind: adp/source-csharp@0.0.1 }

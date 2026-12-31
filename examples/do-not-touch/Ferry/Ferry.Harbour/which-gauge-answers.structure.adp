@@ -1,6 +1,6 @@
 id: 1cp4di0iymviluqyizjcac06a
 name: "Which gauge answers"
-kind: adp/code-net-project-structure@0.0.1
+kind: adp/code-dotnet-project-structure@0.0.1
 elements:
   - { id: 24lp86dbwbw68daczhqxd4wxt, x: -326, y: -327, is: type, type: Ferry.Harbour.DepthCheck, form: class, file: DepthCheck.cs, width: 200, height: 94 }
   - { id: 3qszja3239gxomqm3aw4ejypz, x: -97, y: -319, is: type, type: Ferry.Harbour.IDepthGauge, form: interface, file: IDepthGauge.cs, width: 200, height: 77 }

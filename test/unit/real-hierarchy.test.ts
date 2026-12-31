@@ -943,24 +943,24 @@ test("SetColour keeps the color of an icon where the icon is kept, a file's in i
 test("SetTools keeps the tools added to an element where its color is kept, a file's in its entry and a folder's in its own .adp, and the page is told of them; none takes them off, and a name that is no tool is refused", async () => {
   const { folder, page, projectId, lines, history, setTools, undo } = await shop();
 
-  assert.equal((await setTools('note0000', ['adp/code-net-tests-xunit'])).message, 'Tools saved in .adp');
+  assert.equal((await setTools('note0000', ['adp/code-dotnet-tests-xunit'])).message, 'Tools saved in .adp');
   assert.deepEqual(lines('.adp'), [
     '-' + entry('note0000', 'notes.md', 'Notes'),
-    '+' + entry('note0000', 'notes.md', 'Notes', ', tools: [adp/code-net-tests-xunit]'),
+    '+' + entry('note0000', 'notes.md', 'Notes', ', tools: [adp/code-dotnet-tests-xunit]'),
   ]);
   assert.deepEqual(await history(), ['Change the tools of Notes', '', ['Change the tools of Notes']]);
   const told = (await hierarchy(page.wire, projectId)).items.find(item => item.id === 'note0000');
-  assert.deepEqual(told?.tools, ['adp/code-net-tests-xunit']);
+  assert.deepEqual(told?.tools, ['adp/code-dotnet-tests-xunit']);
   await setTools('note0000', []);
   assert.deepEqual(lines('.adp'), []);
   await undo();
   await undo();
 
-  assert.equal((await setTools('docs0000', ['adp/code-net-tests-xunit'])).message, 'Tools saved in docs/.adp');
-  assert.ok(lines('docs/.adp').includes('+tools: [adp/code-net-tests-xunit]'), lines('docs/.adp').join('\n'));
+  assert.equal((await setTools('docs0000', ['adp/code-dotnet-tests-xunit'])).message, 'Tools saved in docs/.adp');
+  assert.ok(lines('docs/.adp').includes('+tools: [adp/code-dotnet-tests-xunit]'), lines('docs/.adp').join('\n'));
   assert.equal(lines('.adp').length, 0);
   const folderTold = (await hierarchy(page.wire, projectId)).items.find(item => item.id === 'docs0000');
-  assert.deepEqual(folderTold?.tools, ['adp/code-net-tests-xunit']);
+  assert.deepEqual(folderTold?.tools, ['adp/code-dotnet-tests-xunit']);
   await undo();
 
   const before = await moments(folder);

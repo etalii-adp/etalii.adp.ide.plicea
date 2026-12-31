@@ -81,7 +81,7 @@ async function changed(file, change) {
 /* the group takes items of the tool that is made in it */
 const takesIt = folder =>
   changed(join(folder, FOLDER, '.adp'), text =>
-    text.replace('accepts: [adp/ide-tool-builder,', 'accepts: [adp/ide-tool-builder, adp/switching-plan,'),
+    text.replace('accepts: [adp/code-tool-builder,', 'accepts: [adp/code-tool-builder, adp/switching-plan,'),
   );
 /* the components that are links into Plicea's own repository, which a clone of the example alone does not reach */
 const LINKS = ['outage-map', 'design-system', 'identity-and-access', 'audit-logging'];
@@ -111,7 +111,7 @@ if (process.env.SCREENSHOTS) {
       await came(page, 'passed');
       await page.mouse.move(1598, 998);
       await page.waitForTimeout(4500);
-      await page.screenshot({ path: join(process.env.SCREENSHOTS, 'ide-tool-builder.png') });
+      await page.screenshot({ path: join(process.env.SCREENSHOTS, 'code-tool-builder.png') });
     } finally {
       await program.stop();
     }

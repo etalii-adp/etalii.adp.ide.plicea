@@ -37,7 +37,7 @@ const NODE = {
 const NET = {
   name: 'Tasks',
   folder: 'Tasks.Web',
-  tools: { 'Tasks.Web.Tests': ['adp/code-net-tests-xunit'] },
+  tools: { 'Tasks.Web.Tests': ['adp/code-dotnet-tests-xunit'] },
   ignores: ['bin/', 'obj/', '.vs/', '*.user'],
 };
 

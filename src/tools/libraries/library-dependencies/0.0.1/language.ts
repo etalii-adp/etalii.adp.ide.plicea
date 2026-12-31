@@ -1,4 +1,4 @@
-/* What a language is to the diagram: its words. The tool of a language says them (as code-net-dependencies), and brings
+/* What a language is to the diagram: its words. The tool of a language says them (as code-dotnet-dependencies), and brings
    the reader of its source as a call of its service (calls.ts). */
 import type { LifeWords } from './composition/examined';
 
@@ -7,7 +7,7 @@ export interface DependenciesLanguage {
   readonly id: string;
   /* as a person knows it: C# */
   readonly name: string;
-  /* the type of the tool, which its calls are asked of: adp/code-net-dependencies */
+  /* the type of the tool, which its calls are asked of: adp/code-dotnet-dependencies */
   readonly tool: string;
   readonly lives: LifeWords;
   /* how long each of them is, in a sentence of the legend */

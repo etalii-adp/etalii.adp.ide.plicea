@@ -118,7 +118,7 @@ export interface Item {
   /* the keys its kind lets the entry of its file carry, with their values (etalii.adp spec 117, FR-016) */
   readonly entryKeys?: Readonly<Record<string, string>> | undefined;
   /* the tools added to it, as the .NET xUnit tests to a solution: each the type of a tool without a version, as
-     adp/code-net-tests-xunit; the ways they add show on it alone */
+     adp/code-dotnet-tests-xunit; the ways they add show on it alone */
   readonly tools?: readonly string[] | undefined;
   /* made and not yet given content */
   readonly fresh?: boolean | undefined;

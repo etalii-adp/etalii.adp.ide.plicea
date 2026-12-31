@@ -91,7 +91,7 @@ async function addReport(folder) {
     join(at, '.adp'),
     `id: dbgreport0000000000000001
 name: "Atlas.Grid.Report"
-kind: adp/code-net-project@0.0.1
+kind: adp/code-dotnet-project@0.0.1
 children:
   - { id: dbgreport0000000000000003, file: Program.cs, name: "Report", kind: adp/source-csharp@0.0.1 }
 `,

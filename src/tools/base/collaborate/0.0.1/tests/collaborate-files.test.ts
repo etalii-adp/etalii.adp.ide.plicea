@@ -24,13 +24,13 @@ test('every kind that guests work in is shared', () => {
       'ai-prompt-queue',
       'github-spec-kit',
       'source-csharp',
-      'source-tscript',
+      'source-typescript',
       'source-python',
       'source-rust',
       'source-file',
     ],
     ...['knowledge-wardley-map', 'data-graph-view', 'data-graph-query', 'web-page', 'data-knowledge-graph'],
-    ...['application-web', 'application-mobile', 'application-service', 'application-project', 'component-tscript'],
+    ...['application-web', 'application-mobile', 'application-service', 'application-project', 'component-typescript'],
   ]) {
     assert.ok(kinds.has(kind), kind);
     assert.ok(sharedFormOf(kind), kind);
@@ -163,7 +163,7 @@ test('the canvas of an application, a project, a component and a link is shared,
     ['application-web', 'Portal site'],
     ['application-service', 'Dispatch service'],
     ['application-project', 'Planner source'],
-    ['component-tscript', 'Outage panel'],
+    ['component-typescript', 'Outage panel'],
   ] as const;
   const at = await shared('field-service-app', '', async real => {
     for (const [name, called] of levels) {
@@ -175,7 +175,7 @@ test('the canvas of an application, a project, a component and a link is shared,
     }
     /* a link shows as what it leads to: here a component of another repository beside this one */
     const beside = join(await realpath(real.clone.folder), '../parts-of-ours');
-    await write(beside, { '.adp': `id: ${newShortGuid()}\nname: Parts\nkind: adp/component-tscript@0.0.1\n` });
+    await write(beside, { '.adp': `id: ${newShortGuid()}\nname: Parts\nkind: adp/component-typescript@0.0.1\n` });
     commit(beside);
     const link = join(real.clone.folder, 'components/design-system/.adp');
     const said = await readFile(link, 'utf8');
@@ -185,7 +185,11 @@ test('the canvas of an application, a project, a component and a link is shared,
       'components/design-system/.adp',
     ]);
   });
-  for (const found of [...levels, ['application-mobile', 'Technician app'], ['component-tscript', 'Design system']]) {
+  for (const found of [
+    ...levels,
+    ['application-mobile', 'Technician app'],
+    ['component-typescript', 'Design system'],
+  ]) {
     const [kind, name] = leading(found, 2);
     const level = await at.item(name);
     assert.equal(level.kind, kind);

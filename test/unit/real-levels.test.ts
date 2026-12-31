@@ -192,7 +192,7 @@ test('an element that wraps its folder shows its files until a person says other
     ...FILES,
     '.adp': adp('root0000', 'Shop', 'structure-solution', ['id: code0000, folder: code']),
     'code/.adp': adp('code0000', 'Code', 'structure-group', ['id: proj0000, folder: App']),
-    'code/App/.adp': adp('proj0000', 'App', 'code-net-project', ['id: srcs0000, folder: src']),
+    'code/App/.adp': adp('proj0000', 'App', 'code-dotnet-project', ['id: srcs0000, folder: src']),
     'code/App/App.csproj': '<Project Sdk="Microsoft.NET.Sdk" />\n',
     'code/App/src/.adp': adp('srcs0000', 'Sources', 'structure-group'),
   };
@@ -223,9 +223,9 @@ test('an element that wraps its folder shows its files until a person says other
 test('a linked repository starts as Logical Structure, and so does what wraps its folder in it', async () => {
   /* the same solution twice: in a repository beside the shop that it links to, and in the shop itself */
   const project = (id: string) => ({
-    '.adp': adp(id, 'App', 'code-net-solution', [`id: ${id.slice(0, 4)}proj, folder: Lib`]),
+    '.adp': adp(id, 'App', 'code-dotnet-solution', [`id: ${id.slice(0, 4)}proj, folder: Lib`]),
     'App.slnx': '<Solution />\n',
-    'Lib/.adp': adp(`${id.slice(0, 4)}proj`, 'Lib', 'code-net-project'),
+    'Lib/.adp': adp(`${id.slice(0, 4)}proj`, 'Lib', 'code-dotnet-project'),
     'Lib/Lib.csproj': '<Project Sdk="Microsoft.NET.Sdk" />\n',
   });
   const under = (folder: string, files: Record<string, string>) =>

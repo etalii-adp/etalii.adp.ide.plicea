@@ -29,7 +29,7 @@ export const kind = {
     'web-page',
     'web-theme',
     'component-web',
-    'component-tscript',
+    'component-typescript',
     'deployment-release',
     'deployment-environment',
     'quality-test-suite',

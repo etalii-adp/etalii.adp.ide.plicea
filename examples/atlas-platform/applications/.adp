@@ -3,7 +3,7 @@ id: 7j45j3gs9zkakps1c0mttrkbg
 name: "Applications"
 kind: adp/structure-area@0.0.1
 icon: monitor
-accepts: [adp/code-net-solution, adp/code-net-project, adp/code-net-packages, adp/code-nodejs-solution, adp/code-nodejs-project, adp/code-rust-solution, adp/code-rust-project, adp/code-python-solution, adp/code-python-project, adp/structure-group]
+accepts: [adp/code-dotnet-solution, adp/code-dotnet-project, adp/code-dotnet-packages, adp/code-nodejs-solution, adp/code-nodejs-project, adp/code-rust-solution, adp/code-rust-project, adp/code-python-solution, adp/code-python-project, adp/structure-group]
 children:
   - { id: 7uc1p6dy7rbri694qbtq4zc72, folder: grid-operator-console }
   - { id: b54v88xchl1skjn36p3c7o4s5, folder: grid-loss-explorer }

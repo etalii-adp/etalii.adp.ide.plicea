@@ -2,7 +2,7 @@
 id: e2znkl975e30xcal093fss5p0
 name: "Source"
 kind: adp/structure-group@0.0.1
-accepts: [adp/code-net-project, adp/structure-group]
+accepts: [adp/code-dotnet-project, adp/structure-group]
 children:
   - { id: 6d6xm7d6ym6kf9ympfmhvr4mc, folder: Atlas.ConsoleClient }
   - { id: 2srab1oy614awf7fi3kirrdtd, folder: Atlas.Platform }

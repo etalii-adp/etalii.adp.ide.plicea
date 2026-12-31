@@ -94,8 +94,8 @@ test('the program lists its own folder, finds no second version there of a tool 
     const overpass = join('src', 'tools', 'adp-users', 'data-gis-osm-overpass', '0.0.1');
     await rename(await packageTool(overpass, '0.0.1', made), join(own, 'data-gis-osm-overpass@0.0.1'));
     /* and of a tool without a kind that is called by no name, as the xUnit tests */
-    const xunit = join('src', 'tools', 'external', 'code-net-tests-xunit', '0.0.1');
-    await rename(await packageTool(xunit, '0.0.1', made), join(own, 'code-net-tests-xunit@0.0.1'));
+    const xunit = join('src', 'tools', 'external', 'code-dotnet-tests-xunit', '0.0.1');
+    await rename(await packageTool(xunit, '0.0.1', made), join(own, 'code-dotnet-tests-xunit@0.0.1'));
     const project = join(home, 'project');
     await mkdir(project);
     tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS, own });
@@ -122,9 +122,9 @@ test('the program lists its own folder, finds no second version there of a tool 
     );
     assert.deepEqual(
       versions
-        .filter(one => one.tool === 'code-net-tests-xunit')
+        .filter(one => one.tool === 'code-dotnet-tests-xunit')
         .map(one => [one.version, one.location, one.loaded, one.label, one.name]),
-      [['0.0.1', '', true, '.NET xUnit tests', 'code-net-tests-xunit']],
+      [['0.0.1', '', true, '.NET xUnit tests', 'code-dotnet-tests-xunit']],
       'every tool without a kind has its version, its label and the name the levels say it by',
     );
 
@@ -138,13 +138,13 @@ test('the program lists its own folder, finds no second version there of a tool 
       overpassSaid,
       JSON.stringify({ ...(JSON.parse(await readFile(overpassSaid, 'utf8')) as object), plicea: 'changed' }),
     );
-    const xunitSaid = join(own, 'code-net-tests-xunit@0.0.1', 'tool.json');
+    const xunitSaid = join(own, 'code-dotnet-tests-xunit@0.0.1', 'tool.json');
     await writeFile(
       xunitSaid,
       JSON.stringify({ ...(JSON.parse(await readFile(xunitSaid, 'utf8')) as object), plicea: 'changed' }),
     );
     await tools.reload(true);
-    for (const tool of ['knowledge-mind-map', 'data-gis-osm-overpass', 'code-net-tests-xunit']) {
+    for (const tool of ['knowledge-mind-map', 'data-gis-osm-overpass', 'code-dotnet-tests-xunit']) {
       assert.deepEqual(
         tools
           .versionsOf('project')
@@ -188,23 +188,23 @@ test('a tool Plicea was started without that is put in its own folder while it r
     const project = join(home, 'project');
     await mkdir(project);
     /* Plicea built while the xUnit tests were out of the clone's src/tools: it does not come with them */
-    const { 'code-net-tests-xunit': gone, ...named } = USER_STATEMENTS.named ?? {};
+    const { 'code-dotnet-tests-xunit': gone, ...named } = USER_STATEMENTS.named ?? {};
     assert.ok(gone, 'Plicea comes with the xUnit tests');
     tools = new ProjectTools({ folders, tools: GIVEN, statements: { ...USER_STATEMENTS, named }, own });
     await tools.start();
     await tools.follow('project', project);
-    assert.ok(!tools.versionsOf('project').some(one => one.tool === 'code-net-tests-xunit'));
+    assert.ok(!tools.versionsOf('project').some(one => one.tool === 'code-dotnet-tests-xunit'));
 
     /* they are put back, and Reload finds their package at 0.0.1, the version every tool Plicea comes with is at */
-    const xunit = join('src', 'tools', 'external', 'code-net-tests-xunit', '0.0.1');
-    await rename(await packageTool(xunit, '0.0.1', join(home, 'made')), join(own, 'code-net-tests-xunit@0.0.1'));
+    const xunit = join('src', 'tools', 'external', 'code-dotnet-tests-xunit', '0.0.1');
+    await rename(await packageTool(xunit, '0.0.1', join(home, 'made')), join(own, 'code-dotnet-tests-xunit@0.0.1'));
     await tools.reload(true);
     assert.deepEqual(
       tools
         .versionsOf('project')
-        .filter(one => one.tool === 'code-net-tests-xunit')
+        .filter(one => one.tool === 'code-dotnet-tests-xunit')
         .map(one => [one.version, one.location, one.loaded, one.label, one.name]),
-      [['0.0.1', own, true, '.NET xUnit tests', 'code-net-tests-xunit']],
+      [['0.0.1', own, true, '.NET xUnit tests', 'code-dotnet-tests-xunit']],
       'it runs, with the label and the name of its row on Settings > Tools',
     );
     assert.deepEqual(
@@ -213,9 +213,9 @@ test('a tool Plicea was started without that is put in its own folder while it r
     );
 
     /* and it is switched off as every tool is */
-    await writeFile(join(project, 'adp-settings.yaml'), 'tools.code-net-tests-xunit: false\n');
+    await writeFile(join(project, 'adp-settings.yaml'), 'tools.code-dotnet-tests-xunit: false\n');
     await tools.follow('project', project);
-    assert.ok(tools.offOf('project').includes('code-net-tests-xunit'));
+    assert.ok(tools.offOf('project').includes('code-dotnet-tests-xunit'));
   } finally {
     tools?.close();
     provideTools(GIVEN);

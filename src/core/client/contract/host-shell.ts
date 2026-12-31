@@ -218,7 +218,7 @@ export interface ToolHost {
    an Error with the sentence it was refused with, which the tool reports in the Problems (host.problems.failed). */
 export interface HostService {
   /* a call of the service of the item's kind; tool names, by its type, the one without a kind that was added to the item
-     and asks its own service, as adp/code-net-analysis-sonar */
+     and asks its own service, as adp/code-dotnet-analysis-sonar */
   call: <R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>, tool?: string) => Promise<R>;
   /* true in the page of a guest of a collaboration, who only looks: the host answers the calls the tool lets guests
      look at (ToolCall.looked) and no other, and pushes nothing */

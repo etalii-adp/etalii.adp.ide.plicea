@@ -52,7 +52,7 @@ async function addReport(folder) {
 name: "outage-report"
 kind: adp/code-nodejs-project@0.0.1
 children:
-  - { id: dbgnodereport00000000003, file: report.ts, name: "report", kind: adp/source-tscript@0.0.1 }
+  - { id: dbgnodereport00000000003, file: report.ts, name: "report", kind: adp/source-typescript@0.0.1 }
 `,
   );
   const level = join(packages, '.adp');

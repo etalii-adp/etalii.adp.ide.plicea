@@ -1,11 +1,11 @@
 # Shared settings of this folder. Committed with the project.
 id: 9qzh3rt1gjq5twle67qy2mqbs
 name: "Grid Loss Explorer"
-kind: adp/code-net-solution@0.0.1
-accepts: [adp/code-net-project, adp/code-net-packages, adp/structure-group]
-tools: [adp/code-net-tests-xunit, adp/code-net-analysis-sonar]
+kind: adp/code-dotnet-solution@0.0.1
+accepts: [adp/code-dotnet-project, adp/code-dotnet-packages, adp/structure-group]
+tools: [adp/code-dotnet-tests-xunit, adp/code-dotnet-analysis-sonar]
 children:
-  - { id: dnsb3st93u9u6k833keq93e91, file: Directory.Packages.props, name: "Packages", kind: adp/code-net-packages@0.0.1 }
+  - { id: dnsb3st93u9u6k833keq93e91, file: Directory.Packages.props, name: "Packages", kind: adp/code-dotnet-packages@0.0.1 }
   - { id: cmly5vftadfbrb4zcl0n0ekjv, folder: src }
   - { id: 2omumt3wnlbjcem0r4a4bjxiw, folder: tests }
 canvas:

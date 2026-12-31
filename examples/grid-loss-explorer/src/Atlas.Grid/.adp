@@ -1,8 +1,8 @@
 # Shared settings of this folder. Committed with the project.
 id: 3nemu517jlrcw2exx9e14frhb
 name: "Atlas.Grid"
-kind: adp/code-net-project@0.0.1
-tools: [adp/code-net-project-structure]
+kind: adp/code-dotnet-project@0.0.1
+tools: [adp/code-dotnet-project-structure]
 children:
   - { id: 0sxy8a4ubx6yohyo5zx7j68in, file: Atlas.Grid.structure.adp }
   - { id: datjh1twqu3c6d9mciz7ndyr8, folder: Losses }

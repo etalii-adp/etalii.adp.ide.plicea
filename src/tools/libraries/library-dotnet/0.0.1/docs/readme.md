@@ -2,7 +2,7 @@
 
 What Plicea's .NET tools share: solution files (`.slnx`), project files (`.csproj`) and the central package versions (`Directory.Packages.props`) read and changed as Visual Studio and Rider leave them, the xUnit tests of C# code, and building, testing and running with the dotnet CLI.
 
-![A .NET solution in its designer, read and changed through this library, with the bar that builds, runs and tests it](code-net-solution.png)
+![A .NET solution in its designer, read and changed through this library, with the bar that builds, runs and tests it](code-dotnet-solution.png)
 
 ## What you can do
 

@@ -180,22 +180,22 @@ const CSS_TEXT = `/* The look of the meter cards of the portal */
    open in the one shown, whether it is a map whose base tiles are waited for, whether to fit a diagram wider than the room (and zoom out where Fit leaves it wider), and what to wait for */
 const IMAGES = [
   {
-    file: 'code-net-solution.png',
-    tools: ['code-net-solution', 'library-code-designer', 'library-dotnet', 'library-xml'],
+    file: 'code-dotnet-solution.png',
+    tools: ['code-dotnet-solution', 'library-code-designer', 'library-dotnet', 'library-xml'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Loss Explorer'],
     ready: '#doc .tool.net .cd-grid',
   },
   {
-    file: 'code-net-project.png',
-    tools: ['code-net-project'],
+    file: 'code-dotnet-project.png',
+    tools: ['code-dotnet-project'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid.Viewer'],
     ready: '#doc .tool.net .form .fl',
   },
   {
-    file: 'code-net-tests-xunit.png',
-    tools: ['code-net-tests-xunit'],
+    file: 'code-dotnet-tests-xunit.png',
+    tools: ['code-dotnet-tests-xunit'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Loss Explorer'],
     view: 'tests',
@@ -205,8 +205,8 @@ const IMAGES = [
     },
   },
   {
-    file: 'code-net-dependencies.png',
-    tools: ['code-net-dependencies', 'library-dependencies'],
+    file: 'code-dotnet-dependencies.png',
+    tools: ['code-dotnet-dependencies', 'library-dependencies'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Operator Console'],
     view: 'dependencies',
@@ -262,8 +262,8 @@ const IMAGES = [
     },
   },
   {
-    file: 'code-net-project-structure.png',
-    tools: ['code-net-project-structure', 'library-project-structure'],
+    file: 'code-dotnet-project-structure.png',
+    tools: ['code-dotnet-project-structure', 'library-project-structure'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid'],
     inner: true,
@@ -298,8 +298,8 @@ const IMAGES = [
     },
   },
   {
-    file: 'code-net-run-configurations.png',
-    tools: ['code-net-project', 'code-net-solution'],
+    file: 'code-dotnet-run-configurations.png',
+    tools: ['code-dotnet-project', 'code-dotnet-solution'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid.Viewer'],
     ready: '#doc .tool.net .form .fl',
@@ -876,7 +876,7 @@ const IMAGES = [
   },
   {
     file: 'typescript-file.png',
-    tools: ['source-tscript'],
+    tools: ['source-typescript'],
     example: 'Atlas Platform',
     path: ['Components', 'Live outage map', 'src', 'OutageMap.tsx'],
     tab: 'Outage map view',
@@ -1063,9 +1063,9 @@ const IMAGES = [
     ready: '#doc iframe',
     wait: page => page.waitForTimeout(3000),
   },
-  { file: 'component-tscript.png', tools: ['component-tscript', 'library-typescript'], taken: false },
-  { file: 'code-net-packages.png', tools: ['code-net-packages'], taken: false },
-  { file: 'code-net-analysis-sonar.png', tools: ['code-net-analysis-sonar'], taken: false },
+  { file: 'component-typescript.png', tools: ['component-typescript', 'library-typescript'], taken: false },
+  { file: 'code-dotnet-packages.png', tools: ['code-dotnet-packages'], taken: false },
+  { file: 'code-dotnet-analysis-sonar.png', tools: ['code-dotnet-analysis-sonar'], taken: false },
   { file: 'claude-project-viewer.png', tools: ['ai-anthropic-project'], taken: false },
   { file: 'network-client-rest.png', tools: ['network-client-rest', 'library-network-client'], taken: false },
   { file: 'network-client-websockets.png', tools: ['network-client-websockets'], taken: false },
@@ -1073,7 +1073,7 @@ const IMAGES = [
   { file: 'network-client-tcp.png', tools: ['network-client-tcp'], taken: false },
   { file: 'network-client-udp.png', tools: ['network-client-udp'], taken: false },
   { file: 'network-snmp.png', tools: ['network-snmp'], taken: false },
-  { file: 'ide-tool-builder.png', tools: ['ide-tool-builder'], taken: false },
+  { file: 'code-tool-builder.png', tools: ['code-tool-builder'], taken: false },
 ];
 
 /* a stripe button of a tool window, which shows or hides it */

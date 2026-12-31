@@ -79,7 +79,7 @@ test('a program that cannot be debugged says why in the Problems, which are show
       call: () => Promise.reject(new Error('netcoredbg cannot be found')),
     },
   });
-  await debugItem(host, item, 'adp/code-net-project', ['.cs']);
+  await debugItem(host, item, 'adp/code-dotnet-project', ['.cs']);
   assert.deepEqual(said, ['netcoredbg cannot be found']);
   assert.deepEqual(shown, ['problems']);
 });

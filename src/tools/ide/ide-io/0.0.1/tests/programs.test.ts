@@ -158,17 +158,17 @@ test(
 
     /* one a person named, by its folder */
     await fake('netcoredbg', 'echo "NET Core debugger 3.1.2-1054 (b0bfc48, Release)"');
-    assert.deepEqual(await project.tools.found('code-net-project', 'debugger', { debugger: bin }), {
+    assert.deepEqual(await project.tools.found('code-dotnet-project', 'debugger', { debugger: bin }), {
       said: `netcoredbg 3.1.2-1054, ${join(bin, 'netcoredbg')}`,
       ok: true,
     });
 
     /* none on the PATH: it is said, with what the tool offers to do */
-    const none = await project.tools.found('code-net-project', 'debugger', {});
+    const none = await project.tools.found('code-dotnet-project', 'debugger', {});
     assert.equal(none.ok, false);
     assert.match(none.said, /netcoredbg is not on the PATH/);
     assert.equal(none.fetches, 'Download and install');
-    const wrong = await project.tools.found('code-net-project', 'debugger', { debugger: join(bin, 'nowhere') });
+    const wrong = await project.tools.found('code-dotnet-project', 'debugger', { debugger: join(bin, 'nowhere') });
     assert.equal(wrong.fetches, 'Download and install', wrong.said);
 
     /* the download and the unpacking, with a curl and a tar that write what the real ones would: the release's file
@@ -185,23 +185,23 @@ test(
     const path = process.env.PATH;
     process.env.PATH = `${tools}:${path ?? ''}`;
     try {
-      const program = await project.tools.fetch('code-net-project', 'debugger', {});
-      assert.match(program, /tools[\\/]code-net-project[\\/]programs[\\/]netcoredbg[\\/]netcoredbg$/);
+      const program = await project.tools.fetch('code-dotnet-project', 'debugger', {});
+      assert.match(program, /tools[\\/]code-dotnet-project[\\/]programs[\\/]netcoredbg[\\/]netcoredbg$/);
       const address = (await readFile(asked, 'utf8')).trim().split(' ').pop() ?? '';
       assert.equal(
         address,
         `https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-${RELEASED}.tar.gz`,
       );
       /* the setting takes what was installed */
-      assert.deepEqual(await project.tools.found('code-net-project', 'debugger', { debugger: program }), {
+      assert.deepEqual(await project.tools.found('code-dotnet-project', 'debugger', { debugger: program }), {
         said: `netcoredbg 9.9.9-1, ${program}`,
         ok: true,
         removes: true,
       });
       /* and what was installed is taken away again where the person asks: the setting is empty then */
-      await project.tools.remove('code-net-project', 'debugger', { debugger: program });
+      await project.tools.remove('code-dotnet-project', 'debugger', { debugger: program });
       assert.equal(existsSync(program), false);
-      await refused(project.tools.remove('code-net-project', 'debugger', { debugger: join(bin, 'netcoredbg') }));
+      await refused(project.tools.remove('code-dotnet-project', 'debugger', { debugger: join(bin, 'netcoredbg') }));
       assert.equal(existsSync(join(bin, 'netcoredbg')), true);
     } finally {
       process.env.PATH = path;

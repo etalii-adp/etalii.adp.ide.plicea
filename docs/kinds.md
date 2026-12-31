@@ -71,13 +71,13 @@ This file lists the 111 tool types of the catalogue (the `tool.ts` of each folde
 | Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Component | `adp/component-web@0.0.1` | A folder with `component.ded`, `component.tsx`, `component.css` | Designer |  |
-| TypeScript component | `adp/component-tscript@0.0.1` | A folder | Canvas | TypeScript file, Group |
+| TypeScript component | `adp/component-typescript@0.0.1` | A folder | Canvas | TypeScript file, Group |
 
 ## Source
 
 | Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
-| TypeScript file | `adp/source-tscript@0.0.1` | One file, `*.ts` | Editor |  |
+| TypeScript file | `adp/source-typescript@0.0.1` | One file, `*.ts` | Editor |  |
 | C# file | `adp/source-csharp@0.0.1` | One file, `*.cs` | Editor |  |
 | Python file | `adp/source-python@0.0.1` | One file, `*.py` | Editor |  |
 | Rust file | `adp/source-rust@0.0.1` | One file, `*.rs` | Editor |  |
@@ -177,11 +177,11 @@ This file lists the 111 tool types of the catalogue (the `tool.ts` of each folde
 
 | Tool type | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
-| .NET solution | `adp/code-net-solution@0.0.1` | A folder with `*.slnx` | Designer | .NET project, .NET package management |
-| .NET project | `adp/code-net-project@0.0.1` | A folder with `*.csproj` | Designer | C# file, .NET C# project structure |
-| .NET package management | `adp/code-net-packages@0.0.1` | One file, `Directory.Packages.props` | Designer |  |
+| .NET solution | `adp/code-dotnet-solution@0.0.1` | A folder with `*.slnx` | Designer | .NET project, .NET package management |
+| .NET project | `adp/code-dotnet-project@0.0.1` | A folder with `*.csproj` | Designer | C# file, .NET C# project structure |
+| .NET package management | `adp/code-dotnet-packages@0.0.1` | One file, `Directory.Packages.props` | Designer |  |
 | Node.js solution | `adp/code-nodejs-solution@0.0.1` | One file, `package.json` | Designer |  |
-| .NET C# project structure | `adp/code-net-project-structure@0.0.1` | One file, `*.structure.adp` | Diagram |  |
+| .NET C# project structure | `adp/code-dotnet-project-structure@0.0.1` | One file, `*.structure.adp` | Diagram |  |
 | Node.js project | `adp/code-nodejs-project@0.0.1` | A folder with `./package.json` | Designer | TypeScript file, Node.js project structure |
 | Node.js project structure | `adp/code-nodejs-project-structure@0.0.1` | One file, `*.structure.adp` | Diagram |  |
 | Rust solution | `adp/code-rust-solution@0.0.1` | One file, `Cargo.toml` | Designer |  |
@@ -189,6 +189,7 @@ This file lists the 111 tool types of the catalogue (the `tool.ts` of each folde
 | Rust project structure | `adp/code-rust-project-structure@0.0.1` | One file, `*.structure.adp` | Diagram |  |
 | Python solution | `adp/code-python-solution@0.0.1` | A folder with `./pyproject.toml` | Designer | Python project, Python file |
 | Python project | `adp/code-python-project@0.0.1` | A folder with `./pyproject.toml` | Designer | Python file |
+| Tool builder | `adp/code-tool-builder@0.0.1` | One file, `*.adpt` | Designer |  |
 
 ## Application
 
@@ -198,12 +199,6 @@ This file lists the 111 tool types of the catalogue (the `tool.ts` of each folde
 | Mobile app | `adp/application-mobile@0.0.1` | A folder | Canvas | Group, Web page, Component, TypeScript component, Theme |
 | Service | `adp/application-service@0.0.1` | A folder | Canvas | Group, Source project, Schema |
 | Source project | `adp/application-project@0.0.1` | A folder | Canvas | Source file, Group |
-
-## Ide
-
-| Tool type | Type | Kept as | Opens in | Takes |
-| --- | --- | --- | --- | --- |
-| Tool builder | `adp/ide-tool-builder@0.0.1` | One file, `*.adpt` | Designer |  |
 
 ## Platform
 

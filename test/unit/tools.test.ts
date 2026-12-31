@@ -642,7 +642,7 @@ test('every .adp and .user.adp file of the example is what the schema of its too
     'data-ontology',
     'ai-model',
     'web-page',
-    'code-net-project',
+    'code-dotnet-project',
   ]) {
     assert.ok(tools.has(toolNamed(needed)), `the example has no ${needed}`);
   }

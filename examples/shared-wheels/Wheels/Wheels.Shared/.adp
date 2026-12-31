@@ -1,8 +1,8 @@
 # Shared settings of this folder. Committed with the project.
 id: 0r19xma6ukfi1o87ty1zi0y07
 name: "Wheels.Shared"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/code-net-project-structure]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/code-dotnet-project-structure]
 children:
   - { id: 60pu7vysref1qtbkl0f8h7yeo, file: Bike.cs, name: "Bike", kind: adp/source-csharp@0.0.1 }
   - { id: en2g2ctu01vvvaw5snxb8r1c8, file: Booking.cs, name: "Booking", kind: adp/source-csharp@0.0.1 }

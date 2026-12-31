@@ -2,7 +2,7 @@
 id: cmly5vftadfbrb4zcl0n0ekjv
 name: "Source"
 kind: adp/structure-group@0.0.1
-accepts: [adp/code-net-project, adp/structure-group]
+accepts: [adp/code-dotnet-project, adp/structure-group]
 children:
   - { id: 3nemu517jlrcw2exx9e14frhb, folder: Atlas.Grid }
   - { id: ejeostshmh46sb0hah91ma57k, folder: Atlas.Grid.Desktop }

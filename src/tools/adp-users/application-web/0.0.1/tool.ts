@@ -8,7 +8,7 @@ export const kind = {
   label: 'Web application',
   icon: 'window',
   colour: 'teal',
-  takes: ['structure-group', 'web-page', 'component-web', 'component-tscript', 'web-theme'],
+  takes: ['structure-group', 'web-page', 'component-web', 'component-typescript', 'web-theme'],
   holdsFiles: true,
   holdsGroups: true,
   areas: ['Web'],

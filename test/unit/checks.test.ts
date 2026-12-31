@@ -1166,6 +1166,23 @@ test('a folder says what its files are for, a tool names its folders as every to
     /agent\.ts: agent\.ts of a tool is in its service\/agent\/ folder/,
   );
   assert.match(nth(foldersIn([`${tool}service/calls.ts`]), 0), /calls\.ts of a tool is in its service\/calls\/ folder/);
+  /* the id of a tool says a technology with one word, and ide- is the system tools' */
+  assert.deepEqual(
+    foldersIn(['src/tools/external/code-dotnet-solution/0.0.1/tool.ts', 'src/tools/ide/ide-shell/0.0.1/tool.ts']),
+    [],
+  );
+  assert.match(
+    nth(foldersIn(['src/tools/external/code-net-solution/0.0.1/tool.ts']), 0),
+    /says dotnet, as every id does, not net/,
+  );
+  assert.match(
+    nth(foldersIn(['src/tools/adp-users/source-tscript/0.0.1/tool.ts']), 0),
+    /says typescript, as every id does/,
+  );
+  assert.match(
+    nth(foldersIn(['src/tools/adp-users/ide-tool-builder/0.0.1/tool.ts']), 0),
+    /ide- begins the id of a system tool/,
+  );
   assert.deepEqual(foldersIn(['src/core/platform/service/agent.ts']), [], 'only the files of a tool');
   assert.deepEqual(
     foldersIn([`${tool}disk/templates/web/lib/utils/dom.ts`]),

@@ -1,9 +1,9 @@
 # Shared settings of this folder. Committed with the project.
 id: dyvhs9r6cdfdyv3wxmzqb30vf
 name: "Wheels.Frontend"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/code-net-project-structure]
-tools: [adp/code-net-dependencies]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/code-dotnet-project-structure]
+tools: [adp/code-dotnet-dependencies]
 children:
   - { id: 0wpi9pxp2ksovlflpxlzu8keq, file: BookingForm.cs, name: "BookingForm", kind: adp/source-csharp@0.0.1 }
   - { id: 6a0b05ldurfto9xcmhkxoqp5r, file: CachedShelf.cs, name: "CachedShelf", kind: adp/source-csharp@0.0.1 }

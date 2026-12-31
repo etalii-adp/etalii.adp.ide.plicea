@@ -1,9 +1,9 @@
 # Shared settings of this folder. Committed with the project.
 id: 47yj9lz9cmqs9vl6skwis9gua
 name: "Ferry.Service"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/source-json, adp/code-net-project-structure]
-tools: [adp/code-net-dependencies]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/source-json, adp/code-dotnet-project-structure]
+tools: [adp/code-dotnet-dependencies]
 children:
   - { id: 57zp2bytppnxdpxpu1bcnv1qm, file: Composition.cs, name: "Composition", kind: adp/source-csharp@0.0.1 }
   - { id: 5dr4b3ivhbzmjxo2gx5mmiejk, file: FerryRest.cs, name: "FerryRest", kind: adp/source-csharp@0.0.1 }

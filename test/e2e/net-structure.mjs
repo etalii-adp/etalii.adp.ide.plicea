@@ -211,7 +211,7 @@ await test('a project without a canvas is given one, which starts with how it wo
     const at = join(clone.folder, '../grid-loss-explorer/src/Atlas.Grid.Desktop/.adp');
     await writeFile(
       at,
-      (await readFile(at, 'utf8')).replace('\nchildren:', '\ntools: [adp/code-net-project-structure]\nchildren:'),
+      (await readFile(at, 'utf8')).replace('\nchildren:', '\ntools: [adp/code-dotnet-project-structure]\nchildren:'),
     );
   });
   try {

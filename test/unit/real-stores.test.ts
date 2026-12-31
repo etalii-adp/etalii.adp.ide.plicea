@@ -351,8 +351,8 @@ test('the levels of the settings are files: the host’s only read, the workspac
 
   /* several set at once, as the Settings dialog does at OK, are all kept */
   const keys = [
-    'code-net-solution',
-    'code-net-project',
+    'code-dotnet-solution',
+    'code-dotnet-project',
     'code-nodejs-solution',
     'code-nodejs-project',
     'code-python-solution',

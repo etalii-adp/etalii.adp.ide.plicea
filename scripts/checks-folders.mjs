@@ -21,6 +21,14 @@ const PLACES = new Map([
   ['meta.ts', 'service/agent'],
   ['calls.ts', 'service/calls'],
 ]);
+/* a word an id of a tool says a technology with, and the one word every id says it with (docs/naming.md) */
+const ONE_WORD = new Map([
+  ['tscript', 'typescript'],
+  ['ts', 'typescript'],
+  ['js', 'nodejs'],
+  ['net', 'dotnet'],
+]);
+const TOOL_ID = /^src\/tools\/([^/]+)\/([^/]+)\/\d+\.\d+\.\d+\//;
 const OF_TOOL = /^((?:src\/tools|test\/support\/tools)\/.+?\/\d+\.\d+\.\d+)\/(.+)$/;
 /** The most files of code a folder holds before they are grouped. */
 export const MOST_FILES = 15;
@@ -30,6 +38,18 @@ export function foldersIn(paths) {
   const found = new Set();
   const held = new Map();
   for (const file of paths) {
+    const [, set, id] = TOOL_ID.exec(file) ?? [];
+    const other = id?.split('-').find(part => ONE_WORD.has(part));
+    if (other) {
+      found.add(
+        `src/tools/${set}/${id}/: the id of a tool says ${ONE_WORD.get(other)}, as every id does, not ${other} (docs/naming.md)`,
+      );
+    }
+    if (id?.startsWith('ide-') && set !== 'ide') {
+      found.add(
+        `src/tools/${set}/${id}/: ide- begins the id of a system tool under src/tools/ide/ alone (docs/naming.md)`,
+      );
+    }
     const [, tool, within] = OF_TOOL.exec(file) ?? [];
     const place = PLACES.get(posix.basename(file));
     if (tool && place && posix.dirname(within) !== place) {

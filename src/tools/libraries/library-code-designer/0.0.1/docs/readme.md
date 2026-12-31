@@ -2,7 +2,7 @@
 
 The parts that solution and project designers share in every language: the bar of actions, the tabs of the pages, and the columns their fields, lists and buttons line up in.
 
-![The designer of a .NET solution with its projects](code-net-solution.png)
+![The designer of a .NET solution with its projects](code-dotnet-solution.png)
 
 ## What you can do
 

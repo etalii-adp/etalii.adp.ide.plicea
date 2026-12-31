@@ -1,6 +1,6 @@
 id: 0sxy8a4ubx6yohyo5zx7j68in
 name: "Structure"
-kind: adp/code-net-project-structure@0.0.1
+kind: adp/code-dotnet-project-structure@0.0.1
 elements:
   - { id: 33a513avpvebf2cjpgzspisg1, x: 0, y: 0, is: note, text: "# From reading to alert\nA meter tells the **monitor** of every reading. The monitor holds it to each rule, and raises an alert for every one that is broken.", colour: yellow, width: 260, height: 150 }
   - { id: 7f64k49g6zwez97bb56a7que3, x: 0, y: 210, is: type, type: Atlas.Grid.Metering.IMeter, form: interface, file: Metering/IMeter.cs, width: 200, height: 111 }

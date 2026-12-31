@@ -1,4 +1,4 @@
-/* What the Tool builder's worker holds of Plicea itself (src/tools/adp-users/ide-tool-builder): the sources of the core
+/* What the Tool builder's worker holds of Plicea itself (src/tools/adp-users/code-tool-builder): the sources of the core
    and of every tool with their readmes and styles, the pages of docs/ that say how a tool is made, the declarations of
    the packages of npm a tool is written with, and what Plicea lends the code of a tool. An import of plicea:sources
    gives them (`sources`), so that a tool that is written in a project is checked against the very code it will run with,

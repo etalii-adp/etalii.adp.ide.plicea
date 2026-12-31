@@ -59,6 +59,14 @@ Another word for one of them is not used: not `update_`, `edit_` or `modify_` fo
 
 `test/unit/agent-meta.test.ts` refuses another word for a shared verb, and a function whose verb says another effect than the function tells the agent it has.
 
+## Ids of a tool
+
+A tool's id is the name of its folder: its family, then what it is (`code-dotnet-solution`, `knowledge-mind-map`). A technology has one word in every id: `typescript` (never `tscript` or `ts`), `nodejs`, `dotnet` (never `net`), `rust`, `python`. `csharp` is the language C# alone, as in `source-csharp`; what is about .NET says `dotnet`. The family `ide-` is for the system tools under `src/tools/ide/` alone.
+
+A tool whose id changes names the id it had in `formerly` of its `tool.ts`, so that a file and a setting that say the former id are read as its own. A family may have one tool: it is the field the tool is for, as `arts-` and `construction-`.
+
+`scripts/checks-folders.mjs` refuses a tool whose id says `tscript`, `ts`, `net` or `js` for a technology, and an `ide-` outside `src/tools/ide/`.
+
 ## Plicea's own name
 
 What is Plicea's is named after Plicea. A variable of the environment begins with `PLICEA_`: `PLICEA_DATA_FOLDER`, `PLICEA_PUBLIC_URL`, `PLICEA_LOG`. The variables a deployment sets were named `ADP_` while Plicea was an experiment of ADP; the program still reads a variable by that former name where the name of now is not set (`withFormerNames` in `src/core/service/workspace/deployment.ts`), and tells what is wrong with it by the name of now.

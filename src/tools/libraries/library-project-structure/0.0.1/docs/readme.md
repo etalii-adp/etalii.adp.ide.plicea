@@ -2,7 +2,7 @@
 
 What the tools that show the code of a project on a canvas share: the structures of .NET, Node.js and Rust projects.
 
-![The types of a class library on a canvas, linked to each other and to the design patterns they follow](code-net-project-structure.png)
+![The types of a class library on a canvas, linked to each other and to the design patterns they follow](code-dotnet-project-structure.png)
 
 ## What you can do
 

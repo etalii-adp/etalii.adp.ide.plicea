@@ -103,7 +103,7 @@ message Item {
   string colour = 19;
   // The keys its kind lets the entry of a file carry, with their values, where it carries them.
   map<string, string> entry_keys = 20;
-  // The tools added to it, each as the type of a tool without a version, as adp/code-net-tests-xunit.
+  // The tools added to it, each as the type of a tool without a version, as adp/code-dotnet-tests-xunit.
   repeated string tools = 21;
 }
 

@@ -375,31 +375,31 @@ test('the color of an icon is kept beside the icon, is one of the eight an icon 
 });
 
 test("the tools added to an element are kept after its color, a file's in its entry and a folder's in its own .adp, each once, and a name that is no tool is refused", () => {
-  const file = { id: N, file: 'a.csproj', name: 'A', kind: 'adp/code-net-project@0.0.1', colour: 'teal' as const };
+  const file = { id: N, file: 'a.csproj', name: 'A', kind: 'adp/code-dotnet-project@0.0.1', colour: 'teal' as const };
   const text = writeSettings({
     ...full,
-    tools: ['adp/code-net-tests-xunit'],
-    children: [{ ...file, tools: ['adp/code-net-tests-xunit'] }],
+    tools: ['adp/code-dotnet-tests-xunit'],
+    children: [{ ...file, tools: ['adp/code-dotnet-tests-xunit'] }],
   });
-  assert.match(text, /\ntools: \[adp\/code-net-tests-xunit\]\n/);
+  assert.match(text, /\ntools: \[adp\/code-dotnet-tests-xunit\]\n/);
   assert.match(
     text,
-    /\n {2}- \{ id: \w+, file: a\.csproj, name: "A", kind: adp\/code-net-project@0\.0\.1, colour: teal, tools: \[adp\/code-net-tests-xunit\] \}\n/,
+    /\n {2}- \{ id: \w+, file: a\.csproj, name: "A", kind: adp\/code-dotnet-project@0\.0\.1, colour: teal, tools: \[adp\/code-dotnet-tests-xunit\] \}\n/,
   );
   const read = settingsOf(text);
-  assert.deepEqual(read.tools, ['adp/code-net-tests-xunit']);
-  assert.deepEqual(nth(read.children, 0).tools, ['adp/code-net-tests-xunit']);
+  assert.deepEqual(read.tools, ['adp/code-dotnet-tests-xunit']);
+  assert.deepEqual(nth(read.children, 0).tools, ['adp/code-dotnet-tests-xunit']);
   assert.equal(writeSettings(read), text);
   assert.deepEqual(
     settingsOf(
       text.replace(
-        '\ntools: [adp/code-net-tests-xunit]',
-        '\ntools: [adp/code-net-tests-xunit, adp/code-net-tests-xunit]',
+        '\ntools: [adp/code-dotnet-tests-xunit]',
+        '\ntools: [adp/code-dotnet-tests-xunit, adp/code-dotnet-tests-xunit]',
       ),
     ).tools,
-    ['adp/code-net-tests-xunit'],
+    ['adp/code-dotnet-tests-xunit'],
   );
-  assert.match(errorOf(text.replace('\ntools: [adp/code-net-tests-xunit]', '\ntools: [Tests]')), /Tests/);
+  assert.match(errorOf(text.replace('\ntools: [adp/code-dotnet-tests-xunit]', '\ntools: [Tests]')), /Tests/);
 });
 
 test('what is read is handed on as a plain value for the schema of its kind', () => {
@@ -1267,9 +1267,9 @@ test('a project whose files are wrong is read as far as it goes, with what is wr
 test('a level takes what its .adp says, or what its kind names, or what any folder takes', () => {
   const said = { ...group(A, 'Data'), accepts: ['adp/data-pipeline', 'adp/data-query-sql@0.0.1'] };
   assert.deepEqual(takenBy(said, CATALOGUE, TAKEN), ['adp/data-pipeline', 'adp/data-query-sql']);
-  assert.deepEqual(takenBy(settingsFor(A, 'Map', kindNamed('component-tscript').type), CATALOGUE, TAKEN), [
+  assert.deepEqual(takenBy(settingsFor(A, 'Map', kindNamed('component-typescript').type), CATALOGUE, TAKEN), [
     'adp/structure-group',
-    'adp/source-tscript',
+    'adp/source-typescript',
   ]);
   /* a kind that is kept as the files of a folder and names nothing takes nothing */
   assert.deepEqual(takenBy(settingsFor(A, 'Flow', 'adp/data-pipeline@0.0.1'), CATALOGUE, TAKEN), []);
@@ -1277,7 +1277,7 @@ test('a level takes what its .adp says, or what its kind names, or what any fold
   assert.equal(takenBy(group(A, 'Data'), CATALOGUE), undefined);
 
   /* the files beside the elements that would read as an element, and are therefore entered as plain files */
-  const component = settingsFor(A, 'Map', kindNamed('component-tscript').type);
+  const component = settingsFor(A, 'Map', kindNamed('component-typescript').type);
   assert.deepEqual(
     plainFiles(['README.md', 'setup.ts', 'picture.png', 'vite.config.ts'], component, CATALOGUE, TAKEN),
     ['setup.ts', 'vite.config.ts'],
