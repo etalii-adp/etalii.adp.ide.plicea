@@ -177,6 +177,7 @@ Fifteen more of the architecture principles are held since 28 December 2026 (Pet
 | ADP-STRUCTURE-008, a folder is named for what its files are for | `scripts/checks-folders.mjs`: no `common/`, `shared/`, `utils/`, `helpers/`, `lib/` or `misc/` | the word for what is in it. A module that tools take keeps its former name for tools made before, in `src/core/loader/formerly-lent.json` |
 | A name is spelled the way of the United States ([naming.md](naming.md)) | `scripts/checks-spelling.mjs`: no British form in a name or a text of `src/`, but the names `scripts/checks.spelling.json` lists with why | `color`, `center`, `labeled` |
 | A line of a menu is in Title Case and ends in no "..." ([naming.md](naming.md#labels)) | `test/unit/menu-labels.test.ts`: every `label` of an object that has an `action`, a `submenu` or a `later` | `Move Up`, `Hide in View` |
+| A tool begins its own classes with a prefix no other tool has ([naming.md](naming.md#classes-of-a-style-sheet)) | `test/unit/tool-styles.test.ts`, but the tools `test/unit/tool-styles.prefixes.json` lists | `pq-`, `owl-` |
 
 `plicea/no-html-as-text` (ADP-SECURITY-004, `scripts/lint-rules-security.mjs`) refuses `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `document.write`, which read a text as markup: a text goes in `textContent`, an element is made or cloned, and what Preact draws needs none of them. A page kept as a text, as the flow page of the causal loop diagram, is not seen by the linter; `flow-page.test.ts` holds that every text of the diagram goes through its `esc` there.
 

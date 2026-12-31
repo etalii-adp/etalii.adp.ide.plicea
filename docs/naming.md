@@ -32,3 +32,9 @@ A tool's files that every tool has are named alike and are in the same folder in
 Plicea uses the words of [ADP terminology](https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md): a tool is a diagram, a designer or an editor, and what a tool is of is its **tool type**. These pages and the texts a person reads say tool type: the Properties show the tool type of an item, and [kinds.md](kinds.md) lists the tool types of the catalogue.
 
 The files and the code say `kind`, and keep it: `kind:` is the key of every `.adp` file that people have, and `Kind`, `KINDS` and `kind.ts` are named after it. So a tool type is written `kind` wherever it is a key, a name of the code or the name of a file, and "tool type" wherever it is told to a person. The word kind stays free for everything else that has kinds: a kind of step, a setting of kind `entries`.
+
+## Classes of a style sheet
+
+The style sheets of the tools are on one page together. A tool begins the classes of its own with a prefix no other tool has, short and after its name: `pq-` of the prompt queue, `owl-` of the OWL ontology. What the tool kit draws has the kit's classes, which a tool styles only under a class of its own.
+
+`test/unit/tool-styles.test.ts` refuses a class that two tools give a look for the whole page, and a prefix that a second tool begins its own classes with. The tools of a canvas began theirs with `km-`, the prefix of the tool kit's canvas, before this rule, and a few others share one as well; `test/unit/tool-styles.prefixes.json` lists them, and no tool is added to it.

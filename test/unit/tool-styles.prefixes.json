@@ -1,0 +1,35 @@
+{
+  "km": [
+    "gartner-hype-cycle-graph",
+    "gartner-technology-radar",
+    "knowledge-causal-loop",
+    "knowledge-dependency-graph",
+    "knowledge-designer",
+    "knowledge-mind-map",
+    "knowledge-timeline",
+    "knowledge-wardley-map",
+    "library-project-structure"
+  ],
+  "kg": [
+    "data-graph-query",
+    "data-graph-view",
+    "data-knowledge-graph"
+  ],
+  "co": [
+    "ai-prompt-queue",
+    "knowledge-designer"
+  ],
+  "t": [
+    "knowledge-designer",
+    "knowledge-sdg-evaluation"
+  ],
+  "scene": [
+    "construction-bim-ifc",
+    "library-scene"
+  ],
+  "mm": [
+    "library-math",
+    "science-math-mathml",
+    "science-math-openmath"
+  ]
+}
