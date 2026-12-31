@@ -6,7 +6,7 @@
       {
         "id": "04wydmnxepy9c1jan1faowpa5",
         "text": "Let the old year go",
-        "colour": "red",
+        "color": "red",
         "children": [
           {
             "id": "0rg1r4pg5lmsf6x5grg3ouaqz",
@@ -33,7 +33,7 @@
       {
         "id": "0gvrl0jk6dmf1bxpj93fkwf30",
         "text": "Make noise. Or none at all",
-        "colour": "orange",
+        "color": "orange",
         "children": [
           {
             "id": "1qg2x063caa18tfg8l0bglpxm",
@@ -60,7 +60,7 @@
       {
         "id": "0zb4ihscpmngza4fd643tv6tc",
         "text": "Eat your luck",
-        "colour": "yellow",
+        "color": "yellow",
         "children": [
           {
             "id": "0qy3vvqlm0lr1u9n10fv4fvku",
@@ -79,7 +79,7 @@
       {
         "id": "1jzn4h092s2bs8s66p3y0bcw5",
         "text": "Invite good fortune",
-        "colour": "green",
+        "color": "green",
         "children": [
           {
             "id": "1bp7otabqu86f6n6sr8fw607o",
@@ -114,7 +114,7 @@
       {
         "id": "032n16os0fpsf6u7c8kh1dach",
         "text": "Be together",
-        "colour": "blue",
+        "color": "blue",
         "children": [
           {
             "id": "1l17hh1rhy51rvz11qy7o9ubc",
