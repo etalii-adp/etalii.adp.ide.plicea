@@ -429,6 +429,16 @@ const IMAGES = [
     path: ['Documentation', 'What guides our team'],
   },
   {
+    file: 'path-dependency-graph.png',
+    tools: ['knowledge-path-dependence'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'How keyboards got their keys'],
+    ready: '#doc .pdg-door',
+    act: async page => {
+      await page.locator('#doc .pdg-door[title*="→ Dvorak"]').click();
+    },
+  },
+  {
     file: 'sdg-evaluation.png',
     tools: ['knowledge-sdg-evaluation'],
     example: 'Atlas Platform',

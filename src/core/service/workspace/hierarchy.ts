@@ -30,7 +30,7 @@ import {
 } from './hierarchy/sheets';
 import { levelOf, nameFree, own } from './hierarchy/add';
 import { present } from '../../platform/present';
-import { iconColors } from '../../symbols';
+import { iconColors } from '../../platform/kind/symbols';
 import { entryKeysOf, entryValueFault } from '../catalogue/entry-keys';
 import { drop } from '../../platform/drop';
 import { Refused } from '../../storage/backend';

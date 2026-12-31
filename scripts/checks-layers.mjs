@@ -15,13 +15,13 @@ import { Listed, OWN_FOLDER, bare, foundAt, lineOf, reachesIn, resolvedIn } from
 const LAYERS = [
   ['log', /^src\/core\/log\./, 0],
   ['contract', /^src\/core\/storage\/gen\//, 0],
-  /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116), and the making of every
+  /* and what the symbols of the IDE hand the core (src/core/platform/kind/symbols.ts, etalii.adp spec 116), and the making of every
      id (src/core/platform/ids.ts), which the tools import and the storage hands on, the shapes a document is worked out with (shapes.ts), and the check that a value is there
      and a value of no known type as a text (src/core/platform/present.ts, texts/as-text.ts, drop.ts, fields.ts), and the asking again for a file (texts/repeated.ts), which every part may use, and the reading and writing of files by a path that
      does not climb (src/core/files.ts) */
   [
     'shared',
-    /^src\/core\/(symbols\.|files\.|network\.|browser-kept\.|storage\/((rules|views)[./]|(text|merge-text|ids|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|shapes|texts\/as-text|drop|fields|adp-file|git-state)\.)/,
+    /^src\/core\/(files\.|network\.|browser-kept\.|storage\/((rules|views)[./]|(text|merge-text|ids|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|shapes|texts\/as-text|drop|fields|adp-file|git-state|kind\/symbols)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
