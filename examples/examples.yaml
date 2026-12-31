@@ -231,3 +231,11 @@ examples:
     parts: [ Knowledge table, Timeline, Sankey diagram, Causal loops, Requirements ]
     summary: Knowledge · 1 area, 5 items
     branch: main
+  - id: one-small-box
+    field: think
+    folder: one-small-box
+    about: One small box, and a whole country stopped flying. Does the world have to be this complicated?
+    icon: bulb
+    parts: [ Cascading graph, Causal loops, Knowledge table, Notes ]
+    summary: Knowledge · 1 area, 3 items
+    branch: main
