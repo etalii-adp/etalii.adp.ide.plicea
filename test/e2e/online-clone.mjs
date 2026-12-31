@@ -400,6 +400,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Laugh, then think',
       'One small box',
       'Walls that talk',
+      'Why so late',
     ],
     'the examples offered',
   );
@@ -445,7 +446,7 @@ export async function onlineReturning(context, site, newPage, stand) {
   page.version = stand.commit;
   const after = await offered(page);
   equal(after.slice(0, -1), before, 'the examples of before');
-  equal(after.at(-1), 'Walls that talk', 'the example that is new');
+  equal(after.at(-1), 'Why so late', 'the example that is new');
   await page.goto(stand.address(site));
   await drawn(page);
   await expand(page, 'Atlas Platform');

@@ -1,0 +1,74 @@
+{
+  "layers": [
+    {
+      "id": "9ibvpjipqdvopk4odbmhvnc9e",
+      "name": "The ten most affected",
+      "colour": "red",
+      "data": "dlm78oadd9ycha7i6grxiq9y7",
+      "labels": true,
+      "hidden": true,
+      "filter": "rank <= 10"
+    },
+    {
+      "id": "8rz6051lwmubje34hkrldcc15",
+      "name": "The ten least affected",
+      "colour": "teal",
+      "data": "dlm78oadd9ycha7i6grxiq9y7",
+      "labels": true,
+      "hidden": true,
+      "filter": "from_best <= 10"
+    },
+    {
+      "id": "dmtzh157luli7ryzbuv2sy8ig",
+      "name": "Every station",
+      "colour": "muted",
+      "data": "dlm78oadd9ycha7i6grxiq9y7",
+      "hidden": true
+    },
+    {
+      "id": "dveghequmd6dgvtdn7kc88qci",
+      "name": "Over 58 %",
+      "colour": "red",
+      "data": "arzbuvth3k1xtu38dvfnsjy77",
+      "filled": true,
+      "filter": "band = 5"
+    },
+    {
+      "id": "avu2b85y2mnbw151m6fqatadi",
+      "name": "50 to 58 %",
+      "colour": "orange",
+      "data": "arzbuvth3k1xtu38dvfnsjy77",
+      "filled": true,
+      "filter": "band = 4"
+    },
+    {
+      "id": "9976a675h2r2311me8m50flsk",
+      "name": "43 to 50 %",
+      "colour": "yellow",
+      "data": "arzbuvth3k1xtu38dvfnsjy77",
+      "filled": true,
+      "filter": "band = 3"
+    },
+    {
+      "id": "7h4ez9qpi9iusl39t9bvt3vsg",
+      "name": "36 to 43 %",
+      "colour": "green",
+      "data": "arzbuvth3k1xtu38dvfnsjy77",
+      "filled": true,
+      "filter": "band = 2"
+    },
+    {
+      "id": "9otl4cgi3hy50p81duxa30euw",
+      "name": "Under 36 %",
+      "colour": "teal",
+      "data": "arzbuvth3k1xtu38dvfnsjy77",
+      "filled": true,
+      "filter": "band = 1"
+    }
+  ],
+  "at": [
+    10.45,
+    51.2
+  ],
+  "zoom": 7
+}

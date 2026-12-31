@@ -26,6 +26,7 @@ const layer = objectOf(
     colour: oneOf(...LAYER_COLORS),
     hidden: flag,
     labels: flag,
+    filled: flag,
     filter: text,
   },
   ['name', 'colour'],

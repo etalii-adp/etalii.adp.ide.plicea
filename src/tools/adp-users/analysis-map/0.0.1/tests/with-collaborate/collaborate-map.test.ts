@@ -51,7 +51,7 @@ const data = (): GeoDocument => ({
 });
 const view = (): MapDocument => ({
   layers: [
-    { id: 'outages', name: 'Outages', data: 'data000001', colour: 'red', labels: true },
+    { id: 'outages', name: 'Outages', data: 'data000001', colour: 'red', labels: true, filled: true },
     { id: 'feeders', name: 'Feeders', data: 'data000001', colour: 'orange', filter: "name = 'Feeder'" },
   ],
   at: [5.1, 52.1],

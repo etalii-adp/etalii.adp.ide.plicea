@@ -61,6 +61,12 @@
   stroke-width: 1.5;
   stroke-dasharray: 6 4;
 }
+/* areas side by side that are read as a heat map: their color, and nothing between them */
+.gm-area.gm-filled path:first-child {
+  fill-opacity: 0.55;
+  fill-rule: evenodd;
+  stroke: none;
+}
 .gm-line path {
   fill: none;
   stroke: currentColor;

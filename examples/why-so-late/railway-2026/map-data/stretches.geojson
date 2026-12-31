@@ -1,0 +1,2329 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "5cy36ojoywjlgeefm03ahvdg2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.0069,
+            53.5527
+          ],
+          [
+            13.3695,
+            52.5256
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hamburg to Berlin: +13.2 min",
+        "lost": 13.2,
+        "trains": 1593,
+        "hours": 350,
+        "other_way": 11.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e9i168lmvu06up7k68oqo18g6",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.741,
+            52.3768
+          ],
+          [
+            7.8078,
+            51.6781
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hamm to Hannover: +8.8 min",
+        "lost": 8.8,
+        "trains": 1720,
+        "hours": 251
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2agi5hsetm9wffzqextf9diag",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.0385,
+            50.9726
+          ],
+          [
+            8.6638,
+            50.1071
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Erfurt to Frankfurt: +8.1 min",
+        "lost": 8.1,
+        "trains": 1525,
+        "hours": 206,
+        "other_way": 7.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "02mh61i1kw8k0iqsnxfs3ob0g",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.7033,
+            47.5524
+          ],
+          [
+            10.1869,
+            47.9856
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Lindau-Reutin to Memmingen: +7.4 min",
+        "lost": 7.4,
+        "trains": 2059,
+        "hours": 253,
+        "other_way": 4.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "66gpbmuyxqasg9fhpbxt620c7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.1969,
+            52.5346
+          ],
+          [
+            9.741,
+            52.3768
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Berlin-Spandau to Hannover: +6.6 min",
+        "lost": 6.6,
+        "trains": 2514,
+        "hours": 277,
+        "other_way": 3.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6cw5id2olwm04d11vgxfcb9bw",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.741,
+            52.3768
+          ],
+          [
+            8.5327,
+            52.0293
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hannover to Bielefeld: +5.7 min",
+        "lost": 5.7,
+        "trains": 3584,
+        "hours": 339,
+        "other_way": 3.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8q2n2fr5ewbh2vu7opfeygbhi",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.9587,
+            50.943
+          ],
+          [
+            6.0915,
+            50.7678
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Köln to Aachen: +5.3 min",
+        "lost": 5.3,
+        "trains": 3308,
+        "hours": 290,
+        "other_way": 3.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c9n851fydajk9oi32dielf7ni",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.5739,
+            52.2021
+          ],
+          [
+            9.741,
+            52.3768
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Bünde to Hannover: +5.1 min",
+        "lost": 5.1,
+        "trains": 1906,
+        "hours": 162,
+        "other_way": 4.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bert5yhmuwjdskbik56v7h4vs",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.2565,
+            51.8342
+          ],
+          [
+            6.8516,
+            51.4749
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Emmerich to Oberhausen: +5.0 min",
+        "lost": 5,
+        "trains": 1881,
+        "hours": 157
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "26pjj706rrek0gaqxus75hiao",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.5403,
+            52.2522
+          ],
+          [
+            11.6269,
+            52.1303
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Braunschweig to Magdeburg: +4.8 min",
+        "lost": 4.8,
+        "trains": 2552,
+        "hours": 203,
+        "other_way": 2.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0z810fr5wtuygdgse876jyqgn",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.1969,
+            52.5346
+          ],
+          [
+            10.7878,
+            52.4295
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Berlin-Spandau to Wolfsburg: +4.4 min",
+        "lost": 4.4,
+        "trains": 5051,
+        "hours": 368,
+        "other_way": 0.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6j9w7fc454jdrobk0jqqgkht9",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.6865,
+            50.0994
+          ],
+          [
+            9.684,
+            50.5547
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt Süd to Fulda: +4.3 min",
+        "lost": 4.3,
+        "trains": 2575,
+        "hours": 186,
+        "other_way": 1.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6xsbgxnuym89w6ywdnp2ntzxs",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.6357,
+            51.9566
+          ],
+          [
+            7.4593,
+            51.5179
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Münster to Dortmund: +4.2 min",
+        "lost": 4.2,
+        "trains": 5542,
+        "hours": 392,
+        "other_way": 3.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "76wqzy3lhdqzh6ouxq5lgjb25",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.6233,
+            53.475
+          ],
+          [
+            10.0069,
+            53.5527
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Büchen to Hamburg: +4.1 min",
+        "lost": 4.1,
+        "trains": 1518,
+        "hours": 105
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "drxs9dpn392x8a1wd3dcpcc7y",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.741,
+            52.3768
+          ],
+          [
+            10.5403,
+            52.2522
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hannover to Braunschweig: +4.1 min",
+        "lost": 4.1,
+        "trains": 5680,
+        "hours": 387,
+        "other_way": 3.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6bfcvcx80t5m50kzjifgiazri",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.5531,
+            52.9698
+          ],
+          [
+            10.0069,
+            53.5527
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Uelzen to Hamburg: +4.0 min",
+        "lost": 4,
+        "trains": 3599,
+        "hours": 243,
+        "other_way": 3.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2y4eyps2f48e9u4ojjg200cwd",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.0625,
+            52.6205
+          ],
+          [
+            10.0069,
+            53.5527
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Celle Pbf to Hamburg: +4.0 min",
+        "lost": 4,
+        "trains": 1602,
+        "hours": 106,
+        "other_way": 2.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "887i6qgo3v2rwnn6ev5c1hcxq",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.4593,
+            51.5179
+          ],
+          [
+            7.4602,
+            51.3627
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Dortmund to Hagen: +3.9 min",
+        "lost": 3.9,
+        "trains": 2672,
+        "hours": 175,
+        "other_way": 2.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2dwt9uu8iyz8pek09ig4fr0dg",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.9347,
+            52.2901
+          ],
+          [
+            9.741,
+            52.3768
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Minden to Hannover: +3.9 min",
+        "lost": 3.9,
+        "trains": 4546,
+        "hours": 296,
+        "other_way": 2.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "88w9k38royxwyvvb4l0aaxmu2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.1437,
+            49.9806
+          ],
+          [
+            8.6638,
+            50.1071
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Aschaffenburg to Frankfurt: +3.8 min",
+        "lost": 3.8,
+        "trains": 5082,
+        "hours": 322,
+        "other_way": 3.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ccrbvaafmfwcg458n55jq93sm",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.5883,
+            50.3509
+          ],
+          [
+            8.2587,
+            50.0011
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Koblenz to Mainz: +3.7 min",
+        "lost": 3.7,
+        "trains": 3821,
+        "hours": 238,
+        "other_way": 3.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c1z2g4k57cajn40fz62i85cix",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.9587,
+            50.943
+          ],
+          [
+            7.0042,
+            51.1608
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Köln to Solingen: +3.7 min",
+        "lost": 3.7,
+        "trains": 2527,
+        "hours": 158,
+        "other_way": 2.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "awma5binnru8ogqcsljdqnw75",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.5702,
+            50.0532
+          ],
+          [
+            6.9587,
+            50.943
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt am Main Flughafen Fernbahnhof to Köln: +3.7 min",
+        "lost": 3.7,
+        "trains": 7070,
+        "hours": 440,
+        "other_way": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "51hqevadkongamkx31uwyd1z7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3653,
+            52.475
+          ],
+          [
+            13.7407,
+            51.0659
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Berlin Südkreuz to Dresden-Neustadt: +3.7 min",
+        "lost": 3.7,
+        "trains": 2973,
+        "hours": 183,
+        "other_way": 1.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "24sy1f4krvh9wracoca8k4hey",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.2178,
+            52.6456
+          ],
+          [
+            9.741,
+            52.3768
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Nienburg (Weser) to Hannover: +3.6 min",
+        "lost": 3.6,
+        "trains": 1609,
+        "hours": 97,
+        "other_way": 3.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bb2htk6cdmbn43oar3ilb56fn",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.684,
+            50.5547
+          ],
+          [
+            8.6638,
+            50.1071
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Fulda to Frankfurt: +3.5 min",
+        "lost": 3.5,
+        "trains": 6243,
+        "hours": 368,
+        "other_way": 3.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "67kt4dscot5nmeto779r4gqta",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.2587,
+            50.0011
+          ],
+          [
+            8.4689,
+            49.4794
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Mainz to Mannheim: +3.5 min",
+        "lost": 3.5,
+        "trains": 2326,
+        "hours": 137,
+        "other_way": 2.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bwa98scr0kg8416ldyqxde25y",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.4343,
+            52.2763
+          ],
+          [
+            7.3217,
+            52.5199
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Rheine to Lingen (Ems): +3.5 min",
+        "lost": 3.5,
+        "trains": 1939,
+        "hours": 112,
+        "other_way": 2.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7nw29z3xph8anzi3uqyitveas",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.741,
+            52.3768
+          ],
+          [
+            10.4199,
+            53.2497
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hannover to Lüneburg: +3.4 min",
+        "lost": 3.4,
+        "trains": 4357,
+        "hours": 248,
+        "other_way": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c1xn5m3esl3pum875p0f84zxg",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.0385,
+            50.9726
+          ],
+          [
+            9.684,
+            50.5547
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Erfurt to Fulda: +3.3 min",
+        "lost": 3.3,
+        "trains": 1754,
+        "hours": 97,
+        "other_way": -0.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9hi0fxylna9ixz1nugle11gmf",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.0069,
+            53.5527
+          ],
+          [
+            10.4199,
+            53.2497
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hamburg to Lüneburg: +3.2 min",
+        "lost": 3.2,
+        "trains": 2164,
+        "hours": 114,
+        "other_way": 1.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "77tw0vlhw00ww5rpzpweg0z7l",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.5883,
+            50.3509
+          ],
+          [
+            7.0971,
+            50.732
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Koblenz to Bonn: +3.1 min",
+        "lost": 3.1,
+        "trains": 4899,
+        "hours": 256,
+        "other_way": 2.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "40tiourmwbtto7fss6pebrx5w",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.5567,
+            48.1415
+          ],
+          [
+            10.7162,
+            48.0337
+          ]
+        ]
+      },
+      "properties": {
+        "name": "München to Buchloe: +3.1 min",
+        "lost": 3.1,
+        "trains": 2050,
+        "hours": 107,
+        "other_way": -2.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d6qehcbt9fl2idotm0gioybcu",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.8078,
+            51.6781
+          ],
+          [
+            7.4593,
+            51.5179
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hamm to Dortmund: +3.0 min",
+        "lost": 3,
+        "trains": 8694,
+        "hours": 439,
+        "other_way": 1.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5nltqiulv80h7pu6a9mc0o2pm",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.8544,
+            52.5947
+          ],
+          [
+            10.7878,
+            52.4295
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Stendal to Wolfsburg: +2.9 min",
+        "lost": 2.9,
+        "trains": 2692,
+        "hours": 132,
+        "other_way": 0.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2ohvvfueasjebmbs39xhi2pj1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.7407,
+            51.0659
+          ],
+          [
+            13.5164,
+            51.4597
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Dresden-Neustadt to Elsterwerda: +2.9 min",
+        "lost": 2.9,
+        "trains": 2229,
+        "hours": 108,
+        "other_way": 2.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4dwg1o0uy2bnq8h30cv4clbc7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.5119,
+            52.3648
+          ],
+          [
+            13.5164,
+            51.4597
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Flughafen BER to Elsterwerda: +2.9 min",
+        "lost": 2.9,
+        "trains": 1935,
+        "hours": 93,
+        "other_way": 0.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dqh9zon5wxe6alfeflolz6ofe",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.8544,
+            52.5947
+          ],
+          [
+            10.5531,
+            52.9698
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Stendal to Uelzen: +2.9 min",
+        "lost": 2.9,
+        "trains": 1616,
+        "hours": 77,
+        "other_way": 1.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ad7laufkhmlr8u8zhwnw2pflu",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.9587,
+            50.943
+          ],
+          [
+            7.1495,
+            51.2544
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Köln to Wuppertal: +2.9 min",
+        "lost": 2.9,
+        "trains": 2210,
+        "hours": 106,
+        "other_way": 0.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9gr67jrg42j1qr7q3v7snu7dx",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.9587,
+            50.943
+          ],
+          [
+            6.7943,
+            51.22
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Köln to Düsseldorf: +2.9 min",
+        "lost": 2.9,
+        "trains": 15259,
+        "hours": 727,
+        "other_way": 0.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9t5q4oguy8yqyrrntewdvnolj",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.0106,
+            52.2221
+          ],
+          [
+            11.6269,
+            52.1303
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Helmstedt to Magdeburg: +2.9 min",
+        "lost": 2.9,
+        "trains": 2037,
+        "hours": 97,
+        "other_way": 2.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ekjx4hwapomz0ohbk01v9j7rb",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.4469,
+            51.3131
+          ],
+          [
+            8.6638,
+            50.1071
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Kassel-Wilhelmshöhe to Frankfurt: +2.8 min",
+        "lost": 2.8,
+        "trains": 5343,
+        "hours": 248,
+        "other_way": 0.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3ewgso5nvn5tba2mc0x3wo1bj",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.8138,
+            53.0835
+          ],
+          [
+            9.741,
+            52.3768
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Bremen to Hannover: +2.7 min",
+        "lost": 2.7,
+        "trains": 1971,
+        "hours": 89,
+        "other_way": 2.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8b2rk04m3yyrxuupwnwvqse1n",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.083,
+            49.4456
+          ],
+          [
+            10.7714,
+            48.714
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Nürnberg to Donauwörth: +2.7 min",
+        "lost": 2.7,
+        "trains": 1939,
+        "hours": 88,
+        "other_way": 1.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ee64kiljlyhnhni3lluqfcuxg",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.6269,
+            52.1303
+          ],
+          [
+            11.9894,
+            51.7519
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Magdeburg to Köthen: +2.6 min",
+        "lost": 2.6,
+        "trains": 4267,
+        "hours": 188,
+        "other_way": 2.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b3q6boessnio04l0wsf9aly2a",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.684,
+            50.5547
+          ],
+          [
+            10.332,
+            50.9769
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Fulda to Eisenach: +2.6 min",
+        "lost": 2.6,
+        "trains": 3340,
+        "hours": 147,
+        "other_way": 2.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ee3n6910if35e5w8ao4zagxve",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.0041,
+            48.6878
+          ],
+          [
+            8.689,
+            48.4415
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Böblingen to Horb: +2.6 min",
+        "lost": 2.6,
+        "trains": 1894,
+        "hours": 82,
+        "other_way": -0.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4gb9b9p28rpgafggj0mydiyac",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.5403,
+            52.2522
+          ],
+          [
+            9.9535,
+            52.1606
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Braunschweig to Hildesheim: +2.6 min",
+        "lost": 2.6,
+        "trains": 4529,
+        "hours": 194,
+        "other_way": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0eaehmryhncw441a1rhy222gn",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.6638,
+            50.1071
+          ],
+          [
+            8.4689,
+            49.4794
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt to Mannheim: +2.5 min",
+        "lost": 2.5,
+        "trains": 14088,
+        "hours": 596,
+        "other_way": 1.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "enjyqur77lmv6gdst80emegvw",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.1869,
+            47.9856
+          ],
+          [
+            10.7162,
+            48.0337
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Memmingen to Buchloe: +2.5 min",
+        "lost": 2.5,
+        "trains": 2056,
+        "hours": 84,
+        "other_way": 2.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "277oaoqq9zuawunm5uwppkfey",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3653,
+            52.475
+          ],
+          [
+            11.9871,
+            51.4775
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Berlin Südkreuz to Halle (Saale): +2.4 min",
+        "lost": 2.4,
+        "trains": 8339,
+        "hours": 340,
+        "other_way": 2.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e75vamr43uh8fwaw7kpyw5p4f",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.6638,
+            50.1071
+          ],
+          [
+            8.929,
+            50.121
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt to Hanau: +2.4 min",
+        "lost": 2.4,
+        "trains": 5722,
+        "hours": 230,
+        "other_way": 1.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6th9lf8wa8cggljtf1r1xigss",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.1495,
+            51.2544
+          ],
+          [
+            7.4602,
+            51.3627
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Wuppertal to Hagen: +2.4 min",
+        "lost": 2.4,
+        "trains": 5102,
+        "hours": 203,
+        "other_way": 1.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eq5muf37k9grppmy0at427b5l",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.203,
+            50.7939
+          ],
+          [
+            6.9587,
+            50.943
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Siegburg/Bonn to Köln: +2.3 min",
+        "lost": 2.3,
+        "trains": 5878,
+        "hours": 230,
+        "other_way": 1.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7zn098aqa64qv3k4v17b9fl0k",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.0385,
+            50.9726
+          ],
+          [
+            11.083,
+            49.4456
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Erfurt to Nürnberg: +2.3 min",
+        "lost": 2.3,
+        "trains": 5302,
+        "hours": 205,
+        "other_way": 1.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "748w9gfn7w0fx2z5nlear7dbz",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.1816,
+            48.7841
+          ],
+          [
+            9.0041,
+            48.6878
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Stuttgart to Böblingen: +2.2 min",
+        "lost": 2.2,
+        "trains": 3177,
+        "hours": 118,
+        "other_way": 1.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3a6pykhjdgyu6estv5myzm637",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.9352,
+            53.5527
+          ],
+          [
+            10.0069,
+            53.5527
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hamburg-Altona to Hamburg: +2.1 min",
+        "lost": 2.1,
+        "trains": 5247,
+        "hours": 186,
+        "other_way": 0.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "30bpl09czgmfms1bin0u87vl4",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.5403,
+            52.2522
+          ],
+          [
+            11.0106,
+            52.2221
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Braunschweig to Helmstedt: +2.0 min",
+        "lost": 2,
+        "trains": 2044,
+        "hours": 69,
+        "other_way": -0.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "byj6pyhldhawbk21n56ivymw1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.0618,
+            52.2729
+          ],
+          [
+            7.6357,
+            51.9566
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Osnabrück to Münster: +2.0 min",
+        "lost": 2,
+        "trains": 7208,
+        "hours": 241,
+        "other_way": 0.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "285pjyqwqbq0wp17m7jbwp3gy",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.6296,
+            49.8725
+          ],
+          [
+            8.6638,
+            50.1071
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Darmstadt to Frankfurt: +2.0 min",
+        "lost": 2,
+        "trains": 3063,
+        "hours": 102,
+        "other_way": 1.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "avwk97xms4tp8nqv7lqu69248",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.689,
+            48.4415
+          ],
+          [
+            8.6393,
+            48.1653
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Horb to Rottweil: +1.9 min",
+        "lost": 1.9,
+        "trains": 1891,
+        "hours": 60,
+        "other_way": 1.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e8j9mtq9b7l6wyrpudxw9srax",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.7985,
+            47.9806
+          ],
+          [
+            8.7728,
+            47.8563
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Tuttlingen to Engen: +1.9 min",
+        "lost": 1.9,
+        "trains": 2396,
+        "hours": 75,
+        "other_way": -0.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eli7fn68vomwlwctdb92ek2i0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            12.3821,
+            51.3455
+          ],
+          [
+            13.7407,
+            51.0659
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Leipzig to Dresden-Neustadt: +1.9 min",
+        "lost": 1.9,
+        "trains": 2138,
+        "hours": 67,
+        "other_way": -1.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6cgc5urir7uzykcvhmgxz0qvt",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.9261,
+            51.5368
+          ],
+          [
+            9.741,
+            52.3768
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Göttingen to Hannover: +1.9 min",
+        "lost": 1.9,
+        "trains": 15610,
+        "hours": 486,
+        "other_way": 1.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1q5sn30eiv46cpkpyz773hgk7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.9822,
+            48.3994
+          ],
+          [
+            9.1816,
+            48.7841
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Ulm to Stuttgart: +1.9 min",
+        "lost": 1.9,
+        "trains": 12022,
+        "hours": 373,
+        "other_way": 0.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "574189qswsh9cwzml38c8osyo",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.162,
+            52.8581
+          ],
+          [
+            11.8544,
+            52.5947
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Salzwedel to Stendal: +1.8 min",
+        "lost": 1.8,
+        "trains": 1619,
+        "hours": 49,
+        "other_way": -0.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6gv9fm3gf0c43mtb3tdwf0kpy",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.9917,
+            53.4559
+          ],
+          [
+            10.0069,
+            53.5527
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hamburg-Harburg to Hamburg: +1.8 min",
+        "lost": 1.8,
+        "trains": 14035,
+        "hours": 425,
+        "other_way": 0.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5zwjklmhjregh5e5k9g4zu07m",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.9587,
+            50.943
+          ],
+          [
+            7.0971,
+            50.732
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Köln to Bonn: +1.8 min",
+        "lost": 1.8,
+        "trains": 5512,
+        "hours": 163,
+        "other_way": 0.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6sc6hbb5y924a812c80om25y7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.132,
+            54.315
+          ],
+          [
+            9.9798,
+            54.0758
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Kiel to Neumünster: +1.8 min",
+        "lost": 1.8,
+        "trains": 1844,
+        "hours": 54,
+        "other_way": -0.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5m6skq03y9rsucekqhghzx54r",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.0041,
+            48.6878
+          ],
+          [
+            8.8627,
+            48.594
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Böblingen to Herrenberg: +1.7 min",
+        "lost": 1.7,
+        "trains": 2369,
+        "hours": 68,
+        "other_way": 0.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cn337usu7nn6whh36g29hws0s",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.7985,
+            47.9806
+          ],
+          [
+            8.6393,
+            48.1653
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Tuttlingen to Rottweil: +1.7 min",
+        "lost": 1.7,
+        "trains": 2233,
+        "hours": 64,
+        "other_way": 0.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8pzrrbgwdon51ktchjbehsoyd",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.2496,
+            52.7537
+          ],
+          [
+            13.0746,
+            53.3593
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Oranienburg to Neustrelitz: +1.7 min",
+        "lost": 1.7,
+        "trains": 1942,
+        "hours": 55,
+        "other_way": 1.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decdz5oivag0u7nu8gn6v6422",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.5583,
+            48.1402
+          ],
+          [
+            11.083,
+            49.4456
+          ]
+        ]
+      },
+      "properties": {
+        "name": "München to Nürnberg: +1.7 min",
+        "lost": 1.7,
+        "trains": 12186,
+        "hours": 341,
+        "other_way": -0.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6sj7v3t22p1whqioj4cmlrbug",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.8078,
+            51.6781
+          ],
+          [
+            8.5327,
+            52.0293
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hamm to Bielefeld: +1.6 min",
+        "lost": 1.6,
+        "trains": 4470,
+        "hours": 119,
+        "other_way": 0.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bkrf02o9ya3pqkj2rboiabgem",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.9358,
+            49.8018
+          ],
+          [
+            8.929,
+            50.121
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Würzburg to Hanau: +1.6 min",
+        "lost": 1.6,
+        "trains": 2355,
+        "hours": 61,
+        "other_way": -2.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9wngb5dugmyi72apcn0fi5qgp",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.7162,
+            50.8696
+          ],
+          [
+            9.684,
+            50.5547
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Bad Hersfeld to Fulda: +1.5 min",
+        "lost": 1.5,
+        "trains": 2518,
+        "hours": 64,
+        "other_way": -0.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "118je7exeukvw6j3hysd6clzr",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.7985,
+            47.9806
+          ],
+          [
+            8.8404,
+            47.7584
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Tuttlingen to Singen (Hohentwiel): -1.8 min",
+        "lost": -1.8,
+        "trains": 2485,
+        "hours": -76,
+        "other_way": 0.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4fcpotd2qjuq68p9q54aqzu5b",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.9358,
+            49.8018
+          ],
+          [
+            11.083,
+            49.4456
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Würzburg to Nürnberg: -2.0 min",
+        "lost": -2,
+        "trains": 15760,
+        "hours": -524,
+        "other_way": 0.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "59byecdbc3zg5yu0wnnmbntk7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.7728,
+            47.8563
+          ],
+          [
+            8.8404,
+            47.7584
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Engen to Singen (Hohentwiel): -3.5 min",
+        "lost": -3.5,
+        "trains": 2395,
+        "hours": -140,
+        "other_way": 0.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "apw45uzbe6xeax669alqj2lz4",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            14.1375,
+            50.9193
+          ],
+          [
+            13.732,
+            51.0406
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Bad Schandau to Dresden: -3.1 min",
+        "lost": -3.1,
+        "trains": 3668,
+        "hours": -192,
+        "other_way": 0.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d22b1a7lf3635kheb83ljmdda",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.741,
+            52.3768
+          ],
+          [
+            9.9917,
+            53.4559
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Hannover to Hamburg-Harburg: -3.6 min",
+        "lost": -3.6,
+        "trains": 3453,
+        "hours": -205,
+        "other_way": 0.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bgh1367h66jycfmt0ph624y5j",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3885,
+            52.549
+          ],
+          [
+            13.7971,
+            52.834
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Berlin Gesundbrunnen to Eberswalde: -2.0 min",
+        "lost": -2,
+        "trains": 1635,
+        "hours": -54,
+        "other_way": -0.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "61qfvb66exjpyl56ck15pdtfh",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.1969,
+            52.5346
+          ],
+          [
+            13.3695,
+            52.5256
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Berlin-Spandau to Berlin: -2.2 min",
+        "lost": -2.2,
+        "trains": 2956,
+        "hours": -109,
+        "other_way": -0.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "92j4qmsuzdzr6wte23qheqgjq",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4178,
+            54.4205
+          ],
+          [
+            13.6005,
+            54.4048
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Bergen auf Rügen to Ostseebad Binz: -2.1 min",
+        "lost": -2.1,
+        "trains": 1857,
+        "hours": -65,
+        "other_way": -0.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "etlly7r37vhikgqink6v0v1sa",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            11.605,
+            48.1274
+          ],
+          [
+            12.1192,
+            47.85
+          ]
+        ]
+      },
+      "properties": {
+        "name": "München Ost to Rosenheim: -2.0 min",
+        "lost": -2,
+        "trains": 7700,
+        "hours": -261,
+        "other_way": -0.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0hapnepmrf9ajsm4dbh45115y",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.298,
+            52.696
+          ],
+          [
+            7.3867,
+            53.0897
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Meppen to Papenburg (Ems): -1.5 min",
+        "lost": -1.5,
+        "trains": 1940,
+        "hours": -49,
+        "other_way": -0.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a1of82cr0ivr2bqhhlstvd2wy",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3703,
+            54.0929
+          ],
+          [
+            13.5482,
+            53.9739
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Greifswald to Züssow: -2.0 min",
+        "lost": -2,
+        "trains": 1650,
+        "hours": -56,
+        "other_way": -0.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5iub90qlpuae2wrbvxkhasfv6",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.9358,
+            49.8018
+          ],
+          [
+            9.684,
+            50.5547
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Würzburg to Fulda: -1.7 min",
+        "lost": -1.7,
+        "trains": 6710,
+        "hours": -195,
+        "other_way": -1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4shkes9vb25ns8p21k1j0kpih",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.8138,
+            53.0835
+          ],
+          [
+            9.9917,
+            53.4559
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Bremen to Hamburg-Harburg: -3.3 min",
+        "lost": -3.3,
+        "trains": 7075,
+        "hours": -393,
+        "other_way": -1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3juaavdl6llc95518gxjsigjk",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.9822,
+            48.3994
+          ],
+          [
+            9.3001,
+            48.7388
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Ulm to Esslingen (Neckar): -1.9 min",
+        "lost": -1.9,
+        "trains": 1546,
+        "hours": -49,
+        "other_way": -1.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6ftgzrhy3tbf1uf2y24ijw2y4",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.8253,
+            50.4448
+          ],
+          [
+            8.0961,
+            50.3825
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Montabaur to Limburg Süd: -1.7 min",
+        "lost": -1.7,
+        "trains": 4560,
+        "hours": -129,
+        "other_way": -1.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "02ton9i59twpq0neam9rsi9z9",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.203,
+            50.7939
+          ],
+          [
+            7.8253,
+            50.4448
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Siegburg/Bonn to Montabaur: -1.6 min",
+        "lost": -1.6,
+        "trains": 3812,
+        "hours": -104,
+        "other_way": -1.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3jjuhbmzsokajs2vlrnwdjmkj",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.4469,
+            51.3131
+          ],
+          [
+            9.684,
+            50.5547
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Kassel-Wilhelmshöhe to Fulda: -2.0 min",
+        "lost": -2,
+        "trains": 10806,
+        "hours": -363,
+        "other_way": -1.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6g3td2tv36cqxx5474z2aia7d",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.203,
+            50.7939
+          ],
+          [
+            8.5702,
+            50.0532
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Siegburg/Bonn to Frankfurt am Main Flughafen Fernbahnhof: -2.5 min",
+        "lost": -2.5,
+        "trains": 5414,
+        "hours": -223,
+        "other_way": -1.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3h7d23klmey5avh2b007brc8m",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.8995,
+            49.9008
+          ],
+          [
+            11.0016,
+            49.5958
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Bamberg to Erlangen: -2.0 min",
+        "lost": -2,
+        "trains": 4796,
+        "hours": -158,
+        "other_way": -1.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c9cmsmkgdbfh2fmv37tvlb9cn",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.4022,
+            48.9935
+          ],
+          [
+            9.1816,
+            48.7841
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Karlsruhe to Stuttgart: -1.9 min",
+        "lost": -1.9,
+        "trains": 1637,
+        "hours": -51
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1hhpduvy317p5u7tjchvc7n8y",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            9.1816,
+            48.7841
+          ],
+          [
+            8.6754,
+            49.4036
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Stuttgart to Heidelberg: -3.1 min",
+        "lost": -3.1,
+        "trains": 2774,
+        "hours": -145,
+        "other_way": -2.8
+      }
+    }
+  ]
+}

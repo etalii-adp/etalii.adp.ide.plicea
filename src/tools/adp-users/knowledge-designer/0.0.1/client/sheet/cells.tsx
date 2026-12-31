@@ -4,7 +4,7 @@
    the cell, with a search that has the focus, and a name that is typed there and is no option makes that option and
    chooses it. And the keys of the sheet, which has the roles of a grid: the arrows move between the cells, Enter starts an
    edit, Tab goes to the next cell. What is typed and not kept yet is in the page alone. */
-import { type TableShown, colorOf } from '../parts';
+import { type TableShown, addressOf, colorOf } from '../parts';
 import {
   LINK_LOST,
   OFFSET,
@@ -92,7 +92,8 @@ export const Cell = (props: {
   switch (property.type) {
     case 'text': {
       const Field = wraps ? 'textarea' : 'input';
-      return (
+      const address = addressOf(textOf(value));
+      const field = (
         <Field
           class={'in cell' + (property.title ? ' ttl' : '') + (wraps ? ' km-wrapped' : '')}
           {...(wraps ? { rows: 1 } : {})}
@@ -125,6 +126,24 @@ export const Cell = (props: {
           }
         />
       );
+      /* a text that is the address of a page leads there, beside the field it is typed in */
+      return address
+        ? [
+            field,
+            <a
+              key="address"
+              class="km-address"
+              href={address}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={-1}
+              title={`Open ${address}`}
+              aria-label={`Open ${address}`}
+            >
+              {ico('external')}
+            </a>,
+          ]
+        : field;
     }
     case 'number':
       return (
