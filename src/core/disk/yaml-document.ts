@@ -166,10 +166,12 @@ export function yamlForm<D extends object>(says: {
         if (!identified) {
           return written(undefined, document);
         }
-        /* An .adp keeps what it says of itself. A file with an older ending, which says nothing of itself, stays the
-           JSON it is, as its name says. */
-        const identity = was?.trim() && !looksJson(was) ? identityIn(heldIn(was, true), was) : undefined;
-        return identity ? written(identity, document) : jsonOf(document);
+        /* An .adp keeps what it says of itself. A file with an older ending, which says nothing of itself, stays what
+           it is: the JSON its name says, or the YAML it holds, as a Tension graph's .tg. */
+        if (!was?.trim() || looksJson(was)) {
+          return jsonOf(document);
+        }
+        return written(identityIn(heldIn(was, true), was), document);
       },
       shared: (identity, document) => written(identified ? identity : undefined, document),
     },

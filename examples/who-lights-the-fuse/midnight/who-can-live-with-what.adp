@@ -1,3 +1,6 @@
+id: 97ju9vee9svdc6rtsfztgmrsr
+name: "Who can live with what"
+kind: adp/knowledge-tension-graph@0.0.1
 values:
   - { id: 39lrl8ndn0ecr8gno56bxlll0, name: "Who may light", low: anyone, high: "professionals only", at: 95, decided: true }
   - { id: 1bgst1jw5b5nuvrzrglztnzk2, name: "How loud", low: silent, high: bangs, at: 85 }

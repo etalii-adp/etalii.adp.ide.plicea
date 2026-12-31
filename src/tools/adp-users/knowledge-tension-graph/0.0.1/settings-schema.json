@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/knowledge-tension-graph/settings-schema.json",
   "title": "Tension graph",
-  "description": "The settings of a tension graph, as its .adp file keeps them. It is kept as one file, *.tg, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+  "description": "What the .adp file of a Tension graph says of the element: its id, name, kind, icon and the color of its icon. It is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
   "type": "object",
   "allOf": [
     {
@@ -13,11 +13,212 @@
     "kind": {
       "const": "adp/knowledge-tension-graph@0.0.1"
     },
-    "file": {
-      "description": "The name of its file, where that is not made from its name. It ends in .tg.",
-      "type": "string",
-      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
-      "pattern": "\\.tg$"
+    "values": {
+      "description": "The values the question is about, one to a line, in their order round the wheel.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "low",
+          "high",
+          "at"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the value, by which a wish, an influence and an attempt name it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the value is called.",
+            "type": "string"
+          },
+          "low": {
+            "description": "What its low end is called.",
+            "type": "string"
+          },
+          "high": {
+            "description": "What its high end is called.",
+            "type": "string"
+          },
+          "at": {
+            "description": "Where it is set, from 0 (its low end) to 100 (its high end).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "decided": {
+            "description": "Whether somebody decided it, so that it holds while the wishes pull on it.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "parties": {
+      "description": "Who has a stake in the question, and the needs of the situation itself, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the party, by which a wish names it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the party is called.",
+            "type": "string"
+          },
+          "need": {
+            "description": "True where it is a need of the situation, which nobody speaks for.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "wishes": {
+      "description": "What a party wishes of a value, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "party",
+          "value",
+          "wants",
+          "room",
+          "strength"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the wish, its own within the file.",
+            "type": "string"
+          },
+          "party": {
+            "description": "The id of the party that wishes it.",
+            "type": "string"
+          },
+          "value": {
+            "description": "The id of the value it is about.",
+            "type": "string"
+          },
+          "wants": {
+            "description": "Where the party wants the value, from 0 to 100.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "room": {
+            "description": "How far from there the party can still live with it.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "strength": {
+            "description": "How much it matters to the party, from 1 to 5.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "because": {
+            "description": "Why.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "influences": {
+      "description": "That a value follows from another, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "effect",
+          "certainty"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the influence, its own within the file.",
+            "type": "string"
+          },
+          "from": {
+            "description": "The id of the value that influences.",
+            "type": "string"
+          },
+          "to": {
+            "description": "The id of the value that follows.",
+            "type": "string"
+          },
+          "effect": {
+            "description": "How much of a change of the one shows in the other, in percent; below 0 where more of the one is less of the other.",
+            "type": "number"
+          },
+          "certainty": {
+            "description": "How sure it is.",
+            "enum": [
+              "known",
+              "likely",
+              "guess"
+            ]
+          },
+          "claimed": {
+            "description": "Who says so.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "attempts": {
+      "description": "The settings somebody tried and kept, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "settings"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the attempt, its own within the file.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the attempt is called.",
+            "type": "string"
+          },
+          "settings": {
+            "description": "How the values were set.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "at"
+              ],
+              "properties": {
+                "value": {
+                  "description": "The id of the value.",
+                  "type": "string"
+                },
+                "at": {
+                  "description": "Where it was set, from 0 to 100.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "unevaluatedProperties": false

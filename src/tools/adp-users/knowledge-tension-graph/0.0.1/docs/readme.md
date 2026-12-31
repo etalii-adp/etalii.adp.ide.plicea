@@ -19,7 +19,7 @@ It never names a best setting. It says who a setting leaves out, and leaves the 
 
 ## How it is kept
 
-One `.tg` file in YAML.
+One `<name>.adp` file in YAML, which says what it is and holds the document. A `.tg` file of before is still read.
 
 ---
 

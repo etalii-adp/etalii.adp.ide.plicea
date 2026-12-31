@@ -6,5 +6,5 @@ accepts: [adp/structure-group, adp/data-source, adp/data-pipeline, adp/data-sche
 children:
   - { id: 3082ke0xveg5zuvvv7n8xs7ix, file: what-people-say.mm, name: "What people say", kind: adp/knowledge-mind-map@0.0.1 }
   - { id: a8y2eydqhy5lba1qxiw9h7bvb, file: why-it-comes-back.cld, name: "Why it comes back", kind: adp/knowledge-causal-loop@0.0.1 }
-  - { id: 9aofr8t1mdpwluasrniazdiw9, file: how-late-how-loud.tg, name: "How late, how loud", kind: adp/knowledge-tension-graph@0.0.1 }
+  - { id: 9aofr8t1mdpwluasrniazdiw9, file: how-late-how-loud.adp }
   - { id: 2mapqsrhyyyqw4xd97lb32nz3, file: six-weeks.tml, name: "Six weeks", kind: adp/knowledge-timeline@0.0.1 }

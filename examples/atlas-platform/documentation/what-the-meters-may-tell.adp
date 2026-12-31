@@ -1,3 +1,6 @@
+id: bm2z6r3iggp94ab33a09ujkg6
+name: "What the meters may tell"
+kind: adp/knowledge-tension-graph@0.0.1
 values:
   - { id: 8qnbt1j9lwpz7h80r5gw7g9ta, name: "Detail of the readings", low: "a day", high: "a minute", at: 70, decided: true }
   - { id: cozvoxjryu366kr6ctu91c6xy, name: "How long they are kept", low: "a month", high: "ten years", at: 60 }

@@ -1,3 +1,6 @@
+id: 9aofr8t1mdpwluasrniazdiw9
+name: "How late, how loud"
+kind: adp/knowledge-tension-graph@0.0.1
 values:
   - { id: 9mwf19zedvxv03syajdgh5qpx, name: "Closing time", low: "22:00", high: "03:00", at: 62, decided: true }
   - { id: a85qjqp1qdieydausioceha88, name: Music, low: "off", high: loud, at: 48, decided: true }

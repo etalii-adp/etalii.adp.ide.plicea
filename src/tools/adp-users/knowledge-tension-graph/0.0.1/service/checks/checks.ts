@@ -1,4 +1,4 @@
-/* What is wrong in a tension graph's .tg beside what keeps its tool from reading it: ids given twice, and wishes,
+/* What is wrong in a tension graph's file beside what keeps its tool from reading it: ids given twice, and wishes,
    influences and attempts that name what is not there (format/findings.ts), which the graph also lists while it
    shows. */
 import type { DocumentChecks } from '../../../../../../core/platform/service/statement';

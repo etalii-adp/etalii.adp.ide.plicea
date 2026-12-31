@@ -108,7 +108,7 @@ This file lists the 111 tool types of the catalogue (the `tool.ts` of each folde
 | Timeline | `adp/knowledge-timeline@0.0.1` | One file, `*.tml` | Diagram |  |
 | Dependency graph | `adp/knowledge-dependency-graph@0.0.1` | One file, `*.dgr` | Diagram |  |
 | Cascading dependency graph | `adp/knowledge-cascading-dependency-graph@0.0.1` | One file, `*.adp` | Diagram |  |
-| Tension graph | `adp/knowledge-tension-graph@0.0.1` | One file, `*.tg` | Diagram |  |
+| Tension graph | `adp/knowledge-tension-graph@0.0.1` | One file, `*.adp` | Diagram |  |
 | Calendar | `adp/knowledge-calendar@0.0.1` | One file, `*.xcl` | Designer |  |
 | Values compass | `adp/knowledge-values-compass@0.0.1` | One file, `*.adp` | Diagram |  |
 | SDG evaluation | `adp/knowledge-sdg-evaluation@0.0.1` | One file, `*.sdge.adp` | Diagram |  |

@@ -953,7 +953,7 @@ flows: []
 | Timeline | `<name>.tml` | The same file with JSON in it |
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
-| Tension graph | `<name>.tg` | |
+| Tension graph | `<name>.adp` | `<name>.tg`, which holds the document alone |
 | Calendar | `<name>.xcl` | |
 | Values compass | `<name>.adp` | |
 | Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
@@ -994,9 +994,12 @@ A passage has no place on the page in the file: it is found by what it says, on 
 
 ### 19.2 A Tension graph: what people want of the same values
 
-A Tension graph (`adp/knowledge-tension-graph`) is one `<name>.tg` file, which holds the document alone:
+A Tension graph (`adp/knowledge-tension-graph`) is one `<name>.adp` file, which says what it is and holds the document. A `<name>.tg` file of before, which holds the document alone and is named by its level, is still read:
 
 ```yaml
+id: 9c3e7a1m5k2p8x0d4s6t1w3yb
+name: "What a warm home costs"
+kind: adp/knowledge-tension-graph@0.0.1
 values:
   - { id: 6f1p7x0c2m9k4d8s5t3w1y7zb, name: "Heating", low: "off", high: "full", at: 50 }
   - { id: 2k8r5v1n7q0j3h6g9f4d8s1ax, name: "Energy bill", low: "low", high: "high", at: 50 }

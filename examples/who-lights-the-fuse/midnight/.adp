@@ -8,4 +8,4 @@ children:
   - { id: egc57dhld8ni0t2yyksna4v8l, file: what-was-counted.adp }
   - { id: 78honc2o2y7iz5t5m8xej2b9u, file: what-people-say.mm, name: "What people say", kind: adp/knowledge-mind-map@0.0.1 }
   - { id: 8pj9b4gjnu9qnkl5hyvpovfh2, file: a-ban-on-paper.cld, name: "A ban on paper", kind: adp/knowledge-causal-loop@0.0.1 }
-  - { id: 97ju9vee9svdc6rtsfztgmrsr, file: who-can-live-with-what.tg, name: "Who can live with what", kind: adp/knowledge-tension-graph@0.0.1 }
+  - { id: 97ju9vee9svdc6rtsfztgmrsr, file: who-can-live-with-what.adp }
