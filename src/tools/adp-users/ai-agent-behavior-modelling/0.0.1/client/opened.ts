@@ -128,11 +128,15 @@ export function laidOf(boxes: Placed[]): Laid {
   };
 }
 
+/** Where on the plane the layout counts from: inside the room around the tree, which grows upwards with it. */
+export const originOf = (behavior: Behavior, stored: ReadonlyMap<string, Corner>): Point => ({
+  x: MARGIN,
+  y: MARGIN - Math.min(0, ...[...arranged(behavior, stored).values()].map(corner => corner.y)),
+});
 /* the plane's point as the layout has it, without the room around the tree */
 const toCorner = (behavior: Behavior, stored: ReadonlyMap<string, Corner>, point: Point): Point => {
-  const corners = arranged(behavior, stored);
-  const top = Math.min(0, ...[...corners.values()].map(corner => corner.y));
-  return { x: point.x - MARGIN, y: point.y - MARGIN + top };
+  const origin = originOf(behavior, stored);
+  return { x: point.x - origin.x, y: point.y - origin.y };
 };
 
 /* Where a node dropped from the Toolbox at a point goes, as the definition places it (underNearestAbove): under the

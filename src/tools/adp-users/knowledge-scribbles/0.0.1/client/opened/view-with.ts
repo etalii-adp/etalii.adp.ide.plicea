@@ -2,24 +2,30 @@
 import {
   type DeepReadonly,
   type Item,
+  type MenuEntry,
   type PlaneView,
   type Point,
   type Presence,
   type Shown,
   type Tool,
   type ToolHost,
+  NOTE_ENTRY,
+  NOTE_OFFER,
   idsOf,
   pickedOf,
   toolBy,
+  useNotesHere,
 } from '../../../../../../core/client/portal/tool/kit';
 import { DEFAULTS, type ScribblesDocument, type ScribblesEnd } from '../../document';
 import type { VNode } from 'preact';
-import { adds, addsOf, choose, editsOf, primitiveGroups, showPen } from './edits-of';
+import { useLayoutEffect } from 'preact/hooks';
+import { adds, addsOf, choose, middleOfSight, editsOf, primitiveGroups, showPen } from './edits-of';
 import {
   type Eraser,
   LABEL,
   MEMO,
   type PenLook,
+  SELECT,
   WAYS,
   type Way,
   chosen,
@@ -78,7 +84,8 @@ function selectionMenu(
   doc: DeepReadonly<ScribblesDocument> | null | undefined,
   x: number,
   y: number,
-  on?: string,
+  on: string | undefined,
+  notes: readonly MenuEntry[],
 ): void {
   const together = host.collaboration.offer(item);
   /* a shape or a text that says something is linked with an item of another document (ide-links), by its id */
@@ -92,6 +99,7 @@ function selectionMenu(
       ...host.shell.edits.entries(['toFront', 'forward', 'backward', 'toBack']),
       '-',
       ...host.shell.edits.entries(['remove']),
+      ...(on ? [] : (['-', ...notes] as const)),
       ...(link ? ['-' as const, link] : []),
       ...(together ? ['-' as const, together] : []),
     ],
@@ -114,13 +122,32 @@ export interface Left {
 const toolWith = (Scribbles: ScribblesView): Tool =>
   toolBy(host =>
     host.shell.editor<ScribblesDocument>({
+      notes: true,
       /* where the surface of a document was left is of the window, by the id of the document: it is kept with the
      window's own state, as the view of a level is, and not in the document's file */
       View: shown => {
         /* the document that is drawn takes the commands for what is selected in it, as it is drawn now, and what the
-       Toolbox adds */
-        host.shell.edits.takes(() => editsOf(host, shown));
-        adding = addsOf(host, shown);
+       Toolbox adds; those for a note that is selected are the document area's */
+        const notes = useNotesHere();
+        const noted = notes?.picked.join(' ');
+        if (!noted) {
+          host.shell.edits.takes(() => editsOf(host, shown));
+        }
+        /* a note that is selected is moved and not drawn over, as every selection is */
+        useLayoutEffect(() => {
+          if (noted) {
+            choose(host, SELECT);
+          }
+        }, [noted]);
+        const shapes = addsOf(host, shown);
+        adding = (entry, at) => {
+          if (entry === NOTE_ENTRY) {
+            choose(host, SELECT);
+            void notes?.add(at ?? middleOfSight());
+          } else {
+            shapes(entry, at);
+          }
+        };
         return Scribbles({
           ...shown,
           host,
@@ -164,7 +191,10 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
           },
           did: (what, ids, by) => written(host, shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
           asks: (x, y, on) => {
-            selectionMenu(host, shown.item, shown.doc, x, y, on);
+            /* with Select chosen first, as from the Toolbox */
+            const action = (): void => adding?.(NOTE_ENTRY, { x, y });
+            const entries = (notes?.entries() ?? []).map(one => Object.assign({}, one, { action }));
+            selectionMenu(host, shown.item, shown.doc, x, y, on, entries);
           },
           /* what the others are doing while the drawing is shared, and what this page is doing (spec 102) */
           presence: () => host.collaboration.presence(shown.item),
@@ -266,7 +296,7 @@ export const viewWith = ({ Scribbles }: { Scribbles: ScribblesView }): Tool => {
     host.toolbox.offers(
       item,
       'the surface',
-      primitiveGroups(),
+      [NOTE_OFFER, ...primitiveGroups()],
       (entry, at) => adding?.(entry, at),
       locked,
       {

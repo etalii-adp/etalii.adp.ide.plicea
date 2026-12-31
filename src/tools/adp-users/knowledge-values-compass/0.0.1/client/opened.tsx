@@ -11,6 +11,7 @@
 import type { VNode } from 'preact';
 import {
   LevelHead,
+  Notes,
   Nothing,
   Others,
   PresenceRow,
@@ -31,7 +32,7 @@ export const Compass = (shown: CompassShown): VNode => {
   const state = useCompassState(shown);
   const { host, item, pick, locked, up, together } = shown;
   const { doc, everything, held, selecting, shared, refused } = state;
-  if (!doc?.values.length) {
+  if (!doc?.values.length && !doc?.notes?.length) {
     return (
       <div
         class="vc-empty"
@@ -114,6 +115,7 @@ export const Compass = (shown: CompassShown): VNode => {
                   <Named key={value.id} of={of} value={value} at={i} />
                 ))}
                 {refused ? <div class="vc-refused">{refused}</div> : ''}
+                <Notes origin={laid.middle} />
                 <Others shared={shared} boxOf={gestures.boxOf} />
               </div>
             </Surface>

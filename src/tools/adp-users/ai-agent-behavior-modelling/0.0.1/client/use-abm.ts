@@ -29,13 +29,16 @@ export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
     pointed,
     away,
     unfollow,
+    notes,
   } = abmState;
   const abmOperations = makeAbmOperations(NotesField, abmState);
   const { everything, typedIn, keys } = abmOperations;
-  const { laid, menu, pressNode, boxOf } = useAbmGestures(abmState, abmOperations);
+  const { laid, origin, menu, pressNode, boxOf } = useAbmGestures(abmState, abmOperations);
   return {
     behavior,
     laid,
+    origin,
+    noted: !!notes?.notes.length,
     shared,
     renaming,
     rename,

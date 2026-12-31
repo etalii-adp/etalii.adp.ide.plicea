@@ -14,6 +14,7 @@ A workflow of GitHub Actions on a canvas: what starts it, its jobs in the order 
 - See in Problems what GitHub would refuse, at its line, such as a job that waits for one there is not, a step with neither an action nor commands, or a call of a workflow that is missing.
 - Switch to Text at any time to edit the file itself.
 - Link a job to the same thing in another document.
+- Put notes in Markdown beside the jobs, from the Toolbox or the menu of the diagram. They are kept in the workflow file as comments, which GitHub leaves alone.
 - Let the agent read the workflow and add, change, move and remove its events, jobs and steps.
 - Work on the workflow together with others through Collaborate.
 

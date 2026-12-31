@@ -3,6 +3,7 @@
    ToolNamed.keeps), so the Problems list it whether the diagram is open or not. What is worth knowing and no fault is
    said by the diagram while it shows. */
 import type { Finding, FindingChecks } from '../../../../core/platform/service/statement';
+import { notesFound } from '../../../../core/platform/service/notes/checks';
 import { cardsOf } from './composition';
 import { examined, problemSaid } from './composition/examined';
 import { readDependencies } from './kept';
@@ -22,6 +23,7 @@ export const dependenciesChecks =
     const compositions = examined(document, cardsOf(document), language.lives);
     return [
       ...wrong.map((one): Finding => ({ message: `${one}.`, severity: 'error' })),
+      ...notesFound(document.freeNotes).map((message): Finding => ({ message, severity: 'error' })),
       ...compositions.problems.flatMap((one): Finding[] =>
         one.severity === 'info' ? [] : [{ message: problemSaid(one, document, compositions), severity: one.severity }],
       ),

@@ -22,11 +22,12 @@ import type { VNode } from 'preact';
 import type { TimelineDocument } from '../document';
 import { connectionKey, elementKey, placeOfId, shownLabel } from '../format/operations';
 import { GRID, stretch, toneOf, type Laid } from './layout';
-import { DAY } from '../format/times';
+import { DAY, MINUTE } from '../format/times';
 import {
   Arrow,
   Leads,
   LevelHead,
+  Notes,
   Nothing,
   PresenceRow,
   Steady,
@@ -92,10 +93,15 @@ const Asked = ({ label, value }: { label: string; value: string }): VNode => (
   </>
 );
 
+/* the notes, each at a time: one x of a note is a minute, counted from 1970, and its y is counted from row 0 */
+const NotesOf = ({ laid }: { laid: Laid }): VNode => (
+  <Notes origin={{ x: laid.x(0), y: laid.y(0) }} wide={laid.per * MINUTE} />
+);
+
 export const Timeline = (props: Shown<TimelineDocument> & { together?: Together }): VNode => {
   const shown = useTimeline(props, Asked);
   if (shown.stop === 0) {
-    const { host, up, offered, arranging, adds } = shown;
+    const { host, up, offered, noteEntries, arranging, adds, laid } = shown;
     return (
       <div
         class="km-time-empty"
@@ -103,12 +109,13 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
         onContextMenu={event => {
           event.preventDefault();
           const now = Math.floor(Date.now() / DAY) * DAY;
-          host.shell.menu([...adds(now, 0), arranging(), ...offered()], event.clientX, event.clientY);
+          host.shell.menu([...adds(now, 0), arranging(), ...noteEntries(), ...offered()], event.clientX, event.clientY);
         }}
       >
         <Nothing says="This timeline has no elements yet. The Toolbox adds one.">
           <LevelHead up={up} />
         </Nothing>
+        {laid ? <NotesOf laid={laid} /> : ''}
       </div>
     );
   }
@@ -137,6 +144,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
     away,
     unfollow,
     offered,
+    noteEntries,
     arranging,
     adds,
     boxes,
@@ -203,7 +211,13 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
             host.shell.menu(
               element
                 ? actions(element)
-                : [...adds(Math.floor(place.time / DAY) * DAY, place.row), '-', arranging(), ...offered()],
+                : [
+                    ...adds(Math.floor(place.time / DAY) * DAY, place.row),
+                    '-',
+                    arranging(),
+                    ...noteEntries(),
+                    ...offered(),
+                  ],
               event.clientX,
               event.clientY,
             );
@@ -336,6 +350,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                 </div>
               );
             })}
+            <NotesOf laid={laid} />
             <Others shared={shared} boxOf={boxOf} />
           </div>
           <TimeRuler laid={laid} />

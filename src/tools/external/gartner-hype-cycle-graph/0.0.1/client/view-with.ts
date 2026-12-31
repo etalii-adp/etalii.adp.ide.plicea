@@ -18,7 +18,7 @@ import type { HypeGraphDocument } from '../document';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { addTrend, addTrigger, removeTrend, removeTrigger } from '../format/operations';
-import { isMonth, monthName, monthOf, monthText } from '../format/months';
+import { isMonth, monthName, monthOf, monthsOf, monthText } from '../format/months';
 import { ENDS, PHASES, type Trend, YEARS, influences, phasesOf } from './influences';
 import { nth } from '../../../../../core/platform/present';
 
@@ -43,6 +43,7 @@ export const viewWith = ({
     host.shell.editor<HypeGraphDocument>({
       View: given => HypeGraph({ ...given, together: togetherOf(host, given.item) }),
       empty: () => ({ trends: [], triggers: [], influences: [] }),
+      notes: true,
       follow: followElements,
       /* several can be selected: every trend and trigger by Select All, and Delete takes what is selected away */
       selection: {
@@ -314,14 +315,11 @@ export function laidOut(doc: DeepReadonly<HypeGraphDocument>): {
   wide: 4 | 5;
   rows: number;
 } {
-  const times = [
-    ...doc.trends.flatMap(trend => [monthOf(trend.start), monthOf(trend.stop)]),
-    ...doc.triggers.map(trigger => monthOf(trigger.at)),
-  ];
+  const times = monthsOf(doc);
   const first = Math.floor(Math.min(...times) / 12) * 12;
   const count = (Math.floor(Math.max(...times) / 12) + 1) * 12 - first;
   const wide = count > 360 ? GRID.narrow : GRID.month;
-  const rows = Math.max(...doc.trends.map(trend => trend.row), ...doc.triggers.map(trigger => trigger.row)) + 1;
+  const rows = Math.max(0, ...doc.trends.map(trend => trend.row), ...doc.triggers.map(trigger => trigger.row)) + 1;
   return { first, count, wide, rows };
 }
 

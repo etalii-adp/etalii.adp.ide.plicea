@@ -13,6 +13,7 @@ A wheel that shows what people want of the same values, how far each is from wha
 - Keep attempts and compare them by who each leaves out.
 - Let it move: whoever is worst off pulls hardest, decisions give way under lasting pressure, and who is satisfied starts to expect more. It changes nothing until you keep it.
 - Link a value or a party with an item of another document.
+- Put notes in Markdown beside the diagram, from the Toolbox or its menu, in a color of your own.
 - Let the agent add and change what is in it and try settings, and work on it together with others through Collaborate.
 
 It never names a best setting. It says who a setting leaves out, and leaves the choice to you.

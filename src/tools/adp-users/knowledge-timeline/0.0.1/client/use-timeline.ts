@@ -47,6 +47,7 @@ export function useTimeline(
     doc,
     laid,
     offered,
+    noteEntries,
     arranging,
     adds,
     plane,
@@ -66,8 +67,8 @@ export function useTimeline(
     away,
     unfollow,
   } = timelineState;
-  if (!doc || !laid || !doc.elements.length) {
-    return { stop: 0 as const, host, up, offered, arranging, adds };
+  if (!doc || !laid || !(doc.elements.length + (doc.notes?.length ?? 0))) {
+    return { stop: 0 as const, host, up, offered, noteEntries, arranging, adds, laid };
   }
   const timelineGestures = makeTimelineGestures({ locked, change, pick, host, kept, doc, laid }, timelineState);
   const { connections, boxes, findingOf, placeOf, typed, relateFrom, pressElement, grip, dragging, hint, lone, boxOf } =
@@ -109,6 +110,7 @@ export function useTimeline(
     no,
     run,
     offered,
+    noteEntries,
     arranging,
     adds,
     boxes,

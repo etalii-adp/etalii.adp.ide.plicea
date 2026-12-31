@@ -6,6 +6,8 @@
    shared (spec 102). Beside what ADP's dependency graph keeps, a node may say how far it is (state) and who looks
    after it (owner), as Plicea's dependency graph did from the start. */
 
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 /* how far a node is: done, being done, held up by something, or still to do */
 export type DependencyState = 'done' | 'doing' | 'blocked' | 'todo';
 export interface DependencyNode {
@@ -25,7 +27,7 @@ export interface DependencyRelation {
   to: string;
   label?: string;
 }
-export interface DependencyDocument {
+export interface DependencyDocument extends Noted {
   elements: DependencyNode[];
   relations: DependencyRelation[];
 }

@@ -16,6 +16,7 @@ import {
   Arrow,
   keyScope,
   LevelHead,
+  Notes,
   Nothing,
   PresenceRow,
   Surface,
@@ -310,6 +311,7 @@ export const WorkflowCanvas = (props: WorkflowShown): VNode => {
               />
             ) : null}
             {canvas.refused ? <div class="gha-refused">{canvas.refused}</div> : null}
+            <Notes />
             <Others shared={shared} boxOf={canvas.boxOf} />
           </div>
         </Surface>

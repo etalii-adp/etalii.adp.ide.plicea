@@ -11,6 +11,7 @@ export const needs = [
   { tool: 'ide-shell' },
   { tool: 'ide-hierarchy' },
   { tool: 'ide-properties' },
+  { tool: 'ide-toolbox' },
   { tool: 'ide-problems' },
   { tool: 'ide-io' },
   { tool: 'ide-symbols' },

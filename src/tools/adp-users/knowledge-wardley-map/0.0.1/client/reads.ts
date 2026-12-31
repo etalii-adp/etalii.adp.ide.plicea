@@ -12,6 +12,7 @@ import {
   object,
   text,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 
 const component = object((members, at) =>
   first(
@@ -26,5 +27,9 @@ const component = object((members, at) =>
 );
 
 export const reads = document(doc =>
-  first(needed(doc.components, 'components', list(component)), needed(doc.needs, 'needs', list(list(number)))),
+  first(
+    needed(doc.components, 'components', list(component)),
+    needed(doc.needs, 'needs', list(list(number))),
+    notesOf(doc),
+  ),
 );

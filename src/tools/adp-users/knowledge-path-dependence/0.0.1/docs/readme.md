@@ -16,6 +16,7 @@ A path leads from step to step, and each has a door. Its pull says how strongly 
 - Change a pull, a distance or a strength in the Properties and see the main path turn. A dot at a door marks where the values say something else than what happened.
 - Look ahead: draw what could come next, and read in the Properties from which pull a door opens and from which one the main path goes there.
 - Give a step, a path or gravity an icon and a note, and link it with an item of another document.
+- Put notes in Markdown beside the diagram, from the Toolbox or its menu, in a color of your own.
 - Let the agent do all of this too and try values without changing anything, and work on it together with others through Collaborate.
 
 It does not say which future is best, or which will come. It says what each would take.

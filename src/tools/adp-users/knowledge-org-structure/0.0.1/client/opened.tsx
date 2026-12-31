@@ -21,6 +21,7 @@ import {
   ItemIcon,
   Leads,
   LevelHead,
+  Notes,
   Nothing,
   PresenceRow,
   Surface,
@@ -41,7 +42,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
   const { host, item, doc, named, open, locked, up } = props;
   const chart = useOrgChart(props);
   const { laid, selecting, findingOf, renaming, dragging, shared } = chart;
-  if (!doc?.units.length || !laid) {
+  if (!doc || !(doc.units.length + (doc.notes?.length ?? 0)) || !laid) {
     return (
       <div
         class="org-empty"
@@ -252,6 +253,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
               ''
             )}
             {chart.refused ? <div class="org-refused">{chart.refused}</div> : ''}
+            <Notes />
             <Others shared={shared} boxOf={chart.boxOf} />
           </div>
         </Surface>

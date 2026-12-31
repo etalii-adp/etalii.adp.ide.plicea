@@ -2,20 +2,15 @@ import {
   COLORS,
   COLOR_VALUE,
   MODE_LABELS,
-  NOTE_COLORS,
   TEXT_MODES,
   addChild,
-  addNote,
-  changeNote,
   colorCss,
   inherited,
   isTextMode,
   mapMode,
   newNodeId,
   nodeAt,
-  noteOf,
   remove,
-  removeNote,
   setMapMode,
   setMode,
 } from '../format/operations';
@@ -23,7 +18,6 @@ import {
   type DeepReadonly,
   type Shown,
   type Tool,
-  inFull,
   middle,
   removes,
   toolBy,
@@ -32,11 +26,10 @@ import {
   togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode } from '../document';
-import { besides, laidOut, named } from './laid-out';
+import { besides, named } from './laid-out';
 import { followNodes } from './follow';
 import type { VNode } from 'preact';
-import { noteMark, noteMarked } from './notes';
-import { present, nonEmpty } from '../../../../../core/platform/present';
+import { present } from '../../../../../core/platform/present';
 import { sizeOf } from './sizes';
 
 export { nodeAt };
@@ -55,96 +48,17 @@ export const viewWith = ({
           together: togetherOf(host, shown.item),
         }),
       empty: () => ({ root: { id: newNodeId(), text: 'Central topic' } }),
+      notes: true,
       follow: followNodes,
       offers: [
         {
           title: 'Nodes',
-          entries: [
-            { id: 'branch', label: 'Branch', icon: 'mindmap', color: 'purple' },
-            { id: 'note', label: 'Note', icon: 'note', color: 'yellow' },
-          ],
+          entries: [{ id: 'branch', label: 'Branch', icon: 'mindmap', colour: 'purple' }],
         },
       ],
-      /* A branch goes under the node that is marked, and under the central topic when none is; a note goes where it was
-       dropped, or beside the central topic, and is marked. */
-      add: (doc, { entry, at, picked }) => {
-        if (entry !== 'note') {
-          return addChild(doc, nodeAt(doc, picked) ? picked : 'r');
-        }
-        const origin = laidOut(doc).origin;
-        const place = at ? { x: at.x - origin.x, y: at.y - origin.y } : { x: 40, y: 60 };
-        return noteMark(addNote(doc, place, { author: host.shell.me() }));
-      },
+      /* a branch goes under the node that is marked, and under the central topic when none is */
+      add: (doc, { picked }) => addChild(doc, nodeAt(doc, picked) ? picked : 'r'),
       sheet: (doc, path, sheets) => {
-        const marked = noteMarked(path);
-        if (marked) {
-          const note = noteOf(doc, marked);
-          if (!note) {
-            return null;
-          }
-          const { change, locked } = sheets;
-          const added = note.addedAt ? new Date(note.addedAt) : undefined;
-          return {
-            icon: 'note',
-            color: note.color,
-            title: 'Note',
-            subtitle: 'On ' + sheets.item.name,
-            groups: [
-              [
-                'Note',
-                [
-                  ['Added by', nonEmpty(note.author) ?? 'Unknown'],
-                  ['Added', added && !Number.isNaN(added.getTime()) ? inFull(added) : 'Unknown'],
-                  [
-                    'Color',
-                    {
-                      swatch: note.color,
-                      swatches: NOTE_COLORS.map(name => [name, named(name), colorCss(name)] as const),
-                      set: color =>
-                        void change(doc => {
-                          changeNote(doc, marked, { color });
-                        }),
-                      lock: locked,
-                    },
-                  ],
-                ],
-              ],
-              [
-                'Text',
-                [
-                  [
-                    'Text',
-                    typed(
-                      note.text,
-                      text =>
-                        void change(doc => {
-                          changeNote(doc, marked, { text });
-                        }),
-                      locked,
-                      true,
-                    ),
-                  ],
-                  ['Stored as', 'Markdown, in the mind map'],
-                ],
-              ],
-              [
-                'Layout',
-                [
-                  ['Position', `${Math.round(note.x)}, ${Math.round(note.y)} from the central topic`],
-                  ['Size', `${Math.round(note.width)} × ${Math.round(note.height)}`],
-                ],
-              ],
-              removes(
-                'note',
-                () =>
-                  void change(doc => {
-                    removeNote(doc, marked);
-                  }, ''),
-                locked,
-              ),
-            ],
-          };
-        }
         const node = nodeAt(doc, path);
         if (!node) {
           return null;
@@ -233,14 +147,14 @@ export const viewWith = ({
                 [
                   'Color',
                   {
-                    swatch: node.color ?? '',
+                    swatch: node.colour ?? '',
                     swatches: [
                       ['', `Automatic (${named(inherited(doc, path))})`, colorCss(inherited(doc, path))] as const,
                       ...COLORS.map(name => [name, named(name), colorCss(name)] as const),
                     ],
                     set: value =>
                       void change(
-                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').color = value || undefined),
+                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = value || undefined),
                       ),
                     lock: locked,
                   },
@@ -248,12 +162,12 @@ export const viewWith = ({
                 [
                   'Color value',
                   typed(
-                    node.color && COLOR_VALUE.test(node.color) ? node.color : '',
+                    node.colour && COLOR_VALUE.test(node.colour) ? node.colour : '',
                     value => {
-                      const color = value.trim().toLowerCase();
-                      if (!color || COLOR_VALUE.test(color)) {
+                      const colour = value.trim().toLowerCase();
+                      if (!colour || COLOR_VALUE.test(colour)) {
                         void change(
-                          doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').color = color || undefined),
+                          doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = colour || undefined),
                         );
                       }
                     },

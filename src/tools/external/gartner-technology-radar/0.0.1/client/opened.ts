@@ -36,6 +36,7 @@ export const viewWith = ({
     host.shell.editor<HypeCycleDocument>({
       View: given => HypeCycle({ ...given, together: togetherOf(host, given.item) }),
       empty: () => ({ trends: [] }),
+      notes: true,
       follow: followElements,
       /* several can be selected: every trend by Select All, and Delete takes what is selected away */
       selection: {

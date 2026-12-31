@@ -11,6 +11,7 @@ import {
   text,
   type Fault,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 import { DIRECTIONS, MOST_SCORE, SUBSTANCES } from '../disk/values';
 
 const flag = (value: unknown, path: string): Fault | undefined =>
@@ -78,5 +79,6 @@ export const reads = document(doc =>
     needed(doc.noConnection, 'noConnection', list(without)),
     needed(doc.linkedTargets, 'linkedTargets', list(linked)),
     needed(doc.tensions, 'tensions', list(tension)),
+    notesOf(doc),
   ),
 );

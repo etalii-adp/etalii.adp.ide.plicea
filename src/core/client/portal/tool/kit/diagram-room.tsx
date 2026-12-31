@@ -4,8 +4,10 @@ import type { ComponentChildren, VNode } from 'preact';
 import { type PlaneBox, Others } from './together/shared-plane.tsx';
 import type { Diagram, DiagramFinding } from './diagram';
 import { type KeyScope, keyScope } from '../../keys';
+import { Notes } from './notes/notes.tsx';
 import { PresenceRow } from '../presence.tsx';
 import type { Shown } from '../parts';
+import type { Point } from '../../../contract/types';
 import { LevelHead, Surface } from './surface.tsx';
 import type { Together } from './together/together';
 
@@ -14,6 +16,7 @@ export const DiagramRoom = <T, F extends DiagramFinding>({
   diagram,
   controls,
   boxOf,
+  counted,
   look,
   style,
   ruled = false,
@@ -26,6 +29,8 @@ export const DiagramRoom = <T, F extends DiagramFinding>({
   controls: { readonly keys: KeyScope; readonly menu: (event: MouseEvent) => void };
   /* where what the document knows by an id shows */
   boxOf: (id: string) => PlaneBox | undefined;
+  /* how the places of its notes are counted on the plane, where that is not from its top left corner */
+  counted?: { readonly origin: Point; readonly wide: number };
   /* the class and the size of the plane */
   look: string;
   style: string;
@@ -76,6 +81,7 @@ export const DiagramRoom = <T, F extends DiagramFinding>({
             onPointerLeave={diagram.away}
           >
             {children}
+            <Notes {...counted} />
             <Others shared={shared} boxOf={boxOf} />
           </div>
           {under}

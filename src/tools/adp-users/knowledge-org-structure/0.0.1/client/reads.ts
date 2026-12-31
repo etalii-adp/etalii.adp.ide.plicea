@@ -11,6 +11,7 @@ import {
   oneOf,
   text,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 import { LINE_TYPE_NAMES, UNIT_TYPES } from '../format/operations';
 
 const TYPE = oneOf(...UNIT_TYPES);
@@ -39,5 +40,5 @@ const line = object((members, at) =>
 );
 
 export const reads = document(doc =>
-  first(needed(doc.units, 'units', list(unit)), needed(doc.lines, 'lines', list(line))),
+  first(needed(doc.units, 'units', list(unit)), needed(doc.lines, 'lines', list(line)), notesOf(doc)),
 );

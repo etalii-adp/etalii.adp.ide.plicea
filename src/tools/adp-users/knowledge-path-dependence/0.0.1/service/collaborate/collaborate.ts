@@ -6,8 +6,9 @@ import type { PathDocument } from '../../document';
 import { PATH_LINES, type PathObject, isPathDocument, pathDocOf, pathNeedsIds, pathSharedOf } from './objects';
 import { form as disk } from '../../disk/disk';
 import { newEmptyFile } from '../../disk/starter';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.jsonForm<PathDocument, PathObject>({
     kind: 'knowledge-path-dependence',
     fileKind: 'adp/knowledge-path-dependence@0.0.1',
@@ -20,4 +21,5 @@ export const form: Sharing = kit =>
     rewrite: pathNeedsIds,
     wrong: 'A path dependency graph has steps, ways between them and gravity.',
     text: disk.text,
-  });
+  }),
+);

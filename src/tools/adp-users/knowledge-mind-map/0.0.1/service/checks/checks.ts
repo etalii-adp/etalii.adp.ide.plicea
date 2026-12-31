@@ -1,6 +1,6 @@
 /* What is wrong in a mind map's .mm beside what keeps its tool from reading it: a color that is none of the palette
-   and no #rrggbb, a text mode that is none of the three, a note in a color a note cannot have or of a size a note
-   cannot be, and an id that more than one node or note carries. */
+   and no #rrggbb, a text mode that is none of the three, and an id that more than one node carries, or a node and a
+   note. What is wrong with a note itself is said as it is in every tool that has notes. */
 import type { DocumentChecks } from '../../../../../../core/platform/service/statement';
 import {
   checked,
@@ -9,20 +9,13 @@ import {
   isObject,
   listOf,
   objectOf,
-  number,
   oneOf,
   text,
   textLike,
-  wholeFrom,
   type Check,
 } from '../../../../../../core/platform/service/checking';
-import { COLORS, NOTE_COLORS, NOTE_SIZE, TEXT_MODES } from '../../format/operations';
+import { COLORS, TEXT_MODES } from '../../format/operations';
 
-/* a date (2027-03-01), a month (2027-03) or a date and a time of day (2027-03-01T14:30:00), at offset zero */
-const time = textLike(
-  'a time, as 2027-03-01, 2027-03 or 2027-03-01T14:30:00',
-  /^-?\d{4,}-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z?)?)?$/,
-);
 /* a color as #rrggbb */
 const hexColor = textLike('a color as #rrggbb', /^#[0-9a-fA-F]{6}$/);
 const MODE = oneOf(...TEXT_MODES);
@@ -34,7 +27,7 @@ const node: Check = (value, path, found) => {
       text,
       note: text,
       link: text,
-      color: either(oneOf(...COLORS), hexColor),
+      colour: either(oneOf(...COLORS), hexColor),
       folded: flag,
       mode: MODE,
       children: listOf(node),
@@ -42,21 +35,6 @@ const node: Check = (value, path, found) => {
     ['text'],
   )(value, path, found);
 };
-
-const note: Check = objectOf(
-  {
-    id: text,
-    text,
-    color: oneOf(...NOTE_COLORS),
-    x: number,
-    y: number,
-    width: wholeFrom(NOTE_SIZE.least.width, NOTE_SIZE.most),
-    height: wholeFrom(NOTE_SIZE.least.height, NOTE_SIZE.most),
-    author: text,
-    addedAt: time,
-  },
-  ['id', 'text', 'color', 'x', 'y', 'width', 'height'],
-);
 
 /* every id of the nodes under one, with how often it is carried */
 function idsUnder(value: unknown, counted: Map<string, number>): void {
@@ -74,14 +52,14 @@ function idsUnder(value: unknown, counted: Map<string, number>): void {
 }
 
 export const checks: DocumentChecks = ({ document }) =>
-  checked(document, objectOf({ root: node, mode: MODE, notes: listOf(note) }, ['root']), (doc, found) => {
+  checked(document, objectOf({ root: node, mode: MODE }, ['root']), (doc, found) => {
     const counted = new Map<string, number>();
     idsUnder(doc.root, counted);
     /* an id a note carries as well is said to be carried by nodes and notes */
     const ofNotes = new Set<string>();
     if (Array.isArray(doc.notes)) {
       for (const one of doc.notes) {
-        if (isObject(one) && typeof one.id === 'string' && one.id) {
+        if (isObject(one) && typeof one.id === 'string' && one.id && !ofNotes.has(one.id)) {
           counted.set(one.id, (counted.get(one.id) ?? 0) + 1);
           ofNotes.add(one.id);
         }

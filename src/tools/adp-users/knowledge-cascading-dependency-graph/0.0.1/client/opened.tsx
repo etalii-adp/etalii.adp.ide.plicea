@@ -23,6 +23,7 @@ import { STATES, whySaid } from '../format/cascade';
 import {
   Arrow,
   LevelHead,
+  Notes,
   Nothing,
   PresenceRow,
   Surface,
@@ -94,6 +95,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     everything,
     boxes,
     lines,
+    origin,
     width,
     height,
     stateOf,
@@ -284,6 +286,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
               );
             })}
             {refused ? <div class="cdg-refused">{refused}</div> : ''}
+            <Notes origin={origin} />
             <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>

@@ -14,8 +14,9 @@ import {
   type CascadingObject,
   type CascadingShared,
 } from './objects';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit => ({
+export const form: Sharing = sharedWithNotes(kit => ({
   ...kit.jsonForm<CascadingDocument, CascadingObject>({
     kind: 'knowledge-cascading-dependency-graph',
     fileKind: 'adp/knowledge-cascading-dependency-graph@0.0.1',
@@ -34,4 +35,4 @@ export const form: Sharing = kit => ({
     const read = readCascading(text);
     return 'error' in read ? read : { doc: read.graph };
   },
-});
+}));

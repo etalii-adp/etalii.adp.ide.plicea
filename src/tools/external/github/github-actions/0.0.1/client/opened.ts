@@ -31,6 +31,7 @@ import {
   triggerElement,
 } from '../format/workflow';
 import { followElements } from './follow';
+import { NOTES } from '../format/notes';
 import type { Laid } from './layout';
 
 /* ---- the editor of the page ------------------------------------------------------------------------------------- */
@@ -46,6 +47,7 @@ export const viewWith = ({ WorkflowCanvas }: { WorkflowCanvas: (props: WorkflowS
           together: togetherOf(host, given.item),
         }),
       empty: () => ({ text: newEmptyFile('Workflow') }),
+      notes: NOTES,
       follow: followElements,
       onto: 'the workflow',
       offers: OFFERS,

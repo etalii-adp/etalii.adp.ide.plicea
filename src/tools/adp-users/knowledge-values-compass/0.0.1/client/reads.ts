@@ -11,6 +11,7 @@ import {
   text,
   type Fault,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 import { REFLECT, SCALES, TEXTS, VERDICTS } from '../disk/values';
 
 const count = (value: unknown, path: string): Fault | undefined =>
@@ -40,5 +41,6 @@ export const reads = document(doc =>
     needed(doc.reflect, 'reflect', count),
     needed(doc.values, 'values', list(value)),
     needed(doc.comparisons, 'comparisons', list(comparison)),
+    notesOf(doc),
   ),
 );

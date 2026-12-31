@@ -11,6 +11,7 @@ import {
   object,
   text,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 
 const trend = object((members, at) =>
   first(
@@ -23,4 +24,4 @@ const trend = object((members, at) =>
   ),
 );
 
-export const reads = document(doc => needed(doc.trends, 'trends', list(trend)));
+export const reads = document(doc => first(needed(doc.trends, 'trends', list(trend)), notesOf(doc)));

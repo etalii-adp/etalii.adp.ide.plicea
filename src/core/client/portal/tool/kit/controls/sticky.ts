@@ -11,23 +11,9 @@ import { still, take } from '../../../drag';
 import { KEYS } from '../../../keys/default-keys';
 import type { MenuEntry } from '../../../../contract/popups';
 import { inFull, whenOf } from '../../../../../storage/text';
+import type { KeptNote, NoteChange } from '../../../../../platform/notes/notes';
 import { read, tick as ticked } from '../writing/markdown';
 import { formatted, keyOnNote, putTyped, typedIn, type StickyActions, type StickyView } from '../writing/note';
-
-/* a note as a document holds it */
-export interface KeptNote {
-  id: string;
-  text: string;
-  color: string;
-  author?: string;
-  addedAt?: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-/* what of a note is changed */
-export type NoteChange = Partial<Pick<KeptNote, 'text' | 'color' | 'x' | 'y' | 'width' | 'height'>>;
 
 /* a note as the plane draws it: where, and how large */
 export interface DrawnNote {
@@ -172,10 +158,10 @@ export function useStickyNotes<T>({
   const on: StickyActions = {
     edit: startEditing,
     remove,
-    color: (id, color) => {
-      if (!locked && noteOf(id)?.color !== color) {
+    colour: (id, colour) => {
+      if (!locked && noteOf(id)?.colour !== colour) {
         void change(d => {
-          changeNote(d, id, { color });
+          changeNote(d, id, { colour });
         });
       }
     },
@@ -300,7 +286,7 @@ export function useStickyNotes<T>({
     const known = added && !Number.isNaN(added.getTime()) ? added : undefined;
     return {
       id: note.id,
-      color: note.color,
+      colour: note.colour,
       author: note.author ?? '',
       ...(known ? { addedAt: known } : {}),
       box,

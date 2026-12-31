@@ -4,6 +4,8 @@
    attempts are settings somebody tried, each as it was set, so that two can be compared by who they leave out. Who is
    satisfied is never kept: it is worked out from the wishes and the settings (format/tension.ts). */
 
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 /** How sure it is that one value influences another. */
 export type TensionCertainty = 'known' | 'likely' | 'guess';
 
@@ -58,7 +60,7 @@ export interface TensionSetting {
   value: string;
   at: number;
 }
-export interface TensionDocument {
+export interface TensionDocument extends Noted {
   values: TensionValue[];
   parties: TensionParty[];
   wishes: TensionWish[];

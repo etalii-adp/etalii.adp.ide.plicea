@@ -39,6 +39,9 @@ const FORM_GOES_BY = new Set([
   'src/core/platform/texts/order',
   /* the keys of a file that were spelled another way before, read as they are spelled now */
   'src/core/platform/texts/former-keys',
+  /* the notes of a diagram, which its file holds */
+  'src/core/platform/notes/notes',
+  'src/core/platform/notes/notes-as-lines',
   ...PLAIN_HELPERS,
   /* how a failure that is of no use to anybody is written down (ADP-RUNTIME-006) */
   'src/core/log',

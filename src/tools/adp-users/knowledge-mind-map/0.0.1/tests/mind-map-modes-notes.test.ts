@@ -3,28 +3,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { MindMapDocument } from '../document';
-import {
-  addNote,
-  changeNote,
-  mapMode,
-  modeOf,
-  NOTE_SIZE,
-  nodeAt,
-  noteOf,
-  removeNote,
-  setMapMode,
-  setMode,
-} from '../format/operations';
+import { mapMode, modeOf, nodeAt, setMapMode, setMode } from '../format/operations';
 import { sizeOf } from '../client/sizes';
 import { laidOut } from '../client/laid-out';
-import { agent } from '../service/agent/agent';
-import { checks } from '../service/checks/checks';
+import { tool } from '../service/service';
 import { lineOfNode, MIND_LINES, nodeOfLine, treeOf } from '../service/collaborate/nodes';
 import { nodesOf } from '../service/collaborate/nodes-of';
+import { noteMark, withNoteAdded, type NoteMade } from '../../../../../core/platform/notes/notes';
 import { userTools } from '../../../../../core/loader/set';
 import { leading, nth, present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
+const { agent, checks } = tool;
+const addNote = (doc: MindMapDocument, at: { x: number; y: number }, made: NoteMade): string => {
+  const { notes, id } = withNoteAdded(doc.notes ?? [], at, made);
+  doc.notes = notes;
+  return id;
+};
 const LONG = 'A branch that says a great deal more than a compact node has room for on its one line';
 
 const map = (): MindMapDocument => ({
@@ -102,32 +97,10 @@ test('the layout makes room for a node of several lines, and its siblings keep c
   );
 });
 
-test('a note is added, changed, kept within a note’s sizes and taken away, and is no node', () => {
+test('what a canvas calls a note names no node', () => {
   const doc = map();
-  const at = new Date('2026-12-17T09:00:00Z');
-  const id = addNote(doc, { x: 120.4, y: -200.6 }, { text: 'Hello', author: 'Peter', addedAt: at });
-  const note = present(noteOf(doc, id), 'noteOf(doc, id)');
-  assert.deepEqual(
-    { ...note, id: '' },
-    {
-      id: '',
-      text: 'Hello',
-      color: 'yellow',
-      x: 120,
-      y: -201,
-      ...NOTE_SIZE.fresh,
-      author: 'Peter',
-      addedAt: at.toISOString(),
-    },
-  );
-  assert.equal(nodeAt(doc, `n:${id}`), undefined, 'a marked note names no node');
-  changeNote(doc, id, { text: 'One\r\nTwo', color: 'blue', width: 5, height: 5000 });
-  assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').text, 'One\nTwo');
-  assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').color, 'blue');
-  assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').width, NOTE_SIZE.least.width);
-  assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').height, NOTE_SIZE.most);
-  removeNote(doc, id);
-  assert.equal(doc.notes, undefined);
+  const id = addNote(doc, { x: 1, y: 2 }, {});
+  assert.equal(nodeAt(doc, noteMark(id)), undefined);
 });
 
 test('a note is placed from the middle of the central topic, and one above the map makes the plane taller', () => {
@@ -159,7 +132,7 @@ test('a map with modes and notes is read; a mode or a note the tool cannot read 
     String(
       present(READS['knowledge-mind-map'], "READS['knowledge-mind-map']")({ ...doc, notes: [{ id: 'n', text: 'x' }] }),
     ),
-    /notes\[0\]\.color/,
+    /notes\[0\]\.colour/,
   );
 });
 
@@ -167,12 +140,13 @@ test('the checks say what is wrong with a mode or a note, and an id a node and a
   const doc = map() as Record<string, unknown> & MindMapDocument;
   nth(present(doc.root.children, 'doc.root.children'), 0).mode = 'big' as never;
   doc.notes = [
-    { id: 'a', text: '', color: 'pink', x: 0, y: 0, width: 50, height: 100 },
-    { id: 'n2', text: '', color: 'green', x: 0, y: 0, width: 200, height: 100, addedAt: 'yesterday' },
+    { id: 'a', text: '', colour: 'pink', x: 0, y: 0, width: 50, height: 100 },
+    { id: 'n2', text: '', colour: 'green', x: 0, y: 0, width: 200, height: 100, addedAt: 'yesterday' },
   ];
-  const said = (await checks({ text: JSON.stringify(doc), document: doc })).join('\n');
+  const found = await checks({ text: JSON.stringify(doc), document: doc });
+  const said = found.map(one => (typeof one === 'string' ? one : one.message)).join('\n');
   assert.match(said, /root\.children\[0\]\.mode is not "compact" or "expanded" or "multiline"/);
-  assert.match(said, /notes\[0\]\.color/);
+  assert.match(said, /notes\[0\]\.colour/);
   assert.match(said, /notes\[0\]\.width/);
   assert.match(said, /notes\[1\]\.addedAt/);
   assert.match(said, /the id "a" is carried by 2 nodes and notes/);
@@ -203,7 +177,7 @@ test('the agent sets the text modes, and adds, changes and takes away notes', ()
   assert.throws(() => run(doc, 'change_node', { node: 'long', mode: 'tiny' }), /mode is one of/);
   assert.throws(() => run(doc, 'set_map_text_mode', { mode: '' }), /mode is one of/);
 
-  const added = run(doc, 'add_note', { text: '- [ ] Ask', color: 'green', x: 10, y: -300 });
+  const added = run(doc, 'add_note', { text: '- [ ] Ask', colour: 'green', x: 10, y: -300 });
   doc = present(added.document, 'added.document');
   const [note] = leading(present(doc.notes, 'doc.notes'), 1);
   assert.equal(note.text, '- [ ] Ask');
@@ -218,7 +192,7 @@ test('the agent sets the text modes, and adds, changes and takes away notes', ()
   assert.equal(nth(present(doc.notes, 'doc.notes'), 0).text, '- [x] Ask');
   assert.equal(nth(present(doc.notes, 'doc.notes'), 0).width, 300);
   assert.throws(() => run(doc, 'change_note', { note: note.id }), /Say what to change/);
-  assert.throws(() => run(doc, 'change_note', { note: note.id, color: 'pink' }), /color is one of/);
+  assert.throws(() => run(doc, 'change_note', { note: note.id, colour: 'pink' }), /colour is one of/);
   assert.throws(() => run(doc, 'change_note', { note: note.id, width: 20 }), /width is from/);
   assert.throws(() => run(doc, 'remove_note', { note: 'nope' }), /No note has the id "nope"/);
   doc = present(

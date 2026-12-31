@@ -24,6 +24,7 @@ import {
   Arrow,
   Leads,
   LevelHead,
+  Notes,
   Nothing,
   PresenceRow,
   Surface,
@@ -96,6 +97,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
     everything,
     boxes,
     curves,
+    origin,
     width,
     height,
     placeOf,
@@ -299,6 +301,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
               );
             })}
             {refused ? <div class="km-refused">{refused}</div> : ''}
+            <Notes origin={origin} />
             <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>

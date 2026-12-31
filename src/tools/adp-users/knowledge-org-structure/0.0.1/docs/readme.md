@@ -11,6 +11,7 @@ An org chart: how an organization is composed, from the organization through its
 - Fold a part of the chart away, and unfold it again.
 - Draw lines across the hierarchy: a dotted reporting line, membership of a logical unit, and teams that work with each other.
 - Link a unit to the same unit in another document.
+- Put notes in Markdown beside the chart, from the Toolbox or its menu, in a color of your own.
 - Import units, and let the agent add, move and change them.
 - Work on the chart together with others through Collaborate.
 

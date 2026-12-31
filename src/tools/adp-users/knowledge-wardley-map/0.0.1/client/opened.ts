@@ -41,6 +41,7 @@ export const viewWith = ({
     host.shell.editor<WardleyDocument>({
       View: given => Wardley({ ...given, together: togetherOf(host, given.item) }),
       empty: () => ({ components: [], needs: [] }),
+      notes: true,
       follow: followElements,
       /* several can be selected: every component by Select All, and Delete takes what is selected away */
       selection: {

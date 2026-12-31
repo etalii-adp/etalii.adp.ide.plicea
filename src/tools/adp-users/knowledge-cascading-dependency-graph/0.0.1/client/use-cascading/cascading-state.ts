@@ -51,6 +51,7 @@ export function useCascadingState(shown: DiagramShown<CascadingDocument>): Casca
         diagram.run(d => addElementAt(d, place), true);
       },
     },
+    ...diagram.noteEntries(),
     ...diagram.offered(),
   ];
   return { ...diagram, everything, drawnNow };

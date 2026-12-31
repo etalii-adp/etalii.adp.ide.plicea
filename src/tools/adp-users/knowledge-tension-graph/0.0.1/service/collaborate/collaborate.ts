@@ -13,8 +13,9 @@ import {
 } from './objects';
 import { form as disk } from '../../disk/disk';
 import { newEmptyFile } from '../../disk/starter';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.jsonForm<TensionDocument, TensionObject>({
     kind: 'knowledge-tension-graph',
     fileKind: 'adp/knowledge-tension-graph@0.0.1',
@@ -27,4 +28,5 @@ export const form: Sharing = kit =>
     rewrite: tensionNeedsIds,
     wrong: 'A tension graph has values, parties, wishes, influences and attempts.',
     text: disk.text,
-  });
+  }),
+);

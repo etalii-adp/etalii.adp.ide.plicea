@@ -10,9 +10,9 @@
    of them follows where that one looks. */
 import { h, type VNode } from 'preact';
 import type { MindMapDocument } from '../document';
-import { colorCss, NOTE_COLORS, toggleFold } from '../format/operations';
+import { colorCss, toggleFold } from '../format/operations';
 import {
-  StickyNotes,
+  Notes,
   Leads,
   LevelHead,
   Nothing,
@@ -20,7 +20,6 @@ import {
   Surface,
   curve,
   curveLeft,
-  onPlane,
   keyScope,
   type Shown,
   type Together,
@@ -57,7 +56,6 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     renamingNow,
     focusing,
     plane,
-    notes,
     looked,
     pointed,
     away,
@@ -66,7 +64,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     moving,
     onto,
     nodes,
-    placedNotes,
+    origin,
     width,
     height,
     boxOf,
@@ -99,8 +97,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             if ((event.target as Element).closest('.kx,.km-fold,.nheld')) {
               return;
             }
-            const at = plane.current && onPlane(plane.current, { x: event.clientX, y: event.clientY });
-            host.shell.menu(everything(at), event.clientX, event.clientY);
+            host.shell.menu(everything(), event.clientX, event.clientY);
           }}
         >
           <div
@@ -111,11 +108,11 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             onPointerLeave={away}
           >
             <svg>
-              {nodes.map(({ from, side, x, y, width: nodeWidth, color, path, height }) =>
+              {nodes.map(({ from, side, x, y, width: nodeWidth, colour, path, height }) =>
                 from ? (
                   <path
                     key={path}
-                    style={`color:${colorCss(color)}`}
+                    style={`color:${colorCss(colour)}`}
                     d={
                       side > 0
                         ? curve(
@@ -137,7 +134,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 ),
               )}
             </svg>
-            {nodes.map(({ path, node: one, x, y, width: nodeWidth, color, side, height, mode }) => (
+            {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, height, mode }) => (
               <div
                 /* by its id, so that a field that is typed in stays where another's change gives its node another path */
                 key={one.id ?? path}
@@ -150,7 +147,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 }
                 style={
                   `left:${x}px;top:${y}px;width:${nodeWidth}px;height:${height}px` +
-                  (side ? `;color:${colorCss(color)}` : '')
+                  (side ? `;color:${colorCss(colour)}` : '')
                 }
               >
                 {renaming === path ? (
@@ -212,7 +209,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 <Leads host={host} to={named(one.link)} open={open} short />
               </div>
             ))}
-            {nodes.map(({ path, node: one, x, y, width: nodeWidth, color, side, hidden, height }) =>
+            {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, hidden, height }) =>
               side && one.children?.length ? (
                 <button
                   key={'f' + (one.id ?? path)}
@@ -221,7 +218,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                   title={hidden ? `Expand (${hidden} hidden)` : 'Collapse'}
                   aria-label={hidden ? 'Expand' : 'Collapse'}
                   disabled={locked}
-                  style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + height / 2 - 8}px;color:${colorCss(color)}`}
+                  style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + height / 2 - 8}px;color:${colorCss(colour)}`}
                   onClick={() => {
                     run(d => toggleFold(d, path));
                   }}
@@ -232,7 +229,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 ''
               ),
             )}
-            <StickyNotes notes={placedNotes} of={notes} colors={NOTE_COLORS} />
+            <Notes origin={origin} />
             <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>

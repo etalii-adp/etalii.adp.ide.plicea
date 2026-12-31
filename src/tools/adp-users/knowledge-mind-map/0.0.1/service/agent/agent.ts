@@ -3,48 +3,27 @@
    under it, to another place among its siblings or under another node. A node is named by its id, or by its text where
    no other node has that text. Every node a function answers has an id, as a node a person adds has one (spec 102), so
    that the agent can name it by its id afterwards and a map that is shared moves that one node. Nothing here reads a
-   disk. The functions set a node's text mode and the map's too, and add, change and take away the notes of the map. */
+   disk. The functions set a node's text mode and the map's too. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
-import {
-  type Doc,
-  copyOf,
-  describe,
-  everyNode,
-  modeOf,
-  nodeNamed,
-  noteColor,
-  noteNamed,
-  noteSize,
-  noteText,
-  pixels,
-  position,
-  quoted,
-  text,
-} from './describe';
-import { COLOR, MODE, NODE, NOTE, NOTE_COLOR, PLACE, POSITION, SIZE, adding, fn, setDetails } from './adding-functions';
+import { type Doc, copyOf, describe, everyNode, modeOf, nodeNamed, position, quoted, text } from './describe';
+import { COLOR, MODE, NODE, POSITION, adding, fn, setDetails } from './adding-functions';
 import { perhaps, present } from '../../../../../../core/platform/present';
 import {
   MODE_LABELS,
-  NOTE_COLORS,
   TEXT_MODES,
-  addNote,
-  changeNote,
   isTextMode,
   moveTo,
   moveUnder,
   nodeAt,
-  noteOf,
   parentOf,
   placeOf,
   remove,
-  removeNote,
   setMapMode,
   whyNotUnder,
 } from '../../format/operations';
 import { hierarchyText } from '../../format/hierarchy-text';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
-import { spelledNow } from '../../../../../../core/platform/texts/former-keys';
 
 const reading: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
@@ -69,7 +48,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
       text: { type: 'string', description: 'What it says now.' },
       note: { type: 'string', description: 'Its note; "" takes it away.' },
       link: { type: 'string', description: 'Its link; "" takes it away.' },
-      color: COLOR,
+      colour: COLOR,
       mode: MODE,
       folded: { type: 'boolean', description: 'Whether its branches are hidden; only a node that has branches folds.' },
     },
@@ -192,86 +171,6 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
       };
     },
   ),
-  fn(
-    'add_note',
-    'Adds a note to the map, as a note on a canvas: a text in Markdown (**bold**, *italic*, - bullets, - [ ] checkboxes) in a box of its own beside the nodes, in a color. It belongs to no node.',
-    {
-      text: { type: 'string', description: 'What the note says, in Markdown.' },
-      color: NOTE_COLOR,
-      x: PLACE('x'),
-      y: PLACE('y'),
-      width: SIZE('width'),
-      height: SIZE('height'),
-    },
-    ['text'],
-    (before, args) => {
-      const doc = copyOf(before);
-      const said = noteText(args) ?? '';
-      const count = doc.notes?.length ?? 0;
-      /* where none is given: above the map, in a row of the notes added so */
-      const x = pixels(args, 'x') ?? -330 + (count % 4) * 240;
-      const y = pixels(args, 'y') ?? -260 - Math.floor(count / 4) * 170;
-      const id = addNote(
-        doc,
-        { x, y },
-        {
-          text: said,
-          color: noteColor(args) ?? NOTE_COLORS[0],
-          author: 'Agent',
-          ...(noteSize(args, 'width') !== undefined ? { width: noteSize(args, 'width') } : {}),
-          ...(noteSize(args, 'height') !== undefined ? { height: noteSize(args, 'height') } : {}),
-        },
-      );
-      const note = present(noteOf(doc, id), 'noteOf(doc, id)');
-      return {
-        document: doc,
-        said: `Added a ${note.color} note (id ${id}) at ${note.x}, ${note.y}, ${note.width} × ${note.height}.`,
-        label: 'Add a note',
-      };
-    },
-  ),
-  fn(
-    'change_note',
-    'Changes a note of the map: its text, its color, where it is or how large. What is not given stays as it is.',
-    {
-      note: NOTE,
-      text: { type: 'string', description: 'What it says now, in Markdown.' },
-      color: NOTE_COLOR,
-      x: PLACE('x'),
-      y: PLACE('y'),
-      width: SIZE('width'),
-      height: SIZE('height'),
-    },
-    ['note'],
-    (before, args) => {
-      const doc = copyOf(before);
-      const id = noteNamed(doc, args);
-      const what = {
-        text: noteText(args),
-        color: noteColor(args),
-        x: pixels(args, 'x'),
-        y: pixels(args, 'y'),
-        width: noteSize(args, 'width'),
-        height: noteSize(args, 'height'),
-      };
-      const given = Object.entries(what).filter(([, value]) => value !== undefined);
-      if (!given.length) {
-        throw new Error('Say what to change: text, color, x, y, width or height.');
-      }
-      changeNote(doc, id, Object.fromEntries(given));
-      return {
-        document: doc,
-        said: `Changed the note ${id}: ${given.map(([name]) => name).join(', ')}.`,
-        label: 'Change a note',
-      };
-    },
-  ),
-  fn('remove_note', 'Takes a note of the map away.', { note: NOTE }, ['note'], (before, args) => {
-    const doc = copyOf(before);
-    const id = noteNamed(doc, args);
-    removeNote(doc, id);
-    return { document: doc, said: `Took the note ${id} away.`, label: 'Remove a note' };
-  }),
 ];
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [...reading, ...adding, ...changing];
@@ -288,7 +187,7 @@ export const agent: AgentForm<Doc> = {
   about:
     "A mind map collects ideas around one central topic: every other node is under one node, the central topic or another, as a tree; a node says a few words, and may have a note, a link and a color of its own (otherwise it has the color of its branch). A node shows its text in a text mode, its own or the map's: compact, expanded or multiline. Beside its nodes a map has notes, as a canvas has: texts in Markdown in boxes of their own, placed from the middle of the central topic. The branches of the central topic are drawn half to its right and half to its left; a node may be folded, its branches hidden. Read a map before you change it. Name a node by its id where you can. Moving a node takes everything under it along.",
   read: source => {
-    const doc: unknown = source.trim() ? spelledNow(JSON.parse(source)) : { root: { text: 'Central topic' } };
+    const doc: unknown = source.trim() ? JSON.parse(source) : { root: { text: 'Central topic' } };
     if (!isDocument(doc)) {
       throw new Error('A mind map has a central topic.');
     }

@@ -1,17 +1,6 @@
-/* What the agent is told of a mind map, and how it names a node and a note. */
+/* What the agent is told of a mind map, and how it names a node. */
 import type { MindMapDocument, MindNode } from '../../document';
-import {
-  COLORS,
-  COLOR_VALUE,
-  NOTE_COLORS,
-  NOTE_LONGEST,
-  NOTE_SIZE,
-  TEXT_MODES,
-  isTextMode,
-  mapMode,
-  newNodeId,
-  noteOf,
-} from '../../format/operations';
+import { COLORS, COLOR_VALUE, TEXT_MODES, isTextMode, mapMode, newNodeId } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 
 export type Doc = MindMapDocument;
@@ -53,7 +42,7 @@ export const position = (args: Args): number | undefined => {
 };
 /* a color a node can have: one of the palette, or a value as #rrggbb; '' takes the node's own color away */
 export const colorOf = (args: Args): string | undefined => {
-  const value = args.color;
+  const value = args.colour;
   if (value === undefined || value === null) {
     return undefined;
   }
@@ -88,52 +77,6 @@ export const pixels = (args: Args, name: string): number | undefined => {
   }
   throw new Error(`${name} is a number of pixels.`);
 };
-/* a size of a note, where one was given, within what a note can be */
-export const noteSize = (args: Args, name: 'width' | 'height'): number | undefined => {
-  const value = pixels(args, name);
-  const least = NOTE_SIZE.least[name];
-  if (value !== undefined && (value < least || value > NOTE_SIZE.most)) {
-    throw new Error(`${name} is from ${least} to ${NOTE_SIZE.most} pixels.`);
-  }
-  return value;
-};
-/* the color of a note, where one was given */
-export const noteColor = (args: Args): string | undefined => {
-  const value = args.color;
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value === 'string' && (NOTE_COLORS as readonly string[]).includes(value)) {
-    return value;
-  }
-  throw new Error(`color is one of ${NOTE_COLORS.join(', ')}.`);
-};
-/* the text of a note, where one was given */
-export const noteText = (args: Args): string | undefined => {
-  const value = args.text;
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value !== 'string') {
-    throw new Error('text is the text of the note, in Markdown.');
-  }
-  if (value.length > NOTE_LONGEST) {
-    throw new Error(`text is ${NOTE_LONGEST} characters at most.`);
-  }
-  return value;
-};
-/* the id of a note of the map */
-export function noteNamed(doc: Doc, args: Args): string {
-  const id = text(args, 'note');
-  if (noteOf(doc, id)) {
-    return id;
-  }
-  const ids = (doc.notes ?? []).map(note => note.id);
-  throw new Error(
-    ids.length ? `No note has the id "${id}". The notes are: ${ids.join(', ')}.` : 'The map has no notes.',
-  );
-}
-
 /* every node of a map with its path, in the order an outline reads them */
 export function everyNode(doc: Doc): Array<{ path: string; node: MindNode }> {
   const all: Array<{ path: string; node: MindNode }> = [];
@@ -185,25 +128,13 @@ export function describe(doc: Doc): string {
     const depth = path.split('.').length - 2;
     const bits = [
       node.id ? `id ${node.id}` : '',
-      node.color ? `color ${node.color}` : '',
+      node.colour ? `color ${node.colour}` : '',
       node.folded ? 'folded' : '',
       node.mode ? `text mode ${node.mode}` : '',
       node.note ? `note: ${JSON.stringify(node.note)}` : '',
       node.link ? `link: ${node.link}` : '',
     ].filter(Boolean);
     lines.push(`${'  '.repeat(depth)}- "${node.text}"${bits.length ? ` (${bits.join(', ')})` : ''}`);
-  }
-  /* the notes, where it has any: a map without says nothing of them, as add_note tells how one is added */
-  const notes = doc.notes ?? [];
-  if (notes.length) {
-    lines.push(
-      '',
-      `Notes on the map (${notes.length}), each placed by its top left corner, in pixels from the middle of the central topic (x to the right, y down):`,
-      ...notes.map(
-        note =>
-          `- id ${note.id}, ${note.color}, at ${note.x}, ${note.y}, ${note.width} × ${note.height}${note.author ? `, added by ${note.author}` : ''}: ${JSON.stringify(note.text)}`,
-      ),
-    );
   }
   return lines.join('\n');
 }

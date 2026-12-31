@@ -24,8 +24,9 @@ import {
 } from './scribbles-walk.mjs';
 import { quiet } from './page.mjs';
 
-/* the groups the Toolbox offers the primitives in, and how many each has */
+/* the groups the Toolbox offers a note and the primitives in, and how many each has */
 const GROUPS = [
+  ['Notes', 1],
   ['Basic shapes', 10],
   ['Arrows', 8],
   ['Flowchart', 9],
@@ -252,9 +253,9 @@ export async function shapes(page, { read } = {}) {
   );
   await seek(page, '');
   await shows(
-    'how many primitives show once the search is empty',
+    'how many names show once the search is empty',
     async () => (await offeredOf(page)).flat(2).length,
-    48 + 6,
+    49 + 7,
   );
 
   /* ---- a primitive of every group is dragged from the Toolbox to where it is let go (FR-016) ---- */

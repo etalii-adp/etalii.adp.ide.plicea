@@ -40,6 +40,7 @@ export const viewWith = ({
     host.shell.editor<TensionDocument>({
       View: given => Tension({ ...given, together: togetherOf(host, given.item) }),
       empty: newEmptyFile,
+      notes: true,
       follow: followElements,
       offers: [{ title: 'Tension graph', entries: OFFERS }],
       ways: WAYS,

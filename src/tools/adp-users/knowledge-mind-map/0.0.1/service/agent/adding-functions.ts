@@ -4,8 +4,6 @@ import { type Args, type Doc, colorOf, copyOf, modeOf, nodeNamed, position, quot
 import {
   COLORS,
   MODE_LABELS,
-  NOTE_COLORS,
-  NOTE_SIZE,
   TEXT_MODES,
   addChild,
   isTextMode,
@@ -42,24 +40,6 @@ export const MODE = {
   enum: ['', ...TEXT_MODES],
   description: `Its text mode: ${TEXT_MODES.map(mode => `${mode} (${MODE_LABELS[mode]})`).join(', ')}; compact shows its text on one line cut short, expanded on one line as long as it is, multiline wrapped over as many lines as it takes. "" shows it in the map's text mode.`,
 } as const;
-export const NOTE = { type: 'string', description: 'A note of the map, by its id.' } as const;
-export const NOTE_COLOR = {
-  type: 'string',
-  enum: [...NOTE_COLORS],
-  description: 'The color of the note.',
-} as const;
-export const PLACE = (axis: 'x' | 'y') =>
-  ({
-    type: 'number',
-    description: `Where its top left corner is, in pixels from the middle of the central topic, ${axis === 'x' ? 'to the right (less than 0 to the left)' : 'down (less than 0 up)'}.`,
-  }) as const;
-export const SIZE = (side: 'width' | 'height') =>
-  ({
-    type: 'integer',
-    minimum: NOTE_SIZE.least[side],
-    maximum: NOTE_SIZE.most,
-    description: `Its ${side} in pixels.`,
-  }) as const;
 export const COLOR = {
   type: 'string',
   description: `Its own color: one of ${COLORS.join(', ')}, or a value as #rrggbb; "" takes it away, and it has the color of its branch.`,

@@ -44,6 +44,8 @@ import type { CascadingState } from './cascading-state';
 export interface CascadingGesturesParts {
   readonly boxes: Placed[];
   readonly lines: Array<Line | null>;
+  /* where on the plane the graph and its notes are counted from */
+  readonly origin: Point;
   readonly width: number;
   readonly height: number;
   readonly stateOf: (id: string) => Cascaded;
@@ -322,6 +324,7 @@ export function makeCascadingGestures(
   return {
     boxes,
     lines,
+    origin: moved,
     width,
     height,
     stateOf,

@@ -8,6 +8,8 @@
    one has from where it is made, so that a unit names the unit it belongs to and a line its two units by them, and the
    changes of several people are told apart while the chart is shared (spec 102). */
 
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 /* what a unit is */
 export type UnitKind =
   'organization' | 'division' | 'department' | 'team' | 'position' | 'person' | 'function' | 'committee' | 'project';
@@ -43,7 +45,7 @@ export interface OrgLine {
   label?: string;
 }
 
-export interface OrgDocument {
+export interface OrgDocument extends Noted {
   units: OrgUnit[];
   lines: OrgLine[];
 }

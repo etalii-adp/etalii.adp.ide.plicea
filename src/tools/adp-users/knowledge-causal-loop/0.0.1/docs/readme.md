@@ -9,6 +9,7 @@ A diagram of what drives what: variables, the causal links between them with the
 - Add variables and draw the arrows between them, each with its polarity and, where it takes time, its delay.
 - Mark loops as reinforcing or balancing.
 - Say what is better for a variable, and set its external pressure and its impact in a scenario.
+- Put notes in Markdown beside the diagram, from the Toolbox or its menu, in a color of your own.
 - Let the agent draw the diagram, and work on it together with others through Collaborate.
 
 ## How it is kept

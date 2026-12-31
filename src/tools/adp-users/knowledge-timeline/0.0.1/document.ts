@@ -5,6 +5,9 @@
    zero; a month (2027-03) reads as its first day. A row is a whole number a person chooses, gaps and negative rows
    allowed, and means nothing beside where the element is drawn. The file holds it as YAML in the shape of the
    timeline's own .tml, so that its keys are those of every host. */
+
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 export interface TimelineElement {
   /* what selects, connects and links to it; a timeline whose elements have none gets them when it is changed */
   id?: string;
@@ -23,7 +26,7 @@ export interface TimelineConnection {
   to: string;
   label?: string;
 }
-export interface TimelineDocument {
+export interface TimelineDocument extends Noted {
   /* the version of the form, as the .tml of every host writes it */
   timeline?: number;
   elements: TimelineElement[];

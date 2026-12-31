@@ -83,6 +83,7 @@ export const viewWith = ({
           together: togetherOf(host, given.item),
         }),
       empty: () => ({ elements: [], relations: [] }),
+      notes: true,
       follow: followElements,
       offers: [
         { title: 'Dependency graph', entries: [{ id: 'node', label: 'Node', icon: 'depgraph', color: 'teal' }] },

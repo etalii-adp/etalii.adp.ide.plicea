@@ -8,6 +8,7 @@ A diagram of what lasts how long, the moments that matter and what leads to what
 
 - Add periods and moments, move them in time and arrange them in rows.
 - Connect elements to say what leads to what.
+- Put notes in Markdown beside the timeline, from the Toolbox or its menu, in a color of your own.
 - Import elements, let the agent build the timeline, and work on it together with others through Collaborate.
 
 ## How it is kept

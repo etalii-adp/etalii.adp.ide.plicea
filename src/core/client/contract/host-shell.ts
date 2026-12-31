@@ -17,6 +17,7 @@ import type {
   Redraw,
 } from './contract';
 import type { ComponentChild, VNode } from 'preact';
+import type { NotesIn } from '../../platform/notes/notes';
 import type { Language } from '../../platform/client/language';
 import type { DialogExtras, MenuEntry, MenuItem } from './popups';
 import type { ItemInDocument, LinkableDocument } from '../../storage';
@@ -106,6 +107,11 @@ export interface HostShell {
     asks?: boolean;
     /* the document is the text of the file, which the tool reads and changes as { text } */
     text?: boolean;
+    /* its documents keep free notes (src/core/platform/notes/notes.ts), as their member notes or in the text a document
+       is: the document area offers, shows, selects and removes them, and the tool draws the layer they are on (Notes) */
+    notes?: true | NotesIn<string>;
+    /* the way a document shows in that has its notes, where the tool shows it in several */
+    notesIn?: string;
     onto?: string;
     /* the same groups for every item, or an item's as they are now; search is what the Toolbox's field searches */
     offers?: readonly ToolboxGroup[] | ((item: Item) => readonly ToolboxGroup[]);

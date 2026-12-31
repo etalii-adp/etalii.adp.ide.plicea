@@ -27,6 +27,8 @@ export const viewWith = ({ Sdg }: { Sdg: (props: SdgShown) => VNode }): Tool =>
     host.shell.editor<SdgDocument>({
       View: given => Sdg({ ...given, together: togetherOf(host, given.item) }),
       empty: newEmptyFile,
+      notes: true,
+      notesIn: 'ring',
       ways: WAYS,
       selection: {
         all: elementsOf,

@@ -59,6 +59,7 @@ export const viewWith = ({
           together: togetherOf(host, given.item),
         }),
       empty: () => ({ units: [], lines: [] }),
+      notes: true,
       follow: followElements,
       offers: OFFERS,
       ways: WAYS,

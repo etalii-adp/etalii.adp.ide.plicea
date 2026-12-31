@@ -13,6 +13,7 @@ import {
   not,
   type Fault,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 
 const whole = (value: unknown, path: string): Fault | undefined =>
   number(value, path) ?? (Number.isInteger(value) ? undefined : not(path, 'a whole number'));
@@ -40,5 +41,6 @@ export const reads = document(doc =>
     maybe(doc.timeline, 'timeline', number),
     needed(doc.elements, 'elements', list(element)),
     maybe(doc.connections, 'connections', list(connection)),
+    notesOf(doc),
   ),
 );
