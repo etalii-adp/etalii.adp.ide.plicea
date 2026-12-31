@@ -2,6 +2,8 @@
    say what living by it looks like: a virtue lies between too little and too much of it, in a situation (Aristotle's
    golden mean). Where a value stands is never kept: it is worked out from the comparisons (format/standing.ts). */
 
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 /** How much more the one matters than the other; `equal` for as much, `skipped` for not answered yet. */
 export type CompassVerdict = 'much' | 'more' | 'equal' | 'skipped';
 /** What a comparison asks: which of the two, or also by how much. */
@@ -27,7 +29,7 @@ export interface CompassComparison {
   by: CompassVerdict;
   because?: string;
 }
-export interface CompassDocument {
+export interface CompassDocument extends Noted {
   scale: CompassScale;
   /* how many of the most valued are thought through as virtues */
   reflect: number;

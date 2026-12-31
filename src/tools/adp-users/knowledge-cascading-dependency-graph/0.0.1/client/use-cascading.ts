@@ -55,12 +55,13 @@ export function useCascading({
     away,
     unfollow,
   } = cascadingState;
-  if (!doc?.elements.length) {
+  if (!doc?.elements.length && !doc?.notes?.length) {
     return { stop: 0 as const, host, up, everything };
   }
   const {
     boxes,
     lines,
+    origin,
     width,
     height,
     stateOf,
@@ -101,6 +102,7 @@ export function useCascading({
     everything,
     boxes,
     lines,
+    origin,
     width,
     height,
     stateOf,

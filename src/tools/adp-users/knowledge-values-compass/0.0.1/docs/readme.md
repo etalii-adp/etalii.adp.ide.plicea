@@ -14,6 +14,7 @@ A compass that shows which values matter most to you, found by comparing them tw
 - Think the most valued through as virtues: what you see where there is too little of it, what where there is too much, and a situation and an example of your own.
 - Draw a comparison yourself, from a value to one that matters more, and say why.
 - Link a value with an item of another document, and copy the ranking as text.
+- Put notes in Markdown beside the compass, from the Toolbox or its menu, in a color of your own.
 - Let the agent ask you the questions and record what you say, and work on it together with others through Collaborate. A compass holds one answer for every two values, so a team fills it in together; for an answer of each person, everybody makes a compass of their own.
 
 It never says what you should value. It shows what you answered, and where you may want to think again.

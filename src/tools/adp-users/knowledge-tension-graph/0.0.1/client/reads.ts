@@ -11,6 +11,7 @@ import {
   text,
   type Fault,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 import { CERTAINTIES, LEAST, MOST, MOST_ROOM, STRENGTHS } from '../disk/values';
 
 const from =
@@ -79,5 +80,6 @@ export const reads = document(doc =>
     needed(doc.wishes, 'wishes', list(wish)),
     needed(doc.influences, 'influences', list(influence)),
     needed(doc.attempts, 'attempts', list(attempt)),
+    notesOf(doc),
   ),
 );

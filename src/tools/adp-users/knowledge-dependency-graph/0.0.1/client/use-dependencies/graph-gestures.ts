@@ -43,6 +43,8 @@ import type { GraphState } from './graph-state';
 export interface GraphGesturesParts {
   readonly boxes: Placed[];
   readonly curves: Array<Curve | null>;
+  /* where on the plane the graph and its notes are counted from */
+  readonly origin: Point;
   readonly width: number;
   readonly height: number;
   readonly placeOf: (x: number, y: number) => Point;
@@ -326,5 +328,19 @@ export function makeGraphGestures(
         }
       : undefined;
   };
-  return { boxes, curves, width, height, placeOf, findingOf, actions, typed, keys, connect, pressNode, boxOf };
+  return {
+    boxes,
+    curves,
+    origin: moved,
+    width,
+    height,
+    placeOf,
+    findingOf,
+    actions,
+    typed,
+    keys,
+    connect,
+    pressNode,
+    boxOf,
+  };
 }

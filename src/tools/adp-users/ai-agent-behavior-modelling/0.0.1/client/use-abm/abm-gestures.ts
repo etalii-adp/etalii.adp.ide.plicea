@@ -1,8 +1,16 @@
 /* The mouse on the surface of an agent behavior model: moving, relating and pointing at its elements. */
 import { useMemo } from 'preact/hooks';
-import { type Laid, elementOf, laidOut, nodeIdOf } from '../opened';
+import { type Laid, elementOf, laidOut, nodeIdOf, originOf } from '../opened';
 import { type Dragging, laidLanding, landingOf, offsetsOf } from '../drawn-abm';
-import { addsToSelection, follow, onPlane, still, take, thingAt } from '../../../../../../core/client/portal/tool/kit';
+import {
+  type Point,
+  addsToSelection,
+  follow,
+  onPlane,
+  still,
+  take,
+  thingAt,
+} from '../../../../../../core/client/portal/tool/kit';
 import { NODE, arranged, dropOf, subtreeOf } from '../../format/layout';
 import { followElements } from '../follow';
 import { moveNode, whyNotUnder } from '../../format/move-node';
@@ -14,6 +22,7 @@ import type { AbmOperationsParts } from './abm-operations';
 /** What the other parts of the page take from here. */
 export interface AbmGestures {
   readonly laid: Laid;
+  readonly origin: Point;
   readonly menu: (event: MouseEvent) => void;
   readonly pressNode: (id: string) => (event: PointerEvent) => void;
   readonly boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
@@ -210,5 +219,5 @@ export function useAbmGestures(
     }
     host.shell.menu(element ? actions(element) : everything(), event.clientX, event.clientY);
   };
-  return { laid, menu, pressNode, boxOf };
+  return { laid, origin: originOf(behavior, stored), menu, pressNode, boxOf };
 }

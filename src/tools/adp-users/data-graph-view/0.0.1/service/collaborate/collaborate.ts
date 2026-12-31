@@ -3,6 +3,7 @@
 import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { form as file } from '../../disk/disk';
 import type { GraphViewDocument } from '../../document';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
 const isDocument = (value: unknown): value is GraphViewDocument =>
   typeof (value as Partial<GraphViewDocument> | null)?.query === 'string';
@@ -24,7 +25,7 @@ function docOf(parts: readonly DocumentPart[]): GraphViewDocument {
   };
 }
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.partsForm<GraphViewDocument>({
     kind: 'data-graph-view',
     fileKind: 'adp/data-graph-view@0.0.1',
@@ -34,4 +35,5 @@ export const form: Sharing = kit =>
     partsOf,
     docOf,
     text: file.text,
-  });
+  }),
+);

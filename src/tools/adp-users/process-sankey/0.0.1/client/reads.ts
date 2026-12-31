@@ -11,6 +11,7 @@ import {
   object,
   text,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 
 const node = object((members, at) =>
   first(
@@ -44,5 +45,6 @@ export const reads = document(doc =>
     maybe(doc.thickness, 'thickness', number),
     needed(doc.nodes, 'nodes', list(node)),
     needed(doc.flows, 'flows', list(flow)),
+    notesOf(doc),
   ),
 );

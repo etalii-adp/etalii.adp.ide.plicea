@@ -56,10 +56,10 @@ export function useDependencies({
     away,
     unfollow,
   } = graphState;
-  if (!doc?.elements.length) {
+  if (!doc?.elements.length && !doc?.notes?.length) {
     return { stop: 0 as const, host, up, everything };
   }
-  const { boxes, curves, width, height, placeOf, findingOf, actions, typed, keys, connect, pressNode, boxOf } =
+  const { boxes, curves, origin, width, height, placeOf, findingOf, actions, typed, keys, connect, pressNode, boxOf } =
     makeGraphGestures({ host, item, locked, change, choose, picked, pick, doc }, graphState);
   return {
     stop: 1 as const,
@@ -90,6 +90,7 @@ export function useDependencies({
     everything,
     boxes,
     curves,
+    origin,
     width,
     height,
     placeOf,

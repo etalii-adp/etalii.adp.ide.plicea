@@ -4,6 +4,7 @@
 import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { WardleyComponent, WardleyDocument } from '../../document';
 import { nonEmpty, nth } from '../../../../../../core/platform/present';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
 const keyOf = (one: WardleyComponent): string => nonEmpty(one.id) ?? one.name;
 /* what each component is known by: the second of a name is told from the first */
@@ -52,7 +53,7 @@ function docOf(parts: readonly DocumentPart[]): WardleyDocument {
   };
 }
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.partsForm<WardleyDocument>({
     kind: 'knowledge-wardley-map',
     fileKind: 'adp/knowledge-wardley-map@0.0.1',
@@ -61,4 +62,5 @@ export const form: Sharing = kit =>
     empty: () => ({ components: [], needs: [] }),
     partsOf,
     docOf,
-  });
+  }),
+);

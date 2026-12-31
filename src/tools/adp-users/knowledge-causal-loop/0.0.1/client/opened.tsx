@@ -19,6 +19,7 @@ import {
   ArrowEnds,
   Leads,
   LevelHead,
+  Notes,
   Nothing,
   PresenceRow,
   Surface,
@@ -305,6 +306,7 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
             ) : (
               ''
             )}
+            <Notes origin={moved} />
             <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>

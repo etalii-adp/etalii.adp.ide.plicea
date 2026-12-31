@@ -41,7 +41,7 @@ type OrgOperationsPartsGiven = Pick<OrgShown, 'picked' | 'doc' | 'host' | 'item'
 /** What a person does with the units of an organization structure, by its menus. */
 export function makeOrgOperations(
   { picked, doc, host, item }: OrgOperationsPartsGiven,
-  { no, run, offered, selecting, rename }: OrgState,
+  { no, run, offered, noteEntries, selecting, rename }: OrgState,
 ): OrgOperationsParts {
   /* a submenu of every type of unit, each adding one as made says */
   const typesMenu = (made: (type: UnitKind) => (doc: OrgDocument) => string): MenuEntry[] =>
@@ -79,6 +79,7 @@ export function makeOrgOperations(
         });
       },
     },
+    ...noteEntries(),
     ...offered(),
   ];
   /* what can be done to a unit or a line, for its context menu; to several that are selected, Delete */

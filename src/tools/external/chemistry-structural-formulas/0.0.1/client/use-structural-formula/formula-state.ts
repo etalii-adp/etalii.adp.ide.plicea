@@ -8,11 +8,14 @@ import {
   selectingOf,
   useFollowed,
   useHeldSelect,
+  type HeldNotes,
+  useNotesHere,
   useFindings,
   useSelectionTold,
   useSharing,
   type Sharing,
 } from '../../../../../../core/client/portal/tool/kit';
+import { noteMarked } from '../../../../../../core/platform/notes/notes';
 import type { CmlBox } from '../../document';
 import type { Band, FormulaShown, Moving } from '../opened';
 import { followElements } from '../follow';
@@ -29,6 +32,7 @@ export interface FormulaState extends Sharing {
   readonly selecting: Selecting;
   readonly move: (value: Moving | null) => void;
   readonly held: HeldSelect;
+  readonly notes: HeldNotes | null;
   readonly drawBand: Dispatch<StateUpdater<Band | null>>;
   readonly hovered: RefObject<{ key: string; of: DeepReadonly<CmlBox> } | null>;
   readonly band: Band | null;
@@ -72,7 +76,8 @@ export function useFormulaState({
     busy: moving !== null || band !== null,
     choose: to => choose?.(to),
   }));
-  const selecting = selectingOf({ picked, pick, change, locked }, () => undefined, { held });
+  const notes = useNotesHere();
+  const selecting = selectingOf({ picked, pick, change, locked }, () => undefined, { held, notes });
   const read = doc ? readOf(doc.text) : null;
   /* what is wrong is listed in the Problems while it shows; picking one there selects what it is about */
   const findings = read?.findings ?? [];
@@ -85,6 +90,9 @@ export function useFormulaState({
     })),
   );
   /* what this page selected, told to the others while the formula is shared */
-  useSelectionTold(together, sharing.shared, selecting.ids);
-  return { ...sharing, read, findings, moving, plane, selecting, move, held, drawBand, hovered, band };
+  useSelectionTold(together, sharing.shared, [
+    ...selecting.ids,
+    ...(notes?.picked.flatMap(element => noteMarked(element) ?? []) ?? []),
+  ]);
+  return { ...sharing, read, findings, moving, plane, selecting, move, held, notes, drawBand, hovered, band };
 }

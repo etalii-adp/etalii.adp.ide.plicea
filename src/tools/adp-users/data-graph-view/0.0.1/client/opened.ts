@@ -4,7 +4,14 @@ import type { ReadGraph } from '../../../../libraries/library-graph-query/0.0.1/
 import type { Item } from '../../../../../core/client/portal/tool/kit';
 import { h, type VNode } from 'preact';
 import type { GraphViewDocument } from '../document';
-import { type Shown, toolBy, type Tool, type DeepReadonly } from '../../../../../core/client/portal/tool/kit';
+import {
+  type DeepReadonly,
+  type MenuEntry,
+  type Shown,
+  type Tool,
+  toolBy,
+  useNotesHere,
+} from '../../../../../core/client/portal/tool/kit';
 import { graphAsked, readGraphSheet } from '../../../data-knowledge-graph/0.0.1/client/public';
 import {
   type GraphLayout,
@@ -24,6 +31,7 @@ export const viewWith = ({ GraphView }: { GraphView: (props: ViewShown) => VNode
           : (h(GraphView, { ...shown, graph: read.graph, found: read.found }) as VNode);
       },
       empty: () => ({ query: '' }),
+      notes: true,
       sheet: (_doc, element, sheets) =>
         element.startsWith('n.') ? readGraphSheet(host, sheets.item, element.slice(2)) : null,
     }),
@@ -48,6 +56,9 @@ export interface DrawnGraphView {
   layout: GraphLayout;
   part: ReadGraph | null;
   says: string;
+  /* whether the view has notes, which show where the query finds nothing too */
+  noted: boolean;
+  noteEntries: () => MenuEntry[];
   item: Item;
   doc: {
     readonly query: string;
@@ -65,6 +76,7 @@ export interface DrawnGraphView {
 
 /* what GraphView shows and what its events do, worked out before it is drawn */
 export function useGraphView({ item, doc, graph, found, picked, pick, locked, change, up }: ViewShown): DrawnGraphView {
+  const notes = useNotesHere();
   const layout = doc?.layout ?? 'layers';
   const part = graph && found && 'nodes' in found ? partOf(graph, found.nodes) : null;
   const says = !graph
@@ -76,5 +88,7 @@ export function useGraphView({ item, doc, graph, found, picked, pick, locked, ch
         : found.nodes.length
           ? ''
           : 'The query finds nothing in the knowledge graph.';
-  return { layout, part, says, item, doc, graph, found, picked, pick, locked, change, up };
+  const noted = !!notes?.notes.length;
+  const noteEntries = (): MenuEntry[] => notes?.entries() ?? [];
+  return { layout, part, says, noted, noteEntries, item, doc, graph, found, picked, pick, locked, change, up };
 }

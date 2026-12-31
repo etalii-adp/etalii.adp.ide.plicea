@@ -1,12 +1,11 @@
 /* What the template of a mind map is given to draw, and where a dragged node lands. */
-import type { Placed, PlacedNote } from './laid-out';
+import type { Placed } from './laid-out';
 import { parentOf, placeOf } from '../format/operations';
 import type {
   Item,
   KeyScope,
   MenuEntry,
   Presence,
-  StickyNotesOf,
   ToolHost,
   Together,
 } from '../../../../../core/client/portal/tool/kit';
@@ -89,7 +88,6 @@ export type DrawnMindMap =
       renamingNow: RefObject<string | null>;
       focusing: RefObject<boolean>;
       plane: RefObject<HTMLDivElement | null>;
-      notes: StickyNotesOf;
       looked: () => void;
       pointed: (event: PointerEvent) => void;
       away: () => void;
@@ -98,14 +96,14 @@ export type DrawnMindMap =
       moving: string;
       onto: string;
       nodes: Placed[];
-      placedNotes: PlacedNote[];
+      origin: { x: number; y: number };
       width: number;
       height: number;
       boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
       run: (operation: (doc: MindMapDocument) => string, typing?: boolean) => void;
       typed: (path: string, text: string) => void;
       actions: (path: string) => MenuEntry[];
-      everything: (at: { x: number; y: number } | null) => MenuEntry[];
+      everything: () => MenuEntry[];
       keys: KeyScope;
       press: (event: PointerEvent, path: string) => void;
     };

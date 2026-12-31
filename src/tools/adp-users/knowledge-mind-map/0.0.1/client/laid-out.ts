@@ -1,6 +1,7 @@
 /* Where the nodes and the notes of a mind map stand. */
+import type { KeptNote } from '../../../../../core/platform/notes/notes';
 import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
-import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
+import type { MindMapDocument, MindNode, TextMode } from '../document';
 import { LINK_ICON_WIDTH } from '../../../../ide/ide-links/0.0.1/client/public';
 import { sizeOf } from './sizes';
 import { COLORS, mapMode } from '../format/operations';
@@ -32,7 +33,7 @@ export interface Placed {
 
 /* a note as it is drawn: where on the plane, and how large */
 export interface PlacedNote {
-  note: DeepReadonly<MindNote>;
+  note: DeepReadonly<KeptNote>;
   x: number;
   y: number;
   width: number;

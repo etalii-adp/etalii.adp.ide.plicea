@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBehavior } from '../format/body';
 import { readRegistration, writeRegistration } from '../format/registration';
-import { agent } from '../service/agent/agent';
+import { tool } from '../service/service';
 import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';
 import { userTools } from '../../../../../core/loader/set';
@@ -15,6 +15,7 @@ import { BUG_FIXER, OUTAGE_TRIAGE } from './abm-example';
 import { nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
+const { agent } = tool;
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
   assert.ok(one, name);
@@ -25,7 +26,17 @@ const node = (text: string, place: string) => readBehavior(text).byId.get(place)
 test('every function says what it does, and the agent reads a model as its tree with places', () => {
   assert.deepEqual(
     agent.functions.map(one => one.name),
-    ['add_node', 'import_nodes', 'change_node', 'move_node', 'remove_node', 'arrange_diagram'],
+    [
+      'add_node',
+      'import_nodes',
+      'change_node',
+      'move_node',
+      'remove_node',
+      'arrange_diagram',
+      'add_note',
+      'change_note',
+      'remove_note',
+    ],
   );
   assert.ok(agent.functions.every(one => one.meta?.title && one.meta.effect));
   assert.ok(Object.values(userTools().agents ?? {}).includes(agent as never));

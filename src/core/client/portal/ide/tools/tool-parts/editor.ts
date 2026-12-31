@@ -14,6 +14,8 @@ import {
 import { type VNode, h } from 'preact';
 import type { Choice, DeepReadonly, Edits, Falsy, Item, PropGroup, PropSheet, ToolboxGroup } from '../../types';
 import { followMarks, namedBy, placed, unlessGone } from './followed';
+import { withNotes } from '../../../tool/kit/notes/noted-editor';
+import type { NotesIn } from '../../../../../platform/notes/notes';
 import { documentsOf } from './documents';
 import { SELECT, idsOf, pickedOf } from '../../../tool/kit/controls/select/held-select';
 import type { ToolHost } from '../../../../contract/host-shell';
@@ -38,7 +40,7 @@ import { toolboxPart } from '../../window/given-parts';
    common, and that they can be removed. A tool that names its elements by their place in the document says where they
    went when it changed (follow): what is marked and what is being named stay the elements they were, and a change is
    made of the elements the tool was drawn with, whoever changed the document since. */
-export function editor<T>(tool: {
+export function editor<T>(given: {
   View: (shown: Shown<T>) => VNode;
   sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
   empty: () => T;
@@ -48,6 +50,10 @@ export function editor<T>(tool: {
   /* the document is the text of the file, as NATO Vector Graphics data is (KINDS' text): the tool reads and changes it
      as { text }, and a change is written as the text it made, merged with what reached the file meanwhile */
   text?: boolean;
+  /* its documents keep free notes, as their member notes or in the text a document is (portal/tool/kit/notes) */
+  notes?: true | NotesIn<string>;
+  /* the way a document shows in that has its notes, where the tool shows it in several */
+  notesIn?: string;
   onto?: string;
   /* what the Toolbox adds: the same groups for every item, or the groups of an item as they are now (as the symbols of
      the symbol set its settings say, which come once they are loaded) */
@@ -57,7 +63,9 @@ export function editor<T>(tool: {
   add?: (doc: T, adding: Adding) => string;
   ways?: readonly ToolboxGroup[];
   selection?: {
-    all: (doc: DeepReadonly<T>) => string[];
+    /* whether it is for what is selected; where it is not, the tool shows and removes that itself. Without this it is */
+    takes?: (elements: readonly string[]) => boolean;
+    all: (doc: DeepReadonly<T>, item: Item) => string[];
     remove: (doc: T, elements: readonly string[]) => void;
     /* the groups the Properties show for several selected at once beside their removal, as what they have in common */
     several?: (
@@ -67,6 +75,9 @@ export function editor<T>(tool: {
     ) => ReadonlyArray<PropGroup | Falsy>;
   };
 }): Tool {
+  const tool = given.notes
+    ? withNotes<T, typeof given>(given, given.notes, item => !given.notesIn || shownAs(item) === given.notesIn)
+    : given;
   /* What each view of the tool remembers (etalii.adp spec 110, FR-033): the item it shows, the element of it that was
      clicked, the sheet the Properties were given for it, the way to work that is chosen, of the tool's ways, and the
      host it was drawn with. */
@@ -119,7 +130,7 @@ export function editor<T>(tool: {
       if (!view.picked || !now) {
         return null;
       }
-      if (tool.selection) {
+      if (tool.selection && (tool.selection.takes?.(idsOf(view.picked)) ?? true)) {
         const elements = selectedIn(now, item, area);
         if (elements.length > 1) {
           return several(elements, area, item);
@@ -251,7 +262,8 @@ export function editor<T>(tool: {
     const why = nonEmpty(lockedWhy(item)) ?? nonEmpty(unwritable(item)) ?? '';
     followed(views(area), item);
     const now = docOf(item);
-    const elements = now ? selectedIn(now, item, area) : [];
+    const selected = now ? selectedIn(now, item, area) : [];
+    const elements = (tool.selection?.takes?.(selected) ?? true) ? selected : [];
     const select = (to: readonly string[]): void => {
       followed(views(area), item);
       views(area).picked = placed(pickedOf(to), now, docOf(item), follow);
@@ -260,9 +272,9 @@ export function editor<T>(tool: {
     };
     return {
       selectAll:
-        now && tool.selection?.all(now).length
+        now && tool.selection?.all(now, item).length
           ? () => {
-              select(present(tool.selection, 'tool.selection').all(now));
+              select(present(tool.selection, 'tool.selection').all(now, item));
             }
           : 'Nothing to select',
       remove:

@@ -13,6 +13,7 @@ A Sankey diagram follows a quantity that is kept as it moves, such as money thro
 - Drag a node up or down its column, or let Arrange Diagram order every column so that the bands cross least.
 - Draw the diagram thicker or thinner, and choose whether a flow takes the color of the node it leaves or the node it reaches.
 - Link a node to the same thing in another document.
+- Put notes in Markdown beside the diagram, from the Toolbox or its menu, in a color of your own.
 - Import nodes and flows, and let the agent add, move and change them.
 - Work on the diagram together with others through Collaborate.
 

@@ -92,6 +92,6 @@ export function useCausalState(shown: DiagramShown<CausalLoopDocument>): CausalS
     },
   ];
   /* what can be done to the whole diagram, for the context menu beside its variables */
-  const everything = (place: Point): MenuEntry[] => [...adds(place), ...diagram.offered()];
+  const everything = (place: Point): MenuEntry[] => [...adds(place), ...diagram.noteEntries(), ...diagram.offered()];
   return { ...diagram, everything, linked, pulling, pull, drawnNow };
 }

@@ -9,13 +9,14 @@ import {
   Leads,
   LevelHead,
   NameField,
+  Notes,
   Nothing,
   Side,
   type Shown,
   type Together,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { monthName, monthOf } from '../format/months';
+import { FIFTHS, monthName, monthOf } from '../format/months';
 import { Ruler } from './ruler.tsx';
 import { viewWith, GRID } from './view-with';
 import { PHASES, phasesOf } from './influences';
@@ -26,10 +27,12 @@ export const HypeGraph = (props: Shown<HypeGraphDocument> & { together?: Togethe
   const { host, item, named, open, up } = props;
   const { diagram, controls, boxOf, laid, tags, picks, choose, all, setAll, shows } = useHypeGraph(props);
   const { doc, selecting, renaming } = diagram;
-  if (!doc || !(doc.trends.length + doc.triggers.length)) {
+  const counted = { origin: { x: laid.x(0), y: laid.y(0) }, wide: laid.wide / FIFTHS };
+  if (!doc || !(doc.trends.length + doc.triggers.length + (doc.notes?.length ?? 0))) {
     return (
       <Nothing says="This hype cycle graph has no trends yet. The Toolbox adds one.">
         <LevelHead up={up} />
+        <Notes {...counted} />
       </Nothing>
     );
   }
@@ -45,6 +48,7 @@ export const HypeGraph = (props: Shown<HypeGraphDocument> & { together?: Togethe
       diagram={diagram}
       controls={controls}
       boxOf={boxOf}
+      counted={counted}
       look="km-graph"
       style={`width:${width}px;min-height:${height}px`}
       ruled

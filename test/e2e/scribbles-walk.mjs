@@ -632,6 +632,8 @@ export async function ways(page, name) {
     '[Write]',
     'label:Label',
     'memo:Memo',
+    '[Notes]',
+    'note:Note',
   ];
   /* under the ways are the primitives, group by group (scribbles-shapes-walk.mjs) */
   if (!same(offered.slice(0, expected.length), expected) || offered[expected.length] !== '[Basic shapes]') {

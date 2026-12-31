@@ -13,6 +13,7 @@ import {
   share,
   text,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 
 const variable = object((members, at) =>
   first(
@@ -129,6 +130,7 @@ export const reads = document(doc => {
     needed(doc.loops, 'loops', list(loop)),
     maybe(doc.scenarios, 'scenarios', list(scenario)),
     maybe(doc.scenario, 'scenario', text),
+    notesOf(doc),
   );
   if (fault) {
     return fault;

@@ -5,7 +5,16 @@ import type { ToolCall, ToolCalls } from '../../../../../core/platform/service/t
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { Analysis } from '../analysis';
 import { cardsOf, composed, compositionsOf, type Pick } from '../composition';
-import { LEVELS, readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from '../kept';
+import { noteCalls } from './note-calls';
+import {
+  FREE_NOTES,
+  LEVELS,
+  readAgain,
+  readDependencies,
+  writeDependencies,
+  type DependenciesDocument,
+  type Level,
+} from '../kept';
 import type { DependenciesLanguage } from '../language';
 import { laidOut } from './layout/laid-out';
 import { placedIn } from './layout/order';
@@ -277,5 +286,15 @@ export function arrangingCalls(
         changed ? 'The diagram shows the source as it is now.' : `The source is as it was read on ${read}.`,
     },
   };
-  return { read_places, move_cards, arrange, refresh };
+  const notes = noteCalls<DependenciesDocument>({
+    notes: FREE_NOTES,
+    called: `${language.name} diagram`,
+    zero: 'the top left corner of the diagram, as the places of the cards are, the same on every level',
+    read: async host => (await keptOf(host, language)).document,
+    save: async (host, label, document) => {
+      const { address } = await keptOf(host, language);
+      await save(host, label, address, document);
+    },
+  });
+  return { read_places, move_cards, arrange, refresh, ...notes };
 }

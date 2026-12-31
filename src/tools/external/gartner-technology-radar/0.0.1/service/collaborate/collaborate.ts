@@ -3,6 +3,7 @@ import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration
 import { form as file } from '../../disk/disk';
 import type { HypeCycleDocument, HypeTrend } from '../../document';
 import { nonEmpty } from '../../../../../../core/platform/present';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
 const isDocument = (value: unknown): value is HypeCycleDocument => {
   const trends = (value as Partial<HypeCycleDocument> | null)?.trends;
@@ -11,7 +12,7 @@ const isDocument = (value: unknown): value is HypeCycleDocument => {
 const partsOf = (doc: HypeCycleDocument): DocumentPart[] =>
   doc.trends.map(value => ({ list: 'trends', key: nonEmpty(value.id) ?? value.name, value }));
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.partsForm<HypeCycleDocument>({
     kind: 'gartner-technology-radar',
     fileKind: 'adp/gartner-technology-radar@0.0.1',
@@ -21,4 +22,5 @@ export const form: Sharing = kit =>
     partsOf,
     docOf: parts => ({ trends: parts.map(part => part.value as HypeTrend) }),
     text: file.text,
-  });
+  }),
+);

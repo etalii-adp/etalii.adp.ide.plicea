@@ -8,6 +8,7 @@ A diagram of a value chain, by how visible each part is to the user and how evol
 
 - Place the components of a value chain by visibility and evolution.
 - Draw the links between them.
+- Put notes in Markdown beside the map, from the Toolbox or its menu, in a color of your own.
 - Let the agent read the map, and add, change and remove its components and what they need.
 - Work on it together with others through Collaborate.
 

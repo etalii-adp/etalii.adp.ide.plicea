@@ -7,8 +7,9 @@ import type { SdgDocument } from '../../document';
 import { form as disk } from '../../disk/disk';
 import { newEmptyFile } from '../../disk/starter';
 import { isSdgDocument, SDG_LINES, sdgDocOf, sdgNeedsIds, sdgSharedOf, type SdgObject } from './objects';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.jsonForm<SdgDocument, SdgObject>({
     kind: 'knowledge-sdg-evaluation',
     fileKind: 'adp/knowledge-sdg-evaluation@0.0.1',
@@ -23,4 +24,5 @@ export const form: Sharing = kit =>
       'An SDG evaluation names a document and holds passages, verdicts, targets without a connection, and tensions.',
     text: disk.text,
     bytes: doc => (doc.document ? [doc.document] : []),
-  });
+  }),
+);

@@ -59,6 +59,7 @@ export type DrawnDependencies =
       everything: (place: Point) => MenuEntry[];
       boxes: Placed[];
       curves: Array<Curve | null>;
+      origin: Point;
       width: number;
       height: number;
       placeOf: (x: number, y: number) => Point;

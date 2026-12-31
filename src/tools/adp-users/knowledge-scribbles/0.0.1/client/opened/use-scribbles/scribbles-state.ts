@@ -20,7 +20,7 @@ import { measure } from '../../objects/letters';
 import type { Drawn, LineLook, Look, TextLook, Whole } from '../../../format/operations/shapes';
 import { addStroke } from '../../../format/operations/shapes';
 import type { Eraser, Way } from '../../ways';
-import { boundsOf, fitted } from '../../../format/geometry';
+import { boundsWithNotes, fitted } from '../../../format/geometry';
 import { smoothPath, toleranceAt, traced, widthsOf } from '../../../format/geometry/traced';
 import { liveLine } from '../../live';
 import type { ScribblesState } from './scribbles-kept';
@@ -196,7 +196,7 @@ export function useScribblesState({
     const box = room.current?.getBoundingClientRect();
     return { width: box?.width ?? 0, height: box?.height ?? 0 };
   };
-  const whole = (): PlaneView => fitted(boundsOf(objects), size(), LIMITS);
+  const whole = (): PlaneView => fitted(boundsWithNotes(objects, doc?.notes), size(), LIMITS);
   /* shows the surface as a person zoomed or moved it, and keeps that for the document */
   const leave = (to: PlaneView): void => {
     if (together?.following) {
@@ -214,9 +214,10 @@ export function useScribblesState({
       show(whole());
     }
   }, []);
-  /* the wheel is listened to by hand: a page may only keep the wheel from scrolling in a listener that says so */
+  /* the wheel is listened to by hand: a page may only keep the wheel from scrolling in a listener that says
+     so, and what the notes lie on is over the surface, in the same room */
   useEffect(() => {
-    const surface = room.current;
+    const surface = room.current?.parentElement;
     if (!surface) {
       return;
     }

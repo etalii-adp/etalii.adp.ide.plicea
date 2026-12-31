@@ -306,6 +306,41 @@ test('the agent says where the cards stand, moves them, arranges them again and 
   await assert.rejects(run('read_places', {}, { ...host, keeps: 'other/.dependencies.adp' }), /not calculated yet/);
 });
 
+test('notes put beside the cards are kept in the file and through a reading, and the agent adds and changes them', async () => {
+  const program = structuredClone(PROGRAM);
+  const files: Record<string, string> = { 'app/.dependencies.adp': writeDependencies(program) };
+  assert.doesNotMatch(present(files['app/.dependencies.adp'], 'the file'), /freeNotes/, 'none is written as none');
+  const host = standIn<ToolServiceHost>({
+    keeps: 'app/.dependencies.adp',
+    where: { root: '/', file: '/app' },
+    offered: { processes: true },
+    text: (address: string) => Promise.resolve(files[address]),
+    rewrite: (_: string, texts: Record<string, string>) => {
+      Object.assign(files, texts);
+      return Promise.resolve();
+    },
+  });
+  const { language: _, read: _read, places: _places, ...source } = program;
+  const calls = dependenciesCalls(language, () => Promise.resolve(source));
+  const run = (name: string, args: Record<string, unknown> = {}): Promise<unknown> =>
+    Promise.resolve(present(calls[name], name).run(args, host));
+  const kept = (): DependenciesDocument =>
+    readDependencies(present(files['app/.dependencies.adp'], 'the file')).document;
+
+  assert.equal(await run('read_notes'), 'There are no notes.');
+  await run('add_note', { text: 'Why **two**?\n- [ ] "Ask": the team', x: 4, y: -200 });
+  const [note] = leading(present(kept().freeNotes, 'the notes'), 1);
+  assert.deepEqual([note.text, note.x, note.y, note.author], ['Why **two**?\n- [ ] "Ask": the team', 4, -200, 'Agent']);
+  assert.match(String(await run('read_notes')), /at 4, -200.*Why/);
+  await run('refresh');
+  assert.deepEqual(kept().freeNotes, [note], 'reading the source again keeps it');
+  await run('change_note', { note: note.id, colour: 'red' });
+  assert.equal(present(kept().freeNotes, 'the notes')[0]?.colour, 'red');
+  await run('remove_note', { note: note.id });
+  assert.equal(files['app/.dependencies.adp'], writeDependencies(kept()));
+  assert.doesNotMatch(present(files['app/.dependencies.adp'], 'the file'), /freeNotes/);
+});
+
 test('a source file is opened by its path from the root of the project, also of a project with a folder of its own', () => {
   const root = standIn<Item>({ id: 'root', kind: 'solution', children: [] });
   const program = standIn<Item>({ id: 'program', kind: 'netproj', children: [], parent: root });

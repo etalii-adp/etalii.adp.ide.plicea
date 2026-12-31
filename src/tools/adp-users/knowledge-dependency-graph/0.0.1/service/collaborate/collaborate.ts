@@ -12,8 +12,9 @@ import {
   type DependencyObject,
 } from './objects';
 import { form as disk } from '../../disk/disk';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.jsonForm<DependencyDocument, DependencyObject>({
     kind: 'knowledge-dependency-graph',
     fileKind: 'adp/knowledge-dependency-graph@0.0.1',
@@ -26,4 +27,5 @@ export const form: Sharing = kit =>
     rewrite: dependenciesNeedIds,
     wrong: 'A dependency graph has nodes and the dependencies between them.',
     text: disk.text,
-  });
+  }),
+);

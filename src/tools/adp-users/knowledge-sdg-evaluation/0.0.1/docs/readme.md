@@ -14,6 +14,7 @@ What a document does for the 17 Sustainable Development Goals and their 169 targ
 - Switch on Tensions in the Ring to say how two targets work on each other, from −3 to +3.
 - Filter by what a passage does, by what is proposed, and search the passages.
 - Read and change the file itself in the Text view.
+- Put notes in Markdown around the ring, from the Toolbox or its menu, in a color of your own.
 - Let the agent read the document, mark passages and propose verdicts. What it proposes is drawn dashed until a person accepts or refuses it, one at a time or many at once.
 - Work on it together with others through Collaborate. Two people who see a passage differently each keep their verdict.
 - Link a passage or a target with an item of another document.

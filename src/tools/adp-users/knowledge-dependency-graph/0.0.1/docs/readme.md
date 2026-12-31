@@ -7,6 +7,7 @@ A diagram of what has to be there before what: steps or parts and the dependenci
 ## What you can do
 
 - Add nodes, each with its state, and draw what each depends on.
+- Put notes in Markdown beside the graph, from the Toolbox or its menu, in a color of your own.
 - Import nodes, and let the agent add and change them.
 - Work on the graph together with others through Collaborate.
 

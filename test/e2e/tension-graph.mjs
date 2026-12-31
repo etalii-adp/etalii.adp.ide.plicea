@@ -227,6 +227,19 @@ await test('two people set two values and name two parties at the same moment, a
     await named(page, 'Treasury').waitFor();
     await named(page, 'City planning').waitFor();
   }
+  /* a note one adds and types in is there for the other, and gone for both once the other takes it away */
+  await host.locator('#place-right-top').getByText('Note', { exact: true }).dblclick();
+  await host.locator('#doc .nheld .note').dblclick();
+  await host.locator('#doc .nheld textarea').waitFor();
+  await host.keyboard.type('Ask the regulator', { delay: 20 });
+  await host.keyboard.press('Escape');
+  const noteOfAna = ana.locator('#doc .nheld .note', { hasText: 'Ask the regulator' });
+  await noteOfAna.click({ position: { x: 60, y: 60 } });
+  await ana.locator('#doc .nheld .note.on').waitFor();
+  await ana.keyboard.press('Delete');
+  for (const page of [host, ana]) {
+    await until(async () => !(await page.locator('#doc .nheld .note').count()), 'the note is still there');
+  }
   same(
     await ana.locator('#doc .tg-hub').innerText(),
     await host.locator('#doc .tg-hub').innerText(),

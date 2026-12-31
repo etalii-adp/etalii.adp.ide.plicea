@@ -136,6 +136,7 @@ export function useSankeyState(shown: DiagramShown<SankeyDocument>): SankeyState
         },
       })),
     },
+    ...diagram.noteEntries(),
     ...offered(),
   ];
   return { ...diagram, colorsMenu, drawnNow, drag, dragging, everything };

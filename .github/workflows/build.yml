@@ -136,6 +136,7 @@ jobs:
               node test/e2e/file-menus.mjs &&
               node test/e2e/reorder.mjs &&
               node test/e2e/behavior-drop.mjs &&
+              node test/e2e/notes.mjs &&
               node test/e2e/accepts.mjs &&
               node test/e2e/prompt-queue.mjs &&
               node test/e2e/prompt-queue-collaborate.mjs

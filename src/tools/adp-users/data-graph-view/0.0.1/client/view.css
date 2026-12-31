@@ -6,6 +6,11 @@
   height: 26px;
   border-radius: 5px;
 }
+/* the plane where the query finds nothing, which has the notes of the view still */
+.kg-bare {
+  width: 640px;
+  height: 160px;
+}
 .hint.kg-wrong {
   color: var(--red);
 }

@@ -9,6 +9,9 @@
     none is selected, the diagram itself is what a person changes. A scenario overwrites the pressure and the impact of
     variables, and adds or takes away variables, arrows and loops, or says an arrow's effect or delay otherwise; where
     variables and loops are, what they are called and how an arrow bends are the diagram's own in every scenario. */
+
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 /* what is better for a variable, as its Inspection says: nothing in particular (neutral), more of it (full), less of
    it (empty), or a middle value (middle) */
 export type Inspection = 'neutral' | 'full' | 'empty' | 'middle';
@@ -94,7 +97,7 @@ export interface CausalScenario {
   links?: CausalScenarioLink[] | undefined;
   loops?: CausalScenarioLoop[] | undefined;
 }
-export interface CausalLoopDocument {
+export interface CausalLoopDocument extends Noted {
   variables: CausalVariable[];
   links: CausalLink[];
   loops: CausalLoop[];

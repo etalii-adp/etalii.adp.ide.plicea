@@ -4,6 +4,7 @@ import { type Dispatch, type StateUpdater, useLayoutEffect, useRef, useState } f
 import {
   OVER,
   ZOOM,
+  besideNotes,
   isZoomed,
   laidOut,
   middle,
@@ -11,6 +12,7 @@ import {
   place,
   shiftsBack,
   shiftsTo,
+  wholeOf,
   zoomAt,
   zoomsAt,
 } from '../surface';
@@ -86,7 +88,7 @@ export function useSurface({
     if (!surface || !plane) {
       return;
     }
-    const [box, around] = [plane.getBoundingClientRect(), getComputedStyle(surface)];
+    const [box, around] = [wholeOf(plane), getComputedStyle(surface)];
     /* while moving to the item is animated, everything is measured as large as the animation has it */
     const shown = zoom * (surface.getBoundingClientRect().width / surface.offsetWidth || 1);
     const ruler = surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0;
@@ -114,6 +116,10 @@ export function useSurface({
       shiftsBack(of);
       place(surface, of, zoom);
       opens(surface);
+      const plane = surface.querySelector('.dg');
+      if (plane) {
+        shiftsTo(of, besideNotes(plane));
+      }
     } else if (held) {
       const on = surface.querySelector('.dg')?.getBoundingClientRect();
       if (on) {

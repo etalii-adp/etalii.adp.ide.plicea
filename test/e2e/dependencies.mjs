@@ -94,6 +94,21 @@ await test('the dependencies show by the choices and the level, and a card that 
     );
     equal(await curved(), 0, 'the lines that curve once a card is moved');
     equal(Object.values(places[0].used).sort(), ['No', 'file'], 'the choice it is moved in');
+
+    /* a note comes from the Toolbox, is typed in and shows in the Properties, and the file keeps it beside the cards */
+    await page.locator('#place-right-top').getByText('Note', { exact: true }).dblclick();
+    await page.locator('#doc .nheld .note.on').dblclick();
+    await page.locator('#doc .nheld textarea').waitFor();
+    await page.keyboard.type('Why **two** journals?');
+    await page.keyboard.press('Escape');
+    await page.locator('#doc .nheld .note', { hasText: 'Why two journals?' }).waitFor();
+    await page.getByText('Written in', { exact: true }).waitFor();
+    const noted = async () =>
+      parse(await readFile(join(clone.folder, FILE), 'utf8')).freeNotes?.map(one => one.text) ?? [];
+    for (let tries = 0; tries < 80 && (await noted())[0] !== 'Why **two** journals?'; tries++) {
+      await new Promise(settled => setTimeout(settled, 100));
+    }
+    equal(await noted(), ['Why **two** journals?'], 'the notes the file keeps');
     if (process.env.SHOT) {
       await page.screenshot({ path: process.env.SHOT });
     }

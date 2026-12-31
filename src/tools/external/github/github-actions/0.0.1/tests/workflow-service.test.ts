@@ -10,11 +10,13 @@ import { present } from '../../../../../../core/platform/present';
 import { columnsOf, laidOut } from '../client/layout';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { readWorkflow } from '../format/read-workflow';
-import { agent } from '../service/agent/agent';
+import { tool } from '../service/service';
 import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';
 import { standIn } from '../../../../../../../test/support/stand-in';
 
+/* what the agent is offered is the tool's own, with its notes */
+const { agent } = tool;
 const PLICEA = '.github/workflows';
 const ATLAS = 'examples/atlas-platform/.github/workflows';
 const read = (folder: string, name: string): string => readFileSync(`${folder}/${name}.yml`, 'utf8');

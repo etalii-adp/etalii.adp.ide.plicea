@@ -21,7 +21,7 @@ export const HypeCycle = (props: Shown<HypeCycleDocument> & { together?: Togethe
   const { host, item, named, open, up } = props;
   const { diagram, controls, boxOf, flat } = useHypeCycle(props);
   const { doc, selecting, renaming } = diagram;
-  if (!doc?.trends.length) {
+  if (!doc?.trends.length && !doc?.notes?.length) {
     return (
       <Nothing says="This technology radar has no trends yet. The Toolbox adds one.">
         <LevelHead up={up} />

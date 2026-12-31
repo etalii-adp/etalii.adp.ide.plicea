@@ -12,6 +12,8 @@
    are known by their ids, which every one has from where it is made, so that a flow names its two nodes by them and
    the changes of several people are told apart while the diagram is shared (spec 102). */
 
+import type { Noted } from '../../../../core/platform/notes/notes';
+
 /* whose color a flow takes that states none: the node it leaves or the node it reaches */
 export type FlowColor = 'source' | 'target';
 
@@ -46,7 +48,7 @@ export interface SankeyFlow {
   description?: string;
 }
 
-export interface SankeyDocument {
+export interface SankeyDocument extends Noted {
   /* the version of the form, 1 */
   sankey: number;
   /* how a value is written: {value} stands for the number, as in "€{value}M" */

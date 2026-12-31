@@ -37,6 +37,9 @@ const FORM_GOES_BY = new Set([
   'src/core/platform/ids',
   /* the one order names are kept in where they are written */
   'src/core/platform/texts/order',
+  /* the notes of a diagram, which its file holds */
+  'src/core/platform/notes/notes',
+  'src/core/platform/notes/notes-as-lines',
   ...PLAIN_HELPERS,
   /* how a failure that is of no use to anybody is written down (ADP-RUNTIME-006) */
   'src/core/log',

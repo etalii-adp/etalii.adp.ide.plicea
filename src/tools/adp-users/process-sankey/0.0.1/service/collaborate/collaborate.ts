@@ -12,8 +12,9 @@ import {
   type SankeyObject,
 } from './objects';
 import { form as disk } from '../../disk/disk';
+import { sharedWithNotes } from '../../../../../../core/platform/service/notes/collaborate';
 
-export const form: Sharing = kit =>
+export const form: Sharing = sharedWithNotes(kit =>
   kit.jsonForm<SankeyDocument, SankeyObject>({
     kind: 'process-sankey',
     fileKind: 'adp/process-sankey@0.0.1',
@@ -26,4 +27,5 @@ export const form: Sharing = kit =>
     rewrite: sankeyNeedsIds,
     wrong: 'A Sankey diagram has nodes and the flows between them.',
     text: disk.text,
-  });
+  }),
+);

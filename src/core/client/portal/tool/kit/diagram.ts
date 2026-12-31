@@ -11,11 +11,14 @@ import {
   useHeldSelect,
   useLive,
 } from './controls/select/held-select';
+import { type HeldNotes, useNotesHere } from './notes/held-notes';
 import { type Selecting, selectingOf } from './controls/select';
 import { type Sharing, type Together, useSelectionTold, useSharing } from './together/together';
 import type { DeepReadonly, Severity } from '../../../contract/types';
 import type { Change } from '../../../contract/contract';
+import type { MenuEntry } from '../../../contract/popups';
 import type { RefObject } from 'preact';
+import { noteMarked } from '../../../../platform/notes/notes';
 import type { Shown } from '../parts';
 import { type Renaming, useRenaming } from './writing/renaming';
 
@@ -147,6 +150,9 @@ export interface Diagram<T, F extends DiagramFinding = DiagramFinding> extends S
   /* what a gesture that was let go was refused for, said on the canvas until the next one */
   readonly refused: string | null;
   readonly refuse: Dispatch<StateUpdater<string | null>>;
+  /* the notes on the diagram, where its tool has them, and the entries of its menu that add one */
+  readonly notes: HeldNotes | null;
+  readonly noteEntries: () => MenuEntry[];
   readonly findings: readonly F[];
   readonly findingOf: ReadonlyMap<string, F>;
 }
@@ -158,6 +164,10 @@ export function useDiagram<T, F extends DiagramFinding = DiagramFinding>(
 ): Diagram<T, F> {
   const { item, picked, pick, change, locked, way, choose, together } = shown;
   const [doc, live] = useLive<T>(shown.doc);
+  const notes = useNotesHere();
+  if (notes) {
+    notes.draft.current = doc === shown.doc ? null : doc;
+  }
   const plane = useRef<HTMLDivElement>(null);
   const sharing = useSharing(together, item, plane);
   const naming = useRenaming(shown);
@@ -174,9 +184,13 @@ export function useDiagram<T, F extends DiagramFinding = DiagramFinding>(
     held,
     live,
     nudge: !!own.nudge,
+    notes,
   });
   useNameField(plane, naming.renaming, own.field);
-  useSelectionTold(together, sharing.shared, doc ? selecting.ids.flatMap(element => own.idOf(doc, element) ?? []) : []);
+  useSelectionTold(together, sharing.shared, [
+    ...(doc ? selecting.ids.flatMap(element => own.idOf(doc, element) ?? []) : []),
+    ...(notes?.picked.flatMap(element => noteMarked(element) ?? []) ?? []),
+  ]);
   const findings = doc && own.findings ? own.findings(doc) : [];
   useFindings(shown, own.findings ? findings : null);
   return {
@@ -194,6 +208,8 @@ export function useDiagram<T, F extends DiagramFinding = DiagramFinding>(
     drawBand,
     refused,
     refuse,
+    notes,
+    noteEntries: () => notes?.entries() ?? [],
     findings,
     findingOf: findingsByElement(findings),
   };

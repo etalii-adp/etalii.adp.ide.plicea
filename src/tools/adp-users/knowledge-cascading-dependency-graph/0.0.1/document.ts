@@ -12,6 +12,7 @@
    A dependency is drawn along one of the routes of the shapes library, which draws them:
    straight where it says none, or a curve, angled at right angles, or rounded at right angles with round corners. */
 import type { ROUTES } from './disk/values';
+import type { Noted } from '../../../../core/platform/notes/notes';
 
 /* the way a dependency's line is drawn */
 export type CascadingRoute = (typeof ROUTES)[number];
@@ -40,7 +41,7 @@ export interface CascadingDependency {
   /* the route of its line; straight where it says none */
   route?: CascadingRoute;
 }
-export interface CascadingDocument {
+export interface CascadingDocument extends Noted {
   elements: CascadingElement[];
   dependencies: CascadingDependency[];
 }

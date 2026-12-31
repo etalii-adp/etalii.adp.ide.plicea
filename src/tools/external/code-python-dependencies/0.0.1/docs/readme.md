@@ -13,9 +13,10 @@ It is a tool you add where you want to see it: choose Add Tool > Python dependen
 - Choose what the program itself chooses: where its composition depends on a condition, such as a `match` over a command, an environment variable or a setting of pydantic, that condition is one of the options in the header beside the levels, and what is not in use with your choice is dimmed. A condition is offered only where the code itself names every value it compares with.
 - Read how long each class lives: Singleton, Scoped, Transient, or Unknown where the code does not say it.
 - Find what does not fit in the Problems window: something that is taken and registered nowhere, a singleton that holds on to something scoped, and classes that need each other in a circle, each with the choices it goes wrong in.
+- Put notes in Markdown beside the cards, in a color of your own, from the Toolbox or the menu of the diagram. They stay when the source is read again.
 - Press Refresh, at the right end of the bar above the diagram, to read the code again after you changed it.
 - Double-click a class or a protocol to open the file it is written in, and move a card to where it reads best.
-- Ask the agent how the program is composed, or to move the cards, to arrange them automatically or to refresh the diagram. It works on a diagram that was opened once.
+- Ask the agent how the program is composed, or to move the cards, to add notes, to arrange them automatically or to refresh the diagram. It works on a diagram that was opened once.
 
 It follows programs that make their classes by hand, the dependencies of FastAPI, and the containers of dependency-injector and injector. A dataclass or a pydantic model that only holds values, such as a period or a reading, is no part of the diagram.
 

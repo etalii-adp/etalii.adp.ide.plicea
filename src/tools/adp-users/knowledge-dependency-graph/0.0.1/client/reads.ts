@@ -13,6 +13,7 @@ import {
   text,
   type Fault,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 
 const STATE = oneOf('done', 'doing', 'blocked', 'todo');
 const node = object((members, at) =>
@@ -53,5 +54,9 @@ const edge = (value: unknown, path: string): Fault | undefined =>
 export const reads = document(doc =>
   doc.elements === undefined && doc.nodes !== undefined
     ? first(needed(doc.nodes, 'nodes', list(earlierNode)), needed(doc.edges, 'edges', list(edge)))
-    : first(needed(doc.elements, 'elements', list(node)), needed(doc.relations, 'relations', list(relation))),
+    : first(
+        needed(doc.elements, 'elements', list(node)),
+        needed(doc.relations, 'relations', list(relation)),
+        notesOf(doc),
+      ),
 );

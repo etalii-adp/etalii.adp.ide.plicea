@@ -1,5 +1,6 @@
 /* What keeps the tool of Scribbles from reading a drawing that the form on disk read: a shape of a primitive the tool
    has not. The tool draws every type of object the file holds, and a document is never drawn in part. */
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 import type { Fault } from '../../../../../core/platform/client/reading';
 import type { ScribblesDocument, ScribblesObject } from '../document';
 import { primitiveOf } from '../../../../libraries/library-shapes/0.0.1/public';
@@ -21,5 +22,5 @@ export const reads = (document: unknown): Fault | undefined => {
       return fault;
     }
   }
-  return undefined;
+  return notesOf(document as Readonly<Record<string, unknown>>);
 };

@@ -20,7 +20,7 @@ export const Wardley = (props: Shown<WardleyDocument> & { together?: Together })
   const { host, item, named, open, up } = props;
   const { diagram, controls, boxOf } = useWardley(props);
   const { doc, selecting, renaming } = diagram;
-  if (!doc?.components.length) {
+  if (!doc?.components.length && !doc?.notes?.length) {
     return (
       <Nothing says="This Wardley map has no components yet. The Toolbox adds one.">
         <LevelHead up={up} />

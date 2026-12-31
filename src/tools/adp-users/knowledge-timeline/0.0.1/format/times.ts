@@ -5,6 +5,8 @@
 
 import { leading, nth } from '../../../../../core/platform/present';
 export const DAY = 86_400_000;
+/** How long a minute is, which one x of a note is across the time. */
+export const MINUTE = 60_000;
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june'];
 const MORE_MONTHS = ['july', 'august', 'september', 'october', 'november', 'december'];

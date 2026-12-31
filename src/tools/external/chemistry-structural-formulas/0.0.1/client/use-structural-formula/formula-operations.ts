@@ -48,7 +48,7 @@ interface FormulaOperationsPartsGiven extends Pick<FormulaShown, 'locked' | 'gro
 /** What a person does with a structural formula, by its menus and its keys. */
 export function makeFormulaOperations(
   { doc, locked, groups, choose, host, item, pick, read }: FormulaOperationsPartsGiven,
-  { selecting, hovered }: FormulaState,
+  { selecting, hovered, notes }: FormulaState,
   { run, chosen, no, offered, drawn, surfaceOf, pointOf }: FormulaGesturesParts,
 ): FormulaOperationsParts {
   /* the keys: over an atom or a bond they work on it; else a way by its key, and Escape selects nothing */
@@ -248,6 +248,7 @@ export function makeFormulaOperations(
           },
         ]
       : []),
+    ...(notes?.entries() ?? []),
     ...offered(),
   ];
   /* the context menu of the surface: of what was right-clicked, with what is selected, and otherwise of the plane */

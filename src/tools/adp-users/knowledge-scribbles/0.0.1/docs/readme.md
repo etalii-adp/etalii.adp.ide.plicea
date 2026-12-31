@@ -6,6 +6,7 @@ A diagram for sketching freely: shapes, pen and marker strokes, labels, memos an
 
 ## What you can do
 
+- Put notes in Markdown on the drawing, from the Toolbox or its menu, in a color of your own.
 - Draw with the pen and the marker, and place shapes, labels and memos from the Toolbox.
 - Connect objects with solid or dashed lines, and change how they look.
 - Let the agent sketch with you: it draws with the pens, places, resizes, turns and orders shapes, and connects them.

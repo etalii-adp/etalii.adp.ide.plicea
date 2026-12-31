@@ -1,5 +1,5 @@
 /* What the page of the dependencies of a program shows, and what a person does on it. */
-import { useEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect } from 'preact/hooks';
 import { type DependenciesView as Shown, joined, levelsOf, pickSaid, programSheet, soon } from '../program-sheet';
 import { problemSaid } from '../../composition/examined';
 import {
@@ -11,9 +11,10 @@ import {
 } from '../../../../../../core/client/portal/tool/kit';
 import { cardSheet } from '../card-sheet';
 import { placedIn } from '../../arranging/layout/order';
-import type { Level } from '../../kept';
+import { FREE_NOTES, type Level } from '../../kept';
 import { nth } from '../../../../../../core/platform/present';
 import type { DependenciesLanguage } from '../../language';
+import { useOwnNotes } from './own-notes';
 import type { DependenciesState } from './dependencies-state';
 
 /** What the other parts of the page take from here. */
@@ -45,6 +46,8 @@ export function useDependenciesView(
     look,
     only,
     save,
+    edit,
+    locked,
     refresh,
     legend,
     setLegend,
@@ -55,6 +58,21 @@ export function useDependenciesView(
     plane,
   }: DependenciesState,
 ): DependenciesView {
+  const surface = `dependencies:${item.id}`;
+  const own = useOwnNotes({
+    item,
+    host,
+    doc: document,
+    notes: FREE_NOTES,
+    surface,
+    selected,
+    pick: element => {
+      setSelected(element || undefined);
+    },
+    change: edit,
+    locked,
+  });
+  useLayoutEffect(own.offer);
   /* what is worth knowing and no fault shows in the Problems while the diagram does; the faults are found by the
      checks of the service (checks.ts) */
   useEffect(
@@ -106,6 +124,10 @@ export function useDependenciesView(
   const sheetNow = (id: string | undefined): PropSheet | null => {
     if (!analysis || !showing) {
       return null;
+    }
+    const note = id === undefined ? null : own.sheet(id);
+    if (note) {
+      return note;
     }
     const card = id === undefined ? undefined : cards.get(id);
     return card
@@ -199,6 +221,7 @@ export function useDependenciesView(
           action: () =>
             void save({ ...document, places: document.places.filter(one => !placedIn(one, look.level, only)) }),
         },
+      ...(card ? [] : own.held.entries()),
       '-',
       ...levels.map(([level, label]) => ({
         label,
@@ -263,6 +286,8 @@ export function useDependenciesView(
     legend,
     setLegend,
     plane,
+    surface,
+    held: own.held,
     keys: {
       keys: event => {
         if (event.key === 'Escape' && selected !== undefined) {

@@ -134,11 +134,13 @@ export function laidOut(
     ...reaches.map(reach => reach[1] - 16),
   );
   const right = Math.max(
+    0,
     ...boxes.map(box => box.x + box.w),
     ...doc.loops.map(loop => loop.x + MARK.across),
     ...reaches.map(reach => reach[0] + 16),
   );
   const bottom = Math.max(
+    0,
     ...boxes.map(box => box.y + box.h),
     ...doc.loops.map(loop => loop.y + MARK.down),
     ...reaches.map(reach => reach[1] + 16),

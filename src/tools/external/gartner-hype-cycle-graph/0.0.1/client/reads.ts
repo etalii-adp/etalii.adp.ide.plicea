@@ -13,6 +13,7 @@ import {
   text,
   type Fault,
 } from '../../../../../core/platform/client/reading';
+import { notesOf } from '../../../../../core/platform/client/reading-notes';
 import { isMonth } from '../format/months';
 
 /* a month, as "2027-03": the diagram places everything by it, so one that does not read has no place */
@@ -57,5 +58,6 @@ export const reads = document(doc =>
     needed(doc.trends, 'trends', list(trend)),
     needed(doc.triggers, 'triggers', list(trigger)),
     needed(doc.influences, 'influences', list(influence)),
+    notesOf(doc),
   ),
 );

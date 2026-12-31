@@ -187,6 +187,13 @@ function onSurface(at?: Point): { place: [number, number]; zoom: number } | unde
   return { place: [(px - x) / k, (py - y) / k], zoom: k };
 }
 
+/** The middle of the drawing that shows, as a point of the page. */
+export function middleOfSight(): Point | undefined {
+  const { left, top, width, height } = $maybe('#doc #sc-surface')?.getBoundingClientRect() ?? {};
+  return left === undefined || top === undefined || !width || !height
+    ? undefined
+    : { x: left + width / 2, y: top + height / 2 };
+}
 /* the middle of what is in sight of the drawing that shows, as a place of its surface */
 const middleInSight = (): [number, number] | undefined => onSurface()?.place;
 

@@ -17,6 +17,7 @@ import type { VNode } from 'preact';
 import {
   Arrow,
   LevelHead,
+  Notes,
   Nothing,
   PresenceRow,
   Surface,
@@ -45,7 +46,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
   const { host, item, locked, up } = props;
   const diagram = useAbm(props, NotesField);
   const { behavior, laid, selecting, findingOf, renaming, dragging, shared } = diagram;
-  if (!behavior.nodes.length) {
+  if (!behavior.nodes.length && !diagram.noted) {
     return (
       <div
         class="abm-empty"
@@ -170,6 +171,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
               );
             })}
             {diagram.refused ? <div class="abm-refused">{diagram.refused}</div> : ''}
+            <Notes origin={diagram.origin} />
             <Others shared={shared} boxOf={diagram.boxOf} />
           </div>
         </Surface>

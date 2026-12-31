@@ -2,7 +2,7 @@
    document and answers the node to mark afterwards, by its path (the places of the branches from the central topic
    down, with dots between them: "r", "r.0", "r.0.2"). Nothing here draws. */
 import type { DeepReadonly } from '../../../../../core/platform/shapes';
-import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
+import type { MindMapDocument, MindNode, TextMode } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { leading, nth, present } from '../../../../../core/platform/present';
 
@@ -17,8 +17,8 @@ export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>
   doc: T,
   path: string,
 ): (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined {
-  /* a note is marked as n: and its id (notes.tsx), and is no node */
-  if (path.startsWith('n:')) {
+  /* what is no path, as the mark of a note, names no node */
+  if (!/^r(?:\.\d+)*$/.test(path)) {
     return undefined;
   }
   let node: DeepReadonly<MindNode> | undefined = doc.root;
@@ -293,87 +293,5 @@ export function setMapMode(doc: MindMapDocument, mode: TextMode): void {
     delete doc.mode;
   } else {
     doc.mode = mode;
-  }
-}
-
-/* ---- notes --------------------------------------------------------------------------------------------------------- */
-
-/* the colors a note can have, the first the one a new note gets, as a note on a canvas has them */
-export const NOTE_COLORS = ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'] as const;
-/* how small and how large a note can be, how large a new one is, and how long its text, as a note on a canvas */
-export const NOTE_SIZE = { least: { width: 120, height: 72 }, most: 1200, fresh: { width: 220, height: 150 } } as const;
-export const NOTE_LONGEST = 20000;
-/* a note's size within what a note can have, in whole numbers */
-export const noteSized = (width: number, height: number): { width: number; height: number } => ({
-  width: Math.round(Math.min(NOTE_SIZE.most, Math.max(NOTE_SIZE.least.width, width))),
-  height: Math.round(Math.min(NOTE_SIZE.most, Math.max(NOTE_SIZE.least.height, height))),
-});
-/* the note of an id */
-export const noteOf = <T extends MindMapDocument | DeepReadonly<MindMapDocument>>(
-  doc: T,
-  id: string,
-): (T extends MindMapDocument ? MindNote : DeepReadonly<MindNote>) | undefined =>
-  doc.notes?.find(note => note.id === id);
-/* Adds a note where its top left corner is, from the middle of the central topic, and answers its id. */
-export function addNote(
-  doc: MindMapDocument,
-  at: { x: number; y: number },
-  made: {
-    text?: string;
-    colour?: string;
-    author?: string;
-    width?: number | undefined;
-    height?: number | undefined;
-    addedAt?: Date;
-  } = {},
-): string {
-  const id = newShortGuid();
-  doc.notes ??= [];
-  doc.notes.push({
-    id,
-    text: made.text ?? '',
-    colour: made.colour ?? NOTE_COLORS[0],
-    x: Math.round(at.x),
-    y: Math.round(at.y),
-    ...noteSized(made.width ?? NOTE_SIZE.fresh.width, made.height ?? NOTE_SIZE.fresh.height),
-    ...(made.author ? { author: made.author } : {}),
-    addedAt: (made.addedAt ?? new Date()).toISOString(),
-  });
-  return id;
-}
-/* changes what is given of a note: its text, color, place or size */
-export function changeNote(
-  doc: MindMapDocument,
-  id: string,
-  what: { text?: string; colour?: string; x?: number; y?: number; width?: number; height?: number },
-): void {
-  const note = noteOf(doc, id);
-  if (!note) {
-    return;
-  }
-  if (what.text !== undefined) {
-    note.text = what.text.replace(/\r\n?/g, '\n');
-  }
-  if (what.colour !== undefined) {
-    note.colour = what.colour;
-  }
-  if (what.x !== undefined) {
-    note.x = Math.round(what.x);
-  }
-  if (what.y !== undefined) {
-    note.y = Math.round(what.y);
-  }
-  if (what.width !== undefined || what.height !== undefined) {
-    Object.assign(note, noteSized(what.width ?? note.width, what.height ?? note.height));
-  }
-}
-/* takes a note away */
-export function removeNote(doc: MindMapDocument, id: string): void {
-  if (!doc.notes) {
-    return;
-  }
-  doc.notes = doc.notes.filter(note => note.id !== id);
-  if (!doc.notes.length) {
-    delete doc.notes;
   }
 }
