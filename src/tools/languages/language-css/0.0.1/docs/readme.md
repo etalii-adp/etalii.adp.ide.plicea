@@ -21,7 +21,7 @@ Open **Settings > Tools** and the row **CSS language**.
 
 ## The language service
 
-The language service is vscode-css-languageservice, the one Visual Studio Code uses for CSS. Microsoft publishes it under the MIT licence. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere.
+The language service is vscode-css-languageservice, the one Visual Studio Code uses for CSS. Microsoft publishes it under the MIT license. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere.
 
 ## Where it runs
 

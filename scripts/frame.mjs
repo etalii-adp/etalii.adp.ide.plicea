@@ -55,15 +55,15 @@ export const framed = (frame, text, root) => {
   return lines(frame).replace(/\{(\w+)\}/g, (whole, name) => own[name] ?? whole);
 };
 
-/* where the style sheet of the colours has the light theme a second time */
+/* where the style sheet of the colors has the light theme a second time */
 const REPEAT = /^\/\* light-theme-again:[^\n]*\*\/\n/m;
 /* Repeats the light theme for a browser that prefers light while the user chose no theme. The theme is written once, for
-   the user who chose light; a colour changed there is changed for both. */
+   the user who chose light; a color changed there is changed for both. */
 export const themed = sheet => {
   const css = lines(sheet);
   const light = /^:root\[data-theme='light'\] \{\n([\s\S]*?)^\}\n/m.exec(css);
   if (!light || !REPEAT.test(css)) {
-    throw new Error('The colours have a light theme, and say where it is repeated.');
+    throw new Error('The colors have a light theme, and say where it is repeated.');
   }
   const again = light[1].replace(/^/gm, '  ').replace(/(?<! ) +$/, '');
   return css.replace(

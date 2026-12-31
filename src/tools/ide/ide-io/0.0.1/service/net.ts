@@ -98,7 +98,7 @@ export function failed(where: string, error: unknown): Error {
     readonly cause?: Failure;
   }
   const { code, errors, cause } = (error ?? {}) as Failure;
-  /* HTTP/2 says that its stream was cancelled, and keeps why behind it */
+  /* HTTP/2 says that its stream was canceled, and keeps why behind it */
   const said = WORDS[code ?? ''] ?? WORDS[errors?.[0]?.code ?? ''] ?? WORDS[cause?.code ?? ''];
   const words = said ?? (error instanceof Error ? error.message : String(error));
   return new Error(`${where} cannot be called: ${words.replace(/\.$/, '')}.`);

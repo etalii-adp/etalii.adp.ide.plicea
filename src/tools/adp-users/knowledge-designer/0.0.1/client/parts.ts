@@ -55,17 +55,17 @@ export const OFFERED: readonly TablePropertyKind[] = [
   'rollup',
 ];
 
-/* the colours the options of a selection get by turns when they are made */
-export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
+/* the colors the options of a selection get by turns when they are made */
+export const COLORS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
 
-/* the colour of an option as the table draws it: the colour it names, where the table has that colour, and the plain
+/* the color of an option as the table draws it: the color it names, where the table has that color, and the plain
    one where it names none */
-export const colourOf = (property: Property, id: string): string => {
+export const colorOf = (property: Property, id: string): string => {
   const option = property.options?.find(one => one.id === id);
   if (!option) {
-    return nth(COLOURS, id.length % COLOURS.length);
+    return nth(COLORS, id.length % COLORS.length);
   }
-  return option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
+  return option.colour && COLORS.includes(option.colour) ? option.colour : 'muted';
 };
 
 /* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows

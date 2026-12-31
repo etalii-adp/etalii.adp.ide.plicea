@@ -11,14 +11,14 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import type { SankeyDocument } from '../document';
 import { drop } from '../../../../../core/platform/drop';
-import { COLOURS, DEFAULT_COLOUR, PALETTE, flowColourOf, isHex } from '../format/operations';
+import { COLORS, DEFAULT_COLOR, PALETTE, flowColorOf, isHex } from '../format/operations';
 import { nth, present } from '../../../../../core/platform/present';
 
 export type Read = DeepReadonly<SankeyDocument>;
 type Swatch = PropSwatches['swatches'][number];
 
-/* a colour of a node or a flow: none, a word of the palette, or #rrggbb */
-export function setColour(one: { color?: string }, colour: string): void {
+/* a color of a node or a flow: none, a word of the palette, or #rrggbb */
+export function setColor(one: { color?: string }, colour: string): void {
   if (colour) {
     one.color = colour;
   } else {
@@ -35,15 +35,15 @@ export function setText<K extends string>(one: Partial<Record<K, string>>, key: 
 }
 /* the swatches of the palette, the first of which is none: what a node or a flow is drawn in where it states none */
 export const swatchesOf = (none: string): Swatch[] => [
-  ['', none, present(PALETTE[DEFAULT_COLOUR], 'PALETTE[DEFAULT_COLOUR]')],
-  ...COLOURS.map((word): Swatch => [
+  ['', none, present(PALETTE[DEFAULT_COLOR], 'PALETTE[DEFAULT_COLOR]')],
+  ...COLORS.map((word): Swatch => [
     word,
     nth(word, 0).toUpperCase() + word.slice(1),
     present(PALETTE[word], 'PALETTE[word]'),
   ]),
 ];
-/* the rows of a colour: a word of the palette to pick, and a colour of its own to type, both kept in color */
-export function colourRows(
+/* the rows of a color: a word of the palette to pick, and a color of its own to type, both kept in color */
+export function colorRows(
   colour: string | undefined,
   set: (colour: string) => unknown,
   locked: boolean,
@@ -52,11 +52,11 @@ export function colourRows(
   const custom = colour && isHex(colour) ? colour : '';
   return [
     [
-      'Colour',
+      'Color',
       { swatch: custom ? '' : (colour ?? ''), swatches: swatchesOf(none), set: one => void set(one), lock: locked },
     ],
     [
-      'Custom colour',
+      'Custom color',
       {
         ...typed(
           custom,
@@ -68,7 +68,7 @@ export function colourRows(
     ],
   ];
 }
-/* the keys of the whole diagram, shown with every node and flow: how a value is written, whose colour a flow takes,
+/* the keys of the whole diagram, shown with every node and flow: how a value is written, whose color a flow takes,
    and how thick the diagram is drawn */
 export function diagramGroup(doc: Read, { change, locked }: Sheets<SankeyDocument>): PropGroup {
   return [
@@ -89,9 +89,9 @@ export function diagramGroup(doc: Read, { change, locked }: Sheets<SankeyDocumen
         },
       ],
       [
-        'Flows take the colour of',
+        'Flows take the color of',
         choice(
-          flowColourOf(doc),
+          flowColorOf(doc),
           [
             ['target', 'The node they reach'],
             ['source', 'The node they leave'],

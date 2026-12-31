@@ -106,7 +106,7 @@ export const TEXT_LINES: Lines<TextBlock> = {
 
 /* The text as blocks, each block of before that is still there keeping its id and its order: the blocks the two
    start and end with alike keep theirs, the ones between are taken in their order, and a block more gets an order
-   between those of its neighbours. */
+   between those of its neighbors. */
 export function sharedOfText(text: string, before?: TextShared): TextShared {
   const texts = blocksIn(text);
   const old = before ? settled(before).objects : [];

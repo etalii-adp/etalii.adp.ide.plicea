@@ -1,7 +1,7 @@
 /* The elements of a building with the measures they are made by: a wall has a line it stands on, a thickness and a
    height; a window has its place along the wall it is in. The measures are read from the shapes the file has, so that
    a model another program wrote has them too, and a shape that has no such measures can still be moved, turned and
-   looked at. Lengths are metres, angles degrees, and places are those of the whole model with z up. */
+   looked at. Lengths are meters, angles degrees, and places are those of the whole model with z up. */
 import {
   cutOf,
   heightOf,
@@ -349,7 +349,7 @@ export function storeysOf(model: Model): Array<{ id: string; name: string; eleva
       .slice(0, at)
       .filter(other => other.elevation < one.elevation - 1e-6)
       .at(-1);
-    /* the highest storey is as high as the one below it, or three metres where it is the only one */
+    /* the highest storey is as high as the one below it, or three meters where it is the only one */
     const height = next ? next.elevation - one.elevation : under ? one.elevation - under.elevation : 3;
     return { ...one, height: round(height) };
   });

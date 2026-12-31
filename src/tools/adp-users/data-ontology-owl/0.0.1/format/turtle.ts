@@ -2,7 +2,7 @@
    triples, read with where each statement is in the text, so that a change rewrites the statements it changed and
    keeps every other line, comment and blank line as it was (write.ts). What is read is the whole of Turtle: the
    directives in both spellings (@prefix and PREFIX), IRIs relative to the base, prefixed names with their escapes,
-   the four kinds of string with their escapes, language tags and datatypes, numbers, booleans, labelled and anonymous
+   the four kinds of string with their escapes, language tags and datatypes, numbers, booleans, labeled and anonymous
    blank nodes, blank node property lists and collections. A text that breaks Turtle reads as its fault, with its line
    and column, and no triples. Nothing here knows OWL. */
 

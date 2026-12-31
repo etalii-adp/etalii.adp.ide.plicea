@@ -181,18 +181,18 @@ export function proofsOf({
     const table = newTable(format, data(filled), 400);
     const added = write.add(filled, section, { kind: 'table', table }, { x: 0, y: 0, width: 400, height: 54 });
     const { key } = itemOf(format, added);
-    const totalled = write.table(added.text, key, {
+    const totaled = write.table(added.text, key, {
       columns: table.columns.map(one => (one.header === 'Load' ? { ...one, total: sum } : one)),
       group: format.expressions.field('Region'),
     });
-    const read = present(format.read(totalled).items.get(key)?.table, 'the table');
+    const read = present(format.read(totaled).items.get(key)?.table, 'the table');
     assert.deepEqual(
       read.columns.map(one => one.header),
       table.columns.map(one => one.header),
     );
     assert.equal(read.columns.find(one => one.header === 'Load')?.total, sum);
     assert.equal(read.group, format.expressions.field('Region'));
-    sound(format, totalled, 'a table with a total');
+    sound(format, totaled, 'a table with a total');
   });
 
   proofs.set('moving an item changes its place alone, and leaves what stands around it as it was written', () => {

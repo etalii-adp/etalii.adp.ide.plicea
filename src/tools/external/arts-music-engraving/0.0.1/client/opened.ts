@@ -109,7 +109,7 @@ export const STEP = 1.2;
 /* the button a context menu comes from, which also moves the pages where it is the button that moves a canvas */
 export const CONTEXT_BUTTON = 2;
 
-/* the pixels of a millimetre on a screen of 96 pixels to the inch: what 100% is */
+/* the pixels of a millimeter on a screen of 96 pixels to the inch: what 100% is */
 export const PIXELS_PER_MM = 96 / 25.4;
 
 /* the note, chord or rest under a point of the page, never the staff it is on: where the boxes of several are there, as

@@ -66,7 +66,7 @@ export const placesOf = (geometry: Geometry): readonly Position[] =>
       ? geometry.coordinates
       : (geometry.coordinates[0] ?? []);
 /* the text with an element of the map given the shape it was moved or reshaped to: a point, a line and an area take the
-   places, one point of several its own, and a shape NVG gives by a centre and measures is moved as far as it was */
+   places, one point of several its own, and a shape NVG gives by a center and measures is moved as far as it was */
 export function reshaped(text: string, element: string, geometry: Geometry): string {
   const key = keyOf(element);
   const part = /#(\d+)$/.exec(element);

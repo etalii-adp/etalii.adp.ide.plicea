@@ -480,7 +480,7 @@ await test('an element is added from the table and the Toolbox, changed in the P
       throw new Error('the right click that ended it opened the menu');
     }
     /* a graphic drawn by measures (a circular fire support area) is placed with one click, as a circle of a radius in
-       metres that fits the map, drawn as mil-sym-ts draws it, and its radius is a measure in the Properties */
+       meters that fits the map, drawn as mil-sym-ts draws it, and its radius is a measure in the Properties */
     await page.locator('#tx-q').fill('fire support area');
     await page.locator('#toolbox [data-entry="s:GFFPACSC-------"]').click();
     await page.mouse.click(room.x + 200, room.y + 220);

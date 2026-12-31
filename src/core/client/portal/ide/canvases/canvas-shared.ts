@@ -27,7 +27,7 @@ export interface CanvasActions {
 /* at says where each card is, by its place among the items; view is how far the plane is moved and zoomed, and panning
    says that it is being moved now; paths are the arrows between the cards, which follow from how large the cards turned
    out; selected is the item whose card is marked, and none while a note is selected; notes are the notes on the plane,
-   colours the colours a note can have, and noteOn what a note asks for */
+   colors the colors a note can have, and noteOn what a note asks for */
 /* An arrow on the canvas: which pair it joins (key), and its curve. The arrow that is picked has its two ends as
    handles, which are dragged to another card; band is the arrow being drawn, from a card to the pointer. */
 export interface ArrowView {

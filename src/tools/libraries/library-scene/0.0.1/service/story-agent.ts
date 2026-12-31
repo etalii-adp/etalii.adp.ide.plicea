@@ -219,7 +219,7 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
       name: { type: 'string', description: 'What it is called.' },
       kind: { type: 'string', enum: [...EFFECTS], description: 'What is drawn.' },
       on: PRIM,
-      colour: { type: 'string', description: 'Its colour as #rrggbb; its own where none is given.' },
+      colour: { type: 'string', description: 'Its color as #rrggbb; its own where none is given.' },
       size: { type: 'number', description: 'How large it is: 1 for as it comes, above 0 and 100 at most.' },
       shots: {
         type: 'array',
@@ -242,13 +242,13 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   agentFunction<Doc>(
     'change_effect',
-    'Changes an effect: its name, its kind, the prim it is drawn at, its colour, its size or the shots it is drawn in. What is not given stays.',
+    'Changes an effect: its name, its kind, the prim it is drawn at, its color, its size or the shots it is drawn in. What is not given stays.',
     {
       effect: { type: 'string', description: 'An effect: its id, or its name where no other has that name.' },
       name: { type: 'string', description: 'Its new name.' },
       kind: { type: 'string', enum: [...EFFECTS], description: 'What is drawn.' },
       on: PRIM,
-      colour: { type: 'string', description: 'Its colour as #rrggbb; "" gives it its own.' },
+      colour: { type: 'string', description: 'Its color as #rrggbb; "" gives it its own.' },
       size: { type: 'number', description: 'How large it is: 1 for as it comes.' },
       shots: {
         type: 'array',

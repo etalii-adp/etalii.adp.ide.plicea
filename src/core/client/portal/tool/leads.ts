@@ -4,7 +4,7 @@ import type { ToolHost } from '../../contract/host-shell';
 import type { Item } from '../../contract/types';
 import type { VNode } from 'preact';
 
-/* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour, as the host draws it */
+/* the icon of an item as it is drawn everywhere: its own or its kind's, in its color, as the host draws it */
 export const ItemIcon = ({
   host,
   item,

@@ -11,7 +11,7 @@ import {
   isPlace,
 } from '../platform/adp-file';
 import { SHARED, keptSettingsOf, reading, split } from './quick-root-of';
-import { accountOf, flag, iconColour, linesOf, linkOf, list, once, text, toolsOf, view } from './settings';
+import { accountOf, flag, iconColor, linesOf, linkOf, list, once, text, toolsOf, view } from './settings';
 import { typeNow } from '../platform/formerly';
 import { entryKeysOf } from '../loader/entry-keys';
 import { present } from '../platform/present';
@@ -34,7 +34,7 @@ export const readSettings = (source: string): Read<Settings> =>
       settings.icon = text(keys.get('icon'), 'icon');
     }
     if (keys.has('colour')) {
-      settings.colour = iconColour(keys.get('colour'), 'colour');
+      settings.colour = iconColor(keys.get('colour'), 'colour');
     }
     if (keys.has('view')) {
       settings.view = view(keys.get('view'), 'view');

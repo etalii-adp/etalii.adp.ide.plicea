@@ -1,4 +1,4 @@
-/* What a line of an output is made of: the text in the colours its escape codes say (ANSI SGR), as a terminal shows them,
+/* What a line of an output is made of: the text in the colors its escape codes say (ANSI SGR), as a terminal shows them,
    and the files it names with a line, as a compiler, a test runner and a stack trace do, which open where they are clicked
    as they do in a JetBrains IDE. Nothing here is known of the tool that wrote it. */
 import type { ConsolePlace } from '../public';
@@ -9,14 +9,14 @@ export interface FileLink {
   readonly line: number;
   readonly column?: number;
 }
-/** A piece of a line: its text, the class of its colour, and the file it names. */
+/** A piece of a line: its text, the class of its color, and the file it names. */
 export interface Piece {
   readonly text: string;
   readonly style?: string;
   readonly link?: FileLink;
 }
 
-const COLOURS = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
+const COLORS = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
 /* the style after the codes of one escape */
 function styled(codes: string, now: { colour: string; bold: boolean }): { colour: string; bold: boolean } {
   let next = now;
@@ -32,18 +32,18 @@ function styled(codes: string, now: { colour: string; bold: boolean }): { colour
     } else if (code === 39) {
       next = { ...next, colour: '' };
     } else if (code >= 30 && code <= 37) {
-      next = { ...next, colour: COLOURS[code - 30] ?? '' };
+      next = { ...next, colour: COLORS[code - 30] ?? '' };
     } else if (code >= 90 && code <= 97) {
-      next = { ...next, colour: COLOURS[code - 90] ?? '' };
+      next = { ...next, colour: COLORS[code - 90] ?? '' };
     } else if (code === 38 || code === 48) {
-      /* a colour of a palette or by its parts is left as the text's: 5;n or 2;r;g;b follow */
+      /* a color of a palette or by its parts is left as the text's: 5;n or 2;r;g;b follow */
       at += all[at + 1] === 5 ? 2 : 4;
     }
   }
   return next;
 }
 
-/* an escape code: a colour, another command of the screen, a title of the window, or a choice of characters or keys.
+/* an escape code: a color, another command of the screen, a title of the window, or a choice of characters or keys.
    The escape character that begins each and the bell that may end a title are written as what they are */
 const [ESC, BELL] = ['\u001b', '\u0007'];
 const ESCAPE = new RegExp(

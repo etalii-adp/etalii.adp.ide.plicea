@@ -1,9 +1,9 @@
 /* What the agent is told of a mind map, and how it names a node and a note. */
 import type { MindMapDocument, MindNode } from '../../document';
 import {
-  COLOURS,
-  COLOUR_VALUE,
-  NOTE_COLOURS,
+  COLORS,
+  COLOR_VALUE,
+  NOTE_COLORS,
   NOTE_LONGEST,
   NOTE_SIZE,
   TEXT_MODES,
@@ -51,19 +51,19 @@ export const position = (args: Args): number | undefined => {
   }
   throw new Error('position is a whole number from 0: the place among the siblings, 0 for the first.');
 };
-/* a colour a node can have: one of the palette, or a value as #rrggbb; '' takes the node's own colour away */
-export const colourOf = (args: Args): string | undefined => {
+/* a color a node can have: one of the palette, or a value as #rrggbb; '' takes the node's own color away */
+export const colorOf = (args: Args): string | undefined => {
   const value = args.colour;
   if (value === undefined || value === null) {
     return undefined;
   }
-  if (typeof value === 'string' && (value === '' || (COLOURS as readonly string[]).includes(value))) {
+  if (typeof value === 'string' && (value === '' || (COLORS as readonly string[]).includes(value))) {
     return value;
   }
-  if (typeof value === 'string' && COLOUR_VALUE.test(value)) {
+  if (typeof value === 'string' && COLOR_VALUE.test(value)) {
     return value.toLowerCase();
   }
-  throw new Error(`colour is one of ${COLOURS.join(', ')}, a value as #rrggbb, or "" to take it away.`);
+  throw new Error(`color is one of ${COLORS.join(', ')}, a value as #rrggbb, or "" to take it away.`);
 };
 
 /* a text mode, where one was given: one of the three, or "" for none of its own (a node shows in the map's) */
@@ -97,16 +97,16 @@ export const noteSize = (args: Args, name: 'width' | 'height'): number | undefin
   }
   return value;
 };
-/* the colour of a note, where one was given */
+/* the color of a note, where one was given */
 export const noteColour = (args: Args): string | undefined => {
   const value = args.colour;
   if (value === undefined || value === null) {
     return undefined;
   }
-  if (typeof value === 'string' && (NOTE_COLOURS as readonly string[]).includes(value)) {
+  if (typeof value === 'string' && (NOTE_COLORS as readonly string[]).includes(value)) {
     return value;
   }
-  throw new Error(`colour is one of ${NOTE_COLOURS.join(', ')}.`);
+  throw new Error(`color is one of ${NOTE_COLORS.join(', ')}.`);
 };
 /* the text of a note, where one was given */
 export const noteText = (args: Args): string | undefined => {
@@ -176,7 +176,7 @@ export function describe(doc: Doc): string {
     `Central topic: "${doc.root.text}"${doc.root.id ? ` (id ${doc.root.id})` : ''}${doc.root.mode ? `, text mode ${doc.root.mode}` : ''}${doc.root.note ? `, note: ${JSON.stringify(doc.root.note)}` : ''}`,
     `Text mode of the map: ${mapMode(doc)} (a node without a text mode of its own shows in it)`,
     '',
-    `Nodes (${all.length - 1}), each indented under the node it is under, in their order among their siblings (position 0 first); a node has the colour of the branch it is in unless it says its own:`,
+    `Nodes (${all.length - 1}), each indented under the node it is under, in their order among their siblings (position 0 first); a node has the color of the branch it is in unless it says its own:`,
   );
   if (all.length === 1) {
     lines.push('- none yet');
@@ -185,7 +185,7 @@ export function describe(doc: Doc): string {
     const depth = path.split('.').length - 2;
     const bits = [
       node.id ? `id ${node.id}` : '',
-      node.colour ? `colour ${node.colour}` : '',
+      node.colour ? `color ${node.colour}` : '',
       node.folded ? 'folded' : '',
       node.mode ? `text mode ${node.mode}` : '',
       node.note ? `note: ${JSON.stringify(node.note)}` : '',

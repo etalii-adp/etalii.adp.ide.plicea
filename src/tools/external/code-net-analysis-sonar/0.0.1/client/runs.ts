@@ -11,7 +11,7 @@ import {
   startOutput,
   type Writing,
 } from '../../../../ide/ide-console/0.0.1/client/public';
-import type { Analysed, State } from '../service/calls/state';
+import type { Analyzed, State } from '../service/calls/state';
 import { ordered } from '../format/query';
 import {
   DONE,
@@ -38,7 +38,7 @@ export interface AnalysisState {
   readonly setup: Setup | null;
   readonly checking: boolean;
   readonly installing: boolean;
-  readonly failed: Analysed['failed'] | null;
+  readonly failed: Analyzed['failed'] | null;
   /* whether an analysis takes in the tests and their coverage, as the settings say */
   readonly tests: boolean;
   readonly coverage: boolean;
@@ -301,7 +301,7 @@ export async function startAnalysis(host: ToolHost, item: Item): Promise<void> {
       progress: { step: 'begin', steps: ['begin'], startedAt: Date.now() },
       failed: null,
     });
-    const answer = await ask<Analysed>(host, item, 'run', takesIn(host, item));
+    const answer = await ask<Analyzed>(host, item, 'run', takesIn(host, item));
     set(item.id, {
       progress: null,
       failed: answer.failed ?? null,

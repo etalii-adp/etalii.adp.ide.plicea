@@ -127,8 +127,8 @@ export function withoutGone(source: string, held: (id: string) => boolean): stri
   return writeDocument(read.identity, form.without(read.document, held));
 }
 
-/* The text of a document's file with what identifies it as it is now: its id, name, kind, icon and the colour of its
-   icon, where the icon and the colour are given as nothing for a document that has none. A text that cannot be read
+/* The text of a document's file with what identifies it as it is now: its id, name, kind, icon and the color of its
+   icon, where the icon and the color are given as nothing for a document that has none. A text that cannot be read
    is left as it is. */
 export function stampDocument(source: string, now: Omit<DocumentIdentity, 'header'>): string {
   const read = readDocument(source);

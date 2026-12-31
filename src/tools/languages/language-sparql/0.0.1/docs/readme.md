@@ -22,7 +22,7 @@ Open **Settings > Tools** and the row **SPARQL language**.
 
 ## The language service
 
-The language service is Qlue-ls, published under the MIT licence. Plicea tells it of no SPARQL endpoint, so it does not offer the classes and properties of a dataset. It is part of Plicea and needs nothing beside it. It connects to no database, runs no query and sends nothing anywhere.
+The language service is Qlue-ls, published under the MIT license. Plicea tells it of no SPARQL endpoint, so it does not offer the classes and properties of a dataset. It is part of Plicea and needs nothing beside it. It connects to no database, runs no query and sends nothing anywhere.
 
 ## Where it runs
 

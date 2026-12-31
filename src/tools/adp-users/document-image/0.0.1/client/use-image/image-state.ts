@@ -1,7 +1,7 @@
 /* The picture that is open on its stage, what is selected on it, and how it is looked at. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Stage } from '../stage-class';
-import { type ImageShown, colourKept, useSession } from '../opened';
+import { type ImageShown, colorKept, useSession } from '../opened';
 import { type Look, NOTHING } from '../drawn-image';
 import {
   type Item,
@@ -218,7 +218,7 @@ export function useImageState(props: ImageShown): ImageState {
   useLayoutEffect(() => {
     if (stage) {
       const first = !stage.shown();
-      stage.show({ doc, picture, draws, size, selected, way, locked, colour: colourKept(host) });
+      stage.show({ doc, picture, draws, size, selected, way, locked, colour: colorKept(host) });
       const kept = host.shell.looked(key) as PlaneView | null | undefined;
       if (first && kept) {
         stage.setView(kept);

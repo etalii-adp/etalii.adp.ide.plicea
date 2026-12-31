@@ -1,6 +1,6 @@
 /* What an agent behavior model looks like: a behavior tree from the top down, as the standalone IDE draws it. Each node
-   shows its keyword in small capitals over its label, in the shape and colour of its kind: composites green
-   superellipses, wrappers yellow hexagons, a Check a blue pill, a Do a grey box, an Ask the user a teal parallelogram
+   shows its keyword in small capitals over its label, in the shape and color of its kind: composites green
+   superellipses, wrappers yellow hexagons, a Check a blue pill, a Do a gray box, an Ask the user a teal parallelogram
    and a Delegate a teal diode. An item the Markdown gave no keyword is drawn dashed. Each parent is joined to its
    children by lines at right angles, with an arrow at the child.
 
@@ -27,7 +27,7 @@ import {
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { keywordOfNode } from '../format/body';
 import { NODE } from '../format/layout';
-import { colourOf, elementOf } from './opened';
+import { colorOf, elementOf } from './opened';
 import { spokenOf } from './spoken-of';
 import { useAbm } from './use-abm';
 import { viewWith, type AbmShown } from './drawn-abm';
@@ -128,7 +128,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
                   title={finding?.message ?? (node.notes || undefined)}
                   data-node={node.id}
                   data-item={behavior.links.get(node.id) ?? `@${node.id}`}
-                  style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${NODE.width}px;height:${NODE.height}px;color:var(--${colourOf(node.kind)})`}
+                  style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${NODE.width}px;height:${NODE.height}px;color:var(--${colorOf(node.kind)})`}
                   onPointerDown={diagram.pressNode(node.id)}
                 >
                   <svg class="abm-shape" viewBox={`0 0 ${NODE.width} ${NODE.height}`} aria-hidden="true">

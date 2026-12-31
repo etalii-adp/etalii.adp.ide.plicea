@@ -57,7 +57,7 @@ export function describe(text: Doc): string {
 }
 
 /* what a modifier holds, said beside its name in the description of set_modifier */
-/* the shapes NVG gives by a centre or a line and measures in metres */
+/* the shapes NVG gives by a center or a line and measures in meters */
 const MEASURED_TYPES: readonly string[] = ['circle', 'ellipse', 'rect', 'arcband', 'corridor'];
 const KINDS: Readonly<Record<string, string>> = {
   text: '',
@@ -94,7 +94,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
               `${found.length} found for "${search}":`,
               ...found.map(
                 one =>
-                  `- ${one.name}: app6b:${one.app6b}${one.app6d ? `, app6d:${one.app6d}` : ''}${one.graphic ? ' (a tactical graphic: add it with add_shape, with add_measured_shape where it is a circle, an ellipse, a rectangle, a sector or a corridor of measures in metres, or with add_point where it takes one place)' : ''}`,
+                  `- ${one.name}: app6b:${one.app6b}${one.app6d ? `, app6d:${one.app6d}` : ''}${one.graphic ? ' (a tactical graphic: add it with add_shape, with add_measured_shape where it is a circle, an ellipse, a rectangle, a sector or a corridor of measures in meters, or with add_point where it takes one place)' : ''}`,
               ),
             ].join('\n')
           : `No symbol is called "${search}"; try fewer or other words.`,
@@ -146,30 +146,30 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'add_measured_shape',
-    'Adds a shape given by a centre or a line and measures in metres: a circle, an ellipse, a rectangle, an arc band (a sector of ranges between two azimuths) or a corridor (a line of a width), such as a circular fire support area, a kill box, a weapon range fan or an air corridor, with a tactical graphic as its symbol.',
+    'Adds a shape given by a center or a line and measures in metres: a circle, an ellipse, a rectangle, an arc band (a sector of ranges between two azimuths) or a corridor (a line of a width), such as a circular fire support area, a kill box, a weapon range fan or an air corridor, with a tactical graphic as its symbol.',
     {
       type: {
         type: 'string',
         enum: MEASURED_TYPES,
         description: 'circle, ellipse, rect, arcband or corridor.',
       },
-      centre: { ...PLACE, description: 'The centre of a circle, an ellipse, a rect or an arcband.' },
+      centre: { ...PLACE, description: 'The center of a circle, an ellipse, a rect or an arcband.' },
       places: {
         type: 'array',
         minItems: 2,
         items: PLACE,
         description: 'The places of a corridor, in order: at least 2.',
       },
-      r: { type: 'number', minimum: 0.1, description: 'The radius of a circle, in metres.' },
+      r: { type: 'number', minimum: 0.1, description: 'The radius of a circle, in meters.' },
       rx: {
         type: 'number',
         minimum: 0.1,
-        description: 'Half the width (east) of an ellipse or a rect, in metres.',
+        description: 'Half the width (east) of an ellipse or a rect, in meters.',
       },
       ry: {
         type: 'number',
         minimum: 0.1,
-        description: 'Half the height (north) of an ellipse or a rect, in metres.',
+        description: 'Half the height (north) of an ellipse or a rect, in meters.',
       },
       rotation: {
         type: 'number',
@@ -177,8 +177,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         maximum: 360,
         description: 'How far an ellipse or a rect is turned, in degrees clockwise.',
       },
-      minr: { type: 'number', minimum: 0, description: 'The inner range of an arcband, in metres.' },
-      maxr: { type: 'number', minimum: 0.1, description: 'The outer range of an arcband, in metres.' },
+      minr: { type: 'number', minimum: 0, description: 'The inner range of an arcband, in meters.' },
+      maxr: { type: 'number', minimum: 0.1, description: 'The outer range of an arcband, in meters.' },
       startangle: {
         type: 'number',
         minimum: 0,
@@ -191,7 +191,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         maximum: 360,
         description: 'Where an arcband ends, in degrees clockwise from north.',
       },
-      width: { type: 'number', minimum: 0.1, description: 'The width of a corridor, in metres.' },
+      width: { type: 'number', minimum: 0.1, description: 'The width of a corridor, in meters.' },
       ...NAMED,
     },
     ['type'],

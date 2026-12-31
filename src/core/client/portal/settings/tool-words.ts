@@ -4,7 +4,7 @@ import { found } from './search';
 import { PURPOSES } from '../../../platform/kind/wizard';
 
 /* what a tool's row is found by: what the tool says of itself (ToolDiscovery), what its kind is (a diagram, a designer or an
-   editor), the ending of its files, and its icon with the class that colours it */
+   editor), the ending of its files, and its icon with the class that colors it */
 export interface FoundBy {
   readonly purpose: string;
   readonly about: string;

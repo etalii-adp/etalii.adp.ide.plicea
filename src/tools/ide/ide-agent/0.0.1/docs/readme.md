@@ -9,7 +9,7 @@ The Agent window of the IDE: a conversation with the AI agent of your choice abo
 - Ask what the project is about, how its parts connect, what is assumed or not known yet, what a change affects and which diagram makes something clearer; a new conversation offers these questions to start with.
 - Ask what is wrong in the project, what changed and who changed what.
 - Ask about the selected item, and let the agent change documents through their tools.
-- Let the agent arrange the project itself: add, rename, move and delete items, change their icons and colours, choose what an area or group accepts, add and remove tools, and link repositories. Undo takes each change back.
+- Let the agent arrange the project itself: add, rename, move and delete items, change their icons and colors, choose what an area or group accepts, add and remove tools, and link repositories. Undo takes each change back.
 - Write a question of several lines with Shift+Enter: the field grows with it.
 - Scroll back to read, and go to the end of the conversation again with the arrow over it; the conversation keeps its place while you work elsewhere.
 - Keep conversations and go back to earlier ones.

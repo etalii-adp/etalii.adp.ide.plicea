@@ -1,6 +1,6 @@
-/* The avatars of a collaboration (spec 102, research R10; FR-037): a simple figure in a colour, given by the host to
+/* The avatars of a collaboration (spec 102, research R10; FR-037): a simple figure in a color, given by the host to
    each participant as it joins and not chosen by it, as Mural gives "Anonymous Fox". No two participants of one
-   collaboration have the same pair, and as long as there are enough, no two share a figure or a colour. */
+   collaboration have the same pair, and as long as there are enough, no two share a figure or a color. */
 import type { Avatar } from './protocol';
 import { nth } from '../../platform/present';
 
@@ -22,8 +22,8 @@ export const FIGURES = [
   'bee',
   'hedgehog',
 ] as const;
-/* the colours of avatars, each with a shade for the light and one for the dark theme (avatars.css) */
-export const AVATAR_COLOURS = [
+/* the colors of avatars, each with a shade for the light and one for the dark theme (avatars.css) */
+export const AVATAR_COLORS = [
   'red',
   'orange',
   'amber',
@@ -52,9 +52,9 @@ const shuffled = <T>(values: readonly T[]): T[] => {
 /* The avatars of one collaboration, in an order drawn when it starts. */
 export class Avatars {
   private readonly figures = shuffled(FIGURES);
-  private readonly colours = shuffled(AVATAR_COLOURS);
+  private readonly colours = shuffled(AVATAR_COLORS);
 
-  /* the next avatar beside the ones taken: a figure and a colour no one has where there are, and otherwise a pair no
+  /* the next avatar beside the ones taken: a figure and a color no one has where there are, and otherwise a pair no
      one has */
   next(taken: readonly Avatar[]): Avatar {
     const figures = new Set(taken.map(avatar => avatar.figure));

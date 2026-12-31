@@ -44,7 +44,7 @@ export function entrySaid(entry: CalendarEntry, most = 200): string {
   const more = [
     skips?.length ? `skips ${skips.join(', ')}` : '',
     tags?.length ? `tags ${tags.join(', ')}` : '',
-    colour ? `colour ${colour}` : '',
+    colour ? `color ${colour}` : '',
     icon ? `icon ${icon}` : '',
     link ? `leads to ${link}` : '',
     text ? `description: ${text.length > most ? `${text.slice(0, most)}…` : text}` : '',

@@ -251,7 +251,7 @@ function gltfFunctions(glb: boolean): ReadonlyArray<AgentFunction<Model>> {
           type: 'string',
           enum: [...PICTURES],
           description:
-            'What the picture is for: colour (base colour), roughness (metallic and roughness), bumps (a normal map), shadows (occlusion) or glow (emissive).',
+            'What the picture is for: colour (base color), roughness (metallic and roughness), bumps (a normal map), shadows (occlusion) or glow (emissive).',
         },
         file: {
           type: 'string',
@@ -280,7 +280,7 @@ function gltfFunctions(glb: boolean): ReadonlyArray<AgentFunction<Model>> {
 }
 
 const ABOUT =
-  'A glTF model holds nodes in a tree, each with a place from its parent and maybe a mesh or a camera, and beside them its meshes, materials, pictures and animations. Every part is named by a key as nodes/3 or materials/0. Read it with read_model first; positions are in metres, Y up, and rotations in degrees about X, Y and Z. The geometry of a mesh is not changed here.';
+  'A glTF model holds nodes in a tree, each with a place from its parent and maybe a mesh or a camera, and beside them its meshes, materials, pictures and animations. Every part is named by a key as nodes/3 or materials/0. Read it with read_model first; positions are in meters, Y up, and rotations in degrees about X, Y and Z. The geometry of a mesh is not changed here.';
 
 /** The agent statement of a .gltf file (its JSON as text) or a .glb file (the file as base64). */
 export const gltfAgent = (glb: boolean): AgentForm<Model> => ({

@@ -162,7 +162,7 @@ test('arranging gives the order in which the bands cross least, and the thicknes
   assert.ok(whyNotThicker(doc, 1));
 });
 
-test('what is wrong with a diagram is found: its version, ids, colours, and flows that cannot be drawn', () => {
+test('what is wrong with a diagram is found: its version, ids, colors, and flows that cannot be drawn', () => {
   const doc = budget();
   doc.sankey = 2;
   nth(doc.nodes, 1).color = 'mauve';

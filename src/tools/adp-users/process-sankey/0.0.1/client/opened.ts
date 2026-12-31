@@ -35,7 +35,7 @@ import {
   throughOf,
   whyNotFlow,
 } from '../format/operations';
-import { colourRows, diagramGroup, setColour, setText } from './diagram-group';
+import { colorRows, diagramGroup, setColor, setText } from './diagram-group';
 import { laidOut } from '../format/arranging/layout';
 import { nth } from '../../../../../core/platform/present';
 
@@ -154,11 +154,11 @@ export const viewWith = ({
                       { min: 0, hint: `${stepOf(flow)} where none is given` },
                     ),
                   ],
-                  ...colourRows(
+                  ...colorRows(
                     flow.color,
                     colour =>
                       change(doc => {
-                        setColour(nth(doc.flows, at), colour);
+                        setColor(nth(doc.flows, at), colour);
                       }),
                     locked,
                     'Of its node',
@@ -264,14 +264,14 @@ export const viewWith = ({
                     locked,
                   ),
                 ],
-                ...colourRows(
+                ...colorRows(
                   node.color,
                   colour =>
                     change(doc => {
-                      setColour(nth(doc.nodes, at), colour);
+                      setColor(nth(doc.nodes, at), colour);
                     }),
                   locked,
-                  'Grey',
+                  'Gray',
                 ),
                 [
                   'Note',

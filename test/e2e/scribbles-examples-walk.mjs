@@ -1,7 +1,7 @@
 /* The drawings of the examples (spec 100, FR-037, SC-007, SC-008), as the online version shows them: each opens without an
-   error and draws every object its file holds, and what is drawn in a colour of the palette is drawn in the colour
-   the theme that shows has for it, which is never the colour of the surface. A stroke that is made in one theme is read
-   in the other, because its file names its colour and holds no value of a theme. */
+   error and draws every object its file holds, and what is drawn in a color of the palette is drawn in the color
+   the theme that shows has for it, which is never the color of the surface. A stroke that is made in one theme is read
+   in the other, because its file names its color and holds no value of a theme. */
 import { readFile } from 'node:fs/promises';
 import { shownText } from './page.mjs';
 import { chooseWay, drag, fail, field, linesOf, objectsOf, panel, roomOf, shows } from './scribbles-walk.mjs';
@@ -17,7 +17,7 @@ export const heldBy = async (example, file) =>
   linesOf(await readFile(new URL(`../../examples/${example}/${file}`, import.meta.url), 'utf8'));
 
 const PALETTE = ['ink', 'grey', 'red', 'orange', 'yellow', 'lime', 'green', 'teal', 'blue', 'purple', 'pink', 'brown'];
-/* the token a colour of the palette is drawn with (src/tools/adp-users/knowledge-scribbles/0.0.1/client/objects.tsx) */
+/* the token a color of the palette is drawn with (src/tools/adp-users/knowledge-scribbles/0.0.1/client/objects.tsx) */
 const TOKEN = { ink: 'fg', grey: 'muted' };
 const keyOf = (line, key) => new RegExp(`[{,] ${key}: ([a-z]+)[,} ]`).exec(line)?.[1];
 const typeOf = line => keyOf(line, 'type');
@@ -29,8 +29,8 @@ export async function chooseTheme(page, theme) {
   await page.waitForFunction(to => document.documentElement.dataset.theme === to, theme);
 }
 
-/* what the page draws now: the colour of the surface, the colour the theme has for every colour of the palette, and
-   for every object the colours it is painted in */
+/* what the page draws now: the color of the surface, the color the theme has for every color of the palette, and
+   for every object the colors it is painted in */
 const drawnNow = page =>
   page.locator('#doc #sc').evaluate(
     (sc, { palette, token }) => {
@@ -60,17 +60,17 @@ const drawnNow = page =>
     { palette: PALETTE, token: TOKEN },
   );
 
-/* Every object of the lines is drawn, and each in the colours of the palette its line names, as the theme that shows
-   has them; none of those is the colour of the surface. A drawing is drawn anew when the theme changes, so the page is
+/* Every object of the lines is drawn, and each in the colors of the palette its line names, as the theme that shows
+   has them; none of those is the color of the surface. A drawing is drawn anew when the theme changes, so the page is
    asked until it shows what is expected. */
 export async function drawnInTheme(page, lines, theme) {
   const wrong = now => {
     const colours = new Set(Object.values(now.themed));
     if (colours.size !== PALETTE.length) {
-      return `two colours of the palette are the same in the ${theme} theme`;
+      return `two colors of the palette are the same in the ${theme} theme`;
     }
     if (colours.has(now.surface)) {
-      return `a colour of the palette is the colour of the surface in the ${theme} theme`;
+      return `a color of the palette is the color of the surface in the ${theme} theme`;
     }
     for (const line of lines) {
       const id = /^ {2}- \{ id: ([0-9a-z]+), /.exec(line)[1];
@@ -78,7 +78,7 @@ export async function drawnInTheme(page, lines, theme) {
       if (!paints) {
         return `the object ${id} is not drawn`;
       }
-      /* a memo is filled with a tint of its colour, and a text says what it says in the colour its line names */
+      /* a memo is filled with a tint of its color, and a text says what it says in the color its line names */
       const memo = keyOf(line, 'form') === 'memo';
       const named = [keyOf(line, 'colour') ?? 'ink', ...(memo ? [] : [keyOf(line, 'fill')])].filter(
         name => name && name !== 'none',
@@ -128,10 +128,10 @@ export async function themes(page, lines) {
     seen[theme] = await drawnInTheme(page, lines, theme);
   }
   if (seen.light.surface === seen.dark.surface) {
-    fail('the surface has the same colour in both themes');
+    fail('the surface has the same color in both themes');
   }
   if (seen.light.themed.ink === seen.dark.themed.ink) {
-    fail('ink is the same colour in both themes');
+    fail('ink is the same color in both themes');
   }
 
   /* a red stroke made in the dark theme, and a blue one in the light theme */
@@ -144,7 +144,7 @@ export async function themes(page, lines) {
     await chooseTheme(page, theme);
     await chooseWay(page, 'pen');
     await panel(page, 'properties');
-    await field(page, 'Colour').locator(`.sw[data-sw="${colour}"]`).click();
+    await field(page, 'Color').locator(`.sw[data-sw="${colour}"]`).click();
     const before = await objectsOf(page);
     /* places of the surface, from its top left corner */
     const at = room.height * y;
@@ -175,7 +175,7 @@ export async function themes(page, lines) {
   const dark = await drawnInTheme(page, now, 'dark');
   for (const colour of made) {
     if (light.themed[colour] === light.surface || dark.themed[colour] === dark.surface) {
-      fail(`${colour} is the colour of the surface in a theme`);
+      fail(`${colour} is the color of the surface in a theme`);
     }
   }
 }

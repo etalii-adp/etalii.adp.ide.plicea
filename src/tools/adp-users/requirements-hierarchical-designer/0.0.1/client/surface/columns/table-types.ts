@@ -4,7 +4,7 @@
 export interface TableOption {
   id: string;
   name: string;
-  /* a colour name of the theme, never a colour value */
+  /* a color name of the theme, never a color value */
   color: string;
 }
 

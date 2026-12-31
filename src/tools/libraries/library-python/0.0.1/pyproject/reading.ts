@@ -168,7 +168,7 @@ export class Reading {
       const held = project.children.get(field);
       const value = stringOf(held);
       if (held && value === undefined) {
-        /* a readme and a licence may be tables, as { file = "LICENSE" } */
+        /* a readme and a license may be tables, as { file = "LICENSE" } */
         if ((field !== 'readme' && field !== 'license') || (held.value && held.value.kind !== 'inline')) {
           this.say('error', `Its ${field} is no text.`, held);
         }

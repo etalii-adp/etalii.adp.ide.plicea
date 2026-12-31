@@ -1,7 +1,7 @@
 /* The Values Compass in the online version of Plicea, on the example of Atlas: the next two values are asked and
    answered, asked again and skipped, with undo and redo; an arrow is drawn from one value to another; values come from
    the Toolbox; the most valued are thought through as virtues; and two people work on one compass at the same time
-   (spec 102), through the tests' signalling relay on the loopback.
+   (spec 102), through the tests' signaling relay on the loopback.
    node test/e2e/values-compass.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -167,11 +167,11 @@ await test('the Toolbox adds a value of its own and a common one, one is named, 
   await host.keyboard.press('F2');
   await host.locator('#doc .vc-edit').waitFor();
   await host.keyboard.press('ControlOrMeta+a');
-  await host.keyboard.type('Humour');
+  await host.keyboard.type('Humor');
   await host.keyboard.press('Enter');
-  await named(host, 'Humour').waitFor();
+  await named(host, 'Humor').waitFor();
   same(await count(host, '.vc-value'), 9, 'values');
-  for (const name of ['Humour', 'Courage']) {
+  for (const name of ['Humor', 'Courage']) {
     await select(host, name);
     await host.keyboard.press('Delete');
     await named(host, name).waitFor({ state: 'detached' });

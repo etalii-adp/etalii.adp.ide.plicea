@@ -19,7 +19,7 @@ export const TY: Installable = {
   name: 'ty',
   publisher: 'Astral',
   version: VERSION,
-  licence: 'MIT',
+  license: 'MIT',
   from: 'https://docs.astral.sh/ty/installation/',
   systems: {
     'linux-x64': wheel(

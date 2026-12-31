@@ -74,7 +74,7 @@ test('the drawing is the one item the project leads to, under the path the host 
   assert.deepEqual(ids(project.content.doc(item)), ['aaaaaaaaaa']);
 });
 
-test('a write of the drawing is answered at once and handed on with its label; one of several is labelled as asked', async () => {
+test('a write of the drawing is answered at once and handed on with its label; one of several is labeled as asked', async () => {
   const { project, item, told } = await opened();
   await project.content.write(item, { objects: [shape('aaaaaaaaaa'), shape('bbbbbbbbbb', 50)] });
   assert.deepEqual(ids(project.content.doc(item)), ['aaaaaaaaaa', 'bbbbbbbbbb']);

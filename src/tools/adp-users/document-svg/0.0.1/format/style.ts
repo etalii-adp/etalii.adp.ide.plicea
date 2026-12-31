@@ -143,11 +143,11 @@ export function ruledValue(
   return value;
 }
 
-/* the names of colours a person meets most, as the page says them back */
+/* the names of colors a person meets most, as the page says them back */
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const FUNCTION =
   /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|var)\([^()"'<>;{}\\]*(?:\([^()"'<>;{}\\]*\)[^()"'<>;{}\\]*)?\)$/i;
-/** Whether a text can be a colour or a paint of SVG: a hex colour, a name, a function of CSS, or a paint of the file. */
+/** Whether a text can be a color or a paint of SVG: a hex color, a name, a function of CSS, or a paint of the file. */
 export const isPaint = (value: string): boolean =>
   HEX.test(value) || /^[a-z]+$/i.test(value) || FUNCTION.test(value) || /^url\(#[^)\s"'<>\\]+\)$/.test(value);
 

@@ -18,7 +18,7 @@ export const STEP = 240;
 /* what a node is called that a person did not name */
 export const NEW_NODE = 'New node';
 
-/* what each state is called, and its colour, in the order the Properties offer them */
+/* what each state is called, and its color, in the order the Properties offer them */
 export const STATES: Record<DependencyState, { label: string; colour: string }> = {
   todo: { label: 'To do', colour: 'muted' },
   doing: { label: 'In progress', colour: 'blue' },

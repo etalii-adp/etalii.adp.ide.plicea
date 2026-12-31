@@ -2,7 +2,7 @@
    setting, and the page that is chosen at the right. Appearance and Keymap are set at a level (layered.ts): the host
    instance, the user, the workspace or the project, chosen at the top of the page, and each setting says which level
    what holds of it comes from. Nothing is kept until OK, and Cancel keeps nothing.
-   "Collaboration" (spec 102, FR-044, research R11) is the signalling relays, the STUN servers and a TURN server a
+   "Collaboration" (spec 102, FR-044, research R11) is the signaling relays, the STUN servers and a TURN server a
    collaboration connects through, kept as the person's other settings are, in the browser or in the account. What is
    left empty is the deployment's, or else the default. */
 import type { personal } from '../../../../storage';
@@ -18,7 +18,7 @@ import {
   AGENT_API,
   AGENT_CONNECTION,
   agentSettingOf,
-  levelledSettingOf,
+  leveledSettingOf,
   notSettableWhy,
   settableAt,
 } from '../../../../storage/rules';
@@ -319,7 +319,7 @@ function neededRow(
 /* what a row of the agent's settings says: why the level that is chosen cannot set it, and that a file sets it at a
    level where it is not used */
 function agentRow(key: string, level: LevelName): Pick<SettingRow, 'locked' | 'note'> {
-  const agent = levelledSettingOf(key);
+  const agent = leveledSettingOf(key);
   if (!agent) {
     return {};
   }

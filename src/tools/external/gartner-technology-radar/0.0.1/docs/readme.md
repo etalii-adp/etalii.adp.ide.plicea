@@ -1,8 +1,8 @@
 # Gartner technology radar
 
-A diagram of how far along the curve of the hype each technology is, each dot coloured by how long until its plateau.
+A diagram of how far along the curve of the hype each technology is, each dot colored by how long until its plateau.
 
-![The technologies on the curve of the hype, coloured by years to the plateau](technology-radar.png)
+![The technologies on the curve of the hype, colored by years to the plateau](technology-radar.png)
 
 ## What you can do
 

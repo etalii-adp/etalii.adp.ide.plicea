@@ -32,7 +32,7 @@ export function threeArg(args: Args, name: string): [number, number, number] | u
   }
   throw new Error(`${name} is three numbers.`);
 }
-/* An argument of the agent that is a colour as shares of one. */
+/* An argument of the agent that is a color as shares of one. */
 export function sharesArg(args: Args, name: string, count: number): number[] | undefined {
   const value = args[name];
   if (value === undefined || value === null) {
@@ -125,7 +125,7 @@ function primLine(prim: UsdPrim, depth: number): string {
     propertyOf(prim, 'primvars:displayColor')?.value ?? propertyOf(prim, 'inputs:diffuseColor')?.value,
   );
   if (colour?.length === 3) {
-    said.push(`colour ${triple(colour)}`);
+    said.push(`color ${triple(colour)}`);
   }
   if (textsOf(propertyOf(prim, 'visibility')?.value)[0] === 'invisible') {
     said.push('hidden');
@@ -140,7 +140,7 @@ export function describeUsd(text: string): string {
     return typeof value === 'number' ? String(value) : (textsOf(value)[0] ?? '');
   };
   const lines = [
-    `A USD scene (text layer). Up axis ${meta('upAxis') || 'Y'}, ${meta('metersPerUnit') || '0.01'} metres a unit, default prim ${meta('defaultPrim') || 'none'}${meta('endTimeCode') ? `, time codes ${meta('startTimeCode') || '0'} to ${meta('endTimeCode')} at ${meta('timeCodesPerSecond') || '24'} a second` : ''}.`,
+    `A USD scene (text layer). Up axis ${meta('upAxis') || 'Y'}, ${meta('metersPerUnit') || '0.01'} meters a unit, default prim ${meta('defaultPrim') || 'none'}${meta('endTimeCode') ? `, time codes ${meta('startTimeCode') || '0'} to ${meta('endTimeCode')} at ${meta('timeCodesPerSecond') || '24'} a second` : ''}.`,
     'Prims, by their paths:',
   ];
   const walk = (prims: readonly UsdPrim[], depth: number): void => {

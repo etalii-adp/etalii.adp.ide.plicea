@@ -1,6 +1,6 @@
 /* What a page shows a PDF file with (PDF.js, pdfjs-dist, Apache-2.0): its pages drawn on a canvas, and the text of each with
    its lines, paragraphs and sentences (../text.ts). PDF.js, the worker it reads a file in, and what only some files
-   need of it (fonts a file names and does not hold, pictures in JPEG 2000 and JBIG2, colour profiles) are each loaded
+   need of it (fonts a file names and does not hold, pictures in JPEG 2000 and JBIG2, color profiles) are each loaded
    the first time a file asks for them. The worker is started from a blob, which the pages' content security policy
    allows, and nothing is fetched from anywhere. */
 import type * as PdfJs from 'pdfjs-dist/legacy/build/pdf.mjs';

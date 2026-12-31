@@ -1,5 +1,5 @@
 /* The pickers of a cell, each raised at the cell it is for: the options of a property, and the items of the project. */
-import { type TableShown, colourOf, COLOURS } from '../../parts';
+import { type TableShown, colorOf, COLORS } from '../../parts';
 import { type Property, type Row, cellOf } from '../cells';
 import { h } from 'preact';
 import { Picker } from './picker.tsx';
@@ -18,7 +18,7 @@ export function pickOption(shown: TableShown, property: Property, row: Row, from
   shown.host.shell.popup(
     () =>
       h(Picker, {
-        lines: options.map(option => ({ id: option.id, label: option.name, colour: colourOf(property, option.id) })),
+        lines: options.map(option => ({ id: option.id, label: option.name, colour: colorOf(property, option.id) })),
         holds: listOf(valueOf(row, property)),
         many,
         asks: 'Search for an option, or type a new one',
@@ -30,9 +30,9 @@ export function pickOption(shown: TableShown, property: Property, row: Row, from
               : setOption(table, on, property.id, chosen ? id : ''),
           );
         },
-        /* an option that is made gets its colour by turns, as one made in the panel of the options does */
+        /* an option that is made gets its color by turns, as one made in the panel of the options does */
         make: name => {
-          const colour = nth(COLOURS, options.length % COLOURS.length);
+          const colour = nth(COLORS, options.length % COLORS.length);
           let id = '';
           const kept = shown.does(table => {
             const outcome = setNewOption(table, on, property.id, name, colour);

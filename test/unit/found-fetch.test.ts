@@ -1,7 +1,7 @@
 /* What a setting of a tool offers to put right, as the Settings dialog asks it (etalii.adp spec 126, FR-023 to FR-026;
    src/core/service/workspace/tools/tool-calls.ts, tool-programs.ts), with the language of the tests: the offer is said with
    its label; asked for, the fetch tells how far it is and the setting takes the program, which is in the tool's own
-   folder of programs; such a program can be taken away again, and only such a one; a fetch that is cancelled or fails
+   folder of programs; such a program can be taken away again, and only such a one; a fetch that is canceled or fails
    leaves nothing behind, and only one that failed is told to the Problems. */
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
@@ -58,14 +58,14 @@ test('a setting offers to fetch its program, tells how far the fetch is, and tak
   assert.deepEqual(readdirSync(programs), []);
 });
 
-test('a fetch that is cancelled leaves nothing behind and is told to nobody; one runs at a time', async () => {
+test('a fetch that is canceled leaves nothing behind and is told to nobody; one runs at a time', async () => {
   const { project } = await page(await withNotes());
   const told: Array<[number, number]> = [];
   const running = refused(project.tools.fetch(TOOL, 'program', { how: 'slow' }, (done, of) => told.push([done, of])));
   await until(() => told.length === 1, 'the fetch did not start');
   assert.match(await refused(project.tools.fetch(TOOL, 'program', { how: 'slow' })), /is running already/);
   await project.tools.cancelFetch(TOOL, 'program');
-  assert.match(await running, /cancelled/);
+  assert.match(await running, /canceled/);
   assert.equal(
     project.status.problems.some(problem => problem.message.includes('Download and install')),
     false,

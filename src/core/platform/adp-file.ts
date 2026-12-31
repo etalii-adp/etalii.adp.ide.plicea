@@ -8,7 +8,7 @@ export interface Box extends Place {
   width: number;
   height: number;
 }
-/* an element of a level: a folder with an .adp of its own, one file whose name, kind, icon and the colour of its icon
+/* an element of a level: a folder with an .adp of its own, one file whose name, kind, icon and the color of its icon
    are kept here, or one file that is an .adp of its own and holds them itself */
 export interface Entry {
   id: string;
@@ -33,7 +33,7 @@ export interface FlowLine {
   from: string;
   to: string;
 }
-/* a note on the canvas, by its own id: who added it and when, its colour, its box, and its text as Markdown. A note of
+/* a note on the canvas, by its own id: who added it and when, its color, its box, and its text as Markdown. A note of
    an element (of) is that element shown as a note in the place of its card: its text is the element's own file, and
    the line keeps none (text is empty then). */
 export interface NoteLine {
@@ -103,7 +103,7 @@ export interface Settings {
   name: string;
   kind: string;
   icon?: string;
-  /* the colour its icon is drawn in, where that is not the colour of its kind */
+  /* the color its icon is drawn in, where that is not the color of its kind */
   colour?: string;
   view?: View;
   showAllFiles?: boolean;
@@ -140,6 +140,6 @@ export interface DocumentIdentity {
   /* its kind as the file names it, with its version */
   kind: string;
   icon?: string | undefined;
-  /* the colour its icon is drawn in, where that is not the colour of its kind */
+  /* the color its icon is drawn in, where that is not the color of its kind */
   colour?: string | undefined;
 }

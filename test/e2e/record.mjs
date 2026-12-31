@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
-import { normalise, walk } from './walk.mjs';
+import { normalize, walk } from './walk.mjs';
 
 const [dist, out, backend] = process.argv.slice(2);
 const site = await serve(resolve(dist));
@@ -14,7 +14,7 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 900 
 const { trace, problems } = await walk(await context.newPage(), site.url, { backend });
 await browser.close();
 await site.close();
-const text = JSON.stringify(normalise(trace), null, 1);
+const text = JSON.stringify(normalize(trace), null, 1);
 const packed = { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_LGWIN]: 24 };
 await writeFile(out, out.endsWith('.br') ? brotliCompressSync(text, { params: packed }) : text);
 console.log(`${trace.length} steps, ${problems.length} problems`);

@@ -1,7 +1,7 @@
 /* What the agent is told of the structure of a project, and how it names an element and a relation. */
 import type { StructureDocument, StructureElement, StructureRelation } from '../document';
 import { namedIn, numberArg, textArg } from '../../../../../core/platform/service/agent-kit';
-import { type End, NOTE_COLOURS, calledOf, findingsOf, placeForNew } from '../operations';
+import { type End, NOTE_COLORS, calledOf, findingsOf, placeForNew } from '../operations';
 import { FIGURES, figureName, figureOf } from '../figures/figures';
 import { type StructureLanguage, isSourcePath } from '../language';
 import type { SourceDeclaration } from '../source';
@@ -55,11 +55,11 @@ export function visualArg(args: Args, name: string): string | undefined {
   }
   return value || undefined;
 }
-/* An argument of the agent that is a colour. */
-export function colourArg(args: Args): string | undefined {
+/* An argument of the agent that is a color. */
+export function colorArg(args: Args): string | undefined {
   const value = textArg(args, 'colour', true);
-  if (value && !(NOTE_COLOURS as readonly string[]).includes(value)) {
-    throw new Error(`colour is one of ${NOTE_COLOURS.join(', ')}.`);
+  if (value && !(NOTE_COLORS as readonly string[]).includes(value)) {
+    throw new Error(`color is one of ${NOTE_COLORS.join(', ')}.`);
   }
   return value || undefined;
 }
@@ -171,7 +171,7 @@ export const ELEMENT = {
   description: 'An element: its id, or what it is called where no other is called so.',
 } as const;
 export const VISUAL = { type: 'string', enum: VISUALS } as const;
-export const COLOUR = { type: 'string', enum: [...NOTE_COLOURS], description: 'The colour of the note.' } as const;
+export const COLOR = { type: 'string', enum: [...NOTE_COLORS], description: 'The color of the note.' } as const;
 export const X = {
   type: 'number',
   description: 'Its left edge; an element beside another needs about 280 between them.',

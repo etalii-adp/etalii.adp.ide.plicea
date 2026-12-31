@@ -2,7 +2,7 @@
 import type { VNode } from 'preact';
 import { daySaid } from '../../disk/days';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
-import { type Drawing, colourOf, hoursSaid } from '../drawing';
+import { type Drawing, colorOf, hoursSaid } from '../drawing';
 import { hitsOf } from './marks';
 
 export const Found = ({ of }: { of: Drawing }): VNode => {
@@ -16,7 +16,7 @@ export const Found = ({ of }: { of: Drawing }): VNode => {
           type="button"
           key={entry.id}
           class={`cal-hit${selecting.on(entry.id) ? ' on' : ''}`}
-          style={`--c:${colourOf(entry)}`}
+          style={`--c:${colorOf(entry)}`}
           data-hit={entry.id}
           onClick={() => {
             goTo(entry);

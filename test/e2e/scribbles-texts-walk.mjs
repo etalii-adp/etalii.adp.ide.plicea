@@ -2,7 +2,7 @@
    holds nothing. The online version and a clone make the same gestures, so they are written once: a label is typed where
    the surface is clicked, over two lines, and a memo in a box that is drawn, where what it says wraps; nothing is
    written while a text is typed, and leaving it is one command; every font, three sizes, every weight, italic, every
-   alignment and a colour are chosen after the text was typed; a text is typed into again by a double click, with the
+   alignment and a color are chosen after the text was typed; a text is typed into again by a double click, with the
    caret where it was clicked, and by Enter; a label that is left saying nothing is gone; a memo that is made
    narrower is as high as its text needs; a shape and a line carry a text of their own, which goes where they go; an
    eraser takes no text; and the page asks no other site for anything. Where the document is a file, read gives what
@@ -60,11 +60,11 @@ const WEIGHTS = [
 ];
 const ALIGNS = [
   ['left', 'Left', 'left'],
-  ['centre', 'Centre', 'center'],
+  ['centre', 'Center', 'center'],
   ['right', 'Right', 'right'],
 ];
 const TEXT_SIZES = ['10', '12', '14', '16', '20', '24', '32', '48', '64'];
-const WRITTEN = ['Font', 'Text size', 'Weight', 'Italic', 'Alignment', 'Colour', 'Colour value'];
+const WRITTEN = ['Font', 'Text size', 'Weight', 'Italic', 'Alignment', 'Color', 'Color value'];
 
 /* Walks writing texts on a scribble. */
 export async function writes(page, { read } = {}) {
@@ -144,11 +144,11 @@ export async function writes(page, { read } = {}) {
       },
       now => Object.entries(expected).every(([key, value]) => now[key] === value),
     ).then(() => textOf(id));
-  /* A colour of the palette as a row of the Properties shows it. The sheet is drawn anew when a look is chosen, and a
-     swatch that was taken out of the page meanwhile has no colour: it is asked until the one that shows answers. */
+  /* A color of the palette as a row of the Properties shows it. The sheet is drawn anew when a look is chosen, and a
+     swatch that was taken out of the page meanwhile has no color: it is asked until the one that shows answers. */
   const shade = (row, name) =>
     shows(
-      `the colour ${name} as the row "${row}" shows it`,
+      `the color ${name} as the row "${row}" shows it`,
       () =>
         field(page, row)
           .locator(`[data-sw="${name}"]`)
@@ -345,7 +345,7 @@ export async function writes(page, { read } = {}) {
     fail(`the line of the label is ${lines[0]}`);
   }
   await shows('the sheet of the label that is selected', () => sheetOf(page), 'Label Selected');
-  await shows('what a label has of a look', rows, ['Colour', 'Colour value', ...WRITTEN.slice(0, 5)]);
+  await shows('what a label has of a look', rows, ['Color', 'Color value', ...WRITTEN.slice(0, 5)]);
   await undo('Add label');
   await holds('the label is undone', 0);
   await redo('Add label');
@@ -353,7 +353,7 @@ export async function writes(page, { read } = {}) {
   await click(...LABEL);
   await selected('the label is clicked', 1);
 
-  /* ---- every font, three sizes, every weight, italic, every alignment and a colour, after it was typed (FR-033) ---- */
+  /* ---- every font, three sizes, every weight, italic, every alignment and a color, after it was typed (FR-033) ---- */
   for (const [font, , generic] of FONTS) {
     await field(page, 'Font').selectOption(font);
     const now = await written(`in the font ${font}`, label, { font });
@@ -381,8 +381,8 @@ export async function writes(page, { read } = {}) {
     await field(page, 'Alignment').selectOption(align);
     await written(`aligned ${align}`, label, { align: css });
   }
-  await field(page, 'Colour').locator('[data-sw="red"]').click();
-  const red = await shade('Colour', 'red');
+  await field(page, 'Color').locator('[data-sw="red"]').click();
+  const red = await shade('Color', 'red');
   await written('in red', label, {
     colour: red,
     font: 'hand',
@@ -398,13 +398,13 @@ export async function writes(page, { read } = {}) {
   /* each choice is one command */
   await undo('Change label');
   await shows(
-    'whether the label is red once its colour is undone',
+    'whether the label is red once its color is undone',
     async () => (await textOf(label))?.colour === red,
     false,
   );
-  await written('once the colour is undone', label, { slant: 'italic', align: 'right', weight: '700' });
+  await written('once the color is undone', label, { slant: 'italic', align: 'right', weight: '700' });
   await redo('Change label');
-  await written('once the colour is done again', label, { colour: red });
+  await written('once the color is done again', label, { colour: red });
 
   /* ---- typed into again: by a double click, with the caret where it was clicked, and by Enter (FR-034) ---- */
   const lies = (await textOf(label)).box;
@@ -543,8 +543,8 @@ export async function writes(page, { read } = {}) {
   await selected('a memo was typed', 1);
   await shows('the sheet of the memo that is selected', () => sheetOf(page), 'Memo Selected');
   await shows('what a memo has of a look', rows, [
-    'Colour',
-    'Colour value',
+    'Color',
+    'Color value',
     'Background',
     'Background value',
     ...WRITTEN.slice(0, 5),
@@ -557,7 +557,7 @@ export async function writes(page, { read } = {}) {
   if (read && lines.length !== 2) {
     fail(`the file has ${lines.length} lines after a memo was typed`);
   }
-  /* its background can be none, and is a colour again */
+  /* its background can be none, and is a color again */
   await field(page, 'Background').locator('[data-sw="none"]').click();
   await shows('the background of the memo that has none', async () => (await back()).fill, NONE);
   await field(page, 'Background').locator('[data-sw="green"]').click();
@@ -674,7 +674,7 @@ export async function writes(page, { read } = {}) {
     const [x, y, width, height] = await shapeBox();
     return [x + width / 2, y + height / 2];
   };
-  const centred = async what => {
+  const centered = async what => {
     const [is, expected] = [middle((await textOf(shape)).box), await about()];
     if (!near(is[0], expected[0], 1.5) || !near(is[1], expected[1], 1.5)) {
       fail(`the text of the shape ${what} has its middle at ${is} and the shape at ${expected}`);
@@ -683,7 +683,7 @@ export async function writes(page, { read } = {}) {
   if (!within) {
     fail('the shape shows no text');
   }
-  await centred('that was typed');
+  await centered('that was typed');
   lines = await lineIs(
     'a shape is typed into',
     shape,
@@ -694,16 +694,16 @@ export async function writes(page, { read } = {}) {
   await shows('what a shape that says something has of a look', rows, [
     'Stroke type',
     'Size',
-    'Colour',
-    'Colour value',
+    'Color',
+    'Color value',
     'Fill',
     'Fill value',
     ...WRITTEN.slice(0, 5),
-    'Text colour',
-    'Text colour value',
+    'Text color',
+    'Text color value',
   ]);
-  await field(page, 'Text colour').locator('[data-sw="blue"]').click();
-  const blue = await shade('Text colour', 'blue');
+  await field(page, 'Text color').locator('[data-sw="blue"]').click();
+  const blue = await shade('Text color', 'blue');
   await written('of the shape in blue', shape, { colour: blue });
   await field(page, 'Weight').selectOption('bold');
   await written('of the shape in bold', shape, { weight: '700' });
@@ -721,7 +721,7 @@ export async function writes(page, { read } = {}) {
     async () => middle((await textOf(shape)).box),
     now => near(now[0], was[0] + 30, 1) && near(now[1], was[1] - 20, 1),
   );
-  await centred('that was moved');
+  await centered('that was moved');
   await undo('Move shape');
   await shows(
     'where the text of the shape is once the move is undone',
@@ -748,7 +748,7 @@ export async function writes(page, { read } = {}) {
     const bare = await shows(
       'the line of the shape without a text',
       async () => linesOf(await read()).find(line => idOf(line) === shape),
-      line => !!line && !/, (text|weight|textColour): /.test(line),
+      line => !!line && !/, (text|weight|textColor): /.test(line),
       1000,
     );
     if (!bare) {

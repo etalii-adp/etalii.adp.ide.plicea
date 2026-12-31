@@ -1,7 +1,7 @@
 /* What a sheet of mathematics looks like: its cards on a plane (SheetPlane), each a chain of steps aligned on their
    relation sign with their reasons beside them, branch lines and frames; a card shown as a text where it is asked to;
    the caret, the selection and the completions of a \ typed over the formula being typed in. What is selected is marked
-   in the accent's colour, what is wrong underlined in red, and the definition and the uses of the name at the caret are
+   in the accent's color, what is wrong underlined in red, and the definition and the uses of the name at the caret are
    marked.
 
    While the sheet is shared with others (spec 102), their pointers and what they selected show on it, with the row of

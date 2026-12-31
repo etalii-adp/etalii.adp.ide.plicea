@@ -26,7 +26,7 @@ export const ERASED = 'Erase';
 
 export const SHAPED = 'Add shape';
 
-export const LABELLED = 'Add label';
+export const LABELED = 'Add label';
 
 export const MEMOED = 'Add memo';
 
@@ -92,7 +92,7 @@ export const WEIGHT_NAMES: Record<ScribblesWeight, string> = {
   bold: 'Bold',
 };
 
-export const ALIGN_NAMES: Record<ScribblesAlign, string> = { left: 'Left', centre: 'Centre', right: 'Right' };
+export const ALIGN_NAMES: Record<ScribblesAlign, string> = { left: 'Left', centre: 'Center', right: 'Right' };
 
 /* what a line that is selected alone says of its ends, by how many of them are on a shape */
 export const ATTACHED = ['Loose at both ends', 'On a shape at one end', 'Between two anchor points'] as const;

@@ -2,7 +2,7 @@
 import { type PropRow, type ToolHost, choice, typed } from '../../../../../../core/client/portal/tool/kit';
 import {
   ALIGNS,
-  COLOUR_VALUE,
+  COLOR_VALUE,
   DASHES,
   FONTS,
   LINE_ENDS,
@@ -25,29 +25,29 @@ import type { SharedLook } from '../../format/operations/looks-and-lines';
 import type { Look } from '../../format/operations/shapes';
 import { wayName } from '../ways';
 import { ALIGN_NAMES, DASH_NAMES, END_NAMES, FONT_NAMES, ROUTE_NAMES, WEIGHT_NAMES, named } from './words-of-scribbles';
-import { colourOf } from '../objects/letters';
+import { colorOf } from '../objects/letters';
 
-/* a colour that is typed as its value: told where it is one, and said how one is written where it is not */
+/* a color that is typed as its value: told where it is one, and said how one is written where it is not */
 const valued = (host: ToolHost, value: string, set: (colour: string) => void): void => {
   const colour = value.toLowerCase();
-  if (COLOUR_VALUE.test(colour)) {
+  if (COLOR_VALUE.test(colour)) {
     set(colour);
   } else {
     if (value) {
-      host.shell.toast('A colour value is written as #rrggbb, as #1a7f5c.');
+      host.shell.toast('A color value is written as #rrggbb, as #1a7f5c.');
     }
     host.shell.redraw({ view: false, sheet: true });
   }
 };
 
-/* what no fill is shown as among the colours of a fill: a square with a line through it */
+/* what no fill is shown as among the colors of a fill: a square with a line through it */
 const NO_FILL_SHOWN =
   'linear-gradient(to top right, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px))';
 
-/* The rows a look is shown and changed with: its pen type, its stroke type, its size, its colour, as one of the
+/* The rows a look is shown and changed with: its pen type, its stroke type, its size, its color, as one of the
    palette or as a value, the fill of a shape and the background of a memo, which is one of them or none, and of a
    text its font, the size of its letters, its weight, whether it is italic, its alignment and, where it is the text
-   of a shape or a line, its colour; of these the ones that what is shown has (has). What several objects do not have
+   of a shape or a line, its color; of these the ones that what is shown has (has). What several objects do not have
    the same has no value in look, and its row says that they differ. set is told what was chosen, a key at a time.
    Where everything that is shown is a text, what it is filled with is called its background. */
 export function lookRows(
@@ -166,10 +166,10 @@ export function lookRows(
     ],
     colour: () => [
       [
-        'Colour',
+        'Color',
         {
           swatch: look.colour ?? '',
-          swatches: PALETTE.map(name => [name, named(name), colourOf(name)] as const),
+          swatches: PALETTE.map(name => [name, named(name), colorOf(name)] as const),
           set: value => {
             set({ colour: value });
           },
@@ -178,10 +178,10 @@ export function lookRows(
         },
       ],
       [
-        'Colour value',
+        'Color value',
         {
           ...typed(
-            look.colour !== undefined && COLOUR_VALUE.test(look.colour) ? look.colour : '',
+            look.colour !== undefined && COLOR_VALUE.test(look.colour) ? look.colour : '',
             value => {
               valued(host, value, colour => {
                 set({ colour });
@@ -200,7 +200,7 @@ export function lookRows(
           swatch: look.fill ?? '',
           swatches: [
             [NO_FILL, `No ${fill.toLowerCase()}`, NO_FILL_SHOWN] as const,
-            ...PALETTE.map(name => [name, named(name), colourOf(name)] as const),
+            ...PALETTE.map(name => [name, named(name), colorOf(name)] as const),
           ],
           set: value => {
             set({ fill: value });
@@ -213,7 +213,7 @@ export function lookRows(
         `${fill} value`,
         {
           ...typed(
-            look.fill !== undefined && COLOUR_VALUE.test(look.fill) ? look.fill : '',
+            look.fill !== undefined && COLOR_VALUE.test(look.fill) ? look.fill : '',
             value => {
               valued(host, value, fill => {
                 set({ fill });
@@ -305,10 +305,10 @@ export function lookRows(
     ],
     textColour: () => [
       [
-        'Text colour',
+        'Text color',
         {
           swatch: look.textColour ?? '',
-          swatches: PALETTE.map(name => [name, named(name), colourOf(name)] as const),
+          swatches: PALETTE.map(name => [name, named(name), colorOf(name)] as const),
           set: value => {
             set({ textColour: value });
           },
@@ -317,10 +317,10 @@ export function lookRows(
         },
       ],
       [
-        'Text colour value',
+        'Text color value',
         {
           ...typed(
-            look.textColour !== undefined && COLOUR_VALUE.test(look.textColour) ? look.textColour : '',
+            look.textColour !== undefined && COLOR_VALUE.test(look.textColour) ? look.textColour : '',
             value => {
               valued(host, value, textColour => {
                 set({ textColour });

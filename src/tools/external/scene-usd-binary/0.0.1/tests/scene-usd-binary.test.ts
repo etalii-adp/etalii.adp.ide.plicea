@@ -31,7 +31,7 @@ test('a new scene is a package whose layer is a crate file, read with its prims 
   );
   assert.deepEqual(read.said, [
     ['Up axis', 'Y'],
-    ['Metres a unit', '1'],
+    ['Meters a unit', '1'],
     ['Default prim', 'Crate'],
     ['Says', 'A crate of a metre.'],
   ]);

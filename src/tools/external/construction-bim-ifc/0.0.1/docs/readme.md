@@ -18,7 +18,7 @@ A building information model that follows its parameters, kept in one IFC file: 
 - Read and change the measures of an element in the Properties: a number, or a formula that starts with `=`, as `=WallHeight - 0.4`.
 - Keep parameters of the project, each a number or a formula over others. Whatever names one follows it at once, how high a storey lies included.
 - Give elements a type, as "Outer wall": its measures are those of all its elements, until an element says its own.
-- Say what things are made of, with materials and their colours, and give an element any property, in property sets as `Pset_WallCommon`.
+- Say what things are made of, with materials and their colors, and give an element any property, in property sets as `Pset_WallCommon`.
 - Copy or move elements to another storey, duplicate them and remove them, with Undo and Redo for every step.
 - Save a model in the other form beside it: Save as ifcXML, or Save as IFC.
 - Open the file as text at any time. What you did not change is written back as it was, whichever program wrote it.
@@ -28,7 +28,7 @@ Whatever is wrong in the file is listed in the Problems on its line: an entity t
 
 ## In a formula
 
-A formula has numbers, the names of parameters, `+ - * / ^` and brackets, and the functions `min`, `max`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `sin`, `cos` and `tan`. `StoreyHeight` is how high the storey of the element is. Lengths are metres, whatever unit the file counts in, and angles are degrees.
+A formula has numbers, the names of parameters, `+ - * / ^` and brackets, and the functions `min`, `max`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `sin`, `cos` and `tan`. `StoreyHeight` is how high the storey of the element is. Lengths are meters, whatever unit the file counts in, and angles are degrees.
 
 Parameters and formulas are kept in property sets of the file, `Plicea_Parameters` of the project and `Plicea_Formulas` of an element, a type or a storey. Another program shows them as properties and sees the measures as they were last worked out.
 

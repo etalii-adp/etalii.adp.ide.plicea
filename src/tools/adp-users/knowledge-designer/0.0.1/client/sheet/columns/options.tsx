@@ -1,5 +1,5 @@
 /* The options of a property, and editing them. */
-import { COLOURS, type TableShown, menuUnder } from '../../parts';
+import { COLORS, type TableShown, menuUnder } from '../../parts';
 import { type Doc, PALETTE, type Property, useOptions } from '../columns';
 import type { VNode } from 'preact';
 import {
@@ -17,7 +17,7 @@ import { ico } from '../../../../../../ide/ide-symbols/0.0.1/client/public';
 /* ---- the options of a selection ---- */
 
 /* The panel of the options of a selection or a multiple selection: each option as its tag, which is pressed for
-   another colour, with its name, which is changed in its place, how many rows have it, and what deletes it, which
+   another color, with its name, which is changed in its place, how many rows have it, and what deletes it, which
    asks first where rows have it. An option is dragged to another place by its handle, or moved by its menu, and the
    last line adds one. */
 export const Options = (props: { shown: TableShown; doc: Doc; property: Property }): VNode => {
@@ -46,7 +46,7 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
   return (
     <div class="km-list">
       {options.map((option, i) => {
-        const colour = option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
+        const colour = option.colour && COLORS.includes(option.colour) ? option.colour : 'muted';
         const uses = usesOf(doc, property.id, option.id);
         return (
           <div key={option.id} class="fb-line km-opt" data-key={option.id} data-option={option.id}>
@@ -81,7 +81,7 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
             />
             <button
               class={'pill c-' + colour}
-              title="Give this option another colour"
+              title="Give this option another color"
               data-colour={option.id}
               onClick={event => {
                 menuUnder(
@@ -146,8 +146,8 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
             const field = event.currentTarget;
             const name = field.value;
             field.value = '';
-            /* a new option gets a colour by turns */
-            act(table => addOption(table, property.id, name, COLOURS[options.length % COLOURS.length]));
+            /* a new option gets a color by turns */
+            act(table => addOption(table, property.id, name, COLORS[options.length % COLORS.length]));
           }}
         />
       </div>

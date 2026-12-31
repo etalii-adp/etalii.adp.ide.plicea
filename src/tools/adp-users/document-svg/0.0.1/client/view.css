@@ -1,5 +1,5 @@
 /* What an SVG drawing draws inside the document area: its page, on white as most programs show a drawing whatever the
-   theme of the IDE, or on dark or checkered where a person chose that; and over it, in the accent's colour, what the
+   theme of the IDE, or on dark or checkered where a person chose that; and over it, in the accent's color, what the
    pointer works with. The drawing itself takes no style from here: it is drawn in a shadow of its own (paper.ts). */
 .svg-page {
   position: relative;
@@ -14,7 +14,7 @@
 .svg-page.ground-checkered {
   background: repeating-conic-gradient(#d9dce1 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
 }
-/* the drawing starts from nothing of the page: its letters and its colours are its own, as in a file opened alone */
+/* the drawing starts from nothing of the page: its letters and its colors are its own, as in a file opened alone */
 .svg-paper {
   all: initial;
   position: absolute;

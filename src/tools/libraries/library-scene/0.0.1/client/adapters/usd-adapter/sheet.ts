@@ -138,7 +138,7 @@ function stageSheet(layer: UsdLayer, sheets: Sheets<Box>): PropSheet {
               locked,
             ),
           ],
-          number('Metres a unit', 'metersPerUnit', { min: 0 }),
+          number('Meters a unit', 'metersPerUnit', { min: 0 }),
           [
             'Default prim',
             choice(

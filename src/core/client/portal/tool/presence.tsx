@@ -2,16 +2,16 @@
    avatar, the row of the participants at the bottom of a canvas with following, another's pointer with its name, and
    the frame of another's selection. The row is the same on every page that is shared, the canvas of a level as much as
    a drawing, a mind map or a causal loop diagram, and it lies over the document area: a tween between documents never
-   moves or fades it (Peter, 2026-12-07). A colour of an avatar is a token of both themes (tokens.css), by its name. */
+   moves or fades it (Peter, 2026-12-07). A color of an avatar is a token of both themes (tokens.css), by its name. */
 import type { VNode } from 'preact';
 import type { Collaborator, Presence } from '../../contract/contract';
 import { FIGURE_ICONS } from './figures';
 import { Steady } from './kit/surface.tsx';
-import { avatarColour, useSelectionFrame, usePresenceRow } from './presence';
+import { avatarColor, useSelectionFrame, usePresenceRow } from './presence';
 
-/* an avatar: its figure on a disc of its colour */
+/* an avatar: its figure on a disc of its color */
 export const Figure = ({ figure, colour, size = 22 }: { figure: string; colour: string; size?: number }): VNode => (
-  <span class="co-figure" data-figure={figure} style={`--av:${avatarColour(colour)};width:${size}px;height:${size}px`}>
+  <span class="co-figure" data-figure={figure} style={`--av:${avatarColor(colour)};width:${size}px;height:${size}px`}>
     <svg
       class="i"
       viewBox="0 0 16 16"
@@ -84,7 +84,7 @@ export const PointerMark = ({ who, k }: { who: Collaborator; k: number }): VNode
       class="co-pointer"
       data-id={who.id}
       transform={`translate(${who.pointer.x} ${who.pointer.y}) scale(${1 / k})`}
-      style={`--av:${avatarColour(who.colour)}`}
+      style={`--av:${avatarColor(who.colour)}`}
     >
       <path d="M0 0l0 15 4-4 3 6 2-1-3-6 6 0z" />
       <text x="14" y="24">
@@ -102,7 +102,7 @@ export const SelectionFrame = (props: {
   const { gap, who, box, k } = useSelectionFrame(props);
 
   return (
-    <g class="co-frame" data-id={who.id} style={`--av:${avatarColour(who.colour)}`}>
+    <g class="co-frame" data-id={who.id} style={`--av:${avatarColor(who.colour)}`}>
       <rect
         x={box.x - gap}
         y={box.y - gap}

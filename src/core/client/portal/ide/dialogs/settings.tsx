@@ -1,4 +1,4 @@
-/* The "Collaboration" section of the Settings dialog (spec 102, FR-044, research R11): the signalling relays, the STUN
+/* The "Collaboration" section of the Settings dialog (spec 102, FR-044, research R11): the signaling relays, the STUN
    servers and a TURN server a collaboration connects through. An empty field leaves the default in place, which it
    shows. The dialog itself, with its search, its pages and its levels, is drawn by src/core/client/portal/settings/. */
 import type { VNode } from 'preact';
@@ -7,7 +7,7 @@ import type { CollaborationShown } from './settings-shared';
 
 export const CollaborationSettings = (shown: CollaborationShown): VNode => (
   <div class="set-section" id="set-collaborate">
-    <label htmlFor="set-relays">Signalling relays, one per line</label>
+    <label htmlFor="set-relays">Signaling relays, one per line</label>
     <textarea class="in mono" id="set-relays" rows={3} placeholder={shown.defaults.relays} spellcheck={false}>
       {shown.relays}
     </textarea>

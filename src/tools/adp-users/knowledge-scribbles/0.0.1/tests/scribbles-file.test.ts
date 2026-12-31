@@ -251,8 +251,8 @@ const REFUSED: Array<[name: string, source: string, says: RegExp, by?: 'the read
     one(stroke.replace('points', 'size: 65, points')),
     /size is 65, and is at least 0.5 and at most 64/,
   ],
-  ['a colour that is none', one(stroke.replace('points', 'colour: mauve, points')), /colour is "mauve"/],
-  ['a colour value in capitals', one(stroke.replace('points', 'colour: "#AABBCC", points')), /colour is "#AABBCC"/],
+  ['a color that is none', one(stroke.replace('points', 'colour: mauve, points')), /colour is "mauve"/],
+  ['a color value in capitals', one(stroke.replace('points', 'colour: "#AABBCC", points')), /colour is "#AABBCC"/],
   ['a number where a text belongs', one(SHAPE.replace('"Ingest"', '12')), /text is not a text/],
   [
     'a stream that is no list of numbers',

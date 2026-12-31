@@ -30,7 +30,7 @@ import type { Step } from '../files/write';
 import { settingsPath } from '../../../disk/errors';
 import { present } from '../../../platform/present';
 import { flowsAfter } from '../../canvas/flows';
-import { FIRST_COLOUR, boxOf, changeOf, colourOf, textOf } from '../../canvas/notes';
+import { FIRST_COLOR, boxOf, changeOf, colorOf, textOf } from '../../canvas/notes';
 import { newShortGuid } from '../../../storage/ids';
 import { ignored } from '../../../log';
 
@@ -304,7 +304,7 @@ export function serveLevels(workspace: Workspace): void {
         ...(shown ? { of: shown.id } : {}),
         by: accountOf(workspace, call).name,
         at: new Date(workspace.clock.now()).toISOString(),
-        colour: colourOf(request.colour || FIRST_COLOUR),
+        colour: colorOf(request.colour || FIRST_COLOR),
         box: { x, y, width, height },
         text: shown ? '' : textOf(request.text),
       };
@@ -321,7 +321,7 @@ export function serveLevels(workspace: Workspace): void {
     noted(async (sheet, request, _call, disk) => {
       const note = noteOf(sheet, request.noteId);
       const box = request.box ? boxOf(request.box, note.box) : undefined;
-      const colour = request.colour === undefined ? undefined : colourOf(request.colour);
+      const colour = request.colour === undefined ? undefined : colorOf(request.colour);
       const words = request.text === undefined ? undefined : textOf(request.text);
       const shown = note.of ? await shownOf(disk, sheet, note.of, note.note) : null;
       const file = shown && words !== undefined ? await fileText(disk, shown) : null;

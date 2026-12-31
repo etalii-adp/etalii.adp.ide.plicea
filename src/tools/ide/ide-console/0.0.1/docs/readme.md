@@ -6,7 +6,7 @@ The Console window of the IDE: what every build, test run, installation, analysi
 
 ## What you can do
 
-- Follow what you build, test, install, analyse, run or debug as it is written, whichever tool does it. The window opens by itself when you start something.
+- Follow what you build, test, install, analyze, run or debug as it is written, whichever tool does it. The window opens by itself when you start something.
 - Keep several outputs next to each other. Everything you do to an item has a tab, such as "Atlas.Grid: Build" and "Atlas.Grid: Tests"; doing the same again takes its tab again.
 - See two outputs at once: choose Split and Move Right in the menu of a tab, and Unsplit to join them again.
 - Pin a tab to keep what it shows. The next run then gets a tab of its own.

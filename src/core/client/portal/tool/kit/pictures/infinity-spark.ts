@@ -185,7 +185,7 @@ export function useInfinitySpark({
       g.setTransform(pixels / SIDE, 0, 0, pixels / SIDE, 0, 0);
       return size / SIDE;
     };
-    /* the border first, under it, then the frame itself in the colour of its text */
+    /* the border first, under it, then the frame itself in the color of its text */
     const draw = (step: number, still: boolean): void => {
       const unit = scale();
       g.clearRect(0, 0, SIDE, SIDE);

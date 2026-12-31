@@ -246,7 +246,7 @@ export function sheetOf(doc: DeepReadonly<SvgBox>, element: string, sheets: Shee
 /* how several are lined up, each as something that is done */
 const ALIGNMENTS: ReadonlyArray<readonly [Alignment, string]> = [
   ['left', 'Align left'],
-  ['centre', 'Align centre'],
+  ['centre', 'Align center'],
   ['right', 'Align right'],
   ['top', 'Align top'],
   ['middle', 'Align middle'],

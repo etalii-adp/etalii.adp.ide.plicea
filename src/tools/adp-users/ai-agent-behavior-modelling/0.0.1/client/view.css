@@ -1,5 +1,5 @@
 /* What an agent behavior model draws inside the document area beside what the tools of knowledge management share
-   (ide/css/knowledge.css): each node in the shape of its kind, filled with a soft tint of its colour and framed in it,
+   (ide/css/knowledge.css): each node in the shape of its kind, filled with a soft tint of its color and framed in it,
    its keyword in small capitals over its label, as the standalone IDE draws them; an item without a keyword dashed. The
    lines from a parent to its children are thin, at right angles, with an arrow at the child. */
 .abm-diagram .abm-node {

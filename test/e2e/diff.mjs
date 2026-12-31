@@ -8,12 +8,12 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { brotliDecompressSync } from 'node:zlib';
 import { explained, forSystem } from './allowed.mjs';
-import { inWords, normalise } from './walk.mjs';
+import { inWords, normalize } from './walk.mjs';
 
 const [a, b, show = '12'] = process.argv.slice(2);
 const text = async f =>
   f.endsWith('.br') ? brotliDecompressSync(await readFile(f)).toString('utf8') : readFile(f, 'utf8');
-const load = async f => normalise(JSON.parse(await text(f)));
+const load = async f => normalize(JSON.parse(await text(f)));
 const rules = join(dirname(a), 'allowed.json');
 const allowed = forSystem(existsSync(rules) ? JSON.parse(await readFile(rules, 'utf8')) : [], process.platform);
 const found = explained(allowed, await load(a), await load(b));

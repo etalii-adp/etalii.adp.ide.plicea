@@ -1,5 +1,5 @@
 /* A Sankey diagram as a shared document (spec 102, applied to the Sankey diagram): each node and each flow an object of
-   its own, known by its id, and the keys of the whole diagram (its version, format, whose colour a flow takes and its
+   its own, known by its id, and the keys of the whole diagram (its version, format, whose color a flow takes and its
    thickness) one object more, so that a change is the nodes and flows it adds, changes or takes away, and two
    participants that change the values of two flows at once change two objects. Each node and flow keeps its place in
    its list by a number (collaborate's order), so that a node added by one person and a node added by another both stay,

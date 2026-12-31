@@ -11,22 +11,11 @@ import {
   moveButton,
   wheelTurn,
 } from '../../../../../core/client/portal/tool/kit';
-import {
-  BARS,
-  COLOURED,
-  type HistoryView,
-  LEGEND,
-  type Look,
-  PLACES,
-  RESTS,
-  legendOf,
-  lookOf,
-  sheetOf,
-} from './opened';
+import { BARS, COLORED, type HistoryView, LEGEND, type Look, PLACES, RESTS, legendOf, lookOf, sheetOf } from './opened';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Player } from './player';
 import {
-  type ColouredBy,
+  type ColoredBy,
   type Commit,
   type Course,
   type SizedFile,
@@ -112,8 +101,8 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
     now?.look(mode);
     keep({ mode });
   };
-  const colourBy = (by: ColouredBy): void => {
-    now?.colourBy(by);
+  const colorBy = (by: ColoredBy): void => {
+    now?.colorBy(by);
     keep({ by });
   };
   const goTo = (place: number): void => {
@@ -235,11 +224,11 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
         },
       })),
       '-',
-      ...COLOURED.map(({ by, does }) => ({
+      ...COLORED.map(({ by, does }) => ({
         label: does,
         checked: now.by === by,
         action: () => {
-          colourBy(by);
+          colorBy(by);
         },
       })),
       '-',
@@ -340,7 +329,7 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
       }
     },
     look,
-    colourBy,
+    colorBy,
     only: group => {
       if (now) {
         now.only = group;

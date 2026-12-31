@@ -1,16 +1,5 @@
 /* What the Git window shows of the commit that is chosen, and the keys of its list. */
-import {
-  ALL,
-  DAYS,
-  type Listed,
-  OWN,
-  ROOT_COLOURS,
-  closesFolder,
-  mine,
-  opensFolder,
-  refRows,
-  sizes,
-} from '../ref-rows';
+import { ALL, DAYS, type Listed, OWN, ROOT_COLORS, closesFolder, mine, opensFolder, refRows, sizes } from '../ref-rows';
 import { fileDiff, fileMenu, gitWindow, readDetails, shownOf } from './git-shared';
 import { $, type Commit, clamp, draw, follow } from '../../../../../../../core/client/portal/tool/kit';
 import { EVERY_ROOT, act, body, byId, copy, linkedRepos, menu, menuAt, openDoc, project, storage } from '../../reach';
@@ -85,7 +74,7 @@ export function fillGitChosen(
             ? {
                 root: {
                   name: git.linked.find(one => one.id === commit.root)?.name ?? OWN,
-                  colour: `var(--${ROOT_COLOURS[Math.max(0, roots.indexOf(commit.root)) % ROOT_COLOURS.length]})`,
+                  colour: `var(--${ROOT_COLORS[Math.max(0, roots.indexOf(commit.root)) % ROOT_COLORS.length]})`,
                   named: gitWindow.rootsNamed,
                   letters,
                 },

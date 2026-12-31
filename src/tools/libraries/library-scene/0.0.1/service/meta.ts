@@ -28,9 +28,9 @@ export const usdMeta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'changes', repeatable: true },
     examples: [{ prim: '/World/Ball', type: 'double', name: 'radius', value: '0.75' }],
   },
-  set_look: { title: 'Set the colour or the material of a prim', effect: { does: 'changes', repeatable: true } },
+  set_look: { title: 'Set the color or the material of a prim', effect: { does: 'changes', repeatable: true } },
   set_material_picture: {
-    title: 'Give a material a picture for its colour',
+    title: 'Give a material a picture for its color',
     effect: { does: 'changes', repeatable: true },
     examples: [{ material: '/World/Looks/Gravel', file: './textures/gravel.png' }],
   },

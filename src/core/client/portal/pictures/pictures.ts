@@ -1,16 +1,16 @@
-/* The pictures of the point cloud and their colours, as the start page shows them and the About dialog shows them again
+/* The pictures of the point cloud and their colors, as the start page shows them and the About dialog shows them again
    as Plicea's picture: what was scattered, one structure, and a person and a machine working together. */
 import { makeCloud, type Cloud, type Rgb } from './cloud';
 import { shapeHandshake, shapeSilos, shapeStructure, type Stroke } from './shapes';
 
-/* each picture with the colour of the theme it is drawn in */
+/* each picture with the color of the theme it is drawn in */
 export const PICTURES: ReadonlyArray<[colour: string, picture: Stroke[]]> = [
   ['--muted', shapeSilos()],
   ['--blue', shapeStructure()],
   ['--green', shapeHandshake()],
 ];
 
-/* the cloud takes its colours from the theme, so it follows dark and light */
+/* the cloud takes its colors from the theme, so it follows dark and light */
 const rgbOf = (name: string): Rgb => {
   const h = getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace('#', '');
   return h.length === 3

@@ -22,7 +22,7 @@ import {
   CANVAS_LEFT_DRAG,
   CANVAS_MOVE_BUTTON,
   CANVAS_WHEEL,
-  levelledValueRefused,
+  leveledValueRefused,
 } from '../../src/core/storage/rules';
 import { standIn } from '../support/stand-in';
 
@@ -83,15 +83,15 @@ test('the wheel: the tool’s own gesture on Ctrl where it zooms, and on Alt whe
 });
 
 test('a value of a canvas setting is one of its choices, as the program checks it before a level keeps it', () => {
-  assert.equal(levelledValueRefused(CANVAS_LEFT_DRAG, 'frame'), '');
-  assert.equal(levelledValueRefused(CANVAS_LEFT_DRAG, 'move'), '');
-  assert.equal(levelledValueRefused(CANVAS_MOVE_BUTTON, 'right'), '');
-  assert.equal(levelledValueRefused(CANVAS_WHEEL, 'zoom'), '');
-  assert.equal(levelledValueRefused(CANVAS_ADDS, 'shift'), '');
-  assert.notEqual(levelledValueRefused(CANVAS_LEFT_DRAG, 'pan'), '');
-  assert.notEqual(levelledValueRefused(CANVAS_MOVE_BUTTON, 2), '');
-  assert.notEqual(levelledValueRefused(CANVAS_WHEEL, true), '');
-  assert.notEqual(levelledValueRefused(CANVAS_ADDS, 'alt'), '');
+  assert.equal(leveledValueRefused(CANVAS_LEFT_DRAG, 'frame'), '');
+  assert.equal(leveledValueRefused(CANVAS_LEFT_DRAG, 'move'), '');
+  assert.equal(leveledValueRefused(CANVAS_MOVE_BUTTON, 'right'), '');
+  assert.equal(leveledValueRefused(CANVAS_WHEEL, 'zoom'), '');
+  assert.equal(leveledValueRefused(CANVAS_ADDS, 'shift'), '');
+  assert.notEqual(leveledValueRefused(CANVAS_LEFT_DRAG, 'pan'), '');
+  assert.notEqual(leveledValueRefused(CANVAS_MOVE_BUTTON, 2), '');
+  assert.notEqual(leveledValueRefused(CANVAS_WHEEL, true), '');
+  assert.notEqual(leveledValueRefused(CANVAS_ADDS, 'alt'), '');
 });
 
 const files = (folder: string, kind = /\.(ts|tsx)$/): string[] =>

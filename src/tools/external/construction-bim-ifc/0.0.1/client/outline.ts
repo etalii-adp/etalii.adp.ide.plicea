@@ -4,7 +4,7 @@ import { elementsOf, storeysOf, type Element } from '../format/elements';
 import { formulasOf, parametersOf } from '../format/shapes/formulas';
 import type { Model } from '../format/model';
 import { lookOfMaterial } from '../format/shapes/shapes';
-import { colourSaid, metres, nameOf, typesOf, typeWords } from '../format/words';
+import { colorSaid, metres, nameOf, typesOf, typeWords } from '../format/words';
 import { parameterKey } from './working';
 
 export interface Row {
@@ -124,7 +124,7 @@ export function sectionsOf(model: Model): Section[] {
     {
       id: 'materials',
       label: 'Materials',
-      none: 'A material says what things are made of, and the colour they have. Add one from the Toolbox.',
+      none: 'A material says what things are made of, and the color they have. Add one from the Toolbox.',
       rows: model.all('IfcMaterial').map(one => {
         const look = lookOfMaterial(model, one);
         return {
@@ -132,7 +132,7 @@ export function sectionsOf(model: Model): Section[] {
           depth: 0,
           icon: 'palette',
           name: nameOf(model, one),
-          ...(look ? { colour: colourSaid(look), note: colourSaid(look) } : {}),
+          ...(look ? { colour: colorSaid(look), note: colorSaid(look) } : {}),
         };
       }),
     },

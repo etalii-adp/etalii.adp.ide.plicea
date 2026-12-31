@@ -16,7 +16,7 @@ export interface StickyBox {
   readonly height: number;
 }
 
-/* A note as it shows now: its id, colour, author and when it was added (addedAt, when, whenInFull); box is where it is
+/* A note as it shows now: its id, color, author and when it was added (addedAt, when, whenInFull); box is where it is
    and how large, which differs from the note's own while it is moved; draft is its text as far as it was typed, while
    it is edited; text is what it says and lines that text as read, coming while that is on its way; locked is a note
    that cannot be changed, and fileLocked one whose text cannot be typed in. A note that shows something else in the

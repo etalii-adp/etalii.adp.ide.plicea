@@ -135,7 +135,7 @@ export abstract class ValueReader extends WordReader {
       }
     }
   }
-  /* { string colour = "red"; dictionary more = { … } }, and the time samples { 0: (0, 0, 0), 24: (1, 0, 0) } */
+  /* { string color = "red"; dictionary more = { … } }, and the time samples { 0: (0, 0, 0), 24: (1, 0, 0) } */
   private dictionary(): UsdDictionary {
     this.at++;
     const dictionary: Record<string, UsdValue> = {};

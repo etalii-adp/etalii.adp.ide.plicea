@@ -1,4 +1,4 @@
-/* The agent's functions for where an item stands on a canvas, its file and its colours. */
+/* The agent's functions for where an item stands on a canvas, its file and its colors. */
 import type { AgentTool } from '../../function';
 import { ITEM, LEVEL, maybeWords, words } from '../hierarchy-arguments';
 import { Refused } from '../../../../../storage/backend';
@@ -10,14 +10,14 @@ import type { HierarchyItemFunctionsParts } from './hierarchy-items';
 
 /** What the rest of it takes of this. */
 export interface HierarchyPlaceFunctionsParts {
-  readonly COLOUR: { readonly type: 'string'; readonly description: 'Its colour.'; readonly enum: string[] };
+  readonly COLOR: { readonly type: 'string'; readonly description: 'Its color.'; readonly enum: string[] };
   readonly readCanvas: AgentTool;
   readonly placeItem: AgentTool;
   readonly renameFile: AgentTool;
   readonly addFile: AgentTool;
 }
 
-/** The agent's functions for where an item stands on a canvas, its file and its colours. */
+/** The agent's functions for where an item stands on a canvas, its file and its colors. */
 export function hierarchyPlaceFunctions(
   nextCall: () => Call,
   { nodeOf, levelOf, disk, server, projectId, labelOf, canvasOf }: HierarchyItemFunctionsParts,
@@ -144,7 +144,7 @@ export function hierarchyPlaceFunctions(
       };
     },
   };
-  const colours = present(options()['note-colours'], "options()['note-colours']");
-  const COLOUR = { type: 'string', description: 'Its colour.', enum: colours } as const;
-  return { COLOUR, readCanvas, placeItem, renameFile, addFile };
+  const colours = present(options()['note-colors'], "options()['note-colors']");
+  const COLOR = { type: 'string', description: 'Its color.', enum: colours } as const;
+  return { COLOR, readCanvas, placeItem, renameFile, addFile };
 }

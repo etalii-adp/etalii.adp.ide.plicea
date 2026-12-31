@@ -106,7 +106,7 @@ test("a table's file reads as what identifies the table and everything in it, ea
 
 test('a file in the one form that is read and written again is the same text, byte for byte', () => {
   assert.equal(again(EXAMPLE), EXAMPLE);
-  /* with everything a table can hold: an icon and its colour, the view it was left in, lines of comment, every type
+  /* with everything a table can hold: an icon and its color, the view it was left in, lines of comment, every type
      and every key */
   const full =
     '# The risks of the strategy.\n# Kept by hand.\n' +
@@ -448,7 +448,7 @@ test('a table without a title, a view or a row is written and read: what it lack
   assert.equal(again(HEAD), bare);
 });
 
-test("a table's file is given the id, name, kind, icon and colour the table has now, and nothing else of it changes", () => {
+test("a table's file is given the id, name, kind, icon and color the table has now, and nothing else of it changes", () => {
   const stamped = stampTable(EXAMPLE, { id: 'other', name: 'Threats', kind: KIND, icon: 'flame', colour: 'red' });
   assert.equal(stamped, EXAMPLE.replace(HEAD, `id: other\nname: "Threats"\nkind: ${KIND}\nicon: flame\ncolour: red\n`));
   assert.equal(stampTable(stamped, { id: ID, name: 'Risks', kind: KIND }), EXAMPLE);

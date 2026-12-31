@@ -1,4 +1,4 @@
-/* The types a composition begins at and what each takes: a part of the C# program of analyser.ts. */
+/* The types a composition begins at and what each takes: a part of the C# program of analyzer.ts. */
 export const TYPES = String.raw`
     private void Roots(bool focused)
     {

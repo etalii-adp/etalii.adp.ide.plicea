@@ -21,7 +21,7 @@ export const TYPESCRIPT: Installable = {
   name: 'TypeScript',
   publisher: 'Microsoft',
   version: VERSION,
-  licence: 'Apache-2.0',
+  license: 'Apache-2.0',
   from: 'https://www.typescriptlang.org/download/',
   systems: {
     'linux-x64': packed('linux-x64', 11_185_715, 'aebf2043dea481bfe914e5c5243c3cd988ab3b390a412340de0f96583938e866'),

@@ -1,4 +1,4 @@
-/* What a PDF document draws inside the document area. Every colour is one of the IDE's own, by its name, but the paper,
+/* What a PDF document draws inside the document area. Every color is one of the IDE's own, by its name, but the paper,
    which is white whatever the theme, as the file is printed on it, and what is laid over it. */
 .pd {
   display: flex;
@@ -113,7 +113,7 @@
   border-radius: 3px;
   background: var(--page);
 }
-/* its colour is on the paper, not on the theme's background */
+/* its color is on the paper, not on the theme's background */
 .pd-link .ilk.ilk {
   margin-left: 0;
   color: #1f5fbf;

@@ -1,6 +1,6 @@
 /* The editors of a view: its filters, its order and its groups. */
 import { type DeepReadonly, Dropdown } from '../../../../../../core/client/portal/tool/kit';
-import { COLOURS, type Of, menuUnder, signOf } from '../parts';
+import { COLORS, type Of, menuUnder, signOf } from '../parts';
 import type { TableFilter } from '../../document';
 import type { VNode } from 'preact';
 import { useConditions, useGroups, useSorts } from '../opened';
@@ -216,7 +216,7 @@ export const Sorts = (props: Of): VNode => {
 /* what a group is called: an option as its tag, the rows without a value by what they have none of */
 export const GroupLabel = ({ group, by }: { group: TableGroup; by: Property | undefined }): VNode =>
   group.tag ? (
-    <span class={'pill c-' + (group.colour && COLOURS.includes(group.colour) ? group.colour : 'muted')}>
+    <span class={'pill c-' + (group.colour && COLORS.includes(group.colour) ? group.colour : 'muted')}>
       {group.label}
     </span>
   ) : group.key === NO_VALUE && !group.label ? (

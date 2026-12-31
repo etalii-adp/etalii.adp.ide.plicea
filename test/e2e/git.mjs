@@ -40,7 +40,7 @@ async function atlas(another, errors, before = () => Promise.resolve()) {
 }
 /* The marks of a local branch beside the log that say how many commits it has to take in and to push, in both themes,
    each beside the title bar's mark of the same way (the arrow of "Update Project" or of "Push"): the shape of its
-   arrow, its colour and its count. The Git tool window shows while they are read, and the Commit part after. */
+   arrow, its color and its count. The Git tool window shows while they are read, and the Commit part after. */
 async function syncMarks(page, branch) {
   await part(page, 'git');
   const mark = way => page.locator(`#g-br [data-b="${branch}"] .g-${way}`);
@@ -89,7 +89,7 @@ const part = async (page, id) => {
   }
 };
 /* the rows of the Commit part in their order: a changelist by its name and how many files it has, an item by its
-   name, and a file by its name, the colour of its state and whether it is ticked */
+   name, and a file by its name, the color of its state and whether it is ticked */
 const shown = page =>
   commit(page)
     .locator('.cm-l, .cm-g, .cm-f')
@@ -105,8 +105,8 @@ const shown = page =>
         return `    [${one.querySelector('input').checked ? 'x' : ' '}] ${name.textContent} ${name.className.replace(/.* v/, '')}`;
       }),
     );
-/* the rows of the Shelf tab in their order: a shelved change by its name and what is said of it in grey, a file by
-   its name, the colour of its state and its folder, and what is under "Recently Deleted" further in */
+/* the rows of the Shelf tab in their order: a shelved change by its name and what is said of it in gray, a file by
+   its name, the color of its state and its folder, and what is under "Recently Deleted" further in */
 const shelf = page =>
   commit(page)
     .locator('.sf-s, .sf-d, .sf-f')
@@ -216,7 +216,7 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
       ],
       'the changes somebody made beside the IDE, of which none is ticked',
     );
-    /* the name of a changed item has the colour of its state in the Explorer as well */
+    /* the name of a changed item has the color of its state in the Explorer as well */
     await part(page, 'explorer');
     await expand(page, 'Atlas Platform');
     await expand(page, 'Documentation');
@@ -643,7 +643,7 @@ await test('the shelf sets changes aside and brings them back, whole or file by 
   }
 });
 
-/* the commits "Update Info" lists, and the files beside them: each by its name, the colour of its state and its
+/* the commits "Update Info" lists, and the files beside them: each by its name, the color of its state and its
    folder */
 const cameIn = page =>
   page.locator('#g-up-rows .g-row').evaluateAll(rows => rows.map(one => one.querySelector('.msg').textContent));
@@ -700,7 +700,7 @@ await test('"Update Project" asks how, takes in what the remote has with the loc
     await page.click('#w-fetch');
     await said(page).filter({ hasText: 'Fetched. origin/main has 2 commits to take in.' }).waitFor();
     equal((await page.locator('#w-pull').textContent()).trim(), '2', 'what the arrow of the update says');
-    /* beside the log, the branch says it with the same arrow in the same colour, in both themes */
+    /* beside the log, the branch says it with the same arrow in the same color, in both themes */
     for (const [theme, marks] of Object.entries(await syncMarks(page, 'main'))) {
       equal(marks.behind, { ...marks.update, count: '2' }, `the mark of main's commits to take in, ${theme}`);
       equal(marks.ahead, null, `a mark of main's commits to push, ${theme}`);
@@ -829,7 +829,7 @@ await test('"Update Project" asks how, takes in what the remote has with the loc
 });
 
 /* What "Push Commits" lists: the line of the branch and where it goes, the commits under it, and beside them the
-   folders with how many files each holds and their files, each by its name and the colour of its state. */
+   folders with how many files each holds and their files, each by its name and the color of its state. */
 const going = async page => ({
   line: (await page.locator('.push-l').textContent()).replace(/\s+/g, ' ').trim(),
   commits: await page.locator('.push-r').allTextContents(),
@@ -919,7 +919,7 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     await add(clone, SQL, '\n-- again\n');
     clone.git('commit', '--quiet', '-m', 'Again', '--', SQL);
     await ahead(1);
-    /* beside the log, the branch says it with the same arrow in the same colour, in both themes */
+    /* beside the log, the branch says it with the same arrow in the same color, in both themes */
     for (const [theme, marks] of Object.entries(await syncMarks(page, 'main'))) {
       equal(marks.ahead, { ...marks.push, count: '1' }, `the mark of main's commits to push, ${theme}`);
       equal(marks.behind, null, `a mark of main's commits to take in, ${theme}`);
@@ -1589,7 +1589,7 @@ const fromCommit = async (page, subject, name) => {
 };
 /* The branches beside the log, as far as "Linked repositories": a heading, a folder with a slash behind its name, and
    a branch or a tag as far in as its folders are, with an arrow before the one the log is kept to and behind it what
-   is said of it in grey. */
+   is said of it in gray. */
 const beside = page =>
   page.locator('#g-br').evaluate(list => {
     const rows = [];
@@ -2206,8 +2206,8 @@ await test('the difference of a file is a tab of the editor, side by side and un
       { sides: [head, 'Current version'], count: '3 differences', lines: side },
       'a difference side by side',
     );
-    /* a changed line is blue, an added one green and a deleted one grey */
-    const colourOf = (kind, token) =>
+    /* a changed line is blue, an added one green and a deleted one gray */
+    const colorOf = (kind, token) =>
       page.evaluate(
         ([kind, token]) => {
           const probe = document.body.appendChild(document.createElement('i'));
@@ -2222,7 +2222,7 @@ await test('the difference of a file is a tab of the editor, side by side and un
       ['changed', 'blue'],
       ['added', 'green'],
     ]) {
-      assert(await colourOf(kind, token), `a line that is ${kind} is ${token}`);
+      assert(await colorOf(kind, token), `a line that is ${kind} is ${token}`);
     }
     /* the arrows go to the next difference and to the one before it, round and round */
     const at = async () => (await difference(page)).lines.filter(line => line.endsWith(' <'));
@@ -3026,8 +3026,8 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     await page.click('#mg-cancel');
     await confirm(page);
     assert((await tabShown(page)) !== 'Merge: release-notes.md', 'The tab of a merge stays after "Cancel".');
-    assert((await text(clone, NOTE)).includes('<<<<<<<'), 'A merge that was cancelled wrote the file.');
-    await conflicted(page, 1, 'the files in conflict the Problems part names after a cancelled merge');
+    assert((await text(clone, NOTE)).includes('<<<<<<<'), 'A merge that was canceled wrote the file.');
+    await conflicted(page, 1, 'the files in conflict the Problems part names after a canceled merge');
 
     /* "Abort Merge" asks first, and gives the merge up: everything is as it was before it */
     await fromGitMenu(page, 'Abort Merge');
@@ -3102,7 +3102,7 @@ function terminal(clone) {
   };
 }
 /* What the IDE shows of the same. The title bar: the branch, what its two arrows count, and what the repository is in
-   the middle of. The Commit part: its files, each with the letter of its colour. The Branches popup: the branches
+   the middle of. The Commit part: its files, each with the letter of its color. The Branches popup: the branches
    under "Local", each with its star and its arrows. The log: its commits, and on them the labels of the branches,
    which say where each branch is. */
 async function inTheIde(page) {

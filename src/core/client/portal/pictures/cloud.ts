@@ -5,8 +5,8 @@ import type { Stroke } from './shapes';
 import { nth, present } from '../../../platform/present';
 
 export type Rgb = number[];
-/* one colour per picture, and the accent one point in nine takes */
-export interface CloudColours {
+/* one color per picture, and the accent one point in nine takes */
+export interface CloudColors {
   views: Rgb[];
   accent: Rgb;
 }
@@ -71,17 +71,17 @@ function cloudPoints(strokes: Stroke[], n: number): Float32Array {
   return out;
 }
 
-/* colours that were read from a style sheet that has arrived: three numbers each */
-const known = (c: CloudColours): boolean =>
+/* colors that were read from a style sheet that has arrived: three numbers each */
+const known = (c: CloudColors): boolean =>
   [...c.views, c.accent].every(rgb => rgb.length === 3 && rgb.every(Number.isFinite));
 
-/* draws pictures[0] on the canvas and keeps it moving. colours() is asked again whenever the theme changes, and once a
-   second besides: a browser may run this before the style sheets are in, on a first visit, and then the colours are not
+/* draws pictures[0] on the canvas and keeps it moving. colors() is asked again whenever the theme changes, and once a
+   second besides: a browser may run this before the style sheets are in, on a first visit, and then the colors are not
    there yet and the canvas has no place. Nothing is drawn or sized until they are. */
 export function makeCloud(
   canvas: HTMLCanvasElement,
   pictures: Stroke[][],
-  colours: () => CloudColours,
+  colours: () => CloudColors,
   /* how long a picture stays in front before the cloud turns by itself, in milliseconds */
   hold = 3200,
   /* how many points: fewer for a small cloud, whose points would otherwise run together */
@@ -168,7 +168,7 @@ export function makeCloud(
     context.setTransform(d, 0, 0, d, 0, 0);
     U = Math.min(W / 3.7, H / 2.25);
   }
-  /* asks for the colours again, and takes them when the style sheet gave them */
+  /* asks for the colors again, and takes them when the style sheet gave them */
   function look(): void {
     const c = colours();
     if (!known(c)) {
@@ -229,7 +229,7 @@ export function makeCloud(
       return;
     }
     context.clearRect(0, 0, W, H);
-    /* most points take the picture's colour, one in nine the accent */
+    /* most points take the picture's color, one in nine the accent */
     const paint = [mix(nth(col.views, at), nth(col.views, to), e), mix(col.accent, col.accent, 0)];
     for (let band = 0; band < 3; band++) {
       for (let t = 0; t < 2; t++) {

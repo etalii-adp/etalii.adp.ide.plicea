@@ -154,7 +154,7 @@
   background: none;
   cursor: pointer;
 }
-/* what is behind the moment in the accent's colour, and what comes yet in that of a control */
+/* what is behind the moment in the accent's color, and what comes yet in that of a control */
 .gh-time input::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 3px;

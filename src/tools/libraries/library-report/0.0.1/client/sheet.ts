@@ -8,7 +8,7 @@ import {
   sought,
   typed,
 } from '../../../../../core/client/portal/tool/kit';
-import { colourRows, withColumn } from './properties';
+import { colorRows, withColumn } from './properties';
 import { chartNow, inList, tableNow } from './follow';
 import { asKind, dataOf, newChart } from '../format/compose';
 import { CHART_KINDS, type ChartKind, SLOTS, type Slot, kindSaid } from '../chart/kinds';
@@ -80,7 +80,7 @@ export class Sheet extends SheetText {
           ),
           ...(form === 'parts'
             ? []
-            : colourRows('Colour', one.colour ?? '', false, locked, value => {
+            : colorRows('Color', one.colour ?? '', false, locked, value => {
                 this.run(several(at, ({ colour: _, ...rest }) => (value ? { ...rest, colour: value } : rest)));
               })),
           ...(chart.series.length > 1 && !locked

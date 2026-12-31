@@ -29,7 +29,7 @@ export interface Deployment {
   toolProcesses: boolean;
 }
 
-/* the signalling relays, STUN servers and TURN server of a collaboration: the TURN server with a name and credential
+/* the signaling relays, STUN servers and TURN server of a collaboration: the TURN server with a name and credential
    that hold until they are changed, or with the secret it shares with the program, from which a credential that
    holds for TURN_HOURS is made for each person who signs in (the second architecture review, recommendation 3) */
 export interface Collaborating {
@@ -145,7 +145,7 @@ export function deploymentOf(env: Record<string, string | undefined>): Deploymen
   return publicUrl ? { ...deployment, publicUrl } : deployment;
 }
 
-/* What a collaboration connects through, from the environment: ADP_COLLABORATE_RELAYS the signalling relays (wss://
+/* What a collaboration connects through, from the environment: ADP_COLLABORATE_RELAYS the signaling relays (wss://
    addresses), ADP_COLLABORATE_STUN the STUN servers (stun: addresses), each separated by commas, and
    ADP_COLLABORATE_TURN one TURN server as its address, the name and the credential, separated by spaces. */
 function collaboratingOf(env: Record<string, string | undefined>): Collaborating | { error: string } {

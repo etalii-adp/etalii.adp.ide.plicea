@@ -30,7 +30,7 @@ export type HierarchySurfaceLabelLook = 'tag' | 'badge' | 'status';
 
 /**
  * How a label of many values is changed: a field below the title that searches the label's list, picks and creates, and
- * the list's editor, where a member is renamed, recoloured, put in its place and deleted. Each gesture sends one
+ * the list's editor, where a member is renamed, recolored, put in its place and deleted. Each gesture sends one
  * operation of the specification; an add or a remove names the node, the others the member of the list.
  */
 export interface HierarchySurfaceLabelEdit {
@@ -41,14 +41,14 @@ export interface HierarchySurfaceLabelEdit {
     remove: string;
     /** A member renamed, and every node that carries it with it; its param is the name. */
     rename: string;
-    /** A member's colour; its param is the colour. */
+    /** A member's color; its param is the color. */
     recolour: string;
     /** A member put after another, or first without one; its param is the member it goes after. */
     move: string;
     /** A member deleted, and taken from every node that carries it, asked first as `deletion` says. */
     delete: string;
   };
-  /** The names of the params: a value's name, a member's colour, and the member a moved one goes after. */
+  /** The names of the params: a value's name, a member's color, and the member a moved one goes after. */
   params: { name: string; colour: string; after: string };
   /** What the field and the list say: the list's name, and the words of an add and a remove. */
   words: { list: string; add: string; remove: string };
@@ -67,7 +67,7 @@ export interface HierarchySurfaceLabelPick {
     set: string;
     /** The node's value taken off. */
     clear: string;
-    /** A new member of the list; its params are the name and the colour. */
+    /** A new member of the list; its params are the name and the color. */
     add: string;
     rename: string;
     recolour: string;
@@ -75,7 +75,7 @@ export interface HierarchySurfaceLabelPick {
     /** A member deleted, and cleared from every node that carries it, asked first as `deletion` says. */
     delete: string;
   };
-  /** The names of the params: the picked value, a member's name and colour, and the member a moved one goes after. */
+  /** The names of the params: the picked value, a member's name and color, and the member a moved one goes after. */
   params: { value: string; name: string; colour: string; after: string };
   /** What the control and the list say: the list's name, the value's own name, and the words of a clear. */
   words: { list: string; value: string; clear: string };

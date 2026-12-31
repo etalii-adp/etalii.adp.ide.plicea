@@ -3,7 +3,7 @@ import type { Fabric } from '../../../../../libraries/library-image/0.0.1/client
 import { type PlaneView, type Point, SELECT, zoomedAround } from '../../../../../../core/client/portal/tool/kit';
 import { AROUND, CROP, type Changed, LEAST, MOST, type Scene, type StageSays } from '../stage';
 import type { Box } from '../../document';
-import { type DrawnMark, HANDLES, NEAR, colourPicture, coloursOf, objectOf, pictureOf, placePicture } from '../drawn';
+import { type DrawnMark, HANDLES, NEAR, colorPicture, colorsOf, objectOf, pictureOf, placePicture } from '../drawn';
 import { type Size, shownBox, turnedSize } from '../../format/operations';
 import { nth } from '../../../../../../core/platform/present';
 
@@ -116,7 +116,7 @@ export abstract class StageView {
     if (!picture || !draws) {
       return;
     }
-    const colours = coloursOf(doc);
+    const colours = colorsOf(doc);
     if (!this.picture) {
       this.picture = { of: picture, colours, object: pictureOf(this.F, picture, doc) };
       this.canvas.insertAt(0, this.picture.object);
@@ -124,7 +124,7 @@ export abstract class StageView {
     }
     if (this.picture.colours !== colours) {
       this.picture.colours = colours;
-      colourPicture(this.F, this.picture.object, doc);
+      colorPicture(this.F, this.picture.object, doc);
     }
     placePicture(this.picture.object, doc);
   }

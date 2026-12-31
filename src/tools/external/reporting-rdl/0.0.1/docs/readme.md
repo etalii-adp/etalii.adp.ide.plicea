@@ -9,7 +9,7 @@ A designer for reports made of your data: pages with charts, tables and figures,
 - See the report as the pages it prints, with its own data in it, and switch to Design for the parts it is made of.
 - Add columns, bars, lines, areas, pies, doughnuts, scatter and bubble charts, radars, ranges, stock charts, plans, funnels, treemaps and gauges from the Toolbox, together with texts, tables, pictures, lines, rectangles and ellipses.
 - Drag a part to move it, drag its corners to resize it, and double-click a text to type in it.
-- Choose in the Properties which data a chart or a table shows, how its rows are put together, and what its axes, legend, colours and numbers look like.
+- Choose in the Properties which data a chart or a table shows, how its rows are put together, and what its axes, legend, colors and numbers look like.
 - Work on the rows in the view Table, as in a spreadsheet: type in them, paste cells, or import a CSV file. Every chart follows.
 - Undo and redo every change, and copy parts within a report or to another one.
 - Link a part of a report with an item of another document.

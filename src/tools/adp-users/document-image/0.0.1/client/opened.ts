@@ -15,7 +15,7 @@ import {
   togetherOf,
 } from '../../../../../core/client/portal/tool/kit';
 import { MOST_SHARED, type Mark, type MarkKind, REDUCED } from '../document';
-import { COLOURS, COLOUR_NAMES, MARK_LABELS, changeMark, isColour, removeMarks } from '../format/operations';
+import { COLORS, COLOR_NAMES, MARK_LABELS, changeMark, isColor, removeMarks } from '../format/operations';
 import { CROP } from './stage';
 import { type Making, type NoPicture, type Picture, type Session, sessionNow, sessionOf } from './sessions';
 import type { VNode } from 'preact';
@@ -64,15 +64,15 @@ export const WAYS: readonly ToolboxGroup[] = [
   },
 ];
 
-/* the colour something new is drawn in: the one that was chosen last */
-const COLOUR_KEPT = 'image-colour';
-export const colourKept = (host: ToolHost): string => {
-  const kept = host.shell.looked(COLOUR_KEPT);
-  return typeof kept === 'string' && isColour(kept) ? kept : COLOURS.red;
+/* the color something new is drawn in: the one that was chosen last */
+const COLOR_KEPT = 'image-color';
+export const colorKept = (host: ToolHost): string => {
+  const kept = host.shell.looked(COLOR_KEPT);
+  return typeof kept === 'string' && isColor(kept) ? kept : COLORS.red;
 };
 
-/* the colours of what is selected: all of it is given the one that is chosen */
-function coloursFor(
+/* the colors of what is selected: all of it is given the one that is chosen */
+function colorsFor(
   host: ToolHost,
   marks: ReadonlyArray<{ readonly id: string; readonly colour: string }>,
   session: Session,
@@ -81,18 +81,18 @@ function coloursFor(
   const [first] = marks;
   return {
     swatch: first?.colour ?? '',
-    swatches: COLOUR_NAMES.map(
-      name => [COLOURS[name], nth(name, 0).toUpperCase() + name.slice(1), COLOURS[name]] as const,
+    swatches: COLOR_NAMES.map(
+      name => [COLORS[name], nth(name, 0).toUpperCase() + name.slice(1), COLORS[name]] as const,
     ),
     differs: marks.some(mark => mark.colour !== present(first, 'first').colour),
     lock: locked,
     set: colour => {
-      host.shell.look(COLOUR_KEPT, colour);
+      host.shell.look(COLOR_KEPT, colour);
       session.change(to => {
         for (const { id } of marks) {
           changeMark(to, id, { colour });
         }
-      }, 'Colour drawing');
+      }, 'Color drawing');
     },
   };
 }
@@ -127,8 +127,8 @@ export const viewWith = ({ ImageView }: { ImageView: (props: ImageShown) => VNod
               'Drawings',
               [
                 [
-                  'Colour',
-                  coloursFor(
+                  'Color',
+                  colorsFor(
                     host,
                     marksNow(host).filter(mark => elements.includes(mark.id)),
                     session,
@@ -184,7 +184,7 @@ export const viewWith = ({ ImageView }: { ImageView: (props: ImageShown) => VNod
                         },
                       ],
                     ] as const)),
-                ['Colour', coloursFor(host, [mark], session, locked)],
+                ['Color', colorsFor(host, [mark], session, locked)],
                 ...(mark.size === undefined
                   ? []
                   : ([

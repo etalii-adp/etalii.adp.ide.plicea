@@ -1,6 +1,6 @@
 /* What is wrong in a calendar that can be read: entries that say no time they are at, or recur in a way nothing can be
    made of. Such an entry is kept as it is; one that says no time is shown nowhere until it is put right. */
-import { COLOURS, isColour } from './colours';
+import { COLORS, isColor } from './colors';
 import { type Calendar, type Entry, ruleOf, spanOf } from './occurrences';
 import { DAY, readDay, readMoment } from '../disk/days';
 
@@ -49,11 +49,11 @@ export function findingsOf(doc: Calendar): Finding[] {
     ].flatMap(said => (said ? [{ severity: 'error', said } as const] : []));
     const colour = entry.colour;
     const odd =
-      colour && !isColour(colour)
+      colour && !isColor(colour)
         ? [
             {
               severity: 'warning',
-              said: `has the colour "${colour}", which is none of ${COLOURS.join(', ')}`,
+              said: `has the color "${colour}", which is none of ${COLORS.join(', ')}`,
             } as const,
           ]
         : [];

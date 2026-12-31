@@ -133,7 +133,7 @@ export const TOOL_LOCATION_SETTINGS: readonly AgentSetting[] = [
    which a person's own level would make another for each, so it is chosen for the project, the workspace or the host
    instance */
 export const TOOL_VERSION_PREFIX = 'toolVersions.';
-export const levelledSettingOf = (key: string): AgentSetting | undefined =>
+export const leveledSettingOf = (key: string): AgentSetting | undefined =>
   agentSettingOf(key) ??
   toolSecretSettingOf(key) ??
   toolOwnSettingOf(key) ??
@@ -215,16 +215,16 @@ export function canvasValueRefused(key: string, value: unknown): string {
 
 /* why a value of a setting that is checked is refused: the agent's, the places tools are found in and the canvas's;
    empty where it is not, or where it is no such setting */
-export const levelledValueRefused = (key: string, value: unknown): string =>
+export const leveledValueRefused = (key: string, value: unknown): string =>
   agentValueRefused(key, value) || toolLocationsRefused(key, value) || canvasValueRefused(key, value);
 
 /* whether a setting may be set at a level: every setting that is neither the agent's nor a place of tools may be set
    at every level */
 export const settableAt = (key: string, level: AgentLevel): boolean =>
-  levelledSettingOf(key)?.levels.includes(level) ?? true;
+  leveledSettingOf(key)?.levels.includes(level) ?? true;
 /* why a setting cannot be set at a level, in words for the person; empty where it can */
 export function notSettableWhy(key: string, level: AgentLevel): string {
-  const setting = levelledSettingOf(key);
+  const setting = leveledSettingOf(key);
   if (!setting || setting.levels.includes(level)) {
     return '';
   }

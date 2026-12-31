@@ -327,7 +327,7 @@ export function useNvgData({
           draw: geometry => {
             let made = '';
             const said = armed ? { symbol: armed.symbol, label: armed.label } : {};
-            /* a graphic drawn by measures gets them in metres, of a size that fits the map as it shows */
+            /* a graphic drawn by measures gets them in meters, of a size that fits the map as it shows */
             const measured = armed && measuredXml(armed, placesOf(geometry), sizeShown());
             void change(
               box => void (made = added(host, item, box, nonEmpty(measured) ?? drawnXml(geometry, said))),

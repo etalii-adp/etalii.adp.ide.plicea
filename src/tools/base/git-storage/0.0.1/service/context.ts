@@ -228,7 +228,7 @@ export interface GitBase {
   statesOf: (opened: Opened) => Promise<Map<string, RootRead>>;
   viewOf: (whole: Opened, id: string) => Opened | undefined;
   known: (opened: Opened) => Promise<void>;
-  learnt: (opened: Opened) => Promise<void>;
+  learned: (opened: Opened) => Promise<void>;
   snapshot: (opened: Opened, account: Account) => Promise<Snapshot>;
   tell: (one: Opened, call?: Call) => Promise<void>;
   project: (request: { projectId: string; root?: string }, call: Call) => Promise<Opened>;

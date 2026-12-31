@@ -1,7 +1,7 @@
 /* The order of the objects of a list that a collaboration shares (spec 102): each object holds a number, and the list
    is its objects by their numbers. When a person changes the list, as much of it as can keep its numbers keeps them
-   (the longest run that is still in order), and the objects between take numbers between those of their neighbours,
-   so that a row moved, added or taken away changes the number of that row and no other. Only where two neighbours
+   (the longest run that is still in order), and the objects between take numbers between those of their neighbors,
+   so that a row moved, added or taken away changes the number of that row and no other. Only where two neighbors
    leave no room between them is every number given again. Nothing here knows a kind, draws, or knows a network. */
 import { nth, present } from '../../../../../core/platform/present';
 

@@ -352,7 +352,7 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   const line = (id: string, more: string): string =>
     `  - { note: ${id}, by: "Dana Lee", at: "1970-01-01T00:16:40.000Z", ${more} }`;
 
-  /* who adds it and when is said by the program; without a colour and a size it has the first and the usual */
+  /* who adds it and when is said by the program; without a color and a size it has the first and the usual */
   const added = await addNote('root0000', 'Ask "Sam"\r\nabout this', {
     box: { x: 40.4, y: 60.6, width: 0, height: 0 },
   });
@@ -378,7 +378,7 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   /* only what is given changes, and the command says what it was */
   const changes: Array<[Parameters<typeof changeNote>[2], string, string]> = [
     [{ text: 'Asked' }, 'Edit', 'colour: yellow, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
-    [{ colour: 'blue' }, 'Recolour', 'colour: blue, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
+    [{ colour: 'blue' }, 'Recolor', 'colour: blue, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
     [
       { box: { x: 5, y: 6, width: 220, height: 150 } },
       'Move',
@@ -453,7 +453,7 @@ test('a Markdown document shows as a note in the place of its card: its line kee
   assert.equal(await onDisk('notes.md'), '# Notes\n\n- [ ] Ask Lee\n');
   assert.deepEqual(lines('.adp'), ['+' + line]);
   assert.equal((await history())[0], 'Edit Notes');
-  /* its colour is the line's */
+  /* its color is the line's */
   await changeNote('root0000', shown.noteId, { colour: 'green' });
   assert.deepEqual(lines('.adp'), ['+' + line.replace('colour: blue', 'colour: green')]);
   await undo();
@@ -474,7 +474,7 @@ test('a Markdown document shows as a note in the place of its card: its line kee
   assert.equal(git('status', '--porcelain'), '');
 });
 
-test('a note is refused where it cannot be: on what has no canvas, in a colour notes do not have, longer than a note holds, and one that is gone', async () => {
+test('a note is refused where it cannot be: on what has no canvas, in a color notes do not have, longer than a note holds, and one that is gone', async () => {
   const { folder, addNote, changeNote, removeNote, history } = await shop();
   const before = await moments(folder);
   const code = async (asked: Promise<unknown>): Promise<[string, string]> => {

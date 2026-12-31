@@ -18,7 +18,7 @@ import type { StructureLanguage } from '../language';
 import type { VNode } from 'preact';
 import { useStructure } from './use-structure';
 import { anchorsOf } from './layout';
-import { NOTE_COLOURS, calledOf, drawnAs } from '../operations';
+import { NOTE_COLORS, calledOf, drawnAs } from '../operations';
 import { shortName } from '../source';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { Badge, Formed, Members } from './members.tsx';
@@ -241,7 +241,7 @@ export const Structure = (
               })}
             </svg>
             {doc.elements.map(one => (one.is === 'note' ? '' : drawn(one)))}
-            <StickyNotes notes={notes} of={s.notes} colours={NOTE_COLOURS} />
+            <StickyNotes notes={notes} of={s.notes} colours={NOTE_COLORS} />
             {/* a note is drawn as on every canvas, and its anchors over it */}
             {notes.map(({ note, x, y, width, height }) => (
               <div

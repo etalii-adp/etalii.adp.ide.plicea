@@ -1,4 +1,4 @@
-/* What is wrong in a map's .gmap beside what keeps its tool from reading it: a layer colour that is none of the
+/* What is wrong in a map's .gmap beside what keeps its tool from reading it: a layer color that is none of the
    palette, an id that is no layer id or that two layers carry, a place or a zoom the map cannot show, and a filter
    that is not one of the language of filters, read as the map reads it, by its Lark grammar (format/filter.ts). */
 import type { DocumentChecks } from '../../../../../../core/platform/service/statement';
@@ -14,7 +14,7 @@ import {
   textLike,
   twice,
 } from '../../../../../../core/platform/service/checking';
-import { LAYER_COLOURS, LAYER_ID } from '../../document';
+import { LAYER_COLORS, LAYER_ID } from '../../document';
 import { ZOOM } from '../../../../../libraries/library-geo/0.0.1/public';
 import { loaded, parse } from '../../format/filter';
 
@@ -23,7 +23,7 @@ const layer = objectOf(
     id: textLike('a layer id: 1 to 62 letters, digits, _ or -', LAYER_ID),
     name: text,
     data: text,
-    colour: oneOf(...LAYER_COLOURS),
+    colour: oneOf(...LAYER_COLORS),
     hidden: flag,
     labels: flag,
     filter: text,

@@ -181,7 +181,7 @@ export const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
   ),
   fn(
     'set_material_picture',
-    'Has the colour of a material read from a picture file of the project, or makes it a colour alone again. A mesh shows the picture where it has texture coordinates (primvars:st).',
+    'Has the color of a material read from a picture file of the project, or makes it a color alone again. A mesh shows the picture where it has texture coordinates (primvars:st).',
     {
       material: { type: 'string', maxLength: 500, description: 'The Material prim, by its path.' },
       file: {
@@ -201,7 +201,7 @@ export const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
   ),
   fn(
     'set_look',
-    'Sets the colour a shape is drawn in, binds a material to a prim, or shows or hides it.',
+    'Sets the color a shape is drawn in, binds a material to a prim, or shows or hides it.',
     {
       prim: PRIM,
       colour: {
@@ -329,7 +329,7 @@ export const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
     'Sets what the stage says of itself; what is not given stays as it is.',
     {
       up_axis: { type: 'string', enum: [...UP_AXES], description: 'Which axis points up.' },
-      meters_per_unit: { type: 'number', minimum: 0, description: 'How many metres a unit of the scene is.' },
+      meters_per_unit: { type: 'number', minimum: 0, description: 'How many meters a unit of the scene is.' },
       default_prim: {
         type: 'string',
         maxLength: 100,

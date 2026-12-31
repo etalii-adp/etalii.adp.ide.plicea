@@ -14,7 +14,7 @@ export const FORMATS: ReadonlyArray<readonly [format: ImageFormat, ending: strin
   ['png', '.png'],
   ['jpeg', '.jpg'],
   ['bmp', '.bmp'],
-  ['gif', '.gif', '256 colours, a still picture'],
+  ['gif', '.gif', '256 colors, a still picture'],
 ];
 
 /* what is shown of an image before its file is read */

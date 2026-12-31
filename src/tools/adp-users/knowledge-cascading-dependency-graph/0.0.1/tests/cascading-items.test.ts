@@ -10,7 +10,7 @@ const FILE =
   [
     'elements:',
     '  - { id: power, name: "Power supply", x: 0, y: 0, knockout: 75, critical: true }',
-    '  - { id: dc, name: "Data centre", x: 260, y: 100, knockout: 50 }',
+    '  - { id: dc, name: "Data center", x: 260, y: 100, knockout: 50 }',
     'dependencies:',
     '  - { id: d1, from: power, to: dc }',
   ].join('\n') +
@@ -21,7 +21,7 @@ test('a cascading dependency graph lists its elements by id', () => {
     items.items(items.read(FILE)).map(one => [one.key, one.id, one.name]),
     [
       ['power', 'power', 'Power supply'],
-      ['dc', 'dc', 'Data centre'],
+      ['dc', 'dc', 'Data center'],
     ],
   );
 });
@@ -37,7 +37,7 @@ test('an element that takes a new id takes it in its dependencies too, and is wr
     again.map(one => [one.key, one.name]),
     [
       ['k3m9x0a2b1', 'Grid power'],
-      ['dc', 'Data centre'],
+      ['dc', 'Data center'],
     ],
   );
   assert.equal(items.update(doc, { key: 'none', name: 'X' }), undefined);

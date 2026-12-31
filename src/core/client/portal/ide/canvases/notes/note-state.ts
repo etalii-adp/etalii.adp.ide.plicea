@@ -71,7 +71,7 @@ export function sheetOf(note: Note, level: Item): PropSheet {
         [
           [item ? 'Shown so by' : 'Added by', note.author],
           [item ? 'Shown so' : 'Added', inFull(note.addedAt)],
-          ['Colour', capital(note.colour)],
+          ['Color', capital(note.colour)],
           ['On canvas', level.name],
         ],
       ],
@@ -81,7 +81,7 @@ export function sheetOf(note: Note, level: Item): PropSheet {
           ['Lines', String(words.trim() ? words.trim().split('\n').length : 0)],
           ['Checkboxes', boxes.length ? `${done} of ${boxes.length} ticked` : 'None'],
           ['Stored as', item ? 'Markdown, in its own file' : 'Markdown, in .adp'],
-          ...(item ? ([['Colour and layout', 'In .adp']] as Array<[string, string]>) : []),
+          ...(item ? ([['Color and layout', 'In .adp']] as Array<[string, string]>) : []),
         ],
       ],
       [

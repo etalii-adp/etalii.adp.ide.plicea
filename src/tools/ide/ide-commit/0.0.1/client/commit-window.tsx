@@ -25,7 +25,7 @@ import {
   TabStrip,
   keyScope,
 } from '../../../../../core/client/portal/tool/kit';
-import { KINDS, iconColour } from '../../../ide-git/0.0.1/client/public';
+import { KINDS, iconColor } from '../../../ide-git/0.0.1/client/public';
 import { nonEmpty, present } from '../../../../../core/platform/present';
 
 /* a button of a toolbar: an icon that says what it does where the pointer rests on it */
@@ -95,7 +95,7 @@ export const SaidOfRepository = ({ name, count }: { name: string; count: number 
 );
 
 /* what a row says after its tick: a changelist its name, an item its icon and name, each with how many files it
-   holds, and a file its name in the colour of what git says of it */
+   holds, and a file its name in the color of what git says of it */
 export const Said = ({
   list,
   group,
@@ -111,7 +111,7 @@ export const Said = ({
       {group
         ? ico(
             nonEmpty(group.item.icon) ?? present(KINDS[group.item.kind], 'KINDS[group.item.kind]').icon,
-            'c-' + iconColour(group.item),
+            'c-' + iconColor(group.item),
           )
         : ico('file', 'c-muted')}
       <span class={'mono nm v' + file.vcs} title={file.was ? `Was ${file.was}` : undefined}>
@@ -123,7 +123,7 @@ export const Said = ({
     <>
       {ico(
         nonEmpty(group.item.icon) ?? present(KINDS[group.item.kind], 'KINDS[group.item.kind]').icon,
-        'c-' + iconColour(group.item),
+        'c-' + iconColor(group.item),
       )}
       <span title={whereOf(group.item) || undefined}>{group.item.name}</span>
       <RowNote>{files(group.files.length)}</RowNote>

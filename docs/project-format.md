@@ -54,7 +54,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `name` | The element's name, as the person gave it | Always |
 | `kind` | The element's kind with its version, as `adp/structure-group@0.0.1` | Always |
 | `icon` | An icon chosen in place of the icon of its kind | When chosen |
-| `colour` | A colour chosen for its icon in place of the colour of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
+| `colour` | A color chosen for its icon in place of the color of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
 | `view` | `logical` or `files`: how the folder shows to everyone | When not `logical` |
 | `showAllFiles` | Whether the files git ignores show too | When `true` |
 | `accepts` | The kinds the level takes, as a list on the key's own line | When the level says so itself |
@@ -102,10 +102,10 @@ children:
 
 | Form | For | Keys |
 | --- | --- | --- |
-| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind, icon, the colour of its icon and its tools are in its own `.adp` |
+| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind, icon, the color of its icon and its tools are in its own `.adp` |
 | A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, `icon` and `colour` when chosen, `tools` when any was added, and the keys of its kind when set |
 | A plain file | A file beside the elements that is entered | The keys of a file element, with the file's name as its `name` and `adp/structure-file` as its `kind` |
-| A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, kind, icon and the colour of its icon are in the file itself |
+| A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, kind, icon and the color of its icon are in the file itself |
 
 Rules:
 
@@ -145,7 +145,7 @@ A YAML list in block style, each entry one line in flow style, in the order the 
 
 A writer changes the line of the entry that changed, and adds a new entry as the last line of the list.
 
-An element shown as a note keeps its colour, its box, who showed it so and when in its line, as a note does, and its text in its own file: typing in the note changes the file, and a change of the file shows in the note. Its card does not show while the line is there; taking the line out shows the card again, where the note was. A line with `of` and `text` both is an error. A merge can leave two lines `of` the same element: the first one counts, and a person deletes the other by showing the element as a card again. An element that leaves the level takes its line with it, as it does its place and its arrows.
+An element shown as a note keeps its color, its box, who showed it so and when in its line, as a note does, and its text in its own file: typing in the note changes the file, and a change of the file shows in the note. Its card does not show while the line is there; taking the line out shows the card again, where the note was. A line with `of` and `text` both is an error. A merge can leave two lines `of` the same element: the first one counts, and a person deletes the other by showing the element as a card again. An element that leaves the level takes its line with it, as it does its place and its arrows.
 
 ```yaml
 canvas:
@@ -168,7 +168,7 @@ A union merge can leave what neither side wrote: a list twice, an entry under th
 | An entry under the other list | What it is by its keys: `folder` or `file` an element, `place` a place, `from` an arrow, `note` a note |
 | The same entry twice | One entry |
 | The place of one element twice | The last one, where the first was |
-| A note with one id twice, with another text, colour or box | Two notes: the later one under an id made from what it holds, so that neither person's words are lost |
+| A note with one id twice, with another text, color or box | Two notes: the later one under an id made from what it holds, so that neither person's words are lost |
 | Two different entries of one element | An error (section 9) |
 | Any other key twice, an entry that is none of the forms, or a document that is not YAML | An error (section 9) |
 
@@ -246,7 +246,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `name` | The table's name, as the person gave it | Always |
 | `kind` | `adp/knowledge-designer` with its version, as `adp/knowledge-designer@0.0.1` | Always |
 | `icon` | An icon chosen in place of the icon of its kind | When chosen |
-| `colour` | A colour chosen for its icon in place of the colour of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
+| `colour` | A color chosen for its icon in place of the color of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
 | `activeView` | The id of the view the table was last left in | When it is not the first view |
 | `properties` | The properties, in the order of the columns (11.2) | Always: a table has its title property |
 | `views` | The views, in the order of the tabs (11.3) | Always: a table has a view |
@@ -282,7 +282,7 @@ One line of `properties`. Its keys, in the order they are written:
 | `name` | Its name. Two properties of one table **MUST NOT** have one name, ignoring case | Always |
 | `type` | `text`, `number`, `checkbox`, `date`, `dateTime`, `time`, `selection`, `multipleSelection`, `relation` or `rollup` | Always |
 | `title` | `true` for the title property: exactly one property of a table, and its type is `text` | When `true` |
-| `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, colour }` with `colour` written when it is not `default` | When it has any |
+| `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, color }` with `colour` written when it is not `default` | When it has any |
 | `target` | For a relation: what it names. The id of the item that holds the knowledge table whose rows it names; the id of the item of another document whose items it names; or `project` for the items of the project | When it is not this table |
 | `limit` | For a relation: `one` where a cell holds one row or item | When `one` |
 | `shows` | For a relation to rows: the id of the property of the table it names rows of that a row is shown and searched by, in place of its title (a rollup too). For a rollup: what it shows of each row it fetches | When chosen |
@@ -290,7 +290,7 @@ One line of `properties`. Its keys, in the order they are written:
 | `parent` | For a relation to this table with `limit: one`: `true` where it says which row a row is under | When `true` |
 | `backlinkName` | The name a relation has on the other table. Kept as written; nothing sets or reads it | As it was read |
 
-A colour is `default`, `orange`, `yellow`, `green`, `blue`, `purple`, `red` or `teal`. The definition's `gray`, `brown` and `pink` are read, kept as written and drawn as `default`.
+A color is `default`, `orange`, `yellow`, `green`, `blue`, `purple`, `red` or `teal`. The definition's `gray`, `brown` and `pink` are read, kept as written and drawn as `default`.
 
 A change of type keeps a relation's `target`, `limit` and `parent` and a selection's `options` until the property is deleted, as the definition says.
 
@@ -338,7 +338,7 @@ A value that no longer fits its property's type, as after a change of type that 
 - A file that is read in another layout of YAML, as one written by hand, or with what a merge left in it, is written in this form at its next change.
 - A key is written only when the tables above say so, in their order. A list key (`properties:`, `views:`, `rows:`) is written once.
 - A program that makes a table writes what its tool starts one with, with a new id, the name the person gave it and its kind.
-- Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line, and giving its icon a colour its `colour` line. Moving it moves its file and its entry. Deleting it deletes both.
+- Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line, and giving its icon a color its `colour` line. Moving it moves its file and its entry. Deleting it deletes both.
 
 ### 11.6 Where it differs from the definition
 
@@ -348,7 +348,7 @@ A value that no longer fits its property's type, as after a change of type that 
 | A mapping of several lines for every entry | One line an entry, in flow style | A union merge keeps a line whole |
 | `target` is a link `$<document-id>@<file name>`; a related row is a link to the row | `target` is the id of the item that holds the table; a related row is the row's id | An item's id does not change when it is renamed or moved |
 | Nine types | And `link`, with the cell key `item` | The concept's link to an item is kept |
-| Ten colours | Eight: `gray`, `brown` and `pink` are kept and drawn as `default`, and `teal` is the concept's | No colour the concept did not have |
+| Ten colors | Eight: `gray`, `brown` and `pink` are kept and drawn as `default`, and `teal` is the concept's | No color the concept did not have |
 | CRLF | LF | As every `.adp` (section 3) |
 | An unticked checkbox may be `checked: false` | No cell | One line fewer to differ; read alike |
 | Unknown keys are kept and reported | An unknown key is an error (11.8) | As every `.adp`: a program does not write a file it cannot read whole |
@@ -474,7 +474,7 @@ The program that serves a real folder writes no `page.html` of a page that is th
 
 ### 12.4 `page.css`: how the page looks
 
-CSS, in UTF-8. Every rule of it is of the page alone. The pages of the examples name their colours as the custom properties the page tool gives its sheet (`--page`, `--page-fg`, `--page-mut`, `--page-line`, `--page-soft`, `--page-brand`), each with the value of the light theme to fall back on, as `color: var(--page-brand, #1565c0)`: a browser that opens `page.html` shows the page in those values, and the page tool shows it in the theme of the IDE.
+CSS, in UTF-8. Every rule of it is of the page alone. The pages of the examples name their colors as the custom properties the page tool gives its sheet (`--page`, `--page-fg`, `--page-mut`, `--page-line`, `--page-soft`, `--page-brand`), each with the value of the light theme to fall back on, as `color: var(--page-brand, #1565c0)`: a browser that opens `page.html` shows the page in those values, and the page tool shows it in the theme of the IDE.
 
 A new page is given the style sheet the components of the examples are drawn with, so that `page.css` is never empty.
 
@@ -497,7 +497,7 @@ What is shown of the HTML:
 | `script`, `style`, `iframe`, `frame`, `object`, `embed`, `template`, `noscript`, `link`, `meta`, `base`, `audio`, `video`, `canvas`, `math`, and in `svg`: `use`, `image`, `foreignObject`, `a`, `script`, `style` | Not at all, with what is in them |
 | Any other element | What is in it, without the element |
 | The attributes `class`, `id`, `title`, `lang`, `dir`, `role`, `aria-*`, `colspan`, `rowspan`, `scope`, `for`, `type`, `value`, `placeholder`, `checked`, `selected`, `disabled`, `alt`, `width`, `height`, and of `svg` the attributes of geometry and of paint | As they are, without a value that holds `url(` |
-| `style` | The declarations of a closed list of properties (size, margin, padding, how a box is laid out, text and colour) whose value names nothing to load |
+| `style` | The declarations of a closed list of properties (size, margin, padding, how a box is laid out, text and color) whose value names nothing to load |
 | Any other attribute: `href`, `src`, `srcset`, `action`, every `on…`, `name`, and the rest | Not at all |
 
 What is taken of the CSS:
@@ -505,7 +505,7 @@ What is taken of the CSS:
 | Of `page.css` | Taken |
 | --- | --- |
 | A rule for elements, classes and ids, also inside `@media`, `@supports` and `@layer`; `@keyframes` | As it is |
-| A rule for `:root`, `html` or `body` | Its custom properties and what text inherits (font, colour, line height, letter spacing, alignment), given to the box of each section |
+| A rule for `:root`, `html` or `body` | Its custom properties and what text inherits (font, color, line height, letter spacing, alignment), given to the box of each section |
 | `@import`, `@font-face`, `@namespace` | Not at all: nothing is loaded |
 | A declaration whose value holds `url(`, `image-set(`, `image(`, `src(`, `element(` or `cross-fade(` | Not at all |
 | A rule whose selector names `:host` | Not at all |
@@ -549,7 +549,7 @@ What the program that serves a real folder does with a page:
 
 - The page tool writes none of the three files: the storage answers the document of a web page as one that is not written, with the reason "A web page is shown here, and not changed.", and refuses a write of it with that reason.
 - The Toolbox offers nothing for it, and the Properties of a section show its values without a way to change them.
-- Renaming, moving and deleting a page and giving it an icon or its icon a colour are commands of the hierarchy, as for every folder element: they write the `.adp` of the page and of its level, and keep the lines of `from`, `components` and `sections` as they are.
+- Renaming, moving and deleting a page and giving it an icon or its icon a color are commands of the hierarchy, as for every folder element: they write the `.adp` of the page and of its level, and keep the lines of `from`, `components` and `sections` as they are.
 - A new page is written in this form: its `.adp`, a `page.html` with no section, and its `page.css`.
 - `page.html` and `page.css` are files of the folder: they show in the File System view, and each opens as its text.
 
@@ -567,7 +567,7 @@ children:
   - { id: 5v0e2a6k1m9q3s7u4w8y0b2d4, file: platform-sketch.adp }
 ```
 
-- The document's name, kind, icon and the colour of its icon are in its own file. The `id` of the file **MUST** be the `id` of the entry.
+- The document's name, kind, icon and the color of its icon are in its own file. The `id` of the file **MUST** be the `id` of the entry.
 - A file `<name>.adp` in the folder of a level that no entry names, that reads as a Scribbles document, and whose kind the level takes is an element of the level, after the entered ones.
 - The root folder's `.gitattributes` **MUST** hold the line `*.adp text eol=lf merge=union`, as for every document that is an `.adp` of its own.
 - Which reader reads a document that is an `.adp` of its own is said by the `kind` its file names. A file whose `kind` is not one that is kept that way is the error of 13.8.
@@ -582,7 +582,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `name` | The document's name, as the person gave it | Always |
 | `kind` | `adp/knowledge-scribbles` with its version, as `adp/knowledge-scribbles@0.0.1` | Always |
 | `icon` | An icon chosen in place of the icon of its kind | When chosen |
-| `colour` | A colour chosen for its icon in place of the colour of its kind | When chosen |
+| `colour` | A color chosen for its icon in place of the color of its kind | When chosen |
 | `objects` | The objects on the surface (13.3 to 13.7), each one line | When it has any |
 
 Every line of the file is whole by itself: a key with its value, the key `objects:`, or one object between braces, with everything of that object on its line. A text is written between double quotes, with a line end in it as `\n`. Lines of comment before the first key are kept when a program writes the file; a comment anywhere else is not.
@@ -614,7 +614,7 @@ One line of `objects`. Its keys, in the order they are written; the keys of its 
 
 - One unit of the drawing is one pixel at a zoom of 100%. A place, a size, a point and a rotation **MUST** be written with at most one decimal, in their shortest form: `12`, `12.5`, `-3`, never `12.0` or `1e2`.
 - The order of the lines in the file says nothing: a reader **MUST** take which object lies over which from `order` and `id` alone.
-- A **colour** is one of `ink`, `grey`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `blue`, `purple`, `pink` and `brown`, or a value `"#rrggbb"` in lower case between double quotes. `ink` is the colour of text in the theme that shows. Where a key holds a fill it **MAY** also be `none`.
+- A **color** is one of `ink`, `grey`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `blue`, `purple`, `pink` and `brown`, or a value `"#rrggbb"` in lower case between double quotes. `ink` is the color of text in the theme that shows. Where a key holds a fill it **MAY** also be `none`.
 - A **stroke type** (`dash`) is `solid`, `dashed`, `dotted` or `dash-dot`.
 - A **size** (`size`) is the width of a line in the units of the drawing: a number of at least 0.5 and at most 64.
 
@@ -625,7 +625,7 @@ One line of `objects`. Its keys, in the order they are written; the keys of its 
 | `pen` | `pen`, `pencil`, `brush`, `marker` or `highlighter` | `pen` |
 | `dash` | A stroke type | `solid` |
 | `size` | A size | `2` |
-| `colour` | A colour | `ink` |
+| `colour` | A color | `ink` |
 | `points` | The places the pen was at, in the order they were drawn: a list of numbers `[x, y, x, y, …]`, counted from the top left corner of the box, each at least 0 and at most the box's width or height. An even count of at least two numbers | Always written |
 | `widths` | For a brush: the width at each point as a part of `size`, a list of as many numbers as there are points, each at least 0.2 and at most 2 | A brush without it is drawn at `size` throughout; **MUST NOT** be written for another pen |
 
@@ -638,10 +638,10 @@ One line of `objects`. Its keys, in the order they are written; the keys of its 
 | Key | Holds | Default, not written |
 | --- | --- | --- |
 | `primitive` | The primitive it is made of, as `<group>/<id>` (`basic/rounded-rectangle`) | Always written |
-| `fill` | A colour, or `none` | `none` |
+| `fill` | A color, or `none` | `none` |
 | `size` | The width of its line | `2` |
 | `dash` | The stroke type of its line | `solid` |
-| `colour` | The colour of its line | `ink` |
+| `colour` | The color of its line | `ink` |
 | The keys of a text of its own (13.7.1) | The text typed into it | No text |
 
 - A primitive that the reader does not know is the error of 13.8. What a primitive is, is not in the file: its forms and its anchor points are the tool's ([data-model.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/data-model.md)).
@@ -658,7 +658,7 @@ A line has no box: it is where its ends are.
 | `bend` | For a curve whose handle was moved: `[x, y]`, the place of the handle counted from the middle between the two ends | A curve without it leaves each end in the direction of its anchor |
 | `size` | Its thickness | `2` |
 | `dash` | Its stroke type | `solid` |
-| `colour` | Its colour | `ink` |
+| `colour` | Its color | `ink` |
 | The keys of a text of its own (13.7.1) | The text typed onto it, drawn at the middle of its route | No text |
 
 - The place of an attached end is worked out from its shape and its anchor point wherever the line is drawn. Its `x` and `y` are where the end was when the line was last written; a writer **MUST NOT** write a line anew because a shape it is attached to was moved, turned or scaled.
@@ -670,7 +670,7 @@ A line has no box: it is where its ends are.
 | Key | Holds | Default, not written |
 | --- | --- | --- |
 | `form` | `label`, which grows with what it says and has no `width` and `height`, or `memo`, which wraps what it says inside its box | `label` |
-| `fill` | For a memo: the colour of its background, or `none` | `none`; **MUST NOT** be written for a label |
+| `fill` | For a memo: the color of its background, or `none` | `none`; **MUST NOT** be written for a label |
 | The keys of 13.7.1 | What it says and how | `text` is always written |
 
 #### 13.7.1 The keys of a text, also of a shape's and a line's own
@@ -683,8 +683,8 @@ A line has no box: it is where its ends are.
 | `weight` | `light`, `normal`, `semibold` or `bold` | `normal` |
 | `italic` | `true` | Not italic |
 | `align` | `left`, `centre` or `right` | `left` for a label and a memo, `centre` for a shape's and a line's own |
-| `textColour` | For a shape's and a line's own text: its colour | `ink` |
-| `colour` | For a label and a memo: the colour of the text | `ink` |
+| `textColour` | For a shape's and a line's own text: its color | `ink` |
+| `colour` | For a label and a memo: the color of the text | `ink` |
 
 - For a shape and a line `font`, `textSize`, `weight`, `italic`, `align` and `textColour` **MUST NOT** be written without `text`.
 - A font names a kind of letters and no font file: a text is drawn with a font of that kind that the system it is read on has. So a text may be a little wider or narrower where it is read than where it was written.
@@ -700,7 +700,7 @@ A line has no box: it is where its ends are.
   - a key no table of this section names, at the top or in an object;
   - an object without an `id`, a `type` or an `order`, or with a `type` that is not one of the four;
   - a key that an object of its type does not have, as `points` of a shape;
-  - a value that is not what its key holds: a pen, a stroke type, a route, an end, a font, a weight or a colour that is not of its list, a number where a text belongs, a size outside its range;
+  - a value that is not what its key holds: a pen, a stroke type, a route, an end, a font, a weight or a color that is not of its list, a number where a text belongs, a size outside its range;
   - a stream that is not a list of numbers, that has an odd count, or `widths` with another count than there are points;
   - a shape whose primitive the reader does not know;
   - a `kind` whose version is newer than the reader's.
@@ -720,13 +720,13 @@ A line has no box: it is where its ends are.
 - In flow style a mapping is `{ key: value, key: value }` and a list `[a, b, c]`, with one space after each comma and inside the braces, and none inside the brackets, as every `.adp` of the concept is written.
 - What a person sets for themselves alone **MUST NOT** be written: the zoom and the place the surface was left at, what is selected, and what is chosen for the next object.
 - A program that makes a Scribbles document writes the identity lines and no `objects`.
-- Renaming a document changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon or a colour changes that line. Moving it moves its file and its entry. Deleting it deletes both.
+- Renaming a document changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon or a color changes that line. Moving it moves its file and its entry. Deleting it deletes both.
 
 ### 13.10 What the tool draws
 
 The file holds every type of object, and the tool of Scribbles draws every type: strokes, shapes, connection lines and texts. A shape names its primitive, and the tool has the primitives it was built with: a document with a shape of a primitive the tool does not have is read by the form and not drawn in part. It is the error "a file its tool cannot read" of section 9, with the message `<path> cannot be read by its tool. It is not what its tool reads: the object "<id>" is a shape of the primitive "<primitive>", which Scribbles does not have.` The file opens as text.
 
-The `fill` of a memo that is a colour of the palette is drawn as a tint of that colour on the surface, so that what the memo says is read on it in both themes; a `fill` that is a value is drawn as that value.
+The `fill` of a memo that is a color of the palette is drawn as a tint of that color on the surface, so that what the memo says is read on it in both themes; a `fill` that is a value is drawn as that value.
 
 ## 14. A data folder: the project of an administration portal
 
@@ -885,7 +885,7 @@ name: "Service chain"
 kind: adp/knowledge-cascading-dependency-graph@0.0.1
 elements:
   - { id: power, name: "Power supply", x: 0, y: 0, knockout: 25, critical: true }
-  - { id: datacentre, name: "Data centre", x: 260, y: 100, knockout: 25, warning: 75 }
+  - { id: datacentre, name: "Data center", x: 260, y: 100, knockout: 25, warning: 75 }
 dependencies:
   - { id: d1, from: power, to: datacentre, route: curve }
 ```
@@ -912,7 +912,7 @@ A document of the Hierarchical requirement designer (`adp/requirements-hierarchi
 | File | Holds |
 | --- | --- |
 | `<name>.md` | The document: a Markdown file whose first line is `<!-- ded: 0.2 designer: etalii/hierarchical-requirement -->` and whose second, `<!-- last: ITEM-nnnn REQ-nnnn -->`, holds the last number given of each kind. Under `## Requirements` every bullet is an item (`ITEM-0001`) or a requirement (`REQ-0001`), nested by its indent, with its tags (`#name`), and for a requirement its category (`category:name`) and state (`state:name`), at the end of its first line and its description on the lines under it. Under `## Assessments` every bullet is a question, remark, warning or idea about one entry. |
-| `<name>.adp` | The registration: its first line is `etalii/hierarchical-requirement` alone, and under it the blocks `tags`, `categories` and `states` (a colour for each name), `collapsed`, `filters` and `widths` hold how the document is shown. It is written with the first change of what it holds, and a document without one is shown with what the designer starts from. |
+| `<name>.adp` | The registration: its first line is `etalii/hierarchical-requirement` alone, and under it the blocks `tags`, `categories` and `states` (a color for each name), `collapsed`, `filters` and `widths` hold how the document is shown. It is written with the first change of what it holds, and a document without one is shown with what the designer starts from. |
 
 The level names the Markdown file as its element (`file: web-shop.md`). The registration is no element and no document of its own: an `.adp` whose first line is a designer's name alone is a file beside the elements, which the listing of a folder shows as a file and never reads as the settings of a level or as a knowledge table (`isRegistration` in `src/core/storage/rules.ts`).
 
@@ -1063,7 +1063,7 @@ What is done, what comes next, and what is in the way.
 | `tags` | Words the entry is found by, with a comma between two |
 | `link` | The id of the item of the project it leads to |
 
-A field Plicea does not know is kept, and so is what the header holds. An entry that is not changed keeps the lines a person gave it. A line of a description that starts with `## ` is written `\## `. A time or a rule that cannot be read, an entry that ends before it starts, and a colour that is none of these are rows in the Problems.
+A field Plicea does not know is kept, and so is what the header holds. An entry that is not changed keeps the lines a person gave it. A line of a description that starts with `## ` is written `\## `. A time or a rule that cannot be read, an entry that ends before it starts, and a color that is none of these are rows in the Problems.
 
 The day a week starts on, the view and what is searched for are how a person looks at a calendar, and never in the file: the first is a setting of the tool ([settings-schema.json](../src/tools/adp-users/knowledge-calendar/0.0.1/settings-schema.json)).
 
@@ -1133,7 +1133,7 @@ An image (`adp/document-image`) is one picture file, an element of its level: `.
 
 - What is done to the picture, turning, mirroring, cropping and adjusting it and drawing on it, is written into its pixels, in the format the file has. What the file holds decides that, not its ending. A picture of another format that is put in its place is written in the file's own.
 - A file that was only looked at is not written, and Undo puts back the bytes that were there.
-- A PNG file keeps how large its pixels are (`pHYs`), and a JPEG file its Exif data, such as when, where and with which camera it was taken, but for the small preview in it, which would show the old picture. Turning a photo turns its pixels, so its Exif orientation becomes the normal one. A colour profile is left out, since the pixels are written in sRGB.
+- A PNG file keeps how large its pixels are (`pHYs`), and a JPEG file its Exif data, such as when, where and with which camera it was taken, but for the small preview in it, which would show the old picture. Turning a photo turns its pixels, so its Exif orientation becomes the normal one. A color profile is left out, since the pixels are written in sRGB.
 - A GIF or PNG file that holds an animation is only shown, because writing it would leave one still picture.
 
 A file ending in one of these that holds no picture of these formats is an error in the Problems; an empty one asks for a picture. So that a picture goes through everything a text goes through, a tool reads and writes it as the base64 of its bytes; the file itself holds the bytes. It may be at most 64 MB.
@@ -1147,7 +1147,7 @@ An SVG drawing (`adp/document-svg`) is one `.svg` file, an element of its level,
 - An element is known by its `id`. One that has none is known by its place until it is linked with an item of another document, which gives it an id. An element drawn in Plicea has one from the start: a letter and 25 characters.
 - What an element is called is its `<title>`, which a browser shows as its tooltip.
 - A change is written over just the attributes, the text or the elements it concerns. The rest of the file, with its comments, its line ends, its style sheets and what Inkscape, Illustrator or Figma keep in it for themselves, stays to the character.
-- A move is written into the places of a shape (`x`, `cx`, `d` and so on) where nothing turns or scales it, and into its `transform` otherwise. A colour is written where the element has it: in its `style`, or else as an attribute.
+- A move is written into the places of a shape (`x`, `cx`, `d` and so on) where nothing turns or scales it, and into its `transform` otherwise. A color is written where the element has it: in its `style`, or else as an attribute.
 - A picture that is added is held in the file as a `data:` address, so that the file stays one file.
 
 A file that is no well-formed XML or whose root is not `svg` is shown as its text, or as a designer that says what is wrong, and is an error in the Problems on the line it is wrong. So is a size, a path, a transform or a `viewBox` that cannot be read. Warnings are an id used twice, a reference to an element that is not there, and what the file brings that Plicea does not run or show: scripts, event handlers, `foreignObject`, and pictures, fonts and style sheets from elsewhere.
@@ -1171,7 +1171,7 @@ A USD scene (`adp/scene-usd`) is one `.usda` file, a layer of [Universal Scene D
 - A change to a scene is written over just the prim, the property or the metadata it concerns. The rest of the file, with its comments, its empty lines and what another program keeps in it, stays to the character.
 - A change to a model is written into its JSON, with the indentation the file had. Of a `.glb` file the binary buffer stays byte for byte.
 - Where a prim stands is written as the three operations `xformOp:translate`, `xformOp:rotateXYZ` and `xformOp:scale`, in that order, and where a node stands as its `translation`, `rotation` and `scale`. A prim placed by other operations or by a matrix is shown where it is and is not moved by hand.
-- A material of a scene reads its colour from a picture through two shaders under it, as other programs that read USD expect: a `UsdUVTexture` that names the file (`asset inputs:file = @./textures/gravel.png@`) and a `UsdPrimvarReader_float2` that reads the texture coordinates `st`, with `inputs:diffuseColor.connect` of its surface leading to the first. A material of a model names a texture, which names an image, which names the file (`uri`); an image and a texture that show a file already are used again.
+- A material of a scene reads its color from a picture through two shaders under it, as other programs that read USD expect: a `UsdUVTexture` that names the file (`asset inputs:file = @./textures/gravel.png@`) and a `UsdPrimvarReader_float2` that reads the texture coordinates `st`, with `inputs:diffuseColor.connect` of its surface leading to the first. A material of a model names a texture, which names an image, which names the file (`uri`); an image and a texture that show a file already are used again.
 - A prim that moves has those operations written as values over time (`double3 xformOp:translate.timeSamples = { 0: (0, 2, 0), 48: (4, 2, 0), }`): a key is one of its times with the value there, one to a line, in the order of their times. Setting the first key of a prim writes all three operations so, as the prim stood, and taking the last key of an operation away makes it say that one value again. A layer that says no `endTimeCode` gets a `startTimeCode` and an `endTimeCode` with its first key, two seconds apart or as far as the key reaches.
 
 A scene whose text cannot be read is an error in the Problems on the line it goes wrong, and so are a property written twice, a value that is not one its attribute takes, a material binding that leads to no material, a mesh whose points and faces do not fit and a file it names that is not there; a path that leads to no prim, an operation its order does not name, a layer without a default prim and a file that is not shown here are warnings. Of a model the errors are what glTF 2.0 refuses: an index that leads to nothing, an accessor that reaches past its buffer, a buffer shorter than it says, a list that is empty, a file it names that is not there; an extension that is not decoded or not known, a rotation that is no turn and a file outside the project are warnings. A binary USD file opened as a text scene is said to be so and is not read there.
@@ -1200,7 +1200,7 @@ A BIM model (`adp/construction-bim-ifc`) is one IFC file, an element of its leve
 
 - An element is known by the number of its entity in the file (`#120`) while it is open, and by its `GlobalId` to other programs. Both stay as they are.
 - A change is written over just the entities it concerns. The rest of the file, with its comments and what another program keeps in it, stays to the character. New entities come after the last one, one a line; in ifcXML what is added comes at the end of the document.
-- Lengths are kept in the unit the file counts in, and shown in metres.
+- Lengths are kept in the unit the file counts in, and shown in meters.
 - A parameter is a property of the project in the property set `Plicea_Parameters`: a length or a number, with its formula, where it has one, as the description of the property (`=FloorHeight - 0.25`).
 - A measure that follows a formula is named in the property set `Plicea_Formulas` of its element, its type or its storey, with the formula as its text. The shape in the file is always the one the formula last came to, so a program that knows nothing of the sets shows the building as it is.
 - While others work on the same file in a collaboration, what is added takes its numbers from a random place further on, so that two people who add at the same moment do not give the same ones.

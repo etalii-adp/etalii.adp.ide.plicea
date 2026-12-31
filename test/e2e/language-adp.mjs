@@ -30,7 +30,7 @@ async function walk(page) {
   /* the file as it is has nothing wrong */
   await page.locator('[data-tw="problems"]').first().click();
   /* the storage, which reads the same file, says in a line of its own that it cannot read it */
-  const told = page.locator('[data-panel="problems"] .prb > button', { hasText: 'Property colourful is not allowed.' });
+  const told = page.locator('[data-panel="problems"] .prb > button', { hasText: 'Property colorful is not allowed.' });
   equal(await told.count(), 0, 'findings before anything was typed');
 
   /* a key its kind does not keep is found as it is typed, by ADP settings, in the file it is in */
@@ -53,7 +53,7 @@ async function walk(page) {
   await mark.waitFor();
   equal(await mark.evaluate(one => one.textContent.length), 9, 'how many letters are underlined');
   const said = page.locator('body > .code-help.said');
-  await restOn(page, mark, said.locator('.found.error', { hasText: 'Property colourful is not allowed.' }));
+  await restOn(page, mark, said.locator('.found.error', { hasText: 'Property colorful is not allowed.' }));
   /* a key its kind keeps is described by what its schema says of it */
   const kind = page.locator('#doc .code .lines > div', { hasText: /^kind:/ });
   await restOn(page, kind, said.locator('pre', { hasText: 'The kind of an element' }), { x: 70 });

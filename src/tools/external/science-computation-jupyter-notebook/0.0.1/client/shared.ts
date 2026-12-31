@@ -57,7 +57,7 @@ export function indexOfKey(notebook: Notebook, key: string): number | undefined 
   return at < 0 ? undefined : at;
 }
 
-/* The languages a notebook's code is coloured in (etalii.adp spec 123, FR-021), by the name its language_info or
+/* The languages a notebook's code is colored in (etalii.adp spec 123, FR-021), by the name its language_info or
    kernelspec gives: Python, R, Julia, JavaScript, TypeScript, SQL, Bash and C# at least; another is plain text. */
 const HASH = /^(.*?)(?<!\S)(#.*)$/;
 const SLASHES = /^(.*?)(?<!\S)(\/\/.*)$/;

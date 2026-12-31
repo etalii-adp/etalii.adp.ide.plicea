@@ -1,15 +1,15 @@
-/* How the picture of a repository is painted on a canvas: the lines between the folders, the files in the colours of
-   their types, the glow of those that changed in the colour of who changed them, the strokes to what someone does, the
-   people, and the names there is room for. Files are painted colour after colour and what lies outside the canvas is
+/* How the picture of a repository is painted on a canvas: the lines between the folders, the files in the colors of
+   their types, the glow of those that changed in the color of who changed them, the strokes to what someone does, the
+   people, and the names there is room for. Files are painted color after color and what lies outside the canvas is
    left out, so that tens of thousands of them are painted many times a second. */
-import type { Change, ColouredBy } from '../format/history';
+import type { Change, ColoredBy } from '../format/history';
 import { type File, type Thing, hashOf } from '../format/scene';
 import type { Scene } from '../format/scene-class';
 import type { PlaneView } from '../../../../../core/client/portal/tool/kit';
 import { nth } from '../../../../../core/platform/present';
 
-/* the colours of the types of files, by the names the IDE has them under, for the types there are most files of */
-const TYPE_COLOURS = [
+/* the colors of the types of files, by the names the IDE has them under, for the types there are most files of */
+const TYPE_COLORS = [
   '--blue',
   '--green',
   '--orange',
@@ -23,21 +23,21 @@ const TYPE_COLOURS = [
   '--indigo',
   '--amber',
 ] as const;
-const CHANGE_COLOURS: Readonly<Record<Change, string>> = {
+const CHANGE_COLORS: Readonly<Record<Change, string>> = {
   added: '--green',
   modified: '--yellow',
   deleted: '--red',
 };
 export const TAU = Math.PI * 2;
 
-/** The colours of the types of the files of a repository: a colour each for the types there are most files of, and one
-    for all others. A type keeps the colour it was given. */
+/** The colors of the types of the files of a repository: a color each for the types there are most files of, and one
+    for all others. A type keeps the color it was given. */
 export class Types {
   private readonly given = new Map<string, string>();
   colour(type: string): string {
     return this.given.get(type) ?? '--dim';
   }
-  /* gives the types of these files a colour, those of the most files first, for as long as there are any left */
+  /* gives the types of these files a color, those of the most files first, for as long as there are any left */
   learn(files: Iterable<File>): void {
     const counts = new Map<string, number>();
     for (const { type } of files) {
@@ -48,14 +48,14 @@ export class Types {
     }
   }
   meet(type: string): void {
-    if (!this.given.has(type) && this.given.size < TYPE_COLOURS.length) {
-      this.given.set(type, nth(TYPE_COLOURS, this.given.size));
+    if (!this.given.has(type) && this.given.size < TYPE_COLORS.length) {
+      this.given.set(type, nth(TYPE_COLORS, this.given.size));
     }
   }
 }
 
-/** The colour of a person, always the same for a name. */
-export function colourOfPerson(name: string, dark: boolean): string {
+/** The color of a person, always the same for a name. */
+export function colorOfPerson(name: string, dark: boolean): string {
   const hash = hashOf(name);
   return `hsl(${hash % 360} ${62 + ((hash >>> 9) % 24)}% ${(dark ? 62 : 42) + ((hash >>> 14) % 10)}%)`;
 }
@@ -68,11 +68,11 @@ export function lettersOf(name: string): string {
   return letters.join('').toUpperCase() || '?';
 }
 
-/** What a file is coloured by, as its row of the legend names it; nothing where that is not known. */
-export const groupOf = (file: File, by: ColouredBy): string => (by === 'type' ? file.type : (file.touchedBy ?? ''));
+/** What a file is colored by, as its row of the legend names it; nothing where that is not known. */
+export const groupOf = (file: File, by: ColoredBy): string => (by === 'type' ? file.type : (file.touchedBy ?? ''));
 
-/** The colours of the page as they are now, by their names. */
-export class Colours {
+/** The colors of the page as they are now, by their names. */
+export class Colors {
   private readonly read = new Map<string, string>();
   private readonly people = new Map<string, string>();
   readonly dark: boolean;
@@ -92,18 +92,18 @@ export class Colours {
   person(name: string): string {
     let colour = this.people.get(name);
     if (colour === undefined) {
-      colour = colourOfPerson(name, this.dark);
+      colour = colorOfPerson(name, this.dark);
       this.people.set(name, colour);
     }
     return colour;
   }
 }
 
-/* Discs in the colours of the files, drawn once in a few sizes and copied from there: tens of thousands of small copies
+/* Discs in the colors of the files, drawn once in a few sizes and copied from there: tens of thousands of small copies
    are painted many times faster than one path of as many circles. */
 const SIZES = [4, 8, 16, 32, 64] as const;
 const discs = new Map<string, HTMLCanvasElement>();
-/* how many are kept: a repository can have thousands of people with a colour each */
+/* how many are kept: a repository can have thousands of people with a color each */
 const DISCS = 4000;
 function discOf(colour: string, pixels: number): HTMLCanvasElement {
   const size = SIZES.find(one => one >= pixels) ?? nth(SIZES, SIZES.length - 1);
@@ -136,11 +136,11 @@ export interface Painting {
   /* how many pixels of the screen one of the page is */
   readonly sharp: number;
   readonly types: Types;
-  readonly colours: Colours;
+  readonly colours: Colors;
   readonly names: boolean;
   readonly picked: Thing | undefined;
-  /* what the files are coloured by, and the group of them that stands out, where one is pointed at in the legend */
-  readonly by: ColouredBy;
+  /* what the files are colored by, and the group of them that stands out, where one is pointed at in the legend */
+  readonly by: ColoredBy;
   readonly only: string | undefined;
 }
 type Box = Readonly<Record<'left' | 'top' | 'right' | 'bottom', number>>;
@@ -177,10 +177,10 @@ export function paintLines(context: CanvasRenderingContext2D, { scene, view, col
   context.globalAlpha = 1;
 }
 
-/* the files, colour after colour; answers those that are large enough for their names */
+/* the files, color after color; answers those that are large enough for their names */
 export function paintFiles(context: CanvasRenderingContext2D, painting: Painting, box: Box): File[] {
   const { scene, view, types, colours, by, only } = painting;
-  const byColour = new Map<string, File[]>();
+  const byColor = new Map<string, File[]>();
   const large: File[] = [];
   const put = (file: File): void => {
     const group = groupOf(file, by);
@@ -190,11 +190,11 @@ export function paintFiles(context: CanvasRenderingContext2D, painting: Painting
         : by === 'person' && group
           ? colours.person(group)
           : colours.of(by === 'person' ? '--dim' : types.colour(group));
-    const list = byColour.get(colour);
+    const list = byColor.get(colour);
     if (list) {
       list.push(file);
     } else {
-      byColour.set(colour, [file]);
+      byColor.set(colour, [file]);
     }
     if (file.drawn * view.k > 11) {
       large.push(file);
@@ -212,7 +212,7 @@ export function paintFiles(context: CanvasRenderingContext2D, painting: Painting
   const dot = 0.55 / view.k;
   /* how many pixels of the screen one of the picture is */
   const scale = view.k * painting.sharp;
-  for (const [colour, files] of byColour) {
+  for (const [colour, files] of byColor) {
     const paint = colour || colours.of('--ctl');
     context.fillStyle = paint;
     context.globalAlpha = colour ? 1 : 0.35;
@@ -234,7 +234,7 @@ export function paintFiles(context: CanvasRenderingContext2D, painting: Painting
   return large;
 }
 
-/* a file that changed glows in the colour of who changed it, and has a ring of it, for as long as it is news */
+/* a file that changed glows in the color of who changed it, and has a ring of it, for as long as it is news */
 export function paintGlow(context: CanvasRenderingContext2D, { scene, view, colours }: Painting, box: Box): void {
   const least = 1 / view.k;
   const glow = (file: File): void => {
@@ -249,7 +249,7 @@ export function paintGlow(context: CanvasRenderingContext2D, { scene, view, colo
       return;
     }
     context.globalAlpha = Math.min(1, file.heat * 1.3) * 0.3;
-    context.fillStyle = colourOfPerson(file.by.name, colours.dark);
+    context.fillStyle = colorOfPerson(file.by.name, colours.dark);
     context.beginPath();
     context.arc(x, y, around, 0, TAU);
     context.fill();
@@ -277,7 +277,7 @@ export function paintStrokes(context: CanvasRenderingContext2D, { scene, view, c
     const far = Math.hypot(x - by.x, y - by.y) || 1;
     const wide = Math.max(Math.min(file.drawn * 0.6, 5 / view.k), 2 / view.k);
     const [acrossX, acrossY] = [(-(y - by.y) / far) * wide, ((x - by.x) / far) * wide];
-    context.fillStyle = colours.of(CHANGE_COLOURS[change]);
+    context.fillStyle = colours.of(CHANGE_COLORS[change]);
     context.globalAlpha = left * 0.38;
     context.beginPath();
     context.moveTo(by.x, by.y);

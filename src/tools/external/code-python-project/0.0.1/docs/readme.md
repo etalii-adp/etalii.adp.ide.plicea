@@ -6,7 +6,7 @@ A designer for Python projects: the `pyproject.toml` of one project, a library, 
 
 ## What you can do
 
-- Set the project's name, version, description, versions of Python, readme and licence on the Project page.
+- Set the project's name, version, description, versions of Python, readme and license on the Project page.
 - Add, change and remove its dependencies on the Dependencies page: from the package index by their versions, from the workspace, from a folder, from a git repository or from an address, each with its extras, and move one between what it needs to run, an extra and a group such as dev.
 - Add, change and remove the programs it installs, each with the function it calls, on the Programs page.
 - Install and compile it, run its programs with their parameters, debug them and stop what runs from the bar at the top or from the run configurations in the title bar, and read what they wrote in the Console window. This needs Plicea on your own computer with [Python](https://www.python.org/downloads/) installed.

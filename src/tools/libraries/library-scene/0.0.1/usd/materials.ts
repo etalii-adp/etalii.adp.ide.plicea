@@ -128,7 +128,7 @@ const idOf = (prim: UsdPrim | undefined): string => {
   const value = prim ? propertyOf(prim, 'info:id')?.value : undefined;
   return typeof value === 'string' ? value : '';
 };
-/* the shader of a material that says how its surface looks, and the picture its colour is read from where it has one */
+/* the shader of a material that says how its surface looks, and the picture its color is read from where it has one */
 function surfaceOf(layer: UsdLayer, material: UsdPrim): { surface?: UsdPrim; picture?: UsdPrim; connected: boolean } {
   const surface = material.children.find(one => one.type === 'Shader' && idOf(one) === 'UsdPreviewSurface');
   const colour = surface?.properties.find(one => one.name === 'inputs:diffuseColor' && one.written === 'connect');
@@ -140,15 +140,15 @@ function surfaceOf(layer: UsdLayer, material: UsdPrim): { surface?: UsdPrim; pic
     connected: !!colour,
   };
 }
-/** The file the colour of a material is read from, as the layer names it; '' where it is a colour alone. */
+/** The file the color of a material is read from, as the layer names it; '' where it is a color alone. */
 export function materialPicture(layer: UsdLayer, path: string): string {
   const material = layer.byPath.get(path);
   const picture = material ? surfaceOf(layer, material).picture : undefined;
   const value = picture ? propertyOf(picture, 'inputs:file')?.value : undefined;
   return value && typeof value === 'object' && 'asset' in value ? value.asset : '';
 }
-/** Has the colour of a material read from a picture file, by its path from the folder of the scene; null makes it a
-    colour alone again. The picture is a shader of the material (UsdUVTexture) that reads the texture coordinates
+/** Has the color of a material read from a picture file, by its path from the folder of the scene; null makes it a
+    color alone again. The picture is a shader of the material (UsdUVTexture) that reads the texture coordinates
     called st, as every program that reads USD expects it. */
 export function setMaterialPicture(text: string, path: string, file: string | null): Edited {
   const layer = readable(text);
@@ -158,7 +158,7 @@ export function setMaterialPicture(text: string, path: string, file: string | nu
   }
   const { surface, picture, connected } = surfaceOf(layer, material);
   if (!surface) {
-    throw new Error(`"${material.name}" has no surface (a UsdPreviewSurface shader) a picture could colour.`);
+    throw new Error(`"${material.name}" has no surface (a UsdPreviewSurface shader) a picture could color.`);
   }
   const done = { paths: [path] };
   const colour = { type: 'color3f', name: 'inputs:diffuseColor' };
@@ -170,7 +170,7 @@ export function setMaterialPicture(text: string, path: string, file: string | nu
   }
   if (connected && !picture) {
     throw new Error(
-      `The colour of "${material.name}" is connected in a way of its own: change it in the text of the file.`,
+      `The color of "${material.name}" is connected in a way of its own: change it in the text of the file.`,
     );
   }
   if (file === null) {
@@ -179,11 +179,11 @@ export function setMaterialPicture(text: string, path: string, file: string | nu
     }
     const link = surface.properties.find(one => one.name === colour.name && one.written === 'connect');
     const unlinked = link ? splice(text, wholeLines(text, link.span), '') : text;
-    const coloured = setProperty(unlinked, surface.path, colour, '(0.6, 0.6, 0.6)').text;
+    const colored = setProperty(unlinked, surface.path, colour, '(0.6, 0.6, 0.6)').text;
     const reader = picture.properties.find(one => one.name === 'inputs:st' && one.written === 'connect')?.targets?.[0];
     const readerPath = reader ? reader.slice(0, reader.lastIndexOf('.')) : '';
     const gone = [picture.path, ...(layer.byPath.get(readerPath)?.path.startsWith(`${path}/`) ? [readerPath] : [])];
-    return { text: removePrims(coloured, gone).text, ...done };
+    return { text: removePrims(colored, gone).text, ...done };
   }
   const said = assetSaid(file);
   const reader = freeName(layer, path, 'Coordinates');

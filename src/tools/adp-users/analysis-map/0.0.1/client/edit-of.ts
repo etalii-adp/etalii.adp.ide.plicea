@@ -2,7 +2,7 @@
 import type { Item, MenuEntry, PropGroup, Shown, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import type { MapAt, MapEdit, MapTogether } from '../../../../libraries/library-geo/0.0.1/client/public';
 import type { ReadLayer } from './layers';
-import { LAYER_COLOURS, type MapDocument } from '../document';
+import { LAYER_COLORS, type MapDocument } from '../document';
 import { type BaseLayer, type GeoEdit, linkOf } from '../../../../libraries/library-geo/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 import { baseChoice } from '../../../data-gis-geojson/0.0.1/client/public';
@@ -201,8 +201,8 @@ export const zoomStepOf = (key: string): number | undefined => zooms.get(key);
 /* keeps the step of zoom of the map of an item */
 export const zoomStepIs = (key: string, value: number): void => void zooms.set(key, value);
 
-/* the colours a layer can have; the layers of a map get them by turns */
-export const COLOURS = LAYER_COLOURS;
+/* the colors a layer can have; the layers of a map get them by turns */
+export const COLORS = LAYER_COLORS;
 
 /* layers is what the layers of the map hold and keep, where is where the map was left, null for a map that shows
    everything it has, and remember is told where it is taken; edit changes the features in the data of the layers, where

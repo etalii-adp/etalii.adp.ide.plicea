@@ -12,14 +12,14 @@
    are known by their ids, which every one has from where it is made, so that a flow names its two nodes by them and
    the changes of several people are told apart while the diagram is shared (spec 102). */
 
-/* whose colour a flow takes that states none: the node it leaves or the node it reaches */
-export type FlowColour = 'source' | 'target';
+/* whose color a flow takes that states none: the node it leaves or the node it reaches */
+export type FlowColor = 'source' | 'target';
 
 export interface SankeyNode {
   id: string;
   /* what its label says; its id where it is empty */
   name: string;
-  /* a word of the palette (format/operations.ts, PALETTE) or a colour written as #rrggbb; grey where none */
+  /* a word of the palette (format/operations.ts, PALETTE) or a color written as #rrggbb; gray where none */
   color?: string;
   /* a line shown under its value */
   note?: string;
@@ -41,7 +41,7 @@ export interface SankeyFlow {
   value?: number;
   /* how much one step up or down changes its value; 1 where none */
   step?: number;
-  /* its own colour; where none, the colour of the node the diagram's flow-color names */
+  /* its own color; where none, the color of the node the diagram's flow-color names */
   color?: string;
   description?: string;
 }
@@ -51,7 +51,7 @@ export interface SankeyDocument {
   sankey: number;
   /* how a value is written: {value} stands for the number, as in "€{value}M" */
   format?: string;
-  'flow-color'?: FlowColour;
+  'flow-color'?: FlowColor;
   /* how thick every bar and band is drawn, as a multiple of what they are drawn at; 1 where none */
   thickness?: number;
   nodes: SankeyNode[];

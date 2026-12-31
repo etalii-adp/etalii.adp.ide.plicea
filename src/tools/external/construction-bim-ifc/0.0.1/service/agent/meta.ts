@@ -53,7 +53,7 @@ export const metas: Readonly<Record<string, AgentFunctionMeta>> = {
   copy_elements: { title: 'Copy elements', effect: { does: 'adds' } },
   remove_elements: { title: 'Remove elements or storeys', effect: { does: 'removes' } },
   rename_element: { title: 'Rename an element, a storey, a type or a material', effect: changes },
-  set_colour: { title: 'Set the colour of an element or a material', effect: changes },
+  set_colour: { title: 'Set the color of an element or a material', effect: changes },
   add_storey: { title: 'Add a storey', effect: { does: 'adds' }, examples: [{ name: 'First floor', elevation: 3 }] },
   set_elevation: { title: 'Set how high a storey lies', effect: changes },
   move_to_storey: { title: 'Move elements to another storey', effect: changes },

@@ -1,16 +1,16 @@
-/* The colours of a drawing in both themes (src/core/client/portal/css/tokens.css): every colour of the palette is a token that
-   each theme has a value for, and none of them is the colour of the surface in either, so what is drawn in one theme is
-   read in the other. A colour that is not of the palette is drawn as its value. */
+/* The colors of a drawing in both themes (src/core/client/portal/css/tokens.css): every color of the palette is a token that
+   each theme has a value for, and none of them is the color of the surface in either, so what is drawn in one theme is
+   read in the other. A color that is not of the palette is drawn as its value. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PALETTE } from '../document';
-import { colourOf } from '../client/objects/letters';
+import { colorOf } from '../client/objects/letters';
 import { leading, nth, present } from '../../../../../core/platform/present';
 
-/* the token the surface of a drawing has as its colour (.sc in src/tools/adp-users/knowledge-scribbles/0.0.1/client/view.css) */
+/* the token the surface of a drawing has as its color (.sc in src/tools/adp-users/knowledge-scribbles/0.0.1/client/view.css) */
 const SURFACE = 'editor';
-/* how far a colour has to stand out from the surface: what a line of a drawing needs to be seen (WCAG 1.4.11) */
+/* how far a color has to stand out from the surface: what a line of a drawing needs to be seen (WCAG 1.4.11) */
 const LEAST = 3;
 
 /* the tokens of a rule of the file, by their name */
@@ -34,7 +34,7 @@ const THEMES = [
   ['light', light],
 ] as const;
 
-/* a colour of six digits, or of three, as its three parts between 0 and 1 */
+/* a color of six digits, or of three, as its three parts between 0 and 1 */
 function parts(value: string): [number, number, number] {
   const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(value);
   const long = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(
@@ -45,14 +45,14 @@ function parts(value: string): [number, number, number] {
           .join('')}`
       : value,
   );
-  assert.ok(long, `${value} is not a colour of three or six digits`);
+  assert.ok(long, `${value} is not a color of three or six digits`);
   return [nth(long, 1), nth(long, 2), nth(long, 3)].map(part => Number.parseInt(part, 16) / 255) as [
     number,
     number,
     number,
   ];
 }
-/* how light a colour is, and how far two colours stand apart, as WCAG counts them */
+/* how light a color is, and how far two colors stand apart, as WCAG counts them */
 function lightness(value: string): number {
   const [r, g, b] = leading(
     parts(value).map(part => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)),
@@ -67,16 +67,16 @@ function apart(a: string, b: string): number {
   );
   return (more + 0.05) / (less + 0.05);
 }
-/* the token a colour of the palette is drawn in */
+/* the token a color of the palette is drawn in */
 function tokenOf(colour: string): string {
-  const token = /^var\(--([a-z-]+)\)$/.exec(colourOf(colour));
-  assert.ok(token, `${colour} is drawn as ${colourOf(colour)}, which is not a token`);
+  const token = /^var\(--([a-z-]+)\)$/.exec(colorOf(colour));
+  assert.ok(token, `${colour} is drawn as ${colorOf(colour)}, which is not a token`);
   return nth(token, 1);
 }
 
-test('every colour of the palette is a token of its own that both themes have a value for', () => {
+test('every color of the palette is a token of its own that both themes have a value for', () => {
   const tokens = PALETTE.map(tokenOf);
-  assert.equal(new Set(tokens).size, PALETTE.length, 'two colours of the palette are one token');
+  assert.equal(new Set(tokens).size, PALETTE.length, 'two colors of the palette are one token');
   for (const [theme, has] of THEMES) {
     for (const token of tokens) {
       assert.ok(has.has(token), `the ${theme} theme has no --${token}`);
@@ -89,19 +89,19 @@ test('every colour of the palette is a token of its own that both themes have a 
   }
 });
 
-test('no colour of the palette is the colour of the surface in either theme, and each stands out from it', () => {
+test('no color of the palette is the color of the surface in either theme, and each stands out from it', () => {
   for (const [theme, has] of THEMES) {
     const surface = present(has.get(SURFACE), 'has.get(SURFACE)');
     for (const colour of PALETTE) {
       const value = present(has.get(tokenOf(colour)), 'has.get(tokenOf(colour))');
-      assert.notDeepEqual(parts(value), parts(surface), `${colour} is the colour of the surface in the ${theme} theme`);
+      assert.notDeepEqual(parts(value), parts(surface), `${colour} is the color of the surface in the ${theme} theme`);
       const stands = apart(value, surface);
       assert.ok(stands >= LEAST, `${colour} (${value}) stands ${stands.toFixed(2)} from the ${theme} surface`);
     }
   }
 });
 
-test('the surface of a drawing has the colour the palette is held against', () => {
+test('the surface of a drawing has the color the palette is held against', () => {
   const view = readFileSync('src/tools/adp-users/knowledge-scribbles/0.0.1/client/view.css', 'utf8');
   const rule = view.slice(view.indexOf('.sc {'), view.indexOf('}', view.indexOf('.sc {')));
   assert.match(rule, new RegExp(`background(-color)?: var\\(--${SURFACE}\\);`));
@@ -114,10 +114,10 @@ test('the surface is the lightest of the light theme and the darkest of the dark
   assert.ok(apart(present(light.get('fg'), "light.get('fg')"), present(light.get(SURFACE), 'light.get(SURFACE)')) >= 7);
 });
 
-test('a colour that is none of the palette is drawn as its value, and no colour as ink', () => {
-  assert.equal(colourOf('#ff00aa'), '#ff00aa');
-  assert.equal(colourOf(undefined), colourOf('ink'));
-  assert.equal(colourOf('ink'), 'var(--fg)');
-  assert.equal(colourOf('grey'), 'var(--muted)');
-  assert.equal(colourOf('lime'), 'var(--lime)');
+test('a color that is none of the palette is drawn as its value, and no color as ink', () => {
+  assert.equal(colorOf('#ff00aa'), '#ff00aa');
+  assert.equal(colorOf(undefined), colorOf('ink'));
+  assert.equal(colorOf('ink'), 'var(--fg)');
+  assert.equal(colorOf('grey'), 'var(--muted)');
+  assert.equal(colorOf('lime'), 'var(--lime)');
 });

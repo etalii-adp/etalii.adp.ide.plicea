@@ -1,5 +1,5 @@
 /* A text as it is written (spec 100, FR-032 to FR-035, research R14): the element that holds it says its font by its
-   name, its letters, its colour and, for a memo, its background; and the fonts are lists of fonts a person's system
+   name, its letters, its color and, for a memo, its background; and the fonts are lists of fonts a person's system
    may have, of which none is a file of the concept and none is asked of another site. */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -32,7 +32,7 @@ test('a text that says nothing of its look is written in the sans font at 16, no
   assert.equal(writtenAs({ align: 'right' }, undefined, 'centre')['data-align'], 'right');
 });
 
-test('a text is written with its font, size, weight, slant, alignment and colour, of the palette or a value', () => {
+test('a text is written with its font, size, weight, slant, alignment and color, of the palette or a value', () => {
   assert.deepEqual(
     writtenAs({ font: 'hand', textSize: 24, weight: 'bold', italic: true, align: 'right' }, 'red', 'left'),
     {
@@ -59,7 +59,7 @@ test('every weight has its letters, heavier from light to bold, with normal and 
   }
 });
 
-test('the background of a memo is a tint of a colour of the palette, a value as it is, and nothing for none, which a memo that says no background has', () => {
+test('the background of a memo is a tint of a color of the palette, a value as it is, and nothing for none, which a memo that says no background has', () => {
   assert.equal(memoBack(undefined), undefined);
   assert.equal(memoBack('yellow'), 'color-mix(in srgb, var(--yellow) 30%, var(--editor))');
   assert.equal(memoBack('green'), 'color-mix(in srgb, var(--green) 30%, var(--editor))');

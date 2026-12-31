@@ -204,7 +204,7 @@ export function serveToolCalls(workspace: Workspace): void {
               '': [{ severity: 'error', message: `${fetch.label}: ${why}`, line: 0, column: 0 }],
             });
           }
-          throw new Refused('invalid', ending.signal.aborted ? `${fetch.label} was cancelled.` : why);
+          throw new Refused('invalid', ending.signal.aborted ? `${fetch.label} was canceled.` : why);
         } finally {
           fetching.delete(running);
         }

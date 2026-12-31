@@ -1,5 +1,5 @@
 /* What keeps the mind map's tool from reading a document: a central topic with a text, under every node branches that
-   are nodes, a text mode that is one of the three, and notes that each have an id, a text, a colour, a place and a
+   are nodes, a text mode that is one of the three, and notes that each have an id, a text, a color, a place and a
    size. */
 import {
   document,

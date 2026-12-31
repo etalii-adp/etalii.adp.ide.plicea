@@ -1,4 +1,4 @@
-/* What a new GLB model starts with: a crate of a metre, as a .glb file. Its bytes are here as base64, as the document of
+/* What a new GLB model starts with: a crate of a meter, as a .glb file. Its bytes are here as base64, as the document of
    a binary kind is handed over. */
 const CRATE =
   'Z2xURgIAAAD4BQAAVAMAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAiLCJnZW5lcmF0b3IiOiJQbGljZWEifSwic2NlbmUi' +

@@ -35,7 +35,7 @@ import {
 import { addSort, deleteView, duplicateView, moveView, switchView } from '../../format/operations/views-and-filters';
 import { calculationsOf } from '../../format/query';
 import { calculate, removeCalculation, setParentRelation } from '../../format/operations';
-import { CALCULATIONS, COLOURS, type TableCalculation } from '../../document';
+import { CALCULATIONS, COLORS, type TableCalculation } from '../../document';
 import { SORTED } from '../../format/operations/property-types';
 import { moveRow } from '../../format/operations/rows';
 import { present } from '../../../../../../core/platform/present';
@@ -343,12 +343,12 @@ export const viewFunctions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'change_option',
-    'Renames an option of a selection, gives it another colour, or puts it after another option or first. What is left out stays.',
+    'Renames an option of a selection, gives it another color, or puts it after another option or first. What is left out stays.',
     {
       property: PROPERTY,
       option: { type: 'string', description: 'The option: its name, or its id.' },
       name: { type: 'string', description: 'Its new name.' },
-      colour: { type: 'string', enum: COLOURS, description: 'Its new colour.' },
+      colour: { type: 'string', enum: COLORS, description: 'Its new color.' },
       after: {
         type: 'string',
         description: 'The option it goes after: its name, or its id. Empty: it goes first. Left out, it stays.',

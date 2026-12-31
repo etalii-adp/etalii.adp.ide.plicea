@@ -26,7 +26,7 @@ Open **Settings > Tools** and the row **SQL language**.
 
 ## The language service
 
-The language service is dt-sql-parser, which DTStack publishes under the MIT licence. It knows the grammar of each dialect; it does not know which functions a database has, so a function that does not exist is not found. It is part of Plicea and needs nothing beside it. It connects to no database, runs no query and sends nothing anywhere.
+The language service is dt-sql-parser, which DTStack publishes under the MIT license. It knows the grammar of each dialect; it does not know which functions a database has, so a function that does not exist is not found. It is part of Plicea and needs nothing beside it. It connects to no database, runs no query and sends nothing anywhere.
 
 ## Where it runs
 

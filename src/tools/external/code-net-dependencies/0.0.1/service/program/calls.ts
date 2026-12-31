@@ -1,4 +1,4 @@
-/* The calls that lead on to another method or register a service: a part of the C# program of analyser.ts. */
+/* The calls that lead on to another method or register a service: a part of the C# program of analyzer.ts. */
 export const CALLS = String.raw`
     private void Call(InvocationExpressionSyntax call, Place place)
     {

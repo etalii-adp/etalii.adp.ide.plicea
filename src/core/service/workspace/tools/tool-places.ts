@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { inFolder, readBytes, readdir } from '../../../files';
-import { levelledValueRefused, locationsIn } from '../../../storage/rules';
+import { leveledValueRefused, locationsIn } from '../../../storage/rules';
 
 /* a value of a level, as the JSON text a level's file holds it */
 export const valueOf = (level: Record<string, string>, key: string): unknown => {
@@ -22,7 +22,7 @@ export const valueOf = (level: Record<string, string>, key: string): unknown => 
 export const placesIn = (levels: ReadonlyArray<Record<string, string>>, key: string): string[] => {
   for (const level of levels) {
     const value = valueOf(level, key);
-    if (value !== undefined && !levelledValueRefused(key, value)) {
+    if (value !== undefined && !leveledValueRefused(key, value)) {
       return locationsIn(value);
     }
   }

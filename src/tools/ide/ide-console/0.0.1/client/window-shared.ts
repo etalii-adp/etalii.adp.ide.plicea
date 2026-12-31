@@ -21,7 +21,7 @@ export interface Shows extends Does {
   readonly wraps: boolean;
 }
 
-/** How far an output is, in words, with the icon and the colour that say it. */
+/** How far an output is, in words, with the icon and the color that say it. */
 export function stateSaid({ state, code }: Pick<Output, 'state' | 'code'>): {
   readonly words: string;
   readonly icon: string;

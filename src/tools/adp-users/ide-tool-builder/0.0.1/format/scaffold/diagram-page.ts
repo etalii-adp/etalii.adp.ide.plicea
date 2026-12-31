@@ -21,7 +21,7 @@ export const viewWith = ({ View }: { View: (shown: Shown<ToolDocument>) => VNode
     host.shell.editor<ToolDocument>({
       View,
       empty: emptyDocument,
-      offers: [{ title: @Q_NAME@, entries: [{ id: 'thing', label: 'Thing', icon: '@ICON@', colour: '@COLOUR@' }] }],
+      offers: [{ title: @Q_NAME@, entries: [{ id: 'thing', label: 'Thing', icon: '@ICON@', colour: '@COLOR@' }] }],
       /* what is dropped on the canvas goes where it was dropped, and else beside what is there */
       add: (doc, { at }) =>
         addThing(doc, 'New thing', at ? { at: { x: at.x - SIZE.width / 2, y: at.y - SIZE.height / 2 } } : {}).id,
@@ -236,7 +236,7 @@ export const View = (shown: Shown<ToolDocument>): VNode => {
 export const view = viewWith({ View });
 `;
 
-export const STYLE = `/* How the canvas of @NAME@ looks: every colour is one of Plicea's own (src/core/client/portal/css/tokens.css), so that it
+export const STYLE = `/* How the canvas of @NAME@ looks: every color is one of Plicea's own (src/core/client/portal/css/tokens.css), so that it
    is right in the light and the dark theme, and every class begins with the tool's id. */
 .@TOOL@-thing {
   position: absolute;

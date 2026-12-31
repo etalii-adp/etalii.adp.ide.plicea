@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/knowledge-scribbles/settings-schema.json",
   "title": "Scribbles",
-  "description": "What the .adp file of a Scribbles document says of the element: its id, name, kind, icon and the colour of its icon. A Scribbles document is kept as one file, <name>.adp, which holds the objects on its surface after them, each one line (project-format.md); it has no folder of its own. What a file holds beyond what a schema can say, as the count of a stroke's points, is what the reader of the file refuses.",
+  "description": "What the .adp file of a Scribbles document says of the element: its id, name, kind, icon and the color of its icon. A Scribbles document is kept as one file, <name>.adp, which holds the objects on its surface after them, each one line (project-format.md); it has no folder of its own. What a file holds beyond what a schema can say, as the count of a stroke's points, is what the reader of the file refuses.",
   "type": "object",
   "allOf": [
     {
@@ -92,12 +92,12 @@
             "maximum": 64
           },
           "colour": {
-            "description": "The colour of its line, by its name.",
+            "description": "The color of its line, by its name.",
             "type": "string",
             "pattern": "^(ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
           },
           "fill": {
-            "description": "The colour it is filled with, by its name; none for one that is not filled.",
+            "description": "The color it is filled with, by its name; none for one that is not filled.",
             "type": "string",
             "pattern": "^(none|ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
           },
@@ -291,7 +291,7 @@
             ]
           },
           "textColour": {
-            "description": "The colour a text is written in, by its name.",
+            "description": "The color a text is written in, by its name.",
             "type": "string",
             "pattern": "^(ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
           }

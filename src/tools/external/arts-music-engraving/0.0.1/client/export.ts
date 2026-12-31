@@ -9,13 +9,13 @@ import type { Engraved, EngravedPage } from './engrave/engrave';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-/* a page as one SVG drawing, its signs outlined, measured in millimetres */
+/* a page as one SVG drawing, its signs outlined, measured in millimeters */
 export async function pageDrawing(page: EngravedPage, engraved: Engraved, engraver: Engraving): Promise<SVGSVGElement> {
   const { sheet } = engraved;
   const drawing = document.createElementNS(SVG, 'svg');
   drawing.setAttribute('xmlns', SVG);
-  drawing.setAttribute('width', `${(sheet.width / sheet.perMillimetre).toFixed(2)}mm`);
-  drawing.setAttribute('height', `${(sheet.height / sheet.perMillimetre).toFixed(2)}mm`);
+  drawing.setAttribute('width', `${(sheet.width / sheet.perMillimeter).toFixed(2)}mm`);
+  drawing.setAttribute('height', `${(sheet.height / sheet.perMillimeter).toFixed(2)}mm`);
   drawing.setAttribute('viewBox', `0 0 ${sheet.width * UNIT} ${sheet.height * UNIT}`);
   const paper = document.createElementNS(SVG, 'rect');
   paper.setAttribute('width', String(sheet.width * UNIT));
@@ -119,8 +119,8 @@ export async function exportPdf(
 ): Promise<void> {
   try {
     const { sheet } = engraved;
-    const width = sheet.width / sheet.perMillimetre;
-    const height = sheet.height / sheet.perMillimetre;
+    const width = sheet.width / sheet.perMillimeter;
+    const height = sheet.height / sheet.perMillimeter;
     const pages = [];
     for (const page of engraved.pages) {
       pages.push({ drawing: await pageDrawing(page, engraved, engraver), width, height });

@@ -126,7 +126,7 @@ export function oneOf<T extends string>(args: Args, name: string, of: readonly T
   }
   throw new Error(`${name} is one of ${of.join(', ')}.`);
 }
-function colourArg(args: Args): string | undefined {
+function colorArg(args: Args): string | undefined {
   const value = args.colour;
   if (value === undefined || value === null) {
     return undefined;
@@ -134,7 +134,7 @@ function colourArg(args: Args): string | undefined {
   if (typeof value === 'string' && (!value.trim() || /^#[0-9a-fA-F]{6}$/.test(value.trim()))) {
     return value.trim().toLowerCase();
   }
-  throw new Error('colour is a colour as #rrggbb; "" gives the effect its own colour.');
+  throw new Error('color is a color as #rrggbb; "" gives the effect its own color.');
 }
 /* sets a member where a value is given, and takes it away where the value is empty */
 function given<T extends object, K extends keyof T>(one: T, key: K, value: T[K] | '' | undefined): void {
@@ -208,7 +208,7 @@ export function describeStory(doc: Doc): string {
     ...(doc.effects.length ? [] : ['- none yet']),
     ...doc.effects.map(
       one =>
-        `- "${one.name}" (id ${one.id}): ${effectLabel(one.kind)} at ${one.on || 'nothing yet'}${one.color ? `, colour ${one.color}` : ''}${one.size !== undefined ? `, size ${one.size}` : ''}, ${one.shots?.length ? `in the shots ${one.shots.map(id => sayShot(doc, id)).join(', ')}` : 'in every shot'}`,
+        `- "${one.name}" (id ${one.id}): ${effectLabel(one.kind)} at ${one.on || 'nothing yet'}${one.color ? `, color ${one.color}` : ''}${one.size !== undefined ? `, size ${one.size}` : ''}, ${one.shots?.length ? `in the shots ${one.shots.map(id => sayShot(doc, id)).join(', ')}` : 'in every shot'}`,
     ),
   ];
   const wrong = findingsOf(doc);
@@ -241,9 +241,9 @@ export const SHOT_DETAILS = {
   caption: { type: 'string', description: 'What is said under the picture while it shows; "" takes it away.' },
 } as const;
 export const PRIM = { type: 'string', description: 'The path of a prim of the scene, as /World/Pump.' } as const;
-/* the colour, the size and the shots of an effect, where they are given */
+/* the color, the size and the shots of an effect, where they are given */
 export function setEffect(doc: Doc, one: Effect, args: Args): void {
-  given(one, 'color', colourArg(args));
+  given(one, 'color', colorArg(args));
   const size = numberArg(args, 'size');
   if (size !== undefined) {
     if (!(size > 0) || size > 100) {

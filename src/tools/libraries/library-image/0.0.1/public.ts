@@ -17,8 +17,8 @@ export {
 export { decoded, encoded, jpegOf, MOST_PIXELS, QUALITY } from './codec';
 export { type Kept, keptOf, withKept } from './kept';
 export {
-  type Colouring,
-  colourPixels,
+  type Coloring,
+  colorPixels,
   croppedPixels,
   mirroredPixels,
   newPixels,

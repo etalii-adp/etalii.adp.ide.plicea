@@ -1,6 +1,6 @@
-/* The pictures of a material: a glTF material is given a picture for its colour, its roughness, its bumps, its shadows
+/* The pictures of a material: a glTF material is given a picture for its color, its roughness, its bumps, its shadows
    or its glow, as an image and a texture of the model that are used again where they are there; a USD material reads
-   its colour from a picture through a shader that reads the texture coordinates; and the agent does both. */
+   its color from a picture through a shader that reads the texture coordinates; and the agent does both. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
@@ -74,7 +74,7 @@ test('a glTF material is given a picture, and the image and the texture of a fil
   assert.throws(() => setPicture(json, 'materials/9', 'colour', 'steel.png'), /no material/);
 });
 
-test('a USD material reads its colour from a picture, through a shader that reads the texture coordinates', () => {
+test('a USD material reads its color from a picture, through a shader that reads the texture coordinates', () => {
   assert.equal(materialPicture(readUsd(SCENE), '/World/Gravel'), '');
   const pictured = setMaterialPicture(SCENE, '/World/Gravel', './textures/gravel.png').text;
   const layer = readUsd(pictured);
@@ -95,7 +95,7 @@ test('a USD material reads its colour from a picture, through a shader that read
     other.split('\n').filter(line => !had.has(line)),
     ['            asset inputs:file = @./textures/sand.png@'],
   );
-  /* and without a picture the material is a colour alone again, with neither of the two shaders */
+  /* and without a picture the material is a color alone again, with neither of the two shaders */
   const plain = setMaterialPicture(other, '/World/Gravel', null).text;
   const after = readUsd(plain);
   assert.deepEqual(after.findings, []);

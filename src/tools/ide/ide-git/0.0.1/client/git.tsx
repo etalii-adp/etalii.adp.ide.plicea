@@ -6,8 +6,8 @@ import { RowNote, type UpdateMethod, type Vcs } from '../../../../../core/client
 import type { VNode } from 'preact';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 
-/* "Update Info": the commits that came in, the newest first, and the files that are another now, each as its coloured
-   name followed in grey by its folder; summary says how many of each */
+/* "Update Info": the commits that came in, the newest first, and the files that are another now, each as its colored
+   name followed in gray by its folder; summary says how many of each */
 export const UpdateInfo = ({
   summary,
   rows,

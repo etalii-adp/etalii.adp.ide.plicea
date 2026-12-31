@@ -2,7 +2,7 @@
 import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/0.0.1/disk/public';
 import {
   CALCULATIONS,
-  COLOURS,
+  COLORS,
   type KnowledgeTableDocument,
   OPERATORS,
   PROJECT,
@@ -108,7 +108,7 @@ function optionOf(node: Node, what: string): TableOption {
     id: text(found.get('id'), `${what}, id`),
     name: text(found.get('name'), `${what}, name`),
   };
-  const colour = found.has('colour') ? oneOf(found.get('colour'), `${what}, colour`, COLOURS) : 'default';
+  const colour = found.has('colour') ? oneOf(found.get('colour'), `${what}, colour`, COLORS) : 'default';
   if (colour !== 'default') {
     option.colour = colour;
   }

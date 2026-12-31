@@ -38,7 +38,7 @@ test('a text is its blocks, which put together are the text to the character, an
     changeOf(shared, typed, TEXT_LINES).set.map(block => block.text),
     ['First, typed.\n\n'],
   );
-  /* a block more comes between its neighbours, and the others keep their ids */
+  /* a block more comes between its neighbors, and the others keep their ids */
   const added = sharedOfText('# Title\n\nFirst.\n\nNew.\n\nSecond.\n', shared);
   const change = changeOf(shared, added, TEXT_LINES);
   assert.deepEqual([change.set.map(block => block.text), change.remove], [['New.\n\n'], []]);

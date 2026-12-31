@@ -1,6 +1,6 @@
 /* What a Jupyter notebook draws inside the document area: a line with its kernel, the contents beside the column of its
-   cells, each cell with its gutter and its text, the outputs under a code cell, and the colours of a terminal in them.
-   Every colour is one of the IDE's own, by its name, in both appearances. */
+   cells, each cell with its gutter and its text, the outputs under a code cell, and the colors of a terminal in them.
+   Every color is one of the IDE's own, by its name, in both appearances. */
 .jn .tbody {
   display: flex;
   flex-direction: column;

@@ -37,8 +37,8 @@ export interface Touched {
   readonly people: readonly string[];
   readonly files: ReadonlyArray<readonly [path: string, person: number]>;
 }
-/** What the files are coloured by: their type, or the contributor who changed them last. */
-export type ColouredBy = 'type' | 'person';
+/** What the files are colored by: their type, or the contributor who changed them last. */
+export type ColoredBy = 'type' | 'person';
 
 /** how many commits are read at once to learn who changed files last, from the newest back */
 export const STRETCH = 2000;
@@ -157,7 +157,7 @@ export function sizeOf(bytes: number): string {
   return `${value.toFixed(value < 10 ? 1 : 0)} ${unit}`;
 }
 
-/** the type of a file, by which it is coloured: its ending in lower case, or its name where it has none */
+/** the type of a file, by which it is colored: its ending in lower case, or its name where it has none */
 export function typeOfFile(path: string): string {
   const name = path.slice(path.lastIndexOf('/') + 1);
   const dot = name.lastIndexOf('.');

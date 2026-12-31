@@ -3,7 +3,7 @@ import type { DeepReadonly } from '../../../../../core/client/portal/tool/kit';
 import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
 import { LINK_ICON_WIDTH } from '../../../../ide/ide-links/0.0.1/client/public';
 import { sizeOf } from './sizes';
-import { COLOURS, mapMode } from '../format/operations';
+import { COLORS, mapMode } from '../format/operations';
 import { nth } from '../../../../../core/platform/present';
 
 export const named = (word: string): string => nth(word, 0).toUpperCase() + word.slice(1);
@@ -12,7 +12,7 @@ export const named = (word: string): string => nth(word, 0).toUpperCase() + word
    diagram; how high a node is comes of its text mode (sizes.ts) */
 const NODE = { gap: 8, reach: 46, margin: 28 } as const;
 
-/* one node as it is drawn: where, how large, in which colour, in which text mode, and on which side of the central
+/* one node as it is drawn: where, how large, in which color, in which text mode, and on which side of the central
    topic */
 export interface Placed {
   path: string;
@@ -161,7 +161,7 @@ export function laidOut(
         (sign * rootSize.width) / 2 + sign * NODE.reach,
         top + tallness / 2,
         sign,
-        nth(COLOURS, i % COLOURS.length),
+        nth(COLORS, i % COLORS.length),
         root,
         nodes,
         map,

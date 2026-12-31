@@ -9,7 +9,7 @@ import { centralOf, packageOf, readCsproj, readPackagesProps } from '../../../..
 import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { present } from '../../../../../core/platform/present';
 import { askAgain, enter, leave, lookIn, lookUp } from '../client/live';
-import { centralised, installed, ownVersions, removed, uninstalled, versioned } from '../client/operations';
+import { centralized, installed, ownVersions, removed, uninstalled, versioned } from '../client/operations';
 import { newEmptyFile } from '../disk/starter';
 import {
   compareVersions,
@@ -311,7 +311,7 @@ test('the versions the projects say themselves move to the file, the highest whe
     );
   const texts = { props: PROPS, projects: [says('4.3.0'), says('4.1.0')] };
   assert.equal(ownVersions(texts.projects).length, 4);
-  const moved = centralised(texts);
+  const moved = centralized(texts);
   assert.equal(versionOf(moved.props, 'Serilog'), '4.3.0');
   assert.equal(versionOf(moved.props, 'Polly'), '8.0.0');
   assert.deepEqual(ownVersions(moved.projects), []);
@@ -408,7 +408,7 @@ test('the agent is told what nuget.org and a restore say, in words', () => {
       frameworks: [{ framework: 'net8.0', dependencies: [{ id: 'Other', range: '>= 1.0' }] }],
       vulnerabilities: [],
     }),
-    /^Serilog 4\.2\.0, by Serilog Contributors\. Licence: Apache-2\.0\.\nLogging\.\nFor net8\.0: Other >= 1\.0\.$/,
+    /^Serilog 4\.2\.0, by Serilog Contributors\. License: Apache-2\.0\.\nLogging\.\nFor net8\.0: Other >= 1\.0\.$/,
   );
   assert.equal(searchedSaid({ total: 0, packages: [] }), 'Nothing was found.');
   assert.match(

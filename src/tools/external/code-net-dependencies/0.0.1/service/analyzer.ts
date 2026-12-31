@@ -13,4 +13,4 @@ import { SWITCHES } from './program/switches';
 import { TYPES } from './program/types';
 import { WALKING } from './program/walking';
 
-export const ANALYSER = ANSWER + SOURCES + WALKING + CONDITIONS + SWITCHES + CALLS + REGISTRATIONS + CONTAINERS + TYPES;
+export const ANALYZER = ANSWER + SOURCES + WALKING + CONDITIONS + SWITCHES + CALLS + REGISTRATIONS + CONTAINERS + TYPES;

@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-data-graph-view",
   "version": "0.0.1",
-  "description": "A diagram that draws part of a knowledge graph, as a query picks it, each kind of node in its own colour.",
+  "description": "A diagram that draws part of a knowledge graph, as a query picks it, each kind of node in its own color.",
   "keywords": [
     "plicea",
     "plicea-tool",

@@ -1,5 +1,5 @@
 /* What a note looks like, on a canvas and in every tool that has notes of its own (a mind map): its text as Markdown,
-   who added it and when, and, while it is selected, a bar over it with the buttons that format its text, its colours
+   who added it and when, and, while it is selected, a bar over it with the buttons that format its text, its colors
    and the one that deletes it, and a corner to resize it by. What the buttons and keys do to the text that is typed is
    here too, so that a note is typed in alike wherever it is. Nothing here knows where a note is kept. */
 import type { VNode } from 'preact';
@@ -20,7 +20,7 @@ const FORMATS: ReadonlyArray<readonly [Format, title: string, shows: () => strin
   ['in', 'More indentation (Tab)', () => ico('indent')],
 ];
 
-/* colours are the colours a note can have, by name */
+/* colors are the colors a note can have, by name */
 export const StickyNote = (props: { view: StickyView; colours: readonly string[]; on: StickyActions }): VNode => {
   const { field, head, view, colours, on } = useStickyNote(props);
 

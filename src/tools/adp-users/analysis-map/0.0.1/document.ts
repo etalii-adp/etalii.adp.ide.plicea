@@ -1,5 +1,5 @@
 /* Diagram of a map view: its layers, the first of which is drawn over the others, and where the map opens. A layer
-   shows the features of GeoJSON data, an item of the project named by its id, in a colour, with or without their
+   shows the features of GeoJSON data, an item of the project named by its id, in a color, with or without their
    names, and keeps them to what its filter says. */
 import type { Position } from '../../../libraries/library-geo/0.0.1/public';
 import { newShortGuid } from '../../../../core/platform/ids';
@@ -28,8 +28,8 @@ export interface MapDocument {
   base?: string;
 }
 
-/* the colours a layer can have; the layers of a map get them by turns */
-export const LAYER_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red', 'muted'];
+/* the colors a layer can have; the layers of a map get them by turns */
+export const LAYER_COLORS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red', 'muted'];
 
 /* what an id of a layer may be: letters, digits, - and _, short enough that the id of its object is one of the
    protocol (spec 102) */

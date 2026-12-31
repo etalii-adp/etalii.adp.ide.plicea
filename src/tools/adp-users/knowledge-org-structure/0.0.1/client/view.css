@@ -1,7 +1,7 @@
 /* What an organization structure draws inside the document area beside what the tools of knowledge management share
-   (ide/css/knowledge.css): a unit is a card framed in the colour of its sort, with a band of that colour on top, its
+   (ide/css/knowledge.css): a unit is a card framed in the color of its sort, with a band of that color on top, its
    icon, its name and a second line; a logical unit's card is dashed. The lines of the hierarchy are thin and at right
-   angles; the lines beside it are soft curves in the colour of their type. */
+   angles; the lines beside it are soft curves in the color of their type. */
 .org-chart .org-card {
   border-color: currentColor;
   border-top-width: 3px;

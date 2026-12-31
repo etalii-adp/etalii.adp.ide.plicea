@@ -181,7 +181,7 @@ export interface KnowledgeTableDocument {
   converted?: true;
 }
 
-/* The words of a knowledge table: the types of a property, the colours of an option, the operators of a condition, the
+/* The words of a knowledge table: the types of a property, the colors of an option, the operators of a condition, the
    calculations of a column and the keys a cell holds its value under, as the file of a table (disk/disk.ts) and a
    collaboration on one (service/collaborate/) both read them. */
 export const TYPES: readonly TablePropertyKind[] = [
@@ -197,7 +197,7 @@ export const TYPES: readonly TablePropertyKind[] = [
   'rollup',
 ];
 /* the definition's ten, and teal, which the concept draws; gray, brown and pink are kept and drawn as default */
-export const COLOURS: readonly string[] = [
+export const COLORS: readonly string[] = [
   'default',
   'gray',
   'brown',

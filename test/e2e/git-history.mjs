@@ -98,8 +98,8 @@ await test('the history of a repository is played in a view of it, followed or b
     }
     await speed.selectOption(usual);
 
-    /* the files in the colours of who changed them last, and the legend with them */
-    await page.getByRole('combobox', { name: 'Colour files by' }).selectOption('person');
+    /* the files in the colors of who changed them last, and the legend with them */
+    await page.getByRole('combobox', { name: 'Color files by' }).selectOption('person');
     await page.locator('#doc .gh-legend').getByText('Noor Haddad').waitFor();
     await page.locator('#doc .gh-legend').getByText('Still reading').waitFor({ state: 'detached' });
     equal(await page.locator('#doc .gh-legend').getByText('.cs', { exact: true }).count(), 0, 'types in the legend');

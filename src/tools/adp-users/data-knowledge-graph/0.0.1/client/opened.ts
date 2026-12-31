@@ -15,7 +15,7 @@ import {
 import type { VNode } from 'preact';
 import type { KnowledgeGraphDocument, GraphNode, GraphValue } from '../document';
 import { nodeSheet } from './shared';
-import { COLOURS, removeType, renameRelation, renameType } from '../format/operations';
+import { COLORS, removeType, renameRelation, renameType } from '../format/operations';
 import { newShortGuidBeside } from '../../../../../core/platform/ids';
 import { useState, useEffect } from 'preact/hooks';
 import { nth } from '../../../../../core/platform/present';
@@ -45,11 +45,11 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
             'New type',
             doc.types.map(type => type.name),
           );
-          return `t.${doc.types.push({ name, colour: nth(COLOURS, doc.types.length % COLOURS.length), properties: [] }) - 1}`;
+          return `t.${doc.types.push({ name, colour: nth(COLORS, doc.types.length % COLORS.length), properties: [] }) - 1}`;
         }
         if (entry === 'relation') {
           if (!doc.types.length) {
-            doc.types.push({ name: 'Thing', colour: nth(COLOURS, 0), properties: [] });
+            doc.types.push({ name: 'Thing', colour: nth(COLORS, 0), properties: [] });
           }
           const name = free(
             'relatesTo',
@@ -118,10 +118,10 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
                 ),
               ],
               [
-                'Colour',
+                'Color',
                 choice(
                   type.colour,
-                  COLOURS,
+                  COLORS,
                   colour => void change(doc => void (nth(doc.types, at).colour = colour)),
                   locked,
                 ),
@@ -232,7 +232,7 @@ export const TABS: ReadonlyArray<readonly [Shows, string]> = [
 /* Adds a node of a type to a graph and says what it is called as an element. A graph without types gets one first. */
 export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
   if (!doc.types.length) {
-    doc.types.push({ name: 'Thing', colour: nth(COLOURS, 0), properties: [] });
+    doc.types.push({ name: 'Thing', colour: nth(COLORS, 0), properties: [] });
   }
   const of = doc.types.find(one => one.name === type) ?? nth(doc.types, 0);
   /* a new id: a ShortGuid, as every id (src/core/platform/ids.ts) */

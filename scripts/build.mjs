@@ -1,5 +1,5 @@
 /* Builds the pages into dist/pages/ and the program into dist/workspace/: the script of each page from its TypeScript modules, each page in the frame every page
-   has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/core/client/ as it
+   has, the colors with the light theme where a browser asks for it (frame.mjs), and every other file under src/core/client/ as it
    is. It writes what is generated again before it builds, and builds nothing when a page reaches past the storage
    boundary (checks.mjs). */
 import { build } from 'esbuild';
@@ -36,7 +36,7 @@ const pages = [
   'collaborate/main',
   'offline/offline',
 ];
-/* the pages, by the way from each to the folder of the start page; the frame they are put in; and the colours */
+/* the pages, by the way from each to the folder of the start page; the frame they are put in; and the colors */
 const roots = {
   'index.html': '',
   'login/index.html': '../',
@@ -114,11 +114,11 @@ for (const [page, root] of Object.entries(roots)) {
 for (const file of included) {
   await rm(`${out}/${file}`);
 }
-const themedColours = themed(await text(colours));
-await writeText(`${out}/${colours}`, themedColours);
+const themedColors = themed(await text(colours));
+await writeText(`${out}/${colours}`, themedColors);
 /* and at the address they had before, which the documentation of plicea.net loads them from */
 await mkdir(`${out}/common/css`, { recursive: true });
-await writeText(`${out}/common/css/tokens.css`, themedColours);
+await writeText(`${out}/common/css/tokens.css`, themedColors);
 /* what each tool draws is styled in its own client/ folder (view.css); a page loads them as one sheet of each
    set, folder by folder. The user portal's tools bring theirs with their packages (scripts/tool-index.mjs,
    src/core/loader/client/page-packages.ts), which a page puts where this sheet is, so that a tool taken out of the packages
@@ -374,7 +374,7 @@ if (heavy.length) {
    holds no tool's folder, no backend and no parser of the forms on disk. The backend a visit uses is loaded when the
    page connects (client/portal/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). The
    icons every page draws are the one tool's they may load: the IDE's symbols (src/tools/ide/ide-symbols/0.0.1/client/ and its
-   colours, which the page is handed at startup by given/symbols.ts). */
+   colors, which the page is handed at startup by given/symbols.ts). */
 const loadedFirst = entry => {
   const seen = new Set();
   const walk = file => {
@@ -398,7 +398,7 @@ for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
     f =>
       (TOOL_FOLDER.test(f) &&
         !versionless(f).startsWith('src/tools/ide/ide-symbols/client/') &&
-        versionless(f) !== 'src/tools/ide/ide-symbols/colours.ts') ||
+        versionless(f) !== 'src/tools/ide/ide-symbols/colors.ts') ||
       (f.startsWith('src/core/service/') && f !== 'src/core/service/backends/names.ts') ||
       f.includes('node_modules/yaml/'),
   );

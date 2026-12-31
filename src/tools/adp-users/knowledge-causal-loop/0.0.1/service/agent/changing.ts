@@ -250,7 +250,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'set_inspection',
-    'Says what is better for a variable, which its visualization colours it by in the Inspection heatmap: "neutral" (nothing in particular, shown in blue), "full" (more of it is better), "empty" (less of it is better) or "middle" (a middle value is better). "neutral" takes the saying away.',
+    'Says what is better for a variable, which its visualization colors it by in the Inspection heatmap: "neutral" (nothing in particular, shown in blue), "full" (more of it is better), "empty" (less of it is better) or "middle" (a middle value is better). "neutral" takes the saying away.',
     {
       variable: VARIABLE,
       inspection: {

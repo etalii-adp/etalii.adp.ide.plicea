@@ -1,6 +1,6 @@
 /* The Python language in the program (etalii.adp spec 126, story 1), as a person meets it on the Reading collector of
    the Atlas Platform: with no ty on the computer the status bar says that Python is not installed, and Settings > Tools
-   names what Plicea would download (ty, its version, its publisher, its licence, its size and the host) beside
+   names what Plicea would download (ty, its version, its publisher, its license, its size and the host) beside
    Download and install; with a ty named in the settings the panel says which one it is, the status bar says that it
    runs, what it finds in the file that is typed in is listed in the Problems as found by Python and underlined where
    it is, the editor describes and completes names and leads to where they are defined and used, and switching the
@@ -136,7 +136,7 @@ if (process.platform !== 'win32') {
       equal(/gaps\.py/.test((await told.textContent()) ?? ''), true, 'the file it is in');
       await shot(page, 'python-language-problems');
 
-      /* it is underlined where it is, in the colour of an error, and said where the pointer rests on it */
+      /* it is underlined where it is, in the color of an error, and said where the pointer rests on it */
       const field = page.locator('#doc .code textarea');
       const mark = page.locator('#doc .code .marks i.error');
       await mark.waitFor();
@@ -245,7 +245,7 @@ if (process.platform !== 'win32') {
       await tab(page, 'Gaps and estimates').waitFor();
 
       /* Rename in Code asks the new name beside the old one and lists the files that change; nothing changes when it
-         is cancelled, every file changes when it is confirmed, and one Undo takes all of it back (story 8) */
+         is canceled, every file changes when it is confirmed, and one Undo takes all of it back (story 8) */
       const listed = await readdir(program.home, { recursive: true });
       const onDisk = async name =>
         readFile(

@@ -1,5 +1,5 @@
 /* How the pages of a collaboration reach each other (spec 102, research R1, R2, R11): Trystero joins a room by its
-   name, finding the other pages through public signalling relays over WebSockets (Nostr, by default) or through a
+   name, finding the other pages through public signaling relays over WebSockets (Nostr, by default) or through a
    relay of one's own, and connects them over WebRTC, through the STUN servers and a TURN server of the settings. The
    room's name is its password too, so what the relays see of the handshakes is unreadable. Nothing here knows the
    messages: a session (host.ts, guest.ts) speaks through a Wire (wire.ts), which tests give it in memory. A page loads this

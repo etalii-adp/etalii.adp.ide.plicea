@@ -26,7 +26,7 @@ test('a word added to a line is marked where it came, and the line it came to ha
   assert.deepEqual(come.map(shown), ['call(one, two[, three])']);
 });
 
-test('a line that has nothing left of what it said gets no pieces: its colour says it all', () => {
+test('a line that has nothing left of what it said gets no pieces: its color says it all', () => {
   const { gone, come } = changedWithin(['alpha beta'], ['gamma delta']);
   assert.deepEqual(gone.map(shown), [undefined]);
   assert.deepEqual(come.map(shown), [undefined]);

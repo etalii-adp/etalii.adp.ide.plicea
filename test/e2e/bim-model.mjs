@@ -80,7 +80,7 @@ const type = async (page, label, value) => {
   await field(page, label).press('Enter');
   await quiet(page);
 };
-/* clicks on the plan, at a place in metres */
+/* clicks on the plan, at a place in meters */
 const at = async (page, x, y) => {
   const paper = page.locator('#doc .bim-paper');
   const box = await paper.boundingBox();
@@ -135,7 +135,7 @@ await test('a wall is drawn on the plan with a door in it, and is removed with i
   await until(page, async () => (await drawn(page).count()) === before + 2, 'no door was put in the wall');
   await page.keyboard.press('Escape');
   await at(page, 3, -4);
-  await until(page, async () => (await field(page, 'Length').inputValue()) === '6', 'the wall is not six metres long');
+  await until(page, async () => (await field(page, 'Length').inputValue()) === '6', 'the wall is not six meters long');
   await page.keyboard.press('Delete');
   await until(page, async () => (await drawn(page).count()) === before, 'the wall or its door is still there');
 });

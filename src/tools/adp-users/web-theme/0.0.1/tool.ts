@@ -25,7 +25,7 @@ export const needs = [
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
 export const discovery = {
   purpose: 'app',
-  about: 'Choose the colours, fonts and sizes of a web application.',
+  about: 'Choose the colors, fonts and sizes of a web application.',
   keywords: ['web', 'design system', 'colours', 'fonts', 'tokens', 'style', 'branding'],
 } as const satisfies ToolDiscovery;
 

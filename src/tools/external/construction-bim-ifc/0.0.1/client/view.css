@@ -1,4 +1,4 @@
-/* The page of a BIM model: what the building is made of at the left, the plan and the 3D view beside it. Every colour
+/* The page of a BIM model: what the building is made of at the left, the plan and the 3D view beside it. Every color
    is one of Plicea's own (tokens.css), in both themes. */
 .bim {
   display: flex;

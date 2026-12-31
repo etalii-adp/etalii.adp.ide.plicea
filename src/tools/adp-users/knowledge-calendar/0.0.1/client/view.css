@@ -1,4 +1,4 @@
-/* What a calendar draws inside the document area. An entry has the colour it was given in --c, on a paler ground of it.
+/* What a calendar draws inside the document area. An entry has the color it was given in --c, on a paler ground of it.
    The sizes of a day's head (26px), a line (21px) and an hour (46px) are those of views/month.tsx and views/hours.tsx. */
 .cal-bar .cal-back .i {
   transform: scaleX(-1);

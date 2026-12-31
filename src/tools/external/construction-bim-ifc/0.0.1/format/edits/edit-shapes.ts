@@ -116,7 +116,7 @@ export abstract class EditShapes extends EditBase {
   ): void {
     const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
     if (length < 0.01) {
-      throw new Error('A beam is longer than a centimetre.');
+      throw new Error('A beam is longer than a centimeter.');
     }
     const turn = (Math.atan2(end[1] - start[1], end[0] - start[0]) * 180) / Math.PI;
     setFrame(this.model, object, flatFrame([...start, level], turn), around);

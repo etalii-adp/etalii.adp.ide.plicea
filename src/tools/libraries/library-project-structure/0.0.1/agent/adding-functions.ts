@@ -3,13 +3,13 @@ import type { StructureLanguage } from '../language';
 import type { AgentFunction } from '../../../../../core/platform/service/agent';
 import {
   ANCHOR,
-  COLOUR,
+  COLOR,
   type Doc,
   ELEMENT,
   VISUAL,
   X,
   Y,
-  colourArg,
+  colorArg,
   declaredIn,
   endArg,
   filesNamed,
@@ -145,7 +145,7 @@ export const addingFunctions = (language: StructureLanguage): ReadonlyArray<Agen
     {
       text: { type: 'string', description: 'What it says, in Markdown.' },
       document: { type: 'string', description: 'The id of a Markdown document of the project, in the place of text.' },
-      colour: COLOUR,
+      colour: COLOR,
       x: X,
       y: Y,
     },
@@ -162,7 +162,7 @@ export const addingFunctions = (language: StructureLanguage): ReadonlyArray<Agen
       const id = addNote(doc, placeArgs(doc, args), {
         text,
         ...(of ? { of } : {}),
-        colour: colourArg(args),
+        colour: colorArg(args),
         author: 'Agent',
       });
       return { document: doc, said: `Added a note (id ${id}).`, label: 'Add note' };

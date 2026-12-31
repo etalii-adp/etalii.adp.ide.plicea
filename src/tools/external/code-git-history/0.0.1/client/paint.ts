@@ -1,5 +1,5 @@
 /* Paints one picture of the history: the lines, the files, the people and their names. */
-import { type Painting, TAU, colourOfPerson, lettersOf, paintFiles, paintGlow, paintLines, paintStrokes } from './draw';
+import { type Painting, TAU, colorOfPerson, lettersOf, paintFiles, paintGlow, paintLines, paintStrokes } from './draw';
 import type { File, Person } from '../format/scene';
 
 /* Draws the scene on the canvas, for the part of it that the view shows. */
@@ -94,7 +94,7 @@ function paintNames(
   }
 }
 
-/* the people, as large on the screen however far the picture is zoomed: a disc in their colour with their first
+/* the people, as large on the screen however far the picture is zoomed: a disc in their color with their first
    letters, and their name below it */
 const DISC = 12;
 /* where the people are, and those there is room for the name of: the selected one, then who did something last */
@@ -127,7 +127,7 @@ function paintPeople(
   for (const person of scene.shown().reverse()) {
     const [x, y] = place(person);
     context.globalAlpha = person.seen;
-    context.fillStyle = colourOfPerson(person.name, colours.dark);
+    context.fillStyle = colorOfPerson(person.name, colours.dark);
     context.strokeStyle = colours.of(person === picked ? '--accent' : '--editor');
     context.lineWidth = person === picked ? 3 : 2;
     context.beginPath();

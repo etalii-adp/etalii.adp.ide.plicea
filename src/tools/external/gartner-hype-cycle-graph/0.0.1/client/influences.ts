@@ -65,7 +65,7 @@ export const influences = (
   ];
 };
 
-/* the phases a trend goes through after its peak, each with its colour */
+/* the phases a trend goes through after its peak, each with its color */
 export const PHASES = [
   ['Peak', 'yellow'],
   ['Trough', 'muted'],

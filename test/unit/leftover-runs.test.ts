@@ -1,4 +1,4 @@
-/* The runs of groups that are no longer in the merge queue are cancelled, and no other run is
+/* The runs of groups that are no longer in the merge queue are canceled, and no other run is
    (.github/leftover-runs.mjs). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -43,14 +43,14 @@ const refused = () => {
   throw new Error('answered 502');
 };
 
-test('the runs of groups that are gone are cancelled, those in the queue and those merged are not', async () => {
+test('the runs of groups that are gone are canceled, those in the queue and those merged are not', async () => {
   const { ask, posted, asked } = github();
   assert.deepEqual(await cancel(ask, () => undefined), [2, 4]);
   assert.deepEqual(posted, ['actions/runs/2/cancel', 'actions/runs/4/cancel']);
   /* a group that is built after the branches were read is never taken for one that is gone */
   assert.ok(asked.findIndex(path => path.startsWith('git/')) > asked.findLastIndex(path => path.includes('status=')));
 });
-test('nothing is cancelled where the branches cannot be read, nor a run whose place is not known', async () => {
+test('nothing is canceled where the branches cannot be read, nor a run whose place is not known', async () => {
   const without = github({ 'git/matching-refs/heads/gh-readonly-queue': refused });
   await assert.rejects(async () => cancel(without.ask, () => undefined), /502/);
   assert.deepEqual(without.posted, []);

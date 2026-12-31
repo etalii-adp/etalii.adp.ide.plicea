@@ -44,7 +44,7 @@ export function detailsSaid(details: PackageDetails | null): string {
   }
   const { id, version, authors, description, license, projectUrl, published, frameworks, vulnerabilities } = details;
   return [
-    `${id} ${version}, by ${authors || 'an unknown author'}${published ? `, published ${published.slice(0, 10)}` : ''}. Licence: ${license || 'not said'}.${projectUrl ? ` ${projectUrl}` : ''}`,
+    `${id} ${version}, by ${authors || 'an unknown author'}${published ? `, published ${published.slice(0, 10)}` : ''}. License: ${license || 'not said'}.${projectUrl ? ` ${projectUrl}` : ''}`,
     description,
     ...frameworks.map(
       one =>

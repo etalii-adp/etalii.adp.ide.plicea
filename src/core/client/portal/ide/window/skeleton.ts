@@ -1,5 +1,5 @@
 /* While the page waits for its project, every part of the IDE shows a skeleton of what it will show (skeleton.tsx):
-   the tool windows in the places this browser last had them, each with its title and grey rows in the shape of its
+   the tool windows in the places this browser last had them, each with its title and gray rows in the shape of its
    content, the title bar, the tabs, the breadcrumbs, the document and the status bar. Nothing of it can be clicked. It
    is taken away in the same moment the parts are mounted, so the first thing drawn of the project replaces it and the
    page never shows an empty shell. */

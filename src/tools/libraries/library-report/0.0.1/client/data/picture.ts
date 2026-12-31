@@ -1,6 +1,6 @@
 /* How a part of a report is placed and styled in the picture of it. */
 
-/* What something is painted with is said in its style, all of it: the diagrams' own style sheet has colours and letters
+/* What something is painted with is said in its style, all of it: the diagrams' own style sheet has colors and letters
    for every shape on a plane, which a report on white paper takes nothing of. */
 export type Paint = Readonly<Record<string, string | number | undefined>>;
 

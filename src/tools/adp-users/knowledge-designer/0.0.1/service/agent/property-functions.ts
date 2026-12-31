@@ -2,7 +2,7 @@
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { type Doc, PROPERTY, change, done, optionOf, propertyAt } from './parts';
 import { agentFunction as fn, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
-import { COLOURS, TYPES, type TableProperty } from '../../document';
+import { COLORS, TYPES, type TableProperty } from '../../document';
 import {
   CALCULATE,
   HOLDS,
@@ -145,7 +145,7 @@ export const properties: ReadonlyArray<AgentFunction<Doc>> = [
     {
       property: PROPERTY,
       name: { type: 'string', description: 'What the option is called.' },
-      colour: { type: 'string', description: 'Its colour.', enum: COLOURS },
+      colour: { type: 'string', description: 'Its color.', enum: COLORS },
     },
     ['property', 'name'],
     change((table, args) => {

@@ -198,7 +198,7 @@ export function typed(merge: Merging, text: string): void {
 }
 
 /* Three texts merged as git merges them when nobody is asked: what one side changed and the other did not is taken,
-   what both changed alike is taken once, and where both changed the same or neighbouring lines differently, both are
+   what both changed alike is taken once, and where both changed the same or neighboring lines differently, both are
    kept between conflict markers. The result ends in a line break where both sides do. */
 export function merged(base: string, ours: string, theirs: string): { text: string; conflicted: boolean } {
   const chunks = chunksOf(endedLinesOf(base).lines, endedLinesOf(ours).lines, endedLinesOf(theirs).lines);

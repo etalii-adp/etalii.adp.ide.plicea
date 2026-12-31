@@ -1,5 +1,5 @@
-/* A drawing for each of the 17 goals, in one line and one colour. They are our own: they borrow the subject of the icons
-   of the United Nations and neither their drawing nor their colours, which may only be used whole and as they are. */
+/* A drawing for each of the 17 goals, in one line and one color. They are our own: they borrow the subject of the icons
+   of the United Nations and neither their drawing nor their colors, which may only be used whole and as they are. */
 const DRAWINGS: readonly string[] = [
   '<circle cx="5" cy="4.5" r="1.7"/><circle cx="11" cy="4.5" r="1.7"/><circle cx="8" cy="8.7" r="1.2"/><path d="M2.5 13.5v-4a2.5 2.5 0 0 1 3.3-2.3M13.5 13.5v-4a2.5 2.5 0 0 0-3.3-2.3M6.2 14v-1a1.8 1.8 0 0 1 3.6 0v1"/>',
   '<path d="M2 8h12a6 6 0 0 1-4 5.5H6A6 6 0 0 1 2 8zM5.5 5.5c-1-1.2 1-1.8 0-3M8.2 5.5c-1-1.2 1-1.8 0-3M10.9 5.5c-1-1.2 1-1.8 0-3"/>',

@@ -136,7 +136,7 @@ export function ringPart(at: At, from: number, to: number, outer: number, inner:
     ? `M${on(from, outer)}A${n(outer)} ${n(outer)} 0 ${large} 1 ${on(to, outer)}L${on(to, inner)}A${n(inner)} ${n(inner)} 0 ${large} 0 ${on(from, inner)}Z`
     : `M${n(at.x)} ${n(at.y)}L${on(from, outer)}A${n(outer)} ${n(outer)} 0 ${large} 1 ${on(to, outer)}Z`;
 }
-/* white letters on a dark colour, dark ones on a light */
+/* white letters on a dark color, dark ones on a light */
 export function inkOn(colour: string): string {
   const found = /^#([0-9a-f]{6})$/i.exec(colour);
   if (!found?.[1]) {

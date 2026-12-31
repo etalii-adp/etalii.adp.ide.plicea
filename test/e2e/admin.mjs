@@ -68,7 +68,7 @@ async function signedIn(another, errors) {
 }
 /* the names of the rows of the Explorer, in their order */
 const rows = page => page.locator('#tree .row .nm').allTextContents();
-/* the Commit tool window, and the files it lists, each with the colour of its state */
+/* the Commit tool window, and the files it lists, each with the color of its state */
 const commit = page => page.locator('[data-panel="commit"]');
 const changed = page =>
   commit(page)

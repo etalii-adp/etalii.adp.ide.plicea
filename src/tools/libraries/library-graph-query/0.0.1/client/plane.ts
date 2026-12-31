@@ -11,14 +11,14 @@ export const DOT = { radius: 11, gap: 4, named: 84 } as const;
 /* a drawing with more relations than this names only those of the node that is marked */
 export const NAMED = 36;
 
-/* the types of a graph, as far as a drawing needs them: what each is called, and its colour */
+/* the types of a graph, as far as a drawing needs them: what each is called, and its color */
 export type Types = ReadonlyArray<{ readonly name: string; readonly colour: string }>;
 
 /* the types of a graph that some of its nodes are of, in the order the graph has them */
 export const typesIn = (types: Types, graph: ReadGraph): Types =>
   types.filter(type => graph.nodes.some(node => node.type === type.name));
 
-export const colourOf = (types: Types, type: string): string => types.find(one => one.name === type)?.colour ?? 'muted';
+export const colorOf = (types: Types, type: string): string => types.find(one => one.name === type)?.colour ?? 'muted';
 
 /* what Plane is drawn with (usePlane) */
 export interface DrawnPlane {

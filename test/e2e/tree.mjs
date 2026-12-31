@@ -1,5 +1,5 @@
 /* The Explorer as a person sees it with every row open: each item with how deep it is, its name, the kind the
-   Properties say it is of, its icon and its colour. */
+   Properties say it is of, its icon and its color. */
 import { createHash } from 'node:crypto';
 
 /* over when the page has drawn and nothing in it changed for a moment */

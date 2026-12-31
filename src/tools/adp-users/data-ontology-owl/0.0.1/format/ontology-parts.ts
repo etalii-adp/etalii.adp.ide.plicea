@@ -72,7 +72,7 @@ export function shortName(ontology: Ontology, value: string): string {
       return `${name}:${value.slice(space.length)}`;
     }
   }
-  /* an entity of the ontology by its local name; any other IRI, as a licence or an import, whole */
+  /* an entity of the ontology by its local name; any other IRI, as a license or an import, whole */
   return ontology.entities.has(value) ? (/(?<![^#/])[^#/]+$/.exec(value.replace(/[#/]$/, ''))?.[0] ?? value) : value;
 }
 

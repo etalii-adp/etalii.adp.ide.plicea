@@ -1,10 +1,10 @@
 /* How the agent states what a node has, and the functions that add nodes. */
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
-import { type Args, type Doc, colourOf, copyOf, modeOf, nodeNamed, position, quoted, text } from './describe';
+import { type Args, type Doc, colorOf, copyOf, modeOf, nodeNamed, position, quoted, text } from './describe';
 import {
-  COLOURS,
+  COLORS,
   MODE_LABELS,
-  NOTE_COLOURS,
+  NOTE_COLORS,
   NOTE_SIZE,
   TEXT_MODES,
   addChild,
@@ -43,10 +43,10 @@ export const MODE = {
   description: `Its text mode: ${TEXT_MODES.map(mode => `${mode} (${MODE_LABELS[mode]})`).join(', ')}; compact shows its text on one line cut short, expanded on one line as long as it is, multiline wrapped over as many lines as it takes. "" shows it in the map's text mode.`,
 } as const;
 export const NOTE = { type: 'string', description: 'A note of the map, by its id.' } as const;
-export const NOTE_COLOUR = {
+export const NOTE_COLOR = {
   type: 'string',
-  enum: [...NOTE_COLOURS],
-  description: 'The colour of the note.',
+  enum: [...NOTE_COLORS],
+  description: 'The color of the note.',
 } as const;
 export const PLACE = (axis: 'x' | 'y') =>
   ({
@@ -60,12 +60,12 @@ export const SIZE = (side: 'width' | 'height') =>
     maximum: NOTE_SIZE.most,
     description: `Its ${side} in pixels.`,
   }) as const;
-export const COLOUR = {
+export const COLOR = {
   type: 'string',
-  description: `Its own colour: one of ${COLOURS.join(', ')}, or a value as #rrggbb; "" takes it away, and it has the colour of its branch.`,
+  description: `Its own colour: one of ${COLORS.join(', ')}, or a value as #rrggbb; "" takes it away, and it has the color of its branch.`,
 } as const;
 
-/* sets what a node says besides its text, as given: an empty text takes a note, a link or a colour away */
+/* sets what a node says besides its text, as given: an empty text takes a note, a link or a color away */
 export function setDetails(node: MindNode, args: Args): string[] {
   const said: string[] = [];
   for (const key of ['note', 'link'] as const) {
@@ -83,14 +83,14 @@ export function setDetails(node: MindNode, args: Args): string[] {
     }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }
-  const colour = colourOf(args);
+  const colour = colorOf(args);
   if (colour !== undefined) {
     if (colour) {
       node.colour = colour;
     } else {
       delete node.colour;
     }
-    said.push(colour ? `coloured ${colour}` : 'its own colour taken away');
+    said.push(colour ? `colored ${colour}` : 'its own color taken away');
   }
   const mode = modeOf(args);
   if (mode !== undefined) {
@@ -114,7 +114,7 @@ export const adding: ReadonlyArray<AgentFunction<Doc>> = [
       position: POSITION,
       note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
       link: { type: 'string', description: 'A link to another document or an https address.' },
-      colour: COLOUR,
+      colour: COLOR,
       mode: MODE,
     },
     ['parent', 'text'],
@@ -190,7 +190,7 @@ export const adding: ReadonlyArray<AgentFunction<Doc>> = [
             },
             note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
             link: { type: 'string', description: 'A link to another document or an https address.' },
-            colour: COLOUR,
+            colour: COLOR,
             mode: MODE,
           },
           required: ['text'],

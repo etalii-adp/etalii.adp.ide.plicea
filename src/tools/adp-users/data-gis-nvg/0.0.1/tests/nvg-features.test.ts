@@ -1,5 +1,5 @@
 /* The elements of an NVG file as the features of a map (etalii.adp spec 117, FR-006, research R8): the shapes NVG gives
-   by a centre and measures are made on the sphere, in metres and in degrees clockwise from north, and each feature
+   by a center and measures are made on the sphere, in meters and in degrees clockwise from north, and each feature
    carries the key of its element and what a layer may filter on. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

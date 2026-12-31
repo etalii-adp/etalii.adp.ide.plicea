@@ -1,5 +1,5 @@
 /* What the Document view looks like: the document as it reads, or the pages of a PDF file as they are printed, with the
-   passages marked in the colour of what they do. Beside each passage stand its name and its verdicts; at the left the
+   passages marked in the color of what they do. Beside each passage stand its name and its verdicts; at the left the
    sections with how much of them is marked, and at the right edge where along the document the passages are. Words that
    are selected are marked as a passage with the button that comes up under them, or from the context menu. */
 import type { VNode } from 'preact';

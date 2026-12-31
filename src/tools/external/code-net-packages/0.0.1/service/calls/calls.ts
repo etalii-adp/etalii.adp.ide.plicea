@@ -74,7 +74,7 @@ const details: ToolCall<{ id: string; version: string }, PackageDetails | null> 
   agent: {
     openWorld: true,
     description:
-      'Reads what nuget.org says of one version of a package: who made it, what it is, its licence, the frameworks it is for and what it needs, and its known vulnerabilities.',
+      'Reads what nuget.org says of one version of a package: who made it, what it is, its license, the frameworks it is for and what it needs, and its known vulnerabilities.',
     meta: {
       title: 'Read the details of a NuGet package',
       effect: { does: 'reads' },

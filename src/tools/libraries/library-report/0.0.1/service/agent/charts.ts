@@ -22,7 +22,7 @@ import {
 import type { ChartSaid, DataSet, SeriesSaid } from '../../format/report';
 import { agentFunction as fn, numberArg, textArg, textsArg } from '../../../../../../core/platform/service/agent-kit';
 import { type ChartKind, SLOTS, type Slot, kindSaid } from '../../chart/kinds';
-import { colourOf } from '../../layout/dress';
+import { colorOf } from '../../layout/dress';
 import { ignored } from '../../../../../../core/log';
 import { ReportSaying } from './saying';
 
@@ -109,7 +109,7 @@ export class ReportCharts extends ReportSaying {
       type: 'array',
       maxItems: 24,
       items: { type: 'string', maxLength: 40 },
-      description: 'The colours of its series or parts in their order, as #rrggbb; an empty list for its own.',
+      description: 'The colors of its series or parts in their order, as #rrggbb; an empty list for its own.',
     },
     ranges: {
       type: 'array',
@@ -124,13 +124,13 @@ export class ReportCharts extends ReportSaying {
         },
         required: ['from', 'to'],
       },
-      description: 'The bands on the scale of a gauge, each from and to a value in a colour.',
+      description: 'The bands on the scale of a gauge, each from and to a value in a color.',
     },
   } as const satisfies Readonly<Record<string, AgentParameter>>;
 
-  readonly colourArg = (value: string): string => {
-    if (!colourOf(value)) {
-      throw new Error(`"${value}" is no colour. Give one as #rrggbb.`);
+  readonly colorArg = (value: string): string => {
+    if (!colorOf(value)) {
+      throw new Error(`"${value}" is no color. Give one as #rrggbb.`);
     }
     return value;
   };
@@ -172,7 +172,7 @@ export class ReportCharts extends ReportSaying {
       return {
         name: textArg(one, 'name', true) || textArg(one, slots[0] ?? 'value', true),
         values: Object.fromEntries(values),
-        ...(colour ? { colour: this.colourArg(colour) } : {}),
+        ...(colour ? { colour: this.colorArg(colour) } : {}),
       };
     });
 
@@ -196,11 +196,11 @@ export class ReportCharts extends ReportSaying {
       max: saidArg(args, 'max'),
       format: saidArg(args, 'format'),
       labels: flagArg(args, 'labels'),
-      palette: colours?.map(this.colourArg),
+      palette: colours?.map(this.colorArg),
       ranges: entriesArg(args, 'ranges')?.map(one => ({
         from: numberArg(one, 'from') ?? 0,
         to: numberArg(one, 'to') ?? 0,
-        ...(textArg(one, 'colour', true) ? { colour: this.colourArg(textArg(one, 'colour')) } : {}),
+        ...(textArg(one, 'colour', true) ? { colour: this.colorArg(textArg(one, 'colour')) } : {}),
         ...(textArg(one, 'label', true) ? { label: textArg(one, 'label') } : {}),
       })),
       kind: undefined,

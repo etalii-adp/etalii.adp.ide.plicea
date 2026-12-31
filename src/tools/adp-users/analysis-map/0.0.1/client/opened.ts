@@ -4,7 +4,7 @@
    shows in the Properties as its data has it; the data itself is where it is changed. */
 import { followElements } from './follow';
 import {
-  COLOURS,
+  COLORS,
   type MapShown,
   editOf,
   isLeft,
@@ -127,7 +127,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
             doc.layers.map(layer => layer.name),
           ),
           data: data?.id,
-          colour: nth(COLOURS, doc.layers.length % COLOURS.length),
+          colour: nth(COLORS, doc.layers.length % COLORS.length),
         });
         return 'l.0';
       },
@@ -195,8 +195,8 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
                   ),
                 ],
                 [
-                  'Colour',
-                  choice(layer.colour, COLOURS, colour => void change(doc => void (mine(doc).colour = colour)), locked),
+                  'Color',
+                  choice(layer.colour, COLORS, colour => void change(doc => void (mine(doc).colour = colour)), locked),
                 ],
                 ['Shown', tick(!layer.hidden, (layer, on) => void (layer.hidden = on ? undefined : true))],
                 ['Names', tick(!!layer.labels, (layer, on) => void (layer.labels = on || undefined))],

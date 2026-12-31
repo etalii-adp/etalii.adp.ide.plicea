@@ -145,7 +145,7 @@ test('the chart is laid out with no two units overlapping, many units without un
   const people = childrenOf(doc, unitOf(doc, 'ops')).map(at => present(laid.byUnit.get(at), 'laid.byUnit.get(at)'));
   assert.equal(new Set(people.map(box => box.x)).size, 1);
   assert.ok(people.every((box, i) => !i || box.y > nth(people, i - 1).y));
-  /* a unit at the top is centred over what is under it */
+  /* a unit at the top is centered over what is under it */
   const acme = present(laid.byUnit.get(0), 'laid.byUnit.get(0)');
   const [eng, ops] = leading(
     childrenOf(doc, 0).map(at => present(laid.byUnit.get(at), 'laid.byUnit.get(at)')),

@@ -647,9 +647,9 @@ export async function columnsOfRisks(page, { read }) {
     () => option(RISKS.low).locator('[data-names]').inputValue(),
     'Minor',
   );
-  /* another colour, of the eight the concept has */
+  /* another color, of the eight the concept has */
   await option(RISKS.high).locator('[data-colour]').click();
-  await shows('the colours an option is given', menuLines, [
+  await shows('the colors an option is given', menuLines, [
     'Default',
     'Orange',
     'Yellow',
@@ -661,12 +661,12 @@ export async function columnsOfRisks(page, { read }) {
   ]);
   await choose('Purple');
   gestures++;
-  await leaves('An option that is given another colour', table => [
+  await leaves('An option that is given another color', table => [
     optionsOf(table)[0],
     { id: RISKS.high, name: 'High', colour: 'purple' },
   ]);
   await shows(
-    'the tag of an option in its colour',
+    'the tag of an option in its color',
     async () => [
       await option(RISKS.high)
         .locator('.pill')
@@ -678,7 +678,7 @@ export async function columnsOfRisks(page, { read }) {
   await option(RISKS.medium).locator('[data-colour]').click();
   await choose('Default');
   gestures++;
-  await leaves('An option that is given the plain colour', table => [
+  await leaves('An option that is given the plain color', table => [
     optionsOf(table)[1],
     { id: RISKS.medium, name: 'Medium' },
   ]);
@@ -695,7 +695,7 @@ export async function columnsOfRisks(page, { read }) {
     optionsOf(table).map(one => one.id),
     [RISKS.medium, RISKS.high, RISKS.low],
   ]);
-  /* a new one, in a colour by turns */
+  /* a new one, in a color by turns */
   await tool.locator('#km-option').fill('Critical');
   await tool.locator('#km-option').press('Enter');
   gestures++;

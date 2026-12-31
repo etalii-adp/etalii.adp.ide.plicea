@@ -4,7 +4,7 @@
 import { perhaps } from '../../../../../core/platform/present';
 import { mainSectionOf } from '../format/compose';
 import type { ChartData } from '../chart/data';
-import { PLAIN, placedText, shifted, colourOf } from '../layout/dress';
+import { PLAIN, placedText, shifted, colorOf } from '../layout/dress';
 import type { Files, ReportFormat } from '../format/format';
 import type { Box, Dressed, Item, Laid, Look, Placed, Report } from '../format/report';
 
@@ -48,9 +48,9 @@ const numberIn = (said: string | undefined): number | undefined => {
 export function dressed(look: Look): Dressed {
   const align = look.align?.toLowerCase();
   const valign = look.valign?.toLowerCase();
-  const fill = colourOf(look.fill);
+  const fill = colorOf(look.fill);
   const wide = numberIn(look.lineWidth) ?? (look.lineColour ? 1 : 0);
-  const line = [wide, colourOf(look.lineColour) ?? '#000000'] as const;
+  const line = [wide, colorOf(look.lineColour) ?? '#000000'] as const;
   return {
     ...PLAIN,
     font: look.font ?? '',
@@ -58,7 +58,7 @@ export function dressed(look: Look): Dressed {
     bold: look.bold === true,
     italic: look.italic === true,
     underline: look.underline === true,
-    colour: colourOf(look.colour) ?? '#000000',
+    colour: colorOf(look.colour) ?? '#000000',
     ...(fill ? { fill } : {}),
     align: align === 'right' || align === 'center' ? align : 'left',
     valign: valign === 'middle' || valign === 'bottom' ? valign : 'top',
@@ -83,7 +83,7 @@ function designed(format: ReportFormat, report: Report, item: Item, files: Files
       return chart ? { key, kind: 'chart', box, look, chart } : { key, kind: 'note', box, look, lines: [why] };
     }
     case 'line': {
-      const line = look.lines.top ?? ([1, colourOf(item.look.lineColour) ?? '#000000'] as const);
+      const line = look.lines.top ?? ([1, colorOf(item.look.lineColour) ?? '#000000'] as const);
       return { key, kind: 'line', box, look: { ...look, lines: { top: line } } };
     }
     case 'image':

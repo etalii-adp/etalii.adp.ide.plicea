@@ -2,7 +2,7 @@
    and history. A server of another version may leave a field out or say it in the older words (type and severity in place
    of impacts): both are read, and what is not there is left out of the report, never made up. */
 import type {
-  AnalysedFile,
+  AnalyzedFile,
   AnalysisFinding,
   FindingSeverity,
   Gate,
@@ -141,7 +141,7 @@ const numbersOf = (measures: readonly SonarMeasure[] | undefined): ReadonlyMap<s
   );
 
 /** A file and its measures; none for one that holds no code. */
-export function fileOf(file: SonarFile): AnalysedFile | undefined {
+export function fileOf(file: SonarFile): AnalyzedFile | undefined {
   const of = numbersOf(file.measures);
   const lines = of.get('ncloc') ?? 0;
   if (!file.path || (!lines && file.qualifier !== 'UTS')) {

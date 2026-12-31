@@ -125,7 +125,7 @@ export const AGENT: readonly Setting[] = [
     page: PAGES.agent,
     label: 'Code execution',
     about:
-      'The model runs code in a sandbox of Anthropic’s, to calculate or to analyse what it was given. Anthropic runs it.',
+      'The model runs code in a sandbox of Anthropic’s, to calculate or to analyze what it was given. Anthropic runs it.',
     kind: 'toggle',
     fallback: false,
   },

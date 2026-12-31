@@ -46,7 +46,7 @@ export interface Tile {
 }
 /* The tiles that cover a room so wide and high with a place in its middle, and so much around it, so that a map that
    is dragged a little has something to show. A zoom between two levels of tiles shows the tiles of the nearest level,
-   drawn larger or smaller; a tile is drawn a pixel over its neighbours, so that no gap shows between them. Across the
+   drawn larger or smaller; a tile is drawn a pixel over its neighbors, so that no gap shows between them. Across the
    earth goes round; over the poles there is nothing. level is the level of tiles to draw, where it is not the nearest. */
 export const levelOf = (zoom: number): number => Math.max(0, Math.min(ZOOM.tiles, Math.round(zoom)));
 /* The map tiles that cover a view of a size around a place at a zoom, each with where it is drawn. */
@@ -189,7 +189,7 @@ export const namedAt = (feature: Feature): Position => {
   return box ? [(box.west + box.east) / 2, box.north] : [0, 0];
 };
 /* Where a map shows all of a box in a room so wide and high: its middle, and the closest zoom at which the box fits
-   with some room around it. One place alone is shown as close as a neighbourhood. */
+   with some room around it. One place alone is shown as close as a neighborhood. */
 export function fit(box: Box, width: number, height: number, around = 56): { at: Position; zoom: number } {
   let zoom: number = box.west === box.east && box.south === box.north ? 15 : ZOOM.most;
   for (; zoom > ZOOM.least; zoom -= ZOOM.fine) {
@@ -205,7 +205,7 @@ export function fit(box: Box, width: number, height: number, around = 56): { at:
   return { at: toPlace((from.x + to.x) / 2, (from.y + to.y) / 2, zoom), zoom };
 }
 
-/* how far two places are from each other over the earth, in kilometres */
+/* how far two places are from each other over the earth, in kilometers */
 export function kmBetween(a: Place, b: Place): number {
   const radians = (degrees: number): number => (degrees * Math.PI) / 180;
   const sineLatitude = Math.sin(radians(b[1] - a[1]) / 2);
@@ -234,7 +234,7 @@ export function isWithin(feature: Feature, area: Feature): boolean {
   const { geometry } = area;
   return geometry.type === 'Polygon' && placesOf(feature.geometry).some(place => inside(place, geometry.coordinates));
 }
-/* how far a feature is from another at its closest, in kilometres, going by the places both are drawn through; inside
+/* how far a feature is from another at its closest, in kilometers, going by the places both are drawn through; inside
    an area is no way at all */
 export function kmFrom(feature: Feature, other: Feature): number {
   if (isWithin(feature, other)) {

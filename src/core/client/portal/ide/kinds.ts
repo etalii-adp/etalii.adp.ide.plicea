@@ -1,4 +1,4 @@
-/* The kinds of item a solution holds, as the catalogue gives them: label, icon, colour, stored form, tool. WORD says
+/* The kinds of item a solution holds, as the catalogue gives them: label, icon, color, stored form, tool. WORD says
    what each tool is called. */
 import { inSentence as sentence } from '../../../storage/rules/names-and-paths';
 import { pageStorage } from './storage';
@@ -67,9 +67,9 @@ export const WORD: Readonly<Record<ToolName, string>> = new Proxy(NO_WORDS, {
 /* the kinds a level takes: what it says itself, or what every level takes */
 export const acceptsOf = (level: { accepts?: readonly KindName[] | undefined }): readonly KindName[] =>
   level.accepts ?? pageStorage().catalogue.defaultAccepts;
-/* the colour the icon of an item is drawn in: the one that was chosen for it, or else the one of its kind. A file of
+/* the color the icon of an item is drawn in: the one that was chosen for it, or else the one of its kind. A file of
    the File System view is of no kind. */
-export const iconColour = (item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string =>
+export const iconColor = (item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string =>
   item.pseudo ? 'muted' : (nonEmpty(item.colour) ?? present(KINDS[item.kind], 'KINDS[item.kind]').colour);
 /* a kind's label as it reads inside a sentence */
 export const inSentence = (kind: KindName): string => sentence(present(KINDS[kind], 'KINDS[kind]').label);

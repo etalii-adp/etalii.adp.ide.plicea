@@ -1,6 +1,6 @@
 /* What an SDG evaluation draws inside the document area: the Mapping, a table of the passages against the goals; the
    Document, with the passages marked in it; and the Ring, with the targets round the passages. What a passage does is
-   green (advances), red (works against) or grey (only named) in all three, and what the agent proposed has a dashed
+   green (advances), red (works against) or gray (only named) in all three, and what the agent proposed has a dashed
    outline until somebody accepts it. */
 .sdg {
   --sdg-names: 300px;

@@ -3,7 +3,7 @@
 import type { ComponentChildren, VNode } from 'preact';
 import { ico } from '../../symbols';
 import { keyScope } from '../../keys';
-import { iconColour, KINDS } from '../kinds';
+import { iconColor, KINDS } from '../kinds';
 import { NoteCard } from './notes.tsx';
 import type { NoteActions, NoteView } from './notes/free-place';
 import { Arrow } from '../../tool/kit/surface/small-parts.tsx';
@@ -48,7 +48,7 @@ const Card = (props: { item: Item; place: number; at: Point; selected: boolean }
       style={`left:${at.x}px;top:${at.y}px`}
     >
       <div class="ch">
-        {ico(nonEmpty(item.icon) ?? kind.icon, 'c-' + iconColour(item))}
+        {ico(nonEmpty(item.icon) ?? kind.icon, 'c-' + iconColor(item))}
         <b class={item.vcs ? 'nm v' + item.vcs : ''}>{item.name}</b>
         {severity ? <span class={'dot ' + severity}></span> : ''}
       </div>
@@ -69,7 +69,7 @@ const Card = (props: { item: Item; place: number; at: Point; selected: boolean }
             <li>
               {ico(
                 nonEmpty(child.icon) ?? present(KINDS[child.kind], 'KINDS[child.kind]').icon,
-                'c-' + iconColour(child),
+                'c-' + iconColor(child),
               )}
               {child.name}
             </li>
@@ -267,7 +267,7 @@ export const Canvas = ({
       <button
         class={'ib' + (animated ? ' on' : '')}
         id="cv-an"
-        title="Animate moving between levels: a short zoom when going deeper or higher, a short slide between neighbours"
+        title="Animate moving between levels: a short zoom when going deeper or higher, a short slide between neighbors"
         aria-pressed={animated}
         onClick={on.animate}
       >

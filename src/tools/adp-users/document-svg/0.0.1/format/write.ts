@@ -1,6 +1,6 @@
 /* How a change of an SVG is written: the splices that set the attributes and the style of an element, put markup in an
    element, and take an element away, each touching only the text it is about. A new attribute is written as the ones
-   beside it are, and new markup on a line of its own, indented as its neighbours, in a file that has lines. */
+   beside it are, and new markup on a line of its own, indented as its neighbors, in a file that has lines. */
 import {
   attributeOf,
   escaped,
@@ -134,7 +134,7 @@ export function referredIn(name: string, value: string): string[] {
   if (/^(?:\w+:)?href$/.test(name) && value.trim().startsWith('#')) {
     found.push(value.trim().slice(1));
   }
-  if (name === 'aria-labelledby' || name === 'aria-describedby') {
+  if (name === 'aria-labeledby' || name === 'aria-describedby') {
     found.push(...classesOf(value));
   }
   return found;
@@ -150,7 +150,7 @@ export function referring(name: string, value: string, ids: ReadonlyMap<string, 
     const to = ids.get(now.trim().slice(1));
     return to ? `#${to}` : now;
   }
-  if (name === 'aria-labelledby' || name === 'aria-describedby') {
+  if (name === 'aria-labeledby' || name === 'aria-describedby') {
     return classesOf(now)
       .map(id => ids.get(id) ?? id)
       .join(' ');

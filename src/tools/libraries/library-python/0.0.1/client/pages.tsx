@@ -28,7 +28,7 @@ const LABELS: Readonly<Record<PythonField, readonly [label: string, placeholder:
   description: ['Description', ''],
   'requires-python': ['Python versions', 'As >=3.12'],
   readme: ['Readme', 'As README.md'],
-  license: ['Licence (SPDX)', 'As Apache-2.0'],
+  license: ['License (SPDX)', 'As Apache-2.0'],
 };
 
 /** The fields of a project. */
