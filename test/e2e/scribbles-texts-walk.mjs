@@ -748,7 +748,7 @@ export async function writes(page, { read } = {}) {
     const bare = await shows(
       'the line of the shape without a text',
       async () => linesOf(await read()).find(line => idOf(line) === shape),
-      line => !!line && !/, (text|weight|textColor): /.test(line),
+      line => !!line && !/, (text|weight|textColour): /.test(line),
       1000,
     );
     if (!bare) {

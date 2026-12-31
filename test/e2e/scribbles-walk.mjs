@@ -1195,11 +1195,11 @@ export async function draws(page, { read } = {}) {
     const now = await shows(
       'the line of the stroke that was given another look',
       async () => (await read()).split('\n').find(one => idOf(one) === first.id),
-      one => /, pen: marker, dash: dotted, size: 8, color: green, points: \[/.test(one ?? ''),
+      one => /, pen: marker, dash: dotted, size: 8, colour: green, points: \[/.test(one ?? ''),
       1000,
     );
     /* its place, its box and its points are as they were, and no other line differs */
-    const cut = one => one.replace(/, (pen|dash|size|color): [^,]+/g, '');
+    const cut = one => one.replace(/, (pen|dash|size|colour): [^,]+/g, '');
     if (cut(now) !== cut(lines.find(one => idOf(one) === first.id))) {
       fail(`a look changed more than the look: ${now}`);
     }

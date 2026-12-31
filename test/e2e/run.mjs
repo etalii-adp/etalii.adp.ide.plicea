@@ -6043,7 +6043,7 @@ await test('icon colours: the icon picker offers the eight colors an icon is dra
   await page.waitForFunction(() => !document.querySelector('.ipick'));
   const ofLevel = await kept();
   assert(
-    /^color: purple$/m.test(ofLevel) && (await inTree('Validation procedures')) === 'c-purple',
+    /^colour: purple$/m.test(ofLevel) && (await inTree('Validation procedures')) === 'c-purple',
     `the color of a level is not in its .adp: ${await inTree('Validation procedures')} ${ofLevel}`,
   );
   /* an item whose icon was chosen keeps it, in the color that is chosen for it */
@@ -9360,7 +9360,7 @@ await test('maps: the buttons that zoom, the one that chooses the base layer and
       }),
     );
   for (const [label, id] of [
-    ['OpenStreetMap, own colors', 'osm-colors'],
+    ['OpenStreetMap, own colors', 'osm-colours'],
     ['OpenTopoMap', 'topo'],
     ['Humanitarian (OSM France)', 'humanitarian'],
     ['No base layer', 'none'],

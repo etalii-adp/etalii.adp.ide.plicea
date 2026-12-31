@@ -16,7 +16,7 @@ const { test, done } = runner(browser);
 
 /* the status bar's entry of the language, once it says exactly this */
 const status = (page, says) => page.locator(`#st-language:text-is("${says}")`);
-const WRONG = 'colourful: true\n';
+const WRONG = 'colorful: true\n';
 
 /* what a person does, wherever Plicea runs */
 async function walk(page) {

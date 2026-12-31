@@ -476,7 +476,7 @@ export async function selects(page, { read, another, back, again } = {}) {
       'the lines of the two in the file',
       async () => {
         const file = await text();
-        return [b, c].map(id => / color: red, /.test(lineOf(file, id) ?? ''));
+        return [b, c].map(id => / colour: red, /.test(lineOf(file, id) ?? ''));
       },
       [true, true],
       1000,
