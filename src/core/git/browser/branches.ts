@@ -1,6 +1,8 @@
 /* The questions that make, switch, rename and delete branches, and move one to another commit. */
 import { ignored as letGo } from '../../log';
-import { refuse, type Answering } from './repository';
+import { changeIndex, type IndexChange } from './index-file';
+import { folderHeld, outsideOf } from './repository/part';
+import { refuse, sameLeaf, type Answering } from './repository';
 import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
@@ -52,7 +54,17 @@ export function branches(r: Repository, w: Work): Answering {
       if (await isWorktree(dir)) {
         const gitdir = (/^gitdir: (.+)$/m.exec((await fs.promises.readFile(`${dir}/.git`, 'utf8')) as string) ?? [])[1];
         const oid = await git.resolveRef({ fs, dir, gitdir, ref: String(rev) }).catch(() => String(rev));
-        await git.checkout({ fs, dir, gitdir, ref: oid, force: true, cache });
+        /* the files of one folder where the repository holds no others: its own folder is two above the work tree's */
+        const folder = await folderHeld(fs, `${gitdir}/../..`);
+        await git.checkout({
+          fs,
+          dir,
+          gitdir,
+          ref: oid,
+          force: true,
+          cache,
+          ...(folder ? { filepaths: [folder] } : {}),
+        });
         return;
       }
       const oid = await commitNamed(dir, String(rev));
@@ -114,12 +126,22 @@ export function branches(r: Repository, w: Work): Answering {
       } else if (how === 'mixed') {
         const after = await treeFiles(dir, oid);
         const index = await indexTree(dir);
+        const outside = await outsideOf(fs, `${dir}/.git`);
+        const elsewhere = new Map<string, IndexChange | undefined>();
         /* only what the index has otherwise: each call of resetIndex reads and writes the whole index */
         for (const path of new Set([...index.keys(), ...after.keys()])) {
           const [has, gets] = [index.get(path), after.get(path)];
-          if (has?.oid !== gets?.oid || has?.mode !== gets?.mode) {
+          if (sameLeaf(has, gets)) {
+            continue;
+          }
+          if (outside(path)) {
+            elsewhere.set(path, gets && { ...gets, skip: true });
+          } else {
             await git.resetIndex({ ...at(dir), filepath: path, ref: oid });
           }
+        }
+        if (elsewhere.size) {
+          await changeIndex(fs, `${dir}/.git`, elsewhere);
         }
       }
       if (head) {

@@ -11,7 +11,8 @@
 import git from 'isomorphic-git';
 import type { RunnerFs } from '../../git/browser';
 import { decoder, encoder, type Bytes } from '../../git/browser/file-system';
-import { changeIndex, indexOf, type FileTimes } from '../../git/browser/index-file';
+import { changeIndex, indexOf, type FileTimes, type IndexChange } from '../../git/browser/index-file';
+import { outsideOf, type Outside } from '../../git/browser/repository/part';
 import { filesOf, type Leaf } from '../../git/browser/repository';
 import { applyHunks } from '../../git/browser/shelf';
 import { merged } from '../../git/diff/three-way';
@@ -75,7 +76,12 @@ async function together(
 }
 /* the text of a file, or nothing where it is no text: bytes that do not come back the same would be lost */
 async function textOf(at: At, leaf: Leaf): Promise<string | undefined> {
-  const { blob } = await git.readBlob({ ...at, oid: leaf.oid });
+  /* nor where it is not held here, as a file outside the examples */
+  const read = await git.readBlob({ ...at, oid: leaf.oid }).catch(ignored('client/worker/replay'));
+  if (!read) {
+    return undefined;
+  }
+  const { blob } = read;
   const text = decoder.decode(blob);
   const back = encoder.encode(text);
   return !text.includes('\0') && back.length === blob.length && back.every((byte, n) => byte === blob[n])
@@ -172,12 +178,15 @@ async function rebased(at: At, on: string, mine: readonly string[], to: string, 
   return head;
 }
 
-/* What lies in the folder of each file that is not as the commit `head` has it. */
-async function changedFiles(at: At, head: string): Promise<Map<string, Leaf | undefined>> {
+/* What lies in the folder of each file that is not as the commit `head` has it; a file outside the folder that is held
+   is not laid out, and not gone. */
+async function changedFiles(at: At, head: string, outside: Outside): Promise<Map<string, Leaf | undefined>> {
   const changed = new Map<string, Leaf | undefined>();
   for (const [path, , work] of await git.statusMatrix({ ...at, ref: head })) {
     if (work === 0) {
-      changed.set(path, undefined);
+      if (!outside(path)) {
+        changed.set(path, undefined);
+      }
     } else if (work === 2) {
       changed.set(path, await leafAt(at, path));
     }
@@ -231,7 +240,8 @@ const gone = async (at: At, path: string): Promise<void> => {
     await at.fs.promises.rmdir(folder);
   }
 };
-const lay = async (at: At, path: string, leaf: Leaf): Promise<void> => {
+/** Writes a file of the repository into its folder. */
+export const lay = async (at: At, path: string, leaf: Leaf): Promise<void> => {
   const file = `${at.dir}/${path}`;
   const { blob } = await git.readBlob({ ...at, oid: leaf.oid });
   await at.fs.promises.mkdir(file.slice(0, file.lastIndexOf('/')), { recursive: true });
@@ -244,6 +254,12 @@ const lay = async (at: At, path: string, leaf: Leaf): Promise<void> => {
   if (leaf.mode === 0o100755) {
     await at.fs.promises.chmod?.(file, 0o700);
   }
+};
+
+/** Runs something that writes many files, all of them kept in the browser's database at once where the file system can. */
+export const atOnce = async (fs: RunnerFs, run: () => Promise<void>): Promise<void> => {
+  const { gathered } = fs.promises as { gathered?: (run: () => Promise<void>) => Promise<void> };
+  await (gathered ? gathered(run) : run());
 };
 
 /* What git keeps of a merge that is going on: it was between versions that are no longer checked out. */
@@ -281,7 +297,8 @@ export async function replay(p: Newer): Promise<{ kept: boolean }> {
   const before = await git.resolveRef({ ...at, ref: `refs/heads/${checkedOut}` });
   const was = await filesAt(at, before);
   const next = await filesAt(at, heads.get(checkedOut) ?? before);
-  const work = await changedFiles(at, before);
+  const outside = await outsideOf(fs, `${dir}/.git`);
+  const work = await changedFiles(at, before, outside);
   const index = new Map((await indexOf(fs, `${dir}/.git`)).map(entry => [entry.path, entry]));
   const others = await Promise.all(
     [...shallow.filter(oid => oid !== p.from), ...(elsewhere ? [elsewhere] : [])].map(oid => filesAt(at, oid)),
@@ -301,6 +318,13 @@ export async function replay(p: Newer): Promise<{ kept: boolean }> {
   const targets = new Map<string, Leaf | undefined>();
   const lies = new Map<string, Leaf | undefined>();
   for (const path of paths) {
+    if (outside(path) && !work.has(path)) {
+      /* nothing of the visitor's: it goes where a clone from before laid it out */
+      const laid = await fs.promises.lstat(`${dir}/${path}`).catch(ignored('client/worker/replay'));
+      lies.set(path, laid && was.get(path));
+      targets.set(path, undefined);
+      continue;
+    }
     const there = work.has(path) ? work.get(path) : was.get(path);
     lies.set(path, there);
     /* a file as another published version has it is not the visitor's where an update did not finish */
@@ -323,17 +347,20 @@ export async function replay(p: Newer): Promise<{ kept: boolean }> {
       }
     }
   };
-  const { gathered } = fs.promises as { gathered?: (run: () => Promise<void>) => Promise<void> };
-  await (gathered ? gathered(move) : move());
+  await atOnce(fs, move);
 
   /* the index as the commit has it, and what the visitor added to it */
-  const entries = new Map<string, { mode: number; oid: string; stats?: FileTimes } | undefined>();
+  const entries = new Map<string, IndexChange | undefined>();
   for (const path of pathsOf(index, next)) {
     const leaf = next.get(path);
     const entry = index.get(path);
     if (!leaf) {
       if (was.has(path) || !targets.get(path)) {
         entries.set(path, undefined);
+      }
+    } else if (outside(path) && !targets.get(path)) {
+      if (!same(leaf, entry) || !entry?.skip) {
+        entries.set(path, { ...leaf, skip: true });
       }
     } else if (!same(leaf, entry) || entry?.stage || !same(leaf, lies.get(path))) {
       const lays = same(targets.get(path), leaf);

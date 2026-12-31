@@ -5,7 +5,7 @@
 import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
@@ -32,7 +32,8 @@ let reached = 0;
 before(async () => {
   source = await mkdtemp(join(tmpdir(), 'clone-patient-source-'));
   into = await mkdtemp(join(tmpdir(), 'clone-patient-'));
-  await writeFile(join(source, 'notes.md'), 'as published\n');
+  await mkdir(join(source, 'examples'));
+  await writeFile(join(source, 'examples/notes.md'), 'as published\n');
   const run = gitIn(source);
   run('init', '--quiet', '--initial-branch=develop');
   run('add', '.');
@@ -65,6 +66,7 @@ function browser(waits: readonly number[] = [1, 1, 1]): Published {
     http,
     address: ADDRESS,
     through: served.url,
+    only: 'examples',
     headers,
     dir: join(folder, 'plicea'),
     record: join(folder, 'settings', 'showcase.json'),
@@ -74,23 +76,23 @@ function browser(waits: readonly number[] = [1, 1, 1]): Published {
 const refused = (status: number) => () => new Response('no', { status });
 const isCloned = async (p: Published) => {
   assert.equal((await bringUp(p, commit)).outcome, 'cloned');
-  assert.equal(await readFile(join(p.dir, 'notes.md'), 'utf8'), 'as published\n');
+  assert.equal(await readFile(join(p.dir, 'examples/notes.md'), 'utf8'), 'as published\n');
 };
 
 test('a clone GitHub refuses or fails for a moment is asked for again, and opens', async () => {
   answers = [refused(403), refused(429), refused(503)];
   await isCloned(browser());
-  assert.equal(reached, 5, 'three that failed, the references and the pack');
+  assert.equal(reached, 5, 'three that failed, the folders and the files');
 });
 
-test('the pack is asked for again with what it asked for', async () => {
+test('the files are asked for again with what it asked for', async () => {
   const p = browser();
   let asked = 0;
   const inner = p.http;
   p.http = {
     request: request => {
       asked++;
-      /* the first request is of the references; the second, of the pack, is refused */
+      /* the first request is of the folders; the second, of the files, is refused */
       if (asked === 2) {
         answers = [refused(502)];
       }
