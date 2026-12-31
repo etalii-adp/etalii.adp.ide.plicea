@@ -1,5 +1,5 @@
 /* Plays the history of a repository on a canvas: the clock, the camera and the people. */
-import { Colours } from './draw';
+import { Colors } from './draw';
 import { type Course, DAY, PORTION } from '../format/history';
 import { AROUND, AT_ONCE, CLOSEST, LIMITS, QUIET, stillness } from './stage';
 import type { Box } from '../format/scene';
@@ -132,10 +132,10 @@ export class Player extends PlayerControls {
     if (!context) {
       return;
     }
-    /* the colours are read again now and then, as the theme may be another */
-    if (!this.colours || time - this.coloursAt > 700) {
-      this.colours = new Colours(getComputedStyle(this.canvas));
-      this.coloursAt = time;
+    /* the colors are read again now and then, as the theme may be another */
+    if (!this.colours || time - this.colorsAt > 700) {
+      this.colours = new Colors(getComputedStyle(this.canvas));
+      this.colorsAt = time;
     }
     const sharp = this.canvas.width / this.wide;
     context.setTransform(sharp, 0, 0, sharp, 0, 0);

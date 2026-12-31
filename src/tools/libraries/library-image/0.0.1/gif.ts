@@ -1,23 +1,23 @@
-/* A picture as a GIF file, which no browser writes: gifenc (MIT) chooses its colours, 256 at most, and writes it. The
+/* A picture as a GIF file, which no browser writes: gifenc (MIT) chooses its colors, 256 at most, and writes it. The
    packages are handed in, since a page loads them only once it writes such a file. */
 import type { Pixels } from './pixels';
 import { nth } from '../../../../core/platform/present';
 
 /* what is used of gifenc, which has no types of its own */
-type Colour = readonly number[];
+type Color = readonly number[];
 export interface Gifenc {
   quantize: (
     pixels: Uint8ClampedArray,
     colours: number,
     how: { format: string; oneBitAlpha: number | false },
-  ) => Colour[];
-  applyPalette: (pixels: Uint8ClampedArray, palette: readonly Colour[], format: string) => Uint8Array;
+  ) => Color[];
+  applyPalette: (pixels: Uint8ClampedArray, palette: readonly Color[], format: string) => Uint8Array;
   GIFEncoder: () => {
     writeFrame: (
       places: Uint8Array,
       width: number,
       height: number,
-      how: { palette: readonly Colour[]; transparent: boolean; transparentIndex: number },
+      how: { palette: readonly Color[]; transparent: boolean; transparentIndex: number },
     ) => void;
     finish: () => void;
     bytes: () => Uint8Array;
@@ -30,7 +30,7 @@ export const gifencOf = (loaded: unknown): Gifenc =>
 /* a pixel of a GIF file shows through or does not: one that shows through more than this does */
 const OPAQUE = 128;
 
-/** A picture as a GIF file: a still one of 256 colours at most. */
+/** A picture as a GIF file: a still one of 256 colors at most. */
 export function gifOf(
   { GIFEncoder, quantize, applyPalette }: Gifenc,
   { data: pixels, width, height }: Pixels,

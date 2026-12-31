@@ -1,5 +1,5 @@
 /* What SNMP devices draws: the list of devices, and of the one that is chosen its front, its charts, its objects and its
-   configuration. Whether something is up or down is said by the shape of its lamp too, never by its colour alone. */
+   configuration. Whether something is up or down is said by the shape of its lamp too, never by its color alone. */
 .tool.snmp {
   display: flex;
   flex-direction: row;

@@ -98,7 +98,7 @@ function shut(now: Open): void {
   open = null;
   closePopup();
 }
-function cancelled(now: Open): void {
+function canceled(now: Open): void {
   shut(now);
   if (now.before instanceof HTMLElement && now.before.isConnected) {
     now.before.focus();
@@ -166,7 +166,7 @@ const DOES: Readonly<Record<string, (now: Open, event: KeyboardEvent) => void>> 
   Enter: now => {
     chosen(now.at);
   },
-  Escape: cancelled,
+  Escape: canceled,
   Delete: closed,
   Backspace: closed,
 };
@@ -212,7 +212,7 @@ export function openSwitcher(forward = true, event?: KeyboardEvent): void {
   const left = (): void => {
     const now = opened();
     if (now) {
-      cancelled(now);
+      canceled(now);
     }
   };
   addEventListener('keyup', released, true);

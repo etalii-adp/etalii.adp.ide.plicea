@@ -3,7 +3,7 @@
    something to do first all lead to the same list. What a person looks at is kept for as long as the page is there, so
    that it is as it was when the view is opened again. */
 import {
-  type AnalysedFile,
+  type AnalyzedFile,
   type AnalysisFinding,
   type AnalysisReport,
   type FindingSeverity,
@@ -20,7 +20,7 @@ import type { AnalysisState } from './runs';
 
 export type Page = 'Overview' | 'Findings' | 'Files' | 'Tests' | 'Coverage';
 
-/** What a heat map of the files is coloured by; the larger, the hotter, and hotter is always worse. */
+/** What a heat map of the files is colored by; the larger, the hotter, and hotter is always worse. */
 export const METRICS = {
   findings: 'Findings',
   effort: 'Time to fix',
@@ -31,7 +31,7 @@ export const METRICS = {
 export type Metric = keyof typeof METRICS;
 
 /** A file with what was found in it. */
-export interface FileRow extends AnalysedFile, Leaf {
+export interface FileRow extends AnalyzedFile, Leaf {
   readonly value: number;
   readonly findings: number;
   readonly worst: FindingSeverity | undefined;
@@ -155,7 +155,7 @@ export const toggled = <T>(list: readonly T[] | undefined, one: T): T[] | undefi
 };
 
 /** How the lines that tests can run are spread: how many files have how much of them run. */
-export function coverageBands(files: readonly AnalysedFile[]): Array<{ label: string; count: number }> {
+export function coverageBands(files: readonly AnalyzedFile[]): Array<{ label: string; count: number }> {
   const bands = ['0 to 20%', '20 to 40%', '40 to 60%', '60 to 80%', '80 to 100%'].map(label => ({ label, count: 0 }));
   for (const one of files) {
     if (one.toCover) {

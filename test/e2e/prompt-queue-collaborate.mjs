@@ -1,5 +1,5 @@
 /* Collaborate on a prompt queue (spec 102, applied to etalii.adp spec 111's queue): a host in the online version and a
-   guest, each in a browser context of its own, connected through the tests' signalling relay on the loopback. The
+   guest, each in a browser context of its own, connected through the tests' signaling relay on the loopback. The
    host starts collaborating from the context menu of a row; the guest joins and sees the queue as the host has it;
    each sees the row the other selected; a state the guest sets and a type the host changes show at the other; Undo of
    the guest takes back its own change and keeps the host's; stopping ends it for the guest.
@@ -119,7 +119,7 @@ await test('queue: each sees the row the other selected', async () => {
 
 await test('queue: a state the guest sets shows at the host, and a type the host changes at the guest', async () => {
   await entry(ana, 2).locator('.pq-grip').click({ button: 'right' });
-  await menuItem(ana, 'Set state').hover();
+  await menuItem(ana, 'Set State').hover();
   await subItem(ana, 'Processed').click();
   await until(
     async () => (await rowsOf(host))[2] === `processed ${start[2].split(' ').slice(1).join(' ')}`,
@@ -151,7 +151,7 @@ await test("queue: the guest's Undo takes back its own state and keeps the host'
 await test('queue: stopping ends it for the guest', async () => {
   await entry(host, 0).locator('.pq-grip').click({ button: 'right' });
   await menuItem(host, 'Collaborating').click();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest is not told that the collaboration ended',

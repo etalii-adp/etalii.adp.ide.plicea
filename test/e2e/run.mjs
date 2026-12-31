@@ -52,7 +52,7 @@ import {
   onlineWizard,
   standIn,
 } from './online-clone.mjs';
-import { compare, normalise, walk } from './walk.mjs';
+import { compare, normalize, walk } from './walk.mjs';
 
 const only = process.argv[2];
 /* E2E_SHARD=k/n runs the k-th of n parts of the tests, so that n runners walk the pages at once; each part reports on
@@ -180,7 +180,7 @@ async function walked(context, backend, rested) {
     JSON.stringify([...failed].sort()) === JSON.stringify([...refusedByExamples].sort()),
     `the walk on ${backend ?? 'memory'} has problems: ${failed.filter(one => !refusedByExamples.includes(one)).join('; ')}; and works where it was refused: ${refusedByExamples.filter(one => !failed.includes(one)).join('; ')}`,
   );
-  return normalise(trace);
+  return normalize(trace);
 }
 const same = (a, b, name) => {
   const found = compare(a, b, 200);
@@ -1164,7 +1164,7 @@ await test('agent: the conversation keeps its place whatever else is opened, an 
     await agent.click();
     await stands(top, `hiding the Agent and showing it moved the conversation, ${where}`);
     await agent.click({ button: 'right' });
-    await menuItem(page, 'Document panel').click();
+    await menuItem(page, 'Document Panel').click();
     await page.locator('#doc .ag-log').waitFor();
     await stands(top, `showing the Agent as a document moved the conversation, ${where}`);
     await row(page, 'Ingestion').click();
@@ -1245,7 +1245,7 @@ await test('agent: an empty project is answered as well, and a slow storage show
     'the send button does not turn into Stop while the agent works',
   );
   assert((await slow.locator('.ag-spark').count()) === 1, 'nothing shows that the agent is asked');
-  /* the infinity spark draws, in the colour the agent gives it */
+  /* the infinity spark draws, in the color the agent gives it */
   await slow.waitForFunction(
     () => {
       const canvas = document.querySelector('.ag-spark canvas.infinity-spark');
@@ -1637,7 +1637,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
     (await page.locator('.wz-size.on').count()) === 0 &&
       (await page.locator('#wz-name').inputValue()) === '' &&
       (await page.locator('.wz-left b').innerText()) === 'Harbour Logistics',
-    'a wizard that was cancelled is opened with its old answers, or does not offer them',
+    'a wizard that was canceled is opened with its old answers, or does not offer them',
   );
   await page.keyboard.press('Escape');
   await projectsAgain(page);
@@ -2112,7 +2112,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
         ),
       );
   assert(
-    (await page.locator('.wz-ex').count()) === 29 &&
+    (await page.locator('.wz-ex').count()) === 30 &&
       (await whole()) &&
       (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
       (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
@@ -4008,7 +4008,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   /* and so do the commits of somebody else on every branch, of which one is the parent of another and two are
      in a lane further out where the log is whole */
   await page.locator('#g-fb').click();
-  await menuItem(page, 'All branches').click();
+  await menuItem(page, 'All Branches').click();
   await page.locator('#g-fu').click();
   await menuItem(page, 'Mei Tanaka').click();
   await page
@@ -4903,7 +4903,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
       (await offered(page)) === 'note kind:structure-group kind:github-spec-kit',
     `the Toolbox of the root canvas offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
-  /* the head of the Toolbox reads as the head of the Properties does: a name in bold, and how it shows in grey */
+  /* the head of the Toolbox reads as the head of the Properties does: a name in bold, and how it shows in gray */
   const head = await page.evaluate(() => {
     const look = selector => {
       const style = getComputedStyle(document.querySelector(selector));
@@ -5536,7 +5536,7 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   );
 });
 
-await test('notes: a note is selected, coloured, moved and resized with the pointer, and deleted with a way back', async (context, errors) => {
+await test('notes: a note is selected, colored, moved and resized with the pointer, and deleted with a way back', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
   const note = notes(page).first();
@@ -5562,11 +5562,11 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
     Math.abs(bar.width - 24) < 1 && Math.abs(bar.height - 24) < 1,
     `the bar of a note shrinks with the canvas: a button is ${bar.width} by ${bar.height}`,
   );
-  /* its colour */
+  /* its color */
   assert(
     (await page.locator('#doc .nbar [data-colour]').count()) === 7 &&
       (await page.locator('#doc .nbar [data-colour="yellow"]').getAttribute('aria-pressed')) === 'true',
-    'the bar does not offer the colours of a note with the one it has',
+    'the bar does not offer the colors of a note with the one it has',
   );
   const paper = () => note.evaluate(e => getComputedStyle(e).backgroundColor);
   const yellow = await paper();
@@ -5576,9 +5576,9 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
     (await paper()) !== yellow &&
       (await page.locator('#doc .nbar [data-colour="green"]').getAttribute('aria-pressed')) === 'true' &&
       (await note.evaluate(e => e.classList.contains('on'))),
-    'the note does not show in the colour that was chosen, still selected',
+    'the note does not show in the color that was chosen, still selected',
   );
-  /* dragged, it follows the pointer and stays where it is let go; the cards stay. The colour is written first, as a
+  /* dragged, it follows the pointer and stays where it is let go; the cards stay. The color is written first, as a
      canvas that is drawn again lets go of a drag */
   await quiet(page);
   const cards = await cardsAt(page);
@@ -5911,14 +5911,14 @@ const SHOWN_ATTRIBUTES = new Set(
   ).split(' '),
 );
 
-await test('icon colours: the icon picker offers the eight colours an icon is drawn in with the one of the item marked, a colour that is chosen shows wherever the icon of the item is drawn and is kept where its icon is kept, the colour of the kind is no colour of its own, and Undo takes a colour back', async (context, errors) => {
+await test('icon colours: the icon picker offers the eight colors an icon is drawn in with the one of the item marked, a color that is chosen shows wherever the icon of the item is drawn and is kept where its icon is kept, the color of the kind is no color of its own, and Undo takes a color back', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
   await expand(page, 'Quality');
   await expand(page, 'Validation procedures');
-  const colourOf = icon => icon.evaluate(svg => [...svg.classList].filter(name => name.startsWith('c-')).join(' '));
-  const inTree = name => colourOf(row(page, name).locator(':scope > svg.i'));
+  const colorOf = icon => icon.evaluate(svg => [...svg.classList].filter(name => name.startsWith('c-')).join(' '));
+  const inTree = name => colorOf(row(page, name).locator(':scope > svg.i'));
   /* a click on a row opens what it stands for; the rows under a level show after it as they did before */
   const open = async name => {
     await row(page, name).click();
@@ -5936,7 +5936,7 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
     page
       .locator('.ipick [data-colour]')
       .evaluateAll(list => list.map(one => one.dataset.colour + (one.classList.contains('on') ? '*' : '')).join());
-  /* the .adp of the level, which is where an item that is one file has its name, kind, icon and colour */
+  /* the .adp of the level, which is where an item that is one file has its name, kind, icon and color */
   const kept = async () => {
     /* what is kept, once the storage wrote it */
     await quiet(page);
@@ -5949,7 +5949,7 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
     await page.locator('#doc .card').first().waitFor();
     return text;
   };
-  /* an item that is one file: the eight colours, with the colour of its kind marked while none was chosen */
+  /* an item that is one file: the eight colors, with the color of its kind marked while none was chosen */
   const ofKind = await inTree('Load test');
   await picker('Load test');
   const first = await offered();
@@ -5960,7 +5960,7 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
         .filter(one => one.endsWith('*'))
         .join() ===
         ofKind.slice(2) + '*',
-    `the icon picker of an item of ${ofKind} offers the colours ${first}`,
+    `the icon picker of an item of ${ofKind} offers the colors ${first}`,
   );
   const other = ofKind === 'c-orange' ? 'teal' : 'orange';
   await page.locator(`.ipick [data-colour="${other}"]`).click();
@@ -5979,18 +5979,18 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
     await page.locator('[data-tw="properties"]').click();
   }
   await page.locator('#p-icon').waitFor();
-  const tab = await colourOf(page.locator('#tabs .on svg.i').first());
-  const properties = await colourOf(page.locator('#p-icon svg.i'));
-  const head = await colourOf(page.locator('[data-panel="properties"] .pg-head svg.i').first());
+  const tab = await colorOf(page.locator('#tabs .on svg.i').first());
+  const properties = await colorOf(page.locator('#p-icon svg.i'));
+  const head = await colorOf(page.locator('[data-panel="properties"] .pg-head svg.i').first());
   await open('Validation procedures');
   await page.locator('#dm [data-dm="canvas"]').click();
   const card = page.locator('#doc .card', { has: page.locator('.ch b:text-is("Load test")') });
   await card.waitFor();
-  const onCanvas = await colourOf(card.locator('.ch svg.i'));
+  const onCanvas = await colorOf(card.locator('.ch svg.i'));
   await page.locator('#dm [data-dm="table"]').click();
   const line = page.locator('#doc tr.clk', { hasText: 'Load test' });
   await line.waitFor();
-  const inTable = await colourOf(line.locator('svg.i').first());
+  const inTable = await colorOf(line.locator('svg.i').first());
   await page.locator('#dm [data-dm="canvas"]').click();
   await page.locator('#doc .card').first().waitFor();
   assert(
@@ -5998,10 +5998,10 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
     `an icon that is ${other} is drawn as: tab ${tab}, Properties ${properties} and ${head}, canvas ${onCanvas}, table ${inTable}`,
   );
   /* and it is kept beside its name in the .adp of its level, and marked in the picker */
-  const withColour = await kept();
+  const withColor = await kept();
   assert(
-    new RegExp(`name: "Load test", kind: [^ ]+, colour: ${other} }`).test(withColour),
-    `the colour of an icon is not in the .adp of its level: ${withColour}`,
+    new RegExp(`name: "Load test", kind: [^ ]+, colour: ${other} }`).test(withColor),
+    `the color of an icon is not in the .adp of its level: ${withColor}`,
   );
   await picker('Load test');
   const second = await offered();
@@ -6011,9 +6011,9 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
       .filter(one => one.endsWith('*'))
       .join() ===
       other + '*',
-    `the colour that was chosen is not the one marked: ${second}`,
+    `the color that was chosen is not the one marked: ${second}`,
   );
-  /* the colour of its kind is no colour of its own: nothing is kept of it */
+  /* the color of its kind is no color of its own: nothing is kept of it */
   await page.locator(`.ipick [data-colour="${ofKind.slice(2)}"]`).click();
   await page.waitForFunction(() => !document.querySelector('.ipick'));
   await page.waitForFunction(
@@ -6025,7 +6025,7 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
     ['Load test', ofKind],
   );
   const without = await kept();
-  assert(!/colour:/.test(without), `the colour of the kind is kept as a colour of its own: ${without}`);
+  assert(!/colour:/.test(without), `the color of the kind is kept as a color of its own: ${without}`);
   /* Undo takes that back, as it does every change */
   await row(page, 'Load test').click();
   await page.keyboard.press('Control+z');
@@ -6037,16 +6037,16 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
         ?.classList.contains('c-' + colour),
     ['Load test', other],
   );
-  /* a level keeps the colour of its icon in its own .adp, under its icon */
+  /* a level keeps the color of its icon in its own .adp, under its icon */
   await picker('Validation procedures');
   await page.locator('.ipick [data-colour="purple"]').click();
   await page.waitForFunction(() => !document.querySelector('.ipick'));
   const ofLevel = await kept();
   assert(
     /^colour: purple$/m.test(ofLevel) && (await inTree('Validation procedures')) === 'c-purple',
-    `the colour of a level is not in its .adp: ${await inTree('Validation procedures')} ${ofLevel}`,
+    `the color of a level is not in its .adp: ${await inTree('Validation procedures')} ${ofLevel}`,
   );
-  /* an item whose icon was chosen keeps it, in the colour that is chosen for it */
+  /* an item whose icon was chosen keeps it, in the color that is chosen for it */
   await picker('Load test');
   await page.fill('#ip-q', 'rocket');
   await page.locator('#ip-q').press('Enter');
@@ -6055,7 +6055,7 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
   assert(
     new RegExp(`name: "Load test", kind: [^ ]+, icon: [a-z-]+, colour: ${other} }`).test(both) &&
       (await inTree('Load test')) === 'c-' + other,
-    `an icon and its colour are not kept together: ${await inTree('Load test')} ${both}`,
+    `an icon and its color are not kept together: ${await inTree('Load test')} ${both}`,
   );
 });
 
@@ -6137,14 +6137,14 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
             .filter(value => /url\(|harm\/|javascript:/i.test(value)),
           text: roots.map(root => root.textContent).join(' '),
           styled: first('#styled')?.getAttribute('style') ?? 'not there',
-          styledColour: styleOf('#styled', 'color'),
+          styledColor: styleOf('#styled', 'color'),
           styledPosition: styleOf('#styled', 'position'),
           styledImage: styleOf('#styled', 'backgroundImage'),
           hero: styleOf('.b-hero', 'backgroundImage'),
           heroSpacing: styleOf('.b-hero', 'letterSpacing'),
           heading: styleOf('.b-hero h2', 'backgroundImage'),
           headingStyle: styleOf('.b-hero h2', 'fontStyle'),
-          headingColour: styleOf('.b-hero h2', 'color'),
+          headingColor: styleOf('.b-hero h2', 'color'),
           ownRow: styleOf('p.row', 'color'),
           ownRowDisplay: styleOf('p.row', 'display'),
           button: styleOf('span.fake', 'backgroundColor'),
@@ -6189,7 +6189,7 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
     assert(!/harmed|math|@import/.test(drawn.text), `the page shows what it must not: ${drawn.text.slice(0, 300)}`);
     /* a style keeps the declarations of the list that name nothing to load */
     assert(
-      drawn.styledColour === 'rgb(7, 8, 9)' && drawn.styledPosition === 'static' && drawn.styledImage === 'none',
+      drawn.styledColor === 'rgb(7, 8, 9)' && drawn.styledPosition === 'static' && drawn.styledImage === 'none',
       `a style was taken as "${drawn.styled}"`,
     );
     assert(drawn.fill === 'none' && drawn.stroke === 'rgb(1, 2, 3)', `a shape is filled with ${drawn.fill}`);
@@ -6202,7 +6202,7 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
         drawn.headingStyle === 'italic',
       `the style sheet gives the hero ${drawn.hero} and ${drawn.heroSpacing}, and its heading ${drawn.heading} and ${drawn.headingStyle}`,
     );
-    assert(drawn.headingColour === 'rgb(4, 5, 6)', `the text of the page has the colour ${drawn.headingColour}`);
+    assert(drawn.headingColor === 'rgb(4, 5, 6)', `the text of the page has the color ${drawn.headingColor}`);
     assert(drawn.button === 'rgb(10, 11, 12)', `a custom property of the page gives a button ${drawn.button}`);
     assert(
       drawn.ownRow === 'rgb(1, 2, 3)' && drawn.ownRowDisplay === 'block',
@@ -6538,7 +6538,7 @@ const KNOWLEDGE = [
   ['requirements', 'Requirements', 'Designer', 4],
   ['cascade', 'Failure cascade', 'Diagram', 4],
   ['orgchart', 'Organization structure', 'Diagram', 9],
-  ['tension', 'Tension Graph', 'Diagram', 6],
+  ['tension', 'Tension graph', 'Diagram', 6],
 ];
 /* opens an item of the Explorer and waits for its tool */
 const openTool = async (page, name) => {
@@ -6644,8 +6644,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café,Turn it down,Where was it,Not the phone,Four years left,Who lights the fuse,Partner or parasite,Best year ever,Laugh, then think,Why so late`,
-    'the wizard does not offer its twenty-nine examples',
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café,Turn it down,Where was it,Not the phone,Four years left,Who lights the fuse,Partner or parasite,Best year ever,Laugh, then think,One small box,Why so late`,
+    'the wizard does not offer its thirty examples',
   );
   /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
@@ -7592,7 +7592,7 @@ await test('editing: the list of a relation that is opened before the other tabl
 });
 
 /* a rollup (Peter, 2026-12-16): a new property asks what it fetches, what it shows of each and a calculation, and
-   its cells show what the rows its relation names hold, each value or calculated; "Edit rollup" changes it */
+   its cells show what the rows its relation names hold, each value or calculated; "Edit Rollup" changes it */
 /* @ in the question (Peter, 2026-12-16): the list of the documents and items of the project opens, what is typed
    searches it, and the one chosen is named in the question and added to it, until it is sent */
 await test('agent: @ in the question lists the documents and items of the project, and the one chosen is added to the question', async (context, errors) => {
@@ -7698,14 +7698,14 @@ await test('editing: @ in the title of a new row of a knowledge table lists the 
   await page.keyboard.press('Escape');
 });
 
-await test('editing: Wrap text of a column wraps a text in its lines, and the options of a column that wraps keep the space between them', async (context, errors) => {
+await test('editing: Wrap Text of a column wraps a text in its lines, and the options of a column that wraps keep the space between them', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Technologies');
   const tool = page.locator('#doc');
   const wrap = async id => {
     await tool.locator(`thead th[data-el="p.${id}"]`).click();
-    await menuItem(page, 'Wrap text').click();
+    await menuItem(page, 'Wrap Text').click();
     await tool.locator(`tbody td.wraps[data-col="${id}"]`).first().waitFor();
   };
   /* a text: its field goes on in a next line, as high as its lines, and keeps what is typed in it */
@@ -7744,7 +7744,7 @@ await test('editing: Wrap text of a column wraps a text in its lines, and the op
   );
 });
 
-await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit rollup"', async (context, errors) => {
+await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit Rollup"', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Risks');
@@ -7775,13 +7775,13 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
   await dialog.waitFor({ state: 'detached' });
   await tool.locator('thead th[data-el]', { hasText: 'Dates' }).waitFor();
   is(await rolled(), ['2027-04-01', '2027-10-01']);
-  /* "Edit rollup" offers the calculations of dates, and the cell shows the one chosen */
+  /* "Edit Rollup" offers the calculations of dates, and the cell shows the one chosen */
   await tool.locator('thead th[data-el]', { hasText: 'Dates' }).click();
-  await page.locator('body > .menu .mi', { hasText: 'Edit rollup' }).click();
+  await page.locator('body > .menu .mi', { hasText: 'Edit Rollup' }).click();
   await dialog.waitFor();
   assert(
     (await dialog.locator('#kp-calculate option').allInnerTexts()).some(name => name.trim() === 'Earliest date'),
-    'Edit rollup offers no Earliest date',
+    'Edit Rollup offers no Earliest date',
   );
   await dialog.locator('#kp-calculate').selectOption({ label: 'Earliest date' });
   await dialog.locator('.btn.pri').click();
@@ -7848,9 +7848,9 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
       .last()
       .evaluate(cell => [...cell.querySelectorAll('.km-rolled')].map(one => one.textContent));
   is(await where(), ['The regulator does not approve a tariff by the hour']);
-  /* named by the severity in "Edit rollup" */
+  /* named by the severity in "Edit Rollup" */
   await tool.locator('thead th[data-el]', { hasText: 'Where' }).click();
-  await page.locator('body > .menu .mi', { hasText: 'Edit rollup' }).click();
+  await page.locator('body > .menu .mi', { hasText: 'Edit Rollup' }).click();
   await dialog.waitFor();
   await dialog.locator('#kp-named').selectOption({ label: 'Severity' });
   await dialog.locator('.btn.pri').click();
@@ -8109,9 +8109,9 @@ await test('editing: every other tool of knowledge management is changed in the 
   await openTool(page, 'Smart charging requirements');
   const before = await countOf(page, '[data-el]');
   await page.locator('#doc [data-el="ITEM-0001"] .hs-title').first().dblclick();
-  await page.locator('#doc textarea.hs-field-title').fill('The rollout fits the organisation');
+  await page.locator('#doc textarea.hs-field-title').fill('The rollout fits the organization');
   await page.keyboard.press('Enter');
-  await page.locator('#doc [data-el="ITEM-0001"]:has-text("The rollout fits the organisation")').first().waitFor();
+  await page.locator('#doc [data-el="ITEM-0001"]:has-text("The rollout fits the organization")').first().waitFor();
   await page
     .locator('#doc [data-el="ITEM-0001"]')
     .first()
@@ -8998,7 +8998,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   );
   assert(
     (await page.locator('#doc .gm-tiles').evaluate(tiles => getComputedStyle(tiles).filter)) !== 'none',
-    'the tiles are drawn in their own colours, not in those of the application',
+    'the tiles are drawn in their own colors, not in those of the application',
   );
   /* and as text it is the GeoJSON that is kept */
   await page.locator('#dm [data-dm="text"]').click();
@@ -9070,8 +9070,8 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   await filter.press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.1."]').length === 2);
   await sheet.locator('text=2 of 14 features').waitFor();
-  /* the Properties change the layer: its colour, and whether its features show their names */
-  await field(page, 'Colour').selectOption('green');
+  /* the Properties change the layer: its color, and whether its features show their names */
+  await field(page, 'Color').selectOption('green');
   await page.locator('#doc .gm-point.c-green').nth(1).waitFor();
   assert((await countOf(page, '.gm-point.c-green .gm-name')) === 0, 'a layer names its features unasked');
   await field(page, 'Names').check();
@@ -9360,7 +9360,7 @@ await test('maps: the buttons that zoom, the one that chooses the base layer and
       }),
     );
   for (const [label, id] of [
-    ['OpenStreetMap, own colours', 'osm-colours'],
+    ['OpenStreetMap, own colors', 'osm-colours'],
     ['OpenTopoMap', 'topo'],
     ['Humanitarian (OSM France)', 'humanitarian'],
     ['No base layer', 'none'],
@@ -9996,7 +9996,7 @@ await test('scribbles: first stroke: a new person adds Scribbles from the Toolbo
   );
 });
 
-await test('scribbles: draw: a stroke with each pen type, each stroke type, three sizes, a colour of the palette and one by its value; a dot, Space, Escape, a zoom and fingers; a look that is changed afterwards; and Undo, which takes each back, as on a clone', async (context, errors) => {
+await test('scribbles: draw: a stroke with each pen type, each stroke type, three sizes, a color of the palette and one by its value; a dot, Space, Escape, a zoom and fingers; a look that is changed afterwards; and Undo, which takes each back, as on a clone', async (context, errors) => {
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await draws(page);
@@ -10028,7 +10028,7 @@ await test('scribbles: unfinished: a stroke that is being drawn when the window 
   await unfinished(page);
 });
 
-await test('scribbles: select: one object and several are selected, moved, scaled, turned, given another colour, copied, pasted here and into another document, cut, duplicated, ordered and deleted, each taken back; the Edit menu names the commands with their keys, and the order is kept when the page is loaded again, as on a clone', async (context, errors) => {
+await test('scribbles: select: one object and several are selected, moved, scaled, turned, given another color, copied, pasted here and into another document, cut, duplicated, ordered and deleted, each taken back; the Edit menu names the commands with their keys, and the order is kept when the page is loaded again, as on a clone', async (context, errors) => {
   const page = await newPage(context, errors);
   await scribbled(page, 'Sketch');
   await addScribbles(page, 'Load curve');
@@ -10062,13 +10062,13 @@ await test('scribbles: select: one object and several are selected, moved, scale
   await page.keyboard.press('Escape');
 });
 
-await test('scribbles: primitive: the Toolbox offers the primitives group by group and its search finds one by its name; one of every group is dragged to where it is let go, one added by a double click and one at another zoom; a shape is filled, given no fill, another line colour, size and stroke type, moved, scaled and turned, each taken back and done again, as on a clone', async (context, errors) => {
+await test('scribbles: primitive: the Toolbox offers the primitives group by group and its search finds one by its name; one of every group is dragged to where it is let go, one added by a double click and one at another zoom; a shape is filled, given no fill, another line color, size and stroke type, moved, scaled and turned, each taken back and done again, as on a clone', async (context, errors) => {
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await shapes(page);
 });
 
-await test('scribbles: line: a line of every route is drawn between shapes, each end on the nearest anchor point of the shape it is let go on or loose beside every shape; its begin, end, size, stroke type, colour and route are changed, for one and for two at once; a shape is moved, turned and scaled with its lines following; an end is dragged loose and onto another shape, a curve is bent, a shape is deleted from under its line, and a line is copied without and with its shapes, each taken back, as on a clone', async (context, errors) => {
+await test('scribbles: line: a line of every route is drawn between shapes, each end on the nearest anchor point of the shape it is let go on or loose beside every shape; its begin, end, size, stroke type, color and route are changed, for one and for two at once; a shape is moved, turned and scaled with its lines following; an end is dragged loose and onto another shape, a curve is bent, a shape is deleted from under its line, and a line is copied without and with its shapes, each taken back, as on a clone', async (context, errors) => {
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await connects(page);
@@ -10080,7 +10080,7 @@ await test('scribbles: eraser: the stroke eraser takes every stroke its circle c
   await erases(page);
 });
 
-await test('scribbles: text: a label is typed where the surface is clicked and a memo in a box that is drawn, where what it says wraps; nothing is written while a text is typed, and leaving it is one command; its font, size, weight, slant, alignment and colour are chosen afterwards; a double click and Enter type into it again; a label that says nothing is gone; a shape and a line carry a text that goes where they go; no eraser takes a text, and no other site is asked for anything, as on a clone', async (context, errors) => {
+await test('scribbles: text: a label is typed where the surface is clicked and a memo in a box that is drawn, where what it says wraps; nothing is written while a text is typed, and leaving it is one command; its font, size, weight, slant, alignment and color are chosen afterwards; a double click and Enter type into it again; a label that says nothing is gone; a shape and a line carry a text that goes where they go; no eraser takes a text, and no other site is asked for anything, as on a clone', async (context, errors) => {
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await writes(page);
@@ -10116,7 +10116,7 @@ await test('scribbles: examples: the three drawings of the examples open in the 
   }
 });
 
-await test('scribbles: themes: every object of an example drawing is drawn in the colours of the palette its file names, as the light and the dark theme have them, and none of them is the colour of the surface; a stroke made in the dark theme is read in the light one and the other way round, and its file names its colour', async (context, errors) => {
+await test('scribbles: themes: every object of an example drawing is drawn in the colors of the palette its file names, as the light and the dark theme have them, and none of them is the color of the surface; a stroke made in the dark theme is read in the light one and the other way round, and its file names its color', async (context, errors) => {
   /* each in a browser of its own after the first, as a person who opens the online version comes to it */
   for (const [i, drawing] of EXAMPLE_DRAWINGS.entries()) {
     const own = i ? await newContext() : context;
@@ -10482,7 +10482,7 @@ await test('mind map: a node goes under another node with everything under it, d
   equal(await count('r.1'), was, 'the node is no longer under the second main branch');
 });
 
-await test('mind map: Copy hierarchy of a node puts its text and that of everything under it on the clipboard, folded or not, with one bullet for each level', async (context, errors) => {
+await test('mind map: Copy Hierarchy of a node puts its text and that of everything under it on the clipboard, folded or not, with one bullet for each level', async (context, errors) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site.url });
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
@@ -10507,7 +10507,7 @@ await test('mind map: Copy hierarchy of a node puts its text and that of everyth
   const copied = async path => {
     await page.evaluate(() => navigator.clipboard.writeText('nothing yet'));
     await page.locator(`#doc [data-el="${path}"]`).click({ button: 'right' });
-    await menuItem(page, 'Copy hierarchy').click();
+    await menuItem(page, 'Copy Hierarchy').click();
     await page.waitForFunction(() => navigator.clipboard.readText().then(now => now !== 'nothing yet'));
     return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
   };

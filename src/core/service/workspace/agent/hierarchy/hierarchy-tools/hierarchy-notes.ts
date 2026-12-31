@@ -23,7 +23,7 @@ export interface HierarchyNoteFunctionsParts {
 /** The agent's functions for notes, arrows and links on a canvas, and for moving an item. */
 export function hierarchyNoteFunctions(
   nextCall: () => Call,
-  { COLOUR }: HierarchyPlaceFunctionsParts,
+  { COLOR }: HierarchyPlaceFunctionsParts,
   { levelOf, server, projectId, placesOf, settingsOf, childOf }: HierarchyItemFunctionsParts,
 ): HierarchyNoteFunctionsParts {
   const addNote: AgentTool = {
@@ -37,7 +37,7 @@ export function hierarchyNoteFunctions(
       properties: {
         level: LEVEL,
         text: { type: 'string', description: 'What it says, in Markdown.' },
-        colour: COLOUR,
+        colour: COLOR,
         x: { type: 'number', description: 'Where its top left corner goes, across.' },
         y: { type: 'number', description: 'Where its top left corner goes, down.' },
         width: { type: 'number', description: 'How wide it is; 220 where none.' },
@@ -88,14 +88,14 @@ export function hierarchyNoteFunctions(
     title: 'Change a note on a canvas',
     effect: { does: 'changes' },
     description:
-      "Changes a note on a canvas: its text, its colour, its place or its size. Only what is given changes. The text of a note that shows a Markdown document is that document: changing it changes the document's file.",
+      "Changes a note on a canvas: its text, its color, its place or its size. Only what is given changes. The text of a note that shows a Markdown document is that document: changing it changes the document's file.",
     parameters: {
       type: 'object',
       properties: {
         level: LEVEL,
         note: NOTE,
         text: { type: 'string', description: 'What it says from now on, in Markdown.' },
-        colour: COLOUR,
+        colour: COLOR,
         x: { type: 'number', description: 'Across.' },
         y: { type: 'number', description: 'Down.' },
         width: { type: 'number', description: 'How wide.' },
@@ -154,14 +154,14 @@ export function hierarchyNoteFunctions(
     title: 'Show a document on a canvas as a note or as a card',
     effect: { does: 'changes' },
     description:
-      "Shows a Markdown document of a canvas as a note in the place of its card, or as its card again. As a note its colour, place and size are kept on the canvas, and its text is the document's own file: canvas_change_note changes either.",
+      "Shows a Markdown document of a canvas as a note in the place of its card, or as its card again. As a note its color, place and size are kept on the canvas, and its text is the document's own file: canvas_change_note changes either.",
     parameters: {
       type: 'object',
       properties: {
         level: LEVEL,
         item: ON_CANVAS,
         as: { type: 'string', description: 'How it shows from now on.', enum: ['note', 'card'] },
-        colour: COLOUR,
+        colour: COLOR,
       },
       required: ['level', 'item', 'as'],
     },

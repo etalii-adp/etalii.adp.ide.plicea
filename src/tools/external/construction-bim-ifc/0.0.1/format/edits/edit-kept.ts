@@ -228,7 +228,7 @@ export abstract class EditKept extends EditShapes {
     }
     return found;
   }
-  colourMaterial(id: string, look: Look): void {
+  colorMaterial(id: string, look: Look): void {
     paintMaterial(this.model, this.material(id), look);
   }
   /** Says what elements or types are made of, or that nothing is said of it. */
@@ -261,12 +261,12 @@ export abstract class EditKept extends EditShapes {
     }
     this.model.remove(id);
   }
-  /** Gives an element a colour of its own, over the one of its material, or takes it away. */
+  /** Gives an element a color of its own, over the one of its material, or takes it away. */
   colour(id: string, look: Look | undefined): void {
     const entity = this.entity(id);
     const items = this.model.many(bodyOf(this.model, entity), 'Items');
     if (!items.length) {
-      throw new Error(`${this.model.words(entity, 'Name') || entity.type} has no shape to colour.`);
+      throw new Error(`${this.model.words(entity, 'Name') || entity.type} has no shape to color.`);
     }
     for (const item of items) {
       paint(this.model, item, look);

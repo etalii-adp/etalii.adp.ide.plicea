@@ -1,5 +1,5 @@
 /* How thick the flows are drawn, and what is wrong with a Sankey diagram. */
-import { COLOURS, type Doc, FLOW_COLOURS, type Read, VERSION, isColour, nodeOf } from '../operations';
+import { COLORS, type Doc, FLOW_COLORS, type Read, VERSION, isColor, nodeOf } from '../operations';
 import { arrangedOrder } from './arranged-order';
 import { nth, present } from '../../../../../../core/platform/present';
 import { laidOut, statedColumn } from './layout';
@@ -81,8 +81,8 @@ export interface Finding {
   element: string;
   message: string;
 }
-const NOT_A_COLOUR = (colour: string): string =>
-  `\`${colour}\` is not a colour this diagram knows - one of ${COLOURS.join(', ')}, or #rrggbb; it is drawn as if it stated none.`;
+const NOT_A_COLOR = (colour: string): string =>
+  `\`${colour}\` is not a color this diagram knows - one of ${COLORS.join(', ')}, or #rrggbb; it is drawn as if it stated none.`;
 /* The findings of a Sankey diagram: its version, ids that are missing or twice, and flows that lead nowhere. */
 export function findingsOf(doc: Read): Finding[] {
   const findings: Finding[] = [];
@@ -96,12 +96,12 @@ export function findingsOf(doc: Read): Finding[] {
       `This document states version ${String(doc.sankey)}; this tool reads version ${VERSION}.`,
     );
   }
-  if (doc['flow-color'] !== undefined && !FLOW_COLOURS.includes(doc['flow-color'])) {
+  if (doc['flow-color'] !== undefined && !FLOW_COLORS.includes(doc['flow-color'])) {
     add(
       'sankey.unreadable',
       'warning',
       '',
-      `\`flow-color: ${String(doc['flow-color'])}\` is neither \`source\` nor \`target\`; flows take their target's colour.`,
+      `\`flow-color: ${String(doc['flow-color'])}\` is neither \`source\` nor \`target\`; flows take their target's color.`,
     );
   }
   if (doc.thickness !== undefined && !(typeof doc.thickness === 'number' && doc.thickness > 0)) {
@@ -133,8 +133,8 @@ export function findingsOf(doc: Read): Finding[] {
       'A node has no id and is not drawn.',
       `The id \`${node.id}\` is used more than once; only its first entry is drawn.`,
     );
-    if (!isColour(node.color)) {
-      add('sankey.unknown-color', 'warning', element, NOT_A_COLOUR(present(node.color, 'node.color')));
+    if (!isColor(node.color)) {
+      add('sankey.unknown-color', 'warning', element, NOT_A_COLOR(present(node.color, 'node.color')));
     }
     if (node.column !== undefined && statedColumn(node) === undefined) {
       add(
@@ -176,8 +176,8 @@ export function findingsOf(doc: Read): Finding[] {
     } else if (flow.value < 0) {
       add('sankey.negative-value', 'warning', element, `${said} has a negative value; it is drawn as zero.`);
     }
-    if (!isColour(flow.color)) {
-      add('sankey.unknown-color', 'warning', element, NOT_A_COLOUR(present(flow.color, 'flow.color')));
+    if (!isColor(flow.color)) {
+      add('sankey.unknown-color', 'warning', element, NOT_A_COLOR(present(flow.color, 'flow.color')));
     }
     const band = laid.byFlow.get(at);
     if (band?.backward) {

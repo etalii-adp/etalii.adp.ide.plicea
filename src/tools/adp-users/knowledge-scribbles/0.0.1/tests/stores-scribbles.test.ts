@@ -63,9 +63,9 @@ test('a Scribbles document is kept as the text of its own .adp: one file and one
   await project.history.undo();
   assert.equal((await project.content.again(sketch)).text, drawn, 'Undo takes the line of the second stroke back');
 
-  /* an icon and a colour are lines of the document's file; its level says neither */
+  /* an icon and a color are lines of the document's file; its level says neither */
   await project.solution.setIcon(sketch, 'trend');
-  await project.solution.setColour(sketch, 'green');
+  await project.solution.setColor(sketch, 'green');
   const now = (await project.content.again(sketch)).text;
   assert.equal(now, drawn.replace('objects:', 'icon: trend\ncolour: green\nobjects:'));
   assert.doesNotMatch(await level(), /Load curve|trend|green/);

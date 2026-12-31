@@ -157,7 +157,7 @@ test('what is wrong in what was asked is refused with why', () => {
   assert.throws(() => run(doc, 'remove_parts', { parts: ['zz'] }), /Nothing has the id zz/);
 });
 
-test('a card is labelled, numbered and marked, and a frame retitled, sized and collapsed', () => {
+test('a card is labeled, numbered and marked, and a frame retitled, sized and collapsed', () => {
   let doc = newEmptyFile();
   const act = (name: string, args: Record<string, unknown>): string => {
     const done = run(doc, name, args);

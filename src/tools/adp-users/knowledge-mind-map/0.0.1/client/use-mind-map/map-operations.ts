@@ -200,7 +200,7 @@ export function makeMapOperations(
       },
       /* copying changes nothing, so it is there on a map that cannot be changed too */
       {
-        label: 'Copy hierarchy',
+        label: 'Copy Hierarchy',
         icon: 'copy',
         action: () => void copyHierarchy(one),
       },

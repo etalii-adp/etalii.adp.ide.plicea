@@ -94,7 +94,7 @@ test('a request the program does not know is refused in its words, and the next 
   assert.equal(await client.ask('shutdown'), null);
 });
 
-test('an ask that is ended before its answer is refused as cancelled, and the program is told', async () => {
+test('an ask that is ended before its answer is refused as canceled, and the program is told', async () => {
   const { client, sent } = started(['--slow']);
   await client.ask('initialize', { capabilities: {} });
   const ending = new AbortController();

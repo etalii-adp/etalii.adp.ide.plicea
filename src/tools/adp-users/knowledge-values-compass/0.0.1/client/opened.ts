@@ -46,7 +46,7 @@ const COMMON = [
 ] as const;
 const NAMED = 'named:';
 const OFFERS: readonly ToolboxGroup[] = [
-  { title: 'Values Compass', entries: [{ id: 'value', label: 'Value', icon: 'compass', colour: 'purple' }] },
+  { title: 'Values compass', entries: [{ id: 'value', label: 'Value', icon: 'compass', colour: 'purple' }] },
   {
     title: 'Common Values',
     entries: COMMON.map(name => ({ id: NAMED + name, label: name, icon: 'compass', colour: 'slate' })),

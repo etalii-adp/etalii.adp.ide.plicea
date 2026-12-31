@@ -89,7 +89,7 @@ const whereTo = (id: PanelId, x: number, y: number): void => {
         },
       })),
       !!asDocument?.offered(id) && {
-        label: 'Document panel',
+        label: 'Document Panel',
         icon: 'place-document',
         disabled: asOne,
         action: () => {

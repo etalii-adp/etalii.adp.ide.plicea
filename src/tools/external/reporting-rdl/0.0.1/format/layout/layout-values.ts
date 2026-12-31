@@ -8,7 +8,7 @@ import {
   attributeOf,
   childOf,
   childrenOf,
-  colourOf,
+  colorOf,
   saidAt,
   textOfValue,
 } from '../../../../../libraries/library-report/0.0.1/public';
@@ -69,14 +69,14 @@ export abstract class LayoutValues {
     for (const side of ['Left', 'Right', 'Top', 'Bottom'] as const) {
       const of = (what: string): string | undefined => box(`${side}Border/${what}`) ?? box(`Border/${what}`);
       if ((of('Style') ?? 'None') !== 'None') {
-        lines[side.toLowerCase() as 'left'] = [pointsOf(of('Width')) ?? 1, colourOf(of('Color')) ?? '#000000'];
+        lines[side.toLowerCase() as 'left'] = [pointsOf(of('Width')) ?? 1, colorOf(of('Color')) ?? '#000000'];
       }
     }
     const weight = style('FontWeight') ?? '';
     const align = (style('TextAlign') ?? '').toLowerCase();
     const valign = (box('VerticalAlign') ?? '').toLowerCase();
     const pad = (side: string): number => pointsOf(box(`Padding${side}`)) ?? 0;
-    const fill = colourOf(box('BackgroundColor'));
+    const fill = colorOf(box('BackgroundColor'));
     return {
       ...PLAIN,
       font: style('FontFamily') ?? '',
@@ -84,7 +84,7 @@ export abstract class LayoutValues {
       bold: /bold/i.test(weight) || Number(weight) >= 600,
       italic: /italic/i.test(style('FontStyle') ?? ''),
       underline: /underline/i.test(style('TextDecoration') ?? ''),
-      colour: colourOf(style('Color')) ?? '#000000',
+      colour: colorOf(style('Color')) ?? '#000000',
       ...(fill ? { fill } : {}),
       align: align === 'right' || align === 'center' ? align : 'left',
       valign: valign === 'middle' || valign === 'bottom' ? valign : 'top',

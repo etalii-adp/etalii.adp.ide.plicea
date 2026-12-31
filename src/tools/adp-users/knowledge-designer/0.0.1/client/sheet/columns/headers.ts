@@ -58,7 +58,7 @@ export function linesOf(
       },
     },
     !property.title && {
-      label: 'Change type',
+      label: 'Change Type',
       submenu: CHANGED_TO.map(type => ({
         label: TYPES[type].label,
         icon: TYPES[type].icon,
@@ -69,21 +69,21 @@ export function linesOf(
       })),
     },
     selects(property) && {
-      label: 'Edit options',
+      label: 'Edit Options',
       icon: 'list',
       action: () => {
         open.options(id);
       },
     },
     property.type === 'relation' && {
-      label: 'Edit relation',
+      label: 'Edit Relation',
       icon: 'join',
       action: () => {
         askRelation(of, property);
       },
     },
     property.type === 'rollup' && {
-      label: 'Edit rollup',
+      label: 'Edit Rollup',
       icon: 'fetch',
       action: () => {
         askRollup(of, property);
@@ -100,8 +100,8 @@ export function linesOf(
         open.filter(id);
       },
     },
-    property.type !== 'rollup' && { label: 'Sort ascending', icon: 'up', action: sort('ascending') },
-    property.type !== 'rollup' && { label: 'Sort descending', icon: 'down', action: sort('descending') },
+    property.type !== 'rollup' && { label: 'Sort Ascending', icon: 'up', action: sort('ascending') },
+    property.type !== 'rollup' && { label: 'Sort Descending', icon: 'down', action: sort('descending') },
     groupable(property) && {
       label: 'Group',
       checked: view.groupBy === id,
@@ -112,7 +112,7 @@ export function linesOf(
     /* a relation to the table itself can say which row a row is under: a view grouped by it nests the rows */
     property.type === 'relation' &&
       (!property.target || property.target === shown.item.id) && {
-        label: 'Nest rows by this',
+        label: 'Nest Rows by This',
         checked: !!property.parent,
         action: () => {
           act(table => setParentRelation(table, id, shown.item.id), mine);
@@ -120,7 +120,7 @@ export function linesOf(
       },
     '-',
     !property.title && {
-      label: 'Hide in view',
+      label: 'Hide in View',
       icon: 'eye',
       action: () => {
         act(
@@ -130,7 +130,7 @@ export function linesOf(
       },
     },
     {
-      label: 'Wrap text',
+      label: 'Wrap Text',
       checked: !!column?.wrap,
       action: () => {
         act(table => setColumn(table, view.id, id, { wrap: !column?.wrap }));
@@ -138,40 +138,40 @@ export function linesOf(
     },
     view.freeze === id
       ? {
-          label: 'Unfreeze columns',
+          label: 'Unfreeze Columns',
           action: () => {
             act(table => unfreeze(table, view.id));
           },
         }
       : {
-          label: 'Freeze up to column',
+          label: 'Freeze Up to Column',
           action: () => {
             act(table => freeze(table, view.id, id));
           },
         },
     '-',
     {
-      label: 'Move left',
+      label: 'Move Left',
       disabled: at === 0,
       action: () => {
         act(table => moveColumn(table, view.id, id, properties[at - 2]?.id), mine);
       },
     },
     {
-      label: 'Move right',
+      label: 'Move Right',
       disabled: at === properties.length - 1,
       action: () => {
         act(table => moveColumn(table, view.id, id, properties[at + 1]?.id), mine);
       },
     },
     {
-      label: 'Insert left',
+      label: 'Insert Left',
       action: () => {
         askProperty(of, at === 0 ? null : nth(properties, at - 1).id);
       },
     },
     {
-      label: 'Insert right',
+      label: 'Insert Right',
       action: () => {
         askProperty(of, id);
       },

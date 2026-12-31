@@ -13,7 +13,7 @@ import {
 } from './options-editor';
 
 /**
- * A column's options, edited: each renamed, recoloured, moved up or down and deleted, and a new
+ * A column's options, edited: each renamed, recolored, moved up or down and deleted, and a new
  * one added. Every change is one gesture, raised as it is made; the panel shows the options the
  * model has, so it shows what was accepted and nothing it only hoped for.
  *
@@ -114,7 +114,7 @@ function OptionLine(props: OptionLineProps) {
         }}
       />
       <Dropdown
-        aria-label={`Colour of ${option.name}`}
+        aria-label={`Color of ${option.name}`}
         value={(OPTION_COLORS as readonly string[]).includes(option.color) ? option.color : 'default'}
         onInput={event => {
           raise({

@@ -318,7 +318,7 @@ HeatExchangerType<EnergyConversionDeviceType PredefinedType:e
 Humidifier<EnergyConversionDevice PredefinedType:e?
 HumidifierType<EnergyConversionDeviceType PredefinedType:e
 ImageTexture<SurfaceTexture URLReference:s
-IndexedColourMap<PresentationItem MappedTo:>TessellatedFaceSet Opacity:r? Colours:>ColourRgbList ColourIndex:i*
+IndexedColourMap<PresentationItem MappedTo:>TessellatedFaceSet Opacity:r? Colors:>ColourRgbList ColourIndex:i*
 IndexedPolyCurve<BoundedCurve Points:>CartesianPointList Segments:v*? SelfIntersect:b?
 IndexedPolygonalFace<TessellatedItem CoordIndex:i*
 IndexedPolygonalFaceWithVoids<IndexedPolygonalFace InnerCoordIndices:i**

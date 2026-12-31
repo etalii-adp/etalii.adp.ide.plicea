@@ -32,9 +32,9 @@ export {
   type LanguageFixes,
   MOST_FIXES,
   type LanguageMark,
-} from './calls';
+} from './service/calls/calls';
 export { languageCalls } from './language-calls';
-export { stateSaid, foundSaid } from './functions';
+export { stateSaid, foundSaid } from './service/agent/functions';
 export { languageDisposed, languageSessions } from './language-ways';
 export { trustBy, trustAsAnswered } from './sessions/session-of';
 export { clock, IDLE_MS, MOST_RESTARTS } from './sessions/sessions';

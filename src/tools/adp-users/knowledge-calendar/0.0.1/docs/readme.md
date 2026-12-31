@@ -8,7 +8,7 @@ What happens when, by the day, the week, the month or the year, in a file you ca
 
 - Look at a year, a month, a week or a day. A week starts on Monday, Sunday or Saturday: Settings, Tools, Calendar.
 - Add an entry with a double click, by dragging over the days or the hours it takes, or from the Toolbox.
-- Give it a title, a description, tags, a colour and an icon, and have it take entire days or hours of a day.
+- Give it a title, a description, tags, a color and an icon, and have it take entire days or hours of a day.
 - Have it recur: every day, every working day, every two weeks, on the last Friday of a month, until a day or for a number of times. Change or leave out one time of it, or every one.
 - Drag it to another time, or by its end to make it longer. Entries that overlap stand beside each other.
 - Search the titles, descriptions and tags: the calendar shows what fits, and a list says when each is there next.

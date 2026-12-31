@@ -1,6 +1,6 @@
 /* What a report draws inside the document area: its pages, white as the paper they are printed on whatever the theme of
-   the IDE; over them, in the accent's colour, what the pointer works with; and, in the view Table, the data of the
-   report as a grid, in the colours of the theme. */
+   the IDE; over them, in the accent's color, what the pointer works with; and, in the view Table, the data of the
+   report as a grid, in the colors of the theme. */
 .rp-tool .tbody {
   display: flex;
   flex-direction: column;

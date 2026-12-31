@@ -95,10 +95,10 @@ const TOOLS: Array<[option: string, name: string, kind: string, holds: string]> 
   ['km-requirements', 'Requirements', 'requirements-hierarchical-designer', '## Requirements'],
   ['km-cascade', 'Failure cascade', 'knowledge-cascading-dependency-graph', 'elements'],
   ['km-orgchart', 'Organization structure', 'knowledge-org-structure', 'units'],
-  ['km-tension', 'Tension Graph', 'knowledge-tension-graph', 'values'],
+  ['km-tension', 'Tension graph', 'knowledge-tension-graph', 'values'],
 ];
 /* the nine tools the knowledge management example was made with: the cascading dependency graph, the organization
-   structure and the Tension Graph came after it */
+   structure and the Tension graph came after it */
 const EXAMPLE_TOOLS = TOOLS.filter(
   tool =>
     !['knowledge-cascading-dependency-graph', 'knowledge-org-structure', 'knowledge-tension-graph'].includes(tool[2]),
@@ -240,6 +240,7 @@ test('the wizard offers the project that opens, the knowledge management example
       ['partner-or-parasite', 'Partner or parasite'],
       ['best-year-ever', 'Best year ever'],
       ['laugh-then-think', 'Laugh, then think'],
+      ['one-small-box', 'One small box'],
       ['why-so-late', 'Why so late'],
     ],
   );

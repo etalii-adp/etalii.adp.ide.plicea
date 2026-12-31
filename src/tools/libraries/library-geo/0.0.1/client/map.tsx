@@ -1,5 +1,5 @@
-/* What a map looks like: the tiles of OpenStreetMap, in the colours of the application, and over them the features of
-   its layers, an area as its outline, a line as a line and a point as a dot, each in the colour of its layer. The map
+/* What a map looks like: the tiles of OpenStreetMap, in the colors of the application, and over them the features of
+   its layers, an area as its outline, a line as a line and a point as a dot, each in the color of its layer. The map
    is dragged to another place (with the left button, and with the one that moves every canvas) and zoomed with the
    wheel around the pointer, by a double click and with its buttons, as the Canvas page of the Settings dialog says
    (gestures.ts).

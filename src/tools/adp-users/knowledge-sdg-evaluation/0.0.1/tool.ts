@@ -13,7 +13,7 @@ export const kind = {
   areas: ['Knowledge management'],
 } as const satisfies ToolKind;
 
-/* where it stands in the catalogue, among the kinds of its set: after the Tension Graph */
+/* where it stands in the catalogue, among the kinds of its set: after the Tension graph */
 export const at = 379;
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [

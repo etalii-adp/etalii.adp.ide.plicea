@@ -6,7 +6,7 @@ import { headOf, same, settled, spaces, start } from './structure';
 import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 import {
   type Block,
-  COLOURS,
+  COLORS,
   type Registration,
   blockFor,
   copyOf,
@@ -182,7 +182,7 @@ export function clearWord(texts: Texts, list: List, targetId: string, typed?: st
   );
 }
 
-/* --- the operations on a list: a member added, renamed, recoloured, put elsewhere or deleted --- */
+/* --- the operations on a list: a member added, renamed, recolored, put elsewhere or deleted --- */
 
 /* Changes one member of a list, or adds one, in the texts of the document and its registration, and answers both as they
    are then; refused where the list cannot be written or the member is not there. */
@@ -202,7 +202,7 @@ export function listEdit(
   const key = targetId.startsWith(`${list.id}/`) ? targetId.slice(list.id.length + 1) : targetId;
   const member = entryOf(block, key);
   const name = named(params.name, list);
-  const colour = COLOURS.find(one => one === params.colour) ?? '';
+  const colour = COLORS.find(one => one === params.colour) ?? '';
   let lines = body.lines;
   let label = '';
   if (operation === 'add') {
@@ -218,10 +218,10 @@ export function listEdit(
     return refused(DRIFTED);
   } else if (operation === 'recolour') {
     if (!colour) {
-      return refused(`${params.colour} is no colour: one of ${COLOURS.join(', ')}.`);
+      return refused(`${params.colour} is no colour: one of ${COLORS.join(', ')}.`);
     }
     member.value = colour;
-    label = `Colour ${list.one} ${member.key}`;
+    label = `Color ${list.one} ${member.key}`;
   } else if (operation === 'move') {
     const after = params.after ? entryOf(block, params.after.replace(`${list.id}/`, '')) : undefined;
     if (params.after && !after) {

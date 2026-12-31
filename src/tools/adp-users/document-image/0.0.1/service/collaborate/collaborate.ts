@@ -53,7 +53,7 @@ const TRIED = [
 ] as const;
 /* a picture of so many pixels takes too long to be made smaller while the page waits */
 const MOST_PIXELS = 40_000_000;
-/* what is sent of a picture nothing smaller can be made of: a grey sheet */
+/* what is sent of a picture nothing smaller can be made of: a gray sheet */
 const NOTHING: Pixels = { width: 4, height: 3, data: new Uint8ClampedArray(48).fill(200) };
 
 function reducedOf(text: string): string {

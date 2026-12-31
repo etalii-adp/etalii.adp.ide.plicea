@@ -11,7 +11,7 @@ import { type Describing, elementOfTerm, resized, treeWidth } from './opened';
 import { type Item, Sash, Search, type Shown, Side, Tab, TabStrip } from '../../../../../core/client/portal/tool/kit';
 import type { VNode } from 'preact';
 import { useDescription, useOwlDesigner } from './opened/use-owl-designer';
-import { COLOUR_OF, HEADER, type OwlBox } from './shared';
+import { COLOR_OF, HEADER, type OwlBox } from './shared';
 import { shownName } from '../format/ontology-parts';
 import { Annotations, ClassDescription } from './opened/class-description.tsx';
 import { IndividualDescription, OntologyDescription, PropertyDescription } from './opened/property-and-individual.tsx';
@@ -35,7 +35,7 @@ const Description = (props: { describing: Describing | undefined; item: Item }):
   return (
     <div class="owl-describe scroll" data-of={item.id}>
       <h3>
-        <span class={'sq c-' + COLOUR_OF[sort]}></span>
+        <span class={'sq c-' + COLOR_OF[sort]}></span>
         {shownName(ontology, value)}
         <span class="owl-iri">{value}</span>
       </h3>

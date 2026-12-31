@@ -2,7 +2,7 @@
    categories and of its series, and the values of each point where the two meet. */
 import {
   childOf,
-  colourOf,
+  colorOf,
   numberOf,
   saidAt,
   under,
@@ -102,7 +102,7 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
     return row => among.has(row);
   };
   const isPlane = said.kind === 'scatter' || said.kind === 'bubble' || said.kind === 'time';
-  const colourSaid = all.map(
+  const colorSaid = all.map(
     one => saidAt(under(one, 'ChartDataPoints/ChartDataPoint'), 'Style/Color') ?? saidAt(one, 'Style/Color'),
   );
   const seen = { dates: false };
@@ -131,7 +131,7 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
           seen.dates ||= come instanceof Date;
         }
       }
-      const colour = colourSaid[index]?.startsWith('=') ? colourOf(wordsOf(colourSaid[index], here)) : undefined;
+      const colour = colorSaid[index]?.startsWith('=') ? colorOf(wordsOf(colorSaid[index], here)) : undefined;
       return Object.keys(point).length ? { ...point, ...(colour ? { colour } : {}) } : undefined;
     });
   };

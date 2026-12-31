@@ -7,7 +7,7 @@ import { makeGitLinked } from './git-context/git-linked';
 /* What every part of the git service shares: the changelists of each account, the project a call is for, and how
    what git says is told to every window. */
 export function gitContext(workspace: Workspace): GitBase {
-  const { server, lists, listsOf, shelves, shelfOf, built, statesOf, known, learnt, snapshot, tell } =
+  const { server, lists, listsOf, shelves, shelfOf, built, statesOf, known, learned, snapshot, tell } =
     makeGitRead(workspace);
   const {
     viewOf,
@@ -35,7 +35,7 @@ export function gitContext(workspace: Workspace): GitBase {
     statesOf,
     viewOf,
     known,
-    learnt,
+    learned,
     snapshot,
     tell,
     project,

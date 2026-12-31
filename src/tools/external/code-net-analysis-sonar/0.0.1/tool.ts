@@ -46,7 +46,7 @@ export const io = {
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
 export const discovery = {
   purpose: 'code',
-  about: 'Analyse your .NET code with SonarQube, and see what to fix first.',
+  about: 'Analyze your .NET code with SonarQube, and see what to fix first.',
   keywords: ['.NET', 'C#', 'SonarQube', 'code quality', 'heat map', 'coverage', 'security'],
 } as const satisfies ToolDiscovery;
 

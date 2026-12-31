@@ -1,4 +1,4 @@
-/* What keeps the map view's tool from reading a document: layers with a name and a colour, and where they are there
+/* What keeps the map view's tool from reading a document: layers with a name and a color, and where they are there
    the middle of the map, how close it is and whether it shows as a map or as a table. */
 import {
   document,

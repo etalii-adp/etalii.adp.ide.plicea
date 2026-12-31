@@ -13,7 +13,7 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { FlowDocument } from './document';
-import { TYPE_COLOURS, stepWidth, stepHeight, type NameLabel, useFlow } from './flow';
+import { TYPE_COLORS, stepWidth, stepHeight, type NameLabel, useFlow } from './flow';
 import { nth } from '../../../../../core/platform/present';
 
 export const Flow = (props: {
@@ -81,7 +81,7 @@ export const Flow = (props: {
                   }}
                 >
                   <small>
-                    <span class={'sq c-' + TYPE_COLOURS[node.t]}></span>
+                    <span class={'sq c-' + TYPE_COLORS[node.t]}></span>
                     {node.t}
                     {node.f === 'err' ? ico('error', 'c-red') : ''}
                   </small>

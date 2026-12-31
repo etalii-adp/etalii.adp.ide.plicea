@@ -13,7 +13,7 @@ export interface ChartPoint {
   readonly close?: number;
   readonly start?: number;
   readonly end?: number;
-  /* the colour the report gives this point alone */
+  /* the color the report gives this point alone */
   readonly colour?: string;
 }
 export interface ChartLine {
@@ -46,7 +46,7 @@ export interface ChartData {
   readonly dates?: boolean;
   readonly acrossFormat?: string;
   readonly labels?: boolean;
-  /* the colours the report gives its series, in their order */
+  /* the colors the report gives its series, in their order */
   readonly palette?: readonly string[];
   readonly ranges?: readonly ChartRange[];
   readonly unit?: string;
@@ -54,7 +54,7 @@ export interface ChartData {
   readonly message?: string;
 }
 
-/* The colours of the series of a chart whose report names none, on the white of a page: told apart by who sees colours
+/* The colors of the series of a chart whose report names none, on the white of a page: told apart by who sees colors
    otherwise as well, in this order. More series than this fold into the last, Others. */
 export const PALETTE = [
   '#257de0',
@@ -66,13 +66,13 @@ export const PALETTE = [
   '#6a4ce2',
   '#ec4647',
 ] as const;
-/** The colour of a series or a part by its place. */
+/** The color of a series or a part by its place. */
 export const colourAt = (data: Pick<ChartData, 'palette'>, at: number): string => {
   const among = data.palette?.length ? data.palette : PALETTE;
   return among[at % among.length] ?? PALETTE[0];
 };
 
-/* at most so many parts of a whole have a colour of their own */
+/* at most so many parts of a whole have a color of their own */
 const MOST = PALETTE.length;
 /** The parts of a whole, the smallest of too many put together as Others. */
 export function partsIn(data: ChartData): Array<{ name: string; value: number; colour: string }> {

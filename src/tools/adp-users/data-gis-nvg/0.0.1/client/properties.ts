@@ -21,7 +21,7 @@ import { documentOf } from './rows';
 import { MEASURED_MODIFIERS, symbolNameOf } from './map/layers';
 
 const BY_X_Y = new Set(['point', 'text']);
-/* the measures of the shapes NVG gives by a centre or a line and measures, as the Properties name them: metres, and
+/* the measures of the shapes NVG gives by a center or a line and measures, as the Properties name them: meters, and
    degrees clockwise from north for an angle */
 const MEASURES: Readonly<Record<string, ReadonlyArray<readonly [Measure, string, 'm' | 'deg']>>> = {
   circle: [['r', 'Radius (m)', 'm']],
@@ -198,7 +198,7 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
               (unit === 'deg' ? number >= 0 && number <= 360 : least === 0 ? number >= 0 : number > 0);
             if (!fits) {
               refuse(
-                `The ${label.replace(/ \(.*\)$/, '').toLowerCase()} of ${calledOf(element)} is ${unit === 'deg' ? 'a number of degrees from 0 to 360' : least === 0 ? 'a number of metres, 0 or more' : 'a number of metres more than 0'}, not "${value}".`,
+                `The ${label.replace(/ \(.*\)$/, '').toLowerCase()} of ${calledOf(element)} is ${unit === 'deg' ? 'a number of degrees from 0 to 360' : least === 0 ? 'a number of meters, 0 or more' : 'a number of meters more than 0'}, not "${value}".`,
               );
               return;
             }

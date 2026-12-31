@@ -27,7 +27,7 @@ export const ROSLYN: Installable = {
   name: 'Roslyn language server',
   publisher: 'Microsoft',
   version: VERSION,
-  licence: 'MIT',
+  license: 'MIT',
   from: 'https://www.nuget.org/packages/roslyn-language-server',
   systems: {
     'linux-x64': packed('linux-x64', 68_965_300, '9680fd63baf9512bf8ff937260fda3e8c402903310baa11bb5f24d6afdf6eac6'),
@@ -63,7 +63,7 @@ export const DOTNET: Installable = {
   name: '.NET runtime',
   publisher: 'Microsoft',
   version: RUNTIME,
-  licence: 'MIT',
+  license: 'MIT',
   from: 'https://dotnet.microsoft.com/download/dotnet/10.0',
   systems: {
     'linux-x64': runtime(

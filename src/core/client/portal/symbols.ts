@@ -6,7 +6,7 @@ import type { VNode } from 'preact';
 import type { IconGroup } from '../../symbols';
 
 /* what the icon picker asks for: a search, a category or domain to keep to, the icon the pointer is over by its label,
-   the first icon that was found, an icon by its name, where no name is the icon of the kind, and a colour for the
+   the first icon that was found, an icon by its name, where no name is the icon of the kind, and a color for the
    icon by its name */
 export interface IconActions {
   search: (query: string) => void;
@@ -52,12 +52,12 @@ const handed = (): GivenIcons => {
   }
   return given;
 };
-/* an icon by its name, with the classes that colour it */
+/* an icon by its name, with the classes that color it */
 export const ico = (name: string, cls = ''): VNode => handed().ico(name, cls);
 export const addIcons = (more: Record<string, string>): void => {
   handed().addIcons(more);
 };
 export const menuIcon = (label: string, choice: boolean): string | undefined => handed().menuIcon(label, choice);
 export const IconPicker = (props: IconPickerProps): VNode => handed().IconPicker(props);
-/* the colours an icon is drawn in, by their names */
-export const iconColours = (): readonly string[] => handed().colours;
+/* the colors an icon is drawn in, by their names */
+export const iconColors = (): readonly string[] => handed().colours;

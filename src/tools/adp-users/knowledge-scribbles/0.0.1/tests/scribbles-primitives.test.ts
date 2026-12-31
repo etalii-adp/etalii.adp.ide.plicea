@@ -448,7 +448,7 @@ test('the outline of every form of every primitive lies in the box of its shape,
   }
 });
 
-test('a primitive that no file of the tool names, described here and handed to the tool, is offered, dropped, coloured, drawn, clicked, moved, written and read back, with no other change (SC-006)', () => {
+test('a primitive that no file of the tool names, described here and handed to the tool, is offered, dropped, colored, drawn, clicked, moved, written and read back, with no other change (SC-006)', () => {
   /* a kite: its outline and the stick down its middle */
   const kite: Primitive = {
     id: 'kite',
@@ -509,7 +509,7 @@ test('a primitive that no file of the tool names, described here and handed to t
     assert.deepEqual(ids, ['a000000001']);
     const small = shape(addShape(EMPTY, NAME, [200, 200], 2).doc);
     assert.deepEqual([small.width, small.height], [40, 60]);
-    /* coloured, and drawn: its forms at its size, the outline with its fill and the stick with none */
+    /* colored, and drawn: its forms at its size, the outline with its fill and the stick with none */
     const looked = setLook(doc, ids, { fill: 'teal', colour: 'purple', size: 4, dash: 'dashed' });
     assert.deepEqual(shapeLook(shape(looked)), {
       colour: 'var(--purple)',

@@ -37,7 +37,7 @@ const made = (at: number, author: string, files: Commit['files'], hash = String(
   files,
 });
 
-test('commits are played in the order of their moments, and one with a moment that cannot be stands beside its neighbour', () => {
+test('commits are played in the order of their moments, and one with a moment that cannot be stands beside its neighbor', () => {
   const commits = [
     { hash: 'a', at: START },
     { hash: 'late', at: START + 90 * DAY },

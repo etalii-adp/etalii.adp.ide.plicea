@@ -140,7 +140,7 @@ const Need = ({ of, title, children }: { of: Checked; title: string; children?: 
 );
 const Needed = ({ v, setup }: V & { setup: Setup }): VNode => (
   <div class="sa-setup">
-    <h2>{isReady(setup) ? 'Ready to analyse' : 'What an analysis needs'}</h2>
+    <h2>{isReady(setup) ? 'Ready to analyze' : 'What an analysis needs'}</h2>
     <p>
       SonarQube on this computer reads the code while it is built, and what it finds shows here. Nothing is sent
       anywhere else.
@@ -199,7 +199,7 @@ const Needed = ({ v, setup }: V & { setup: Setup }): VNode => (
     ) : (
       <p>
         An analysis runs programs on your own computer, which Plicea in the browser cannot. Open this project in Plicea
-        on your computer to analyse it.
+        on your computer to analyze it.
       </p>
     )}
     {setup.programs ? (
@@ -348,7 +348,7 @@ const Analysis = ({ item, host }: { item: Item; host: ToolHost }): VNode => {
             ? 'What it finds shows here when it is done.'
             : state.loaded && !state.checking
               ? v.onlyLooks
-                ? 'The host has not analysed this yet.'
+                ? 'The host has not analyzed this yet.'
                 : 'There is no analysis to show. The Problems say why.'
               : 'Looking'}
         </p>

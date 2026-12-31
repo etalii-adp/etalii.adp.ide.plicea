@@ -28,7 +28,7 @@ export interface Part {
   /* its kind as an .adp names it, with its version */
   kind: string;
   icon?: string;
-  /* the colour its icon is drawn in, where that is not the colour of its kind */
+  /* the color its icon is drawn in, where that is not the color of its kind */
   colour?: string;
   /* the tools added to a file element, as the .NET xUnit tests to a project file; a folder's are in its .adp */
   tools?: string[];
@@ -40,7 +40,7 @@ export interface Part {
   entered: boolean;
   /* the text of a file element */
   text?: string;
-  /* true for a file element that is an .adp of its own, which holds its id, name, kind, icon and colour itself */
+  /* true for a file element that is an .adp of its own, which holds its id, name, kind, icon and color itself */
   adp?: true;
   /* what a folder element holds */
   folder?: Folder;

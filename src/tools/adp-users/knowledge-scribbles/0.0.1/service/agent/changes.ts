@@ -57,7 +57,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       pen: { type: 'string', enum: PENS, description: 'What it is drawn with; a pen where none.' },
       colour: {
         type: 'string',
-        description: 'A colour of the palette, or a value as #1f6feb; ink where none.',
+        description: 'A color of the palette, or a value as #1f6feb; ink where none.',
       },
       size: { type: 'number', minimum: 0.5, maximum: 64, description: 'How thick it is, 0.5 to 64; 2 where none.' },
       dash: { type: 'string', enum: DASHES, description: 'How it is drawn.' },

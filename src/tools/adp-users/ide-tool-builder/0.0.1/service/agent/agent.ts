@@ -8,7 +8,7 @@ import {
   APPLIES_TO,
   type BuilderDocument,
   codeFolder,
-  COLOURS,
+  COLORS,
   PLACES,
   RANGE,
   type Reaches,
@@ -54,7 +54,7 @@ const DETAILS: Readonly<Record<Said<keyof Details>, AgentParameter>> = {
   keywords: texts('Words a person may look for who does not know its name.'),
   tag: text('A word that says how far it is, as preview; none where it is empty.'),
   icon: text('Its icon, by a name tool_builder_find_icons gives.'),
-  colour: { type: 'string', enum: COLOURS, description: 'The colour of its icon.' },
+  colour: { type: 'string', enum: COLORS, description: 'The color of its icon.' },
   runs_on: {
     type: 'array',
     items: { type: 'string', enum: PLACES },

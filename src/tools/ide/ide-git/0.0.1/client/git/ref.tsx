@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import type { GitActions, RefRow } from '../git-shared';
 import { ico } from '../../../../ide-symbols/0.0.1/client/public';
 
-/* the commits a branch has to take in or to push, where it has any: the title bar's arrow in its colour, and how many */
+/* the commits a branch has to take in or to push, where it has any: the title bar's arrow in its color, and how many */
 const syncMark = (way: SyncWay, count = 0): VNode | '' =>
   count ? (
     <span

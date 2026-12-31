@@ -8,10 +8,10 @@ A Sankey diagram follows a quantity that is kept as it moves, such as money thro
 
 - Add nodes from the toolbox or the context menu, and draw a flow from one node to another with the Relation way.
 - Give each flow its value, and step it up and down with + and -.
-- Give each node its name, colour, note and its own way of writing its value in Properties, and say how the whole diagram writes values, as `€{value}M` or `{value} TWh`.
+- Give each node its name, color, note and its own way of writing its value in Properties, and say how the whole diagram writes values, as `€{value}M` or `{value} TWh`.
 - Let the flows place the nodes in columns, or put a node in a column yourself.
 - Drag a node up or down its column, or let Arrange Diagram order every column so that the bands cross least.
-- Draw the diagram thicker or thinner, and choose whether a flow takes the colour of the node it leaves or the node it reaches.
+- Draw the diagram thicker or thinner, and choose whether a flow takes the color of the node it leaves or the node it reaches.
 - Link a node to the same thing in another document.
 - Import nodes and flows, and let the agent add, move and change them.
 - Work on the diagram together with others through Collaborate.

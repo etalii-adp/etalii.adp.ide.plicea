@@ -6,7 +6,7 @@ A diagram that shows data on a map: layers of points, lines and areas from GeoJS
 
 ## What you can do
 
-- Add layers from the map data of the project, colour them, order them and take them away.
+- Add layers from the map data of the project, color them, order them and take them away.
 - Fill the areas of a layer, so that areas side by side read as a heat map.
 - Filter what a layer shows.
 - Set where the map opens, and pan and zoom it.

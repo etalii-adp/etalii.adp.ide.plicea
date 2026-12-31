@@ -126,8 +126,8 @@ ipRouteType|ipRouteEntry.8|integer|w|What kind of route it is|other=1, invalid=2
 ipRouteProto|ipRouteEntry.9|integer|r|How it was learned|other=1, local=2, netmgmt=3, icmp=4, egp=5, ggp=6, hello=7, rip=8, isis=9, esis=10, ciscoIgrp=11, bbnSpfIgp=12, ospf=13, bgp=14
 ipRouteAge|ipRouteEntry.10|integer|w|How long ago it was last confirmed|||s
 ipRouteMask|ipRouteEntry.11|address|w|Its mask
-ipNetToMediaTable|ip.22|table|-|The hardware addresses it knows of its neighbours
-ipNetToMediaEntry|ipNetToMediaTable.1|row|-|One neighbour||ipNetToMediaIfIndex, ipNetToMediaNetAddress
+ipNetToMediaTable|ip.22|table|-|The hardware addresses it knows of its neighbors
+ipNetToMediaEntry|ipNetToMediaTable.1|row|-|One neighbor||ipNetToMediaIfIndex, ipNetToMediaNetAddress
 ipNetToMediaIfIndex|ipNetToMediaEntry.1|integer|w|The interface it is on
 ipNetToMediaPhysAddress|ipNetToMediaEntry.2|mac|w|Its hardware address
 ipNetToMediaNetAddress|ipNetToMediaEntry.3|address|w|Its IP address

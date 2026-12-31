@@ -1,7 +1,7 @@
 /* What the checks found, at a guest of a collaboration (etalii.adp spec 124, FR-021): the host shares the group that
    holds a TypeScript component; a line of the component stops fitting, and the guest's page says so over the canvas and
    in its Problems as the host's does, until it fits again. The guest is offered neither Install nor Build. Each has a
-   browser context of its own, connected through the tests' signalling relay on the loopback: node
+   browser context of its own, connected through the tests' signaling relay on the loopback: node
    test/e2e/problems-collaborate.mjs; it needs dist/pages/ and dist/workspace/ (npm run build). */
 import '../git-settings.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -20,7 +20,7 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-/* bypassCSP: the program lets a page reach signalling relays at wss: addresses alone, and the tests' relay on the
+/* bypassCSP: the program lets a page reach signaling relays at wss: addresses alone, and the tests' relay on the
    loopback is a ws: one */
 async function pageOf(errors) {
   const context = await browser.newContext({

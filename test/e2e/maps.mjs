@@ -165,11 +165,11 @@ await test('a map view of a clone opens as a map and its data as a table, read f
     /* the Properties change a layer, and the file of the map is another by that line alone */
     await page.locator('#doc #gm-layer').selectOption({ label: 'Other transformers' });
     await properties(page);
-    await field(page, 'Colour').selectOption('green');
+    await field(page, 'Color').selectOption('green');
     await page.locator('#doc .gm-point.c-green').first().waitFor();
     await onDisk(clone, MAP, now => now.includes('"colour": "green"'));
     equal(changedLines(clone, MAP), ['-      "colour": "muted",', '+      "colour": "green",'], 'what the map changed');
-    equal(status(clone), [` M ${MAP}`], 'what git says changed after a layer got another colour');
+    equal(status(clone), [` M ${MAP}`], 'what git says changed after a layer got another color');
     /* and the map goes on showing: its own file being written does not blank it */
     equal(await drawn(page), '4 loaded, 8 other, 8 feeders, 4 substations', 'what the map draws after it was written');
     await page.locator('#doc .gm-map').click({ position: { x: 5, y: 5 } });
@@ -1103,7 +1103,7 @@ await test('a map whose file is read-only on disk shows as the map, says so in t
     await page.locator('#doc .gm-map .gm-point').first().waitFor();
     await mark(page, 'l.1').click();
     await properties(page);
-    equal(await field(page, 'Colour').isDisabled(), true, 'whether the colour of a layer is locked');
+    equal(await field(page, 'Color').isDisabled(), true, 'whether the color of a layer is locked');
     equal(await field(page, 'Name').isDisabled(), true, 'whether the name of a layer is locked');
     equal(
       await page.locator('[data-panel="properties"] [data-act="Remove layer"]').count(),

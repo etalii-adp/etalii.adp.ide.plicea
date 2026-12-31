@@ -1,20 +1,20 @@
 /* The elements of an NVG file as the features of a map (etalii.adp spec 117, FR-006, research R8): a point as a point,
-   a line as a line, an area as an area, and the shapes NVG gives by a centre and measures (circle, ellipse, rect, arc,
-   arc band) and by a line and a width (corridor, orbit, arrow) made into lines and areas on the sphere, in metres and in
+   a line as a line, an area as an area, and the shapes NVG gives by a center and measures (circle, ellipse, rect, arc,
+   arc band) and by a line and a width (corridor, orbit, arrow) made into lines and areas on the sphere, in meters and in
    degrees clockwise from north. Text is a point that carries its text as its name; a group is its parts. Each feature
    carries the key of its element as its id, and what a layer of a map view may filter on as its properties. */
 import type { GeoFeature, GeoValue, Position } from '../../../../../libraries/library-geo/0.0.1/public';
 import type { NvgElement } from '../../format/read';
 import { present, nonEmpty } from '../../../../../../core/platform/present';
 
-/* the mean radius of the earth, in metres */
+/* the mean radius of the earth, in meters */
 const EARTH = 6_371_008.8;
 /* how many corners a whole round shape is drawn with */
 const ROUND = 72;
 const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 const degrees = (radians: number): number => (radians * 180) / Math.PI;
 
-/** The place at a distance in metres from a place, in a direction in degrees clockwise from north. */
+/** The place at a distance in meters from a place, in a direction in degrees clockwise from north. */
 export function destination([longitude, latitude]: Readonly<Position>, metres: number, bearing: number): Position {
   const angle = metres / EARTH;
   const from = radians(latitude);
@@ -44,7 +44,7 @@ export function bearingOf([x1, y1]: Readonly<Position>, [x2, y2]: Readonly<Posit
 }
 const round = (value: number): number => Math.round(value * 1e7) / 1e7;
 
-/* the places of an ellipse around a centre, rx along east and ry along north before it is turned, from one angle to
+/* the places of an ellipse around a center, rx along east and ry along north before it is turned, from one angle to
    another in degrees clockwise from north */
 function ellipse(centre: Readonly<Position>, rx: number, ry: number, rotation = 0, from = 0, to = 360): Position[] {
   const sweep = (to - from + 360) % 360 || 360;
@@ -52,7 +52,7 @@ function ellipse(centre: Readonly<Position>, rx: number, ry: number, rotation = 
   const places: Position[] = [];
   for (let step = 0; step <= steps; step++) {
     const angle = radians(from + (sweep * step) / steps);
-    /* the point of the ellipse at that angle, east and north of the centre in metres, then turned */
+    /* the point of the ellipse at that angle, east and north of the center in meters, then turned */
     const east = rx * Math.sin(angle);
     const north = ry * Math.cos(angle);
     places.push(destination(centre, Math.hypot(east, north), degrees(Math.atan2(east, north)) + rotation));

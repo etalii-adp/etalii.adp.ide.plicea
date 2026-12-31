@@ -1,16 +1,16 @@
 /* The effects of a story, drawn on its scene: smoke that rises, sparks that fly, a glow around something and a pulse on
    the ground under it. Each is a few objects of three.js whose look at a moment follows from that moment alone, so that
    an effect is the same wherever the bar of time is dragged to, and stands still while nothing plays. An effect is made
-   in metres with Y up, and its holder is turned and sized to the scene it is drawn in. */
+   in meters with Y up, and its holder is turned and sized to the scene it is drawn in. */
 import type { EffectKind } from '../story/document';
 import type { Three, ThreeKit } from './three';
 
 export interface Drawn {
   readonly object: Three.Object3D;
-  /* puts it at a moment, in seconds; reach is how far the thing it is drawn at reaches from its middle, in metres */
+  /* puts it at a moment, in seconds; reach is how far the thing it is drawn at reaches from its middle, in meters */
   readonly at: (seconds: number, reach: number) => void;
 }
-const COLOURS: Readonly<Record<EffectKind, string>> = {
+const COLORS: Readonly<Record<EffectKind, string>> = {
   smoke: '#5c636b',
   sparks: '#ff8a1f',
   glow: '#2f8cff',
@@ -79,8 +79,8 @@ function particles(
   };
 }
 
-/** An effect of a kind, in a colour as #rrggbb (its own where none is given) and of a size, 1 for as it comes. units is
-    how many units of the scene a metre is, which the size of a particle is counted in. */
+/** An effect of a kind, in a color as #rrggbb (its own where none is given) and of a size, 1 for as it comes. units is
+    how many units of the scene a meter is, which the size of a particle is counted in. */
 export function effectOf(
   kit: ThreeKit,
   kind: EffectKind,
@@ -89,7 +89,7 @@ export function effectOf(
   units: number,
 ): Drawn {
   const { THREE } = kit;
-  const tint = colour && /^#[0-9a-fA-F]{6}$/.test(colour) ? colour : COLOURS[kind];
+  const tint = colour && /^#[0-9a-fA-F]{6}$/.test(colour) ? colour : COLORS[kind];
   if (kind === 'smoke') {
     const count = 70;
     return particles(kit, count, tint, 0.6 * size * units, 0.42, (index, seconds, reach, to) => {

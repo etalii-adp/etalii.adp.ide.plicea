@@ -1,7 +1,7 @@
 /* A sheet of mathematics as both math designers keep it, whatever their file (etalii.adp spec 121, FR-025 to FR-034,
    FR-050, FR-051, FR-064): formula cards placed freely on an infinite canvas, each a derivation chain of steps that are
    aligned on their relation sign and may carry a justification; a card may branch from a step of another; cards may be
-   labelled, numbered in reading order, marked as definitions and gathered in titled frames; a sub-term may be folded
+   labeled, numbered in reading order, marked as definitions and gathered in titled frames; a sub-term may be folded
    under a name. Definitions and their uses are not kept: they are found in the formulas.
 
    Every change here is pure: a sheet in, a sheet out, with what it made. Each math tool reads its file into a sheet and

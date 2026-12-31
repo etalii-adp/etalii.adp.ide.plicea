@@ -79,7 +79,7 @@ test('an entry that is changed and one that is added are their own lines of the 
   const next = await item(PATH);
   assert.equal(await doc(next), QUEUE);
   const started = Date.now();
-  /* the second entry made Processing, as Copy + Set state to "Processing" does */
+  /* the second entry made Processing, as Copy + Set State to "Processing" does */
   const changed = changedEntry(QUEUE, 1, { state: 'processing' });
   await project.content.write(next, changed);
   assert.equal(await onDisk(PATH), changed);

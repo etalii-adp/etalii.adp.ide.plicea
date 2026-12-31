@@ -14,7 +14,7 @@ import { pagePortal } from '../../window/portal';
 import { draw, $$, $, clamp } from '../../../dom';
 import { h } from 'preact';
 import { Canvas } from '../canvas.tsx';
-import { noteColours } from '../notes';
+import { noteColors } from '../notes';
 import { noteActions, selectNote } from '../notes/note-actions';
 import { toolHost } from '../../tool-host';
 import { noteBoxes } from '../notes/free-place';
@@ -107,7 +107,7 @@ export function paint(): void {
         relating: onCanvas.relating && editable(canvas.level),
         chosen: new Set(noteSelected() ? [] : chosenNow()),
         notes,
-        colours: noteColours(),
+        colours: noteColors(),
         noteOn: noteActions,
         animated: state.animated,
         together: toolHost.collaboration.presence(canvas.level),

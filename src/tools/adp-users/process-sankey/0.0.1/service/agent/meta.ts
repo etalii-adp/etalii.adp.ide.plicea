@@ -35,7 +35,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   change_diagram: {
     title: 'Change the Sankey diagram',
     effect: { does: 'changes' },
-    when: 'Use it for what holds for the whole diagram: how values are written, whose colour flows take, and how thick it is drawn.',
+    when: 'Use it for what holds for the whole diagram: how values are written, whose color flows take, and how thick it is drawn.',
   },
   arrange_diagram: {
     title: 'Arrange the Sankey diagram',

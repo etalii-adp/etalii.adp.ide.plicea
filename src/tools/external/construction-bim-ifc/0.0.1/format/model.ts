@@ -19,7 +19,7 @@ export interface Fault {
   readonly id?: string;
 }
 
-/* what names an entity to give it a colour or to put it in a layer */
+/* what names an entity to give it a color or to put it in a layer */
 const DRAWS: ReadonlySet<string> = new Set([
   'IfcStyledItem',
   'IfcPresentationLayerAssignment',

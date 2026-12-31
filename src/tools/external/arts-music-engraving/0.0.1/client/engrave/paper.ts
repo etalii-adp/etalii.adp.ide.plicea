@@ -1,10 +1,10 @@
 /* The paper a book is engraved on (etalii.adp spec 120, FR-018, research R4): its size, its margins and the size of its
    staff, from the file's \paper and #(set-global-staff-size) where they say them, else LilyPond's own defaults. Every
-   length the engraver works with is in staff spaces; this turns millimetres into them. */
+   length the engraver works with is in staff spaces; this turns millimeters into them. */
 import type { Paper } from '../../format/types';
 import { present } from '../../../../../../core/platform/present';
 
-/* the sizes LilyPond knows by name, in millimetres */
+/* the sizes LilyPond knows by name, in millimeters */
 const SIZES: Record<string, readonly [number, number]> = {
   a3: [297, 420],
   a4: [210, 297],
@@ -29,8 +29,8 @@ export interface Sheet {
   readonly right: number;
   /* how far the first system of a score is set in, where it has no names to set in for */
   readonly indent: number;
-  /* a millimetre in staff spaces, and the staff size in points */
-  readonly perMillimetre: number;
+  /* a millimeter in staff spaces, and the staff size in points */
+  readonly perMillimeter: number;
   readonly staffSize: number;
   /* whether the last system of a score is left as long as it is, rather than drawn across the page */
   readonly raggedLast: boolean;
@@ -39,7 +39,7 @@ export interface Sheet {
 }
 
 /* a length of \paper as LilyPond writes one: 15\mm, 1\cm, 0.5\in, 12\pt */
-const millimetres = (value: string | undefined): number | undefined => {
+const millimeters = (value: string | undefined): number | undefined => {
   if (!value) {
     return undefined;
   }
@@ -66,22 +66,22 @@ export function sheetOf(paper: Paper): Sheet {
   const staffSize = paper.staffSize ?? 20;
   /* a staff space is a quarter of the staff's height, which is the staff size in points */
   const space = ((staffSize / 4) * 25.4) / 72.27;
-  const perMillimetre = 1 / space;
+  const perMillimeter = 1 / space;
   const values = paper.values;
-  const width = millimetres(values['paper-width']) ?? paperWidth;
-  const height = millimetres(values['paper-height']) ?? paperHeight;
-  const lineWidth = millimetres(values['line-width']);
-  const left = millimetres(values['left-margin']) ?? (lineWidth ? (width - lineWidth) / 2 : 15);
-  const right = millimetres(values['right-margin']) ?? (lineWidth ? width - lineWidth - left : 15);
+  const width = millimeters(values['paper-width']) ?? paperWidth;
+  const height = millimeters(values['paper-height']) ?? paperHeight;
+  const lineWidth = millimeters(values['line-width']);
+  const left = millimeters(values['left-margin']) ?? (lineWidth ? (width - lineWidth) / 2 : 15);
+  const right = millimeters(values['right-margin']) ?? (lineWidth ? width - lineWidth - left : 15);
   return {
-    width: width * perMillimetre,
-    height: height * perMillimetre,
-    top: (millimetres(values['top-margin']) ?? 10) * perMillimetre,
-    bottom: (millimetres(values['bottom-margin']) ?? 10) * perMillimetre,
-    left: left * perMillimetre,
-    right: right * perMillimetre,
-    indent: (millimetres(values.indent) ?? 15) * perMillimetre,
-    perMillimetre,
+    width: width * perMillimeter,
+    height: height * perMillimeter,
+    top: (millimeters(values['top-margin']) ?? 10) * perMillimeter,
+    bottom: (millimeters(values['bottom-margin']) ?? 10) * perMillimeter,
+    left: left * perMillimeter,
+    right: right * perMillimeter,
+    indent: (millimeters(values.indent) ?? 15) * perMillimeter,
+    perMillimeter,
     staffSize,
     raggedLast: yes(values['ragged-last']) ?? false,
     raggedBottom: yes(values['ragged-bottom']) ?? false,

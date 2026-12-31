@@ -19,7 +19,7 @@ export {
   EVERY_ROOT,
   fileUnder,
   gitMissing,
-  iconColour,
+  iconColor,
   KINDS,
   linkedRepos,
   menu,

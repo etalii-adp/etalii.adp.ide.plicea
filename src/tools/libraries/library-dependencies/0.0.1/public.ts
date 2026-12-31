@@ -24,7 +24,7 @@ export { KEEPS, readDependencies, writeDependencies, analysisOf } from './kept';
 export { cardsOf, composed, holds } from './composition';
 export { examined, problemSaid } from './composition/examined';
 export { analysisSaid } from './said';
-export { dependenciesCalls, type SourceReader } from './calls';
+export { dependenciesCalls, type SourceReader } from './service/calls/calls';
 export { dependenciesChecks } from './checks';
 export { analysisBy } from './choices';
 export {

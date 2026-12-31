@@ -2,8 +2,8 @@
 import type { GraphNode, KnowledgeGraphDocument } from '../document';
 import { nth } from '../../../../../core/platform/present';
 
-/* the colours the types of a graph get by turns */
-export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
+/* the colors the types of a graph get by turns */
+export const COLORS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
 
 /* names a node type anew: everything that names the type goes on naming it */
 export function renameType(doc: KnowledgeGraphDocument, at: number, name: string): void {

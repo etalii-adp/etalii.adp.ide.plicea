@@ -25,7 +25,7 @@ Open **Settings > Tools** and the row **GraphQL language**.
 
 ## The language service
 
-The language service is graphql-language-service, which the GraphQL Foundation publishes under the MIT licence. It is part of Plicea and needs nothing beside it. It connects to no database, runs no query and sends nothing anywhere.
+The language service is graphql-language-service, which the GraphQL Foundation publishes under the MIT license. It is part of Plicea and needs nothing beside it. It connects to no database, runs no query and sends nothing anywhere.
 
 ## Where it runs
 

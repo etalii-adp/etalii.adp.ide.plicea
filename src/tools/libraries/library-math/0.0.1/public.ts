@@ -116,7 +116,7 @@ export {
   stepOf,
   readingOrder,
   labelsOf,
-  cardLabelled,
+  cardLabeled,
   whyParts,
   nameOf,
   type Place,

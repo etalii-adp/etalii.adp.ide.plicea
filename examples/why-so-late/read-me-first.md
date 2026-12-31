@@ -10,7 +10,7 @@ The area **Railway 2026** holds its documents in the order the video opens them.
 
 - **First guesses**: a mind map of guesses, to get started.
 - **Month by month**: the punctuality Deutsche Bahn publishes, with our own count beside it, and the address of the page.
-- **Long distance trains** and **Regional trains**: heat maps of the whole country. The colours of the two maps stand for other shares, as their layers say.
+- **Long distance trains** and **Regional trains**: heat maps of the whole country. The colors of the two maps stand for other shares, as their layers say.
 - **Where the minutes go**: the stretches between two stops on which trains lose minutes, or win them back.
 - **What is known**: findings of others and one of our own, how we know each, and the address of its source.
 - **Why it stays late**: a causal loop diagram of what keeps the trains late, and of what could turn it.

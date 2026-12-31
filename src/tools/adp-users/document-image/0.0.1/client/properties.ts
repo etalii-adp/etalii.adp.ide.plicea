@@ -1,5 +1,5 @@
 /* What the Properties show of an image beside what they show of every item, while it is open: how large it is, and how its
-   colours are changed, each a change of the picture file that Undo takes back. */
+   colors are changed, each a change of the picture file that Undo takes back. */
 import { choice, slid, type Item, type PropGroup, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { EFFECTS, type Adjusted, type Effect } from '../document';
 import { EFFECT_LABELS, turnedSize } from '../format/operations';

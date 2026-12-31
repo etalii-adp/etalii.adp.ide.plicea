@@ -1,6 +1,6 @@
 /* The notes of a document that a tool draws on a canvas of its own, each typed in as Markdown as a note on a canvas is
    (note.tsx): a click selects one, a double click or Enter types in it, with the bar's buttons and keys to format it, a
-   drag moves it, its corner resizes it, a colour of its bar colours it, and Delete takes it away. Every change is a
+   drag moves it, its corner resizes it, a color of its bar colors it, and Delete takes it away. Every change is a
    change of the document, one step of Undo. How the document holds its notes is the tool's: it says how one is found,
    changed and removed. A note may show the text of something else, as a document of the project (shows); what is typed
    in it is then written there (write). */

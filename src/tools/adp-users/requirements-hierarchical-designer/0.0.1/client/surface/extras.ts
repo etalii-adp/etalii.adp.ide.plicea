@@ -8,7 +8,7 @@ import type { SurfaceNode } from '../../format/model';
 export interface SurfaceExtras {
   /* drawn after the title of a node */
   mark?: (node: SurfaceNode) => ComponentChildren;
-  /* the colour of another person who has the node selected, or nothing */
+  /* the color of another person who has the node selected, or nothing */
   held?: (node: SurfaceNode) => string | undefined;
 }
 

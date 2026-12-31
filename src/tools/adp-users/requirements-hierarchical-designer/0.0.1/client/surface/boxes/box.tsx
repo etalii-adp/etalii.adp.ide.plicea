@@ -10,7 +10,7 @@ import { NoteIcon } from './note-icon.tsx';
 import { BOX_SPACING, headerWidth, ICON_SIZE, iconsLayoutOf, useBoxWidth } from '../columns/icons-layout';
 import { ReferenceText } from './reference-box.tsx';
 import { useExtras } from '../extras';
-import { type HierarchySurfaceBoxProps, lookOf, colourOf, useHierarchySurfaceBox } from './box';
+import { type HierarchySurfaceBoxProps, lookOf, colorOf, useHierarchySurfaceBox } from './box';
 import { present } from '../../../../../../../core/platform/present';
 
 /**
@@ -259,7 +259,7 @@ export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps): VNode {
             )}
             {tags.map(tag => (
               <span key={`${tag.label}:${tag.value}`} class={tag.look}>
-                <OptionTag label={tag.value} color={colourOf(optionLists, tag.label, tag.value)} />
+                <OptionTag label={tag.value} color={colorOf(optionLists, tag.label, tag.value)} />
               </span>
             ))}
             {picks.map(label => (

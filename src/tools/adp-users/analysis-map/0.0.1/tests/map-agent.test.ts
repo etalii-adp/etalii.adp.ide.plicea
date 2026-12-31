@@ -48,7 +48,7 @@ test('the agent adds layers over the others, filters and orders them, and says w
   const described = agent.describe(doc);
   assert.match(
     described,
-    /^Layers \(2\), the first drawn over the others:\n- "Regions" \(id \w+\): shows the data of item regions01, colour blue, with names, areas filled\n- "Outages" \(id \w+\): shows the data of item outages01, colour red, hidden\n/,
+    /^Layers \(2\), the first drawn over the others:\n- "Regions" \(id \w+\): shows the data of item regions01, color blue, with names, areas filled\n- "Outages" \(id \w+\): shows the data of item outages01, color red, hidden\n/,
   );
   assert.match(
     described,

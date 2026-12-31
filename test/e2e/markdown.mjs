@@ -498,7 +498,7 @@ await test('a click on a link follows nothing; Ctrl-click opens a file of the pr
   );
   const outside = await linked(page, 3, 'Ingestion', 'https://example.com/ingestion');
   await outside.click({ modifiers: ['Control'] });
-  await menuItem(page, 'Copy address').waitFor();
+  await menuItem(page, 'Copy Address').waitFor();
   assert(page.url().includes('ide/index.html'), `Ctrl-click followed an address outside: ${page.url()}`);
   await page.keyboard.press('Escape');
   await page.locator('#doc .rich-doc a[data-h="onboarding-guide.md"]').click({ modifiers: ['Control'] });

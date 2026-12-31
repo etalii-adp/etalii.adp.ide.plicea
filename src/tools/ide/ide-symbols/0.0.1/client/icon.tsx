@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { ICONS } from './icons';
 import { nonEmpty, present } from '../../../../../core/platform/present';
 
-/* an icon by its name, with the classes that colour it; a name the set lacks shows as a file */
+/* an icon by its name, with the classes that color it; a name the set lacks shows as a file */
 export const ico = (name: string, cls = ''): VNode => (
   <svg
     class={'i ' + cls}

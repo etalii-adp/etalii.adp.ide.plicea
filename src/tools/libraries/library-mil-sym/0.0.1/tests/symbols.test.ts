@@ -65,7 +65,7 @@ test('a tactical graphic is lines on its places, and a picker lists the symbols 
     scaleAt(10, 52),
   );
   assert.ok(parts.some(part => part.kind === 'shape'));
-  /* the lines in the colour of its affiliation, and its letters as texts, rather than dropped */
+  /* the lines in the color of its affiliation, and its letters as texts, rather than dropped */
   assert.ok(parts.every(part => part.kind !== 'shape' || /^#[0-9A-F]{6}$/i.test(part.stroke ?? '')));
   assert.ok(parts.some(part => part.kind === 'text' && part.text.length > 0));
   const strokeOf = async (code: string): Promise<string | undefined> => {
@@ -89,16 +89,16 @@ test('a tactical graphic is lines on its places, and a picker lists the symbols 
   assert.ok(found.some(one => one.code === '10031000001211000000'));
 });
 
-/* the colours of a tactical graphic are those of its affiliation, as symbol.army's table gives them (Peter,
+/* the colors of a tactical graphic are those of its affiliation, as symbol.army's table gives them (Peter,
    2026-12-15) */
-test('a tactical graphic is drawn in the colour of its affiliation, an obstacle as well', async () => {
+test('a tactical graphic is drawn in the color of its affiliation, an obstacle as well', async () => {
   const places: Array<[number, number]> = [
     [5.1, 52.05],
     [5.11, 52.06],
     [5.12, 52.05],
     [5.11, 52.04],
   ];
-  const coloursOf = async (scheme: string, code: string): Promise<string> => {
+  const colorsOf = async (scheme: string, code: string): Promise<string> => {
     const parts = await graphicFigure(scheme, code, places, {}, scaleAt(14, 52));
     const strokes = new Set(parts.flatMap(part => (part.kind === 'shape' && part.stroke ? [part.stroke] : [])));
     return [...strokes].join(' ');
@@ -122,9 +122,9 @@ test('a tactical graphic is drawn in the colour of its affiliation, an obstacle 
   };
   for (const [identity, colour] of Object.entries(expected)) {
     /* a boundary, an assembly area, and a mined area, its mines too */
-    assert.equal(await coloursOf('app6b', `G${identity}GPGLB--------`), colour, `boundary ${identity}`);
-    assert.equal(await coloursOf('app6b', `G${identity}GPGAA--------`), colour, `assembly area ${identity}`);
-    assert.equal(await coloursOf('app6b', `G${identity}MPOFA--------`), colour, `mined area ${identity}`);
+    assert.equal(await colorsOf('app6b', `G${identity}GPGLB--------`), colour, `boundary ${identity}`);
+    assert.equal(await colorsOf('app6b', `G${identity}GPGAA--------`), colour, `assembly area ${identity}`);
+    assert.equal(await colorsOf('app6b', `G${identity}MPOFA--------`), colour, `mined area ${identity}`);
   }
   const mines = (await graphicFigure('app6b', 'GHMPOFA--------', places, {}, scaleAt(14, 52))).find(
     part => part.kind === 'image',
@@ -133,7 +133,7 @@ test('a tactical graphic is drawn in the colour of its affiliation, an obstacle 
   const svg = atob(mines.href.slice(mines.href.indexOf(',') + 1));
   assert.ok(svg.includes('#FF8080') && !/#00FF00/i.test(svg), 'the mines of a hostile minefield are light red');
   /* an APP-6D friendly boundary as well */
-  assert.equal(await coloursOf('app6d', '10032500001101000000'), '#80E0FF');
+  assert.equal(await colorsOf('app6d', '10032500001101000000'), '#80E0FF');
 });
 
 /* the course of what flies, sails or dives is drawn as mil-sym-ts draws the arrow of a land unit, behind the symbol;

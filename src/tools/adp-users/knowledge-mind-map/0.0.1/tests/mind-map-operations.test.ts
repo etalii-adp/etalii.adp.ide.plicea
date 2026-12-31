@@ -162,7 +162,7 @@ test('a node with branches folds and unfolds, one at a time or all at once, and 
   assert.equal(JSON.stringify(doc), JSON.stringify(map()));
 });
 
-test('a node without a colour of its own has the colour of its branch, which a colour of its own changes', () => {
+test('a node without a color of its own has the color of its branch, which a color of its own changes', () => {
   const doc = map();
   assert.equal(inherited(doc, 'r'), '');
   assert.equal(inherited(doc, 'r.0'), 'blue');

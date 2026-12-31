@@ -1,4 +1,4 @@
-/* Files as other programs write them: an IFC2x3 file in millimetres whose shapes are of many forms, and an ifcXML file
+/* Files as other programs write them: an IFC2x3 file in millimeters whose shapes are of many forms, and an ifcXML file
    that nests its entities and turns its relations around. */
 export const OTHER_STEP = `ISO-10303-21;
 HEADER;
@@ -13,7 +13,7 @@ DATA;
 #3=IFCPERSONANDORGANIZATION(#1,#2,$);
 #4=IFCAPPLICATION(#2,'1.0','Other','other');
 #5=IFCOWNERHISTORY(#3,#4,$,.ADDED.,$,$,$,1500000000);
-#6=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);
+#6=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METER.);
 #7=IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.);
 #8=IFCMEASUREWITHUNIT(IFCPLANEANGLEMEASURE(0.0174532925199433),#7);
 #9=IFCDIMENSIONALEXPONENTS(0,0,0,0,0,0,0);

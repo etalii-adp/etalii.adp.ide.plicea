@@ -1,5 +1,5 @@
 /* What a .NET project's designer looks like: the bar of actions at the top, the tabs of its pages under it (Application,
-   Build, Package, References), and the page that is chosen as a form of labelled fields, the way Visual Studio's
+   Build, Package, References), and the page that is chosen as a form of labeled fields, the way Visual Studio's
    project property pages lay a project out. A field is set when it is left or its choice changes. Everything this
    draws is worked out in opened.ts (useNetProject). */
 import { Dropdown } from '../../../../../core/client/portal/tool/kit';

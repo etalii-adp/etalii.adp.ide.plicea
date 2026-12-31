@@ -56,7 +56,7 @@ export function useTimelineState(shown: DiagramShown<TimelineDocument>): Timelin
   /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
   const drawnNow: TimelineState['drawnNow'] = useRef(null);
   const arranging = (): MenuEntry => ({
-    label: 'Arrange diagram',
+    label: 'Arrange Diagram',
     icon: 'layout',
     disabled: no ?? (doc?.elements.length ? null : NOTHING_TO_ARRANGE),
     action: () => {
@@ -69,7 +69,7 @@ export function useTimelineState(shown: DiagramShown<TimelineDocument>): Timelin
   /* what can be added where the menu was opened */
   const adds = (time: number, row: number): MenuEntry[] => [
     {
-      label: 'Add element here',
+      label: 'Add Element Here',
       icon: 'plus',
       disabled: no,
       action: () => {
@@ -77,7 +77,7 @@ export function useTimelineState(shown: DiagramShown<TimelineDocument>): Timelin
       },
     },
     {
-      label: 'Add moment here',
+      label: 'Add Moment Here',
       disabled: no,
       action: () => {
         run(d => addElement(d, { begin: time, row }), true);

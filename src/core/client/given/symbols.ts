@@ -7,10 +7,10 @@ import { ico } from '../../../tools/ide/ide-symbols/0.0.1/client/public';
 import { addIcons } from '../../../tools/ide/ide-symbols/0.0.1/client/icons';
 import { menuIcon } from '../../../tools/ide/ide-symbols/0.0.1/client/menu-icons';
 import { IconPicker } from '../../../tools/ide/ide-symbols/0.0.1/client/picker.tsx';
-import { ICON_COLOURS } from '../../../tools/ide/ide-symbols/0.0.1/colours';
+import { ICON_COLORS } from '../../../tools/ide/ide-symbols/0.0.1/colors';
 import { provideIcons } from '../portal/symbols';
 import { provideSymbols } from '../../symbols';
 
-provideIcons({ ico, addIcons, menuIcon, IconPicker, colours: ICON_COLOURS });
-/* and the colours to the forms on disk the page reads with (src/core/disk/settings.ts) */
-provideSymbols({ colours: ICON_COLOURS });
+provideIcons({ ico, addIcons, menuIcon, IconPicker, colours: ICON_COLORS });
+/* and the colors to the forms on disk the page reads with (src/core/disk/settings.ts) */
+provideSymbols({ colours: ICON_COLORS });

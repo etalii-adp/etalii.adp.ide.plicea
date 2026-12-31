@@ -1,8 +1,8 @@
-/* What an organization structure looks like: an org chart, each unit a card in the colour of its sort (blue for the
+/* What an organization structure looks like: an org chart, each unit a card in the color of its sort (blue for the
    structure, green for the people, purple for the logical units, whose cards are dashed), with its icon, its name and
    who leads it or a person's role, and the units under it below it, joined at right angles. A unit whose units are
    hidden shows how many on the button under it, which hides and shows them. The lines beside the hierarchy are soft
-   curves: dotted lines grey and dashed, memberships purple and working together teal, each with its label.
+   curves: dotted lines gray and dashed, memberships purple and working together teal, each with its label.
 
    A click selects a unit or a line, Shift or Ctrl adds it, a frame drawn on the empty chart selects what it touches,
    and a unit dragged onto another goes under it. With the way Relation a drag from one unit to another draws a dotted

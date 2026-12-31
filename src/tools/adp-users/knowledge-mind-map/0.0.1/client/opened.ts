@@ -1,13 +1,13 @@
 import {
-  COLOURS,
-  COLOUR_VALUE,
+  COLORS,
+  COLOR_VALUE,
   MODE_LABELS,
-  NOTE_COLOURS,
+  NOTE_COLORS,
   TEXT_MODES,
   addChild,
   addNote,
   changeNote,
-  colourCss,
+  colorCss,
   inherited,
   isTextMode,
   mapMode,
@@ -96,10 +96,10 @@ export const viewWith = ({
                   ['Added by', nonEmpty(note.author) ?? 'Unknown'],
                   ['Added', added && !Number.isNaN(added.getTime()) ? inFull(added) : 'Unknown'],
                   [
-                    'Colour',
+                    'Color',
                     {
                       swatch: note.colour,
-                      swatches: NOTE_COLOURS.map(name => [name, named(name), colourCss(name)] as const),
+                      swatches: NOTE_COLORS.map(name => [name, named(name), colorCss(name)] as const),
                       set: colour =>
                         void change(doc => {
                           changeNote(doc, marked, { colour });
@@ -226,17 +226,17 @@ export const viewWith = ({
                 ],
               ],
             ],
-            /* the colour of a branch, picked as every colour is in the Properties: the palette, or a value */
+            /* the color of a branch, picked as every color is in the Properties: the palette, or a value */
             !!depth && [
-              'Colour',
+              'Color',
               [
                 [
-                  'Colour',
+                  'Color',
                   {
                     swatch: node.colour ?? '',
                     swatches: [
-                      ['', `Automatic (${named(inherited(doc, path))})`, colourCss(inherited(doc, path))] as const,
-                      ...COLOURS.map(name => [name, named(name), colourCss(name)] as const),
+                      ['', `Automatic (${named(inherited(doc, path))})`, colorCss(inherited(doc, path))] as const,
+                      ...COLORS.map(name => [name, named(name), colorCss(name)] as const),
                     ],
                     set: value =>
                       void change(
@@ -246,12 +246,12 @@ export const viewWith = ({
                   },
                 ],
                 [
-                  'Colour value',
+                  'Color value',
                   typed(
-                    node.colour && COLOUR_VALUE.test(node.colour) ? node.colour : '',
+                    node.colour && COLOR_VALUE.test(node.colour) ? node.colour : '',
                     value => {
                       const colour = value.trim().toLowerCase();
-                      if (!colour || COLOUR_VALUE.test(colour)) {
+                      if (!colour || COLOR_VALUE.test(colour)) {
                         void change(
                           doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = colour || undefined),
                         );
@@ -293,7 +293,7 @@ export const cutShort = (node: DeepReadonly<MindNode>, side: number, linked: Rea
 
 /* A mind map that is larger than its room opens with its middle in the middle, as every diagram does, and from side
    to side with its central topic there. It stays where a person scrolls it to after that. */
-export const centred = (surface: HTMLElement | null): void => {
+export const centered = (surface: HTMLElement | null): void => {
   const topic = surface?.querySelector('[data-el="r"]');
   if (!surface || !topic || surface.dataset.middle) {
     return;

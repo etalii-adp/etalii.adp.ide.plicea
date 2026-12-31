@@ -37,7 +37,7 @@ export const Sketch = ({ figure }: { figure: Figure }): VNode => {
     </svg>
   );
 };
-/* the letter of a sort of type, in its colour */
+/* the letter of a sort of type, in its color */
 export const Badge = ({ form }: { form: string }): VNode => (
   <b class={`ns-badge ns-f-${form}`} aria-hidden="true">
     {form.charAt(0).toUpperCase()}

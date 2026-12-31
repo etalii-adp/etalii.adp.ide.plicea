@@ -68,7 +68,7 @@ export function columnGroup(sheet: SheetText, key: string, table: TableSaid, at:
           [
             ...(column.align ? [] : [['', 'By itself'] as const]),
             ['left', 'Left'],
-            ['center', 'Centre'],
+            ['center', 'Center'],
             ['right', 'Right'],
           ],
           value => {

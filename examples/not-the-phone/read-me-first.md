@@ -11,7 +11,7 @@ The area **The breakfast table** holds six documents, in the order the video ope
 - **What we know**: a timeline of the rules for young people and social media, in Australia and in Europe.
 - **What was measured**: a table with what Australia found half a year after its rule, each row with its source.
 - **What they say**: a mind map of the sentences that come back every morning.
-- **What matters to Mia** and **What matters to Ruth**: two Values Compasses with the same six values. Each of the two answered the same question, pair by pair: which one matters more to you? The more a value matters, the nearer it stands to the middle.
+- **What matters to Mia** and **What matters to Ruth**: two Values compasses with the same six values. Each of the two answered the same question, pair by pair: which one matters more to you? The more a value matters, the nearer it stands to the middle.
 - **What a flat no does**: a causal loop diagram of what happens after the no, and of what looking at it together changes.
 
 **Trust** is one and the same item in the compass of Ruth and in the loop. Give it another name in one, and the other has it too.

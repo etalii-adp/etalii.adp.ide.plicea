@@ -1,15 +1,15 @@
-/* The avatars of a collaboration (spec 102, research R10; FR-037): sixteen figures, twelve colours, and no pair twice. */
+/* The avatars of a collaboration (spec 102, research R10; FR-037): sixteen figures, twelve colors, and no pair twice. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AVATAR_COLOURS, Avatars, FIGURES } from '../../src/core/storage/collaborate/avatars';
+import { AVATAR_COLORS, Avatars, FIGURES } from '../../src/core/storage/collaborate/avatars';
 import type { Avatar } from '../../src/core/storage/collaborate/protocol';
 
-test('there are sixteen figures and twelve colours, each once', () => {
+test('there are sixteen figures and twelve colors, each once', () => {
   assert.equal(new Set(FIGURES).size, 16);
-  assert.equal(new Set(AVATAR_COLOURS).size, 12);
+  assert.equal(new Set(AVATAR_COLORS).size, 12);
 });
 
-test('eleven participants share no figure and no colour as long as there are enough, and never a pair', () => {
+test('eleven participants share no figure and no color as long as there are enough, and never a pair', () => {
   const avatars = new Avatars();
   const taken: Avatar[] = [];
   for (let i = 0; i < 40; i++) {

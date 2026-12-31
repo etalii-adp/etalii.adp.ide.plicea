@@ -13,7 +13,7 @@ import { ref, word, type Value } from '../schema/values';
 import { areaOf, distinct, IDENTITY, type Placement, type Vec2 } from '../shapes/vectors';
 import { setBody, type Profile } from '../write';
 
-/** The colours new elements are drawn in where no material says one. */
+/** The colors new elements are drawn in where no material says one. */
 const LOOKS: Partial<Record<KindName, Look>> = {
   furniture: { colour: [0.72, 0.53, 0.34], clear: 0 },
 };
@@ -128,7 +128,7 @@ export abstract class EditMaking extends EditKept {
     const { Thickness = 0.2, Height = 3, Base = 0 } = this.dims('wall', given);
     const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
     if (length < 0.01) {
-      throw new Error('A wall is longer than a centimetre: its start and its end are the same place.');
+      throw new Error('A wall is longer than a centimeter: its start and its end are the same place.');
     }
     const storey = this.storey(given.storey);
     const wall = this.make('wall', given, storey);

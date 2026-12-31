@@ -138,7 +138,7 @@ function stageSheet(layer: UsdLayer, sheets: Sheets<Box>): PropSheet {
               locked,
             ),
           ],
-          number('Metres a unit', 'metersPerUnit', { min: 0 }),
+          number('Meters a unit', 'metersPerUnit', { min: 0 }),
           [
             'Default prim',
             choice(
@@ -324,7 +324,7 @@ export function keyEntries(layer: UsdLayer, prims: readonly UsdPrim[], working: 
       },
     },
     {
-      label: 'Remove the Key Here',
+      label: 'Delete the Key Here',
       icon: 'minus',
       disabled: working.locked || !here.length,
       action: () => {

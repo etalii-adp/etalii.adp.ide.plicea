@@ -432,7 +432,7 @@ await test('first stroke: a new person adds Scribbles from the Toolbox, opens it
   }
 });
 
-await test('draw: a stroke with each pen type, each stroke type, three sizes, a colour of the palette and one by its value is one added line each within a second; a dot, Space, Escape, a zoom and fingers; a look changed afterwards changes that line alone; Undo takes each back until the clone is as it was; and the program started again shows what was drawn', async ({
+await test('draw: a stroke with each pen type, each stroke type, three sizes, a color of the palette and one by its value is one added line each within a second; a dot, Space, Escape, a zoom and fingers; a look changed afterwards changes that line alone; Undo takes each back until the clone is as it was; and the program started again shows what was drawn', async ({
   another,
   errors,
 }) => {
@@ -490,7 +490,7 @@ await test('draw: a stroke with each pen type, each stroke type, three sizes, a 
   }
 });
 
-await test("select: one object and several are selected, moved, scaled, turned, given another colour, copied, pasted here and into another document, cut, duplicated, ordered and deleted, each a change of the lines of the file it is of and taken back; and the order is the file's, so it is as it was left after the program is started again", async ({
+await test("select: one object and several are selected, moved, scaled, turned, given another color, copied, pasted here and into another document, cut, duplicated, ordered and deleted, each a change of the lines of the file it is of and taken back; and the order is the file's, so it is as it was left after the program is started again", async ({
   another,
   errors,
 }) => {
@@ -553,7 +553,7 @@ await test("select: one object and several are selected, moved, scaled, turned, 
   }
 });
 
-await test('primitive: the Toolbox offers the primitives group by group and its search finds one by its name; a primitive of every group that is dragged to where it is let go is one added line of the file, and so is one added by a double click; a fill, no fill, another line colour, size and stroke type, a move, a scaling and a turn change that line alone, and each is taken back; a shape that is written into the file by hand shows within two seconds', async ({
+await test('primitive: the Toolbox offers the primitives group by group and its search finds one by its name; a primitive of every group that is dragged to where it is let go is one added line of the file, and so is one added by a double click; a fill, no fill, another line color, size and stroke type, a move, a scaling and a turn change that line alone, and each is taken back; a shape that is written into the file by hand shows within two seconds', async ({
   another,
   errors,
 }) => {

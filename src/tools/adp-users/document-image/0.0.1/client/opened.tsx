@@ -1,7 +1,7 @@
 /* What an image looks like: the picture on a plane that is moved and zoomed as every canvas is, with what is drawn on it,
    which a canvas of Fabric.js shows over the room (stage.ts). The row of the breadcrumbs turns and mirrors it, puts
    another picture in its place and saves a copy of it; the Toolbox crops it and draws on it. While the document is shared
-   with others, what they selected and where their pointers are shows in their colours. Everything this draws is worked
+   with others, what they selected and where their pointers are shows in their colors. Everything this draws is worked
    out in opened.ts. */
 import type { VNode } from 'preact';
 import {

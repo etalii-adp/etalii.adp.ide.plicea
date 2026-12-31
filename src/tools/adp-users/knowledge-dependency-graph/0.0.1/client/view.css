@@ -1,6 +1,6 @@
 /* What a dependency graph draws inside the document area beside what the tools of knowledge management share
-   (ide/css/knowledge.css): as the mind map draws its nodes and branches, a node is framed in its colour, that of how far
-   it is, and a dependency is a soft line in the colour of the node that depends. */
+   (ide/css/knowledge.css): as the mind map draws its nodes and branches, a node is framed in its color, that of how far
+   it is, and a dependency is a soft line in the color of the node that depends. */
 .km-deps .kn {
   border-color: currentColor;
   border-radius: 14px;
@@ -18,7 +18,7 @@
   stroke: var(--accent);
   opacity: 1;
 }
-/* how far a node is, as a dot of its colour before its label */
+/* how far a node is, as a dot of its color before its label */
 .km-deps .km-state {
   flex: none;
   width: 8px;

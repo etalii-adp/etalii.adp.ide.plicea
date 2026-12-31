@@ -22,7 +22,7 @@ function say(itself: boolean): void {
   const box = document.createElement('div');
   box.className = 'dlg';
   box.setAttribute('role', 'alertdialog');
-  box.setAttribute('aria-labelledby', 'refused-t');
+  box.setAttribute('aria-labeledby', 'refused-t');
   const title = document.createElement('h2');
   title.id = 'refused-t';
   title.textContent = 'This page could not be loaded';

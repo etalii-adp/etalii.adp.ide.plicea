@@ -7,8 +7,8 @@ import { doingOf, runRecord, type RunState } from '../../../library-code-runs/0.
 import { countsOf } from '../../../library-code-runs/0.0.1/public';
 import { defaultBuildType } from './build-type';
 import type { BuildDiagnostic, TestRun } from '../results';
-import { EXITED, type Built } from '../calls/results';
-import { runOutput } from '../calls/dotnet';
+import { EXITED, type Built } from '../service/calls/results';
+import { runOutput } from '../service/calls/dotnet';
 
 /** What is done to an item now. */
 export type Doing = 'build' | 'test' | 'run' | 'restore';

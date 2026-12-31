@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
-import { usdAgent } from '../service/agent';
+import { usdAgent } from '../service/agent/agent';
 import { holdStill, keyPlace, keyTimes, placePrim, removeKey, setKey, stillPlace, unkeyPlace } from '../usd/edit';
 import { metaOf, type UsdLayer, type UsdPrim } from '../usd/read';
 import { readUsd } from '../usd/read-usd';

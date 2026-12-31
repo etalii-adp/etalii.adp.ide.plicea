@@ -1,5 +1,5 @@
 /* Collaborate on a mind map (spec 102, applied to the mind map): a host in the online version and a guest, each in a browser
-   context of its own, connected through the tests' signalling relay on the loopback. The guest joins and sees the mind
+   context of its own, connected through the tests' signaling relay on the loopback. The guest joins and sees the mind
    map as the host has it; a branch the guest adds and names, a node the host moves and a node the host renames show
    at the other; each sees the other's pointer and marked node; Undo of the guest takes back its own branch and keeps
    the host's work. node test/e2e/mind-map-collaborate.mjs */
@@ -265,7 +265,7 @@ await test("mind map: the guest's Undo takes back its own branch and keeps the h
 await test('mind map: stopping ends it for the guest', async () => {
   await host.locator('#doc .km-mind .kn[data-el="r"]').click({ button: 'right' });
   await host.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest is not told that the collaboration ended',

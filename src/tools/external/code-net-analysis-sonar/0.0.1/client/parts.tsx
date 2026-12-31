@@ -11,7 +11,7 @@ import {
   linesSaid,
   outcomeParts,
   testBlockName,
-  testColour,
+  testColor,
   testOutcome,
   testSaid,
   pickIn,
@@ -262,7 +262,7 @@ export const Tests = ({ v, report }: Of): VNode => {
       left={
         <>
           <div class="sa-map-bar">
-            <div class="seg" role="group" aria-label="Coloured by">
+            <div class="seg" role="group" aria-label="Colored by">
               <button
                 type="button"
                 class={v.byTime ? '' : 'on'}
@@ -290,7 +290,7 @@ export const Tests = ({ v, report }: Of): VNode => {
           <HeatMap
             label={v.byTime ? 'Tests by duration' : 'Tests by result'}
             tree={v.testTree}
-            colour={testColour(v.byTime, slowest)}
+            colour={testColor(v.byTime, slowest)}
             icon={of =>
               v.byTime ? null : <span style={{ color: testOutcome(of)[1] }}>{ico(testOutcome(of)[0])}</span>
             }

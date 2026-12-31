@@ -1,5 +1,5 @@
 /* A collaboration (spec 102): the avatars, the row of the participants at the bottom of a canvas, the others'
-   pointers and selections, and the Collaborate panel. --av is the colour of the avatar drawn. */
+   pointers and selections, and the Collaborate panel. --av is the color of the avatar drawn. */
 .co-figure {
   display: inline-grid;
   place-items: center;

@@ -78,12 +78,12 @@ export function laidOut(text: string): string {
     return text;
   }
 }
-/* the pieces of a JSON text, each with what it is; a long text is shown in one colour, so that it shows at once */
+/* the pieces of a JSON text, each with what it is; a long text is shown in one color, so that it shows at once */
 const PIECE = /("(?:[^"\\]|\\.)*")(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-const MOST_COLOURED = 200_000;
-/** The pieces a text is coloured in, where it is JSON. */
+const MOST_COLORED = 200_000;
+/** The pieces a text is colored in, where it is JSON. */
 export function pieces(text: string): Array<{ readonly text: string; readonly is?: 'key' | 'str' | 'num' | 'kw' }> {
-  if (text.length > MOST_COLOURED || !/^\s*[[{]/.test(text)) {
+  if (text.length > MOST_COLORED || !/^\s*[[{]/.test(text)) {
     return [{ text }];
   }
   const found: Array<{ text: string; is?: 'key' | 'str' | 'num' | 'kw' }> = [];

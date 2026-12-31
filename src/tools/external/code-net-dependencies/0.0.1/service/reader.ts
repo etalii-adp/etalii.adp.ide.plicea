@@ -1,11 +1,11 @@
 /* Reads how a C# program is composed with Roslyn, the compiler of C#, which every .NET SDK brings: the reader is a small C#
-   program (analyser.ts) that the SDK of the person compiles against its own Roslyn, once for each version of that SDK,
+   program (analyzer.ts) that the SDK of the person compiles against its own Roslyn, once for each version of that SDK,
    and that is run on the source each time. So nothing is downloaded, what is read is read by the compiler that builds
    the program, and nothing of the program itself is run. */
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { sdkOf, type Sdk } from '../../../../libraries/library-dotnet/0.0.1/public';
 import { tool } from '../tool';
-import { ANALYSER } from './analyser';
+import { ANALYZER } from './analyzer';
 import { nonEmpty } from '../../../../../core/platform/present';
 
 const COMPILING = 120_000;
@@ -45,8 +45,8 @@ export const assembliesIn = (names: readonly string[]): string[] =>
 /* what one of them is called: another reader, or another SDK, is another file */
 function nameOf(version: string): string {
   let hash = 5381;
-  for (let at = 0; at < ANALYSER.length; at++) {
-    hash = (Math.imul(hash, 33) ^ ANALYSER.charCodeAt(at)) >>> 0;
+  for (let at = 0; at < ANALYZER.length; at++) {
+    hash = (Math.imul(hash, 33) ^ ANALYZER.charCodeAt(at)) >>> 0;
   }
   return `dependencies-${hash.toString(16)}-${version.replace(/[^\w.-]/g, '_')}.dll`;
 }
@@ -84,7 +84,7 @@ async function compiled(
       `-r:${join(at.compiler, 'Microsoft.CodeAnalysis.CSharp.dll')}`,
       '-',
     ],
-    { ...within, input: ANALYSER, timeoutMs: COMPILING },
+    { ...within, input: ANALYZER, timeoutMs: COMPILING },
   );
   if (ran.code !== 0) {
     throw new Error(`The reader of C# could not be made with this .NET SDK: ${firstOf(nonEmpty(ran.out) ?? ran.err)}`);

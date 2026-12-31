@@ -72,7 +72,7 @@ export interface RepoLink {
 
 export type Relation = readonly [from: Item, to: Item, label: string];
 
-/* A note on a level's canvas: where it is and how large, its colour by name, its text as Markdown, and who added it and
+/* A note on a level's canvas: where it is and how large, its color by name, its text as Markdown, and who added it and
    when. A note of an item (of) shows that child of the level in the place of its card: its text is the item's file,
    and text is empty. */
 export interface Note {
@@ -112,7 +112,7 @@ export interface Item {
   /* for an item that holds items: the children that were read, and how many there are, read or not */
   readonly children?: readonly Item[] | undefined;
   readonly childCount?: number | undefined;
-  /* an icon chosen for this item, in place of the icon of its kind, and a colour chosen for its icon */
+  /* an icon chosen for this item, in place of the icon of its kind, and a color chosen for its icon */
   readonly icon?: string | undefined;
   readonly colour?: string | undefined;
   /* the keys its kind lets the entry of its file carry, with their values (etalii.adp spec 117, FR-016) */

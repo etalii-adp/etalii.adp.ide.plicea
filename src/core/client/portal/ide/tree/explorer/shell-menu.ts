@@ -184,7 +184,7 @@ export function shellMenu(item: Item): MenuEntry[] {
     ...noteEntries(item),
     /* sharing it with others, an area or a group with what is under it, where the page offers it (spec 102) */
     ...collaborateEntry(item),
-    /* what the tool of its kind offers of its own, and the tools that add ways to it, as Generate visualization of a
+    /* what the tool of its kind offers of its own, and the tools that add ways to it, as Generate Visualization of a
        causal loop diagram */
     ...(pagePortal().views.menuOf?.(item.kind)(item, toolHost) ?? []),
     /* the tools a person adds to this item, as .NET xUnit tests to a folder, a solution or a project, and takes away */

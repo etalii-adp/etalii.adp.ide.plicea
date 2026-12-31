@@ -4,13 +4,13 @@ import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { StickyNote } from '../../tool/kit/writing/note.tsx';
 import type { Format } from '../../tool/kit/writing/note';
-import { iconColour, KINDS } from '../kinds';
+import { iconColor, KINDS } from '../kinds';
 import type { NoteView, NoteActions } from './notes/free-place';
 import { nonEmpty, present } from '../../../../platform/present';
 
 export type { Format };
 
-/* colours are the colours a note can have, by name */
+/* colors are the colors a note can have, by name */
 export const NoteCard = ({
   view,
   colours,
@@ -34,7 +34,7 @@ export const NoteCard = ({
               head: {
                 shows: ico(
                   nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon,
-                  'c-' + iconColour(item),
+                  'c-' + iconColor(item),
                 ),
                 title: `${item.name}: its text is its own file`,
                 name: item.name,

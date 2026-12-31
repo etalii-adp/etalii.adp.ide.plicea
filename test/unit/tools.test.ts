@@ -454,11 +454,11 @@ function sourcesOutside(folder = 'src'): string[] {
   });
 }
 
-/* Spec 098, FR-028: the knowledge table keeps the look of the concept. Its styles name no colour and no font of their
-   own: a colour is one the IDE has, by its name, or follows the text it is in, and the font is the one of the page. */
-const NAMED_COLOURS =
+/* Spec 098, FR-028: the knowledge table keeps the look of the concept. Its styles name no color and no font of their
+   own: a color is one the IDE has, by its name, or follows the text it is in, and the font is the one of the page. */
+const NAMED_COLORS =
   'aqua|black|blue|brown|coral|crimson|cyan|fuchsia|gold|gray|grey|green|indigo|ivory|khaki|lavender|lime|magenta|maroon|navy|olive|orange|orchid|pink|plum|purple|red|salmon|silver|tan|teal|tomato|turquoise|violet|white|yellow|\\w+(?:blue|green|red|gray|grey|white|pink|brown|yellow|orange|purple|cyan|turquoise|violet|magenta)';
-export const coloursAndFontsIn = (css: string): string[] => {
+export const colorsAndFontsIn = (css: string): string[] => {
   const found: string[] = [];
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, property = '', value = ''] of plain.matchAll(/(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)/g)) {
@@ -466,7 +466,7 @@ export const coloursAndFontsIn = (css: string): string[] => {
     if (/#[0-9a-f]{3,8}\b/i.test(value) || /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i.test(value)) {
       found.push(said);
     } else if (
-      new RegExp(`(?:^|[\\s,(])(?:${NAMED_COLOURS})(?:$|[\\s,)])`, 'i').test(value.replace(/var\([^)]*\)/g, ''))
+      new RegExp(`(?:^|[\\s,(])(?:${NAMED_COLORS})(?:$|[\\s,)])`, 'i').test(value.replace(/var\([^)]*\)/g, ''))
     ) {
       found.push(said);
     } else if (property === 'font-family' || (property === 'font' && value.trim() !== 'inherit')) {
@@ -475,11 +475,11 @@ export const coloursAndFontsIn = (css: string): string[] => {
   }
   return found;
 };
-test('the styles of the knowledge table name no colour value and no font: they use the ones the concept has', () => {
-  assert.deepEqual(coloursAndFontsIn(readFileSync(`${client('knowledge-designer')}/view.css`, 'utf8')), []);
-  /* and the check finds one where there is one, in each of the ways a colour or a font is written */
+test('the styles of the knowledge table name no color value and no font: they use the ones the concept has', () => {
+  assert.deepEqual(colorsAndFontsIn(readFileSync(`${client('knowledge-designer')}/view.css`, 'utf8')), []);
+  /* and the check finds one where there is one, in each of the ways a color or a font is written */
   assert.deepEqual(
-    coloursAndFontsIn(
+    colorsAndFontsIn(
       [
         '.a { color: #1e88e5; border: 1px solid var(--line); }',
         '.b { background: rgb(1 2 3 / 50%); box-shadow: 0 0 0 1px var(--accent) }',
@@ -585,7 +585,7 @@ test('a settings schema is of the kind the catalogue names, and the common parts
     assert.match(tool, new RegExp(present(present(parts.tool, 'parts.tool').pattern, 'its pattern')));
   }
   assert.ok(!('enum' in present(parts.tool, 'parts.tool')));
-  assert.deepEqual(present(parts.noteColour, 'parts.noteColour').enum, OPTIONS['note-colours']);
+  assert.deepEqual(present(parts.noteColour, 'parts.noteColour').enum, OPTIONS['note-colors']);
   for (const kind of KINDS) {
     assert.match(
       present(kind.type, 'kind.type'),
@@ -693,7 +693,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
       assert.ok(made.has(toolNamed(needed)), `no project of the wizard has a ${needed}`);
     }
     /* and so does a copy of each example */
-    assert.equal(storage.catalogue.examples.length, 29);
+    assert.equal(storage.catalogue.examples.length, 30);
     for (const one of storage.catalogue.examples) {
       const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
       const project = await storage.projects.create(answers);
@@ -732,7 +732,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     ],
     ['a kind nobody knows', 'structure-area', file => (file.kind = 'adp/structure-shelf@0.0.1')],
     ['a property nobody knows', 'structure-group', file => (file.shape = 'round')],
-    ['a colour no icon is drawn in', 'structure-group', file => (file.colour = 'pink')],
+    ['a color no icon is drawn in', 'structure-group', file => (file.colour = 'pink')],
     ['a view nobody knows', 'structure-group', file => (file.view = 'tiles')],
     ['a place as text', 'structure-group', file => onCanvas(file).push({ place: id, x: '10', y: 20 })],
     ['a place without y', 'structure-group', file => onCanvas(file).push({ place: id, x: 10 })],
@@ -762,7 +762,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
       file => (file.link = { repository: 'https://example.org/a.git', ref: 'main', root: '/components/a' }),
     ],
     [
-      'a note in a colour nobody knows',
+      'a note in a color nobody knows',
       'structure-area',
       file => (nth(notesOf(file), 0).colour = 'pink'),
       file => notesOf(file).length > 0,

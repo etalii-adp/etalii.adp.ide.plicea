@@ -9,7 +9,7 @@ import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { shownName, typesOf } from '../format/ontology-parts';
 import type { EntitySort, Ontology } from '../format/owl';
-import { COLOUR_OF, elementOf } from './shared';
+import { COLOR_OF, elementOf } from './shared';
 import { NONE, useEntityList } from './rows';
 
 export const EntityList = (props: {
@@ -32,7 +32,7 @@ export const EntityList = (props: {
     <div class="owl-list scroll" role="tree" aria-label="Entities">
       {top ? (
         <div class="owl-row owl-top" style={{ paddingLeft: '8px' }}>
-          <span class={'sq c-' + COLOUR_OF[sort]}></span>
+          <span class={'sq c-' + COLOR_OF[sort]}></span>
           <span class="owl-name">{top}</span>
         </div>
       ) : (
@@ -77,7 +77,7 @@ export const EntityList = (props: {
             ) : (
               <span class="owl-fold"></span>
             )}
-            <span class={'sq c-' + COLOUR_OF[sort]}></span>
+            <span class={'sq c-' + COLOR_OF[sort]}></span>
             <span class="owl-name" title={row.entity.iri}>
               {host ? (
                 <ItemLabel host={host} item={item} linkKey={row.entity.id} name={shownName(ontology, row.entity.iri)} />

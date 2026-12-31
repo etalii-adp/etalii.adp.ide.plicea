@@ -92,7 +92,7 @@ export abstract class EditPlaces extends EditMaking {
     }
     const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
     if (length < 0.01) {
-      throw new Error('A wall is longer than a centimetre.');
+      throw new Error('A wall is longer than a centimeter.');
     }
     const turn = (Math.atan2(end[1] - start[1], end[0] - start[0]) * 180) / Math.PI;
     this.putWall(entity, { ...was, frame: flatFrame([...start, was.frame.o[2]], turn), length });
@@ -180,7 +180,7 @@ export abstract class EditPlaces extends EditMaking {
     }
     return `${base} ${number}`;
   }
-  /* gives a copy the name, the formulas, the material and the colour of what it was copied from */
+  /* gives a copy the name, the formulas, the material and the color of what it was copied from */
   protected follow(from: Element, id: string): void {
     if (from.name) {
       this.rename(id, this.nameLike(from.name));

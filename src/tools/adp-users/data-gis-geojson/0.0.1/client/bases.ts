@@ -54,7 +54,7 @@ export function basesMenu(
   return [
     { heading: 'Base layer' },
     {
-      label: 'As the Settings say',
+      label: 'As the Settings Say',
       sub: settled(host).label,
       checked: !chose,
       action: () => {
@@ -70,7 +70,7 @@ export function basesMenu(
       },
     })),
     {
-      label: 'Your own tiles',
+      label: 'Your Own Tiles',
       checked: !!chose && shows.id === OWN_BASE,
       disabled: own ? false : 'Name the address of your own tiles in Settings, Maps',
       action: () => {

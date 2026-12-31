@@ -997,7 +997,7 @@ test('changePropertyType: "the title property\'s type does not change", a value 
 
 const options = (doc: KnowledgeTableDocument): unknown => doc.properties.find(one => one.id === 'severity')?.options;
 
-test('addOption: an option of a selection, after the others, in a colour or in none; only a selection has options', () => {
+test('addOption: an option of a selection, after the others, in a color or in none; only a selection has options', () => {
   const doc = risks();
   const inBetween = made(on.addOption(doc, 'severity', ' In between '));
   const high2 = made(on.addOption(doc, 'severity', 'High!', 'purple'));
@@ -1016,7 +1016,7 @@ test('addOption: an option of a selection, after the others, in a colour or in n
   refused(doc => on.addOption(doc, 'gone', 'Any'), GONE);
 });
 
-test('renameOption, recolourOption: the name or the colour, and nothing else: "cells and conditions store the option\'s id"', () => {
+test('renameOption, recolourOption: the name or the color, and nothing else: "cells and conditions store the option\'s id"', () => {
   const doc = risks();
   assert.deepEqual(on.renameOption(doc, 'severity', 'high', ' Severe '), {});
   assert.deepEqual(on.recolourOption(doc, 'severity', 'low', 'green'), {});
@@ -1024,7 +1024,7 @@ test('renameOption, recolourOption: the name or the colour, and nothing else: "c
     { id: 'high', name: 'Severe', colour: 'red' },
     { id: 'low', name: 'Low', colour: 'green' },
   ]);
-  /* the colour every option starts with is not written */
+  /* the color every option starts with is not written */
   assert.deepEqual(on.recolourOption(doc, 'severity', 'high', 'default'), {});
   assert.deepEqual(options(doc), [
     { id: 'high', name: 'Severe' },

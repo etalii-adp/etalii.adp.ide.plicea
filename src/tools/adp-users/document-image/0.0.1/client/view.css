@@ -1,4 +1,4 @@
-/* What an image draws inside the document area. Every colour is one of the IDE's own, by its name, but the paper under the
+/* What an image draws inside the document area. Every color is one of the IDE's own, by its name, but the paper under the
    picture, which is a light chequered one whatever the theme, so that what shows through the picture is seen. */
 .im {
   display: flex;

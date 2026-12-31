@@ -134,7 +134,7 @@
   color: var(--dim);
   user-select: none;
 }
-/* what is selected of a text is marked behind its letters, which keep their colours, as in a JetBrains IDE */
+/* what is selected of a text is marked behind its letters, which keep their colors, as in a JetBrains IDE */
 .code ::selection {
   background: var(--sel-text);
 }
@@ -410,7 +410,7 @@
   color: var(--dim);
 }
 /* the difference viewer: a bar, and both texts as a table whose rows are the lines; a changed line is blue, an added one
-   green and a deleted one grey, and the difference that was gone to has a line beside it */
+   green and a deleted one gray, and the difference that was gone to has a line beside it */
 .diff-bar {
   flex: none;
   display: flex;
@@ -495,7 +495,7 @@
 .diff-body td.deleted {
   background: color-mix(in srgb, var(--dim) 22%, transparent);
 }
-/* what changed within a line is marked word by word, in a deeper shade of the colour of its line, as JetBrains and
+/* what changed within a line is marked word by word, in a deeper shade of the color of its line, as JetBrains and
    GitHub do */
 .cw {
   border-radius: 2px;

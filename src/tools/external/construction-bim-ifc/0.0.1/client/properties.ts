@@ -116,13 +116,13 @@ function parameterSheet(making: Making, name: string): PropSheet | null {
           [
             'Counts',
             choice(
-              one.length ? 'Metres' : 'A plain number',
-              ['Metres', 'A plain number'],
+              one.length ? 'Meters' : 'A plain number',
+              ['Meters', 'A plain number'],
               value => {
                 does(making, edit => {
                   edit.setParameter(name, {
                     value: one.value,
-                    length: value === 'Metres',
+                    length: value === 'Meters',
                     ...(one.formula === undefined ? {} : { formula: one.formula }),
                   });
                 });

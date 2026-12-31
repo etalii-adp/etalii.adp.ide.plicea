@@ -14,7 +14,7 @@ function step(value: number, mask: number): number {
   const most = mask >>> low;
   return (((value & mask) >>> low) * 255) / most;
 }
-/* how the colours of 16 and 32 bits lie where a file does not say */
+/* how the colors of 16 and 32 bits lie where a file does not say */
 const MASKS: Readonly<Record<number, readonly number[]>> = {
   16: [0x7c00, 0x03e0, 0x001f, 0],
   32: [0xff0000, 0x00ff00, 0x0000ff, 0],

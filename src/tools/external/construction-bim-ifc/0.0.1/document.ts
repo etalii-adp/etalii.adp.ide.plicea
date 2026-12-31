@@ -1,4 +1,4 @@
-/* What a new BIM model is: an IFC4 file in metres with a project, a site, a building and its ground floor; and, where a
+/* What a new BIM model is: an IFC4 file in meters with a project, a site, a building and its ground floor; and, where a
    person adds one, a small house on it whose walls, openings and roof follow a few parameters, to show what the tool is
    for. */
 import { edited } from './format/edits/edits';
@@ -12,7 +12,7 @@ export function emptyModel(name: string, at?: string): string {
     ...stepHead(`${said}.ifc`, 'IFC4', at),
     `#1=IFCPROJECT('${globalId()}',$,'${said}',$,$,$,$,(#6),#2);`,
     '#2=IFCUNITASSIGNMENT((#3,#4,#5,#10));',
-    '#3=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);',
+    '#3=IFCSIUNIT(*,.LENGTHUNIT.,$,.METER.);',
     '#4=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);',
     '#5=IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);',
     '#10=IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.);',

@@ -1,5 +1,5 @@
 /* What a knowledge table draws inside the document area beside what the tools of knowledge management share
-   (ide/css/knowledge.css). Every colour is one of the IDE's own, by its name, and no font is named here. */
+   (ide/css/knowledge.css). Every color is one of the IDE's own, by its name, and no font is named here. */
 /* the bar of the views: the tabs, the items of the view that shows, the search and the settings */
 .km-views {
   gap: 2px;
@@ -79,7 +79,7 @@
     transition: none;
   }
 }
-/* a row another participant has picked, framed in that one's colour with the name in its corner (spec 102) */
+/* a row another participant has picked, framed in that one's color with the name in its corner (spec 102) */
 .km-sheet tbody tr.co-picked td {
   box-shadow:
     inset 0 1.5px 0 var(--av),
@@ -589,7 +589,7 @@ select.km-pick:is(:hover, :open):not(:disabled) {
 .km-sums td:focus-visible .km-ask {
   opacity: 1;
 }
-/* an option in the panel of the options: its tag is pressed for another colour, and its name is typed over */
+/* an option in the panel of the options: its tag is pressed for another color, and its name is typed over */
 .km-opt .pill {
   cursor: pointer;
 }

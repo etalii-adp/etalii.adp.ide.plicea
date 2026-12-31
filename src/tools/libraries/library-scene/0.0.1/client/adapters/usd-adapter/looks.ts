@@ -62,7 +62,7 @@ export function shape(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean): Prop
   return rows.length > 0 && [labelOf(prim.type), rows];
 }
 
-function colourRow(
+function colorRow(
   label: string,
   prim: UsdPrim,
   name: string,
@@ -104,7 +104,7 @@ export function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locke
       'Look',
       [
         ...(group === 'geometry'
-          ? [colourRow('Colour', prim, 'primvars:displayColor', 'color3f[]', true, sheets, locked)]
+          ? [colorRow('Color', prim, 'primvars:displayColor', 'color3f[]', true, sheets, locked)]
           : []),
         [
           'Material',
@@ -133,7 +133,7 @@ export function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locke
       'Look',
       [
         [
-          'Colour picture',
+          'Color picture',
           typed(
             file,
             value => {
@@ -168,8 +168,8 @@ export function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locke
     return [
       'Surface',
       [
-        colourRow('Colour', prim, 'inputs:diffuseColor', 'color3f', false, sheets, locked),
-        colourRow('Glow', prim, 'inputs:emissiveColor', 'color3f', false, sheets, locked),
+        colorRow('Color', prim, 'inputs:diffuseColor', 'color3f', false, sheets, locked),
+        colorRow('Glow', prim, 'inputs:emissiveColor', 'color3f', false, sheets, locked),
         number('Metal', 'inputs:metallic'),
         number('Roughness', 'inputs:roughness'),
         number('Opacity', 'inputs:opacity'),
@@ -181,7 +181,7 @@ export function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locke
     return [
       'Light',
       [
-        colourRow('Colour', prim, 'inputs:color', 'color3f', false, sheets, locked),
+        colorRow('Color', prim, 'inputs:color', 'color3f', false, sheets, locked),
         [
           'Intensity',
           numbered(

@@ -6,7 +6,7 @@ A designer for Rust projects: the `Cargo.toml` of one crate, a library, a progra
 
 ## What you can do
 
-- Set the package's name, version, edition, oldest version of Rust, description, licence and repository on the Package page, or take one from the workspace.
+- Set the package's name, version, edition, oldest version of Rust, description, license and repository on the Package page, or take one from the workspace.
 - Add, change and remove its dependencies on the Dependencies page: from crates.io by their versions, from a folder, from a git repository or from the workspace, each with its features and whether it is needed to run, to test or to build the crate.
 - Add, change and remove its features, with what each turns on, on the Features page.
 - Build and check it, in the Debug or Release profile, run its programs and stop what runs from the bar at the top or from the run configurations in the title bar, and read what it wrote in the Console window. This needs Plicea on your own computer with [Rust](https://rustup.rs) installed.

@@ -3,7 +3,7 @@
    Molsketch do. A carbon is a corner where bonds meet and has no label; every other atom says its element, with the
    hydrogens it carries beside it (OH, NH2, written HO and H2N where its bonds leave to the right), its isotope before it
    and its charge after it. A double bond in a ring has its second line inside the ring, a double bond at the end of a
-   chain both lines centred, a triple bond three lines, an aromatic bond a dashed second line, a wedge a filled triangle
+   chain both lines centered, a triple bond three lines, an aromatic bond a dashed second line, a wedge a filled triangle
    and a hash a row of strokes that widen away from the atom it starts at. Under each molecule stand its title and its
    molecular formula with its molar mass.
 
@@ -15,10 +15,10 @@ import {
   formulaOf,
   implicitHydrogens,
   molarMassOf,
-  neighboursOf,
+  neighborsOf,
   smallestRingOf,
 } from '../../format/chemistry';
-import { colourOf, labelled } from '../../format/elements';
+import { colorOf, labelled } from '../../format/elements';
 import { centroidOf } from '../../format/place-missing';
 import type { Point } from '../../format/layout';
 import { bondLengthOf, bondsOf, type Atom, type Bond, type Molecule, type Structure } from '../../format/model';
@@ -219,7 +219,7 @@ export function bondLines(
   }
   if (bond.order === 2 || bond.order === 'A') {
     const dashed = bond.order === 'A';
-    /* inside its ring, else to the side its other neighbours are on, else both lines centred */
+    /* inside its ring, else to the side its other neighbors are on, else both lines centered */
     let side = 0;
     if (ring) {
       side = Math.sign(sideOf(main, ring));
@@ -278,16 +278,16 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
     atomAt: new Map(),
   };
   for (const molecule of structure.molecules) {
-    const neighbours = neighboursOf(molecule);
+    const neighbours = neighborsOf(molecule);
     const placed = new Map(molecule.atoms.map(atom => [atom.id, toPlane(frame, atom)]));
-    const labelledAtoms = new Set<string>();
+    const labeledAtoms = new Set<string>();
     for (const atom of molecule.atoms) {
       const at = present(placed.get(atom.id), 'placed.get(atom.id)');
       const key = atomKey(molecule.id, atom.id);
       const around = (neighbours.get(atom.id) ?? []).map(id => placed.get(id)).filter((one): one is Point => !!one);
       const shows = hasLabel(molecule, atom);
       if (shows) {
-        labelledAtoms.add(atom.id);
+        labeledAtoms.add(atom.id);
       }
       const label = shows ? labelOf(molecule, atom, at, around) : { parts: [], x0: at.x };
       const drawn: DrawnAtom = {
@@ -298,7 +298,7 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
         y: at.y,
         parts: label.parts,
         x0: label.x0,
-        colour: colourOf(atom.element),
+        colour: colorOf(atom.element),
         ...(problems.has(key) ? { problem: present(problems.get(key), 'problems.get(key)') } : {}),
       };
       drawing.atoms.push(drawn);
@@ -325,7 +325,7 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
         molecule: molecule.id,
         bond,
         hit: { x1: a.x, y1: a.y, x2: b.x, y2: b.y },
-        ...bondLines(bond, a, b, { a: labelledAtoms.has(bond.from), b: labelledAtoms.has(bond.to) }, ring, others),
+        ...bondLines(bond, a, b, { a: labeledAtoms.has(bond.from), b: labeledAtoms.has(bond.to) }, ring, others),
       });
     }
     if (molecule.atoms.length) {

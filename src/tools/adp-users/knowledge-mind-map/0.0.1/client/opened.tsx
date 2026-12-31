@@ -1,5 +1,5 @@
 /* What the diagram of a mind map looks like and what a person does on it: the central topic in the middle, half of its
-   branches to the right and half to the left, each in a colour of its own or the one a person gave it. A node is
+   branches to the right and half to the left, each in a color of its own or the one a person gave it. A node is
    marked by a click and walked to with the arrow keys; the keys of the other ADP hosts add, rename, delete, fold and
    move it (Insert or Tab a branch under it, Enter one after it, F2 renames, Delete takes it away, Space folds or
    unfolds, Ctrl+Up and Ctrl+Down move it among its siblings, Ctrl and the arrow away from the central topic moves it
@@ -10,7 +10,7 @@
    of them follows where that one looks. */
 import { h, type VNode } from 'preact';
 import type { MindMapDocument } from '../document';
-import { colourCss, NOTE_COLOURS, toggleFold } from '../format/operations';
+import { colorCss, NOTE_COLORS, toggleFold } from '../format/operations';
 import {
   StickyNotes,
   Leads,
@@ -27,7 +27,7 @@ import {
   Others,
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, cutShort, centred } from './opened';
+import { viewWith, cutShort, centered } from './opened';
 import { useMindMap } from './use-mind-map';
 
 export const MindMap = (props: Shown<MindMapDocument> & { together?: Together }): VNode => {
@@ -94,7 +94,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
           unpick={() => {
             pick('');
           }}
-          opens={centred}
+          opens={centered}
           menu={event => {
             if ((event.target as Element).closest('.kx,.km-fold,.nheld')) {
               return;
@@ -115,7 +115,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 from ? (
                   <path
                     key={path}
-                    style={`color:${colourCss(colour)}`}
+                    style={`color:${colorCss(colour)}`}
                     d={
                       side > 0
                         ? curve(
@@ -150,7 +150,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 }
                 style={
                   `left:${x}px;top:${y}px;width:${nodeWidth}px;height:${height}px` +
-                  (side ? `;color:${colourCss(colour)}` : '')
+                  (side ? `;color:${colorCss(colour)}` : '')
                 }
               >
                 {renaming === path ? (
@@ -221,7 +221,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                   title={hidden ? `Expand (${hidden} hidden)` : 'Collapse'}
                   aria-label={hidden ? 'Expand' : 'Collapse'}
                   disabled={locked}
-                  style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + height / 2 - 8}px;color:${colourCss(colour)}`}
+                  style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + height / 2 - 8}px;color:${colorCss(colour)}`}
                   onClick={() => {
                     run(d => toggleFold(d, path));
                   }}
@@ -232,7 +232,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 ''
               ),
             )}
-            <StickyNotes notes={placedNotes} of={notes} colours={NOTE_COLOURS} />
+            <StickyNotes notes={placedNotes} of={notes} colours={NOTE_COLORS} />
             <Others shared={shared} boxOf={boxOf} />
           </div>
         </Surface>

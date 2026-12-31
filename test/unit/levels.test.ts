@@ -178,7 +178,7 @@ test('an item is revealed under the levels down to it, and a change in a level t
   await backend.call(Solution.method.rename, {
     projectId,
     itemId: id('Customer sync'),
-    name: 'Customer synchronisation',
+    name: 'Customer synchronization',
   });
   assert.deepEqual(told(), [
     { $typeName: 'adp.storage.v1.SolutionChanges', upserted: [], removed: [], revision: read.revision + 1 },

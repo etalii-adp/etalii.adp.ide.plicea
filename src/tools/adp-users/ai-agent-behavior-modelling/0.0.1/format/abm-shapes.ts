@@ -114,7 +114,7 @@ export function fencedLines(lines: readonly string[]): boolean[] {
   return fenced;
 }
 
-/* a node's kind, label and keyword, or a Do labelled with the whole text where it carries no keyword */
+/* a node's kind, label and keyword, or a Do labeled with the whole text where it carries no keyword */
 export function readText(text: string): {
   kind: KindId;
   attempts: number;

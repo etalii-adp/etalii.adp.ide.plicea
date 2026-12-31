@@ -1,4 +1,4 @@
-/* The plan of a storey: its elements as a floor plan has them, on a grid in metres, with the handles of what is
+/* The plan of a storey: its elements as a floor plan has them, on a grid in meters, with the handles of what is
    selected and what is drawn or dragged at the moment. What a gesture does is in plan.ts. */
 import { Fragment, type VNode } from 'preact';
 import { Dropdown, PointerMark, SelectionFrame, ZoomBar } from '../../../../../../core/client/portal/tool/kit';

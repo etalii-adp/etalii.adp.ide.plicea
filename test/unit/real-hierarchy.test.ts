@@ -124,7 +124,7 @@ async function shop(files: Record<string, string> = FILES) {
   const move = (itemId: string, parentId: string, beforeId = '') =>
     call(Solution.method.move, { projectId, itemId, parentId, beforeId });
   const setIcon = (itemId: string, icon: string) => call(Solution.method.setIcon, { projectId, itemId, icon });
-  const setColour = (itemId: string, colour: string) => call(Solution.method.setColour, { projectId, itemId, colour });
+  const setColor = (itemId: string, colour: string) => call(Solution.method.setColour, { projectId, itemId, colour });
   const setAccepts = (itemId: string, accepts: string[]) =>
     call(Solution.method.setAccepts, { projectId, itemId, accepts });
   const setTools = (itemId: string, tools: string[]) => call(Solution.method.setTools, { projectId, itemId, tools });
@@ -150,7 +150,7 @@ async function shop(files: Record<string, string> = FILES) {
     remove,
     move,
     setIcon,
-    setColour,
+    setColor,
     setAccepts,
     setTools,
   };
@@ -875,18 +875,18 @@ test('SetIcon keeps the icon of a file in its entry and of a folder in its own .
   assert.ok((await items()).includes(`docs/fresh.md | fresh | ${FRESH}`));
 });
 
-test("SetColour keeps the colour of an icon where the icon is kept, a file's in its entry and a folder's in its own .adp, beside an icon or without one; without a colour the icon has the colour of its kind again, and a colour that is none of the eight is refused", async () => {
-  const { folder, git, page, projectId, items, lines, staged, history, setIcon, setColour, rename, move, undo } =
+test("SetColour keeps the color of an icon where the icon is kept, a file's in its entry and a folder's in its own .adp, beside an icon or without one; without a color the icon has the color of its kind again, and a color that is none of the eight is refused", async () => {
+  const { folder, git, page, projectId, items, lines, staged, history, setIcon, setColor, rename, move, undo } =
     await shop();
 
-  assert.equal((await setColour('note0000', 'red')).message, 'Colour saved in .adp');
+  assert.equal((await setColor('note0000', 'red')).message, 'Color saved in .adp');
   assert.deepEqual(lines('.adp'), [
     '-' + entry('note0000', 'notes.md', 'Notes'),
     '+' + entry('note0000', 'notes.md', 'Notes', ', colour: red'),
   ]);
   assert.deepEqual(staged(), ['M  .adp']);
-  assert.deepEqual(await history(), ['Change the colour of Notes', '', ['Change the colour of Notes']]);
-  /* the page is told of the item with its colour */
+  assert.deepEqual(await history(), ['Change the color of Notes', '', ['Change the color of Notes']]);
+  /* the page is told of the item with its color */
   const told = (await hierarchy(page.wire, projectId)).items.find(item => item.id === 'note0000');
   assert.equal(told?.colour, 'red');
   /* an icon beside it, a rename, and a move to another level, where it is entered anew, keep it */
@@ -909,38 +909,38 @@ test("SetColour keeps the colour of an icon where the icon is kept, a file's in 
   await undo();
   await undo();
   await undo();
-  assert.equal((await setColour('note0000', '')).message, 'Colour saved in .adp');
+  assert.equal((await setColor('note0000', '')).message, 'Color saved in .adp');
   assert.equal(git('status', '--porcelain'), '');
   await undo();
   await undo();
 
-  assert.equal((await setColour('docs0000', 'teal')).message, 'Colour saved in docs/.adp');
+  assert.equal((await setColor('docs0000', 'teal')).message, 'Color saved in docs/.adp');
   assert.ok(lines('docs/.adp').includes('+colour: teal'), lines('docs/.adp').join('\n'));
   assert.equal(lines('.adp').length, 0);
-  await setColour('docs0000', '');
-  assert.ok(!lines('docs/.adp').includes('+colour: teal'), 'The colour of a folder is not taken off.');
+  await setColor('docs0000', '');
+  assert.ok(!lines('docs/.adp').includes('+colour: teal'), 'The color of a folder is not taken off.');
   await undo();
   await undo();
-  assert.equal((await setColour('root0000', 'purple')).message, 'Colour saved in .adp');
+  assert.equal((await setColor('root0000', 'purple')).message, 'Color saved in .adp');
   assert.deepEqual(lines('.adp'), ['+colour: purple']);
   await undo();
 
-  /* the colour it has already: nothing is written, and nothing is a command */
+  /* the color it has already: nothing is written, and nothing is a command */
   const before = await moments(folder);
   const commands = await history();
-  await setColour('docs0000', '');
+  await setColor('docs0000', '');
   assert.deepEqual(await moments(folder), before);
   assert.deepEqual(await history(), commands);
-  /* a colour no icon is drawn in is refused, and nothing is written */
+  /* a color no icon is drawn in is refused, and nothing is written */
   await assert.rejects(
-    setColour('note0000', 'pink'),
+    setColor('note0000', 'pink'),
     /An icon cannot be pink\. It is one of blue, green, red, yellow, purple, orange, teal, muted\./,
   );
   assert.deepEqual(await moments(folder), before);
   assert.ok((await items()).some(line => line.includes('note0000')));
 });
 
-test("SetTools keeps the tools added to an element where its colour is kept, a file's in its entry and a folder's in its own .adp, and the page is told of them; none takes them off, and a name that is no tool is refused", async () => {
+test("SetTools keeps the tools added to an element where its color is kept, a file's in its entry and a folder's in its own .adp, and the page is told of them; none takes them off, and a name that is no tool is refused", async () => {
   const { folder, page, projectId, lines, history, setTools, undo } = await shop();
 
   assert.equal((await setTools('note0000', ['adp/code-net-tests-xunit'])).message, 'Tools saved in .adp');

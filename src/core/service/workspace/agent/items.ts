@@ -34,4 +34,4 @@ export function itemTools(workspace: Workspace, opened: Opened, nextCall: () => 
 
 /** What the agent is told of what an item is set to. */
 export const ITEMS_ABOUT =
-  'read_item reads what any item is set to: its icon and colour, what can be added to it, the tools added to it and the repository a link follows. set_item_look, set_accepted_kinds, add_tool, remove_tool, link_repository, set_link_ref and set_file_setting change that, and remove_item deletes an item with everything under it.';
+  'read_item reads what any item is set to: its icon and color, what can be added to it, the tools added to it and the repository a link follows. set_item_look, set_accepted_kinds, add_tool, remove_tool, link_repository, set_link_ref and set_file_setting change that, and remove_item deletes an item with everything under it.';

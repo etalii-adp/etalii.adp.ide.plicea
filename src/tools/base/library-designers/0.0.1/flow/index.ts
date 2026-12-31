@@ -15,7 +15,7 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import type { FlowDocument, StepKind } from './document';
 import { Flow } from './flow.tsx';
-import { GRID, TYPE_COLOURS, type NameLabel } from './flow';
+import { GRID, TYPE_COLORS, type NameLabel } from './flow';
 import { nth } from '../../../../../core/platform/present';
 
 /* the step that was clicked, by its place, and the item it is of, for each view: a diagram of another item starts
@@ -88,7 +88,7 @@ function pick(area: HTMLElement, item: Item, host: ToolHost, step: number): void
         ],
       ],
       [
-        'Behaviour',
+        'Behavior',
         [
           ['On error', node.t === 'Gate' ? 'Stop the release' : 'Quarantine the record'],
           ['Retries', '3'],
@@ -150,7 +150,7 @@ export const flow =
       [
         {
           title: 'Steps',
-          entries: types.map(type => ({ id: type, label: type, colour: TYPE_COLOURS[type], square: true })),
+          entries: types.map(type => ({ id: type, label: type, colour: TYPE_COLORS[type], square: true })),
         },
       ],
       (entry, at) => add(area, item, host, entry as StepKind, at),

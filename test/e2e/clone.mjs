@@ -47,7 +47,7 @@ const FOLLOWS_NOTHING = ['Live outage map'];
 /* within how long a change in a terminal shows (SC-006) */
 const SOON = 2000;
 
-/* an item as it is compared: how deep it is, its name, its kind, and its icon in its colour */
+/* an item as it is compared: how deep it is, its name, its kind, and its icon in its color */
 const line = (item, kind) => `${item.depth} ${item.name} | ${kind} | ${item.colour} ${item.icon}`;
 
 /* a program of its own with a clone of the example open in the IDE */

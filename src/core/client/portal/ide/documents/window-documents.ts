@@ -1,5 +1,5 @@
 /* A tool window that shows as a document of the document area, as a JetBrains IDE can show a tool window in an editor
-   tab: the menu of its button and of its header offers "Document panel" where the tool that draws it says what stands
+   tab: the menu of its button and of its header offers "Document Panel" where the tool that draws it says what stands
    in the place of the ways a document shows (PartDrawn.document). It then has a tab of its own, in the group that is
    active, and is drawn where a document is, without its header; it keeps its place among the docks, and a place of
    that menu takes it back there. */

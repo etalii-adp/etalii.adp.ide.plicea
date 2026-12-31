@@ -29,8 +29,8 @@ export function entityOf(element: string): { sort: EntitySort; value: string } |
   return sort && element[1] === '.' ? { sort, value: element.slice(2) } : undefined;
 }
 
-/* the colour of the square of each sort, as Protégé tells them apart */
-export const COLOUR_OF: Readonly<Record<EntitySort, string>> = {
+/* the color of the square of each sort, as Protégé tells them apart */
+export const COLOR_OF: Readonly<Record<EntitySort, string>> = {
   class: 'yellow',
   objectProperty: 'blue',
   dataProperty: 'green',

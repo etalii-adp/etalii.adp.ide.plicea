@@ -1,5 +1,5 @@
 /* The code a new editor starts with, and any tool whose document is the text of its file as it is: Plicea's own code
-   editor with the colours of a language, checks of its lines, and functions of the agent that read and write it. */
+   editor with the colors of a language, checks of its lines, and functions of the agent that read and write it. */
 import type { Texts } from '../work';
 
 const DOCUMENT = `/* What @NAME@ keeps of an item: the text of its file as it is. */
@@ -41,7 +41,7 @@ import { shows, view } from @'./view';
 export const tool = { view, shows, language } satisfies ToolClient;
 `;
 
-const VIEW = `/* The page of @NAME@: Plicea's own code editor, with search, Undo, and the colours of its language (language.ts). */
+const VIEW = `/* The page of @NAME@: Plicea's own code editor, with search, Undo, and the colors of its language (language.ts). */
 import type { Tool } from @'../../../../../core/client/portal/tool/kit';
 import { language } from @'./language';
 
@@ -52,7 +52,7 @@ export const view: Tool = (area, item, host) => {
 export const shows = ['text'] as const;
 `;
 
-const LANGUAGE = `/* How the code editor colours a text of @NAME@ (src/core/platform/client/language.ts): its words, its comments and its
+const LANGUAGE = `/* How the code editor colors a text of @NAME@ (src/core/platform/client/language.ts): its words, its comments and its
    keys. A grammar says more than that where the language needs it. */
 import type { Language } from @'../../../../../core/platform/client/language';
 

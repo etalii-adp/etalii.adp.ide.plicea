@@ -47,7 +47,7 @@ const INSIDE = ['Entity type'];
 /* within how long a change in a terminal shows (SC-006) */
 const SOON = 2000;
 
-/* an item as it is compared: how deep it is, its name, its kind, its icon in its colour, and the branch of a link */
+/* an item as it is compared: how deep it is, its name, its kind, its icon in its color, and the branch of a link */
 const line = (item, kind) => `${item.depth} ${item.name} | ${kind} | ${item.colour} ${item.icon} | ${item.link}`;
 const menuItem = (page, name) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
@@ -355,7 +355,7 @@ await test('each linked repository is a root of its own in the git views: it is 
     };
 
     /* The log is that of every repository in one list, until it is kept to one: here each has the one commit there
-       is, as far as it is of the folder that repository is read in, the project's own first. A stripe in the colour of
+       is, as far as it is of the folder that repository is read in, the project's own first. A stripe in the color of
        its repository is on each commit, and says the repository where the pointer is on it. */
     const stripes = () =>
       page
@@ -375,7 +375,7 @@ await test('each linked repository is a root of its own in the git views: it is 
           [getComputedStyle(one).backgroundColor, one.title, one.textContent, one.offsetWidth].join(' | '),
         ),
       );
-    equal(new Set(striped.map(one => one.split(' | ')[0])).size, 5, 'how many colours the stripes have');
+    equal(new Set(striped.map(one => one.split(' | ')[0])).size, 5, 'how many colors the stripes have');
     equal(
       striped.map(one => one.split(' | ').slice(1).join(' | ')),
       ['This project', ...NAMES].map(name => `${name} |  | 4`),
@@ -548,7 +548,7 @@ await test('each linked repository is a root of its own in the git views: it is 
     await logs(page, ['As it was written'], 'the log of a branch of the project');
     equal(await page.locator('#g-rows .g-row .g-root').count(), 0, 'how many stripes the log of one repository has');
     await page.click('#g-fb');
-    await menuItem(page, 'All branches').click();
+    await menuItem(page, 'All Branches').click();
     await page.locator('#g-fr b', { hasText: 'All' }).waitFor();
     await logs(
       page,

@@ -1,4 +1,4 @@
-/* Under which conditions a statement runs: a part of the C# program of analyser.ts. */
+/* Under which conditions a statement runs: a part of the C# program of analyzer.ts. */
 export const CONDITIONS = String.raw`
     private Place Sections(SwitchStatementSyntax chosen, Place place)
     {

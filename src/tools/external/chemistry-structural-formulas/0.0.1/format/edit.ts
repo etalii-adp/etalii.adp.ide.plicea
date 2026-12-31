@@ -7,7 +7,7 @@
    them answers what it made or changed, as the elements the diagram selects afterwards; what cannot be done is
    refused with why, before anything changed. Nothing here reads a file or draws. */
 import { isElement, symbolOf } from './elements';
-import { implicitHydrogens, neighboursOf } from './chemistry';
+import { implicitHydrogens, neighborsOf } from './chemistry';
 import { anglesFor, type Point } from './layout';
 import { centroidOf, directionOf, laidOutAgain, pointAlong, sproutAngle } from './place-missing';
 import {
@@ -327,4 +327,4 @@ export function atomNear(
 export const knownElement = isElement;
 /** The direction from one atom to another. */
 export const directionBetween = (from: Point, to: Point): number => directionOf(from, to);
-export { bondIn, neighboursOf };
+export { bondIn, neighborsOf };

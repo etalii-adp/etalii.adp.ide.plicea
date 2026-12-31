@@ -26,7 +26,7 @@ import {
   identityLines,
   identityOf,
 } from '../../../../ide/ide-hierarchy/0.0.1/disk/public';
-import { COLOUR_VALUE, DEFAULTS } from './values';
+import { COLOR_VALUE, DEFAULTS } from './values';
 import type { DiskForm } from '../../../../../core/platform/disk';
 import { nth } from '../../../../../core/platform/present';
 
@@ -166,7 +166,7 @@ export function readScribbles(source: string): ScribblesRead {
 
 const braces = (parts: Array<string | false | undefined>): string => `{ ${parts.filter(Boolean).join(', ')} }`;
 const num = (value: number): string => String(tenth(value));
-const colour = (value: string): string => (COLOUR_VALUE.test(value) ? quoted(value) : value);
+const colour = (value: string): string => (COLOR_VALUE.test(value) ? quoted(value) : value);
 const boxText = (object: {
   x: number;
   y: number;

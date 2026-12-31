@@ -1,14 +1,14 @@
 /* The list of a simple dropdown follows the theme, and its button is drawn alike everywhere: node test/e2e/dropdown-look.mjs
 
-   Chromium draws the list of a <select> in a popup of its own (on Windows always), coloured from the select's background
+   Chromium draws the list of a <select> in a popup of its own (on Windows always), colored from the select's background
    and text and from what each option says of its own. A select that is transparent where it sits, as in the property
    grid, gave a list of the theme's light text on the popup's white backdrop. So every option of every dropdown has to
-   carry the theme's popup colours itself, or, where the page draws the list (appearance: base-select), sit transparent
-   on a list panel in those colours: this test lays out a dropdown in each place the pages put one, with every
+   carry the theme's popup colors itself, or, where the page draws the list (appearance: base-select), sit transparent
+   on a list panel in those colors: this test lays out a dropdown in each place the pages put one, with every
    style sheet of the pages and the tools, and reads what the browser computed for its options in the dark and in the
    light theme. It reads the button of each dropdown too (base.css, after IntelliJ's combo box), and the button that
    opens a searched list in the property grid, which is drawn as a dropdown: a chevron of 16 by 16 at its right that the
-   text does not run under, and, read from the pixels the browser drew, the text and the chevron each centred on the
+   text does not run under, and, read from the pixels the browser drew, the text and the chevron each centered on the
    middle of the button, on one line with each other, and a long choice cut before the chevron rather than over it or
    pushing it out of sight (Peter, 2026-12-15). It needs no build and exits with 0 when every option has the popup's
    background and text and every button is drawn so. */
@@ -151,7 +151,7 @@ try {
           places: [...document.querySelectorAll('[data-place]')].map(place => ({
             name: place.dataset.place,
             button: (() => {
-              /* the button of the dropdown: a chevron of 16 by 16, centred at its right, and room for it */
+              /* the button of the dropdown: a chevron of 16 by 16, centered at its right, and room for it */
               const style = getComputedStyle(place.querySelector('select, button'));
               return {
                 chevron:
@@ -184,7 +184,7 @@ try {
           continue;
         }
         if (!button.chevron) {
-          failures.push(`${where(name)}: the dropdown has no chevron of 16 by 16 centred at its right`);
+          failures.push(`${where(name)}: the dropdown has no chevron of 16 by 16 centered at its right`);
         }
         if (!button.room) {
           failures.push(`${where(name)}: the text of the dropdown can run under its chevron`);
@@ -196,7 +196,7 @@ try {
         if (text === null) {
           failures.push(`${where(name)}: no text is drawn`);
         } else if (Math.abs(text) > 1) {
-          failures.push(`${where(name)}: the text is not centred, it is ${off(text)}`);
+          failures.push(`${where(name)}: the text is not centered, it is ${off(text)}`);
         }
         if (PILLS.has(name)) {
           continue;
@@ -204,7 +204,7 @@ try {
         if (chevron === null) {
           failures.push(`${where(name)}: no chevron is to be seen`);
         } else if (Math.abs(chevron) > 1) {
-          failures.push(`${where(name)}: the chevron is not centred, it is ${off(chevron)}`);
+          failures.push(`${where(name)}: the chevron is not centered, it is ${off(chevron)}`);
         } else if (text !== null && Math.abs(text - chevron) > 1) {
           failures.push(`${where(name)}: the text and the chevron are not on one line`);
         }

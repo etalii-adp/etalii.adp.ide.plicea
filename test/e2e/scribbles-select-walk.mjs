@@ -1,7 +1,7 @@
 /* Selecting in a Scribbles document, and what is done to a selection (spec 100, user story 3), made on a document that
    is open in the page and holds nothing. The online version and a clone make the same gestures, so they are written once:
    one object and several are selected by a click, by Shift and Ctrl and a click, by a frame and by Select All; moved,
-   scaled, turned, given another colour and deleted; copied and pasted twice in the same document and once into
+   scaled, turned, given another color and deleted; copied and pasted twice in the same document and once into
    another; cut; duplicated; brought to the front and sent to the back, which is still so after the page is loaded
    again; and each is taken back and done again. Where the document is a file, read gives what the file holds, and
    after each gesture it differs in the lines data-model.md names for it. */
@@ -224,7 +224,7 @@ export async function selects(page, { read, another, back, again } = {}) {
   await shows('the sheet of two strokes', () => sheetOf(page), '2 objects Selected together');
   /* what the two have the same shows; what they differ in says that they differ (FR-030) */
   await shows('the stroke type of two solid strokes', () => field(page, 'Stroke type').inputValue(), 'solid');
-  for (const label of ['Pen type', 'Size', 'Colour']) {
+  for (const label of ['Pen type', 'Size', 'Color']) {
     if ((await field(page, label).getAttribute('data-differs')) === null) {
       fail(`"${label}" of a pen and a marker does not say that they differ`);
     }
@@ -232,8 +232,8 @@ export async function selects(page, { read, another, back, again } = {}) {
   if ((await field(page, 'Stroke type').getAttribute('data-differs')) !== null) {
     fail('the stroke type of two solid strokes says that they differ');
   }
-  if (await field(page, 'Colour').locator('.sw.on').count()) {
-    fail('a colour is picked for two strokes that differ in it');
+  if (await field(page, 'Color').locator('.sw.on').count()) {
+    fail('a color is picked for two strokes that differ in it');
   }
   await click(290, 120, 'Shift');
   await selected('Shift and a click on a stroke that is selected', [a]);
@@ -463,13 +463,13 @@ export async function selects(page, { read, another, back, again } = {}) {
   await selected('a click and Shift and a click', [b, c]);
   before = await text();
   await panel(page, 'properties');
-  await field(page, 'Colour').locator('[data-sw="red"]').click();
+  await field(page, 'Color').locator('[data-sw="red"]').click();
   for (const id of [b, c]) {
-    await shows('the colour of a stroke after red for two', async () => (await one(id))?.colour, 'var(--red)');
+    await shows('the color of a stroke after red for two', async () => (await one(id))?.colour, 'var(--red)');
   }
-  await selected('a colour for two', [b, c]);
-  if ((await field(page, 'Colour').getAttribute('data-differs')) !== null) {
-    fail('the colour of two red strokes says that they differ');
+  await selected('a color for two', [b, c]);
+  if ((await field(page, 'Color').getAttribute('data-differs')) !== null) {
+    fail('the color of two red strokes says that they differ');
   }
   if (read) {
     await shows(
@@ -483,13 +483,13 @@ export async function selects(page, { read, another, back, again } = {}) {
     );
     const changed = linesOf(await read()).filter(line => !linesOf(before).includes(line));
     if (changed.length !== 2) {
-      fail(`a colour for two changed ${changed.length} lines of the file`);
+      fail(`a color for two changed ${changed.length} lines of the file`);
     }
   }
   await undo('Change 2 objects');
-  await shows('the colour of the marker after Undo', async () => (await one(b))?.colour, 'var(--blue)');
+  await shows('the color of the marker after Undo', async () => (await one(b))?.colour, 'var(--blue)');
   await redo('Change 2 objects');
-  await shows('the colour of the marker after Redo', async () => (await one(b))?.colour, 'var(--red)');
+  await shows('the color of the marker after Redo', async () => (await one(b))?.colour, 'var(--red)');
 
   /* ---- copied and pasted: a copy with an id of its own, a step beside it and over everything, and selected ---- */
   await click(...EMPTY);

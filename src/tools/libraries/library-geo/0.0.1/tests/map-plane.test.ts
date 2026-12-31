@@ -234,7 +234,7 @@ test('a map that shows everything has all of it in its room, and is no further a
     assert.ok(shows(zoom), `not everything shows in ${width} by ${height}`);
     assert.ok(!shows(zoom + 0.25), `closer would do in ${width} by ${height}`);
   }
-  /* one place alone is shown as close as a neighbourhood, not as close as a map goes */
+  /* one place alone is shown as close as a neighborhood, not as close as a map goes */
   assert.equal(fit(present(boxOf([nth(features, 2)]), 'boxOf([features[2]])'), 900, 500).zoom, 15);
   assert.equal(boxOf([]), null);
 });
@@ -251,13 +251,13 @@ test('how far two places are apart, and whether a place is inside an area', () =
   assert.equal(inside([5.002, 52.011], rings), false);
 });
 
-test('a point has its name under it, centred across what it is drawn as, a little apart', () => {
+test('a point has its name under it, centered across what it is drawn as, a little apart', () => {
   /* a dot: the middle of its button, under the dot and its ring */
   const dot = namePlace();
   assert.equal(dot.x, POINT_SIZE / 2);
   assert.ok(dot.y >= POINT_SIZE + NAME_GAP - 1, `a name ${dot.y} px down overlaps its dot`);
   /* a military symbol with a modifier written on its left and under it, and a headquarters' staff down to its place:
-     centred across the symbol itself, under the whole picture */
+     centered across the symbol itself, under the whole picture */
   const mark = {
     svg: '',
     width: 78,
@@ -274,7 +274,7 @@ test('a point has its name under it, centred across what it is drawn as, a littl
     body: { x: 36, y: 0, width: 36, height: 24 },
   };
   assert.deepEqual(namePlace(staff), { x: 36 + 18 - 37, y: NAME_GAP });
-  /* a picture that says no body of its own is centred as a whole */
+  /* a picture that says no body of its own is centered as a whole */
   assert.deepEqual(namePlace({ svg: '', width: 20, height: 10, anchor: { x: 10, y: 5 } }), { x: 0, y: 5 + NAME_GAP });
 });
 
@@ -285,7 +285,7 @@ test('a feature is as far from an area as its closest place, and no way at all o
   assert.equal(isWithin(within, beside), false, 'nothing is inside what is no area');
   assert.equal(kmFrom(within, square), 0);
   assert.equal(kmFrom(line, square), 0, 'a line that starts inside');
-  /* a hundredth of a degree of longitude at 52 degrees north is some 685 metres */
+  /* a hundredth of a degree of longitude at 52 degrees north is some 685 meters */
   assert.ok(Math.abs(kmFrom(beside, square) - 0.88) < 0.05, String(kmFrom(beside, square)));
 });
 

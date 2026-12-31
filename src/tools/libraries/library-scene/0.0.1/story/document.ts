@@ -40,7 +40,7 @@ export interface Effect {
   kind: EffectKind;
   /* the prim it is drawn at, by its path */
   on: string;
-  /* its colour as #rrggbb, and how large it is, 1 for as it comes */
+  /* its color as #rrggbb, and how large it is, 1 for as it comes */
   color?: string;
   size?: number;
   /* the shots it is drawn in, by their ids; in all of them where none is named */

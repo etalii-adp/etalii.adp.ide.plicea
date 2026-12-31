@@ -1,4 +1,4 @@
-/* Agent behavior modelling, as the catalogue has it: the diagram etalii/agent-behavior-modelling of the standalone IDE
+/* Agent behavior modeling, as the catalogue has it: the diagram etalii/agent-behavior-modelling of the standalone IDE
    (etalii.adp definitions/diagrams/agent-behavior-modelling.md), with the same files: an agent's instructions as a
    behavior tree, kept in the Markdown file the agent reads, and a registration beside it that keeps only where nodes
    were dragged to. */
@@ -7,7 +7,7 @@ import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '.
 export const kind = {
   name: 'ai-agent-behavior-modelling',
   formerly: ['abm'],
-  label: 'Agent behavior modelling',
+  label: 'Agent behavior modeling',
   icon: 'behavior',
   colour: 'green',
   stored: '.behavior.md',

@@ -109,7 +109,7 @@ export const itemsIn = (holder: XmlElement | undefined): XmlElement[] =>
 
 /* where something of an item stands: the path of the element that holds it, and the attribute */
 export type Slot = readonly [path: string, attribute: string];
-/* the place, the name and the colours of an item */
+/* the place, the name and the colors of an item */
 const PLACED: readonly string[] = [
   'x',
   'y',

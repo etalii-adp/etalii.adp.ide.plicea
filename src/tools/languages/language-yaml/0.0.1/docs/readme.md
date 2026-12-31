@@ -31,7 +31,7 @@ Open **Settings > Tools** and the row **YAML language**.
 
 ## The language service
 
-The language service reads a file with the yaml library, which Eemeli Aro publishes under the ISC licence, and holds it to its schema with vscode-json-languageservice, which microsoft publishes it under the MIT licence. Both are part of Plicea and need nothing beside them. It runs no code of the project and sends nothing anywhere; it asks the internet only for a schema a file names, where the setting allows that.
+The language service reads a file with the yaml library, which Eemeli Aro publishes under the ISC license, and holds it to its schema with vscode-json-languageservice, which microsoft publishes it under the MIT license. Both are part of Plicea and need nothing beside them. It runs no code of the project and sends nothing anywhere; it asks the internet only for a schema a file names, where the setting allows that.
 
 ## Where it runs
 

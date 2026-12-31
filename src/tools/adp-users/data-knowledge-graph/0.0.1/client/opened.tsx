@@ -5,16 +5,16 @@ import type { VNode } from 'preact';
 import type { KnowledgeGraphDocument } from '../document';
 import { Leads, Search, Side, Tab, TabStrip, type Shown } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { colourOf } from '../../../../libraries/library-graph-query/0.0.1/client/public';
+import { colorOf } from '../../../../libraries/library-graph-query/0.0.1/client/public';
 import { viewWith, type Doc, TABS, said, useNamed, useManage } from './opened';
 
-/* a node as a table names it: the colour of its type, and its name */
+/* a node as a table names it: the color of its type, and its name */
 const Named = (props: { doc: Doc; id: string }): VNode => {
   const { node, doc, id } = useNamed(props);
 
   return (
     <>
-      <span class={'sq c-' + colourOf(doc.types, node?.type ?? '')}></span>
+      <span class={'sq c-' + colorOf(doc.types, node?.type ?? '')}></span>
       {node?.name ?? id}
     </>
   );
@@ -112,7 +112,7 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
                 {nodes.map(node => (
                   <tr key={node.id} {...row(`n.${node.id}`)}>
                     <td class="ttl">
-                      <span class={'sq c-' + colourOf(doc.types, node.type)}></span>
+                      <span class={'sq c-' + colorOf(doc.types, node.type)}></span>
                       {node.name}
                     </td>
                     {typeOf ? (
@@ -226,11 +226,11 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
                 <tr key={i} {...row(`r.${i}`)}>
                   <td class="ttl">{one.name}</td>
                   <td>
-                    <span class={'sq c-' + colourOf(doc.types, one.from)}></span>
+                    <span class={'sq c-' + colorOf(doc.types, one.from)}></span>
                     {one.from}
                   </td>
                   <td>
-                    <span class={'sq c-' + colourOf(doc.types, one.to)}></span>
+                    <span class={'sq c-' + colorOf(doc.types, one.to)}></span>
                     {one.to}
                   </td>
                   <td class="num">{doc.edges.filter(edge => edge[1] === one.name).length}</td>

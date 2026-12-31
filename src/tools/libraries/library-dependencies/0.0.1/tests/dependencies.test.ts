@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { Analysis } from '../analysis';
 import { dependenciesChecks } from '../checks';
-import { dependenciesCalls } from '../calls';
+import { dependenciesCalls } from '../service/calls/calls';
 import { cardsOf, composed, compositionsOf } from '../composition';
 import { examined, problemSaid } from '../composition/examined';
 import { readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from '../kept';
@@ -258,7 +258,7 @@ test('reading the source again keeps where a person put the cards that are still
 test('the agent is told what answers under a choice, and which switches there are where it names one that is none', () => {
   const said = analysisSaid(PROGRAM, language, [{ switch: 'Live', value: 'No' }]);
   assert.match(said, /SampleSource/);
-  assert.throws(() => analysisSaid(PROGRAM, language, [{ switch: 'Colour', value: 'No' }]), /Live/);
+  assert.throws(() => analysisSaid(PROGRAM, language, [{ switch: 'Color', value: 'No' }]), /Live/);
 });
 
 test('the agent says where the cards stand, moves them, arranges them again and refreshes the diagram', async () => {

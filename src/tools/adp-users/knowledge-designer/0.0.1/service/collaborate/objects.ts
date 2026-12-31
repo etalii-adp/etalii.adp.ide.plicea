@@ -6,7 +6,7 @@
    object carries what it was before (`was`), and the host sets of it only the members that change changed. The
    properties, views and rows keep their order by a number each (order.ts). Nothing here draws. */
 import type { KnowledgeTableDocument, TableCell, TableProperty, TableView } from '../../document';
-import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../document';
+import { CALCULATIONS, COLORS, OPERATORS, TYPES, VALUES } from '../../document';
 
 import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
@@ -86,7 +86,7 @@ const isOption = (value: unknown): boolean =>
   only(value, ['id', 'name', 'colour']) &&
   isText(value.id) &&
   isText(value.name) &&
-  (value.colour === undefined || among(COLOURS)(value.colour));
+  (value.colour === undefined || among(COLORS)(value.colour));
 const isColumn = (value: unknown): boolean =>
   isRecord(value) &&
   only(value, ['property', 'visible', 'width', 'wrap', 'calculate']) &&

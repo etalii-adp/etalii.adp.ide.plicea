@@ -1,4 +1,4 @@
-/* What "Copy hierarchy" puts on the clipboard, and what the agent reads by the same words. */
+/* What "Copy Hierarchy" puts on the clipboard, and what the agent reads by the same words. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { MindMapDocument, MindNode } from '../document';

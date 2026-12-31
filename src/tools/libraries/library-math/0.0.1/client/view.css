@@ -1,8 +1,8 @@
 /* What a sheet of mathematics draws inside the document area (client/sheet.tsx): the cards on the plane, each a quiet
-   panel of the editor's colours with its steps aligned on their relation sign, the justifications in a muted column
+   panel of the editor's colors with its steps aligned on their relation sign, the justifications in a muted column
    beside them, labels at the right, branch lines from the step a card goes on from, frames with their titles, and
    while a step is edited its caret, its selection and the completions of a \ typed. What is selected, and the step
-   being edited, are marked in the accent's colour; what is wrong in red, a definition with a line at its left. */
+   being edited, are marked in the accent's color; what is wrong in red, a definition with a line at its left. */
 .mm-sheet {
   position: relative;
   width: 100%;

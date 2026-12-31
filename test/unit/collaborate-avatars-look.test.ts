@@ -1,13 +1,13 @@
-/* The avatars as they are drawn (spec 102, FR-037): every colour of an avatar is a token both themes give a value of
+/* The avatars as they are drawn (spec 102, FR-037): every color of an avatar is a token both themes give a value of
    their own, each stands out from the surface of a drawing as a line of it must, so that a pointer and a frame are
    seen in either theme, and every figure has a drawing. */
 import { leading, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { avatarColour } from '../../src/core/client/portal/tool/presence';
+import { avatarColor } from '../../src/core/client/portal/tool/presence';
 import { FIGURE_ICONS } from '../../src/core/client/portal/tool/figures';
-import { AVATAR_COLOURS, FIGURES } from '../../src/core/storage/collaborate/avatars';
+import { AVATAR_COLORS, FIGURES } from '../../src/core/storage/collaborate/avatars';
 
 const css = readFileSync('src/core/client/portal/css/tokens.css', 'utf8');
 function tokensOf(selector: string): Map<string, string> {
@@ -24,7 +24,7 @@ const light = new Map([...dark, ...own]);
 function lightness(given: string): number {
   const value = /^#[0-9a-f]{3}$/i.test(given) ? given.replaceAll(/[0-9a-f]/gi, '$&$&') : given;
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
-  assert.ok(hex, `${value} is not a colour of six digits`);
+  assert.ok(hex, `${value} is not a color of six digits`);
   const [r, g, b] = leading(
     hex
       .slice(1)
@@ -42,10 +42,10 @@ const apart = (a: string, b: string): number => {
   return (more + 0.05) / (less + 0.05);
 };
 
-test('every colour of an avatar is a token of its own in both themes, and stands out from the surface', () => {
-  assert.ok((AVATAR_COLOURS.length as number) >= 12);
-  for (const colour of AVATAR_COLOURS) {
-    assert.equal(avatarColour(colour), `var(--${colour})`);
+test('every color of an avatar is a token of its own in both themes, and stands out from the surface', () => {
+  assert.ok((AVATAR_COLORS.length as number) >= 12);
+  for (const colour of AVATAR_COLORS) {
+    assert.equal(avatarColor(colour), `var(--${colour})`);
     assert.ok(own.has(colour), `the light theme takes --${colour} from the dark one`);
     for (const [theme, has] of [
       ['dark', dark],
@@ -58,7 +58,7 @@ test('every colour of an avatar is a token of its own in both themes, and stands
       assert.ok(stands >= 3, `${colour} stands ${stands.toFixed(2)} from the ${theme} surface`);
     }
   }
-  assert.equal(new Set(AVATAR_COLOURS.map(colour => dark.get(colour))).size, AVATAR_COLOURS.length);
+  assert.equal(new Set(AVATAR_COLORS.map(colour => dark.get(colour))).size, AVATAR_COLORS.length);
 });
 
 test('every figure of an avatar has a drawing, and there are sixteen', () => {

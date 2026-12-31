@@ -46,7 +46,7 @@ export function useEntryTextField(props: EntryTextFieldProps): DrawnEntryTextFie
   const { text, multiline, label, onChange, onCommit, onCancel, references } = props;
   const ref = useRef<HTMLTextAreaElement>(null);
   // Leaving the field by Escape is no commit, though the blur that follows looks like one.
-  const cancelled = useRef(false);
+  const canceled = useRef(false);
   // Where the `#` that opened the lookup stands, while it is open.
   const [lookupAt, setLookupAt] = useState<number | null>(null);
   // Where the caret goes once the text that a pick or a closed lookup leaves has arrived.
@@ -84,7 +84,7 @@ export function useEntryTextField(props: EntryTextFieldProps): DrawnEntryTextFie
     const to = event.relatedTarget instanceof Element ? event.relatedTarget : null;
     // A lookup that is closing gives the focus back to the field; its going is no leaving.
     if (
-      cancelled.current ||
+      canceled.current ||
       caret.current !== null ||
       to?.closest(`.${CONFLICT_BAR}`) ||
       to?.closest(`.${REFERENCE_LOOKUP}`) ||
@@ -127,7 +127,7 @@ export function useEntryTextField(props: EntryTextFieldProps): DrawnEntryTextFie
     onKeyDown: (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        cancelled.current = true;
+        canceled.current = true;
         onCancel();
       } else if (event.key === 'Enter' && (!multiline || event.ctrlKey || event.metaKey)) {
         event.preventDefault();

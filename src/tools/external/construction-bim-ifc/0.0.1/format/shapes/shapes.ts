@@ -1,4 +1,4 @@
-/* What an element of a file looks like: the faces of its Body, in metres and where it stands, with the colour each part
+/* What an element of a file looks like: the faces of its Body, in meters and where it stands, with the color each part
    has, and with the holes its openings cut. Shapes that are not drawn here (surfaces of splines, mostly) are told apart,
    so that the page can say what is missing. */
 import { axesOf, operatorOf } from './curves';
@@ -36,7 +36,7 @@ export function placeOf(model: Model, placement: Entity | undefined, deep = 0): 
   return around ? within(placeOf(model, around, deep + 1), own) : own;
 }
 
-/* ---- colours ---- */
+/* ---- colors ---- */
 
 function lookOfStyles(model: Model, styles: readonly Entity[]): Look | undefined {
   for (const style of styles) {
@@ -100,7 +100,7 @@ function materialsIn(model: Model, said: Entity | undefined): Entity[] {
       return [];
   }
 }
-/** The colour of a material, where the file says one. */
+/** The color of a material, where the file says one. */
 export function lookOfMaterial(model: Model, material: Entity | undefined): Look | undefined {
   if (!material) {
     return undefined;
@@ -121,7 +121,7 @@ export const typeOf = (model: Model, object: Entity): Entity | undefined => {
     .find(one => model.many(one, 'RelatedObjects').includes(object));
   return model.one(relation, 'RelatingType');
 };
-/* the parts of an item, with a colour each where the file says one; a mapped item is another shape, placed */
+/* the parts of an item, with a color each where the file says one; a mapped item is another shape, placed */
 function partsOf(work: Work, item: Entity, at: Placement, deep = 0): Part[] {
   const { model } = work;
   const look = lookOfItem(model, item);
@@ -158,7 +158,7 @@ const scaled = (faces: readonly Face[], by: number): Face[] =>
   by === 1 ? [...faces] : faces.map(face => face.map(p => times(p, by)));
 
 const kept = new WeakMap<Model, Map<string, Shape>>();
-/** The shape of an element, in metres and where it stands, its openings cut out of it. */
+/** The shape of an element, in meters and where it stands, its openings cut out of it. */
 export function shapeOf(model: Model, product: Entity): Shape {
   let known = kept.get(model);
   if (!known) {

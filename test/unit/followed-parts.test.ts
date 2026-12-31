@@ -42,7 +42,7 @@ test('a part without an id is where it went when one before it was added or take
   assert.equal(follow(was, file('red circle', 'blue square', 'long line', 'new')).still, true);
 });
 
-test('a part that was changed is the one between the same neighbours', () => {
+test('a part that was changed is the one between the same neighbors', () => {
   const was = file('red circle', 'blue square', 'long line');
   const now = file('new', 'red circle', 'green square', 'long line');
   assert.deepEqual(went(was, now, '0', '1', '2'), ['1', '2', '3']);

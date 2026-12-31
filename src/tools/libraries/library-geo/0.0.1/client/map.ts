@@ -40,7 +40,7 @@ export interface MapAt {
   zoom: number;
 }
 
-/* A layer as a map draws it: what its features are called as elements (key, before the id of a feature), its colour,
+/* A layer as a map draws it: what its features are called as elements (key, before the id of a feature), its color,
    whether the features show their names, the features, and which of them are not what is looked for, by their ids. */
 export interface DrawnLayer {
   key: string;
@@ -132,7 +132,7 @@ export const MOST_ID = 64;
 export const NEAR = 8;
 
 /* the click that follows letting go is not one on what is under the pointer */
-/* where a point's name stands in its button: centred under what it is drawn as (label.ts) */
+/* where a point's name stands in its button: centered under what it is drawn as (label.ts) */
 export const nameStyle = (mark: GeoFeature['mark']): string => {
   const { x, y } = namePlace(mark);
   return `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;

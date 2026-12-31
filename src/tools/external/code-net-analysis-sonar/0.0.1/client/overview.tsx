@@ -10,7 +10,7 @@ import {
   percentSaid,
 } from '../format/report';
 import type { ComponentChildren, VNode } from 'preact';
-import { SEVERITY_MARK, fileColour, fileSaid, mostOf, outcomeOf, severityParts, stepsTo } from './parts';
+import { SEVERITY_MARK, fileColor, fileSaid, mostOf, outcomeOf, severityParts, stepsTo } from './parts';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { Bars, HeatMap, HeatScale, Pie, Trend } from './graph.tsx';
 import { RATED } from './overview';
@@ -53,7 +53,7 @@ const Panel = ({
   </section>
 );
 
-/* the heat map of the files with what it is coloured by, its scale and the folder it is within */
+/* the heat map of the files with what it is colored by, its scale and the folder it is within */
 export const FileMap = ({
   v,
   metric,
@@ -95,7 +95,7 @@ export const FileMap = ({
         ) : null}
         {fixed ? null : (
           <Dropdown
-            aria-label="Coloured by"
+            aria-label="Colored by"
             value={metric}
             onChange={event => {
               v.show({ metric: event.currentTarget.value as Metric });
@@ -114,7 +114,7 @@ export const FileMap = ({
       <HeatMap
         label={`Files by ${METRICS[metric].toLowerCase()}`}
         tree={tree}
-        colour={fileColour(metric, most)}
+        colour={fileColor(metric, most)}
         name={of => of.name}
         said={of => fileSaid(of, metric, isCovered)}
         pick={of => {

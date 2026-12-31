@@ -38,9 +38,9 @@ Open **Settings > Tools** and the row **Rust language**.
 
 ## Installing rust-analyzer
 
-Where rust-analyzer is not on the computer, the settings say so and offer **Download and install**. The text beside the button names what is downloaded: rust-analyzer, its version, its publisher the Rust project, its licence (MIT or Apache-2.0), its size and the host it comes from. Nothing is downloaded before you press the button.
+Where rust-analyzer is not on the computer, the settings say so and offer **Download and install**. The text beside the button names what is downloaded: rust-analyzer, its version, its publisher the Rust project, its license (MIT or Apache-2.0), its size and the host it comes from. Nothing is downloaded before you press the button.
 
-- The download shows how far it is, and **Cancel** stops it. A download that was cancelled or failed leaves nothing behind.
+- The download shows how far it is, and **Cancel** stops it. A download that was canceled or failed leaves nothing behind.
 - The file is held to the checksum its publisher gave. A file that differs is not installed.
 - It is installed in Plicea's own data folder, for Plicea alone: nothing on the PATH or elsewhere on the computer changes.
 - **Remove** takes it away again.

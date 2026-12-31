@@ -50,7 +50,7 @@ const TRIED = 50;
    alone, never inline and never evaluated; its styles from the program, inline ones and the fonts it keeps; pictures of
    its own, those it makes itself, and the tiles of a map, which come from the base layer a person chooses, their own
    tiles at any https address among them, so that an image of any https address is allowed (it runs nothing); its
-   storage over a WebSocket of its own address, and the signalling relays of a collaboration, which a person sets and
+   storage over a WebSocket of its own address, and the signaling relays of a collaboration, which a person sets and
    so are any wss: address. Nothing is embedded or posted elsewhere. A page frames the program's own pages (FRAMED), and
    the website of a website bookmark at any https address, which the bookmark's frame sandboxes: it runs at its own
    origin and reaches nothing of the page's. A script that a page was made to run against these rules is refused by the browser, which

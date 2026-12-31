@@ -1,17 +1,17 @@
-/* How a text of a drawing is written: its colour, its letters, and how wide and high it is in the page (research R14). */
-import { COLOUR_VALUE, DEFAULTS, type ScribblesAlign, type ScribblesWeight, type ScribblesWords } from '../../document';
+/* How a text of a drawing is written: its color, its letters, and how wide and high it is in the page (research R14). */
+import { COLOR_VALUE, DEFAULTS, type ScribblesAlign, type ScribblesWeight, type ScribblesWords } from '../../document';
 import type { Measure } from '../../format/geometry/erased';
 import { said } from '../../format/geometry/traced';
 import type { DeepReadonly } from '../../../../../../core/client/portal/tool/kit';
 import { nonEmpty } from '../../../../../../core/platform/present';
 
-/* the colours of the palette that are a colour the concept has under another name */
+/* the colors of the palette that are a color the concept has under another name */
 const NAMED: Record<string, string> = { ink: 'fg', grey: 'muted' };
 
-/* a colour as it is drawn: one of the palette in the colour the theme that shows has for it, or its value */
-export const colourOf = (colour: string | undefined): string => {
+/* a color as it is drawn: one of the palette in the color the theme that shows has for it, or its value */
+export const colorOf = (colour: string | undefined): string => {
   const name = colour ?? DEFAULTS.colour;
-  return COLOUR_VALUE.test(name) ? name : `var(--${NAMED[name] ?? name})`;
+  return COLOR_VALUE.test(name) ? name : `var(--${NAMED[name] ?? name})`;
 };
 
 /* how heavy the letters of a weight are */
@@ -29,7 +29,7 @@ const lettersOf = (words: DeepReadonly<ScribblesWords>): string =>
   `font-style:${words.italic ? 'italic' : 'normal'}`;
 
 /* What a text is written with, as the element that holds it says it: its font by its name, its alignment, its
-   letters and their colour, and the background of a memo that has one. */
+   letters and their color, and the background of a memo that has one. */
 export interface Written {
   'data-font': string;
   'data-align': string;
@@ -44,7 +44,7 @@ export const writtenAs = (
 ): Written => ({
   'data-font': words.font ?? DEFAULTS.font,
   'data-align': words.align ?? align,
-  style: `${lettersOf(words)};color:${colourOf(colour)}${back ? `;background:${back}` : ''}`,
+  style: `${lettersOf(words)};color:${colorOf(colour)}${back ? `;background:${back}` : ''}`,
 });
 
 /* What measures a text in the page (Measure): an element that is written as a text is drawn and that nobody sees says

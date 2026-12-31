@@ -1,7 +1,7 @@
 /* What a Jupyter notebook looks like (etalii.adp spec 123, FR-007, FR-020 to FR-026): a line with its kernel, language
    and version, the table of contents of its Markdown headings beside the column of its cells, and each cell with a
    gutter (its handle, its run count, and what collapses its input and outputs), its text, and under a code cell the
-   outputs its last run left. A chosen cell is marked in the accent's colour, the cell typed in has a frame, and a cell
+   outputs its last run left. A chosen cell is marked in the accent's color, the cell typed in has a frame, and a cell
    with a problem a red bar. Everything this draws is worked out in opened.ts (useNotebook). */
 import type { ComponentChildren, VNode } from 'preact';
 import { keyScope, LevelHead, SURFACE } from '../../../../../core/client/portal/tool/kit';

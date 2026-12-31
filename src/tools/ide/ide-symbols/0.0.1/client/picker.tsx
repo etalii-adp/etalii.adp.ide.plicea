@@ -16,9 +16,9 @@ const Categories = ({ groups }: { groups: readonly IconGroup[] }): VNode => (
 );
 
 /* The icon picker of an item: search, a choice of one category or domain, the icons that were found category by
-   category, the colours an icon is drawn in, and the way back to the icon of its kind. note is the line under the
-   icons: the icon the pointer is over, or the current one. colour is the colour its icon has now and ofKind the one of
-   its kind, which is said at that colour. */
+   category, the colors an icon is drawn in, and the way back to the icon of its kind. note is the line under the
+   icons: the icon the pointer is over, or the current one. color is the color its icon has now and ofKind the one of
+   its kind, which is said at that color. */
 export const IconPicker = ({
   name,
   kind,
@@ -117,8 +117,8 @@ export const IconPicker = ({
       {note}
     </div>
     <div class="msep"></div>
-    <div class="ip-colours" role="group" aria-label="Colour of the icon">
-      <span>Colour</span>
+    <div class="ip-colors" role="group" aria-label="Color of the icon">
+      <span>Color</span>
       {colours.map(one => {
         const label = capital(one) + (one === ofKind ? `, the default for ${kind}` : '');
         return (

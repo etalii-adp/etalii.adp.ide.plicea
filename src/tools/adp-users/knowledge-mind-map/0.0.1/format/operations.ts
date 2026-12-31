@@ -234,20 +234,20 @@ export function movedCopy(doc: DeepReadonly<MindMapDocument>, path: string, to: 
   return copy;
 }
 
-/* the colours the main branches get, by turns, which are the palette a person picks a node's colour from */
-export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'yellow'] as const;
-/* a colour that is a value and not one of the palette */
-export const COLOUR_VALUE = /^#[0-9a-f]{6}$/i;
-/* a colour as a style has it: one of the palette in the colour the theme that shows has for it, or its value */
-export const colourCss = (colour: string): string => (COLOUR_VALUE.test(colour) ? colour : `var(--${colour})`);
-/* The colour a node has without one of its own: a main branch its colour by turns, any other node the colour of the
+/* the colors the main branches get, by turns, which are the palette a person picks a node's color from */
+export const COLORS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'yellow'] as const;
+/* a color that is a value and not one of the palette */
+export const COLOR_VALUE = /^#[0-9a-f]{6}$/i;
+/* a color as a style has it: one of the palette in the color the theme that shows has for it, or its value */
+export const colorCss = (colour: string): string => (COLOR_VALUE.test(colour) ? colour : `var(--${colour})`);
+/* The color a node has without one of its own: a main branch its color by turns, any other node the color of the
    node it is under. The central topic has none. */
 export function inherited(doc: DeepReadonly<MindMapDocument>, path: string): string {
   const places = path.split('.').slice(1).map(Number);
   if (!places.length) {
     return '';
   }
-  let colour: string = nth(COLOURS, nth(places, 0) % COLOURS.length);
+  let colour: string = nth(COLORS, nth(places, 0) % COLORS.length);
   let node: DeepReadonly<MindNode> | undefined = doc.root;
   for (const [depth, place] of places.entries()) {
     node = node?.children?.[place];
@@ -298,8 +298,8 @@ export function setMapMode(doc: MindMapDocument, mode: TextMode): void {
 
 /* ---- notes --------------------------------------------------------------------------------------------------------- */
 
-/* the colours a note can have, the first the one a new note gets, as a note on a canvas has them */
-export const NOTE_COLOURS = ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'] as const;
+/* the colors a note can have, the first the one a new note gets, as a note on a canvas has them */
+export const NOTE_COLORS = ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'] as const;
 /* how small and how large a note can be, how large a new one is, and how long its text, as a note on a canvas */
 export const NOTE_SIZE = { least: { width: 120, height: 72 }, most: 1200, fresh: { width: 220, height: 150 } } as const;
 export const NOTE_LONGEST = 20000;
@@ -332,7 +332,7 @@ export function addNote(
   doc.notes.push({
     id,
     text: made.text ?? '',
-    colour: made.colour ?? NOTE_COLOURS[0],
+    colour: made.colour ?? NOTE_COLORS[0],
     x: Math.round(at.x),
     y: Math.round(at.y),
     ...noteSized(made.width ?? NOTE_SIZE.fresh.width, made.height ?? NOTE_SIZE.fresh.height),
@@ -341,7 +341,7 @@ export function addNote(
   });
   return id;
 }
-/* changes what is given of a note: its text, colour, place or size */
+/* changes what is given of a note: its text, color, place or size */
 export function changeNote(
   doc: MindMapDocument,
   id: string,

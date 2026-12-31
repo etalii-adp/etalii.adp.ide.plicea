@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { hit } from '../../dom';
 import { keyScope } from '../../keys';
 import { ico } from '../../symbols';
-import { iconColour } from '../kinds';
+import { iconColor } from '../kinds';
 import { disk, repositoryOf } from '../model';
 import type { Item } from '../types';
 import { Figure } from '../../tool/presence.tsx';
@@ -59,7 +59,7 @@ const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; 
       }}
     >
       <span class={'tw' + (open ? ' open' : '')}>{has ? ico('chev') : ''}</span>
-      {ico(icon, 'c-' + iconColour(item))}
+      {ico(icon, 'c-' + iconColor(item))}
       {naming ? (
         /* a key typed in the name is no key for the tree */
         <input

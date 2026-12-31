@@ -157,7 +157,7 @@ const placesSaid = (units: readonly Unit[]): string =>
 /** The calls that work on the diagram of an item, with what reads its source now (calls.ts). */
 export function arrangingCalls(
   language: DependenciesLanguage,
-  analysed: (host: ToolServiceHost) => Promise<Analysis>,
+  analyzed: (host: ToolServiceHost) => Promise<Analysis>,
 ): ToolCalls {
   const read_places: ToolCall<Shown, Unit[]> = {
     title: `Say where the cards of the ${language.name} diagram stand`,
@@ -262,7 +262,7 @@ export function arrangingCalls(
     arguments: { type: 'object', properties: {} },
     run: async (_, host) => {
       const { address, document } = await keptOf(host, language);
-      const now = readAgain(document, language.id, await analysed(host), new Date().toISOString().slice(0, 10), one => {
+      const now = readAgain(document, language.id, await analyzed(host), new Date().toISOString().slice(0, 10), one => {
         return new Set(cardsOf(one).keys());
       });
       if (now !== document) {

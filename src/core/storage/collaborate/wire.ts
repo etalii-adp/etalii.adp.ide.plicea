@@ -14,7 +14,7 @@ export const DEFAULT_STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudfla
 export interface Connecting {
   /* public Nostr relays, by their addresses; none: Trystero's own list */
   relays?: readonly string[];
-  /* a signalling relay of one's own (Trystero's ws-relay), which takes the place of the Nostr relays */
+  /* a signaling relay of one's own (Trystero's ws-relay), which takes the place of the Nostr relays */
   ownRelays?: readonly string[];
   stun: readonly string[];
   turn?: { urls: string; username?: string; credential?: string };
@@ -61,7 +61,7 @@ export function roomConfig(
 }
 
 /* A relay of one's own that an address names, as a test or a program on one network names one: the pages then meet
-   there and not on the public relays, with no STUN server, as on one network (research R11). The signalling relays a
+   there and not on the public relays, with no STUN server, as on one network (research R11). The signaling relays a
    host uses otherwise travel in its links, so that its guests meet it there. */
 export const RELAY_PARAMETER = 'collaborate-relay';
 export const RELAYS_PARAMETER = 'collaborate-relays';
@@ -110,7 +110,7 @@ export function connectingFor(search: string, person?: Collaborating, deployed?:
       : {}),
   };
 }
-/* The address of the shared view a host's links open: with the relay of its own, or the signalling relays, that it
+/* The address of the shared view a host's links open: with the relay of its own, or the signaling relays, that it
    connects with, which its guests need to meet it. Its STUN and TURN servers stay its own: a guest uses its own. */
 export function sharedViewFor(view: string, connecting: Connecting): string {
   const url = new URL(view);

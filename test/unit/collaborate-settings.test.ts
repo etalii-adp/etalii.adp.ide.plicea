@@ -1,5 +1,5 @@
 /* How a collaboration connects (spec 102, T025, FR-044, research R11): a relay of one's own that the page's address
-   names first, then what the person set, then what the deployment set, then the defaults; the signalling relays go
+   names first, then what the person set, then what the deployment set, then the defaults; the signaling relays go
    into the links, so that the guests meet the host there, and the STUN and TURN servers do not. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -36,7 +36,7 @@ test("a relay of one's own that the address names takes the place of everything"
   assert.deepEqual(own, { ownRelays: ['ws://127.0.0.1:4000'], stun: [] });
 });
 
-test('a link carries the signalling relays of its host, and its guest connects through them', () => {
+test('a link carries the signaling relays of its host, and its guest connects through them', () => {
   const view = sharedViewFor(VIEW, connectingFor('', { relays: ['wss://a.example', 'wss://b.example'] }));
   assert.equal(new URL(view).searchParams.get('collaborate-relays'), 'wss://a.example,wss://b.example');
   assert.deepEqual(connectingOf(new URL(view).search), {

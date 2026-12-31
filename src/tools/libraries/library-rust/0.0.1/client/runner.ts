@@ -4,10 +4,10 @@
    and ends, are library-code-runs'. */
 import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { doingOf, runRecord, type RunState } from '../../../library-code-runs/0.0.1/client/public';
-import type { Profile } from '../calls';
+import type { Profile } from '../service/calls/calls';
 import { runOf as countsOf, type BuildDiagnostic, type TestRun } from '../results';
-import { EXITED } from '../calls/results';
-import { programOutput } from '../calls/cargo';
+import { EXITED } from '../service/calls/results';
+import { programOutput } from '../service/calls/cargo';
 
 /** What is done to an item now. */
 export type Doing = 'build' | 'check' | 'test' | 'run';

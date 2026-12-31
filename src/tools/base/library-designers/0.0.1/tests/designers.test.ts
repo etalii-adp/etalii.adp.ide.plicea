@@ -20,7 +20,7 @@ test('a form is held to the kinds of its settings, and each value to what its co
   const found = async (document: unknown): Promise<readonly unknown[]> => formChecks({ text: '', document });
   assert.deepEqual(await found(form(...fields)), []);
   assert.equal((await found(form(['Streams', 'tog', 'yes']))).length, 1);
-  assert.equal((await found(form(['Colour', 'rainbow', 'red']))).length, 1);
+  assert.equal((await found(form(['Color', 'rainbow', 'red']))).length, 1);
   assert.deepEqual(await found(form(['Prompt', 'ref', 'Triage'])), [
     'sections[0][1][0] is not a reference: a label, "ref", a name and an id',
   ]);

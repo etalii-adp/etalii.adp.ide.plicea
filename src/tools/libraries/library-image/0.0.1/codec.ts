@@ -21,7 +21,7 @@ export const MOST_PIXELS = 50_000_000;
 
 /* ---- reading ---- */
 
-/* the pixels of a PNG file, whatever its colours are kept as */
+/* the pixels of a PNG file, whatever its colors are kept as */
 function pngPixels(bytes: Uint8Array): Pixels {
   const { width, height, data, depth, channels, palette, transparency }: DecodedPng = decodePng(bytes);
   const made = newPixels(width, height);
@@ -33,7 +33,7 @@ function pngPixels(bytes: Uint8Array): Pixels {
       : depth === 8
         ? nth(data, y * row + x)
         : (nth(data, y * row + ((x * depth) >> 3)) >> (8 - depth - ((x * depth) & 7))) & most;
-  const coloured = channels > 2;
+  const colored = channels > 2;
   const shows = channels === 2 || channels === 4;
   for (let y = 0, to = 0; y < height; y++) {
     for (let x = 0; x < width; x++, to += 4) {
@@ -47,16 +47,16 @@ function pngPixels(bytes: Uint8Array): Pixels {
         made.data[to + 3] = covers;
         continue;
       }
-      const second = coloured ? sample(y, at + 1) : first;
-      const third = coloured ? sample(y, at + 2) : first;
+      const second = colored ? sample(y, at + 1) : first;
+      const third = colored ? sample(y, at + 2) : first;
       made.data[to] = (first * 255) / most;
       made.data[to + 1] = (second * 255) / most;
       made.data[to + 2] = (third * 255) / most;
-      /* one colour of a picture without a share of its own for it may be the one that shows through */
+      /* one color of a picture without a share of its own for it may be the one that shows through */
       const through =
         transparency?.length &&
         first === transparency[0] &&
-        (!coloured || (second === transparency[1] && third === transparency[2]));
+        (!colored || (second === transparency[1] && third === transparency[2]));
       made.data[to + 3] = shows ? (sample(y, at + channels - 1) * 255) / most : through ? 0 : 255;
     }
   }
@@ -175,7 +175,7 @@ export function jpegOf(of: Pixels, quality = QUALITY, comments: readonly string[
 }
 
 /** A picture as a file of a format. JPEG and BMP keep nothing of what shows through, which is white in them; a GIF file has
-    256 colours at most and is a still picture. */
+    256 colors at most and is a still picture. */
 export function encoded(of: Pixels, format: ImageFormat): Uint8Array {
   switch (format) {
     case 'png':

@@ -7,7 +7,7 @@
 
    A property is named as it is; name, id and geometry (Point, LineString or Polygon) are properties as well.
    within() keeps what is inside the area of that name, and near() what is no further from the feature of that name
-   than so many kilometres. Its grammar is written for Lark and read by @etalii/lark (lark.ts). */
+   than so many kilometers. Its grammar is written for Lark and read by @etalii/lark (lark.ts). */
 import type { Tree } from '@etalii/lark';
 import type { DeepReadonly } from '../../../../../core/platform/shapes';
 import type { GeoFeature, GeoValue } from '../../../../libraries/library-geo/0.0.1/public';

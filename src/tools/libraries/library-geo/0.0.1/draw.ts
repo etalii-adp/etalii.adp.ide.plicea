@@ -79,7 +79,7 @@ export function movedPlace(place: Readonly<Position>, dx: number, dy: number, zo
   const [longitude, latitude] = toPlace(on.x + dx, on.y + dy, zoom);
   return [round(longitude), round(latitude)];
 }
-/* a place to seven decimals, which is about a centimetre, so that what is kept stays short */
+/* a place to seven decimals, which is about a centimeter, so that what is kept stays short */
 export const round = (degrees: number): number => Math.round(degrees * 1e7) / 1e7;
 export const rounded = (place: Readonly<Position>): Position => [round(place[0]), round(place[1])];
 

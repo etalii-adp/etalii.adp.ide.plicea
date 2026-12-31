@@ -12,7 +12,7 @@ import { drawingOf } from './goal-icons';
 export const GoalIcon = ({ goal }: { goal: number }): VNode => (
   <svg class="sdg-goal" viewBox="0 0 16 16" aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawingOf(goal) }} />
 );
-/** What is of each direction, as a line in their colours. */
+/** What is of each direction, as a line in their colors. */
 export const Share = ({ sum }: { sum: Sum }): VNode => (
   <u class="sdg-share">
     {DIRECTIONS.filter(one => sum.of[one]).map(one => (

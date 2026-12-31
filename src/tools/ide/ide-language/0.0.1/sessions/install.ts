@@ -37,7 +37,7 @@ export interface Installable {
   readonly name: string;
   readonly publisher: string;
   readonly version: string;
-  readonly licence: string;
+  readonly license: string;
   /* where a person finds it to install it themselves */
   readonly from: string;
   readonly systems: Partial<Record<InstallSystem, InstallFile>>;
@@ -64,7 +64,7 @@ const hex = (bytes: ArrayBuffer): string =>
   [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 
 /* reads what an address answers, telling how far it is; refused where it answers no file, more than it should, or the
-   person cancelled */
+   person canceled */
 async function downloaded(io: ToolCallIo, file: InstallFile, told: ToolFetching): Promise<Uint8Array> {
   if (!file.address.startsWith('https://')) {
     throw new Error(`${file.address} is no https address.`);
@@ -125,7 +125,7 @@ export async function installed(
     bytes = await downloaded(io, file, told);
   } catch (error) {
     if (told.signal.aborted) {
-      throw new Error(`The download of ${installable.name} was cancelled.`, { cause: error });
+      throw new Error(`The download of ${installable.name} was canceled.`, { cause: error });
     }
     throw new Error(
       `${installable.name} could not be downloaded: ${error instanceof Error ? error.message : String(error)}`,
@@ -147,7 +147,7 @@ export async function installed(
   }
   const files = unpacked(bytes, file.unpack, file.program, file.runs);
   if (told.signal.aborted) {
-    throw new Error(`The download of ${installable.name} was cancelled.`);
+    throw new Error(`The download of ${installable.name} was canceled.`);
   }
   const folder = await told.put(installFolder(installable), files);
   const separator = programs.includes('\\') || folder.includes('\\') ? '\\' : '/';
@@ -155,7 +155,7 @@ export async function installed(
 }
 
 /** Why a program is not there, as an error that offers to download and install it where its publisher has a file for
-    this system: the message names the program, its publisher, version, licence and size. */
+    this system: the message names the program, its publisher, version, license and size. */
 export function installOffer(
   why: string,
   installable: Installable,
@@ -169,7 +169,7 @@ export function installOffer(
     );
   }
   return new ToolFetchable(
-    `${why} Plicea can download ${installable.name} ${installable.version} by ${installable.publisher} (${installable.licence}${file.bytes === undefined ? '' : `, ${sizeSaid(file.bytes)}`}) from ${new URL(file.address).host} and install it for Plicea alone${file.sha256 || file.sha512 ? '' : '; its publisher gives no checksum to hold the download to'}.`,
+    `${why} Plicea can download ${installable.name} ${installable.version} by ${installable.publisher} (${installable.license}${file.bytes === undefined ? '' : `, ${sizeSaid(file.bytes)}`}) from ${new URL(file.address).host} and install it for Plicea alone${file.sha256 || file.sha512 ? '' : '; its publisher gives no checksum to hold the download to'}.`,
     {
       label: 'Download and install',
       run: told => {

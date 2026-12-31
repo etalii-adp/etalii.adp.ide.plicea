@@ -22,7 +22,7 @@ const remove = folder => {
   }
 };
 
-if (!process.env.ADP_TEST_TEMP) {
+if (!process.env.PLICEA_TEST_TEMP) {
   const system = tmpdir();
   for (const name of readdirSync(system)) {
     if (!name.startsWith(PREFIX)) {
@@ -38,7 +38,7 @@ if (!process.env.ADP_TEST_TEMP) {
     }
   }
   const folder = mkdtempSync(join(system, PREFIX));
-  Object.assign(process.env, { ADP_TEST_TEMP: folder, TMPDIR: folder, TEMP: folder, TMP: folder });
+  Object.assign(process.env, { PLICEA_TEST_TEMP: folder, TMPDIR: folder, TEMP: folder, TMP: folder });
   process.on('exit', () => {
     remove(folder);
   });

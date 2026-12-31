@@ -1,4 +1,4 @@
-/* What the Agent behavior modelling diagram offers the agent (service/agent/agent.ts), Link (service/items/items.ts)
+/* What the Agent behavior modeling diagram offers the agent (service/agent/agent.ts), Link (service/items/items.ts)
    and the Problems (service/checks/checks.ts): the model in words, the functions that change it as the diagram's own
    edits do, each answering a new text and refusing a mistake in words before anything changes; its nodes as Link lists
    them, with the id a linked one shares kept on the file's line of links; and what is found wrong with the file, at

@@ -1,10 +1,10 @@
 /* What identifies a document that is an .adp of its own (project-format.md, section 11): the lines of comment before
-   its first key, its id, its name, its kind and, where they were chosen, its icon and the colour of its icon. It is
+   its first key, its id, its name, its kind and, where they were chosen, its icon and the color of its icon. It is
    the same for every kind that is kept that way, and is read and written here once. Nothing here reads a disk. */
 import type { Node } from 'yaml';
 import type { DocumentIdentity } from '../platform/adp-file';
 import { headerOf } from './pairs-of';
-import { iconColour, text } from './settings';
+import { iconColor, text } from './settings';
 import { quoted, word } from './write-settings';
 
 /* the keys that identify a document, in the order they are written */
@@ -22,7 +22,7 @@ export function identityOf(keys: Map<string, Node | null>, source: string): Docu
     identity.icon = text(keys.get('icon'), 'icon');
   }
   if (keys.has('colour')) {
-    identity.colour = iconColour(keys.get('colour'), 'colour');
+    identity.colour = iconColor(keys.get('colour'), 'colour');
   }
   return identity;
 }

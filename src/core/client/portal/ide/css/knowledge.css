@@ -24,7 +24,7 @@
   text-align: left;
   white-space: nowrap;
 }
-/* the colour of an element is that of its frame; what it says is as readable as anything */
+/* the color of an element is that of its frame; what it says is as readable as anything */
 .kn > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -70,7 +70,7 @@
   margin: 0;
 }
 /* The link icon after the name of an element that is linked (ide-links, client/label.tsx), and in a relation of a
-   table: small, in the colour of links, and pressed without starting a drag. Its class is said twice so that what a
+   table: small, in the color of links, and pressed without starting a drag. Its class is said twice so that what a
    tool says of the text in a name (.kn > span) does not reach it. */
 .ilk.ilk {
   flex: none;

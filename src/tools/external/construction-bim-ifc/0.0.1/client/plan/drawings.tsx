@@ -1,5 +1,5 @@
 /* The small drawings of what a building is made of, as the Toolbox and the rows at the left show them: 18 by 18, in
-   strokes of the text's own colour. */
+   strokes of the text's own color. */
 import type { VNode } from 'preact';
 import { DASHED, PATHS } from './drawings';
 

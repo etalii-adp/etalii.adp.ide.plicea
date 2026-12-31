@@ -2,7 +2,7 @@
 import { type Point, TAU, along, angleOf, anglesFor, isLinear, ringOnBond, sideOf } from './layout';
 import { present } from '../../../../../core/platform/present';
 import type { Atom, Molecule } from './model';
-import { neighboursOf, ringsOf } from './chemistry';
+import { neighborsOf, ringsOf } from './chemistry';
 
 /** The places of a regular ring of size atoms that has one atom at a point and lies in a direction from it. */
 export function ringFromAtom(at: Point, direction: number, size: number, length: number): Point[] {
@@ -11,7 +11,7 @@ export function ringFromAtom(at: Point, direction: number, size: number, length:
   const start = angleOf(centre, at);
   return Array.from({ length: size }, (_, k) => along(centre, start + (k * TAU) / size, radius));
 }
-/** The places of a regular ring of size atoms around a centre, its lowest bond level, as a ring is drawn alone. */
+/** The places of a regular ring of size atoms around a center, its lowest bond level, as a ring is drawn alone. */
 export function ringAround(centre: Point, size: number, length: number): Point[] {
   const radius = length / (2 * Math.sin(Math.PI / size));
   /* the first atom at the bottom left, so that the bond at the bottom is level */
@@ -91,7 +91,7 @@ function systemLayout(rings: readonly string[][], length: number): Map<string, P
           sideOf(
             a,
             b,
-            nearestCentreOf(rings, present(ring[0], 'ring[0]'), present(ring[1], 'ring[1]'), placed) ?? centroid,
+            nearestCenterOf(rings, present(ring[0], 'ring[0]'), present(ring[1], 'ring[1]'), placed) ?? centroid,
           ),
         ) || 1;
       const points = ringOnBond(a, b, size, side);
@@ -115,8 +115,8 @@ function systemLayout(rings: readonly string[][], length: number): Map<string, P
   }
   return placed;
 }
-/* the centre of the ring laid out already that holds both atoms of a bond, where one does */
-function nearestCentreOf(
+/* the center of the ring laid out already that holds both atoms of a bond, where one does */
+function nearestCenterOf(
   rings: readonly string[][],
   a: string,
   b: string,
@@ -144,7 +144,7 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
   }
   const byId = new Map(molecule.atoms.map(atom => [atom.id, atom]));
   const placed = new Set(molecule.atoms.filter(atom => !atom.unplaced).map(atom => atom.id));
-  const neighbours = neighboursOf(molecule);
+  const neighbours = neighborsOf(molecule);
   const rings = ringsOf(molecule);
   const systems = ringSystemsOf(rings);
   const systemOf = new Map<string, string[][]>();
@@ -223,9 +223,9 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
       }
       const at = pointOf(id);
       const occupied = around.filter(one => placed.has(one)).map(pointOf);
-      const firstNeighbour = around.find(one => placed.has(one));
-      const before = firstNeighbour
-        ? (neighbours.get(firstNeighbour) ?? []).find(one => one !== id && placed.has(one))
+      const firstNeighbor = around.find(one => placed.has(one));
+      const before = firstNeighbor
+        ? (neighbours.get(firstNeighbor) ?? []).find(one => one !== id && placed.has(one))
         : undefined;
       const angles = anglesFor(at, occupied, free.length, {
         linear: isLinear(molecule, id),
@@ -285,7 +285,7 @@ export function laidOutAgain(molecule: Molecule, length: number): void {
 /** The direction in which a new bond leaves an atom: where it has the most room, zigzagging from a chain. */
 export function sproutAngle(molecule: Molecule, atom: Atom): number {
   const byId = new Map(molecule.atoms.map(one => [one.id, one]));
-  const neighbours = neighboursOf(molecule);
+  const neighbours = neighborsOf(molecule);
   const around = (neighbours.get(atom.id) ?? []).map(id => present(byId.get(id), 'byId.get(id)')).filter(Boolean);
   const before =
     around.length === 1

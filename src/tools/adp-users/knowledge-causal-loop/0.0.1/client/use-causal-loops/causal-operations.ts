@@ -104,7 +104,7 @@ export function makeCausalOperations(
       }
       return [
         {
-          label: 'Raises it (+)',
+          label: 'Raises It (+)',
           checked: link.sign === '+',
           disabled: no,
           action: () => {
@@ -115,7 +115,7 @@ export function makeCausalOperations(
           },
         },
         {
-          label: 'Lowers it (−)',
+          label: 'Lowers It (−)',
           checked: link.sign === '-',
           disabled: no,
           action: () => {
@@ -126,7 +126,7 @@ export function makeCausalOperations(
           },
         },
         {
-          label: 'Comes late',
+          label: 'Comes Late',
           checked: !!link.delay,
           disabled: no,
           action: () => {
@@ -137,7 +137,7 @@ export function makeCausalOperations(
           },
         },
         {
-          label: 'Flip curve',
+          label: 'Flip Curve',
           icon: 'line-curve',
           checked: !!link.flipped,
           disabled: no,
@@ -146,7 +146,7 @@ export function makeCausalOperations(
           },
         },
         {
-          label: 'Invert direction',
+          label: 'Invert Direction',
           icon: 'relation',
           disabled: no ?? unturnable(doc, at),
           action: () => {
@@ -154,7 +154,7 @@ export function makeCausalOperations(
           },
         },
         {
-          label: 'Invert polarity',
+          label: 'Invert Polarity',
           disabled: no,
           action: () => {
             run(d => invertSign(d, at));
@@ -201,7 +201,7 @@ export function makeCausalOperations(
             },
           })),
         },
-        { label: 'Runs through', submenu: runsThrough(at) },
+        { label: 'Runs Through', submenu: runsThrough(at) },
         /* linked with an item of another document (ide-links): by its id, or by its place where it has none yet */
         host.links.entry(item, loop.id ?? `@o.${at}`, no),
         '-',

@@ -324,6 +324,6 @@ export const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [0, 1],
 };
 
-export const colourOf = (state: CascadingState): string => `var(--${STATES[state].colour})`;
+export const colorOf = (state: CascadingState): string => `var(--${STATES[state].colour})`;
 
 export const GREEN: Cascaded = { state: 'green', inputs: 0, red: 0 };

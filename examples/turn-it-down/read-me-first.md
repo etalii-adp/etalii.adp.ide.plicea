@@ -9,7 +9,7 @@ Every hour is wrong for somebody. That is what makes it a wicked problem: there 
 The area **The square at night** holds four documents, in the order the video opens them.
 
 - **What people say**: a mind map with the words of everyone who has a say, before anybody proposes anything.
-- **How late, how loud**: a Tension Graph. The six values lie on a wheel, and everyone who wants something of them stands around it. Drag the knob of **Closing time** and watch who is left out: the number in the middle says how many. Choose **Let It Move** and everybody pulls at once; it does not come to rest. The noise in the street has no knob, because nobody sets it: it follows from the music, the stewards and the way people leave.
+- **How late, how loud**: a Tension graph. The six values lie on a wheel, and everyone who wants something of them stands around it. Drag the knob of **Closing time** and watch who is left out: the number in the middle says how many. Choose **Let It Move** and everybody pulls at once; it does not come to rest. The noise in the street has no knob, because nobody sets it: it follows from the music, the stewards and the way people leave.
 - **Why it comes back**: a causal loop diagram of last year, when the city closed the square early and it got worse. Everyone left at once.
 - **Six weeks**: a timeline of the attempt, with the day on which to look again.
 

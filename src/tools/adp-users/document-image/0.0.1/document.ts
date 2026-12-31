@@ -27,7 +27,7 @@ export interface Mark {
   colour: string;
   /* how thick its line is; none for a text */
   line?: number;
-  /* a box or an oval that is filled with its colour, as to cover what is under it */
+  /* a box or an oval that is filled with its color, as to cover what is under it */
   filled?: boolean;
   /* what a text says, and how high its letters are */
   text?: string;
@@ -48,7 +48,7 @@ export const TURNS: readonly Turn[] = [0, 90, 180, 270];
 export type Effect = 'none' | 'greyscale' | 'sepia' | 'negative';
 export const EFFECTS: readonly Effect[] = ['none', 'greyscale', 'sepia', 'negative'];
 
-/* how the colours of the picture are changed, each from -100 to 100, where 0 is as they are */
+/* how the colors of the picture are changed, each from -100 to 100, where 0 is as they are */
 export interface Adjusted {
   brightness: number;
   contrast: number;

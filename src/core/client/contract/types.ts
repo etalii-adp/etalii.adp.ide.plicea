@@ -123,9 +123,9 @@ export interface PropMany {
   remove: (value: string) => void;
   lock?: boolean;
 }
-/* One of a palette, each shown in its colour: what is kept, what it is called, and the colour as a style has it.
+/* One of a palette, each shown in its color: what is kept, what it is called, and the color as a style has it.
    swatch is the one that is picked; one that is none of them picks none. A palette of several things that do not
-   have the same colour (differs) picks none and says that they differ. */
+   have the same color (differs) picks none and says that they differ. */
 export type Swatch = readonly [value: string, label: string, css: string];
 export interface PropSwatches {
   swatch: string;
@@ -199,7 +199,7 @@ export interface PropSheet {
   groups: Array<PropGroup | Falsy>;
 }
 
-/* something that can be added, or a way to work: an icon in a colour, with square a small square of that colour, as
+/* something that can be added, or a way to work: an icon in a color, with square a small square of that color, as
    the steps of a diagram have, or a drawing of its own, as a primitive of a drawing has; key is the key that chooses
    a way */
 /* A setting of a tool, which the Settings dialog shows at every level and the tool reads as what holds

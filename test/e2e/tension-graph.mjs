@@ -1,7 +1,7 @@
-/* The Tension Graph in the online version of Plicea, on the example of Atlas: a value is decided by dragging its knob
+/* The Tension graph in the online version of Plicea, on the example of Atlas: a value is decided by dragging its knob
    and taken back with undo, a party dragged to a value wishes something of it, a value comes from the Toolbox, what is
    let go moves without changing the document until it is kept, an attempt is kept and looked at; and two people work on
-   one graph at the same time (spec 102), through the tests' signalling relay on the loopback.
+   one graph at the same time (spec 102), through the tests' signaling relay on the loopback.
    node test/e2e/tension-graph.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';

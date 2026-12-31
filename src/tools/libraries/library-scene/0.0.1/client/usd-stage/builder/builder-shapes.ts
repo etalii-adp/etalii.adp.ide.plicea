@@ -205,7 +205,7 @@ export abstract class ShapeBuilder {
     geometry.computeVertexNormals();
     return geometry;
   }
-  /* how a prim looks: the material it is bound to, read as UsdPreviewSurface, else its display colour, else grey */
+  /* how a prim looks: the material it is bound to, read as UsdPreviewSurface, else its display color, else gray */
   private material(layer: UsdLayer, prim: UsdPrim, folder: string): Three.Material {
     const { THREE } = this.kit;
     const material = new THREE.MeshStandardMaterial({ color: 0xb4b8c0, roughness: 0.6, metalness: 0 });
@@ -250,7 +250,7 @@ export abstract class ShapeBuilder {
       material.transparent = true;
       material.opacity = shows;
     }
-    /* a picture for its colour: the UsdUVTexture its diffuseColor is connected to */
+    /* a picture for its color: the UsdUVTexture its diffuseColor is connected to */
     const from = input('diffuseColor')?.targets?.[0]?.split('.')[0];
     const file = assetsOf(propertyOf(layer.byPath.get(from ?? '') ?? shader, 'inputs:file')?.value)[0]?.asset;
     if (from && file && !leavesProject(file)) {

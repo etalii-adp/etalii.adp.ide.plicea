@@ -1,6 +1,6 @@
 /* What a Sankey diagram draws inside the document area beside what the tools of knowledge management share
-   (ide/css/knowledge.css): a node is a bar in its colour with its name, value and note beside it, before the bar in the
-   first column and after it elsewhere; a flow is a see-through band in its colour, so that bands that cross both show,
+   (ide/css/knowledge.css): a node is a bar in its color with its name, value and note beside it, before the bar in the
+   first column and after it elsewhere; a flow is a see-through band in its color, so that bands that cross both show,
    and the bars at its ends stay the strongest mark. */
 .sankey > svg path.sankey-band {
   stroke: none;

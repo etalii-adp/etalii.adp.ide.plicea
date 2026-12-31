@@ -1,7 +1,7 @@
 /* Downloading and installing a program (install.ts, unpack.ts, etalii.adp spec 126 contracts/installable.md), against
    a file server of the test on the loopback and the folder of programs the service writes (tool-programs.ts): a good
    archive of each kind ends as its folder with the program in it; a wrong SHA-256, an address that refuses, a size
-   that is another, a cancelled download and an archive with an entry that leaves the folder or a link each leave
+   that is another, a canceled download and an archive with an entry that leaves the folder or a link each leave
    nothing behind and are refused with a sentence; how far it is, is told; and Remove takes the folder away. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -94,7 +94,7 @@ function zip(entries: readonly Entry[], deflate = true): Uint8Array {
 
 const GOOD: readonly Entry[] = [
   { path: 'sample/bin/sample', text: '#!/bin/sh\necho sample 1.2.3\n', mode: 0o755 },
-  { path: 'sample/LICENSE', text: 'A licence.' },
+  { path: 'sample/LICENSE', text: 'A license.' },
 ];
 const ARCHIVES: Readonly<Record<string, Uint8Array>> = {
   'good.zip': zip(GOOD),
@@ -107,7 +107,7 @@ const ARCHIVES: Readonly<Record<string, Uint8Array>> = {
   'absolute.tar.gz': pako.gzip(tar([...GOOD, { path: '/etc/outside', text: 'x' }])),
   'link.tar.gz': pako.gzip(tar([...GOOD, { path: 'sample/link', text: '/etc/passwd', link: true }])),
   'link.zip': zip([...GOOD, { path: 'sample/link', text: '/etc/passwd', link: true }]),
-  'none.zip': zip([{ path: 'sample/LICENSE', text: 'A licence.' }]),
+  'none.zip': zip([{ path: 'sample/LICENSE', text: 'A license.' }]),
   'broken.zip': bytesOf('this is no archive at all'),
   'slow.zip': zip(GOOD),
 };
@@ -164,7 +164,7 @@ const installableOf = (name: string, file?: InstallFile): Installable => ({
   name,
   publisher: 'Sample Works',
   version: '1.2.3',
-  licence: 'MIT',
+  license: 'MIT',
   from: 'https://sample.test/install',
   systems: file ? { 'linux-x64': file } : {},
 });
@@ -197,7 +197,7 @@ test('a good archive of each kind ends as its folder, with the program in it', a
       assert.ok(statSync(program).mode & 0o100, `${name}: the program can be run`);
     }
     if (unpack !== 'gz') {
-      assert.equal(readFileSync(join(folder, 'sample', 'LICENSE'), 'utf8'), 'A licence.', name);
+      assert.equal(readFileSync(join(folder, 'sample', 'LICENSE'), 'utf8'), 'A license.', name);
     }
     /* how far it is was told, from nothing to all of it */
     assert.deepEqual(told[0], [0, ARCHIVES[name]?.length], name);
@@ -239,7 +239,7 @@ test('what fails leaves nothing behind, and is refused with a sentence', async (
   assert.equal(existsSync(join(programs, '..', 'outside')), false);
 });
 
-test('a download the person cancels is refused as cancelled, and leaves nothing', async () => {
+test('a download the person cancels is refused as canceled, and leaves nothing', async () => {
   const before = left();
   const ending = new AbortController();
   const { told, telling } = tellingOf(ending.signal);
@@ -250,7 +250,7 @@ test('a download the person cancels is refused as cancelled, and leaves nothing'
   }
   assert.ok(told.length >= 2, 'some of it came');
   ending.abort();
-  await assert.rejects(running, /The download of slow was cancelled\./);
+  await assert.rejects(running, /The download of slow was canceled\./);
   assert.deepEqual(left(), before);
 });
 
@@ -270,7 +270,7 @@ test('the folder of programs takes plain names alone, and Remove takes a program
   assert.equal(existsSync(programs), true);
 });
 
-test('what is offered names the program, its publisher, version, licence and size; a system without a file is told where to get it', () => {
+test('what is offered names the program, its publisher, version, license and size; a system without a file is told where to get it', () => {
   const tool = { named: { label: 'Sample' } };
   const host = (platform: string, network = true): ToolFoundHost =>
     standIn<ToolFoundHost>({

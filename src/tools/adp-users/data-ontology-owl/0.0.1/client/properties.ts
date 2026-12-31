@@ -40,7 +40,7 @@ import {
 } from '../format/ontology-parts';
 import { headerSubject, removeTriple, setCharacteristic, setHeader, setLinked } from '../format/edit';
 import { localOf, removeEntity, renameEntity, setAnnotation, type Editing } from '../format/entities';
-import { HEADER, COLOUR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
+import { HEADER, COLOR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
 import { remade } from './operations';
 import { partsOfEdge, tripleOfEdge } from './layout';
 import { present, nonEmpty } from '../../../../../core/platform/present';
@@ -174,7 +174,7 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
   ];
   return {
     icon: 'graph',
-    colour: COLOUR_OF[sort],
+    colour: COLOR_OF[sort],
     title: shownName(ontology, value),
     subtitle: SORT_NAMES[sort][0],
     groups,

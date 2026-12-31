@@ -9,7 +9,7 @@ import type { Workspace } from './shared';
 import { join, resolve } from 'node:path';
 import type { Opened } from './faces';
 import { textOrder } from '../../../platform/texts/order';
-import { levelledValueRefused, locationsIn, notSettableWhy, settableAt } from '../../../storage/rules';
+import { leveledValueRefused, locationsIn, notSettableWhy, settableAt } from '../../../storage/rules';
 import type { AgentLevel } from '../../../storage/rules/names-and-paths';
 import { Refused } from '../../../storage/backend';
 import { hostSecretsFile, keepSecret, secretNamesIn } from './secrets';
@@ -142,7 +142,7 @@ export function checked(key: string, value: string, level: AgentLevel): void {
   if (!settableAt(key, level)) {
     throw new Refused('read-only', notSettableWhy(key, level));
   }
-  const refused = levelledValueRefused(key, parsed);
+  const refused = leveledValueRefused(key, parsed);
   if (refused) {
     throw new Refused('invalid', refused);
   }

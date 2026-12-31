@@ -34,7 +34,7 @@ interface FilterMade {
   new (): Fabric.filters.BaseFilter<string>;
 }
 
-/* the filters of the picture: how each colour is changed, then the effect */
+/* the filters of the picture: how each color is changed, then the effect */
 function filtersOf(F: typeof Fabric, doc: Drawable): Array<Fabric.filters.BaseFilter<string>> {
   const { brightness, contrast, saturation } = doc.adjust;
   const Sepia: FilterMade = F.filters.Sepia;
@@ -52,10 +52,10 @@ function filtersOf(F: typeof Fabric, doc: Drawable): Array<Fabric.filters.BaseFi
   ];
 }
 /** What the filters of the picture depend on: it is worked out again only where this changes. */
-export const coloursOf = (doc: Drawable): string => JSON.stringify([doc.adjust, doc.effect]);
+export const colorsOf = (doc: Drawable): string => JSON.stringify([doc.adjust, doc.effect]);
 
-/** Gives the picture the colours the document says. */
-export function colourPicture(F: typeof Fabric, picture: Fabric.FabricImage, doc: Drawable): void {
+/** Gives the picture the colors the document says. */
+export function colorPicture(F: typeof Fabric, picture: Fabric.FabricImage, doc: Drawable): void {
   picture.filters = filtersOf(F, doc);
   picture.applyFilters();
 }
@@ -81,7 +81,7 @@ export function pictureOf(F: typeof Fabric, from: HTMLImageElement, doc: Drawabl
     evented: false,
     objectCaching: false,
   });
-  colourPicture(F, picture, doc);
+  colorPicture(F, picture, doc);
   placePicture(picture, doc);
   return picture;
 }

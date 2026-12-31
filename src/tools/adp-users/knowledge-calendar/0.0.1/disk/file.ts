@@ -63,7 +63,7 @@ export function endAfter(start: string): string {
   return read?.minute === undefined ? start : momentText(read.day * DAY + read.minute + 60);
 }
 
-/* takes a field of the file into an entry, however its name is capitalised */
+/* takes a field of the file into an entry, however its name is capitalized */
 function take(entry: CalendarEntry, name: string, value: string): void {
   const key = name.toLowerCase();
   switch (key) {

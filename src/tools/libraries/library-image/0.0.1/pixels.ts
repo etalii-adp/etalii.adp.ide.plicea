@@ -1,6 +1,6 @@
 /* A picture as its pixels, and what is done to them without a canvas: turning, mirroring, cropping, changing their
-   colours and making them fewer. The agent edits a picture with these wherever it runs, as a page does with its canvas;
-   the colours are changed as the filters of Fabric.js change them, so that both make the same picture. Nothing here
+   colors and making them fewer. The agent edits a picture with these wherever it runs, as a page does with its canvas;
+   the colors are changed as the filters of Fabric.js change them, so that both make the same picture. Nothing here
    changes the pixels it is given, except where it says so. */
 import { nth } from '../../../../core/platform/present';
 
@@ -51,19 +51,19 @@ export const mirroredPixels = (of: Pixels, upsideDown = false): Pixels =>
 export const croppedPixels = (of: Pixels, box: { x: number; y: number; width: number; height: number }): Pixels =>
   taken(of, box.width, box.height, (x, y) => (box.y + y) * of.width + box.x + x);
 
-/** How the colours of a picture are changed: each of the three from -100 to 100, where 0 is as they are, then an effect. */
-export interface Colouring {
+/** How the colors of a picture are changed: each of the three from -100 to 100, where 0 is as they are, then an effect. */
+export interface Coloring {
   readonly brightness: number;
   readonly contrast: number;
   readonly saturation: number;
   readonly effect: 'none' | 'greyscale' | 'sepia' | 'negative';
 }
-/** Changes the colours of the pixels themselves. */
-export function colourPixels({ data }: Pixels, { brightness, contrast, saturation, effect }: Colouring): void {
+/** Changes the colors of the pixels themselves. */
+export function colorPixels({ data }: Pixels, { brightness, contrast, saturation, effect }: Coloring): void {
   const lighter = Math.round((brightness / 100) * 255);
   const level = Math.floor((contrast / 100) * 255);
   const steeper = (259 * (level + 255)) / (255 * (259 - level));
-  /* what the brightness and the contrast make of each of the 256 steps of a colour, clamped after each of them */
+  /* what the brightness and the contrast make of each of the 256 steps of a color, clamped after each of them */
   const lit = Uint8ClampedArray.from({ length: 256 }, (_, step) => step + lighter);
   const made = level ? lit.map(step => steeper * (step - 128) + 128) : lit;
   const duller = -saturation / 100;

@@ -7,7 +7,7 @@ import { PICKER_LIST, type ClassificationPickerProps, useClassificationPicker } 
 
 /**
  * A label of one value, a requirement's category or state (FR-030, FR-031), as the Knowledge designer's selection
- * property of one: the value drawn as its rounded tag in its member's colour, or, while it has none, the way to give
+ * property of one: the value drawn as its rounded tag in its member's color, or, while it has none, the way to give
  * one, shown on the hovered or selected box. Pressed, it opens the label's searchable list, where a member is picked or
  * the value cleared, and from where the list is edited in the table's options editor, a new member added there too.
  * Every change is one gesture; what the file then says is the page's next model.

@@ -33,9 +33,9 @@ export const mine = own();
 export const OWN = 'This project';
 /* what it calls all of them together */
 export const ALL = 'All';
-/* The colour of each repository in the log of all of them, by its place among them: the project's own is the first.
+/* The color of each repository in the log of all of them, by its place among them: the project's own is the first.
    The stripe on a commit says the repository's name once it is clicked, as a JetBrains IDE's does. */
-export const ROOT_COLOURS = ['purple', 'teal', 'yellow', 'orange', 'green', 'blue'];
+export const ROOT_COLORS = ['purple', 'teal', 'yellow', 'orange', 'green', 'blue'];
 
 export const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 export const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), 0));

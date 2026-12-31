@@ -6,7 +6,7 @@ import {
   type ColumnSaid,
   PALETTE,
   type TableSaid,
-  colourOf,
+  colorOf,
   tag,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { written } from './expression';
@@ -55,10 +55,10 @@ export function dataMarkup(form: Form, type: string, chart: ChartSaid, period = 
     ? tag('dataset', { kind: data.seven, ...timed }, run, ...inside)
     : tag(data.six, timed, run && tag('dataset', {}, run), ...inside);
 }
-/** The colours of the series: Plicea's own where the chart has none, so that the real report has the ones shown here. */
-export const coloursOf = (chart: ChartSaid): string[] => {
+/** The colors of the series: Plicea's own where the chart has none, so that the real report has the ones shown here. */
+export const colorsOf = (chart: ChartSaid): string[] => {
   const own = chart.palette.length ? chart.palette : PALETTE.slice(0, 8);
-  const all = own.map(one => colourOf(one) ?? one);
+  const all = own.map(one => colorOf(one) ?? one);
   chart.series.forEach((one, at) => {
     if (one.colour) {
       all[at] = one.colour;
@@ -88,7 +88,7 @@ const NAMED: Readonly<Record<string, string>> = {
   lightgray: '#D3D3D3',
   darkgray: '#A9A9A9',
 };
-/** A colour as JasperReports reads it everywhere: six digits. */
+/** A color as JasperReports reads it everywhere: six digits. */
 export function hexOf(said: string): string {
   const text = said.trim();
   if (/^#[0-9a-f]{3}$/i.test(text)) {
@@ -96,9 +96,9 @@ export function hexOf(said: string): string {
   }
   return /^#[0-9a-f]{6}/i.test(text) ? text.slice(0, 7).toUpperCase() : (NAMED[text.toLowerCase()] ?? text);
 }
-export const seriesColours = (form: Form, chart: ChartSaid): string[] =>
-  coloursOf(chart).map((color, at) => tag('seriesColor', { [form === 7 ? 'order' : 'seriesOrder']: at, color }));
-/** The parts of a meter, or how low and how high a thermometer goes, in their colours. */
+export const seriesColors = (form: Form, chart: ChartSaid): string[] =>
+  colorsOf(chart).map((color, at) => tag('seriesColor', { [form === 7 ? 'order' : 'seriesOrder']: at, color }));
+/** The parts of a meter, or how low and how high a thermometer goes, in their colors. */
 export function rangesMarkup(form: Form, chart: ChartSaid): string[] {
   const rangeOf = (from: number, to: number): string =>
     tag('dataRange', {}, java('lowExpression', String(from)), java('highExpression', String(to)));
@@ -123,7 +123,7 @@ export function rangesMarkup(form: Form, chart: ChartSaid): string[] {
 /** The plot of a chart with what every one of its type has; its titles and its scale are set by their paths (write.ts). */
 export function plotMarkup(form: Form, type: string, chart: ChartSaid): string {
   const [, orientation] = typeFor(chart.kind);
-  const colours = seriesColours(form, chart);
+  const colours = seriesColors(form, chart);
   const dial = type === 'meter' || type === 'thermometer';
   const value = tag('valueDisplay', {
     color: '#1C2430',
@@ -193,7 +193,7 @@ export function radarMarkup(form: Form, chart: ChartSaid): string {
       tag('chartLegend', { position: legendOf(chart) }),
     ),
     tag('jr:spiderDataset', {}, run && tag('dataset', {}, run), ...series),
-    /* it has colours of its own, which a report does not set */
+    /* it has colors of its own, which a report does not set */
     tag('jr:spiderPlot', {}),
   );
 }

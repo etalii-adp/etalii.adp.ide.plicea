@@ -1,5 +1,5 @@
 /* A chart of values over time (chart.ts works out where it runs): its lines, a scale of two numbers, the moment under
-   the pointer with what each line was then, and what each colour is where there are more lines than one. */
+   the pointer with what each line was then, and what each color is where there are more lines than one. */
 import type { VNode } from 'preact';
 import { agoSaid, HIGH, laidOut, usePointed, WIDE, type Series } from './chart';
 import { nth } from '../../../../../../core/platform/present';

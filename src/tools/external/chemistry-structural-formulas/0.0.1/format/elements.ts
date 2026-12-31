@@ -2,7 +2,7 @@
    numbers, their standard atomic weights (IUPAC, abridged to five figures, the mass number of the most stable isotope
    in brackets for those without one), the mass of their most common isotope where an exact mass asks for it, the
    valences an atom of them takes as drawn in organic chemistry, which say how many hydrogens an atom carries that are
-   not drawn, and the colour an atom of them is labelled in (after the CPK colours most editors use). */
+   not drawn, and the color an atom of them is labeled in (after the CPK colors most editors use). */
 import { present } from '../../../../../core/platform/present';
 
 /* the symbols, from hydrogen (1) to oganesson (118) */
@@ -190,8 +190,8 @@ const VALENCES: Readonly<Record<string, readonly number[]>> = {
   At: [1],
 };
 
-/* the colours atoms are labelled in, by the CSS custom properties of Plicea's palette where one fits */
-const COLOURS: Readonly<Record<string, string>> = {
+/* the colors atoms are labeled in, by the CSS custom properties of Plicea's palette where one fits */
+const COLORS: Readonly<Record<string, string>> = {
   N: 'var(--blue)',
   O: 'var(--red)',
   F: 'var(--green)',
@@ -226,10 +226,10 @@ export function symbolOf(written: string): string | undefined {
 export const weightOf = (symbol: string): number => WEIGHTS[atomicNumber(symbol) - 1] ?? 0;
 /** The mass of the most common isotope of an element, for an exact mass. */
 export const monoisotopicOf = (symbol: string): number => MONOISOTOPIC[symbol] ?? weightOf(symbol);
-/** The colour an atom of an element is labelled in; carbon and hydrogen in the colour of the text (--fg). */
-export const colourOf = (symbol: string): string => COLOURS[symbol] ?? 'var(--fg)';
+/** The color an atom of an element is labeled in; carbon and hydrogen in the color of the text (--fg). */
+export const colorOf = (symbol: string): string => COLORS[symbol] ?? 'var(--fg)';
 
-/* the elements of the p block from boron to fluorine, aluminium to chlorine and on, whose charged atoms take the
+/* the elements of the p block from boron to fluorine, aluminum to chlorine and on, whose charged atoms take the
    valences of the element that has as many electrons (N+ as C, O- as F) */
 const P_BLOCK = new Set([5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 31, 32, 33, 34, 35, 49, 50, 51, 52, 53]);
 

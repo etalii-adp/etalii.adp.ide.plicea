@@ -1,5 +1,5 @@
 /* What the core uses of the symbols of the IDE (the system tool ide-symbols, src/tools/ide/ide-symbols/0.0.1/) on the side of
-   the service and of the form on disk: the colours an icon is drawn in, and the icon set the catalogue offers the icon
+   the service and of the form on disk: the colors an icon is drawn in, and the icon set the catalogue offers the icon
    picker. The core imports no tool (etalii.adp spec 116, FR-039, FR-040): an entry point hands them at start-up, through
    the modules that give it the tools (tools-given.ts, icons-given.ts, client/given/symbols.ts), and the core reads what it was handed. */
 /* a group of the icon set: its category or domain, and the icons in it by their names, labels and search words (as
@@ -33,7 +33,7 @@ const handed = (): GivenSymbols => {
   }
   return given;
 };
-/* the colours an icon is drawn in, by their names */
-export const iconColours = (): readonly string[] => handed().colours;
-/* the icon set the catalogue offers; none where an entry point handed only the colours */
+/* the colors an icon is drawn in, by their names */
+export const iconColors = (): readonly string[] => handed().colours;
+/* the icon set the catalogue offers; none where an entry point handed only the colors */
 export const iconLibrary = (): IconLibrary => handed().library ?? { drawings: {}, count: 0, groups: [], general: 0 };

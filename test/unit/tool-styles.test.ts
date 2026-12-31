@@ -50,3 +50,35 @@ test('no tool gives a look to a class of a tool that it does not need', () => {
   );
   assert.deepEqual([...new Set(found)], []);
 });
+
+/* The prefixes that more than one tool begins a class of its own with, and the tools that do (docs/naming.md): km- is
+   the prefix of the tool kit's canvas, which the tools of a canvas took for their own classes too, kg- that of the
+   graph tools, and scene- and mm- those of a library the others borrow from. A tool is taken off when its own classes
+   begin with a prefix of its own; none is added. */
+const SHARED_PREFIXES = JSON.parse(readFileSync('test/unit/tool-styles.prefixes.json', 'utf8')) as Readonly<
+  Record<string, readonly string[]>
+>;
+
+test('a tool begins its own classes with a prefix no other tool has', () => {
+  const shared = new Set(sheets('src/core/client').flatMap(selectorsOf).flatMap(classesOf));
+  /* the prefixes of the classes a tool's sheets style and the shared sheets do not, by tool */
+  const prefixes = new Map<string, Set<string>>();
+  for (const file of sheets('src/tools')) {
+    for (const one of selectorsOf(file).flatMap(classesOf)) {
+      if (!shared.has(one)) {
+        const prefix = one.slice(1, one.indexOf('-'));
+        prefixes.set(prefix, (prefixes.get(prefix) ?? new Set()).add(toolOf(file)));
+      }
+    }
+  }
+  /* a prefix is found where a tool that is not listed for it shares it with another */
+  const found = [...prefixes]
+    .filter(([, tools]) => tools.size > 1)
+    .map(
+      ([prefix, tools]) =>
+        [prefix, [...tools].filter(tool => !SHARED_PREFIXES[prefix]?.includes(tool)).sort()] as const,
+    )
+    .filter(([prefix, tools]) => tools.length > (SHARED_PREFIXES[prefix] ? 0 : 1))
+    .map(([prefix, tools]) => `${prefix}- begins classes of ${tools.join(' and ')}: a tool has a prefix of its own`);
+  assert.deepEqual(found, []);
+});

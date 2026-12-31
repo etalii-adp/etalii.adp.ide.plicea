@@ -2,13 +2,13 @@
    work on it, and below it the timeline, Play and Pause, how fast time goes and how the picture is looked at. What the
    view does is worked out here (useHistory), over the player (stage.ts); opened.tsx draws what is around the picture.
 
-   How a person looks at it (the way of looking, the speed, what the files are coloured by, the names and the legend) is kept in this browser alone, for
+   How a person looks at it (the way of looking, the speed, what the files are colored by, the names and the legend) is kept in this browser alone, for
    each repository; nothing is written into the project. */
 import { MODES, type Mode } from './stage';
-import { type ColouredBy, type Commit, type Course, SPEEDS, dayOf, sizeOf } from '../format/history';
+import { type ColoredBy, type Commit, type Course, SPEEDS, dayOf, sizeOf } from '../format/history';
 import type { Item, PropSheet, ToolHost, keyScope } from '../../../../../core/client/portal/tool/kit';
 import type { Player } from './player';
-import { colourOfPerson, groupOf } from './draw';
+import { colorOfPerson, groupOf } from './draw';
 import { File, type Folder, Person, type Thing } from '../format/scene';
 
 /** how many bars the picture of the timeline has */
@@ -23,7 +23,7 @@ export interface Look {
   readonly speed: number;
   readonly names: boolean;
   readonly legend: boolean;
-  readonly by: ColouredBy;
+  readonly by: ColoredBy;
 }
 const DEFAULT_LOOK: Look = { mode: 'all', speed: 0, names: true, legend: true, by: 'type' };
 export const lookOf = (host: ToolHost, item: Item): Look => {
@@ -38,16 +38,16 @@ export const lookOf = (host: ToolHost, item: Item): Look => {
   };
 };
 
-/** What the files can be coloured by. */
-export const COLOURED: ReadonlyArray<{ by: ColouredBy; label: string; does: string }> = [
-  { by: 'type', label: 'File type', does: 'Colour by File Type' },
-  { by: 'person', label: 'Last changed by', does: 'Colour by Last Contributor' },
+/** What the files can be colored by. */
+export const COLORED: ReadonlyArray<{ by: ColoredBy; label: string; does: string }> = [
+  { by: 'type', label: 'File type', does: 'Color by File Type' },
+  { by: 'person', label: 'Last changed by', does: 'Color by Last Contributor' },
 ];
 /** A type of files, or a contributor who changed files last, as the legend names it. */
 export interface Row {
   readonly name: string;
   readonly count: number;
-  /* its colour, as a style says it */
+  /* its color, as a style says it */
   readonly colour: string;
 }
 /** The legend: its rows, and how many files are of none of them, for one reason or another. */
@@ -73,7 +73,7 @@ export interface HistoryView {
   readonly bars: readonly number[];
   readonly speed: number;
   readonly mode: Mode;
-  readonly by: ColouredBy;
+  readonly by: ColoredBy;
   /* nothing where a person does not want to see it */
   readonly legend: Legend | undefined;
   readonly files: number;
@@ -85,7 +85,7 @@ export interface HistoryView {
   slide: (place: number) => void;
   setSpeed: (days: number) => void;
   look: (mode: Mode) => void;
-  colourBy: (by: ColouredBy) => void;
+  colorBy: (by: ColoredBy) => void;
   only: (group: string | undefined) => void;
   zoom: (factor: number) => void;
   press: (event: PointerEvent) => void;
@@ -109,12 +109,12 @@ export function legendOf(player: Player): Legend {
   }
   const unknown = by === 'person' ? (counts.get('') ?? 0) : 0;
   const rows = [...counts]
-    /* a type without a colour of its own is one of the others, and so is a file nobody is known of */
+    /* a type without a color of its own is one of the others, and so is a file nobody is known of */
     .filter(([group]) => (by === 'person' ? group : types.colour(group) !== '--dim'))
     .map(([name, count]) => ({
       name,
       count,
-      colour: by === 'person' ? colourOfPerson(name, dark) : `var(${types.colour(name)})`,
+      colour: by === 'person' ? colorOfPerson(name, dark) : `var(${types.colour(name)})`,
     }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
     .slice(0, LISTED);

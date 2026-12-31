@@ -82,7 +82,7 @@ export const view: Tool = (area, item, host) => {
 };
 `;
 
-const STYLE = `/* How the page of @NAME@ looks, in Plicea's own colours (src/core/client/portal/css/tokens.css). */
+const STYLE = `/* How the page of @NAME@ looks, in Plicea's own colors (src/core/client/portal/css/tokens.css). */
 .@TOOL@ {
   overflow: auto;
 }

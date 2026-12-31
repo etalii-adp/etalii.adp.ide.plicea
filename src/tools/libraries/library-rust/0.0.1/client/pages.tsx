@@ -39,7 +39,7 @@ const LABELS: Readonly<Record<CargoField, readonly [label: string, placeholder: 
   edition: ['Edition', ''],
   'rust-version': ['Oldest Rust', 'As 1.85'],
   description: ['Description', ''],
-  license: ['Licence (SPDX)', 'As Apache-2.0'],
+  license: ['License (SPDX)', 'As Apache-2.0'],
   repository: ['Repository address', ''],
 };
 

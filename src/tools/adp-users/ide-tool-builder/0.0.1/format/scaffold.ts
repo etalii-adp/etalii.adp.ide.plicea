@@ -27,7 +27,7 @@ function canDo(doc: BuilderDocument): string {
     return '- Take its code in another tool, by its `public.ts`.\n- Let the agent count the words of a text.';
   }
   if (isText(doc)) {
-    return '- Write the text, with its colours, search and Undo.\n- Let the agent read and change it.';
+    return '- Write the text, with its colors, search and Undo.\n- Let the agent read and change it.';
   }
   return doc.is === 'diagram'
     ? '- Add things from the Toolbox, move them, and relate one to another.\n- Change what is chosen in the Properties.\n- Let the agent add, change and remove them.'
@@ -99,7 +99,7 @@ export function startFiles(doc: BuilderDocument): Texts {
     VERSION: doc.version,
     SHORT: shortOf(doc),
     ICON: doc.icon,
-    COLOUR: doc.colour,
+    COLOR: doc.colour,
     /* an .adp says first what identifies it, and a file with an ending of its own does not */
     IDENTIFIED: String([applies.file ?? '', ...(applies.holds ?? [])].some(one => one.endsWith('.adp'))),
     WAY: doc.is === 'diagram' ? 'diagram' : 'designer',

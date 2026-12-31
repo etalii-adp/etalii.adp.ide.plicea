@@ -126,7 +126,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const given = givenOf(args);
       const went = moved(doc, entry, args);
       if (!went && !given.said.length && !given.tags) {
-        throw new Error('Say what to change: title, start, end, repeats, description, colour, icon or tags.');
+        throw new Error('Say what to change: title, start, end, repeats, description, color, icon or tags.');
       }
       applied(doc, entry.id, given);
       checked(entry);

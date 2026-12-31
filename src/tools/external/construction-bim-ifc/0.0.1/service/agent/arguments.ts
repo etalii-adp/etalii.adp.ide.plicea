@@ -8,7 +8,7 @@ import { findingsOf } from '../../format/findings';
 import { KIND_NAMES, type KindName } from '../../format/schema/kinds';
 import type { Look } from '../../format/shapes/shapes';
 import type { Vec2 } from '../../format/shapes/vectors';
-import { colourRead, nameOf } from '../../format/words';
+import { colorRead, nameOf } from '../../format/words';
 
 export type Args = Readonly<Record<string, unknown>>;
 
@@ -30,12 +30,12 @@ export const NEW = {
   storey: { type: 'string', description: 'The id of its storey; the lowest where it is left out.' },
   type: { type: 'string', description: 'The id of the type it is of. The measures of the type are its measures.' },
 } as const satisfies Readonly<Record<string, AgentParameter>>;
-export const inMetres = (description: string): AgentParameter => ({
+export const inMeters = (description: string): AgentParameter => ({
   type: 'number',
-  description: `${description}, in metres.`,
+  description: `${description}, in meters.`,
 });
 export const VALUE = {
-  value: { type: 'number', description: 'The measure as a number, in metres. Give this or a formula.' },
+  value: { type: 'number', description: 'The measure as a number, in meters. Give this or a formula.' },
   formula: {
     type: 'string',
     description:
@@ -43,15 +43,15 @@ export const VALUE = {
   },
 } as const satisfies Readonly<Record<string, AgentParameter>>;
 
-/** A place of the plan, x and y in metres, or an error that names the argument. */
+/** A place of the plan, x and y in meters, or an error that names the argument. */
 export function pointArg(value: unknown, name: string): Vec2 {
   const { x, y } = (value ?? {}) as { x?: unknown; y?: unknown };
   if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) {
-    throw new Error(`${name} is a place: an x and a y in metres.`);
+    throw new Error(`${name} is a place: an x and a y in meters.`);
   }
   return [x, y];
 }
-/** The corners the agent gave, in metres. */
+/** The corners the agent gave, in meters. */
 export function cornersArg(args: Args): Vec2[] {
   const { corners } = args;
   if (!Array.isArray(corners)) {
@@ -83,15 +83,15 @@ export function kindArg(args: Args): KindName {
   }
   return kind;
 }
-/** The colour the agent gave, and how clear it is, where it gave one. */
+/** The color the agent gave, and how clear it is, where it gave one. */
 export function lookArg(args: Args): Look | undefined {
   const said = textArg(args, 'colour', true);
   if (!said) {
     return undefined;
   }
-  const look = colourRead(said, numberArg(args, 'transparency') ?? 0);
+  const look = colorRead(said, numberArg(args, 'transparency') ?? 0);
   if (!look) {
-    throw new Error('colour is written as #rrggbb.');
+    throw new Error('color is written as #rrggbb.');
   }
   return look;
 }

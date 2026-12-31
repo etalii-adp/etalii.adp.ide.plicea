@@ -1,5 +1,5 @@
 /* What the designer of an OWL ontology draws inside the document area, after Protégé: the entities of a tab as a tree
-   on the left, the description of the one marked beside it, and the ontology itself on its own tab. Every colour is
+   on the left, the description of the one marked beside it, and the ontology itself on its own tab. Every color is
    one of the IDE's own, by its name. */
 .owl {
   display: flex;

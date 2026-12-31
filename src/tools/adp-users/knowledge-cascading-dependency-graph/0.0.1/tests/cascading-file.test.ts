@@ -19,7 +19,7 @@ const EXAMPLE =
     'elements:',
     '  - { id: power, name: "Power supply", x: 0, y: 0, knockout: 25, critical: true }',
     '  - { id: cooling, name: "Cooling", x: 0, y: 200, knockout: 25 }',
-    '  - { id: dc, name: "Data centre", x: 260, y: 100.5, knockout: 50, warning: 75 }',
+    '  - { id: dc, name: "Data center", x: 260, y: 100.5, knockout: 50, warning: 75 }',
     'dependencies:',
     '  - { id: d1, from: power, to: dc }',
     '  - { id: d2, from: cooling, to: dc }',
@@ -43,7 +43,7 @@ test('a graph is read from its file and written back as the same text', () => {
   assert.equal(read.graph.elements.length, 3);
   assert.deepEqual(read.graph.elements[2], {
     id: 'dc',
-    name: 'Data centre',
+    name: 'Data center',
     x: 260,
     y: 100.5,
     knockout: 50,

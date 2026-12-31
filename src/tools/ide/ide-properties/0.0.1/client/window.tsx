@@ -20,7 +20,7 @@ import { Field, Many, Seek } from './seek.tsx';
 import { nonEmpty, present } from '../../../../../core/platform/present';
 import { page } from './reach';
 
-/* a palette: each colour a button in that colour, of which the one that is picked stays pressed; none is where the
+/* a palette: each color a button in that color, of which the one that is picked stays pressed; none is where the
    things it is of differ, which it says */
 const Swatches = ({ control, label }: { control: PropSwatches; label: string }): VNode => (
   <span

@@ -16,6 +16,7 @@ import { admin, hostsIn, importsIn } from './checks-imports.mjs';
 import { formIn } from './checks-form.mjs';
 import { outsideIn } from './checks-outside.mjs';
 import { foldersIn } from './checks-folders.mjs';
+import { spellingIn } from './checks-spelling.mjs';
 import { filesWithKeys } from './checks-keys.mjs';
 import { gonePaths } from './checks-paths.mjs';
 import { lazyIn } from './checks-lazy.mjs';
@@ -172,6 +173,7 @@ export async function checkBoundary() {
     ...coreReachesIn(texts, crossing),
     ...singleUsesIn(plain, await allowedBy('single')),
     ...foldersIn(Object.keys(read)),
+    ...spellingIn(read, await allowedBy('spelling')),
     ...lazyIn(texts),
     ...testsIn(tests),
     ...longIn(texts),

@@ -157,7 +157,7 @@ const names = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((one): one is string => typeof one === 'string') : [];
 const SAID = [
   ['upAxis', 'Up axis'],
-  ['metersPerUnit', 'Metres a unit'],
+  ['metersPerUnit', 'Meters a unit'],
   ['defaultPrim', 'Default prim'],
   ['startTimeCode', 'Starts at time code'],
   ['endTimeCode', 'Ends at time code'],

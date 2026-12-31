@@ -35,7 +35,7 @@ export interface Found {
   /* its kind as its .adp names it, with its version; empty when nothing says it */
   kind: string;
   icon?: string | undefined;
-  /* the colour its icon is drawn in, where that is not the colour of its kind */
+  /* the color its icon is drawn in, where that is not the color of its kind */
   colour?: string | undefined;
   /* the keys its kind lets its entry carry (entry-keys.ts), for a file entered with its name and kind */
   keys?: Record<string, string> | undefined;
@@ -48,7 +48,7 @@ export interface Found {
   entered: boolean;
   /* a folder element's own settings */
   own?: Settings;
-  /* true for a file that is an .adp of its own: its id, name, kind, icon and colour are in it, and its entry names
+  /* true for a file that is an .adp of its own: its id, name, kind, icon and color are in it, and its entry names
      its file */
   adp?: true;
 }

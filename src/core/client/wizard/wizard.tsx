@@ -192,11 +192,11 @@ export const Asked = ({
   answer: (id: string) => void;
   on: { next: () => void; pass: () => void };
 }): VNode => (
-  <section class="wz-asked" aria-labelledby="wz-asked-t">
+  <section class="wz-asked" aria-labeledby="wz-asked-t">
     <h4 id="wz-asked-t">
       {title} <span>Question {at}. Choose what fits, one or more.</span>
     </h4>
-    <div class="wz-answers" role="group" aria-labelledby="wz-asked-t">
+    <div class="wz-answers" role="group" aria-labeledby="wz-asked-t">
       {answers.map(one => {
         const on = chosen.includes(one.id);
         return (

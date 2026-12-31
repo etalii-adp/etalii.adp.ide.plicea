@@ -78,7 +78,7 @@ test('a package is its files in their order, and its first file is the layer tha
   );
   assert.deepEqual(read.said.slice(0, 3), [
     ['Up axis', 'Y'],
-    ['Metres a unit', '1'],
+    ['Meters a unit', '1'],
     ['Default prim', 'World'],
   ]);
   const crate = present(read.prims[1], 'crate');

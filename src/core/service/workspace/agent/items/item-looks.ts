@@ -8,7 +8,7 @@ import { REPOSITORY, type ToolAddedTo, toolOf } from '../../../../platform/kind'
 import { toolsAddedTo, toolsNotHere } from '../../../../loader/set';
 import type { AgentTool } from '../function';
 import { Solution } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import { iconColours, iconLibrary } from '../../../../symbols';
+import { iconColors, iconLibrary } from '../../../../symbols';
 import type { Workspace } from '../../stores/shared';
 import type { Opened } from '../../stores/opened';
 import type { Call, Server } from '../../../calls/core';
@@ -83,7 +83,7 @@ export function itemLookFunctions(workspace: Workspace, opened: Opened, nextCall
     title: 'Read what an item is set to',
     effect: { does: 'reads' },
     description:
-      'Reads what an item of the hierarchy is set to, whatever its kind: its icon and colour where it has its own, the kinds that can be added to it, the tools added to it and those that can be, the repository a link follows, and the settings its kind keeps for a file. What it holds as a document is read by the functions of its kind.',
+      'Reads what an item of the hierarchy is set to, whatever its kind: its icon and color where it has its own, the kinds that can be added to it, the tools added to it and those that can be, the repository a link follows, and the settings its kind keeps for a file. What it holds as a document is read by the functions of its kind.',
     parameters: { type: 'object', properties: { item: ITEM }, required: ['item'] },
     run: async args => {
       const node = await nodeOf(args);
@@ -93,7 +93,7 @@ export function itemLookFunctions(workspace: Workspace, opened: Opened, nextCall
       ];
       const led = node.linked?.settings;
       lines.push(`Icon: ${node.found.icon ?? led?.icon ?? 'that of its kind'}`);
-      lines.push(`Colour: ${node.found.colour ?? led?.colour ?? 'that of its kind'}`);
+      lines.push(`Color: ${node.found.colour ?? led?.colour ?? 'that of its kind'}`);
       if (disk.isLevel(node)) {
         lines.push(`Kinds that can be added to it: ${quoted(accepted(node).map(one => one.name))}`);
       }
@@ -155,16 +155,16 @@ export function itemLookFunctions(workspace: Workspace, opened: Opened, nextCall
   };
   const setLook: AgentTool = {
     name: 'set_item_look',
-    title: 'Set the icon and colour of an item',
+    title: 'Set the icon and color of an item',
     effect: { does: 'changes' },
     description:
-      'Gives an item of the hierarchy an icon of its own, a colour its icon is drawn in, or both. An empty text gives it that of its kind again. What is left out stays.',
+      'Gives an item of the hierarchy an icon of its own, a color its icon is drawn in, or both. An empty text gives it that of its kind again. What is left out stays.',
     parameters: {
       type: 'object',
       properties: {
         item: ITEM,
         icon: { type: 'string', description: 'The name of an icon, as find_icons gives it.' },
-        colour: { type: 'string', enum: ['', ...iconColours()], description: 'The colour of its icon.' },
+        colour: { type: 'string', enum: ['', ...iconColors()], description: 'The color of its icon.' },
       },
       required: ['item'],
     },
@@ -177,8 +177,8 @@ export function itemLookFunctions(workspace: Workspace, opened: Opened, nextCall
       if (icon && !iconLibrary().groups.some(([, icons]) => icons.some(one => one.name === icon))) {
         throw new Refused('invalid', `No icon is called "${icon}". find_icons gives the names.`);
       }
-      if (colour && !iconColours().includes(colour)) {
-        throw new Refused('invalid', `An icon cannot be ${colour}. It is one of ${iconColours().join(', ')}.`);
+      if (colour && !iconColors().includes(colour)) {
+        throw new Refused('invalid', `An icon cannot be ${colour}. It is one of ${iconColors().join(', ')}.`);
       }
       const said: string[] = [];
       if (icon !== undefined) {
@@ -187,7 +187,7 @@ export function itemLookFunctions(workspace: Workspace, opened: Opened, nextCall
       }
       if (colour !== undefined) {
         await server.run(Solution.method.setColour, { projectId, itemId: node.id, colour }, nextCall());
-        said.push(colour ? `the colour ${colour}` : 'the colour of its kind');
+        said.push(colour ? `the color ${colour}` : 'the color of its kind');
       }
       return {
         said: `"${node.found.name}" has ${said.join(' and ')} now.`,

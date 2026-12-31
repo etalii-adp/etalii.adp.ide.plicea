@@ -1,5 +1,5 @@
-/* What is wrong in a mind map's .mm beside what keeps its tool from reading it: a colour that is none of the palette
-   and no #rrggbb, a text mode that is none of the three, a note in a colour a note cannot have or of a size a note
+/* What is wrong in a mind map's .mm beside what keeps its tool from reading it: a color that is none of the palette
+   and no #rrggbb, a text mode that is none of the three, a note in a color a note cannot have or of a size a note
    cannot be, and an id that more than one node or note carries. */
 import type { DocumentChecks } from '../../../../../../core/platform/service/statement';
 import {
@@ -16,15 +16,15 @@ import {
   wholeFrom,
   type Check,
 } from '../../../../../../core/platform/service/checking';
-import { COLOURS, NOTE_COLOURS, NOTE_SIZE, TEXT_MODES } from '../../format/operations';
+import { COLORS, NOTE_COLORS, NOTE_SIZE, TEXT_MODES } from '../../format/operations';
 
 /* a date (2027-03-01), a month (2027-03) or a date and a time of day (2027-03-01T14:30:00), at offset zero */
 const time = textLike(
   'a time, as 2027-03-01, 2027-03 or 2027-03-01T14:30:00',
   /^-?\d{4,}-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z?)?)?$/,
 );
-/* a colour as #rrggbb */
-const hexColour = textLike('a colour as #rrggbb', /^#[0-9a-fA-F]{6}$/);
+/* a color as #rrggbb */
+const hexColor = textLike('a color as #rrggbb', /^#[0-9a-fA-F]{6}$/);
 const MODE = oneOf(...TEXT_MODES);
 
 const node: Check = (value, path, found) => {
@@ -34,7 +34,7 @@ const node: Check = (value, path, found) => {
       text,
       note: text,
       link: text,
-      colour: either(oneOf(...COLOURS), hexColour),
+      colour: either(oneOf(...COLORS), hexColor),
       folded: flag,
       mode: MODE,
       children: listOf(node),
@@ -47,7 +47,7 @@ const note: Check = objectOf(
   {
     id: text,
     text,
-    colour: oneOf(...NOTE_COLOURS),
+    colour: oneOf(...NOTE_COLORS),
     x: number,
     y: number,
     width: wholeFrom(NOTE_SIZE.least.width, NOTE_SIZE.most),

@@ -3,7 +3,7 @@
    node types, relation types, nodes and relations between nodes, as a person does them in its tables and in the
    Properties. A node is named by its id, or by its name where no other has it. Nothing here reads a disk. */
 import {
-  COLOUR,
+  COLOR,
   type Doc,
   LINK,
   MOST_NODES,
@@ -30,7 +30,7 @@ import {
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
 import { QUERY_ABOUT, askedOf, foundSaid, loaded } from '../../../../../libraries/library-graph-query/0.0.1/public';
-import { COLOURS, removeNode, removeType, renameRelation, renameType } from '../../format/operations';
+import { COLORS, removeNode, removeType, renameRelation, renameType } from '../../format/operations';
 import type { GraphNode } from '../../document';
 import { newShortGuidBeside } from '../../../../../../core/platform/ids';
 import { form } from '../../disk/disk';
@@ -84,7 +84,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     'Adds a node type.',
     {
       name: { type: 'string', description: 'Its name, which no other type has.' },
-      colour: COLOUR,
+      colour: COLOR,
       properties: PROPERTIES,
       link: LINK,
     },
@@ -96,7 +96,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const link = textArg(args, 'link', true);
       doc.types.push({
         name,
-        colour: textArg(args, 'colour', true) || nth(COLOURS, doc.types.length % COLOURS.length),
+        colour: textArg(args, 'colour', true) || nth(COLORS, doc.types.length % COLORS.length),
         properties: [...new Set(textsArg(args, 'properties').filter(Boolean))],
         ...(link ? { link } : {}),
       });
@@ -105,11 +105,11 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'change_type',
-    'Changes the name, the colour, the properties or the link of a node type; what is not given stays, and its nodes and relation types follow a new name.',
+    'Changes the name, the color, the properties or the link of a node type; what is not given stays, and its nodes and relation types follow a new name.',
     {
       type: TYPE,
       name: { type: 'string', description: 'What it is called from now on.' },
-      colour: COLOUR,
+      colour: COLOR,
       properties: { ...PROPERTIES, description: 'All of its properties from now on.' },
       link: LINK,
     },

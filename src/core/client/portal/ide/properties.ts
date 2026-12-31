@@ -1,7 +1,7 @@
 /* The sheet of an item that the Properties tool window (ide-properties) shows: what it is, how it is stored, where it
    comes from, and what git and validation say of it; and what the controls of that sheet do. */
 import { iconPick, setMode } from './tree/explorer';
-import { iconColour, KINDS } from './kinds';
+import { iconColor, KINDS } from './kinds';
 import {
   embedded,
   filesOf,
@@ -97,7 +97,7 @@ export function sheetOf(item: Item): PropSheet {
     'General',
     [
       ['Name', { name: 1, lock: !!lockedBy }],
-      ['Kind', present(KINDS[item.kind], 'KINDS[item.kind]').label],
+      ['Tool type', present(KINDS[item.kind], 'KINDS[item.kind]').label],
       ['ID', item.id],
       ['Icon', { icon: 1, lock: !!lockedBy }],
       ...entryRows(item, !!lockedBy).filter(row => !owned.has(row[0])),
@@ -151,7 +151,7 @@ export function sheetOf(item: Item): PropSheet {
   ];
   return {
     icon: nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon,
-    colour: iconColour(item),
+    colour: iconColor(item),
     title: item.name,
     subtitle: present(KINDS[item.kind], 'KINDS[item.kind]').label,
     groups: [general, own, storage, linked, git],

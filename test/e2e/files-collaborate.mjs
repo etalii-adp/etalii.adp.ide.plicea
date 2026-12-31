@@ -2,7 +2,7 @@
    report and a model whose elements have no ids, so that each is called by its place in the file. While the host types
    in the Properties of one element, the guest takes away one before it; what the host typed is set of the element it was
    typed for, and what the host deletes then is that element too. A host in the online version and a guest, each in a
-   browser context of its own, connected through the tests' signalling relay on the loopback. It needs dist/ (npm run
+   browser context of its own, connected through the tests' signaling relay on the loopback. It needs dist/ (npm run
    build). node test/e2e/files-collaborate.mjs, with ONLY=<words> for the tests of some names */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';

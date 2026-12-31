@@ -4,7 +4,7 @@
    It opens the six web pages of the Atlas example in the online version and, on the program, in a real workspace (spec 099,
    T021), each at Desktop, Tablet and Phone and in the dark and in the light theme, and reads what the browser
    computed for the parts a page is drawn of: the sheet, the box of a section and its mark, the header, the hero, a
-   heading, a card, the map, a bar, a table, a form, the footer and a warning. Fonts, colours, spacing, borders and
+   heading, a card, the map, a bar, a table, a form, the footer and a warning. Fonts, colors, spacing, borders and
    radii. It reads how wide and how high the sheet and every section are as well. What it reads of each is compared with test/golden/page-look.json: a page of a real workspace has the
    look of the online version. --write writes the record anew from the online version, for a change of the look that is meant.
 

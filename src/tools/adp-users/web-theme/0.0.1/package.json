@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-web-theme",
   "version": "0.0.1",
-  "description": "A designer for the theme of a web application: its colours, fonts and sizes.",
+  "description": "A designer for the theme of a web application: its colors, fonts and sizes.",
   "keywords": [
     "plicea",
     "plicea-tool",

@@ -1,7 +1,7 @@
 /* What the Properties say of what is selected on a report, and change there: of a text what it says and in which letters,
    of a chart its kind, its data, its series and its axes, of a table its columns, its groups and its totals, of a picture
    where it is from; where each is and how large; of several the look they get together and how they line up; and of the
-   report itself its page, its sections and its parameters. Places are said in centimetres, whatever the file has. */
+   report itself its page, its sections and its parameters. Places are said in centimeters, whatever the file has. */
 import {
   type Choice,
   type Named,
@@ -13,7 +13,7 @@ import {
 import { PALETTE } from '../chart/data';
 import { type ReportFormat, columnFor } from '../format/format';
 import type { ChartSaid, ColumnSaid, TableSaid } from '../format/report';
-import { colourOf } from '../layout/dress';
+import { colorOf } from '../layout/dress';
 
 export interface ReportBox {
   text: string;
@@ -42,11 +42,11 @@ export const CM = 72 / 2.54;
 export const cm = (points: number): string => String(Math.round((points / CM) * 100) / 100);
 
 const NAMES = ['Blue', 'Orange', 'Teal', 'Yellow', 'Pink', 'Green', 'Purple', 'Red'];
-const COLOURS: ReadonlyArray<readonly [css: string, name: string]> = [
+const COLORS: ReadonlyArray<readonly [css: string, name: string]> = [
   ['#1c2430', 'Ink'],
-  ['#6b7280', 'Grey'],
-  ['#d5d9df', 'Light grey'],
-  ['#f0f2f5', 'Very light grey'],
+  ['#6b7280', 'Gray'],
+  ['#d5d9df', 'Light gray'],
+  ['#f0f2f5', 'Very light gray'],
   ['#ffffff', 'White'],
   ...PALETTE.map((css, at) => [css, NAMES[at] ?? css] as const),
 ];
@@ -95,7 +95,7 @@ export function withColumn(
   return all.map(one => ({ ...one, width: one.width * by }));
 }
 export const SIDES = (now: string): readonly Choice[] =>
-  sided(now, ['left', 'center', 'right'], ['Left', 'Centre', 'Right']);
+  sided(now, ['left', 'center', 'right'], ['Left', 'Center', 'Right']);
 export const UPRIGHT = (now: string): readonly Choice[] =>
   sided(now, ['top', 'middle', 'bottom'], ['Top', 'Middle', 'Bottom']);
 /* the sides, in the case the file writes them in */
@@ -103,8 +103,8 @@ function sided(now: string, sides: readonly string[], labels: readonly string[])
   const at = sides.indexOf(now.toLowerCase());
   return [['', 'By itself'], ...sides.map((side, i) => [i === at ? now : side, labels[i] ?? side] as const)];
 }
-/* The rows of a colour. */
-export function colourRows(
+/* The rows of a color. */
+export function colorRows(
   label: string,
   now: string,
   differs: boolean,
@@ -115,7 +115,7 @@ export function colourRows(
     swatch: differs ? '' : now.toLowerCase() || 'none',
     swatches: [
       ['none', `No ${label.toLowerCase()} of its own`, NO_PAINT],
-      ...COLOURS.map(([css, name]) => [css, name, css] as const),
+      ...COLORS.map(([css, name]) => [css, name, css] as const),
     ],
     set: value => {
       set(value === 'none' ? null : value);
@@ -156,7 +156,7 @@ export function bandsIn(text: string): ChartSaid['ranges'] {
     .filter(one => one.trim())
     .map(one => {
       const found = /^(-?[\d.]+)(?: ?- ?| to | )(-?[\d.]+)(?: (\S+))?$/.exec(one.trim().replace(/\s+/g, ' '));
-      const colour = found?.[3] ? (NAMED[found[3].toLowerCase()] ?? colourOf(found[3])) : undefined;
+      const colour = found?.[3] ? (NAMED[found[3].toLowerCase()] ?? colorOf(found[3])) : undefined;
       if (!found || (found[3] && !colour)) {
         throw new Error(`"${one.trim()}" is no band. Type each as 0-60 green, with a comma between two.`);
       }

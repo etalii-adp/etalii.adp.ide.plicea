@@ -39,7 +39,7 @@ export const richLinks = (
       return;
     }
     of.menu(
-      [{ label: 'Copy address', icon: 'copy', action: () => void perhaps(navigator.clipboard)?.writeText(address) }],
+      [{ label: 'Copy Address', icon: 'copy', action: () => void perhaps(navigator.clipboard)?.writeText(address) }],
       at.x,
       at.y,
     );

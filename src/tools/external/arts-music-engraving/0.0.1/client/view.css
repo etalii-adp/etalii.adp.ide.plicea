@@ -1,6 +1,6 @@
 /* What the Music engraving designer draws inside the document area (etalii.adp spec 120, FR-024): the pages of sheet
-   music on the colours of a page of the IDE, their ink the page's text colour, around them the document area's own.
-   Every colour is one of the IDE's own, by its name. */
+   music on the colors of a page of the IDE, their ink the page's text color, around them the document area's own.
+   Every color is one of the IDE's own, by its name. */
 .me {
   display: flex;
   flex-direction: column;
@@ -81,7 +81,7 @@
   display: block;
   overflow: visible;
 }
-/* the ink of the signs is the page's text colour, also where VexFlow names black */
+/* the ink of the signs is the page's text color, also where VexFlow names black */
 .me-system svg [fill]:not([fill='none']) {
   fill: var(--page-fg);
 }
@@ -89,7 +89,7 @@
   stroke: var(--page-fg);
 }
 /* what the pointer is over, what is selected and what sounds: the whole sign, its stem and ledger lines too, so these
-   name the parts drawn with a colour of their own as the ink does */
+   name the parts drawn with a color of their own as the ink does */
 .me-system svg .me-hover,
 .me-system svg .me-hover [fill]:not([fill='none']) {
   fill: color-mix(in srgb, var(--accent) 65%, var(--page-fg));

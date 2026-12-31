@@ -127,7 +127,7 @@ export function tonesOf(
     const { stretches, length } = stretchesOf(music);
     /* the times a pedal is down, by the piano (or the staff) it holds, and the tones it may hold */
     const pedals = new Map<object, Array<{ on: Rational; off: Rational }>>();
-    const pedalled = new Map<object, Made[]>();
+    const pedaled = new Map<object, Made[]>();
     for (const played of staves) {
       const { staff } = played;
       /* a staff of figures or dynamics has nothing to play; chord names play their chords, drums their drums */
@@ -136,8 +136,8 @@ export function tonesOf(
       }
       const program = staff.kind === 'ChordNames' ? 0 : programFor(played, band);
       const pedal = played.piano ?? staff;
-      const held = pedalled.get(pedal) ?? [];
-      pedalled.set(pedal, held);
+      const held = pedaled.get(pedal) ?? [];
+      pedaled.set(pedal, held);
       const downs = pedals.get(pedal) ?? [];
       pedals.set(pedal, downs);
       for (const voice of staff.voices) {
@@ -296,7 +296,7 @@ export function tonesOf(
     /* a note that ends while the pedal is down rings on until it comes up */
     for (const [pedal, downs] of pedals) {
       for (const down of downs) {
-        for (const tone of pedalled.get(pedal) ?? []) {
+        for (const tone of pedaled.get(pedal) ?? []) {
           const end = add(tone.at, tone.length);
           if (compare(tone.at, down.off) < 0 && compare(end, down.on) >= 0 && compare(end, down.off) < 0) {
             tone.length = sub(down.off, tone.at);

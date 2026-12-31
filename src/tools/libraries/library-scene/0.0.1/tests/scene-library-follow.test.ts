@@ -102,7 +102,7 @@ for (const glb of [false, true]) {
   });
 }
 
-test('a node that is placed, a material that is given another colour and what is added leave the others where they are', () => {
+test('a node that is placed, a material that is given another color and what is added leave the others where they are', () => {
   const same = ['nodes/0', 'nodes/2', 'nodes/4', 'materials/0', 'materials/1', 'scenes/0', 'meshes/1'];
   const changes: Array<(json: GltfJson) => unknown> = [
     json => placeNode(json, 'nodes/2', { translation: [9, 9, 9] }),

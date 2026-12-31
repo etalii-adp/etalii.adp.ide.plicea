@@ -78,7 +78,7 @@ const higher = (a: string, b: string): string => {
 };
 /** The versions the projects say themselves moved to the central file: the highest where they say several, and the
     projects reference their packages without one. */
-export function centralised(texts: Texts): Texts {
+export function centralized(texts: Texts): Texts {
   const own = ownVersions(texts.projects);
   let { props } = texts;
   for (const name of new Set(own.map(one => one.name.toLowerCase()))) {

@@ -13,7 +13,7 @@
      count as the same text; where one number is further off, none does.
 
    An entry that names steps (step), as a pattern the label of a step matches as a whole, is about those steps only:
-   what is meant at one moment of the walk is then no licence for the same field at every other one.
+   what is meant at one moment of the walk is then no license for the same field at every other one.
 
    An entry that says on which system the first trace was recorded counts on every other system and not on that one
    (forSystem): what follows from a system's fonts is no difference between two walks on one system.
@@ -23,7 +23,7 @@
 
    An item only the second trace has is named by an entry as item: a pattern found in a field of the second trace, whose
    first group is the id of that item there. The ids of a trace are numbered in the order they show, and the hashes of
-   its commits with them (walk.mjs, normalise), so an item the examples gained would be a difference in every id and
+   its commits with them (walk.mjs, normalize), so an item the examples gained would be a difference in every id and
    hash after it. The second trace is compared as if the item had an id of another row of numbers (ID+0, ID+1, in the
    order of the entries) and every id and hash after it the number it had without it. What shows of the item is a
    difference as any other, which an entry about its field explains.

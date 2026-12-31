@@ -1,10 +1,10 @@
 /* What the template presence.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 
-/* the colour of an avatar, as CSS takes it */
+/* the color of an avatar, as CSS takes it */
 import type { Collaborator, Presence } from '../../contract/contract';
 
-export const avatarColour = (colour: string): string => `var(--${colour})`;
+export const avatarColor = (colour: string): string => `var(--${colour})`;
 
 /* what SelectionFrame shows and what its events do, worked out before it is drawn */
 export function useSelectionFrame({

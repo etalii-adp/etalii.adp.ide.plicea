@@ -1,7 +1,7 @@
 /* What the contents list of a container looks like. */
 import type { VNode } from 'preact';
 import { ico } from '../../symbols';
-import { iconColour, KINDS } from '../kinds';
+import { iconColor, KINDS } from '../kinds';
 import type { Item } from '../types';
 import { icon, git } from './contents-shared';
 import { present } from '../../../../platform/present';
@@ -40,7 +40,7 @@ export const Contents = ({
               }}
             >
               <td>
-                {ico(icon(row), 'c-' + iconColour(row))}
+                {ico(icon(row), 'c-' + iconColor(row))}
                 {row.name}
               </td>
               <td class="wait">{row.entries ? 'Folder' : present(KINDS[row.kind], 'KINDS[row.kind]').label}</td>

@@ -40,9 +40,9 @@ export const pointXml = ([x, y]: Place, said: Said = {}): string =>
   `<point x="${degree(x)}" y="${degree(y)}"${attributes(said)}/>`;
 export const shapeXml = (type: 'polyline' | 'polygon', places: readonly Place[], said: Said = {}): string =>
   `<${type} points="${pointsOf(places)}"${attributes(said)}/>`;
-/* a length as NVG keeps it, in metres (an angle in degrees): one place after the point at the most */
+/* a length as NVG keeps it, in meters (an angle in degrees): one place after the point at the most */
 export const metres = (value: number): string => String(Math.round(value * 10) / 10);
-/* the shapes NVG gives by a centre and measures in metres, and by a line and a width */
+/* the shapes NVG gives by a center and measures in meters, and by a line and a width */
 export const circleXml = ([x, y]: Place, r: number, said: Said = {}): string =>
   `<circle cx="${degree(x)}" cy="${degree(y)}" r="${metres(r)}"${attributes(said)}/>`;
 export const ellipseXml = ([x, y]: Place, rx: number, ry: number, said: Said = {}): string =>
@@ -100,8 +100,8 @@ export function withAttribute(text: string, key: string, name: string, value: st
    points by their points */
 const BY_X_Y: ReadonlySet<NvgKind> = new Set(['point', 'text']);
 const BY_POINTS: ReadonlySet<NvgKind> = new Set(['polyline', 'polygon', 'multipoint']);
-/* the shapes NVG gives by a centre (x and y, or cx and cy) */
-const centreOf = (element: NvgElement): 'x' | 'cx' | undefined =>
+/* the shapes NVG gives by a center (x and y, or cx and cy) */
+const centerOf = (element: NvgElement): 'x' | 'cx' | undefined =>
   element.attributes.some(one => one.name === 'cx')
     ? 'cx'
     : element.attributes.some(one => one.name === 'x')
@@ -133,14 +133,14 @@ export function withPlaces(text: string, key: string, places: readonly Place[]):
   const was = element.places[0];
   return was ? withMoved(text, key, first[0] - was[0], first[1] - was[1]) : text;
 }
-/** The text with an element moved east and north by degrees: its centre, and the points of its line. */
+/** The text with an element moved east and north by degrees: its center, and the points of its line. */
 export function withMoved(text: string, key: string, east: number, north: number): string {
   const element = elementOf(readable(text), key);
   if (!element || (!east && !north)) {
     return text;
   }
   let now = text;
-  const centre = centreOf(element);
+  const centre = centerOf(element);
   const [x, y] = element.places[0] ?? [0, 0];
   if (centre) {
     now = withAttribute(now, key, centre, degree(x + east));

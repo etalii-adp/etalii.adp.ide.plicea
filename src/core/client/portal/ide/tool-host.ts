@@ -8,7 +8,7 @@ import type { ToolHost } from '../../contract/host-shell';
 import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../dialogs/popups';
 import { editEntries, takesEdits } from './edits';
-import { iconColour, KINDS } from './kinds';
+import { iconColor, KINDS } from './kinds';
 import { addressOf, byPath } from './model/shown-items';
 import { byId, everyItem, lockedWhy, ofKind, ofTool, readOnlyBy, repositoryOf, unwritable } from './model';
 import { inspect, openAsText, openDoc, pick, uninspect } from './open';
@@ -138,10 +138,10 @@ export const toolHost: ToolHost = {
   get collaboration() {
     return pagePortal().collaborate ?? sharing().collaborate;
   },
-  /* the icons (ide-symbols): an item's in its colour, as the page knows its kind */
+  /* the icons (ide-symbols): an item's in its color, as the page knows its kind */
   symbols: {
     itemIcon: item =>
-      ico(nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon, 'c-' + iconColour(item)),
+      ico(nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon, 'c-' + iconColor(item)),
   },
   /* the settings (ide-settings): what holds of a tool's settings on the levels of the project */
   settings: {

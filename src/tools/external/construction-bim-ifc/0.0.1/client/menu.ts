@@ -12,7 +12,7 @@ export interface MenuAsks {
   readonly look: () => void;
   readonly pickAll: () => void;
 }
-/* how far a copy is put from what it is of, in metres */
+/* how far a copy is put from what it is of, in meters */
 const BESIDE = 1;
 
 /** Saves the file in its other form beside it: ifcXML of an .ifc file and STEP of an .ifcxml file. */
@@ -30,7 +30,7 @@ export function saveOther(text: string, { host, item }: Pick<Working, 'host' | '
     }
   })();
 }
-/** Makes what is selected again, a metre further. */
+/** Makes what is selected again, a meter further. */
 export function duplicate(working: Working, keys: readonly string[]): void {
   make(working, edit => {
     const elements = keys.filter(key => elementIn(edit.model, key));

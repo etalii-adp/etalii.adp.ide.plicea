@@ -4,7 +4,7 @@ import type { Bar } from '../format/arranging/geometry';
 import { flowPaint, formatted, labelOf, nodeFormat, nodeOf, paintOf } from '../format/operations';
 import { nth } from '../../../../../core/platform/present';
 
-/* how a node is drawn: its colour, what its label says and on which side of its bar */
+/* how a node is drawn: its color, what its label says and on which side of its bar */
 export function lookOf(
   doc: Read,
   bar: Bar,
@@ -27,7 +27,7 @@ export function lookOf(
     tooltip: `${labelOf(node)}: ${formatted(nodeFormat(doc, node), bar.value)}${note ? ` (${note})` : ''}`,
   } as const;
 }
-/* what a band says where the pointer rests on it, and its colour */
+/* what a band says where the pointer rests on it, and its color */
 export function bandLook(doc: Read, at: number): { paint: string; tooltip: string } {
   const flow = nth(doc.flows, at);
   return {

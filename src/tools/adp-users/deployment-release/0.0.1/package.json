@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-deployment-release",
   "version": "0.0.1",
-  "description": "A diagram of how a solution is released: its stages from the artefacts to shifting the traffic, with the gates between them.",
+  "description": "A diagram of how a solution is released: its stages from the artifacts to shifting the traffic, with the gates between them.",
   "keywords": [
     "plicea",
     "plicea-tool",

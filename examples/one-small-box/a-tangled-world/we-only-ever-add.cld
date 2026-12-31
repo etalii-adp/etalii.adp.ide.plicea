@@ -1,0 +1,18 @@
+variables:
+  - { id: 9nv216085ts3151n5du85yaas, name: "Something goes wrong", x: 420, y: -210 }
+  - { id: esvgzqjkm9naud30v5sro5ju1, name: "We add something", x: 860, y: 20 }
+  - { id: 4rsqbbjec56lggk3rw6ppkayi, name: "More parts", x: 700, y: 400 }
+  - { id: d6gmhcaww72bhy33rgx1hi56t, name: "Harder to see through", x: 140, y: 400 }
+  - { id: 1xeur4n3atjvvunheavshtmwj, name: "The next surprise", x: -20, y: 20 }
+  - { id: chzdpd2lbdvnpb15j7rkyqnzj, name: "One draws it all", x: -180, y: 640 }
+  - { id: 47ky4sto7q4jnzvkg3fb9sf51, name: "One in, one out", x: 1020, y: 640 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 3, sign: "+" }
+  - { from: 3, to: 4, sign: "+" }
+  - { from: 4, to: 0, sign: "+" }
+  - { from: 5, to: 3, sign: "-" }
+  - { from: 6, to: 2, sign: "-" }
+loops:
+  - { id: 7xuly6txhv1l5l37j9rh6mmmy, name: "It only grows", type: R, x: 470, y: 105, members: [9nv216085ts3151n5du85yaas, esvgzqjkm9naud30v5sro5ju1, 4rsqbbjec56lggk3rw6ppkayi, d6gmhcaww72bhy33rgx1hi56t, 1xeur4n3atjvvunheavshtmwj] }

@@ -185,7 +185,7 @@ export function order(columns: Slot[][], edges: readonly Edge[]): void {
   columns.slice(1).forEach(column => {
     sort(column, true);
   });
-  /* then each as near to straight lines as its neighbours leave room for */
+  /* then each as near to straight lines as its neighbors leave room for */
   for (let turn = 0; turn < 8; turn++) {
     const down = turn % 2 === 0;
     for (const column of down ? columns : [...columns].reverse()) {

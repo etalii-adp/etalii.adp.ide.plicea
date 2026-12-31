@@ -53,7 +53,7 @@ function linkOf(node: Node, link: KeptLink): NonNullable<ItemInit['link']> {
 }
 
 /* A link shows as the element it leads to: of its kind, taking what it takes. Its id and its name are its own, and its
-   icon and the colour of that where one was chosen for it. */
+   icon and the color of that where one was chosen for it. */
 function shownBy({ found, linked }: Node): { icon: string; colour: string; accepts: readonly string[] } {
   const led = linked?.settings;
   return {

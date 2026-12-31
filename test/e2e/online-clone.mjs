@@ -398,6 +398,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Partner or parasite',
       'Best year ever',
       'Laugh, then think',
+      'One small box',
       'Why so late',
     ],
     'the examples offered',

@@ -20,6 +20,7 @@ import {
   generatedIn,
 } from '../../scripts/checks.mjs';
 import { foldersIn, MOST_FILES } from '../../scripts/checks-folders.mjs';
+import { spelledHere, spellingIn } from '../../scripts/checks-spelling.mjs';
 import { goneIn, placesOf } from '../../scripts/checks-paths.mjs';
 import { keysIn } from '../../scripts/checks-keys.mjs';
 import { lazyIn } from '../../scripts/checks-lazy.mjs';
@@ -1157,6 +1158,16 @@ test('a folder says what its files are for, a tool names its folders as every to
   assert.match(nth(foldersIn([`${tool}client/utils/dom.ts`]), 0), /utils is the name of any file/);
   assert.match(nth(foldersIn([`${tool}model/read.ts`]), 0), /model\/: a tool has this in its format\/ folder/);
   assert.deepEqual(
+    foldersIn([`${tool}service/agent/agent.ts`, `${tool}service/agent/meta.ts`, `${tool}service/calls/calls.ts`]),
+    [],
+  );
+  assert.match(
+    nth(foldersIn([`${tool}agent.ts`]), 0),
+    /agent\.ts: agent\.ts of a tool is in its service\/agent\/ folder/,
+  );
+  assert.match(nth(foldersIn([`${tool}service/calls.ts`]), 0), /calls\.ts of a tool is in its service\/calls\/ folder/);
+  assert.deepEqual(foldersIn(['src/core/platform/service/agent.ts']), [], 'only the files of a tool');
+  assert.deepEqual(
     foldersIn([`${tool}disk/templates/web/lib/utils/dom.ts`]),
     [],
     "a template is of the person's project",
@@ -1191,4 +1202,40 @@ test('a path that a document or a comment names is there, and what is made or is
   ]) {
     assert.deepEqual(gone('src/a.ts', text), [], text);
   }
+});
+
+test('a name is spelled the way of the United States, and a name of another or one that files hold is left', () => {
+  /* joined here, so that this file holds no British form itself */
+  const british = (start: string, end: string): string => start + end;
+  const british1 = british('col', 'our');
+  assert.equal(spelledHere(`text${british('Col', 'our')}Of`), 'textColorOf');
+  assert.equal(spelledHere(british('NOTE_COL', 'OURS')), 'NOTE_COLORS');
+  assert.equal(spelledHere(british('cent', 're')), 'center');
+  assert.equal(spelledHere(british('label', 'led')), 'labeled');
+  assert.equal(spelledHere(british('organ', 'isation')), 'organization');
+  assert.equal(spelledHere('cancelLabel'), 'cancelLabel', 'two words that meet are no British form');
+  assert.equal(spelledHere('catalogue'), 'catalogue');
+  const tool = 'src/tools/adp-users/part/0.0.1/';
+  assert.deepEqual(spellingIn({ [`${tool}client/view.ts`]: 'const color = center(labeled);' }, {}), []);
+  assert.match(
+    nth(spellingIn({ [`${tool}client/view.ts`]: `const text${british('Col', 'our')} = 1;` }, {}), 0),
+    /view\.ts: text\w+ is spelled textColor here.*docs\/naming\.md/,
+  );
+  assert.match(
+    nth(spellingIn({ [`${tool}client/view.css`]: `/* the ${british1} */` }, {}), 0),
+    /is spelled color here/,
+  );
+  assert.deepEqual(
+    spellingIn(
+      { [`${tool}client/view.ts`]: `read(\`a\\n${british1}: red\`, ${british('IfcCol', 'ourRgb')})` },
+      { written: { names: [british1] } },
+    ),
+    [],
+    'a name that is listed, and a name of the IFC schema',
+  );
+  assert.deepEqual(
+    spellingIn({ [`${tool}disk/templates/web/page.ts`]: `const ${british1} = 1;` }, {}),
+    [],
+    "a template is of the person's project",
+  );
 });

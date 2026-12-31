@@ -1,6 +1,6 @@
 /* What a cascading dependency graph draws inside the document area beside what the tools of knowledge management share
-   (ide/css/knowledge.css): an element is a rounded box framed in the colour of its state, with the large circle of
-   that state above its name, the two together in the middle of the box; a dependency is a line in the colour of the
+   (ide/css/knowledge.css): an element is a rounded box framed in the color of its state, with the large circle of
+   that state above its name, the two together in the middle of the box; a dependency is a line in the color of the
    state of its input. */
 .cdg .kn.cdg-box {
   flex-direction: column;
@@ -16,7 +16,7 @@
 .cdg .kn.cdg-box.on {
   border-color: var(--accent);
 }
-/* the state: a large circle of its colour, which a press makes critical or no longer critical */
+/* the state: a large circle of its color, which a press makes critical or no longer critical */
 .cdg .cdg-state {
   flex: none;
   width: 44px;
