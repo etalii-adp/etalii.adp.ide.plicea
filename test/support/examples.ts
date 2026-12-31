@@ -57,6 +57,7 @@ export const [
   WHO_LIGHTS,
   PARTNER,
   BEST_YEAR,
+  LAUGH,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -85,6 +86,7 @@ export const [
   folderOf('who-lights-the-fuse'),
   folderOf('partner-or-parasite'),
   folderOf('best-year-ever'),
+  folderOf('laugh-then-think'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(
