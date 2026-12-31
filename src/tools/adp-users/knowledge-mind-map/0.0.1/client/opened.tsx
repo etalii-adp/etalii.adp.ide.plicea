@@ -108,11 +108,11 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             onPointerLeave={away}
           >
             <svg>
-              {nodes.map(({ from, side, x, y, width: nodeWidth, colour, path, height }) =>
+              {nodes.map(({ from, side, x, y, width: nodeWidth, color, path, height }) =>
                 from ? (
                   <path
                     key={path}
-                    style={`color:${colorCss(colour)}`}
+                    style={`color:${colorCss(color)}`}
                     d={
                       side > 0
                         ? curve(
@@ -134,7 +134,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 ),
               )}
             </svg>
-            {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, height, mode }) => (
+            {nodes.map(({ path, node: one, x, y, width: nodeWidth, color, side, height, mode }) => (
               <div
                 /* by its id, so that a field that is typed in stays where another's change gives its node another path */
                 key={one.id ?? path}
@@ -147,7 +147,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 }
                 style={
                   `left:${x}px;top:${y}px;width:${nodeWidth}px;height:${height}px` +
-                  (side ? `;color:${colorCss(colour)}` : '')
+                  (side ? `;color:${colorCss(color)}` : '')
                 }
               >
                 {renaming === path ? (
@@ -209,7 +209,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 <Leads host={host} to={named(one.link)} open={open} short />
               </div>
             ))}
-            {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, hidden, height }) =>
+            {nodes.map(({ path, node: one, x, y, width: nodeWidth, color, side, hidden, height }) =>
               side && one.children?.length ? (
                 <button
                   key={'f' + (one.id ?? path)}
@@ -218,7 +218,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                   title={hidden ? `Expand (${hidden} hidden)` : 'Collapse'}
                   aria-label={hidden ? 'Expand' : 'Collapse'}
                   disabled={locked}
-                  style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + height / 2 - 8}px;color:${colorCss(colour)}`}
+                  style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + height / 2 - 8}px;color:${colorCss(color)}`}
                   onClick={() => {
                     run(d => toggleFold(d, path));
                   }}

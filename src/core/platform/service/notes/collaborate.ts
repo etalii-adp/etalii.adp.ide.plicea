@@ -11,7 +11,7 @@ type NoteObject = KeptNote & SharedObject;
 const MARK = 'note.';
 const ID = /^[A-Za-z0-9_-]{1,59}$/;
 const MOST_TEXT = 100_000;
-const KEYS = ['id', 'text', 'colour', 'x', 'y', 'width', 'height', 'author', 'addedAt'] as const;
+const KEYS = ['id', 'text', 'color', 'x', 'y', 'width', 'height', 'author', 'addedAt'] as const;
 
 const isNote = (object: SharedObject): object is NoteObject => object.id.startsWith(MARK);
 const isText = (value: unknown): boolean => typeof value === 'string' && value.length <= MOST_TEXT;
@@ -33,7 +33,7 @@ function noteOfLine(line: string): NoteObject | undefined {
     note.id.startsWith(MARK) &&
     ID.test(note.id.slice(MARK.length)) &&
     Object.keys(note).every(key => (KEYS as readonly string[]).includes(key)) &&
-    [note.text, note.colour].every(isText) &&
+    [note.text, note.color].every(isText) &&
     [note.author, note.addedAt].every(one => one === undefined || isText(one)) &&
     [note.x, note.y, note.width, note.height].every(isNumber);
   return fits ? (value as NoteObject) : undefined;

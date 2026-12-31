@@ -158,10 +158,10 @@ export function useStickyNotes<T>({
   const on: StickyActions = {
     edit: startEditing,
     remove,
-    colour: (id, colour) => {
-      if (!locked && noteOf(id)?.colour !== colour) {
+    color: (id, color) => {
+      if (!locked && noteOf(id)?.color !== color) {
         void change(d => {
-          changeNote(d, id, { colour });
+          changeNote(d, id, { color });
         });
       }
     },
@@ -286,7 +286,7 @@ export function useStickyNotes<T>({
     const known = added && !Number.isNaN(added.getTime()) ? added : undefined;
     return {
       id: note.id,
-      colour: note.colour,
+      color: note.color,
       author: note.author ?? '',
       ...(known ? { addedAt: known } : {}),
       box,

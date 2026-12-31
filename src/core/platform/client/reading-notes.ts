@@ -6,7 +6,7 @@ const note = object((members, at) =>
   first(
     needed(members.id, `${at}.id`, text),
     needed(members.text, `${at}.text`, text),
-    needed(members.colour, `${at}.colour`, text),
+    needed(members.color, `${at}.color`, text),
     needed(members.x, `${at}.x`, number),
     needed(members.y, `${at}.y`, number),
     needed(members.width, `${at}.width`, number),

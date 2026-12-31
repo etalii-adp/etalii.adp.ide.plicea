@@ -10,7 +10,7 @@ import { newShortGuid } from '../ids';
 export interface KeptNote {
   id: string;
   text: string;
-  colour: string;
+  color: string;
   author?: string;
   addedAt?: string;
   x: number;
@@ -25,7 +25,7 @@ export function isKeptNote(value: unknown): value is KeptNote {
   }
   const note = value as Partial<Record<keyof KeptNote, unknown>>;
   return (
-    [note.id, note.text, note.colour].every(one => typeof one === 'string') &&
+    [note.id, note.text, note.color].every(one => typeof one === 'string') &&
     [note.x, note.y, note.width, note.height].every(one => Number.isFinite(one))
   );
 }
@@ -34,9 +34,9 @@ export interface Noted {
   notes?: KeptNote[];
 }
 /** What of a note is changed. */
-export type NoteChange = Partial<Pick<KeptNote, 'text' | 'colour' | 'x' | 'y' | 'width' | 'height'>>;
+export type NoteChange = Partial<Pick<KeptNote, 'text' | 'color' | 'x' | 'y' | 'width' | 'height'>>;
 /** What a note is made with, beside its place. */
-export type NoteMade = Partial<Pick<KeptNote, 'text' | 'colour' | 'author' | 'width' | 'height'>> & {
+export type NoteMade = Partial<Pick<KeptNote, 'text' | 'color' | 'author' | 'width' | 'height'>> & {
   readonly addedAt?: Date;
 };
 interface Place {
@@ -66,7 +66,7 @@ export function withNoteAdded(notes: Notes, at: Place, made: NoteMade = {}): { n
   const note: KeptNote = {
     id,
     text: made.text ?? '',
-    colour: made.colour ?? NOTE_COLORS[0],
+    color: made.color ?? NOTE_COLORS[0],
     x: Math.round(at.x),
     y: Math.round(at.y),
     ...noteSized(made.width ?? NOTE_SIZE.fresh.width, made.height ?? NOTE_SIZE.fresh.height),
@@ -80,7 +80,7 @@ export function withNoteAdded(notes: Notes, at: Place, made: NoteMade = {}): { n
 const changed = (note: Readonly<KeptNote>, what: NoteChange): KeptNote => ({
   ...note,
   ...(what.text !== undefined ? { text: what.text.replace(/\r\n?/g, '\n') } : {}),
-  ...(what.colour !== undefined ? { colour: what.colour } : {}),
+  ...(what.color !== undefined ? { color: what.color } : {}),
   ...(what.x !== undefined ? { x: Math.round(what.x) } : {}),
   ...(what.y !== undefined ? { y: Math.round(what.y) } : {}),
   ...(what.width !== undefined || what.height !== undefined

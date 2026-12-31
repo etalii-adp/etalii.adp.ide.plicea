@@ -334,8 +334,8 @@ test('notes put beside the cards are kept in the file and through a reading, and
   assert.match(String(await run('read_notes')), /at 4, -200.*Why/);
   await run('refresh');
   assert.deepEqual(kept().freeNotes, [note], 'reading the source again keeps it');
-  await run('change_note', { note: note.id, colour: 'red' });
-  assert.equal(present(kept().freeNotes, 'the notes')[0]?.colour, 'red');
+  await run('change_note', { note: note.id, color: 'red' });
+  assert.equal(present(kept().freeNotes, 'the notes')[0]?.color, 'red');
   await run('remove_note', { note: note.id });
   assert.equal(files['app/.dependencies.adp'], writeDependencies(kept()));
   assert.doesNotMatch(present(files['app/.dependencies.adp'], 'the file'), /freeNotes/);

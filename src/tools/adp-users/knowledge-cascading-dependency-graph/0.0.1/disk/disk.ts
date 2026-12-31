@@ -157,7 +157,7 @@ function noteOf(mapping: Tree, line: number): KeptNote {
   return {
     id: idOf(of('id'), 'Its id'),
     text: of('text').text,
-    colour: textOf(of('colour'), 'Its color'),
+    color: textOf(of('color'), 'Its color'),
     x: numberOf(of('x'), 'Its x'),
     y: numberOf(of('y'), 'Its y'),
     width: numberOf(of('width'), 'Its width'),

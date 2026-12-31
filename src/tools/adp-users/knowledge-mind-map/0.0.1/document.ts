@@ -19,7 +19,7 @@ export interface MindNode {
   text: string;
   note?: string | undefined;
   link?: string | undefined;
-  colour?: string | undefined;
+  color?: string | undefined;
   folded?: boolean;
   mode?: TextMode;
   children?: MindNode[];

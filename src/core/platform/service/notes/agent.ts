@@ -52,7 +52,7 @@ const size = (side: 'width' | 'height'): AgentParameter => ({
 /* what a note is given: its text, color, place and size */
 const given = (counted: Counted): Record<string, AgentParameter> => ({
   text: TEXT,
-  colour: COLOR,
+  color: COLOR,
   x: place(`${fromLeft(counted)}, to the right (less than 0 to the left)`),
   y: place(`pixels from ${counted.zero}, down (less than 0 up)`),
   width: size('width'),
@@ -73,14 +73,14 @@ const noteText = (args: Args): string | undefined => {
   return value;
 };
 const noteColor = (args: Args): string | undefined => {
-  const value = args.colour;
+  const value = args.color;
   if (value === undefined || value === null) {
     return undefined;
   }
   if (typeof value === 'string' && (NOTE_COLORS as readonly string[]).includes(value)) {
     return value;
   }
-  throw new Error(`colour is one of ${NOTE_COLORS.join(', ')}.`);
+  throw new Error(`color is one of ${NOTE_COLORS.join(', ')}.`);
 };
 const noteSize = (args: Args, side: 'width' | 'height'): number | undefined => {
   const value = numberArg(args, side, true);
@@ -94,7 +94,7 @@ const changeOf = (args: Args): NoteChange =>
   Object.fromEntries(
     Object.entries({
       text: noteText(args),
-      colour: noteColor(args),
+      color: noteColor(args),
       x: numberArg(args, 'x', true),
       y: numberArg(args, 'y', true),
       width: noteSize(args, 'width'),
@@ -133,7 +133,7 @@ export function noteFunctions<D>(notes: NotesIn<D>, counted: Counted): ReadonlyA
         const note = present(made.notes.at(-1), 'the note that was added');
         return {
           document: notes.with(doc, made.notes),
-          said: `Added a ${note.colour} note (id ${note.id}) at ${note.x}, ${note.y}, ${note.width} × ${note.height}.`,
+          said: `Added a ${note.color} note (id ${note.id}) at ${note.x}, ${note.y}, ${note.width} × ${note.height}.`,
           label: 'Add a note',
         };
       },
@@ -149,7 +149,7 @@ export function noteFunctions<D>(notes: NotesIn<D>, counted: Counted): ReadonlyA
         const what = changeOf(args);
         const names = Object.keys(what);
         if (!names.length) {
-          throw new Error('Say what to change: text, colour, x, y, width or height.');
+          throw new Error('Say what to change: text, color, x, y, width or height.');
         }
         return {
           document: notes.with(doc, withNoteChanged(notes.of(doc), id, what)),
@@ -182,7 +182,7 @@ export const notesMeta = (called: string): Readonly<Record<string, AgentFunction
     title: `Add a note to a ${called}`,
     effect: { does: 'adds' },
     when: 'Use it for a remark beside the diagram that is part of none of its elements.',
-    examples: [{ text: 'Ask the team about the **budget**', colour: 'blue', x: 200, y: -200 }],
+    examples: [{ text: 'Ask the team about the **budget**', color: 'blue', x: 200, y: -200 }],
   },
   change_note: {
     title: `Change a note of a ${called}`,
@@ -201,7 +201,7 @@ export function notesDescribed<D>(notes: NotesIn<D>, counted: Counted, doc: D): 
         `Free notes (${held.length}), each placed by its top left corner, x in ${fromLeft(counted)} to the right and y in pixels from ${counted.zero} down:`,
         ...held.map(
           note =>
-            `- id ${note.id}, ${note.colour}, at ${note.x}, ${note.y}, ${note.width} × ${note.height}${note.author ? `, added by ${note.author}` : ''}: ${JSON.stringify(note.text)}`,
+            `- id ${note.id}, ${note.color}, at ${note.x}, ${note.y}, ${note.width} × ${note.height}${note.author ? `, added by ${note.author}` : ''}: ${JSON.stringify(note.text)}`,
         ),
       ].join('\n')
     : '';

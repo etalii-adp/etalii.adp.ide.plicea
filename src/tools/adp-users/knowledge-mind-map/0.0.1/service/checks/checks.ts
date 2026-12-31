@@ -27,7 +27,7 @@ const node: Check = (value, path, found) => {
       text,
       note: text,
       link: text,
-      colour: either(oneOf(...COLORS), hexColor),
+      color: either(oneOf(...COLORS), hexColor),
       folded: flag,
       mode: MODE,
       children: listOf(node),

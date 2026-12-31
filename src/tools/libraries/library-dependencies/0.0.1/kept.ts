@@ -115,7 +115,7 @@ const SAYS: Readonly<Record<string, Says>> = {
       ? undefined
       : 'has no values'),
   notes: text('message'),
-  freeNotes: one => (isKeptNote(one) ? undefined : 'has no id, text, colour, x, y, width or height'),
+  freeNotes: one => (isKeptNote(one) ? undefined : 'has no id, text, color, x, y, width or height'),
   places: one =>
     text('card')(one) ??
     ((LEVELS as readonly unknown[]).includes(one.level)

@@ -239,7 +239,7 @@ export const COLORS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'yell
 /* a color that is a value and not one of the palette */
 export const COLOR_VALUE = /^#[0-9a-f]{6}$/i;
 /* a color as a style has it: one of the palette in the color the theme that shows has for it, or its value */
-export const colorCss = (colour: string): string => (COLOR_VALUE.test(colour) ? colour : `var(--${colour})`);
+export const colorCss = (color: string): string => (COLOR_VALUE.test(color) ? color : `var(--${color})`);
 /* The color a node has without one of its own: a main branch its color by turns, any other node the color of the
    node it is under. The central topic has none. */
 export function inherited(doc: DeepReadonly<MindMapDocument>, path: string): string {
@@ -247,15 +247,15 @@ export function inherited(doc: DeepReadonly<MindMapDocument>, path: string): str
   if (!places.length) {
     return '';
   }
-  let colour: string = nth(COLORS, nth(places, 0) % COLORS.length);
+  let color: string = nth(COLORS, nth(places, 0) % COLORS.length);
   let node: DeepReadonly<MindNode> | undefined = doc.root;
   for (const [depth, place] of places.entries()) {
     node = node?.children?.[place];
-    if (depth < places.length - 1 && node?.colour) {
-      colour = node.colour;
+    if (depth < places.length - 1 && node?.color) {
+      color = node.color;
     }
   }
-  return colour;
+  return color;
 }
 
 /* ---- text modes ---------------------------------------------------------------------------------------------------- */

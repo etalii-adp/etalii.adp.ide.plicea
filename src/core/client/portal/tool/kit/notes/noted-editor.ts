@@ -36,7 +36,7 @@ interface NotedTool<T> {
 export const NOTE_ENTRY = 'note';
 export const NOTE_OFFER: ToolboxGroup = {
   title: 'Notes',
-  entries: [{ id: NOTE_ENTRY, label: 'Note', icon: 'note', colour: 'yellow' }],
+  entries: [{ id: NOTE_ENTRY, label: 'Note', icon: 'note', color: 'yellow' }],
 };
 const idsOfNotes = (elements: readonly string[]): string[] => elements.flatMap(one => noteMarked(one) ?? []);
 const others = (elements: readonly string[]): string[] => elements.filter(one => !isNote(one));

@@ -97,7 +97,7 @@ function drawingOf(read: Array<{ object: ScribblesObject; line: number }>): Scri
 function noteOf(value: unknown, line: number): KeptNote {
   return isKeptNote(value)
     ? Object.freeze(value)
-    : fail(`The note on line ${line} is wrong: it has an id, a text, a colour, x, y, a width and a height.`);
+    : fail(`The note on line ${line} is wrong: it has an id, a text, a color, x, y, a width and a height.`);
 }
 const withNotes = (drawing: ScribblesDocument, notes: KeptNote[]): ScribblesDocument =>
   notes.length ? { ...drawing, notes } : drawing;

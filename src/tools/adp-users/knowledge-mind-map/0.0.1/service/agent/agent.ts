@@ -24,6 +24,7 @@ import {
 import { hierarchyText } from '../../format/hierarchy-text';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
+import { spelledNow } from '../../../../../../core/platform/texts/former-keys';
 
 const reading: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
@@ -48,7 +49,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
       text: { type: 'string', description: 'What it says now.' },
       note: { type: 'string', description: 'Its note; "" takes it away.' },
       link: { type: 'string', description: 'Its link; "" takes it away.' },
-      colour: COLOR,
+      color: COLOR,
       mode: MODE,
       folded: { type: 'boolean', description: 'Whether its branches are hidden; only a node that has branches folds.' },
     },
@@ -187,7 +188,7 @@ export const agent: AgentForm<Doc> = {
   about:
     "A mind map collects ideas around one central topic: every other node is under one node, the central topic or another, as a tree; a node says a few words, and may have a note, a link and a color of its own (otherwise it has the color of its branch). A node shows its text in a text mode, its own or the map's: compact, expanded or multiline. Beside its nodes a map has notes, as a canvas has: texts in Markdown in boxes of their own, placed from the middle of the central topic. The branches of the central topic are drawn half to its right and half to its left; a node may be folded, its branches hidden. Read a map before you change it. Name a node by its id where you can. Moving a node takes everything under it along.",
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { root: { text: 'Central topic' } };
+    const doc: unknown = source.trim() ? spelledNow(JSON.parse(source)) : { root: { text: 'Central topic' } };
     if (!isDocument(doc)) {
       throw new Error('A mind map has a central topic.');
     }
