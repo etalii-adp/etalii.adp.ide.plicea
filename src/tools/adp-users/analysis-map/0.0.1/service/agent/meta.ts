@@ -7,7 +7,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     title: 'Add a map layer',
     effect: { does: 'adds' },
     when: 'Use it to show GeoJSON data on the map: the data item has to be in the project first, and data takes its id.',
-    examples: [{ name: 'Substations', data: 'geo1', colour: 'orange', labels: true }],
+    examples: [{ name: 'Substations', data: 'geo1', color: 'orange', labels: true }],
   },
   change_layer: { title: 'Change a map layer', effect: { does: 'changes' } },
   move_layer: {

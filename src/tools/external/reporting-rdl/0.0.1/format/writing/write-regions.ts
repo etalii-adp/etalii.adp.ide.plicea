@@ -107,7 +107,7 @@ export function chart(text: string, key: string, change: Partial<ChartSaid>): st
     };
     if (has('series')) {
       report.setText(pointer, 'GaugeInputValue/Value', next.series[0]?.values.value ?? '');
-      report.setText(pointer, 'Style/BackgroundColor', next.series[0]?.colour ?? null);
+      report.setText(pointer, 'Style/BackgroundColor', next.series[0]?.color ?? null);
     }
     if (has('min')) {
       report.setText(named(key), `${scale}/MinimumValue/Value`, next.min || '0');

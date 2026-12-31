@@ -173,7 +173,7 @@ const Row = ({ of, map, row, at: place }: { of: SdgDrawn; map: MappingState; row
   return (
     <div
       class={`sdg-row ${'passage' in row ? 'passage' : 'section'}${on ? ' on' : ''}`}
-      style={`top:${place * ROW}px;height:${ROW}px${others ? `;box-shadow:inset 0 0 0 2px var(--${others.colour})` : ''}`}
+      style={`top:${place * ROW}px;height:${ROW}px${others ? `;box-shadow:inset 0 0 0 2px var(--${others.color})` : ''}`}
       data-el={element}
       onClick={pressed}
       onContextMenu={event => {

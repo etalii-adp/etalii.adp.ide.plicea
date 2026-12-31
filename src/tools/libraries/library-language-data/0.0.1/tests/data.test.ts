@@ -13,7 +13,7 @@ const SHARED = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: 'https://example.test/schemas/shared.json',
   $defs: {
-    colour: { description: 'The color it is drawn in.', enum: ['blue', 'green', 'red'] },
+    color: { description: 'The color it is drawn in.', enum: ['blue', 'green', 'red'] },
     part: {
       type: 'object',
       properties: {
@@ -33,13 +33,13 @@ const THING = {
   properties: {
     kind: { const: 'thing', description: 'What it is.' },
     name: { type: 'string', description: 'What a person calls it.' },
-    colour: { $ref: '../shared.json#/$defs/colour' },
+    color: { $ref: '../shared.json#/$defs/color' },
     shown: { type: 'boolean', description: 'Whether it shows.' },
     parts: { type: 'array', items: { $ref: '../shared.json#/$defs/part' } },
     inner: {
       type: 'object',
       description: 'What it holds inside.',
-      properties: { depth: { type: 'integer' }, colour: { $ref: '../shared.json#/$defs/colour' } },
+      properties: { depth: { type: 'integer' }, color: { $ref: '../shared.json#/$defs/color' } },
     },
   },
   required: ['kind', 'name'],
@@ -51,9 +51,8 @@ const schemas: DataSchemas = { schema: THING.$id, all: [THING, SHARED] };
 const said = (found: readonly DataFinding[]): string[] =>
   found.map(one => `${one.range.start.line + 1}:${one.range.start.character + 1} ${one.message}`).sort();
 
-const YAML_GOOD = 'kind: thing\nname: "First"\ncolour: green\nshown: true\nparts:\n  - { id: a, size: 2 }\n  - id: b\n';
-const YAML_BROKEN =
-  'kind: other\nname: 5\ncolour: pink\nextra: true\nparts:\n  - { size: 0 }\n  - { id: b, more: 1 }\n';
+const YAML_GOOD = 'kind: thing\nname: "First"\ncolor: green\nshown: true\nparts:\n  - { id: a, size: 2 }\n  - id: b\n';
+const YAML_BROKEN = 'kind: other\nname: 5\ncolor: pink\nextra: true\nparts:\n  - { size: 0 }\n  - { id: b, more: 1 }\n';
 
 test('a YAML text that keeps to its schema has no finding, also through a reference to another schema', async () => {
   assert.deepEqual(await checked({ as: 'yaml', text: YAML_GOOD, schemas }), []);
@@ -64,7 +63,7 @@ test('a YAML text is told a wrong type, a value and a key that are not allowed a
   assert.deepEqual(said(found), [
     '1:7 Value must be "thing".',
     '2:7 Incorrect type. Expected "string".',
-    '3:9 Value is not accepted. Valid values: "blue", "green", "red".',
+    '3:8 Value is not accepted. Valid values: "blue", "green", "red".',
     '4:1 Property extra is not allowed.',
     '6:13 Value is below the minimum of 1.',
     '6:5 Missing property "id".',
@@ -78,7 +77,7 @@ test('a YAML text is told a wrong type, a value and a key that are not allowed a
 });
 
 test('a YAML text whose form is broken is told that, where it is, and is not held to the schema', async () => {
-  const found = await checked({ as: 'yaml', text: 'kind: thing\nname: "First\ncolour: pink\n', schemas });
+  const found = await checked({ as: 'yaml', text: 'kind: thing\nname: "First\ncolor: pink\n', schemas });
   assert.equal(found.length, 1);
   assert.equal(found[0]?.code, 'form');
   /* a quote that is not closed is noticed where the text ends */
@@ -107,14 +106,14 @@ test('a place of a YAML text is offered the keys its mapping lacks, as text of t
   const offered = await completed({ as: 'yaml', text, schemas, position: { line: 2, character: 0 } });
   assert.deepEqual(
     offered.map(one => one.label),
-    ['colour', 'shown', 'parts', 'inner'],
+    ['color', 'shown', 'parts', 'inner'],
   );
-  const colour = offered[0];
-  assert.equal(colour?.kind, 10);
-  assert.equal(colour.documentation, 'The color it is drawn in.');
-  assert.deepEqual(colour.textEdit, {
+  const color = offered[0];
+  assert.equal(color?.kind, 10);
+  assert.equal(color.documentation, 'The color it is drawn in.');
+  assert.deepEqual(color.textEdit, {
     range: { start: { line: 2, character: 0 }, end: { line: 2, character: 0 } },
-    newText: 'colour: ',
+    newText: 'color: ',
   });
   /* half a word is taken as what is being typed: it is replaced, and is no mistake of the form */
   const typed = await completed({
@@ -125,14 +124,14 @@ test('a place of a YAML text is offered the keys its mapping lacks, as text of t
   });
   assert.deepEqual(
     typed.map(one => one.label),
-    ['colour', 'parts', 'inner'],
+    ['color', 'parts', 'inner'],
   );
   assert.deepEqual(typed[0]?.textEdit.range, { start: { line: 2, character: 0 }, end: { line: 2, character: 2 } });
   /* in a text with nothing written yet: the keys of the schema itself */
   const empty = await completed({ as: 'yaml', text: '', schemas, position: { line: 0, character: 0 } });
   assert.deepEqual(
     empty.map(one => one.label),
-    ['kind', 'name', 'colour', 'shown', 'parts', 'inner'],
+    ['kind', 'name', 'color', 'shown', 'parts', 'inner'],
   );
 });
 
@@ -145,7 +144,7 @@ test('a mapping under a key is offered its own keys, where it is begun and where
   });
   assert.deepEqual(
     begun.map(one => one.label),
-    ['depth', 'colour'],
+    ['depth', 'color'],
   );
   const some = await completed({
     as: 'yaml',
@@ -155,7 +154,7 @@ test('a mapping under a key is offered its own keys, where it is begun and where
   });
   assert.deepEqual(
     some.map(one => one.label),
-    ['colour'],
+    ['color'],
   );
   /* and a part of a list, after its dash */
   const part = await completed({
@@ -171,14 +170,14 @@ test('a mapping under a key is offered its own keys, where it is begun and where
 });
 
 test('after a key a YAML text is offered the values the key allows', async () => {
-  const colours = await completed({
+  const colors = await completed({
     as: 'yaml',
-    text: 'kind: thing\nname: a\ncolour: \n',
+    text: 'kind: thing\nname: a\ncolor: \n',
     schemas,
     position: { line: 2, character: 8 },
   });
   assert.deepEqual(
-    colours.map(one => [one.label, one.kind, one.textEdit.newText]),
+    colors.map(one => [one.label, one.kind, one.textEdit.newText]),
     [
       ['blue', 12, 'blue'],
       ['green', 12, 'green'],
@@ -219,7 +218,7 @@ test('a JSON text is offered keys and values in its own writing, as plain text',
   }
   const values = await completed({
     as: 'json',
-    text: '{\n  "kind": "thing",\n  "colour": \n}\n',
+    text: '{\n  "kind": "thing",\n  "color": \n}\n',
     schemas,
     position: { line: 2, character: 12 },
   });

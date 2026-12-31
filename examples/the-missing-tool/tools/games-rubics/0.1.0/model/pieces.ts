@@ -9,7 +9,7 @@ export const EDGES: ReadonlyArray<readonly number[]> = [
 export const CORNERS: ReadonlyArray<readonly number[]> = [
   [8, 9, 20], [6, 18, 38], [0, 36, 47], [2, 45, 11], [29, 26, 15], [27, 44, 24], [33, 53, 42], [35, 17, 51],
 ];
-export const COLOURS: Readonly<Record<string, string>> = {
+export const COLORS: Readonly<Record<string, string>> = {
   U: 'white',
   R: 'red',
   F: 'green',
@@ -23,7 +23,7 @@ const sorted = (letters: readonly string[]): string =>
 /** What a piece is known by, wherever it is: the letters of its colors in a fixed order. */
 export const pieceAt = (cube: Cube, stickers: readonly number[]): string => sorted(stickers.map(at => nth(cube, at)));
 export const pieceSaid = (piece: string): string => {
-  const words = [...piece].map(one => COLOURS[one]);
+  const words = [...piece].map(one => COLORS[one]);
   return `${words.slice(0, -1).join(', ')} and ${words.at(-1) ?? ''} ${piece.length === 2 ? 'edge' : 'corner'}`;
 };
 const PIECES = [...EDGES, ...CORNERS];
@@ -57,10 +57,10 @@ const round = (cube: Cube, at: readonly number[], own: string): number => at.fin
 
 /** What keeps a cube from being a real one, in a sentence, or nothing. */
 export function faultOf(cube: Cube): string | undefined {
-  for (const [letter, colour] of Object.entries(COLOURS)) {
+  for (const [letter, color] of Object.entries(COLORS)) {
     const count = cube.filter(one => one === letter).length;
     if (count !== 9) {
-      return `There are ${count} ${colour} stickers, and a cube has nine of each color.`;
+      return `There are ${count} ${color} stickers, and a cube has nine of each color.`;
     }
   }
   const hold = heldWith(cube, 'U', 'F');

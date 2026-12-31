@@ -7,11 +7,11 @@ import type { DrawnNote, StickyNotesOf } from './sticky';
 export const StickyNotes = ({
   notes,
   of,
-  colours,
+  colors,
 }: {
   notes: readonly DrawnNote[];
   of: StickyNotesOf;
-  colours: readonly string[];
+  colors: readonly string[];
 }): VNode => {
   const now = new Date();
   return (
@@ -30,7 +30,7 @@ export const StickyNotes = ({
             of.typeIn(drawn.note.id, event);
           }}
         >
-          <StickyNote view={of.shownOf(drawn, now)} colours={colours} on={of.on} />
+          <StickyNote view={of.shownOf(drawn, now)} colors={colors} on={of.on} />
         </div>
       ))}
     </>

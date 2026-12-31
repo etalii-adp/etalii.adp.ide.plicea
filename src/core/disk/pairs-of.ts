@@ -1,5 +1,6 @@
 /* The keys and values a settings file begins with, and why one cannot be read. */
 import { type Node, isMap, isScalar } from 'yaml';
+import { keyNow } from '../platform/texts/former-keys';
 
 /* the line of comment a settings file starts with when a program makes it */
 export const SHARED_HEADER = '# Shared settings of this folder. Committed with the project.';
@@ -46,6 +47,6 @@ export function pairsOf(node: unknown, what: string): Array<[key: string, value:
     if (RESERVED.includes(pair.key.value)) {
       return fail(`${what} has the key "${pair.key.value}", which JavaScript keeps for itself.`);
     }
-    return [pair.key.value, pair.value as Node | null];
+    return [keyNow(pair.key.value), pair.value as Node | null];
   });
 }

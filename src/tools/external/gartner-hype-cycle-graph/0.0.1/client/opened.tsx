@@ -53,9 +53,9 @@ export const HypeGraph = (props: Shown<HypeGraphDocument> & { together?: Togethe
         <>
           <Side>
             <span class="km-legend hide-s">
-              {PHASES.map(([name, colour]) => (
+              {PHASES.map(([name, color]) => (
                 <span>
-                  <i class={'sq c-' + colour}></i>
+                  <i class={'sq c-' + color}></i>
                   {name}
                 </span>
               ))}
@@ -160,7 +160,7 @@ export const HypeGraph = (props: Shown<HypeGraphDocument> & { together?: Togethe
             >
               {nth(phases, i).map(phase => (
                 <i
-                  class={'c-' + phase.colour}
+                  class={'c-' + phase.color}
                   data-phase={phase.name}
                   style={`width:${((phase.to - phase.from) * wide).toFixed(1)}px`}
                 ></i>

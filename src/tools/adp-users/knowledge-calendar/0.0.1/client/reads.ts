@@ -21,7 +21,7 @@ const entry = object((members, at) =>
     needed(members.end, `${at}.end`, text),
     maybe(members.repeats, `${at}.repeats`, text),
     maybe(members.skips, `${at}.skips`, list(text)),
-    maybe(members.colour, `${at}.colour`, text),
+    maybe(members.color, `${at}.color`, text),
     maybe(members.icon, `${at}.icon`, text),
     maybe(members.tags, `${at}.tags`, list(text)),
     maybe(members.link, `${at}.link`, text),

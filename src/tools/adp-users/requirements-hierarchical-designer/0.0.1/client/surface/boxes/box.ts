@@ -58,7 +58,7 @@ export function colorOf(optionLists: readonly SurfaceOptionList[], label: string
   const options = optionLists.find(list => list.label === label)?.options ?? [];
   const wanted = value.toLowerCase();
   return (
-    options.find(option => option.name.toLowerCase() === wanted || option.id.toLowerCase() === wanted)?.colour ??
+    options.find(option => option.name.toLowerCase() === wanted || option.id.toLowerCase() === wanted)?.color ??
     'default'
   );
 }

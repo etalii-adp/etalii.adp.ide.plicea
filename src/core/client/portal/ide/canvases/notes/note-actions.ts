@@ -99,9 +99,9 @@ export function remove(id: string): void {
 export const noteActions: NoteActions = {
   edit,
   remove,
-  colour: (id, colour) => {
-    if (noteOf(id)?.colour !== colour) {
-      void change(id, { colour });
+  color: (id, color) => {
+    if (noteOf(id)?.color !== color) {
+      void change(id, { color });
     }
   },
   tick: (id, box, checked) => {

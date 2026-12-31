@@ -5,7 +5,7 @@ export const kind = {
   name: 'test-folder-note',
   label: 'Test folder note',
   icon: 'folder',
-  colour: 'muted',
+  color: 'muted',
   stored: ['notes.txt'],
   tool: 'test-folder-note',
   word: 'Designer',

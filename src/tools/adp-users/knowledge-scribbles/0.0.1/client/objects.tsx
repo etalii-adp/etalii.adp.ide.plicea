@@ -89,7 +89,7 @@ const Typing = (props: { says: string; written: Written; wraps: boolean; typed: 
 /* what an object says, written as it says: as it is, or as the element that is typed in */
 const Words = (props: {
   words: DeepReadonly<ScribblesWords>;
-  colour: string | undefined;
+  color: string | undefined;
   align: ScribblesAlign;
   wraps: boolean;
   back?: string | undefined;
@@ -125,7 +125,7 @@ const Text = (props: { text: DeepReadonly<ScribblesText>; typed?: Typed | undefi
       <foreignObject class="sc-words" width={width} height={height}>
         <Words
           words={text}
-          colour={text.colour}
+          color={text.color}
           align={text.align ?? 'left'}
           wraps={memo}
           back={memo ? memoBack(text.fill) : undefined}
@@ -156,7 +156,7 @@ const ShapeText = ({
     height={said(Math.max(1, primitive.text.height * shape.height))}
   >
     <div class="sc-within">
-      <Words words={shape} colour={shape.textColour} align={shape.align ?? 'centre'} wraps typed={typed} />
+      <Words words={shape} color={shape.textColor} align={shape.align ?? 'centre'} wraps typed={typed} />
     </div>
   </foreignObject>
 );
@@ -174,7 +174,7 @@ const LineText = ({
 }): VNode => (
   <foreignObject class="sc-words" data-part="text" x={said(at[0])} y={said(at[1])} width="1" height="1">
     <div class="sc-about">
-      <Words words={line} colour={line.textColour} align={line.align ?? 'centre'} wraps={false} typed={typed} />
+      <Words words={line} color={line.textColor} align={line.align ?? 'centre'} wraps={false} typed={typed} />
     </div>
   </foreignObject>
 );
@@ -182,7 +182,7 @@ const LineText = ({
 /* A stroke: a line through its points, as its pen draws it. A brush is a filled outline; with a stroke type that is
    not solid it shows where the line through its points is drawn. */
 const Stroke = (props: { stroke: DeepReadonly<ScribblesStroke> }): VNode => {
-  const { stroke, look, width, dash, dashes, colour, marks } = useStroke(props);
+  const { stroke, look, width, dash, dashes, color, marks } = useStroke(props);
 
   if (!look.outline) {
     return (
@@ -191,7 +191,7 @@ const Stroke = (props: { stroke: DeepReadonly<ScribblesStroke> }): VNode => {
         transform={placed(stroke)}
         d={smoothPath(stroke.points)}
         fill="none"
-        stroke={colour}
+        stroke={color}
         stroke-width={width}
         stroke-linecap={look.ends}
         stroke-linejoin="round"
@@ -200,7 +200,7 @@ const Stroke = (props: { stroke: DeepReadonly<ScribblesStroke> }): VNode => {
       />
     );
   }
-  const outline = <path d={brushOutline(stroke.points, stroke.widths, width)} fill={colour} stroke="none" />;
+  const outline = <path d={brushOutline(stroke.points, stroke.widths, width)} fill={color} stroke="none" />;
   if (!dashes) {
     return (
       <g {...marks} transform={placed(stroke)}>
@@ -291,7 +291,7 @@ const Shape = (props: { shape: DeepReadonly<ScribblesShape>; typed?: Typed | und
       data-primitive={shape.primitive}
       data-dash={shape.dash ?? DEFAULTS.dash}
       transform={placed(shape)}
-      stroke={look.colour}
+      stroke={look.color}
       stroke-width={look.width}
       stroke-linecap="round"
       stroke-linejoin="round"
@@ -327,7 +327,7 @@ const Line = (props: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: 
       data-begin={line.begin ?? DEFAULTS.end}
       data-end={line.end ?? DEFAULTS.end}
       fill="none"
-      stroke={look.colour}
+      stroke={look.color}
       stroke-width={look.width}
       stroke-linecap="round"
       stroke-linejoin="round"

@@ -247,7 +247,7 @@ export abstract class ReadSolution {
       live.name = item.name;
       live.kind = item.kind as KindName;
       live.icon = item.icon || undefined;
-      live.colour = item.colour || undefined;
+      live.color = item.color || undefined;
       live.entryKeys = Object.keys(item.entryKeys).length ? { ...item.entryKeys } : undefined;
       live.tools = item.tools.length ? [...item.tools] : undefined;
       live.fresh = item.fresh || undefined;

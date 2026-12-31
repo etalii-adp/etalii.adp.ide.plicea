@@ -183,7 +183,7 @@ const Control = ({
             nonEmpty(item.icon) ??
               present(present(page(), 'page()').kinds.of[item.kind], "present(page(), 'page()').kinds.of[item.kind]")
                 .icon,
-            'c-' + present(page(), 'page()').kinds.colour(item),
+            'c-' + present(page(), 'page()').kinds.color(item),
           )}
           {item.icon ? 'Custom' : 'Default'}
         </button>
@@ -268,7 +268,7 @@ const Text = ({ text, red }: { text: string; red?: boolean | number | undefined 
 export const Properties = ({ sheet, item, on }: { sheet: PropSheet; item: Item; on: PropActions }): VNode => (
   <>
     <div class="pg-head">
-      {ico(sheet.icon, 'c-' + (nonEmpty(sheet.colour) ?? 'muted'))}
+      {ico(sheet.icon, 'c-' + (nonEmpty(sheet.color) ?? 'muted'))}
       <b>{sheet.title}</b>
       <small>{sheet.subtitle}</small>
     </div>

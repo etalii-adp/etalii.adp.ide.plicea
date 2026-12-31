@@ -8,7 +8,7 @@ import { useBuilding, useTypesChecked, type Button, type Said } from './parts';
 
 const words = (said: Said): VNode => (
   <>
-    {ico(said.icon, `c-${said.colour}`)}
+    {ico(said.icon, `c-${said.color}`)}
     <span aria-live="polite">{said.words}</span>
   </>
 );

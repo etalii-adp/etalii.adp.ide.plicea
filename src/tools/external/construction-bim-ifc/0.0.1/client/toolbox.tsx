@@ -132,9 +132,9 @@ export const OFFERS: readonly ToolboxGroup[] = [
     title: 'Model',
     entries: [
       { id: 'storey', label: 'Storey', drawing: drawn('storey') },
-      { id: 'type', label: 'Type of what is selected', icon: 'copy', colour: 'green' },
-      { id: 'material', label: 'Material', icon: 'palette', colour: 'orange' },
-      { id: 'parameter', label: 'Parameter', icon: 'sigma', colour: 'purple' },
+      { id: 'type', label: 'Type of what is selected', icon: 'copy', color: 'green' },
+      { id: 'material', label: 'Material', icon: 'palette', color: 'orange' },
+      { id: 'parameter', label: 'Parameter', icon: 'sigma', color: 'purple' },
     ],
   },
 ];

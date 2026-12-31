@@ -169,7 +169,7 @@ test('the agent adds, relates, restricts, renames and removes entities, with its
     ),
   );
   assert.match(present(agent.describe, 'agent.describe')(text), /Employee/);
-  assert.throws(() => run('add_entity', { sort: 'colour', name: 'Red' }));
+  assert.throws(() => run('add_entity', { sort: 'color', name: 'Red' }));
   run('remove_entity', { entity: 'Company' });
   assert.ok(!ontologyOfText(text).entities.has(`${base}Company`));
 });

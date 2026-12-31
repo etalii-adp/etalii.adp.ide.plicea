@@ -25,7 +25,7 @@ import type { RefObject } from 'preact';
 
 /** What the page keeps, for the operations and the gestures on it. */
 export interface SankeyState extends Diagram<SankeyDocument, Finding> {
-  readonly colorsMenu: (now: string | undefined, set: (doc: SankeyDocument, colour: string) => void) => MenuEntry[];
+  readonly colorsMenu: (now: string | undefined, set: (doc: SankeyDocument, color: string) => void) => MenuEntry[];
   readonly drawnNow: RefObject<{ doc: DeepReadonly<SankeyDocument>; run: Run<SankeyDocument> } | null>;
   readonly drag: Dispatch<StateUpdater<Dragging | null>>;
   readonly dragging: Dragging | null;
@@ -49,7 +49,7 @@ export function useSankeyState(shown: DiagramShown<SankeyDocument>): SankeyState
   /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
   const drawnNow: SankeyState['drawnNow'] = useRef(null);
   /* the colors a node or a flow can be, for a submenu */
-  const colorsMenu = (now: string | undefined, set: (doc: SankeyDocument, colour: string) => void): MenuEntry[] => [
+  const colorsMenu = (now: string | undefined, set: (doc: SankeyDocument, color: string) => void): MenuEntry[] => [
     {
       label: 'Default',
       checked: !now,

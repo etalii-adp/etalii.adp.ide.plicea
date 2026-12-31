@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['tscomponent', 'component-tscript'],
   label: 'TypeScript component',
   icon: 'puzzle',
-  colour: 'blue',
+  color: 'blue',
   takes: ['source-typescript', 'structure-group'],
   holdsFiles: true,
   holdsGroups: true,

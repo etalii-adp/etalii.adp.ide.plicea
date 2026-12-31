@@ -15,7 +15,7 @@ export abstract class StageView {
   /* the person moved the view: it is no longer fitted to the room */
   private kept = false;
   protected scene: Scene | undefined;
-  private picture: { of: HTMLImageElement; colours: string; object: Fabric.FabricImage } | undefined;
+  private picture: { of: HTMLImageElement; colors: string; object: Fabric.FabricImage } | undefined;
   protected readonly marks = new Map<string, { as: string; object: Fabric.FabricObject }>();
   /* true while the stage itself selects, or takes away and adds what is drawn: Fabric's events then say nothing */
   protected quiet = false;
@@ -116,14 +116,14 @@ export abstract class StageView {
     if (!picture || !draws) {
       return;
     }
-    const colours = colorsOf(doc);
+    const colors = colorsOf(doc);
     if (!this.picture) {
-      this.picture = { of: picture, colours, object: pictureOf(this.F, picture, doc) };
+      this.picture = { of: picture, colors, object: pictureOf(this.F, picture, doc) };
       this.canvas.insertAt(0, this.picture.object);
       return;
     }
-    if (this.picture.colours !== colours) {
-      this.picture.colours = colours;
+    if (this.picture.colors !== colors) {
+      this.picture.colors = colors;
       colorPicture(this.F, this.picture.object, doc);
     }
     placePicture(this.picture.object, doc);

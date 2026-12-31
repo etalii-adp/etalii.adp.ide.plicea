@@ -33,7 +33,7 @@ const Tip = ({ tip }: { tip: TipAt | null }): VNode | null =>
 export const HeatMap = <L extends Leaf>({
   label,
   tree,
-  colour,
+  color,
   icon,
   name,
   said,
@@ -43,7 +43,7 @@ export const HeatMap = <L extends Leaf>({
 }: {
   label: string;
   tree: Branch<L>;
-  colour: (of: Branch<L>) => string;
+  color: (of: Branch<L>) => string;
   /* the mark on a block beside its color, where the color says what it came to */
   icon?: (of: Branch<L>) => VNode | null;
   name: (of: Branch<L>) => string;
@@ -52,7 +52,7 @@ export const HeatMap = <L extends Leaf>({
   picked?: string | undefined;
   none: string;
 }): VNode => {
-  const { at, tip, setTip, keyed, drawn } = useHeatMap(tree, [colour, picked], (blocks, at, setTip) => {
+  const { at, tip, setTip, keyed, drawn } = useHeatMap(tree, [color, picked], (blocks, at, setTip) => {
     let isFirst = true;
     return blocks.map(block => {
       const { of, x, y, width, height, kind } = block;
@@ -73,7 +73,7 @@ export const HeatMap = <L extends Leaf>({
             top: `${y}px`,
             width: `${width}px`,
             height: `${height}px`,
-            ...(isFrame ? {} : { background: colour(of) }),
+            ...(isFrame ? {} : { background: color(of) }),
           }}
           aria-label={`${name(of)}: ${said(of)
             .rows.map(([value, what]) => `${value} ${what}`)
@@ -162,7 +162,7 @@ export const Pie = ({
             cy="21"
             r="15.915"
             fill="none"
-            stroke={one.colour}
+            stroke={one.color}
             stroke-width={hot === one.key ? 6.5 : 5}
             stroke-dasharray={`${Math.max(0.6, one.long - gap)} ${100 - Math.max(0.6, one.long - gap)}`}
             stroke-dashoffset={25 - one.from}
@@ -189,9 +189,9 @@ export const Pie = ({
           const row = (
             <>
               {one.icon ? (
-                <span style={{ color: one.colour }}>{ico(one.icon)}</span>
+                <span style={{ color: one.color }}>{ico(one.icon)}</span>
               ) : (
-                <i style={{ background: one.colour }} />
+                <i style={{ background: one.color }} />
               )}
               <span>{one.label}</span>
               <b>{one.value}</b>

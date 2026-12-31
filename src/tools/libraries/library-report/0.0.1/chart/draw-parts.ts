@@ -1,5 +1,5 @@
 /* Draws the charts that stand on a plane of two values, and those that show the parts of a whole. */
-import { type ChartData, type ChartLine, colourAt, partsIn } from './data';
+import { type ChartData, type ChartLine, colorAt, partsIn } from './data';
 import {
   AXIS,
   type At,
@@ -26,7 +26,7 @@ import { shortened, textWidth } from '../layout/text';
 
 /* The shapes of a chart whose points have a number or a date on both axes, with its grid, its axes and its legend. */
 export function overPlane(data: ChartData, width: number, height: number): Shape[] {
-  const names = data.series.map((one, at) => [one.name, one.colour ?? colourAt(data, at)] as const);
+  const names = data.series.map((one, at) => [one.name, one.color ?? colorAt(data, at)] as const);
   const { shapes, box } = framed(data, width, height, data.series.length > 1 ? names : []);
   const points = data.series.flatMap(one => one.points).filter(one => one?.x !== undefined && one.value !== undefined);
   if (!points.length) {
@@ -74,7 +74,7 @@ export function overPlane(data: ChartData, width: number, height: number): Shape
   const largest = Math.max(1e-9, ...points.map(one => Math.abs(one?.size ?? 0)));
   const widest = Math.min(plot.width, plot.height) / 9;
   data.series.forEach((one, index) => {
-    const colour = one.colour ?? colourAt(data, index);
+    const color = one.color ?? colorAt(data, index);
     const at = one.points
       .filter(point => point?.x !== undefined && point.value !== undefined)
       .map(point => ({ point, x: px(point?.x ?? 0), y: py(point?.value ?? 0) }));
@@ -84,7 +84,7 @@ export function overPlane(data: ChartData, width: number, height: number): Shape
       shapes.push(
         path(through(run, 'straight'), {
           fill: 'none',
-          stroke: colour,
+          stroke: color,
           'stroke-width': 1.6,
           'stroke-linejoin': 'round',
         }),
@@ -101,7 +101,7 @@ export function overPlane(data: ChartData, width: number, height: number): Shape
           cx: n(x),
           cy: n(y),
           r: n(many ? 4 : r),
-          fill: many ? 'transparent' : (point?.colour ?? colour),
+          fill: many ? 'transparent' : (point?.color ?? color),
           ...(many ? {} : { stroke: PAPER, 'stroke-width': 1.2, ...(bubble ? { 'fill-opacity': 0.75 } : {}) }),
         },
         tip: [
@@ -137,8 +137,8 @@ export function ringPart(at: At, from: number, to: number, outer: number, inner:
     : `M${n(at.x)} ${n(at.y)}L${on(from, outer)}A${n(outer)} ${n(outer)} 0 ${large} 1 ${on(to, outer)}Z`;
 }
 /* white letters on a dark color, dark ones on a light */
-export function inkOn(colour: string): string {
-  const found = /^#([0-9a-f]{6})$/i.exec(colour);
+export function inkOn(color: string): string {
+  const found = /^#([0-9a-f]{6})$/i.exec(color);
   if (!found?.[1]) {
     return INK;
   }
@@ -204,7 +204,7 @@ export function asParts(data: ChartData, width: number, height: number): Shape[]
     ? data.series.map((one, at) => ({
         name: one.name,
         value: one.points.reduce((sum, point) => sum + Math.max(0, point?.value ?? 0), 0),
-        colour: one.colour ?? colourAt(data, at),
+        color: one.color ?? colorAt(data, at),
       }))
     : partsIn(data);
   const total = parts.reduce((sum, one) => sum + one.value, 0);
@@ -214,7 +214,7 @@ export function asParts(data: ChartData, width: number, height: number): Shape[]
       ? []
       : data.kind === 'funnel' || data.kind === 'pyramid'
         ? []
-        : parts.map(one => [one.name, one.colour] as const);
+        : parts.map(one => [one.name, one.color] as const);
   const { shapes, box } = framed(data, width, height, names);
   if (!total) {
     return [...shapes, ...nothing(box, data.message ?? 'There is no data to show.')];
@@ -236,17 +236,17 @@ export function asParts(data: ChartData, width: number, height: number): Shape[]
         const { name, value } = cell.one;
         shapes.push({
           tag: 'rect',
-          at: { x: n(cell.box.x), y: n(cell.box.y), width: n(w), height: n(h), rx: 2, fill: one.colour },
+          at: { x: n(cell.box.x), y: n(cell.box.y), width: n(w), height: n(h), rx: 2, fill: one.color },
           tip: line ? `${one.name}\n${tip(name, value)}` : tip(name, value),
         });
-        const ink = inkOn(one.colour);
+        const ink = inkOn(one.color);
         if (w > 26 && h > 13) {
-          shapes.push(text(cell.box.x + 4, cell.box.y + 10, shortened(name, w - 8, SIZE), { colour: ink }));
+          shapes.push(text(cell.box.x + 4, cell.box.y + 10, shortened(name, w - 8, SIZE), { color: ink }));
         }
         if (w > 26 && h > 24) {
           shapes.push(
             text(cell.box.x + 4, cell.box.y + 20, shortened(amount(data, value), w - 8, SIZE), {
-              colour: ink,
+              color: ink,
               bold: true,
             }),
           );
@@ -273,7 +273,7 @@ export function asParts(data: ChartData, width: number, height: number): Shape[]
       shapes.push(
         path(
           `M${n(middle - top / 2)} ${n(y)}H${n(middle + top / 2)}L${n(middle + bottom / 2)} ${n(end)}H${n(middle - bottom / 2)}Z`,
-          { fill: one.colour },
+          { fill: one.color },
           tip(one.name, one.value, isFunnel ? most : total),
         ),
       );
@@ -282,7 +282,7 @@ export function asParts(data: ChartData, width: number, height: number): Shape[]
         const from = middle + (top + bottom) / 4;
         shapes.push(
           line(from + 3, y + high / 2, box.x + wide + 6, y + high / 2, GRID),
-          text(box.x + wide + 10, y + high / 2 + 2.8, shortened(said, box.width - wide - 12, SIZE), { colour: INK }),
+          text(box.x + wide + 10, y + high / 2 + 2.8, shortened(said, box.width - wide - 12, SIZE), { color: INK }),
         );
       }
       y += high;
@@ -297,7 +297,7 @@ export function asParts(data: ChartData, width: number, height: number): Shape[]
   let from = 0;
   for (const one of parts) {
     const to = from + one.value / total;
-    const slice = { fill: one.colour, stroke: PAPER, 'stroke-width': 1.5, 'stroke-linejoin': 'round' };
+    const slice = { fill: one.color, stroke: PAPER, 'stroke-width': 1.5, 'stroke-linejoin': 'round' };
     shapes.push(path(ringPart(middle, from, to, split, inner), slice, tip(one.name, one.value)));
     const line = nested ? data.series.find(series => series.name === one.name) : undefined;
     let at = from;
@@ -316,7 +316,7 @@ export function asParts(data: ChartData, width: number, height: number): Shape[]
       const turn = ((from + to) / 2) * 2 * Math.PI;
       const [x, y] = [middle.x + Math.sin(turn) * (outer + 7), middle.y - Math.cos(turn) * (outer + 7)];
       const anchor = Math.abs(Math.sin(turn)) < 0.25 ? 'middle' : Math.sin(turn) > 0 ? 'start' : 'end';
-      shapes.push(text(x, y + 2.8, share(one.value, total), { colour: INK, anchor }));
+      shapes.push(text(x, y + 2.8, share(one.value, total), { color: INK, anchor }));
     }
     from = to;
   }
@@ -324,7 +324,7 @@ export function asParts(data: ChartData, width: number, height: number): Shape[]
     const said = amount(data, total);
     const size = Math.min(16, (inner * 1.5) / Math.max(1, textWidth(said, 1, true)));
     shapes.push(
-      text(middle.x, middle.y + size * 0.3, said, { size: n(size), colour: INK, anchor: 'middle', bold: true }),
+      text(middle.x, middle.y + size * 0.3, said, { size: n(size), color: INK, anchor: 'middle', bold: true }),
       ...(size > 10 ? [text(middle.x, middle.y + size * 0.3 + 10, 'Total', { anchor: 'middle', size: 7.5 })] : []),
     );
   }

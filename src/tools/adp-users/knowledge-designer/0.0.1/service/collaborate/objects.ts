@@ -83,10 +83,10 @@ function holdsValue(value: Members, beside: readonly string[], needed: boolean):
 }
 const isOption = (value: unknown): boolean =>
   isRecord(value) &&
-  only(value, ['id', 'name', 'colour']) &&
+  only(value, ['id', 'name', 'color']) &&
   isText(value.id) &&
   isText(value.name) &&
-  (value.colour === undefined || among(COLORS)(value.colour));
+  (value.color === undefined || among(COLORS)(value.color));
 const isColumn = (value: unknown): boolean =>
   isRecord(value) &&
   only(value, ['property', 'visible', 'width', 'wrap', 'calculate']) &&

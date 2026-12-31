@@ -11,7 +11,7 @@ export const kind = {
   formerly: ['pyproj'],
   label: 'Python project',
   icon: 'package',
-  colour: 'blue',
+  color: 'blue',
   /* the folder of its pyproject.toml, as PyCharm's project view shows a project: the pyproject.toml is the document, and
      the Python files and folders it holds are under it */
   stored: ['./pyproject.toml'],

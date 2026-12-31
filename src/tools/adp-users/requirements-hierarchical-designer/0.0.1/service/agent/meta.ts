@@ -49,12 +49,12 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   add_list_member: {
     title: 'Add a category or a state',
     effect: { does: 'adds' },
-    examples: [{ list: 'state', name: 'deferred', colour: 'orange' }],
+    examples: [{ list: 'state', name: 'deferred', color: 'orange' }],
   },
   change_list_member: {
     title: 'Change a tag, a category or a state',
     effect: { does: 'changes' },
-    examples: [{ list: 'tag', name: 'legal', new_name: 'compliance', colour: 'purple' }],
+    examples: [{ list: 'tag', name: 'legal', new_name: 'compliance', color: 'purple' }],
   },
   remove_list_member: { title: 'Remove a tag, a category or a state', effect: { does: 'removes' } },
   store_filter: {

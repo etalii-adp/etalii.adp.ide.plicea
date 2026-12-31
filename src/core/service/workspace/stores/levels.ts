@@ -304,7 +304,7 @@ export function serveLevels(workspace: Workspace): void {
         ...(shown ? { of: shown.id } : {}),
         by: accountOf(workspace, call).name,
         at: new Date(workspace.clock.now()).toISOString(),
-        colour: colorOf(request.colour || FIRST_COLOR),
+        color: colorOf(request.color || FIRST_COLOR),
         box: { x, y, width, height },
         text: shown ? '' : textOf(request.text),
       };
@@ -321,17 +321,17 @@ export function serveLevels(workspace: Workspace): void {
     noted(async (sheet, request, _call, disk) => {
       const note = noteOf(sheet, request.noteId);
       const box = request.box ? boxOf(request.box, note.box) : undefined;
-      const colour = request.colour === undefined ? undefined : colorOf(request.colour);
+      const color = request.color === undefined ? undefined : colorOf(request.color);
       const words = request.text === undefined ? undefined : textOf(request.text);
       const shown = note.of ? await shownOf(disk, sheet, note.of, note.note) : null;
       const file = shown && words !== undefined ? await fileText(disk, shown) : null;
-      const what = changeOf(file ? { ...note, text: file.text } : note, box, colour, words);
+      const what = changeOf(file ? { ...note, text: file.text } : note, box, color, words);
       if (what) {
         if (box) {
           note.box = { x: box.x, y: box.y, width: box.width, height: box.height };
         }
-        if (colour !== undefined) {
-          note.colour = colour;
+        if (color !== undefined) {
+          note.color = color;
         }
         if (words !== undefined && !shown) {
           note.text = words;

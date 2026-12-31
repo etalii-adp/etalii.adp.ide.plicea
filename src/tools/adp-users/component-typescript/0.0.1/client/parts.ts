@@ -14,7 +14,7 @@ export const TYPE = `adp/${kind.name}`;
 export interface Said {
   readonly words: string;
   readonly icon: string;
-  readonly colour: string;
+  readonly color: string;
   readonly title: string;
 }
 
@@ -27,16 +27,16 @@ export function saidOf(checked: ItemChecked | undefined): Said | undefined {
   }
   const { state, errors, warnings, by } = checked;
   if (state === 'off') {
-    return { words: 'Types not checked', icon: 'info', colour: 'muted', title: 'Switched off. Open the settings' };
+    return { words: 'Types not checked', icon: 'info', color: 'muted', title: 'Switched off. Open the settings' };
   }
   if (state === 'waiting' || state === 'checking') {
-    return { words: 'Checking types', icon: 'clock', colour: 'muted', title: 'The compiler is at work' };
+    return { words: 'Checking types', icon: 'clock', color: 'muted', title: 'The compiler is at work' };
   }
   if (state === 'failed') {
     return {
       words: 'Types could not be checked',
       icon: 'warning',
-      colour: 'yellow',
+      color: 'yellow',
       title: 'The Problems say why. Open the Problems',
     };
   }
@@ -50,7 +50,7 @@ export function saidOf(checked: ItemChecked | undefined): Said | undefined {
   return {
     words: `${found || 'No errors'} · ${by}`,
     icon: errors ? 'error' : warnings ? 'warning' : 'check',
-    colour: errors ? 'red' : warnings ? 'yellow' : 'green',
+    color: errors ? 'red' : warnings ? 'yellow' : 'green',
     title: 'Open the Problems',
   };
 }
@@ -102,23 +102,23 @@ export interface Building {
 export function doneOf(runs: Pick<NodeRuns, 'doing' | 'last' | 'built' | 'stopped' | 'compiler'>): Said | undefined {
   const title = 'Show what it wrote';
   if (runs.doing === 'install' || runs.doing === 'build') {
-    return { words: runs.doing === 'install' ? 'Installing' : 'Building', icon: 'clock', colour: 'muted', title };
+    return { words: runs.doing === 'install' ? 'Installing' : 'Building', icon: 'clock', color: 'muted', title };
   }
   if (!runs.last) {
     return undefined;
   }
   const what = runs.last === 'install' ? 'Install' : 'Build';
   if (runs.stopped) {
-    return { words: `${what} stopped`, icon: 'stop', colour: 'muted', title };
+    return { words: `${what} stopped`, icon: 'stop', color: 'muted', title };
   }
   return runs.built
     ? {
         words: runs.last === 'install' ? 'Installed' : 'Built',
         icon: 'check',
-        colour: 'green',
+        color: 'green',
         title: runs.compiler ? `Built with TypeScript ${runs.compiler}. ${title}` : title,
       }
-    : { words: `${what} failed`, icon: 'error', colour: 'red', title };
+    : { words: `${what} failed`, icon: 'error', color: 'red', title };
 }
 
 /** What the buttons beside the state of the check show and do. */

@@ -13,7 +13,7 @@ closed: Only {{name}} is available on this computer.
 projects:
   - name: Atlas Platform
     initials: AP
-    colour: blue
+    color: blue
     path: ~/git/atlas-platform
     branch: develop
     about: Platform · {{areas}} areas, {{items}} items · {{links}} linked repositories
@@ -21,7 +21,7 @@ projects:
     asset: false
   - name: Field Service App
     initials: FS
-    colour: teal
+    color: teal
     path: ~/git/field-service-app
     branch: main
     about: Application · 6 areas, 41 items · 2 linked repositories
@@ -29,7 +29,7 @@ projects:
     asset: false
   - name: Tariff Calculator
     initials: TC
-    colour: orange
+    color: orange
     path: ~/git/tariff-calculator
     branch: features/time-of-use
     about: Application · 6 items
@@ -37,7 +37,7 @@ projects:
     asset: false
   - name: Outage map
     initials: OM
-    colour: blue
+    color: blue
     path: ~/git/portal/outage-map
     branch: main
     about: Asset · linked into 1 project
@@ -45,7 +45,7 @@ projects:
     asset: true
   - name: Design system
     initials: DS
-    colour: purple
+    color: purple
     path: ~/git/shared/design-system
     branch: main
     about: Asset · linked into 3 projects
@@ -53,7 +53,7 @@ projects:
     asset: true
   - name: Identity and access
     initials: IA
-    colour: red
+    color: red
     path: ~/git/shared/identity-access
     branch: release/2.x
     about: Asset · linked into 2 projects
@@ -61,7 +61,7 @@ projects:
     asset: true
   - name: Audit logging
     initials: AL
-    colour: green
+    color: green
     path: ~/git/shared/audit-logging
     branch: main
     about: Asset · linked into 2 projects

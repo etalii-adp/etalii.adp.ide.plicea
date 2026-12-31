@@ -77,7 +77,7 @@ test('what it reads is what the library reads', () => {
     "id: a\nname: 'single'\nkind: k\naccepts: [x/y, 'z']\n",
     'id: a\nkind: k\naccepts: []\nchildren:\n  - { id: b, folder: b }\n\n  - { id: c, file: c.md, name: "C: see, here" }\n',
     'id: a\r\nname: "A"\r\nchildren:\r\n  - { id: b, folder: b }\r\n',
-    'id: a\ncanvas:\n  - { place: b, x: 12, y: -3.5 }\n  - { note: n, text: "Two words", colour: blue }\n',
+    'id: a\ncanvas:\n  - { place: b, x: 12, y: -3.5 }\n  - { note: n, text: "Two words", color: blue }\n',
     'id: a\nshowAllFiles: true\nview: files\nname: Plain words here\n',
     'id: a\ncomponents:\n  - one\n  - two words\n',
     'id: a\nid: b\nchildren:\n  - { id: c, folder: c }\nchildren:\n  - { id: d, folder: d }\n',

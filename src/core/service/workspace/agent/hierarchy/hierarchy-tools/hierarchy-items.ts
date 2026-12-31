@@ -45,7 +45,7 @@ export interface HierarchyItemFunctionsParts {
                         | { readonly $typeName?: never; x?: number; y?: number; width?: number; height?: number }
                       )
                     | undefined;
-                  colour?: string;
+                  color?: string;
                   text?: string;
                   author?: string;
                   addedAt?: string;
@@ -151,7 +151,7 @@ export function hierarchyItemFunctions(
     lines.push('', `Notes (${notes.length}), each with its top left corner and size:`);
     for (const note of notes) {
       lines.push(
-        `- note ${note.id} (${note.colour}) at x ${note.box?.x ?? 0}, y ${note.box?.y ?? 0}, ${note.box?.width ?? 0} × ${note.box?.height ?? 0}: ${note.of ? `${name(note.of)} shown as a note; its text is that document's file` : JSON.stringify(note.text ?? '')}`,
+        `- note ${note.id} (${note.color}) at x ${note.box?.x ?? 0}, y ${note.box?.y ?? 0}, ${note.box?.width ?? 0} × ${note.box?.height ?? 0}: ${note.of ? `${name(note.of)} shown as a note; its text is that document's file` : JSON.stringify(note.text ?? '')}`,
       );
     }
     const kinds = takenBy(level);

@@ -225,7 +225,7 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
               : text
                 ? wayIcon(text.form === 'memo' ? MEMO : LABEL)
                 : 'cursor',
-          colour: line ? 'blue' : text ? 'green' : 'orange',
+          color: line ? 'blue' : text ? 'green' : 'orange',
           title: named(what),
           subtitle: stroke
             ? wayName(stroke)

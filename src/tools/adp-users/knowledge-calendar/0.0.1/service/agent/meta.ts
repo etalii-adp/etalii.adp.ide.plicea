@@ -17,7 +17,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'adds' },
     examples: [
       { title: 'Stand-up', start: '2027-01-04 09:00', end: '2027-01-04 09:15', repeats: 'weekly on Monday, Thursday' },
-      { title: 'Trade fair', start: '2027-03-02', end: '2027-03-05', colour: 'orange', tags: ['sales'] },
+      { title: 'Trade fair', start: '2027-03-02', end: '2027-03-05', color: 'orange', tags: ['sales'] },
     ],
   },
   change_entry: {

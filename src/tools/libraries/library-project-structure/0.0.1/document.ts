@@ -32,7 +32,7 @@ export interface NoteElement extends Placed {
   is: 'note';
   text: string;
   of?: string;
-  colour: string;
+  color: string;
   author?: string;
   /* when it was added, as an ISO 8601 date and time */
   addedAt?: string;

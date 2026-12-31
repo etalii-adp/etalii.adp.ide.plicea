@@ -3,7 +3,7 @@ name: "Investments"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: d2qfif8uffxkn2tg5xe5uvq0v, name: "Name", type: text, title: true }
-  - { id: 3lk1i2s2ic3xtopbchez7jozg, name: "For", type: selection, options: [{ id: bgtyzre34kmshhx4tvluo91z6, name: "Children", colour: orange }, { id: 9l5obzzf9lwujj8gr6ka0b7ju, name: "Health", colour: green }, { id: 8vve7nvi5ggpfowl9pr4muhla, name: "Research", colour: blue }, { id: 12a7vjsuuw0jts3jvzba2hfs8, name: "Climate", colour: teal }, { id: 1qdzkdhx0od5coqdi5kyaxrq4, name: "Adults", colour: gray }, { id: 9mpq46jvtkdjapa2sujxh8dms, name: "Trust", colour: pink }] }
+  - { id: 3lk1i2s2ic3xtopbchez7jozg, name: "For", type: selection, options: [{ id: bgtyzre34kmshhx4tvluo91z6, name: "Children", color: orange }, { id: 9l5obzzf9lwujj8gr6ka0b7ju, name: "Health", color: green }, { id: 8vve7nvi5ggpfowl9pr4muhla, name: "Research", color: blue }, { id: 12a7vjsuuw0jts3jvzba2hfs8, name: "Climate", color: teal }, { id: 1qdzkdhx0od5coqdi5kyaxrq4, name: "Adults", color: gray }, { id: 9mpq46jvtkdjapa2sujxh8dms, name: "Trust", color: pink }] }
   - { id: 8kw7liptxjxbjnrb58ct0lh2l, name: "Where", type: selection, options: [{ id: 5jtpgh064b9yyefmmgubvbebp, name: "Poorer half" }, { id: 3yri8cbubj2nfaljgw0wpdudo, name: "Rich countries" }, { id: 7gczl0o28ovriniba36r32s7o, name: "Whole world" }] }
   - { id: 1jrge6ir1ufuim5m7hwoz7fn6, name: "€1 gives back", type: number }
   - { id: 41o0a0sisp78ck9os6uqasksb, name: "Study", type: relation, target: 4vl9zonevqol9nabghn9qvo7q, limit: one }

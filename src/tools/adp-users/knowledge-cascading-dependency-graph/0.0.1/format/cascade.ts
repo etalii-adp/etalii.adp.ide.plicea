@@ -95,10 +95,10 @@ export function cascade(doc: DeepReadonly<CascadingDocument>): Map<string, Casca
 }
 
 /* what each state is called, and its color as the page draws it */
-export const STATES: Record<CascadingState, { label: string; colour: string }> = {
-  green: { label: 'Green', colour: 'green' },
-  yellow: { label: 'Yellow', colour: 'yellow' },
-  red: { label: 'Red', colour: 'red' },
+export const STATES: Record<CascadingState, { label: string; color: string }> = {
+  green: { label: 'Green', color: 'green' },
+  yellow: { label: 'Yellow', color: 'yellow' },
+  red: { label: 'Red', color: 'red' },
 };
 
 /* why an element is in its state, in words */

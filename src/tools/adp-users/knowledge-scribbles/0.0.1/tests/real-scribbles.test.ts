@@ -57,7 +57,7 @@ const lineOf = (id: string, order: number, y: number, more = ''): string =>
 const drawing0 = (id: string, name: string, icon?: string): string =>
   writeScribbles(
     { header: [], id, name, kind: SCRIBBLES, ...(icon ? { icon } : {}) },
-    { objects: [stroke('a000000001', 1, 20), stroke('a000000002', 2, 40, { pen: 'marker', colour: 'teal' })] },
+    { objects: [stroke('a000000001', 1, 20), stroke('a000000002', 2, 40, { pen: 'marker', color: 'teal' })] },
   );
 const SKETCH = drawing0('sket0000', 'Sketch');
 const KNOWLEDGE = adp(
@@ -138,7 +138,7 @@ test('what the tool writes is the lines of what changed in the file of the docum
   await project.content.write(sketch, structuredClone(drawing));
   assert.deepEqual(
     lines(PATH).sort(),
-    [...moved, added, '-' + lineOf('a000000002', 2, 40, 'pen: marker, colour: teal, ')].sort(),
+    [...moved, added, '-' + lineOf('a000000002', 2, 40, 'pen: marker, color: teal, ')].sort(),
   );
   /* the lines that say what the item is are as they were, and no other file is touched */
   assert.ok((await onDisk(PATH)).startsWith(`id: sket0000\nname: "Sketch"\nkind: ${SCRIBBLES}\nobjects:\n`));
@@ -330,12 +330,12 @@ test('Rename writes the name in the document own file, and Rename File renames t
   /* the color of its icon is said in the file as well, after the icon, and one Undo takes each back */
   const colored = await project.solution.setColor(await item('knowledge/sketch.adp'), 'red');
   assert.equal(colored.message, 'Color saved in knowledge/sketch.adp');
-  assert.deepEqual(lines('knowledge/sketch.adp'), ['+colour: red']);
+  assert.deepEqual(lines('knowledge/sketch.adp'), ['+color: red']);
   await project.solution.setIcon(await item('knowledge/sketch.adp'), 'trend');
-  assert.deepEqual(lines('knowledge/sketch.adp'), ['+icon: trend', '+colour: red']);
+  assert.deepEqual(lines('knowledge/sketch.adp'), ['+icon: trend', '+color: red']);
   assert.equal((await stat(settings)).mtimeMs, before);
   await project.history.undo();
-  assert.deepEqual(lines('knowledge/sketch.adp'), ['+colour: red']);
+  assert.deepEqual(lines('knowledge/sketch.adp'), ['+color: red']);
   await project.history.undo();
   assert.equal(git('status', '--porcelain'), '');
   /* the objects of the drawing are as they were through all of it */
@@ -712,11 +712,11 @@ test('a stroke that a pen draws is one command, "Draw stroke", and a look that i
     await of.content.writeSeveral([{ item: at, doc: next }], label);
   };
   /* a stroke of a marker: one line after the lines that are there, over the strokes that are there */
-  await drawn(doc => addStroke(doc, { points: [5, 60, 25, 64, 45, 60], pen: 'marker', colour: 'blue' }), 'Draw stroke');
+  await drawn(doc => addStroke(doc, { points: [5, 60, 25, 64, 45, 60], pen: 'marker', color: 'blue' }), 'Draw stroke');
   const [, , first] = leading(held().objects as ScribblesStroke[], 3);
   assert.match(first.id, /^[0-9a-z]{25}$/);
-  assert.deepEqual([first.order, first.pen, first.colour], [3, 'marker', 'blue']);
-  const line = `  - { id: ${first.id}, type: stroke, order: 3, x: 5, y: 60, width: 40, height: 4, pen: marker, colour: blue, points: [0, 0, 20, 4, 40, 0] }`;
+  assert.deepEqual([first.order, first.pen, first.color], [3, 'marker', 'blue']);
+  const line = `  - { id: ${first.id}, type: stroke, order: 3, x: 5, y: 60, width: 40, height: 4, pen: marker, color: blue, points: [0, 0, 20, 4, 40, 0] }`;
   assert.deepEqual(lines(PATH), ['+' + line]);
   assert.equal(project.history.undoLabel, 'Draw stroke');
   /* Undo takes the line out, and Redo brings the stroke back as it was, under its id */

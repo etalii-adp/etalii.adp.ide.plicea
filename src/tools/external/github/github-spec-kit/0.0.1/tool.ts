@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['speckit'],
   label: 'Spec Kit',
   icon: 'clipboard',
-  colour: 'purple',
+  color: 'purple',
   stored: '.speckit.yaml',
   tool: 'github-spec-kit',
   word: 'Designer',

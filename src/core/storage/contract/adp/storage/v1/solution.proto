@@ -29,8 +29,8 @@ service Solution {
   rpc Delete(DeleteItemRequest) returns (Done);
   rpc Move(MoveItemRequest) returns (Done);
   rpc SetIcon(SetIconRequest) returns (Done);
-  // The colour the icon of an item is drawn in: one of blue, green, red, yellow, purple, orange, teal and muted.
-  rpc SetColour(SetColourRequest) returns (Done);
+  // The color the icon of an item is drawn in: one of blue, green, red, yellow, purple, orange, teal and muted.
+  rpc SetColor(SetColorRequest) returns (Done);
   // A key the kind of a file item lets its entry carry, as the version of NVG of a NATO Vector Graphics file.
   rpc SetEntryKey(SetEntryKeyRequest) returns (Done);
   // The tools added to an item, as the .NET XUnit Tests to a solution: the ways they add show on it alone.
@@ -99,8 +99,8 @@ message Item {
   bool entered = 17;
   // The id of the link it is read through, for an item that is in a linked project.
   string from_link = 18;
-  // A colour chosen for the icon of this item, in place of the colour of its kind.
-  string colour = 19;
+  // A color chosen for the icon of this item, in place of the color of its kind.
+  string color = 19;
   // The keys its kind lets the entry of a file carry, with their values, where it carries them.
   map<string, string> entry_keys = 20;
   // The tools added to it, each as the type of a tool without a version, as adp/code-dotnet-tests-xunit.
@@ -237,11 +237,11 @@ message SetIconRequest {
   string icon = 3;
 }
 
-message SetColourRequest {
+message SetColorRequest {
   string project_id = 1;
   string item_id = 2;
-  // Empty takes the colour of the item's kind again. A colour that is none of the eight is refused as invalid.
-  string colour = 3;
+  // Empty takes the color of the item's kind again. A color that is none of the eight is refused as invalid.
+  string color = 3;
 }
 
 message SetEntryKeyRequest {

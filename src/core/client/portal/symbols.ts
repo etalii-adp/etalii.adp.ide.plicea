@@ -14,7 +14,7 @@ export interface IconActions {
   over: (label: string | null) => void;
   first: () => void;
   choose: (icon: string) => void;
-  colour: (colour: string) => void;
+  color: (color: string) => void;
 }
 /* what the icon picker of an item is drawn from */
 export interface IconPickerProps {
@@ -25,8 +25,8 @@ export interface IconPickerProps {
   domains: readonly IconGroup[];
   found: readonly IconGroup[];
   current: string;
-  colours: readonly string[];
-  colour: string;
+  colors: readonly string[];
+  color: string;
   ofKind: string;
   query: string;
   only: string;
@@ -38,7 +38,7 @@ export interface GivenIcons {
   addIcons: (more: Record<string, string>) => void;
   menuIcon: (label: string, choice: boolean) => string | undefined;
   IconPicker: (props: IconPickerProps) => VNode;
-  readonly colours: readonly string[];
+  readonly colors: readonly string[];
 }
 
 let given: GivenIcons | undefined;
@@ -60,4 +60,4 @@ export const addIcons = (more: Record<string, string>): void => {
 export const menuIcon = (label: string, choice: boolean): string | undefined => handed().menuIcon(label, choice);
 export const IconPicker = (props: IconPickerProps): VNode => handed().IconPicker(props);
 /* the colors an icon is drawn in, by their names */
-export const iconColors = (): readonly string[] => handed().colours;
+export const iconColors = (): readonly string[] => handed().colors;

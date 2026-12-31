@@ -186,7 +186,7 @@ export function setNewOption(
   rows: readonly string[],
   property: string,
   name: string,
-  colour?: string,
+  color?: string,
 ): Outcome {
   const of = typed(doc, property, ['selection', 'multipleSelection']);
   if (!isProperty(of)) {
@@ -199,7 +199,7 @@ export function setNewOption(
     return { refused: 'An option has a name.' };
   }
   const known = of.options?.find(one => same(one.name, name));
-  const chosen = known ?? option(of, name.trim(), colour);
+  const chosen = known ?? option(of, name.trim(), color);
   const set =
     of.type === 'selection' ? setOption(doc, rows, property, chosen.id) : addItem(doc, rows, property, chosen.id);
   return set.refused || known ? set : { made: chosen.id };

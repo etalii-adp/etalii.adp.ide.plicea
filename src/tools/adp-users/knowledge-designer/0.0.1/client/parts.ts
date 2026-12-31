@@ -69,7 +69,7 @@ export const colorOf = (property: Property, id: string): string => {
   if (!option) {
     return nth(COLORS, id.length % COLORS.length);
   }
-  return option.colour && COLORS.includes(option.colour) ? option.colour : 'muted';
+  return option.color && COLORS.includes(option.color) ? option.color : 'muted';
 };
 
 /* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows

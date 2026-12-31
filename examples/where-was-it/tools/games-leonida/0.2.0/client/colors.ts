@@ -3,7 +3,7 @@
 export type Rgb = readonly [red: number, green: number, blue: number];
 
 /** The color of the ground at a height, in meters: from the green of the shore to the pale of the tops. */
-export const HEIGHTS: ReadonlyArray<readonly [meters: number, colour: Rgb]> = [
+export const HEIGHTS: ReadonlyArray<readonly [meters: number, color: Rgb]> = [
   [0, [18, 84, 92]],
   [30, [22, 122, 118]],
   [90, [44, 110, 168]],
@@ -23,7 +23,7 @@ export const LEFT: Rgb = [5, 7, 20];
 export const SLAB = 0x0a0f24;
 /** What stands behind the map. */
 export const ROOM = 'radial-gradient(120% 90% at 50% 38%, #1b1f4a 0%, #0c0f2a 46%, #05060f 100%)';
-export const KIND_COLOURS: Readonly<Record<string, string>> = {
+export const KIND_COLORS: Readonly<Record<string, string>> = {
   amber: '#ffc247',
   orange: '#ff8f4a',
   blue: '#5aa9ff',
@@ -35,7 +35,7 @@ export const KIND_COLOURS: Readonly<Record<string, string>> = {
   teal: '#3fd8c0',
   pink: '#ff7ad1',
 };
-export const ROUTE_COLOURS: Readonly<Record<string, string>> = {
+export const ROUTE_COLORS: Readonly<Record<string, string>> = {
   car: '#ffd65a',
   boat: '#45e0f0',
   foot: '#5fe08a',

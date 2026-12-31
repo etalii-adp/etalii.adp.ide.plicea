@@ -30,7 +30,7 @@ const mark = object((members, at) =>
     needed(members.kind, `${at}.kind`, oneOf(...MARK_KINDS)),
     box(members, at),
     maybe(members.angle, `${at}.angle`, number),
-    needed(members.colour, `${at}.colour`, text),
+    needed(members.color, `${at}.color`, text),
     maybe(members.line, `${at}.line`, number),
     maybe(members.filled, `${at}.filled`, flag),
     maybe(members.text, `${at}.text`, text),

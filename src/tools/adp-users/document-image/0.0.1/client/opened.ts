@@ -40,7 +40,7 @@ export const MARK_ICONS: Readonly<Record<MarkKind, string>> = {
   text: 'text',
 };
 const drawing = (kind: MarkKind, key: string, hint: string) =>
-  ({ id: kind, label: MARK_LABELS[kind], icon: MARK_ICONS[kind], colour: 'orange', key, hint }) as const;
+  ({ id: kind, label: MARK_LABELS[kind], icon: MARK_ICONS[kind], color: 'orange', key, hint }) as const;
 /* the ways to work, as the Toolbox shows them; a way that draws is called by the kind of what it draws */
 export const WAYS: readonly ToolboxGroup[] = [
   {
@@ -49,7 +49,7 @@ export const WAYS: readonly ToolboxGroup[] = [
       selectEntry(
         'Click what is drawn to select it, or drag a frame around several; drag it or its handles to change it',
       ),
-      { id: CROP, label: 'Crop', icon: 'crop', colour: 'blue', key: 'C', hint: 'Drag a box over what is to be left' },
+      { id: CROP, label: 'Crop', icon: 'crop', color: 'blue', key: 'C', hint: 'Drag a box over what is to be left' },
     ],
   },
   {
@@ -74,23 +74,23 @@ export const colorKept = (host: ToolHost): string => {
 /* the colors of what is selected: all of it is given the one that is chosen */
 function colorsFor(
   host: ToolHost,
-  marks: ReadonlyArray<{ readonly id: string; readonly colour: string }>,
+  marks: ReadonlyArray<{ readonly id: string; readonly color: string }>,
   session: Session,
   locked: boolean,
 ): PropSwatches {
   const [first] = marks;
   return {
-    swatch: first?.colour ?? '',
+    swatch: first?.color ?? '',
     swatches: COLOR_NAMES.map(
       name => [COLORS[name], nth(name, 0).toUpperCase() + name.slice(1), COLORS[name]] as const,
     ),
-    differs: marks.some(mark => mark.colour !== present(first, 'first').colour),
+    differs: marks.some(mark => mark.color !== present(first, 'first').color),
     lock: locked,
-    set: colour => {
-      host.shell.look(COLOR_KEPT, colour);
+    set: color => {
+      host.shell.look(COLOR_KEPT, color);
       session.change(to => {
         for (const { id } of marks) {
-          changeMark(to, id, { colour });
+          changeMark(to, id, { color });
         }
       }, 'Color drawing');
     },
@@ -158,7 +158,7 @@ export const viewWith = ({ ImageView }: { ImageView: (props: ImageShown) => VNod
         };
         return {
           icon: MARK_ICONS[mark.kind],
-          colour: 'orange',
+          color: 'orange',
           title: nonEmpty(mark.text?.split('\n')[0]) ?? MARK_LABELS[mark.kind],
           subtitle: `Drawn on ${item.name}`,
           groups: [

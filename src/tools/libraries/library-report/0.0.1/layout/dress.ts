@@ -9,7 +9,7 @@ export const PLAIN: Dressed = {
   bold: false,
   italic: false,
   underline: false,
-  colour: '#000000',
+  color: '#000000',
   align: 'left',
   valign: 'top',
   pad: { left: 0, right: 0, top: 0, bottom: 0 },

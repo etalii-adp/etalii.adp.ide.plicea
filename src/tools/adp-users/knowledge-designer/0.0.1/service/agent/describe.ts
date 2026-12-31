@@ -23,7 +23,7 @@ export function describe(doc: Doc): string {
   const lines = [`Properties (${table.properties.length}):`];
   for (const property of table.properties) {
     const options = property.options?.length
-      ? `; options: ${property.options.map(option => `"${option.name}" (${option.colour ?? 'default'})`).join(', ')}`
+      ? `; options: ${property.options.map(option => `"${option.name}" (${option.color ?? 'default'})`).join(', ')}`
       : '';
     const target =
       property.type === 'relation'

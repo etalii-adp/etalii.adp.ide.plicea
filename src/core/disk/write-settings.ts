@@ -33,8 +33,8 @@ export const readSettings = (source: string): Read<Settings> =>
     if (keys.has('icon')) {
       settings.icon = text(keys.get('icon'), 'icon');
     }
-    if (keys.has('colour')) {
-      settings.colour = iconColor(keys.get('colour'), 'colour');
+    if (keys.has('color')) {
+      settings.color = iconColor(keys.get('color'), 'color');
     }
     if (keys.has('view')) {
       settings.view = view(keys.get('view'), 'view');
@@ -102,8 +102,8 @@ export function plainOf(settings: Settings): Record<string, unknown> {
   if (settings.icon !== undefined) {
     plain.icon = settings.icon;
   }
-  if (settings.colour !== undefined) {
-    plain.colour = settings.colour;
+  if (settings.color !== undefined) {
+    plain.color = settings.color;
   }
   if (settings.view !== undefined) {
     plain.view = settings.view;
@@ -180,7 +180,7 @@ const entryLine = (entry: Entry): string =>
     ? `  - { id: ${word(entry.id)}, folder: ${word(entry.folder)} }`
     : entry.name === undefined && entry.kind === undefined
       ? `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')} }`
-      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.colour ? `, colour: ${word(entry.colour)}` : ''}${entry.tools?.length ? `, tools: [${entry.tools.map(word).join(', ')}]` : ''}${keysOf(entry)} }`;
+      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.color ? `, color: ${word(entry.color)}` : ''}${entry.tools?.length ? `, tools: [${entry.tools.map(word).join(', ')}]` : ''}${keysOf(entry)} }`;
 /* the keys of its kind an entry carries, in the order its kind lists them, then any its kind no longer names */
 function keysOf(entry: Entry): string {
   if (!entry.keys) {
@@ -203,7 +203,7 @@ const canvasLine = (line: CanvasLine): string =>
     ? `  - { place: ${word(line.place)}, x: ${line.x}, y: ${line.y} }`
     : isFlow(line)
       ? `  - { from: ${word(line.from)}, to: ${word(line.to)} }`
-      : `  - { note: ${word(line.note)}${line.of !== undefined ? `, of: ${word(line.of)}` : ''}, by: ${quoted(line.by)}, at: ${quoted(line.at)}, colour: ${word(line.colour)}, box: { x: ${line.box.x}, y: ${line.box.y}, width: ${line.box.width}, height: ${line.box.height} }${line.of !== undefined ? '' : `, text: ${quoted(line.text)}`} }`;
+      : `  - { note: ${word(line.note)}${line.of !== undefined ? `, of: ${word(line.of)}` : ''}, by: ${quoted(line.by)}, at: ${quoted(line.at)}, color: ${word(line.color)}, box: { x: ${line.box.x}, y: ${line.box.y}, width: ${line.box.width}, height: ${line.box.height} }${line.of !== undefined ? '' : `, text: ${quoted(line.text)}`} }`;
 
 /* what is known of one section of a web page, on one line */
 const sectionLine = (section: SectionLine): string =>
@@ -226,8 +226,8 @@ export function writeSettings(settings: Settings): string {
   if (settings.icon) {
     lines.push(`icon: ${word(settings.icon)}`);
   }
-  if (settings.colour) {
-    lines.push(`colour: ${word(settings.colour)}`);
+  if (settings.color) {
+    lines.push(`color: ${word(settings.color)}`);
   }
   if (settings.account) {
     lines.push(

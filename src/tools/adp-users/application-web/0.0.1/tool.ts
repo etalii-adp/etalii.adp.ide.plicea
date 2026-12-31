@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['webapp'],
   label: 'Web application',
   icon: 'window',
-  colour: 'teal',
+  color: 'teal',
   takes: ['structure-group', 'web-page', 'component-web', 'component-typescript', 'web-theme'],
   holdsFiles: true,
   holdsGroups: true,

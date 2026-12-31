@@ -167,8 +167,8 @@ await test('a map view of a clone opens as a map and its data as a table, read f
     await properties(page);
     await field(page, 'Color').selectOption('green');
     await page.locator('#doc .gm-point.c-green').first().waitFor();
-    await onDisk(clone, MAP, now => now.includes('"colour": "green"'));
-    equal(changedLines(clone, MAP), ['-      "colour": "muted",', '+      "colour": "green",'], 'what the map changed');
+    await onDisk(clone, MAP, now => now.includes('"color": "green"'));
+    equal(changedLines(clone, MAP), ['-      "color": "muted",', '+      "color": "green",'], 'what the map changed');
     equal(status(clone), [` M ${MAP}`], 'what git says changed after a layer got another color');
     /* and the map goes on showing: its own file being written does not blank it */
     equal(await drawn(page), '4 loaded, 8 other, 8 feeders, 4 substations', 'what the map draws after it was written');

@@ -107,7 +107,7 @@ export function paint(): void {
         relating: onCanvas.relating && editable(canvas.level),
         chosen: new Set(noteSelected() ? [] : chosenNow()),
         notes,
-        colours: noteColors(),
+        colors: noteColors(),
         noteOn: noteActions,
         animated: state.animated,
         together: toolHost.collaboration.presence(canvas.level),

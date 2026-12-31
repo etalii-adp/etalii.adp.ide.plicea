@@ -10,7 +10,7 @@ export const kind = {
   formerly: ['netgrpc'],
   label: 'gRPC client',
   icon: 'flow',
-  colour: 'purple',
+  color: 'purple',
   stored: '.adp',
   tool: 'network-client-grpc',
   word: 'Designer',

@@ -65,11 +65,11 @@ const drawnNow = page =>
    asked until it shows what is expected. */
 export async function drawnInTheme(page, lines, theme) {
   const wrong = now => {
-    const colours = new Set(Object.values(now.themed));
-    if (colours.size !== PALETTE.length) {
+    const colors = new Set(Object.values(now.themed));
+    if (colors.size !== PALETTE.length) {
       return `two colors of the palette are the same in the ${theme} theme`;
     }
-    if (colours.has(now.surface)) {
+    if (colors.has(now.surface)) {
       return `a color of the palette is the color of the surface in the ${theme} theme`;
     }
     for (const line of lines) {
@@ -80,7 +80,7 @@ export async function drawnInTheme(page, lines, theme) {
       }
       /* a memo is filled with a tint of its color, and a text says what it says in the color its line names */
       const memo = keyOf(line, 'form') === 'memo';
-      const named = [keyOf(line, 'colour') ?? 'ink', ...(memo ? [] : [keyOf(line, 'fill')])].filter(
+      const named = [keyOf(line, 'color') ?? 'ink', ...(memo ? [] : [keyOf(line, 'fill')])].filter(
         name => name && name !== 'none',
       );
       for (const name of named) {
@@ -137,14 +137,14 @@ export async function themes(page, lines) {
   /* a red stroke made in the dark theme, and a blue one in the light theme */
   const room = await roomOf(page);
   const made = [];
-  for (const [theme, colour, y] of [
+  for (const [theme, color, y] of [
     ['dark', 'red', 0.12],
     ['light', 'blue', 0.2],
   ]) {
     await chooseTheme(page, theme);
     await chooseWay(page, 'pen');
     await panel(page, 'properties');
-    await field(page, 'Color').locator(`.sw[data-sw="${colour}"]`).click();
+    await field(page, 'Color').locator(`.sw[data-sw="${color}"]`).click();
     const before = await objectsOf(page);
     /* places of the surface, from its top left corner */
     const at = room.height * y;
@@ -154,7 +154,7 @@ export async function themes(page, lines) {
       [room.width * 0.94, at],
     ]);
     await shows(`a stroke made in the ${theme} theme`, () => objectsOf(page), before + 1);
-    made.push(colour);
+    made.push(color);
   }
   await chooseWay(page, 'select');
   await page.locator('[data-dm="text"]').click();
@@ -163,7 +163,7 @@ export async function themes(page, lines) {
   await page.locator('[data-dm="diagram"]').click();
   await page.locator('#doc #sc-surface').waitFor();
   const added = now.filter(line => !lines.includes(line));
-  if (added.length !== 2 || added.some((line, i) => keyOf(line, 'colour') !== made[i] || typeOf(line) !== 'stroke')) {
+  if (added.length !== 2 || added.some((line, i) => keyOf(line, 'color') !== made[i] || typeOf(line) !== 'stroke')) {
     fail(`the two strokes are kept as: ${added.join(' | ')}`);
   }
   if (/#[0-9a-f]{3,8}\b|rgb\(/i.test(added.join('\n'))) {
@@ -173,9 +173,9 @@ export async function themes(page, lines) {
   const light = await drawnInTheme(page, now, 'light');
   await chooseTheme(page, 'dark');
   const dark = await drawnInTheme(page, now, 'dark');
-  for (const colour of made) {
-    if (light.themed[colour] === light.surface || dark.themed[colour] === dark.surface) {
-      fail(`${colour} is the color of the surface in a theme`);
+  for (const color of made) {
+    if (light.themed[color] === light.surface || dark.themed[color] === dark.surface) {
+      fail(`${color} is the color of the surface in a theme`);
     }
   }
 }

@@ -18,7 +18,7 @@ export const calls: ToolCalls = {
         text: args.text,
         kept: await host.kept('said/last.txt'),
         secret: (await host.secret('key')) !== undefined,
-        setting: (await host.setting('colour')) ?? null,
+        setting: (await host.setting('color')) ?? null,
         online: host.offered.online,
       };
     },

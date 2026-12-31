@@ -10,7 +10,7 @@ export interface MapLayer {
   name: string;
   /* the id of the item that holds the GeoJSON data */
   data?: string | undefined;
-  colour: string;
+  color: string;
   hidden?: boolean | undefined;
   /* whether the features show their names */
   labels?: boolean | undefined;

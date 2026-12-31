@@ -165,12 +165,12 @@ const LOOK_AT: Readonly<Record<LookName, string>> = {
   bold: 'FontWeight',
   italic: 'FontStyle',
   underline: 'TextDecoration',
-  colour: 'Color',
+  color: 'Color',
   fill: 'BackgroundColor',
   align: 'TextAlign',
   valign: 'VerticalAlign',
   format: 'Format',
-  lineColour: 'Border/Color',
+  lineColor: 'Border/Color',
   lineWidth: 'Border/Width',
 };
 const WHERE: Readonly<Partial<Record<LookName, 'run' | 'paragraph'>>> = {
@@ -179,7 +179,7 @@ const WHERE: Readonly<Partial<Record<LookName, 'run' | 'paragraph'>>> = {
   bold: 'run',
   italic: 'run',
   underline: 'run',
-  colour: 'run',
+  color: 'run',
   format: 'run',
   align: 'paragraph',
 };
@@ -222,7 +222,7 @@ export function setLook(report: Markup, key: string, look: LookName, asked: stri
   for (const one of where ? partsOfText(report, key, where) : [named(key)]) {
     report.setText(one, `Style/${LOOK_AT[look]}`, value);
   }
-  if (look === 'lineColour' || look === 'lineWidth') {
+  if (look === 'lineColor' || look === 'lineWidth') {
     const border = under(elementNamed(report.root, key), 'Style/Border');
     const shown = !!value || (element.local === 'Line' ? true : !!saidAt(border, 'Color') || !!saidAt(border, 'Width'));
     report.setText(named(key), 'Style/Border/Style', shown ? 'Solid' : null);

@@ -5,7 +5,7 @@ import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { APPLIES_TO, PLACES, TOOL_IS } from '../../document';
 import { type BuilderPage, IS, OFTEN, TO } from './page';
 import { Cards, Choose, Fields, Line, Row, Section, Texts, Tick, Ticks } from '../parts.tsx';
-import { colours, purposes, PLACE } from './form';
+import { colors, purposes, PLACE } from './form';
 
 const About = ({ p: { doc, locked, set, icon } }: { p: BuilderPage }): VNode => (
   <Section title="The tool">
@@ -60,16 +60,16 @@ const About = ({ p: { doc, locked, set, icon } }: { p: BuilderPage }): VNode => 
             aria-label={`Choose an icon, now ${doc.icon}`}
             onClick={icon}
           >
-            {ico(doc.icon, `c-${doc.colour}`)}
+            {ico(doc.icon, `c-${doc.color}`)}
             {doc.icon}
           </button>
           <Choose
-            value={doc.colour}
-            among={colours}
+            value={doc.color}
+            among={colors}
             label="Color of the icon"
             locked={locked}
-            choose={colour => {
-              set({ colour });
+            choose={color => {
+              set({ color });
             }}
           />
         </div>

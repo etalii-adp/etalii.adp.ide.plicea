@@ -9,17 +9,17 @@ import type { Vec3 } from '../format/shapes/vectors';
 
 /* what an element is drawn in that no material and no style gives a color */
 const PLAIN: ReadonlyArray<readonly [type: string, look: Look]> = [
-  ['IfcSpace', { colour: [0.45, 0.65, 0.95], clear: 0.85 }],
-  ['IfcWindow', { colour: [0.62, 0.78, 0.86], clear: 0.5 }],
-  ['IfcCurtainWall', { colour: [0.62, 0.78, 0.86], clear: 0.4 }],
-  ['IfcDoor', { colour: [0.52, 0.36, 0.23], clear: 0 }],
-  ['IfcSlab', { colour: [0.68, 0.68, 0.66], clear: 0 }],
-  ['IfcRoof', { colour: [0.5, 0.4, 0.38], clear: 0 }],
-  ['IfcColumn', { colour: [0.6, 0.62, 0.66], clear: 0 }],
-  ['IfcBeam', { colour: [0.6, 0.62, 0.66], clear: 0 }],
-  ['IfcStair', { colour: [0.72, 0.68, 0.6], clear: 0 }],
+  ['IfcSpace', { color: [0.45, 0.65, 0.95], clear: 0.85 }],
+  ['IfcWindow', { color: [0.62, 0.78, 0.86], clear: 0.5 }],
+  ['IfcCurtainWall', { color: [0.62, 0.78, 0.86], clear: 0.4 }],
+  ['IfcDoor', { color: [0.52, 0.36, 0.23], clear: 0 }],
+  ['IfcSlab', { color: [0.68, 0.68, 0.66], clear: 0 }],
+  ['IfcRoof', { color: [0.5, 0.4, 0.38], clear: 0 }],
+  ['IfcColumn', { color: [0.6, 0.62, 0.66], clear: 0 }],
+  ['IfcBeam', { color: [0.6, 0.62, 0.66], clear: 0 }],
+  ['IfcStair', { color: [0.72, 0.68, 0.6], clear: 0 }],
 ];
-const USUAL: Look = { colour: [0.86, 0.84, 0.8], clear: 0 };
+const USUAL: Look = { color: [0.86, 0.84, 0.8], clear: 0 };
 /* above this many faces the edges are left out: they cost more than they show */
 const MOST_EDGED = 40_000;
 
@@ -52,7 +52,7 @@ const pointsOf = (faces: readonly Face[], from: Vec3): { places: Float32Array; n
 export function stageOf({ THREE }: ThreeKit, model: Model, storeys?: ReadonlySet<string>): Staged {
   const root = new THREE.Group();
   const materials = new Map<string, Three.MeshStandardMaterial>();
-  const materialOf = ({ colour: [red, green, blue], clear }: Look): Three.MeshStandardMaterial => {
+  const materialOf = ({ color: [red, green, blue], clear }: Look): Three.MeshStandardMaterial => {
     const key = [red, green, blue, clear].join(' ');
     let made = materials.get(key);
     if (!made) {

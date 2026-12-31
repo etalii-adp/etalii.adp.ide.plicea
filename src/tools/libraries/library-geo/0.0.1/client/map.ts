@@ -44,7 +44,7 @@ export interface MapAt {
    whether the features show their names, the features, and which of them are not what is looked for, by their ids. */
 export interface DrawnLayer {
   key: string;
-  colour: string;
+  color: string;
   labels: boolean;
   /* whether its areas are filled strongly and without an outline, as those of a heat map are */
   filled?: boolean | undefined;

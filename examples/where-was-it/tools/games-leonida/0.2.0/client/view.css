@@ -1,5 +1,5 @@
 /* The page of Leonida Scout. Its frame is in the colors of Plicea's theme; the map and what stands on it have the colors
-   of the map (colours.ts), in a light and in a dark theme alike. */
+   of the map (colors.ts), in a light and in a dark theme alike. */
 .games-leonida {
   container-type: inline-size;
   display: flex;

@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['geomap'],
   label: 'Map view',
   icon: 'map',
-  colour: 'green',
+  color: 'green',
   stored: '.gmap',
   tool: 'analysis-map',
   word: 'Designer',

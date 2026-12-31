@@ -5,7 +5,7 @@ export const kind = {
   name: 'knowledge-sdg-evaluation',
   label: 'SDG evaluation',
   icon: 'goals',
-  colour: 'teal',
+  color: 'teal',
   stored: '.sdge.adp',
   tool: 'knowledge-sdg-evaluation',
   word: 'Diagram',

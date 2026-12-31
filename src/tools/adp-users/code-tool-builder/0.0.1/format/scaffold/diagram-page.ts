@@ -21,7 +21,7 @@ export const viewWith = ({ View }: { View: (shown: Shown<ToolDocument>) => VNode
     host.shell.editor<ToolDocument>({
       View,
       empty: emptyDocument,
-      offers: [{ title: @Q_NAME@, entries: [{ id: 'thing', label: 'Thing', icon: '@ICON@', colour: '@COLOR@' }] }],
+      offers: [{ title: @Q_NAME@, entries: [{ id: 'thing', label: 'Thing', icon: '@ICON@', color: '@COLOR@' }] }],
       /* what is dropped on the canvas goes where it was dropped, and else beside what is there */
       add: (doc, { at }) =>
         addThing(doc, 'New thing', at ? { at: { x: at.x - SIZE.width / 2, y: at.y - SIZE.height / 2 } } : {}).id,

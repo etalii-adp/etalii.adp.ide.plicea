@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['nettcp'],
   label: 'TCP client',
   icon: 'server',
-  colour: 'orange',
+  color: 'orange',
   stored: '.adp',
   tool: 'network-client-tcp',
   word: 'Designer',

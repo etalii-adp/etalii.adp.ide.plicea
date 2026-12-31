@@ -36,10 +36,10 @@ const colored = (ids: readonly string[], swatch: string | undefined, { change, l
   differs: swatch === undefined,
   swatches: SWATCHES,
   lock: locked,
-  set: colour =>
+  set: color =>
     void change(d => {
       for (const id of ids) {
-        setSaid(d, id, 'colour', colour);
+        setSaid(d, id, 'color', color);
       }
     }),
 });
@@ -77,7 +77,7 @@ export function sheetOf(
       : [...ICONS, [entry.icon, capital(entry.icon)] as const];
   return {
     icon: entry.icon ?? 'calendar',
-    ...(entry.colour ? { colour: entry.colour } : {}),
+    ...(entry.color ? { color: entry.color } : {}),
     title: entry.title || 'Untitled',
     subtitle: ruleOf(entry) ? 'Recurring entry' : 'Entry',
     groups: [
@@ -121,7 +121,7 @@ export function sheetOf(
       [
         'Look',
         [
-          ['Color', colored([id], entry.colour ?? '', sheets)],
+          ['Color', colored([id], entry.color ?? '', sheets)],
           [
             'Icon',
             sought(
@@ -152,7 +152,7 @@ export function sheetOf(
 /** What several entries that are selected at once are given together. */
 export function severalOf(doc: DeepReadonly<CalendarDocument>, ids: readonly string[], sheets: Given): PropGroup[] {
   const all = doc.entries.filter(entry => ids.includes(entry.id));
-  const colours = new Set(all.map(entry => entry.colour ?? ''));
-  const rows: PropRow[] = [['Color', colored(ids, colours.size === 1 ? [...colours][0] : undefined, sheets)]];
+  const colors = new Set(all.map(entry => entry.color ?? ''));
+  const rows: PropRow[] = [['Color', colored(ids, colors.size === 1 ? [...colors][0] : undefined, sheets)]];
   return [['Look', rows]];
 }

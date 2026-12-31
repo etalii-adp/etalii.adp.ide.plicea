@@ -29,7 +29,7 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
-    "colour": {
+    "color": {
       "description": "The color the icon of an element is drawn in. Without one the icon has the color of its kind.",
       "enum": [
         "blue",
@@ -105,7 +105,7 @@
       "type": "string",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
     },
-    "noteColour": {
+    "noteColor": {
       "description": "The colors a note can have.",
       "enum": [
         "yellow",
@@ -132,8 +132,8 @@
         "at": {
           "$ref": "#/$defs/moment"
         },
-        "colour": {
-          "$ref": "#/$defs/noteColour"
+        "color": {
+          "$ref": "#/$defs/noteColor"
         },
         "box": {
           "$ref": "#/$defs/box"
@@ -148,7 +148,7 @@
         "note",
         "by",
         "at",
-        "colour",
+        "color",
         "box",
         "text"
       ],
@@ -237,8 +237,8 @@
         "icon": {
           "$ref": "#/$defs/icon"
         },
-        "colour": {
-          "$ref": "#/$defs/colour"
+        "color": {
+          "$ref": "#/$defs/color"
         },
         "tools": {
           "$ref": "#/$defs/tools"
@@ -257,7 +257,7 @@
         "icon": [
           "file"
         ],
-        "colour": [
+        "color": [
           "file"
         ],
         "tools": [
@@ -313,7 +313,7 @@
               },
               {
                 "required": [
-                  "colour"
+                  "color"
                 ]
               },
               {
@@ -381,8 +381,8 @@
         "icon": {
           "$ref": "#/$defs/icon"
         },
-        "colour": {
-          "$ref": "#/$defs/colour"
+        "color": {
+          "$ref": "#/$defs/color"
         },
         "tools": {
           "$ref": "#/$defs/tools"

@@ -257,7 +257,7 @@ export async function readyWizard(): Promise<ReadyWizardParts> {
           name: unique,
           kind: element.kind,
           icon: element.icon || kind.icon,
-          colour: kind.colour,
+          color: kind.color,
           from: [],
           children: [],
         };
@@ -277,7 +277,7 @@ export async function readyWizard(): Promise<ReadyWizardParts> {
         name: area.name,
         kind: AREA,
         icon: area.icon || catalogue.kind(AREA).icon,
-        colour: catalogue.kind(AREA).colour,
+        color: catalogue.kind(AREA).color,
         from: [],
         children: [],
       };

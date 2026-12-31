@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['abm'],
   label: 'Agent behavior modeling',
   icon: 'behavior',
-  colour: 'green',
+  color: 'green',
   stored: '.behavior.md',
   tool: 'ai-agent-behavior-modelling',
   word: 'Diagram',

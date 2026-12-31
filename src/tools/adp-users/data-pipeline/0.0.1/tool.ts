@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['pipeline'],
   label: 'Data pipeline',
   icon: 'flow',
-  colour: 'green',
+  color: 'green',
   stored: ['pipeline.did', 'mapping.yaml', 'transform.sql'],
   tool: 'flow',
   word: 'Diagram',

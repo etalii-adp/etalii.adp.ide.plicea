@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['promqlquery'],
   label: 'PromQL query',
   icon: 'code',
-  colour: 'orange',
+  color: 'orange',
   stored: '.promql',
   tool: 'code',
   word: 'Editor',

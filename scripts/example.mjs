@@ -105,7 +105,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   /* The projects the examples' workspace lists beside those that open, and the person a page of the examples is. */
   await writeText(
     gen + 'projects.ts',
-    `/* Written by example.mjs from workspace.yaml. Change that, not this. */\nexport const listed: { opens: string; closed: string; person: { name: string; email: string; password: string }; projects: { name: string; initials: string; colour: string; path: string; branch: string; about: string; opened: string; asset: boolean }[] } = ${JSON.stringify({ opens: data.workspace.opens, closed: data.workspace.closed, person: { name: data.workspace.user.name, email: data.workspace.user.email, password: data.workspace.password }, projects: data.workspace.projects }, null, 1)};\n`,
+    `/* Written by example.mjs from workspace.yaml. Change that, not this. */\nexport const listed: { opens: string; closed: string; person: { name: string; email: string; password: string }; projects: { name: string; initials: string; color: string; path: string; branch: string; about: string; opened: string; asset: boolean }[] } = ${JSON.stringify({ opens: data.workspace.opens, closed: data.workspace.closed, person: { name: data.workspace.user.name, email: data.workspace.user.email, password: data.workspace.password }, projects: data.workspace.projects }, null, 1)};\n`,
   );
   /* What the example parts of the program's service say (etalii.adp spec 109, research R9): the environments and what
      Run starts, and the conversations and words of the agent. The worker carries it where it starts on the examples. */

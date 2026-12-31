@@ -34,7 +34,7 @@ function made(): KnowledgeGraphDocument {
 test('the agent makes types, relation types and nodes, and what fits no type is refused', async () => {
   const doc = made();
   assert.deepEqual(nth(doc.types, 0).properties, ['age', 'role']);
-  assert.notEqual(nth(doc.types, 0).colour, nth(doc.types, 1).colour);
+  assert.notEqual(nth(doc.types, 0).color, nth(doc.types, 1).color);
   assert.equal(nth(doc.relations, 0).name, 'memberof');
   assert.deepEqual(
     doc.nodes.map(node => [node.type, node.name, node.values]),
@@ -70,7 +70,7 @@ test('nodes and relations follow the new name of their type, and a type that is 
 
 test('a node, a relation and an end that are of nothing there are found in its file, each where it is', async () => {
   const document = {
-    types: [{ name: 'Person', colour: 'blue', properties: [] }],
+    types: [{ name: 'Person', color: 'blue', properties: [] }],
     relations: [{ name: 'leads', from: 'Person', to: 'Robot' }],
     nodes: [
       { id: 'a', type: 'Person', name: 'Ada' },

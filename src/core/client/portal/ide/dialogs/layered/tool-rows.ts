@@ -51,7 +51,7 @@ export function foundByOf(name: string, tool: string): FoundBy {
     keywords: said?.keywords ?? [],
     ...(word ? { word } : {}),
     ...(ending ? { ending } : {}),
-    ...(kind ? { icon: kind.icon, colour: `c-${kind.colour}` } : {}),
+    ...(kind ? { icon: kind.icon, color: `c-${kind.color}` } : {}),
   };
 }
 /* the ending, or the name, of the files a kind is kept as, where that says something of it: .adp is every tool's, and a

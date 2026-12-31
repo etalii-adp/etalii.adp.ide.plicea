@@ -4,8 +4,8 @@ kind: adp/knowledge-designer@0.0.1
 activeView: 81hh8mjlfdkl1ms274dv7p1xh
 properties:
   - { id: bdcnv442zrfvo47yr6we8qpvw, name: "Name", type: text, title: true }
-  - { id: 85eqtavzdd0lkbn8go7q33koc, name: "State", type: selection, options: [{ id: biow660xdhdqwxfy56czwdtj4, name: "Waiting", colour: blue }, { id: 3jqqj6tl2wkwsor0iyfzk8l1z, name: "On the bench", colour: green }, { id: 2v6tgwk5pmtkl45dpgebg5pir, name: "Done", colour: orange }] }
-  - { id: 56wzog6cr38vc9g0sfkaczmbg, name: "Needs", type: multipleSelection, options: [{ id: 8u9s0upenw83ex37zkbiqqu94, name: "Sewing", colour: red }, { id: 01z7vtj8kkfjngulrkqvtsru0, name: "Electronics", colour: green }, { id: 750b9kdml2006qksqxi3xbfcq, name: "Wood" }, { id: 3jueilm6g7rdqm6ddspo5sko9, name: "Mechanics" }] }
+  - { id: 85eqtavzdd0lkbn8go7q33koc, name: "State", type: selection, options: [{ id: biow660xdhdqwxfy56czwdtj4, name: "Waiting", color: blue }, { id: 3jqqj6tl2wkwsor0iyfzk8l1z, name: "On the bench", color: green }, { id: 2v6tgwk5pmtkl45dpgebg5pir, name: "Done", color: orange }] }
+  - { id: 56wzog6cr38vc9g0sfkaczmbg, name: "Needs", type: multipleSelection, options: [{ id: 8u9s0upenw83ex37zkbiqqu94, name: "Sewing", color: red }, { id: 01z7vtj8kkfjngulrkqvtsru0, name: "Electronics", color: green }, { id: 750b9kdml2006qksqxi3xbfcq, name: "Wood" }, { id: 3jueilm6g7rdqm6ddspo5sko9, name: "Mechanics" }] }
   - { id: 60gwtkl93zlznwujowbd7hpkl, name: "Brought in", type: date }
   - { id: 1w1c0zjq54q99z432nkxgkuvo, name: "Collected", type: checkbox }
   - { id: 8ey0xnt42huxwjzytchsoqagt, name: "Hours", type: number }

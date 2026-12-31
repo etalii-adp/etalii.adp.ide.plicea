@@ -102,7 +102,7 @@ function sheetOf(box: DeepReadonly<AbmBox>, element: string, sheets: Sheets<AbmB
   const look = kindOf(node.kind);
   return {
     icon: look.icon,
-    colour: colorOf(node.kind),
+    color: colorOf(node.kind),
     title: node.label || keywordOfNode(node),
     subtitle: `${look.menu} · ${FAMILIES[look.family].label.replace(/s$/, '')}`,
     groups: [

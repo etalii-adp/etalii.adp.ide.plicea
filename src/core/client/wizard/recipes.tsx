@@ -110,7 +110,7 @@ const Rows = ({ list, depth }: { list: readonly Level[]; depth: number }): VNode
     {list.map(level => (
       <>
         <div class="wz-row" style={`--d:${depth}`} data-from={level.from.join(' ')}>
-          {ico(level.icon, 'c-' + level.colour)}
+          {ico(level.icon, 'c-' + level.color)}
           <span>{level.name}</span>
         </div>
         <Rows list={level.children} depth={depth + 1} />
@@ -273,13 +273,13 @@ export const Recipes = ({
     <div class="wz-tree" aria-label="The hierarchy the project starts with">
       <h4>Hierarchy</h4>
       <div class="wz-row root" style="--d:0">
-        {ico(root.icon, 'c-' + root.colour)}
+        {ico(root.icon, 'c-' + root.color)}
         <span>{name ? name : 'New project'}</span>
       </div>
       <Rows list={tree} depth={1} />
       {brief && (
         <div class="wz-row" style="--d:1">
-          {ico(brief.icon, 'c-' + brief.colour)}
+          {ico(brief.icon, 'c-' + brief.color)}
           <span>{brief.name}</span>
         </div>
       )}

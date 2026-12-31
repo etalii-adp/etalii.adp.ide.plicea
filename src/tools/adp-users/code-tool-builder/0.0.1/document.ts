@@ -70,7 +70,7 @@ export interface BuilderDocument {
   /** a word that says how far it is, as preview */
   tag?: string;
   icon: string;
-  colour: string;
+  color: string;
   /** the tool it was made of, where it is a new version of one or was derived from it */
   from?: { tool: string; version: string };
   applies: Applies;
@@ -132,7 +132,7 @@ export function newDocument(name = 'New tool'): BuilderDocument {
     purpose: 'think',
     keywords: [],
     icon: 'puzzle',
-    colour: 'blue',
+    color: 'blue',
     applies: { to: 'file', file: `.${id}.yaml`, everywhere: true, adopts: true },
     runsOn: ['web', 'local'],
     needs: usualNeeds(),
@@ -178,7 +178,7 @@ export function whole(read: unknown): BuilderDocument {
     purpose: text('purpose', 'think') as Purpose,
     keywords: texts(given.keywords),
     icon: text('icon', 'puzzle'),
-    colour: text('colour', 'blue'),
+    color: text('color', 'blue'),
     applies: {
       ...applies,
       to: APPLIES_TO.find(one => one === applies.to) ?? 'nothing',

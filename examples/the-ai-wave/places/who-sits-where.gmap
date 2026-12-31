@@ -3,21 +3,21 @@
     {
       "name": "Model labs",
       "data": "0245re9aaxa36pfyan0420q6l",
-      "colour": "blue",
+      "color": "blue",
       "labels": true,
       "filter": "role = 'Model lab'"
     },
     {
       "name": "Chips",
       "data": "0245re9aaxa36pfyan0420q6l",
-      "colour": "orange",
+      "color": "orange",
       "labels": true,
       "filter": "role = 'Chips'"
     },
     {
       "name": "Clouds",
       "data": "0245re9aaxa36pfyan0420q6l",
-      "colour": "green",
+      "color": "green",
       "labels": true,
       "filter": "role = 'Cloud'"
     }

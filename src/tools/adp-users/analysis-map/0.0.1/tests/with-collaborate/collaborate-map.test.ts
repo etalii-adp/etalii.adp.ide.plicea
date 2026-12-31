@@ -51,8 +51,8 @@ const data = (): GeoDocument => ({
 });
 const view = (): MapDocument => ({
   layers: [
-    { id: 'outages', name: 'Outages', data: 'data000001', colour: 'red', labels: true, filled: true },
-    { id: 'feeders', name: 'Feeders', data: 'data000001', colour: 'orange', filter: "name = 'Feeder'" },
+    { id: 'outages', name: 'Outages', data: 'data000001', color: 'red', labels: true, filled: true },
+    { id: 'feeders', name: 'Feeders', data: 'data000001', color: 'orange', filter: "name = 'Feeder'" },
   ],
   at: [5.1, 52.1],
   zoom: 11,
@@ -114,7 +114,7 @@ test('a map view is its map and its layers and back, a layer without an id gets 
   for (const object of shared.objects) {
     assert.deepEqual(mapOfLine(MAP_LINES.lineOf(object)), object);
   }
-  assert.equal(mapOfLine('{"id":"l.x","t":"l","order":1,"name":"A","colour":"red","hidden":false}'), undefined);
+  assert.equal(mapOfLine('{"id":"l.x","t":"l","order":1,"name":"A","color":"red","hidden":false}'), undefined);
   assert.equal(mapOfLine('{"id":"other","t":"m"}'), undefined);
   const moved = view();
   moved.layers.reverse();
@@ -212,20 +212,20 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
   const id = addDrawn(drawn, { type: 'Point', coordinates: [5.05, 52.05] });
   ana.changed(drawn, 'Draw', shown.id);
   const blue = structuredClone(told.docs.get(map.id)) as MapDocument;
-  nth(blue.layers, 1).colour = 'blue';
+  nth(blue.layers, 1).color = 'blue';
   ana.changed(blue, 'Change', map.id);
   await settle();
   assert.ok((docs.get(shown.id) as GeoDocument).features.some(feature => feature.id === id));
-  assert.equal(nth((docs.get(map.id) as MapDocument).layers, 1).colour, 'blue');
+  assert.equal(nth((docs.get(map.id) as MapDocument).layers, 1).color, 'blue');
   /* her Undo of the drawing takes the point away, and leaves the layer blue */
   ana.undo(false, shown.id);
   await settle();
   assert.ok(!(docs.get(shown.id) as GeoDocument).features.some(feature => feature.id === id));
-  assert.equal(nth((docs.get(map.id) as MapDocument).layers, 1).colour, 'blue');
+  assert.equal(nth((docs.get(map.id) as MapDocument).layers, 1).color, 'blue');
 
   /* the host adds a layer that shows the substations: Ana is sent the data with it */
   const more = structuredClone(docs.get(map.id)) as MapDocument;
-  more.layers.unshift({ id: 'subs', name: 'Substations', data: other.id, colour: 'purple' });
+  more.layers.unshift({ id: 'subs', name: 'Substations', data: other.id, color: 'purple' });
   docs.set(map.id, more);
   [...changed].forEach(one => {
     one();

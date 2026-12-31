@@ -11,7 +11,7 @@ Times are those of Utrecht.
 - start: 2026-09-07 09:15
 - end: 2026-09-07 09:30
 - repeats: weekly on Monday, Tuesday, Wednesday, Thursday
-- colour: blue
+- color: blue
 - icon: users
 - tags: team
 
@@ -23,7 +23,7 @@ What is done, what comes next, and what is in the way.
 - start: 2026-09-08 10:00
 - end: 2026-09-08 11:00
 - repeats: weekly on Tuesday
-- colour: green
+- color: green
 - icon: check
 - tags: data, team
 - link: 9h8srngt2etb4rxtaj6va0uus
@@ -36,7 +36,7 @@ The readings that failed a rule last week, and which rule was right.
 - start: 2026-09-08 10:30
 - end: 2026-09-08 12:00
 - repeats: weekly on Tuesday
-- colour: purple
+- color: purple
 - icon: gauge
 - tags: forecast
 
@@ -49,7 +49,7 @@ Runs beside the review: the forecast is trained again on the readings of the wee
 - end: 2026-09-10 14:30
 - repeats: every 2 weeks on Thursday
 - skips: 2026-12-31
-- colour: teal
+- color: teal
 - icon: building
 - tags: architecture, team
 
@@ -61,7 +61,7 @@ One open decision at a time. Bring a **drawing**, not a slide.
 - start: 2026-09-07
 - end: 2026-09-13
 - repeats: every 2 weeks
-- colour: orange
+- color: orange
 - icon: phone
 - tags: on call
 
@@ -73,7 +73,7 @@ The Utrecht team takes the calls of the night and the weekend.
 - start: 2026-09-14
 - end: 2026-09-20
 - repeats: every 2 weeks
-- colour: yellow
+- color: yellow
 - icon: phone
 - tags: on call
 
@@ -85,7 +85,7 @@ The Zwolle team takes the calls of the night and the weekend.
 - start: 2026-09-16 22:00
 - end: 2026-09-17 02:00
 - repeats: monthly on the third Wednesday
-- colour: red
+- color: red
 - icon: zap
 - tags: maintenance
 
@@ -100,7 +100,7 @@ Production is patched. Readings that come in meanwhile wait in the queue and are
 - start: 2026-09-25 08:30
 - end: 2026-09-25 12:00
 - repeats: monthly on the last Friday
-- colour: orange
+- color: orange
 - icon: pylon
 - tags: field, maintenance
 
@@ -112,7 +112,7 @@ A walk through one substation with the people who keep it, to see what the readi
 - start: 2026-10-01 15:00
 - end: 2026-10-01 16:00
 - repeats: every 3 months
-- colour: muted
+- color: muted
 - icon: receipt
 - tags: finance
 
@@ -123,7 +123,7 @@ What the platform cost in the last quarter, by region.
 - id: 56q8hpbi2dpnbw6f9h7akzcxp
 - start: 2027-01-18
 - end: 2027-01-22
-- colour: red
+- color: red
 - icon: gate
 - tags: audit
 
@@ -134,7 +134,7 @@ The auditors read the logs of the last quarter. Audit logging starts in February
 - id: ddsv2mhx22qxvt1ubonqp5bty
 - start: 2027-02-16
 - end: 2027-02-16
-- colour: green
+- color: green
 - icon: flag
 - tags: release
 
@@ -145,7 +145,7 @@ The first release every region can use. The same milestone stands on the platfor
 - id: 8ylt83wlol1b25sevswol2osi
 - start: 2026-12-14
 - end: 2027-02-12
-- colour: purple
+- color: purple
 - icon: gauge
 - tags: grid
 
@@ -157,7 +157,7 @@ The weeks with the highest load. No change of the ingestion goes to production w
 - start: 2026-11-04 14:00
 - end: 2026-11-04 16:00
 - repeats: yearly
-- colour: red
+- color: red
 - icon: megaphone
 - tags: maintenance, team
 

@@ -156,10 +156,10 @@ export function bandsIn(text: string): ChartSaid['ranges'] {
     .filter(one => one.trim())
     .map(one => {
       const found = /^(-?[\d.]+)(?: ?- ?| to | )(-?[\d.]+)(?: (\S+))?$/.exec(one.trim().replace(/\s+/g, ' '));
-      const colour = found?.[3] ? (NAMED[found[3].toLowerCase()] ?? colorOf(found[3])) : undefined;
-      if (!found || (found[3] && !colour)) {
+      const color = found?.[3] ? (NAMED[found[3].toLowerCase()] ?? colorOf(found[3])) : undefined;
+      if (!found || (found[3] && !color)) {
         throw new Error(`"${one.trim()}" is no band. Type each as 0-60 green, with a comma between two.`);
       }
-      return { from: Number(found[1]), to: Number(found[2]), ...(colour ? { colour } : {}) };
+      return { from: Number(found[1]), to: Number(found[2]), ...(color ? { color } : {}) };
     });
 }

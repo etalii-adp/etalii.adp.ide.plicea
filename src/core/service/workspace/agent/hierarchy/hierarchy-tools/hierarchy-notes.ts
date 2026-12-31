@@ -37,7 +37,7 @@ export function hierarchyNoteFunctions(
       properties: {
         level: LEVEL,
         text: { type: 'string', description: 'What it says, in Markdown.' },
-        colour: COLOR,
+        color: COLOR,
         x: { type: 'number', description: 'Where its top left corner goes, across.' },
         y: { type: 'number', description: 'Where its top left corner goes, down.' },
         width: { type: 'number', description: 'How wide it is; 220 where none.' },
@@ -55,7 +55,7 @@ export function hierarchyNoteFunctions(
           projectId,
           itemId: level.id,
           text: words(args, 'text'),
-          colour: maybeWords(args, 'colour') ?? '',
+          color: maybeWords(args, 'color') ?? '',
           box: { ...place, width: whole(args.width) ?? 0, height: whole(args.height) ?? 0 },
         },
         nextCall(),
@@ -95,7 +95,7 @@ export function hierarchyNoteFunctions(
         level: LEVEL,
         note: NOTE,
         text: { type: 'string', description: 'What it says from now on, in Markdown.' },
-        colour: COLOR,
+        color: COLOR,
         x: { type: 'number', description: 'Across.' },
         y: { type: 'number', description: 'Down.' },
         width: { type: 'number', description: 'How wide.' },
@@ -118,7 +118,7 @@ export function hierarchyNoteFunctions(
           itemId: level.id,
           noteId,
           ...(typeof args.text === 'string' ? { text: args.text } : {}),
-          ...(maybeWords(args, 'colour') ? { colour: maybeWords(args, 'colour') } : {}),
+          ...(maybeWords(args, 'color') ? { color: maybeWords(args, 'color') } : {}),
           ...(moved
             ? {
                 box: {
@@ -161,7 +161,7 @@ export function hierarchyNoteFunctions(
         level: LEVEL,
         item: ON_CANVAS,
         as: { type: 'string', description: 'How it shows from now on.', enum: ['note', 'card'] },
-        colour: COLOR,
+        color: COLOR,
       },
       required: ['level', 'item', 'as'],
     },
@@ -198,7 +198,7 @@ export function hierarchyNoteFunctions(
           projectId,
           itemId: level.id,
           of: child.id,
-          colour: maybeWords(args, 'colour') ?? '',
+          color: maybeWords(args, 'color') ?? '',
           box: { x: Math.round(place.x), y: Math.round(place.y), width: 320, height: 240 },
         },
         nextCall(),

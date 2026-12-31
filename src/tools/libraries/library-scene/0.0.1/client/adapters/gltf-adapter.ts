@@ -65,7 +65,7 @@ export function changed(
 
 /* what each picture of a material is called in the Properties: a PNG or JPEG file beside the model */
 export const PICTURE_LABELS: Readonly<Record<Picture, string>> = {
-  colour: 'Color picture',
+  color: 'Color picture',
   roughness: 'Roughness picture',
   bumps: 'Bumps picture',
   shadows: 'Shadows picture',

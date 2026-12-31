@@ -62,7 +62,7 @@ function lineTo(
 export function graphOf(commits: readonly Commit[], whole: boolean, more: boolean): Graph {
   const rowOf = rowFinder(commits);
   const height = commits.length * ROW_HEIGHT;
-  const lines: Array<{ d: string; colour: string }> = [];
+  const lines: Array<{ d: string; color: string }> = [];
   let lanes = 1;
   if (whole) {
     commits.forEach((commit, row) => {
@@ -77,7 +77,7 @@ export function graphOf(commits: readonly Commit[], whole: boolean, more: boolea
         const via = commit.parentLanes[line] ?? Math.max(lane, parentLane);
         lanes = Math.max(lanes, via + 1);
         const to = parentRow === undefined ? undefined : ([parentRow, parentLane] as const);
-        lines.push({ colour: colorOf(via), d: lineTo([row, lane], via, to, height) });
+        lines.push({ color: colorOf(via), d: lineTo([row, lane], via, to, height) });
       });
     });
   }
@@ -86,7 +86,7 @@ export function graphOf(commits: readonly Commit[], whole: boolean, more: boolea
     dots: commits.map((commit, row) => ({
       x: laneX(whole ? commit.lane : 0),
       y: rowY(row),
-      colour: colorOf(whole ? commit.lane : 0),
+      color: colorOf(whole ? commit.lane : 0),
     })),
     width: Math.max(64, laneX(lanes - 1) + 22),
     height,
@@ -107,7 +107,7 @@ export function labelsOf(
         {
           name: ref.name,
           head: ref.name === head,
-          colour:
+          color:
             ref.name === head ? 'green' : ref.kind === 'tag' ? 'yellow' : ref.kind === 'remote' ? 'purple' : 'blue',
         },
       ]);

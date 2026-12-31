@@ -121,11 +121,11 @@ function primLine(prim: UsdPrim, depth: number): string {
       said.push(`${name} ${value}`);
     }
   }
-  const colour = numbersOf(
+  const color = numbersOf(
     propertyOf(prim, 'primvars:displayColor')?.value ?? propertyOf(prim, 'inputs:diffuseColor')?.value,
   );
-  if (colour?.length === 3) {
-    said.push(`color ${triple(colour)}`);
+  if (color?.length === 3) {
+    said.push(`color ${triple(color)}`);
   }
   if (textsOf(propertyOf(prim, 'visibility')?.value)[0] === 'invisible') {
     said.push('hidden');

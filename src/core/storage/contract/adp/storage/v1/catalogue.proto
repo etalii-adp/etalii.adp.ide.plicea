@@ -21,7 +21,7 @@ message Kind {
   string name = 1;
   string label = 2;
   string icon = 3;
-  string colour = 4;
+  string color = 4;
   // How an item of this kind is stored: one file with this suffix, the files of a folder, or inside its parent's file.
   string stored_suffix = 5;
   repeated string stored_files = 6;

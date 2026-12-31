@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['image-document'],
   label: 'Image',
   icon: 'image',
-  colour: 'green',
+  color: 'green',
   stored: '.png',
   /* a name is told apart by its letters, so the endings a camera writes are here too */
   also: ['.jpg', '.jpeg', '.bmp', '.gif', '.PNG', '.JPG', '.JPEG', '.BMP', '.GIF'],

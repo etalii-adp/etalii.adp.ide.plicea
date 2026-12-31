@@ -23,7 +23,7 @@ const weekly = {
   start: '2027-01-04 09:15',
   end: '2027-01-04 09:30',
   repeats: 'weekly on Monday, Wednesday',
-  colour: 'blue',
+  color: 'blue',
   tags: ['team'],
 };
 
@@ -67,7 +67,7 @@ test('the agent is refused what is not what a function says it takes', () => {
     { start: 'tomorrow' },
     { end: '2027-01-03 09:00' },
     { repeats: 'now and then' },
-    { colour: 'mauve' },
+    { color: 'mauve' },
     { tags: 'team' },
   ]) {
     assert.throws(() => run(doc, 'add_entry', { ...weekly, ...wrong }), Error, JSON.stringify(wrong));

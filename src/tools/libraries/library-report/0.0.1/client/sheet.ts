@@ -80,8 +80,8 @@ export class Sheet extends SheetText {
           ),
           ...(form === 'parts'
             ? []
-            : colorRows('Color', one.colour ?? '', false, locked, value => {
-                this.run(several(at, ({ colour: _, ...rest }) => (value ? { ...rest, colour: value } : rest)));
+            : colorRows('Color', one.color ?? '', false, locked, value => {
+                this.run(several(at, ({ color: _, ...rest }) => (value ? { ...rest, color: value } : rest)));
               })),
           ...(chart.series.length > 1 && !locked
             ? [

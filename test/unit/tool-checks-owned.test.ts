@@ -94,7 +94,7 @@ test('an ontology model and a knowledge graph name only what is there', async ()
   );
   assert.deepEqual(
     await check('data-knowledge-graph', {
-      types: [{ name: 'Region', colour: 'blue', properties: [] }],
+      types: [{ name: 'Region', color: 'blue', properties: [] }],
       relations: [{ name: 'contains', from: 'Region', to: 'Site' }],
       nodes: [
         { id: 'n', type: 'Region', name: 'North', values: { size: [1] } },

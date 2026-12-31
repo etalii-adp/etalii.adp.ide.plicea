@@ -115,7 +115,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
       onto: 'the map',
       /* the Toolbox draws features in the data of a layer, and moves, reshapes and takes away what it shows */
       ways: DRAW_WAYS,
-      offers: [{ title: 'Map', entries: [{ id: 'layer', label: 'Layer', icon: 'layers', colour: 'green' }] }],
+      offers: [{ title: 'Map', entries: [{ id: 'layer', label: 'Layer', icon: 'layers', color: 'green' }] }],
       /* a layer that is added goes over the others, and shows the first data of the project no layer shows yet */
       add: doc => {
         const shows = doc.layers.map(layer => layer.data);
@@ -127,7 +127,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
             doc.layers.map(layer => layer.name),
           ),
           data: data?.id,
-          colour: nth(COLORS, doc.layers.length % COLORS.length),
+          color: nth(COLORS, doc.layers.length % COLORS.length),
         });
         return 'l.0';
       },
@@ -174,7 +174,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
         }
         return {
           icon: 'layers',
-          colour: layer.colour,
+          color: layer.color,
           title: layer.name,
           subtitle: 'Layer',
           groups: [
@@ -196,7 +196,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
                 ],
                 [
                   'Color',
-                  choice(layer.colour, COLORS, colour => void change(doc => void (mine(doc).colour = colour)), locked),
+                  choice(layer.color, COLORS, color => void change(doc => void (mine(doc).color = color)), locked),
                 ],
                 ['Shown', tick(!layer.hidden, (layer, on) => void (layer.hidden = on ? undefined : true))],
                 ['Names', tick(!!layer.labels, (layer, on) => void (layer.labels = on || undefined))],

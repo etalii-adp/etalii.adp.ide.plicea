@@ -511,9 +511,9 @@ test('Rename writes the name in the table own file, and Rename File renames the 
   /* the color of its icon is said in the file as well, after the icon, and is taken off again */
   const colored = await project.solution.setColor(await item('knowledge/risks.adp'), 'red');
   assert.equal(colored.message, 'Color saved in knowledge/risks.adp');
-  assert.deepEqual(lines('knowledge/risks.adp'), ['+colour: red']);
+  assert.deepEqual(lines('knowledge/risks.adp'), ['+color: red']);
   await project.solution.setIcon(await item('knowledge/risks.adp'), 'shield');
-  assert.deepEqual(lines('knowledge/risks.adp'), ['+icon: shield', '+colour: red']);
+  assert.deepEqual(lines('knowledge/risks.adp'), ['+icon: shield', '+color: red']);
   assert.equal((await stat(join(git('rev-parse', '--show-toplevel').trim(), 'knowledge', '.adp'))).mtimeMs, before);
   await project.solution.setIcon(await item('knowledge/risks.adp'), '');
   await project.solution.setColor(await item('knowledge/risks.adp'), '');

@@ -10,7 +10,7 @@ export const kind = {
   formerly: ['rdl-report'],
   label: 'RDL report',
   icon: 'chart',
-  colour: 'blue',
+  color: 'blue',
   stored: '.rdl',
   tool: 'reporting-rdl',
   word: 'Designer',

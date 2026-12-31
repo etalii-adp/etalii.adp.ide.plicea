@@ -55,7 +55,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
         description: 'The places the pen goes through; one place is a dot.',
       },
       pen: { type: 'string', enum: PENS, description: 'What it is drawn with; a pen where none.' },
-      colour: {
+      color: {
         type: 'string',
         description: 'A color of the palette, or a value as #1f6feb; ink where none.',
       },
@@ -65,12 +65,12 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     ['places'],
     (before, args) => {
       const places = args.places as ReadonlyArray<{ x: number; y: number }>;
-      const colour = textArg(args, 'colour', true);
+      const color = textArg(args, 'color', true);
       const size = numberArg(args, 'size');
       const drawing = addStroke(before.drawing, {
         points: places.flatMap(({ x, y }) => [x, y]),
         ...(args.pen ? { pen: textArg(args, 'pen') as Look['pen'] } : {}),
-        ...(colour ? { colour } : {}),
+        ...(color ? { color } : {}),
         ...(size === undefined ? {} : { size }),
         ...(args.dash ? { dash: textArg(args, 'dash') as Look['dash'] } : {}),
       });

@@ -63,7 +63,7 @@ export interface BimLooks {
   readonly summary: string;
   readonly shared: Presence | null;
   readonly follow: (id: string | null) => void;
-  readonly others: ReadonlyMap<string, ReadonlyArray<{ name: string; colour: string }>>;
+  readonly others: ReadonlyMap<string, ReadonlyArray<{ name: string; color: string }>>;
   readonly wide: number;
   readonly resize: (event: PointerEvent) => void;
 }
@@ -142,10 +142,10 @@ export function useBim(props: BimShown): BimLooks {
     [host, item],
   );
   const shared = host.collaboration.presence(item);
-  const others = new Map<string, Array<{ name: string; colour: string }>>();
+  const others = new Map<string, Array<{ name: string; color: string }>>();
   for (const who of shared?.others ?? []) {
     for (const key of who.selection) {
-      others.set(key, [...(others.get(key) ?? []), { name: who.name, colour: who.colour }]);
+      others.set(key, [...(others.get(key) ?? []), { name: who.name, color: who.color }]);
     }
   }
 

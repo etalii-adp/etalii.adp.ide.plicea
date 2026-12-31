@@ -23,7 +23,7 @@ const DOC: Doc = {
   ],
   places: { '10': { x: -3, y: 0 }, 'with space': { x: 1, y: 2 } },
 };
-const IDENTITY = { header: ['# kept'], id: 'a1', name: 'On: a "name"', kind: 'adp/some-kind@0.0.1', colour: 'teal' };
+const IDENTITY = { header: ['# kept'], id: 'a1', name: 'On: a "name"', kind: 'adp/some-kind@0.0.1', color: 'teal' };
 
 test('a document is read back as it was, with each entry on a line of its own', () => {
   const text = plain.text.write(DOC);

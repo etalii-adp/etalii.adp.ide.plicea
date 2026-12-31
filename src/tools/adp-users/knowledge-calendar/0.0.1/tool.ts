@@ -5,7 +5,7 @@ export const kind = {
   name: 'knowledge-calendar',
   label: 'Calendar',
   icon: 'calendar',
-  colour: 'teal',
+  color: 'teal',
   stored: '.xcl',
   tool: 'knowledge-calendar',
   word: 'Designer',

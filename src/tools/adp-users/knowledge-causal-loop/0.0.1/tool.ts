@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['causalloop'],
   label: 'Causal loop diagram',
   icon: 'causalloop',
-  colour: 'red',
+  color: 'red',
   stored: '.cld',
   tool: 'knowledge-causal-loop',
   word: 'Diagram',

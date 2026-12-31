@@ -7,7 +7,7 @@ about: "Keeps my own finds and routes on the real map of the game, and finds a p
 purpose: "map"
 keywords: []
 icon: "compass"
-colour: "purple"
+color: "purple"
 applies:
   to: file
   file: ".leonida"

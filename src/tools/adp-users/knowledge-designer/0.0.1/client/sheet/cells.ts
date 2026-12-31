@@ -29,7 +29,7 @@ export const ITSELF = '@';
 export interface Choice {
   id: string;
   label: string;
-  colour?: string;
+  color?: string;
   icon?: ComponentChild;
 }
 

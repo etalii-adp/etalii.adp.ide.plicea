@@ -5,7 +5,7 @@ export const kind = {
   name: 'knowledge-tension-graph',
   label: 'Tension graph',
   icon: 'tension',
-  colour: 'orange',
+  color: 'orange',
   stored: '.adp',
   also: ['.tg'],
   tool: 'knowledge-tension-graph',

@@ -211,7 +211,7 @@ test('a JSON file is held to the schema of the project it names: a wrong value i
 test('a YAML file is held to the schema its first comment names', async () => {
   const good = '# yaml-language-server: $schema=../schemas/meter.schema.json\nname: Hall\nphase: L2\n';
   assert.deepEqual(await check('yaml', good), []);
-  const wrong = await check('yaml', good.replace('L2', 'L9') + 'colour: red\n');
+  const wrong = await check('yaml', good.replace('L2', 'L9') + 'color: red\n');
   assert.deepEqual(
     wrong.map(one => one.range.start.line),
     [2, 3],

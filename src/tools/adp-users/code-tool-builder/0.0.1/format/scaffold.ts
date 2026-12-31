@@ -99,7 +99,7 @@ export function startFiles(doc: BuilderDocument): Texts {
     VERSION: doc.version,
     SHORT: shortOf(doc),
     ICON: doc.icon,
-    COLOR: doc.colour,
+    COLOR: doc.color,
     /* an .adp says first what identifies it, and a file with an ending of its own does not */
     IDENTIFIED: String([applies.file ?? '', ...(applies.holds ?? [])].some(one => one.endsWith('.adp'))),
     WAY: doc.is === 'diagram' ? 'diagram' : 'designer',

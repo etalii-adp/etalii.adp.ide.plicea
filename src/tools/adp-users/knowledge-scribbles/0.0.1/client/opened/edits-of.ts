@@ -58,7 +58,7 @@ import { leading } from '../../../../../../core/platform/present';
 /* the sheet of the area eraser: how large its circle is, across, in pixels of the screen */
 const eraserSheet = (host: ToolHost): PropSheet => ({
   icon: wayIcon(AREA_ERASER),
-  colour: 'pink',
+  color: 'pink',
   title: wayName(AREA_ERASER),
   subtitle: 'Erases next',
   groups: [
@@ -92,13 +92,13 @@ const textSheet = (host: ToolHost, way: typeof LABEL | typeof MEMO): PropSheet =
     }
     host.shell.redraw({ view: false, sheet: true });
   };
-  const has: Array<keyof Look> = ['font', 'textSize', 'weight', 'italic', 'align', 'colour'];
+  const has: Array<keyof Look> = ['font', 'textSize', 'weight', 'italic', 'align', 'color'];
   if (way === MEMO) {
     has.push('fill');
   }
   return {
     icon: wayIcon(way),
-    colour: 'green',
+    color: 'green',
     title: wayName(way),
     subtitle: 'Writes next',
     groups: [['Writes with', lookRows(host, { has, look: textLookOf(chosen, way) }, writesOtherwise, false, true)]],
@@ -129,11 +129,11 @@ const penSheet = (host: ToolHost): PropSheet | null => {
     host.shell.redraw({ view: false, sheet: true });
   };
   const draws: SharedLook = isPen(way)
-    ? { has: ['dash', 'size', 'colour'], look: lookOf(chosen, way) }
-    : { has: ['begin', 'end', 'dash', 'size', 'colour'], look: lineLookOf(chosen, way) };
+    ? { has: ['dash', 'size', 'color'], look: lookOf(chosen, way) }
+    : { has: ['begin', 'end', 'dash', 'size', 'color'], look: lineLookOf(chosen, way) };
   return {
     icon: wayIcon(way),
-    colour: isPen(way) ? 'orange' : 'blue',
+    color: isPen(way) ? 'orange' : 'blue',
     title: wayName(way),
     subtitle: 'Draws next',
     groups: [['Draws with', lookRows(host, draws, drawsOtherwise, false)]],

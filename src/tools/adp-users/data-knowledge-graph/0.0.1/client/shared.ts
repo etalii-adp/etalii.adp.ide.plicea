@@ -60,7 +60,7 @@ export function nodeSheet(
     );
   return {
     icon,
-    colour: type?.colour,
+    color: type?.color,
     title: node.name,
     subtitle: node.type,
     groups: [

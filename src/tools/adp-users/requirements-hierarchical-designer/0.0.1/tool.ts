@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['requirements', 'knowledge-requirements'],
   label: 'Hierarchical requirement designer',
   icon: 'reqtree',
-  colour: 'blue',
+  color: 'blue',
   stored: '.requirements.md',
   tool: 'requirements-hierarchical-designer',
   word: 'Designer',

@@ -258,8 +258,8 @@ export function serveSolution(workspace: Workspace): void {
     change(async (disk, request) => setIcon(disk, await nodeOf(disk, request.itemId), request.icon), { message: '' }),
   );
   server.on(
-    Solution.method.setColour,
-    change(async (disk, request) => setColor(disk, await nodeOf(disk, request.itemId), request.colour), {
+    Solution.method.setColor,
+    change(async (disk, request) => setColor(disk, await nodeOf(disk, request.itemId), request.color), {
       message: '',
     }),
   );

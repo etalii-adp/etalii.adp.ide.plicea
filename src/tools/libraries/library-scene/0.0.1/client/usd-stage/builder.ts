@@ -177,14 +177,14 @@ export class Builder extends ShapeBuilder {
       return typeof value === 'number' ? value : fallback;
     };
     const said = numbersOf(propertyOf(prim, 'inputs:color')?.value ?? propertyOf(prim, 'color')?.value);
-    const colour = new THREE.Color(1, 1, 1);
+    const color = new THREE.Color(1, 1, 1);
     if (said?.length === 3) {
-      colour.setRGB(said[0] ?? 1, said[1] ?? 1, said[2] ?? 1, THREE.SRGBColorSpace);
+      color.setRGB(said[0] ?? 1, said[1] ?? 1, said[2] ?? 1, THREE.SRGBColorSpace);
     }
     /* how bright USD says a light is has no one meaning across renderers: it is shown brighter or dimmer, within bounds */
     const bright = Math.min(8, Math.max(0, amount('intensity', 1) * Math.pow(2, amount('exposure', 0))));
     if (prim.type === 'DistantLight') {
-      const light = new THREE.DirectionalLight(colour, Math.min(4, bright));
+      const light = new THREE.DirectionalLight(color, Math.min(4, bright));
       /* a distant light shines along its own -Z */
       light.position.set(0, 0, 0);
       light.target.position.set(0, 0, -1);
@@ -193,12 +193,12 @@ export class Builder extends ShapeBuilder {
       return group;
     }
     if (prim.type === 'DomeLight') {
-      return new THREE.AmbientLight(colour, Math.min(2, bright));
+      return new THREE.AmbientLight(color, Math.min(2, bright));
     }
-    const light = new THREE.PointLight(colour, Math.min(200, bright * 10), 0, 2);
+    const light = new THREE.PointLight(color, Math.min(200, bright * 10), 0, 2);
     const marker = new THREE.Mesh(
       new THREE.SphereGeometry(Math.max(0.03, Math.min(0.5, amount('radius', 0.1))), 12, 8),
-      new THREE.MeshBasicMaterial({ color: colour }),
+      new THREE.MeshBasicMaterial({ color: color }),
     );
     const group = new THREE.Group();
     group.add(light, marker);

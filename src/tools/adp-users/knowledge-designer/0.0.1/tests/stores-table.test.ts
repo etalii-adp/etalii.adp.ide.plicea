@@ -64,14 +64,14 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   const now = (await project.content.again(risks)).text;
   assert.ok(
     now.startsWith(
-      `id: ${risks.id}\nname: "Open risks"\nkind: adp/knowledge-designer@0.0.1\nicon: shield\ncolour: red\nproperties:\n`,
+      `id: ${risks.id}\nname: "Open risks"\nkind: adp/knowledge-designer@0.0.1\nicon: shield\ncolor: red\nproperties:\n`,
     ),
     now.slice(0, 140),
   );
-  assert.equal(risks.colour, 'red');
+  assert.equal(risks.color, 'red');
   await assert.rejects(project.solution.setColor(risks, 'pink'), /An icon cannot be pink\./);
   await project.solution.setColor(risks, '');
-  assert.equal(risks.colour, undefined);
+  assert.equal(risks.color, undefined);
   assert.equal(now.split('\n').slice(5).join('\n'), written.split('\n').slice(3).join('\n'));
   assert.doesNotMatch(await level(), /name: "Open risks"|icon: shield/);
   /* a table the tool writes after that still says the name and the icon the element has: it is written once the

@@ -62,7 +62,7 @@ export const SIZE = (side: 'width' | 'height') =>
   }) as const;
 export const COLOR = {
   type: 'string',
-  description: `Its own colour: one of ${COLORS.join(', ')}, or a value as #rrggbb; "" takes it away, and it has the color of its branch.`,
+  description: `Its own color: one of ${COLORS.join(', ')}, or a value as #rrggbb; "" takes it away, and it has the color of its branch.`,
 } as const;
 
 /* sets what a node says besides its text, as given: an empty text takes a note, a link or a color away */
@@ -83,14 +83,14 @@ export function setDetails(node: MindNode, args: Args): string[] {
     }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }
-  const colour = colorOf(args);
-  if (colour !== undefined) {
-    if (colour) {
-      node.colour = colour;
+  const color = colorOf(args);
+  if (color !== undefined) {
+    if (color) {
+      node.color = color;
     } else {
-      delete node.colour;
+      delete node.color;
     }
-    said.push(colour ? `colored ${colour}` : 'its own color taken away');
+    said.push(color ? `colored ${color}` : 'its own color taken away');
   }
   const mode = modeOf(args);
   if (mode !== undefined) {
@@ -114,7 +114,7 @@ export const adding: ReadonlyArray<AgentFunction<Doc>> = [
       position: POSITION,
       note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
       link: { type: 'string', description: 'A link to another document or an https address.' },
-      colour: COLOR,
+      color: COLOR,
       mode: MODE,
     },
     ['parent', 'text'],
@@ -190,7 +190,7 @@ export const adding: ReadonlyArray<AgentFunction<Doc>> = [
             },
             note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
             link: { type: 'string', description: 'A link to another document or an https address.' },
-            colour: COLOR,
+            color: COLOR,
             mode: MODE,
           },
           required: ['text'],

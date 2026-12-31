@@ -13,7 +13,7 @@ export const kind = {
   name: 'games-rubics',
   label: 'Rubics Cube solver',
   icon: 'cube',
-  colour: 'orange',
+  color: 'orange',
   stored: '.rubics',
   tool: 'games-rubics',
   word: 'Designer',

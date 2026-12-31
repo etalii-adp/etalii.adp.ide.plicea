@@ -61,7 +61,7 @@ export const LISTS = { tags: TAGS, categories: CATEGORIES, states: STATES } as c
 export interface Member {
   id: string;
   name: string;
-  colour: string;
+  color: string;
   /* carried by an entry and not held by the list */
   implicit: boolean;
 }
@@ -75,7 +75,7 @@ export function membersOf(body: Body, registration: Registration, block: List['b
     .map(entry => [entry.key, entry.value] as const);
   const members: Member[] = [];
   const seen = new Set<string>();
-  const add = (name: string, colour: string, implicit: boolean): void => {
+  const add = (name: string, color: string, implicit: boolean): void => {
     const key = lowerAscii(name);
     if (seen.has(key)) {
       return;
@@ -84,12 +84,12 @@ export function membersOf(body: Body, registration: Registration, block: List['b
     members.push({
       id: `${list.id}/${key}`,
       name,
-      colour: (COLORS as readonly string[]).includes(colour) ? colour : 'default',
+      color: (COLORS as readonly string[]).includes(color) ? color : 'default',
       implicit,
     });
   };
-  for (const [name, colour] of stored ?? present(INITIAL[block], 'INITIAL[block]')) {
-    add(name, colour, false);
+  for (const [name, color] of stored ?? present(INITIAL[block], 'INITIAL[block]')) {
+    add(name, color, false);
   }
   for (const entry of body.entries) {
     for (const word of entry.words) {

@@ -32,14 +32,14 @@ export const text = (
   x: number,
   y: number,
   said: string,
-  more: { size?: number; colour?: string; anchor?: 'start' | 'middle' | 'end'; bold?: boolean; turn?: number } = {},
+  more: { size?: number; color?: string; anchor?: 'start' | 'middle' | 'end'; bold?: boolean; turn?: number } = {},
 ): Shape => ({
   tag: 'text',
   at: {
     x: n(x),
     y: n(y),
     'font-size': more.size ?? SIZE,
-    fill: more.colour ?? SOFT,
+    fill: more.color ?? SOFT,
     ...(more.anchor && more.anchor !== 'start' ? { 'text-anchor': more.anchor } : {}),
     ...(more.bold ? { 'font-weight': 600 } : {}),
     ...(more.turn ? { transform: `rotate(${more.turn} ${n(x)} ${n(y)})` } : {}),
@@ -133,7 +133,7 @@ export function framed(
     shapes.push(
       text(box.x, box.y + TITLE * 0.85, shortened(data.title, box.width, TITLE, true), {
         size: TITLE,
-        colour: INK,
+        color: INK,
         bold: true,
       }),
     );
@@ -146,19 +146,19 @@ export function framed(
   if (data.legend === 'none' || !names.length || box.height < 40) {
     return { shapes, box };
   }
-  const mark = (x: number, y: number, colour: string): Shape => ({
+  const mark = (x: number, y: number, color: string): Shape => ({
     tag: 'rect',
-    at: { x: n(x), y: n(y), width: 7, height: 7, rx: 2, fill: colour },
+    at: { x: n(x), y: n(y), width: 7, height: 7, rx: 2, fill: color },
   });
   if (data.legend === 'left' || data.legend === 'right') {
     const widest = Math.min(box.width * 0.35, Math.max(...names.map(([name]) => textWidth(name, SIZE))) + 13);
     const x = data.legend === 'left' ? box.x : box.x + box.width - widest;
     const fits = Math.max(1, Math.floor(box.height / 13));
-    names.slice(0, fits).forEach(([name, colour], at) => {
+    names.slice(0, fits).forEach(([name, color], at) => {
       const y = box.y + 2 + at * 13;
       const more = at === fits - 1 && names.length > fits;
       shapes.push(
-        ...(more ? [] : [mark(x, y, colour)]),
+        ...(more ? [] : [mark(x, y, color)]),
         text(x + 11, y + 6.6, more ? `and ${names.length - at} more` : shortened(name, widest - 11, SIZE)),
       );
     });
@@ -170,22 +170,22 @@ export function framed(
   /* above or below: in rows, as many as they take, two at most */
   const rows: Array<Array<readonly [string, string, number]>> = [[]];
   let used = 0;
-  for (const [name, colour] of names) {
+  for (const [name, color] of names) {
     const said = shortened(name, box.width - 12, SIZE);
     const wide = textWidth(said, SIZE) + 22;
     if (used && used + wide > box.width + 8) {
       rows.push([]);
       used = 0;
     }
-    rows.at(-1)?.push([said, colour, used]);
+    rows.at(-1)?.push([said, color, used]);
     used += wide;
   }
   const shown = rows.slice(0, 3);
   const high = shown.length * 13 + 3;
   const top = data.legend === 'top' ? box.y : box.y + box.height - high + 5;
   shown.forEach((row, at) => {
-    for (const [said, colour, x] of row) {
-      shapes.push(mark(box.x + x, top + at * 13, colour), text(box.x + x + 11, top + at * 13 + 6.6, said));
+    for (const [said, color, x] of row) {
+      shapes.push(mark(box.x + x, top + at * 13, color), text(box.x + x + 11, top + at * 13 + 6.6, said));
     }
   });
   return {

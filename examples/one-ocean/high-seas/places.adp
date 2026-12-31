@@ -3,7 +3,7 @@ name: "Places"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 5dygf004flr0n92l8ao99xkhq, name: "Name", type: text, title: true }
-  - { id: 7cseyzpsaqt9bxzzaikv6kibv, name: "Ocean", type: selection, options: [{ id: e9jgzcnq7k6a2woufff4zy4vx, name: "Atlantic", colour: blue }, { id: 2apvpebk5zra363xt68j050up, name: "Indian", colour: orange }, { id: 9ejm70414z6wk0uy44md10n7n, name: "Pacific", colour: green }] }
+  - { id: 7cseyzpsaqt9bxzzaikv6kibv, name: "Ocean", type: selection, options: [{ id: e9jgzcnq7k6a2woufff4zy4vx, name: "Atlantic", color: blue }, { id: 2apvpebk5zra363xt68j050up, name: "Indian", color: orange }, { id: 9ejm70414z6wk0uy44md10n7n, name: "Pacific", color: green }] }
   - { id: 6yz53mie5w0xshrogju05gxk3, name: "What is there", type: text }
   - { id: 7wp6n8xepz8cr4i55bqv3l0l4, name: "Who speaks for it", type: relation, target: 6df5qdndg417qn288cmm220tt }
   - { id: 6a1utvt4yct4yhie89kbk7er4, name: "Threats", type: relation, target: 5c4g4wykcx60v4s076t8qcfi9 }

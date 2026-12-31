@@ -39,7 +39,7 @@ test('a line that is no object of the graph is refused', () => {
   assert.ok(tensionOfLine(line));
   for (const wrong of [
     line.replace(/"at":\d+/, '"at":140'),
-    line.replace('"name"', '"colour"'),
+    line.replace('"name"', '"color"'),
     line.replace('"t":"v"', '"t":"p"'),
     line.replace(/"order":\d+/, '"order":"1"'),
     'not json',

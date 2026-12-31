@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['typescript', 'source-tscript'],
   label: 'TypeScript file',
   icon: 'filecode',
-  colour: 'blue',
+  color: 'blue',
   stored: '.ts',
   tool: 'code',
   word: 'Editor',

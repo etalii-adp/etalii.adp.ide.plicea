@@ -5,7 +5,7 @@ export const kind = {
   name: 'admin-repository',
   label: 'Repository',
   icon: 'branch',
-  colour: 'orange',
+  color: 'orange',
   stored: '.adp',
   /* it opens in the form of its git details, which is asked of the program and reads nothing of the clone */
   tool: 'admin-repository',

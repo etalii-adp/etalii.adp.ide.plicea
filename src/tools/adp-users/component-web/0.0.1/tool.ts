@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['component'],
   label: 'Component',
   icon: 'puzzle',
-  colour: 'purple',
+  color: 'purple',
   stored: ['component.ded', 'component.tsx', 'component.css'],
   tool: 'form',
   word: 'Designer',

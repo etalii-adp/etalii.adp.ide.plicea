@@ -115,7 +115,7 @@ export const Running = (props: {
       <ul class="co-people" id="co-people">
         {all.map(one => (
           <li class="co-person" data-id={one.id}>
-            <Figure figure={one.avatar.figure} colour={one.avatar.colour} />
+            <Figure figure={one.avatar.figure} color={one.avatar.color} />
             <span class="co-name">{one.name}</span>
             {one.access === 'host' ? (
               <span class="co-access">Host</span>

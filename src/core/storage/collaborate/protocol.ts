@@ -38,7 +38,7 @@ export interface Patch {
 }
 export interface Avatar {
   figure: string;
-  colour: string;
+  color: string;
 }
 /* a participant as the others know it (data-model.md): the code of the link it came by is the host's alone */
 export interface Participant {
@@ -62,7 +62,7 @@ export interface Crumb {
   name: string;
   kind: string;
   icon?: string;
-  colour?: string;
+  color?: string;
 }
 
 /* an item of a shared hierarchy: open where a guest opens it, as an item whose tool collaborates; an item that only
@@ -73,7 +73,7 @@ export interface SharedItem {
   name: string;
   kind: string;
   icon?: string;
-  colour?: string;
+  color?: string;
   open: boolean;
   /* the tools that were added to it, by their types: what they show of it a guest looks at (ask) */
   tools?: string[];
@@ -193,12 +193,12 @@ function shape(required: Record<string, Check>, optional: Record<string, Check> 
 const place = shape({ x: num, y: num });
 const viewAt = shape({ x: num, y: num, zoom: value => num(value) && (value as number) > 0 });
 const patch = shape({ set: list(str(), 10_000), remove: list(ID, 10_000), label: str(80) });
-const avatar = shape({ figure: str(40), colour: str(40) });
+const avatar = shape({ figure: str(40), color: str(40) });
 const participant = shape({ id: ID, name: nameOk, avatar, access: oneOf(ACCESSES), state: oneOf(STATES) });
-const crumb = shape({ name: str(400), kind: str(200) }, { icon: str(200), colour: str(40) });
+const crumb = shape({ name: str(400), kind: str(200) }, { icon: str(200), color: str(40) });
 const sharedItem = shape(
   { id: ID, parent: str(64), name: str(400), kind: str(200), open: value => typeof value === 'boolean' },
-  { icon: str(200), colour: str(40), tools: list(str(200), 64) },
+  { icon: str(200), color: str(40), tools: list(str(200), 64) },
 );
 const sharedTool = shape({ kind: str(200), version: str(64) });
 /* the longest arguments a guest asks with, and the longest part an answer is sent in, both in characters: a part that is

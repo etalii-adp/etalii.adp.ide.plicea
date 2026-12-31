@@ -8,7 +8,7 @@ import { iconColor, text } from './settings';
 import { quoted, word } from './write-settings';
 
 /* the keys that identify a document, in the order they are written */
-export const IDENTITY = ['id', 'name', 'kind', 'icon', 'colour'] as const;
+export const IDENTITY = ['id', 'name', 'kind', 'icon', 'color'] as const;
 
 /* what identifies a document, from the keys its file holds and the text they were read from */
 export function identityOf(keys: Map<string, Node | null>, source: string): DocumentIdentity {
@@ -21,8 +21,8 @@ export function identityOf(keys: Map<string, Node | null>, source: string): Docu
   if (keys.has('icon')) {
     identity.icon = text(keys.get('icon'), 'icon');
   }
-  if (keys.has('colour')) {
-    identity.colour = iconColor(keys.get('colour'), 'colour');
+  if (keys.has('color')) {
+    identity.color = iconColor(keys.get('color'), 'color');
   }
   return identity;
 }
@@ -37,8 +37,8 @@ export function identityLines(identity: DocumentIdentity): string[] {
   if (identity.icon) {
     lines.push(`icon: ${word(identity.icon)}`);
   }
-  if (identity.colour) {
-    lines.push(`colour: ${word(identity.colour)}`);
+  if (identity.color) {
+    lines.push(`color: ${word(identity.color)}`);
   }
   return lines;
 }

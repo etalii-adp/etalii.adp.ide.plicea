@@ -3,8 +3,8 @@ name: "Technologies"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 395sgfx4u725lliamunhqctwp, name: "Name", type: text, title: true }
-  - { id: ay1umeavoli4ol65etwgzjd8h, name: "Maturity", type: selection, options: [{ id: 9xwh9z3tvju34p8dtvfsftl97, name: "Emerging", colour: purple }, { id: 0kxhp7ketvhln27tjnqfd0tor, name: "At the peak", colour: yellow }, { id: 1wt2qw3yswt7xe3mn5epnbjaz, name: "In the trough" }, { id: 1of4c2kbdfrqi8rletneb4ds8, name: "On the slope", colour: orange }, { id: 6nr0ywyecxrq0ph6zp8b23a8a, name: "Proven", colour: green }] }
-  - { id: 5zsrez0pv6q6a80p86opa9rs5, name: "Tags", type: multipleSelection, options: [{ id: 8587ab9y28c5ertgwbru2ztf9, name: "vehicle", colour: blue }, { id: 40tscen665yvxysrp8v2qhaj4, name: "grid", colour: teal }, { id: e63nmqye4dvz2balzrcybs3dq, name: "market", colour: orange }, { id: c31t90s2a8830x40qlf765gd6, name: "data", colour: purple }] }
+  - { id: ay1umeavoli4ol65etwgzjd8h, name: "Maturity", type: selection, options: [{ id: 9xwh9z3tvju34p8dtvfsftl97, name: "Emerging", color: purple }, { id: 0kxhp7ketvhln27tjnqfd0tor, name: "At the peak", color: yellow }, { id: 1wt2qw3yswt7xe3mn5epnbjaz, name: "In the trough" }, { id: 1of4c2kbdfrqi8rletneb4ds8, name: "On the slope", color: orange }, { id: 6nr0ywyecxrq0ph6zp8b23a8a, name: "Proven", color: green }] }
+  - { id: 5zsrez0pv6q6a80p86opa9rs5, name: "Tags", type: multipleSelection, options: [{ id: 8587ab9y28c5ertgwbru2ztf9, name: "vehicle", color: blue }, { id: 40tscen665yvxysrp8v2qhaj4, name: "grid", color: teal }, { id: e63nmqye4dvz2balzrcybs3dq, name: "market", color: orange }, { id: c31t90s2a8830x40qlf765gd6, name: "data", color: purple }] }
   - { id: 2i0wkh1m69wp7ymsoxitbekwi, name: "Since", type: number }
   - { id: 4il26r1havabdpguwm93qvew0, name: "In the strategy", type: checkbox }
   - { id: at5fsptp3z67vm4sf8v0qaw8l, name: "Owner", type: relation, target: 8cgx17v7s58v12vv0tdqyv5fv }

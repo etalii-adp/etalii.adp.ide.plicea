@@ -34,7 +34,7 @@ export const BASES: readonly BaseLayer[] = [
     most: ZOOM.most,
   },
   {
-    id: 'osm-colours',
+    id: 'osm-colors',
     label: 'OpenStreetMap, own colors',
     tile: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
     credit: OSM_CREDIT,

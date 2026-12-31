@@ -92,7 +92,7 @@ test('shapes, patterns and notes are added and changed, each only as it can be',
   const { doc: types } = await start();
   const shaped = (await run(types, 'add_figure', { visual: 'flowchart/decision', label: 'Too hot?', x: 10, y: 20 }))
     .doc;
-  const noted = (await run(shaped, 'add_note', { text: '# Read me', colour: 'teal' })).doc;
+  const noted = (await run(shaped, 'add_note', { text: '# Read me', color: 'teal' })).doc;
   assert.deepEqual(
     noted.elements.slice(3).map(one => one.is),
     ['figure', 'note'],

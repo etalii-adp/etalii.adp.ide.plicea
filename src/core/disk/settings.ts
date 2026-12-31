@@ -100,7 +100,7 @@ export function toolsOf(node: Node | null | undefined, what: string): string[] {
   }
   return [...new Set(tools)];
 }
-const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour', 'tools'] as const;
+const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'color', 'tools'] as const;
 function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
   /* the keys of its kind are known by the kind it names, and only a file's entry names one */
   const kind = keys.find(([key]) => key === 'kind')?.[1];
@@ -120,8 +120,8 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
   if (entry.kind) {
     entry.kind = typeNow(entry.kind);
   }
-  if (found.has('colour')) {
-    entry.colour = iconColor(found.get('colour'), `${what}, colour`);
+  if (found.has('color')) {
+    entry.color = iconColor(found.get('color'), `${what}, color`);
   }
   if (found.has('tools')) {
     entry.tools = toolsOf(found.get('tools'), `${what}, tools`);
@@ -147,14 +147,14 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
   if (!!entry.folder === !!entry.file) {
     fail(`${what} names neither one folder nor one file.`);
   }
-  if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour || entry.tools)) {
+  if (entry.folder && (entry.name || entry.kind || entry.icon || entry.color || entry.tools)) {
     fail(`${what} is a folder: its name, kind, icon, color and tools are in the folder's own .adp.`);
   }
   if (entry.file && isAdpDocument(entry.file) && !entry.name && !entry.kind) {
     if (entry.icon) {
       fail(`${what} is an .adp of its own: its icon is in that file.`);
     }
-    if (entry.colour) {
+    if (entry.color) {
       fail(`${what} is an .adp of its own: its color is in that file.`);
     }
     if (entry.tools) {
@@ -178,7 +178,7 @@ function flowOf(keys: Array<[string, Node | null]>, what: string): FlowLine {
   return { from: text(found.get('from'), `${what}, from`), to: text(found.get('to'), `${what}, to`) };
 }
 function noteOf(keys: Array<[string, Node | null]>, what: string): NoteLine {
-  const found = once(keys, what, ['note', 'of', 'by', 'at', 'colour', 'box', 'text']);
+  const found = once(keys, what, ['note', 'of', 'by', 'at', 'color', 'box', 'text']);
   const box = once(pairsOf(found.get('box'), `${what}, box`), `${what}, box`, ['x', 'y', 'width', 'height']);
   const of = found.has('of') ? text(found.get('of'), `${what}, of`) : undefined;
   if (of !== undefined && found.has('text')) {
@@ -189,7 +189,7 @@ function noteOf(keys: Array<[string, Node | null]>, what: string): NoteLine {
     ...(of !== undefined ? { of } : {}),
     by: text(found.get('by'), `${what}, by`),
     at: text(found.get('at'), `${what}, at`),
-    colour: text(found.get('colour'), `${what}, colour`),
+    color: text(found.get('color'), `${what}, color`),
     box: {
       x: number(box.get('x'), `${what}, box.x`),
       y: number(box.get('y'), `${what}, box.y`),

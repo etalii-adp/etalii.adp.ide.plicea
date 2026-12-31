@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['owl-ontology'],
   label: 'OWL ontology',
   icon: 'graph',
-  colour: 'purple',
+  color: 'purple',
   stored: '.ttl',
   tool: 'data-ontology-owl',
   word: 'Designer',

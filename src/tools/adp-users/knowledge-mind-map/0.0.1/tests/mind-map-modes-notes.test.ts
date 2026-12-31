@@ -112,7 +112,7 @@ test('a note is added, changed, kept within a note’s sizes and taken away, and
     {
       id: '',
       text: 'Hello',
-      colour: 'yellow',
+      color: 'yellow',
       x: 120,
       y: -201,
       ...NOTE_SIZE.fresh,
@@ -121,9 +121,9 @@ test('a note is added, changed, kept within a note’s sizes and taken away, and
     },
   );
   assert.equal(nodeAt(doc, `n:${id}`), undefined, 'a marked note names no node');
-  changeNote(doc, id, { text: 'One\r\nTwo', colour: 'blue', width: 5, height: 5000 });
+  changeNote(doc, id, { text: 'One\r\nTwo', color: 'blue', width: 5, height: 5000 });
   assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').text, 'One\nTwo');
-  assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').colour, 'blue');
+  assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').color, 'blue');
   assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').width, NOTE_SIZE.least.width);
   assert.equal(present(noteOf(doc, id), 'noteOf(doc, id)').height, NOTE_SIZE.most);
   removeNote(doc, id);
@@ -159,7 +159,7 @@ test('a map with modes and notes is read; a mode or a note the tool cannot read 
     String(
       present(READS['knowledge-mind-map'], "READS['knowledge-mind-map']")({ ...doc, notes: [{ id: 'n', text: 'x' }] }),
     ),
-    /notes\[0\]\.colour/,
+    /notes\[0\]\.color/,
   );
 });
 
@@ -167,12 +167,12 @@ test('the checks say what is wrong with a mode or a note, and an id a node and a
   const doc = map() as Record<string, unknown> & MindMapDocument;
   nth(present(doc.root.children, 'doc.root.children'), 0).mode = 'big' as never;
   doc.notes = [
-    { id: 'a', text: '', colour: 'pink', x: 0, y: 0, width: 50, height: 100 },
-    { id: 'n2', text: '', colour: 'green', x: 0, y: 0, width: 200, height: 100, addedAt: 'yesterday' },
+    { id: 'a', text: '', color: 'pink', x: 0, y: 0, width: 50, height: 100 },
+    { id: 'n2', text: '', color: 'green', x: 0, y: 0, width: 200, height: 100, addedAt: 'yesterday' },
   ];
   const said = (await checks({ text: JSON.stringify(doc), document: doc })).join('\n');
   assert.match(said, /root\.children\[0\]\.mode is not "compact" or "expanded" or "multiline"/);
-  assert.match(said, /notes\[0\]\.colour/);
+  assert.match(said, /notes\[0\]\.color/);
   assert.match(said, /notes\[0\]\.width/);
   assert.match(said, /notes\[1\]\.addedAt/);
   assert.match(said, /the id "a" is carried by 2 nodes and notes/);
@@ -203,7 +203,7 @@ test('the agent sets the text modes, and adds, changes and takes away notes', ()
   assert.throws(() => run(doc, 'change_node', { node: 'long', mode: 'tiny' }), /mode is one of/);
   assert.throws(() => run(doc, 'set_map_text_mode', { mode: '' }), /mode is one of/);
 
-  const added = run(doc, 'add_note', { text: '- [ ] Ask', colour: 'green', x: 10, y: -300 });
+  const added = run(doc, 'add_note', { text: '- [ ] Ask', color: 'green', x: 10, y: -300 });
   doc = present(added.document, 'added.document');
   const [note] = leading(present(doc.notes, 'doc.notes'), 1);
   assert.equal(note.text, '- [ ] Ask');
@@ -218,7 +218,7 @@ test('the agent sets the text modes, and adds, changes and takes away notes', ()
   assert.equal(nth(present(doc.notes, 'doc.notes'), 0).text, '- [x] Ask');
   assert.equal(nth(present(doc.notes, 'doc.notes'), 0).width, 300);
   assert.throws(() => run(doc, 'change_note', { note: note.id }), /Say what to change/);
-  assert.throws(() => run(doc, 'change_note', { note: note.id, colour: 'pink' }), /color is one of/);
+  assert.throws(() => run(doc, 'change_note', { note: note.id, color: 'pink' }), /color is one of/);
   assert.throws(() => run(doc, 'change_note', { note: note.id, width: 20 }), /width is from/);
   assert.throws(() => run(doc, 'remove_note', { note: 'nope' }), /No note has the id "nope"/);
   doc = present(

@@ -30,7 +30,7 @@ export function largeDrawing(): ScribblesStroke[] {
       y: tenth(next() * 20000),
       width,
       height,
-      ...(at % 5 ? {} : { pen: 'marker' as const, colour: 'yellow' }),
+      ...(at % 5 ? {} : { pen: 'marker' as const, color: 'yellow' }),
       points,
     };
   };

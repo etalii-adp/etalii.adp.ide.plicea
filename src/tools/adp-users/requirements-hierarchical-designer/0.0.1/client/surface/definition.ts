@@ -42,14 +42,14 @@ export interface HierarchySurfaceLabelEdit {
     /** A member renamed, and every node that carries it with it; its param is the name. */
     rename: string;
     /** A member's color; its param is the color. */
-    recolour: string;
+    recolor: string;
     /** A member put after another, or first without one; its param is the member it goes after. */
     move: string;
     /** A member deleted, and taken from every node that carries it, asked first as `deletion` says. */
     delete: string;
   };
   /** The names of the params: a value's name, a member's color, and the member a moved one goes after. */
-  params: { name: string; colour: string; after: string };
+  params: { name: string; color: string; after: string };
   /** What the field and the list say: the list's name, and the words of an add and a remove. */
   words: { list: string; add: string; remove: string };
   /** When deleting a member asks first, and in which words: the specification's `confirm` of its delete. */
@@ -70,13 +70,13 @@ export interface HierarchySurfaceLabelPick {
     /** A new member of the list; its params are the name and the color. */
     add: string;
     rename: string;
-    recolour: string;
+    recolor: string;
     move: string;
     /** A member deleted, and cleared from every node that carries it, asked first as `deletion` says. */
     delete: string;
   };
   /** The names of the params: the picked value, a member's name and color, and the member a moved one goes after. */
-  params: { value: string; name: string; colour: string; after: string };
+  params: { value: string; name: string; color: string; after: string };
   /** What the control and the list say: the list's name, the value's own name, and the words of a clear. */
   words: { list: string; value: string; clear: string };
   deletion: { threshold: number; message: (name: string, count: number) => string };

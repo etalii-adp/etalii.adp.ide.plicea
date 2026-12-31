@@ -54,7 +54,7 @@ const DETAILS: Readonly<Record<Said<keyof Details>, AgentParameter>> = {
   keywords: texts('Words a person may look for who does not know its name.'),
   tag: text('A word that says how far it is, as preview; none where it is empty.'),
   icon: text('Its icon, by a name tool_builder_find_icons gives.'),
-  colour: { type: 'string', enum: COLORS, description: 'The color of its icon.' },
+  color: { type: 'string', enum: COLORS, description: 'The color of its icon.' },
   runs_on: {
     type: 'array',
     items: { type: 'string', enum: PLACES },
@@ -112,7 +112,7 @@ function describe(read: BuilderDocument): string {
   return [
     `"${doc.name}", ${doc.is === 'none' ? 'a tool that is no diagram, designer or editor' : `a ${doc.is}`}: ${doc.about || 'it does not say what it is for'}`,
     `Id ${doc.tool}, version ${doc.version}, type ${typeOf(doc)}@${doc.version}${doc.from ? `, made of ${doc.from.tool} ${doc.from.version}` : ''}.`,
-    `Listed under ${doc.purpose}, found by: ${doc.keywords.join(', ') || 'no words'}. Icon ${doc.icon} in ${doc.colour}. Runs on ${doc.runsOn.join(' and ')}.`,
+    `Listed under ${doc.purpose}, found by: ${doc.keywords.join(', ') || 'no words'}. Icon ${doc.icon} in ${doc.color}. Runs on ${doc.runsOn.join(' and ')}.`,
     `Applied to: ${applies.to}${said.length ? ` (${said.join('; ')})` : ''}.`,
     `Needs:\n${doc.needs.map(one => `- ${one.tool} ${one.range}${one.optional ? ' (runs without it)' : ''}`).join('\n') || '- nothing'}`,
     ...(doc.reaches ? [`Reaches: ${JSON.stringify(doc.reaches)}.`] : []),

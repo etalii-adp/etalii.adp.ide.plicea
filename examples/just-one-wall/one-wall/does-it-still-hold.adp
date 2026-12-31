@@ -5,11 +5,11 @@ properties:
   - { id: 23kr7dd9d7bpfrmy9sd1j0wj4, name: "Name", type: text, title: true }
   - { id: ag1wcxitght6lccodkf7yj0gb, name: "We promised", type: text }
   - { id: 12qmx4uzrely7azk353j64vtb, name: "As it was", type: text }
-  - { id: 5x5wfcbrexp0yiq4waa2u1ddh, name: "Then", type: selection, options: [{ id: 1wd6hm8wovkmz2idm5fu076gd, name: "Holds", colour: green }, { id: 3l7mpp4878s1brntkuyjns2ge, name: "Needs work", colour: yellow }, { id: 9xxjgezrt2moohbz9amm4qck4, name: "Broken", colour: red }] }
+  - { id: 5x5wfcbrexp0yiq4waa2u1ddh, name: "Then", type: selection, options: [{ id: 1wd6hm8wovkmz2idm5fu076gd, name: "Holds", color: green }, { id: 3l7mpp4878s1brntkuyjns2ge, name: "Needs work", color: yellow }, { id: 9xxjgezrt2moohbz9amm4qck4, name: "Broken", color: red }] }
   - { id: 7i99qf03whmfa2mypulqmkvtu, name: "After 1.20 m", type: text }
-  - { id: aaj1v8ty41mtq7op35ble8ret, name: "Now", type: selection, options: [{ id: b7it46lcqhse0d9yn0ctehxws, name: "Holds", colour: green }, { id: 5qk9w7ixj1nyxs1vcherc18lb, name: "Needs work", colour: yellow }, { id: aq7ar7mbwd1bykb5en30e1p3o, name: "Broken", colour: red }] }
+  - { id: aaj1v8ty41mtq7op35ble8ret, name: "Now", type: selection, options: [{ id: b7it46lcqhse0d9yn0ctehxws, name: "Holds", color: green }, { id: 5qk9w7ixj1nyxs1vcherc18lb, name: "Needs work", color: yellow }, { id: aq7ar7mbwd1bykb5en30e1p3o, name: "Broken", color: red }] }
   - { id: c6bz3vm9n2cwbflotq5846swy, name: "After 0.60 m", type: text }
-  - { id: ep91x5x639u51wcsm8bjxp29q, name: "And now", type: selection, options: [{ id: 67lgt7wh73rovycxj85zd1h4t, name: "Holds", colour: green }, { id: 54wlcacbeeywjj1p08ylcahvq, name: "Needs work", colour: yellow }, { id: eebeyl914vx2hcswpovejdltv, name: "Broken", colour: red }] }
+  - { id: ep91x5x639u51wcsm8bjxp29q, name: "And now", type: selection, options: [{ id: 67lgt7wh73rovycxj85zd1h4t, name: "Holds", color: green }, { id: 54wlcacbeeywjj1p08ylcahvq, name: "Needs work", color: yellow }, { id: eebeyl914vx2hcswpovejdltv, name: "Broken", color: red }] }
 views:
   - { id: a8uv674xtknhv0dynvp0b0q24, name: "All", columns: [{ property: 23kr7dd9d7bpfrmy9sd1j0wj4, width: 420 }, { property: ag1wcxitght6lccodkf7yj0gb, width: 170 }, { property: 12qmx4uzrely7azk353j64vtb, width: 170 }, { property: 5x5wfcbrexp0yiq4waa2u1ddh, width: 190 }, { property: 7i99qf03whmfa2mypulqmkvtu, width: 230 }, { property: aaj1v8ty41mtq7op35ble8ret, width: 190 }, { property: c6bz3vm9n2cwbflotq5846swy, width: 250 }, { property: ep91x5x639u51wcsm8bjxp29q, width: 170 }] }
 rows:

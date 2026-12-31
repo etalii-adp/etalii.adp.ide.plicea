@@ -49,7 +49,7 @@ export function sheetOf(item: Item): PropSheet {
   if (tab) {
     return {
       icon: item.icon ?? 'file',
-      colour: 'muted',
+      color: 'muted',
       title: item.name,
       subtitle: tab,
       groups: [[tab, [['Name', item.name]]]],
@@ -60,7 +60,7 @@ export function sheetOf(item: Item): PropSheet {
     const what = item.entries ? 'Folder' : 'File';
     return {
       icon: item.entries ? 'folder' : 'file',
-      colour: 'muted',
+      color: 'muted',
       title: item.name,
       subtitle: what,
       groups: [
@@ -151,7 +151,7 @@ export function sheetOf(item: Item): PropSheet {
   ];
   return {
     icon: nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon,
-    colour: iconColor(item),
+    color: iconColor(item),
     title: item.name,
     subtitle: present(KINDS[item.kind], 'KINDS[item.kind]').label,
     groups: [general, own, storage, linked, git],

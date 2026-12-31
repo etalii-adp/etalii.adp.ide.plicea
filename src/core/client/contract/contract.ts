@@ -207,7 +207,7 @@ export interface HostHierarchy {
    icon of a command of a menu are ide-symbols' own (src/tools/ide/ide-symbols/0.0.1/client/public.ts), which a tool imports */
 export interface HostSymbols {
   /* the icon of an item as it is drawn everywhere: its own or its kind's, in its color */
-  itemIcon: (item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>) => VNode;
+  itemIcon: (item: Pick<Item, 'kind' | 'icon' | 'color' | 'pseudo'>) => VNode;
 }
 
 /* ide-settings, the settings of the IDE (etalii.adp spec 116, FR-012, part D): what holds of a tool's settings on the
@@ -300,7 +300,7 @@ export interface Collaborator {
   readonly id: string;
   readonly name: string;
   readonly figure: string;
-  readonly colour: string;
+  readonly color: string;
   readonly me: boolean;
   readonly away: boolean;
   readonly looks: boolean;

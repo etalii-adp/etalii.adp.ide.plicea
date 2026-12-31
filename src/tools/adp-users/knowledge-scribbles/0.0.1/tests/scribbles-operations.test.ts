@@ -60,7 +60,7 @@ test('a stroke that is drawn is kept as the smallest box around it and its point
   );
   assert.deepEqual(stroke.points, [0, 4.1, 22.5, 0, 61, 9.2, 131.5, 5.5]);
   /* what has its default is not said, and a pen that is no brush has no widths */
-  for (const key of ['pen', 'dash', 'size', 'colour', 'widths', 'rotation'] as const) {
+  for (const key of ['pen', 'dash', 'size', 'color', 'widths', 'rotation'] as const) {
     assert.ok(!(key in stroke), `${key} is said of a stroke that has its default`);
   }
   assert.notEqual(doc, EMPTY);
@@ -109,13 +109,13 @@ test('a stroke lies over all others, and a highlighter stroke under them', () =>
 });
 
 test('a stroke says the pen type, stroke type, size and color it was drawn with where they are not the default', () => {
-  const doc = addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'marker', dash: 'dashed', size: 6, colour: '#ff00aa' });
+  const doc = addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'marker', dash: 'dashed', size: 6, color: '#ff00aa' });
   const [stroke] = leading(strokes(doc), 1);
   assert.deepEqual(
-    { pen: stroke.pen, dash: stroke.dash, size: stroke.size, colour: stroke.colour },
-    { pen: 'marker', dash: 'dashed', size: 6, colour: '#ff00aa' },
+    { pen: stroke.pen, dash: stroke.dash, size: stroke.size, color: stroke.color },
+    { pen: 'marker', dash: 'dashed', size: 6, color: '#ff00aa' },
   );
-  const plain = addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
+  const plain = addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'pen', dash: 'solid', size: 2, color: 'ink' });
   assert.deepEqual(Object.keys(nth(plain.objects, 0)).sort(), [
     'height',
     'id',
@@ -160,9 +160,9 @@ test('a gesture that drew nothing gives the drawing it was given', () => {
 });
 
 test('what a stroke is drawn as is what its file gives back', () => {
-  let doc = addStroke(EMPTY, { points: [92, 154.1, 114.5, 150, 153, 159.2], pen: 'marker', colour: 'yellow' });
+  let doc = addStroke(EMPTY, { points: [92, 154.1, 114.5, 150, 153, 159.2], pen: 'marker', color: 'yellow' });
   doc = addStroke(doc, { points: [10, 10, 30, 12, 60, 40], pen: 'brush', size: 8, widths: [1.6, 1.1, 0.4] });
-  doc = addStroke(doc, { points: [5, 5], pen: 'highlighter', dash: 'dotted', colour: '#00aaff' });
+  doc = addStroke(doc, { points: [5, 5], pen: 'highlighter', dash: 'dotted', color: '#00aaff' });
   assert.deepEqual(written(doc), doc);
 });
 
@@ -170,21 +170,21 @@ test('the look of a stroke is changed, and its points, its box and its place in 
   let doc = addStroke(EMPTY, { points: [0, 0, 5, 5, 20, 3] });
   doc = addStroke(doc, { points: [9, 9, 12, 30] });
   const [first, second] = leading(strokes(doc), 2);
-  const looked = setLook(doc, [first.id], { pen: 'marker', dash: 'dash-dot', size: 12, colour: 'teal' });
+  const looked = setLook(doc, [first.id], { pen: 'marker', dash: 'dash-dot', size: 12, color: 'teal' });
   const [now, other] = leading(strokes(looked), 2);
   assert.deepEqual(
-    { pen: now.pen, dash: now.dash, size: now.size, colour: now.colour },
-    { pen: 'marker', dash: 'dash-dot', size: 12, colour: 'teal' },
+    { pen: now.pen, dash: now.dash, size: now.size, color: now.color },
+    { pen: 'marker', dash: 'dash-dot', size: 12, color: 'teal' },
   );
   assert.equal(now.points, first.points);
   assert.deepEqual([now.id, now.order, now.x, now.y, now.width, now.height], [first.id, 1, 0, 0, 20, 5]);
   assert.equal(other, second, 'a stroke that was not named is another object');
   assert.ok(!('pen' in first), 'the stroke that was handed is changed');
   /* one key leaves the others, and a default is not said */
-  const colored = setLook(looked, [first.id], { colour: 'ink' });
+  const colored = setLook(looked, [first.id], { color: 'ink' });
   const [stroke] = colored.objects;
   assert.deepEqual(
-    { pen: stroke?.type === 'stroke' && stroke.pen, has: stroke && 'colour' in stroke },
+    { pen: stroke?.type === 'stroke' && stroke.pen, has: stroke && 'color' in stroke },
     { pen: 'marker', has: false },
   );
   assert.deepEqual(written(colored), colored);
@@ -199,7 +199,7 @@ test('the look of a stroke is changed, and its points, its box and its place in 
 test('a brush keeps its widths while it is a brush, and another pen has none', () => {
   const doc = addStroke(EMPTY, { points: [0, 0, 5, 5, 9, 9], pen: 'brush', widths: [1.6, 1, 0.4] });
   const { id } = nth(doc.objects, 0);
-  assert.deepEqual(nth(strokes(setLook(doc, [id], { colour: 'red' })), 0).widths, [1.6, 1, 0.4]);
+  assert.deepEqual(nth(strokes(setLook(doc, [id], { color: 'red' })), 0).widths, [1.6, 1, 0.4]);
   const pencil = nth(strokes(setLook(doc, [id], { pen: 'pencil' })), 0);
   assert.ok(!('widths' in pencil));
   assert.deepEqual(written({ objects: [pencil] }), { objects: [pencil] });
@@ -210,14 +210,14 @@ test('a look that changes nothing gives the drawing it was given', () => {
   const { id } = nth(doc.objects, 0);
   assert.equal(setLook(doc, [id], {}), doc);
   assert.equal(setLook(doc, [id], { pen: 'marker', size: 6 }), doc);
-  assert.equal(setLook(doc, [id], { dash: 'solid', colour: 'ink' }), doc);
-  assert.equal(setLook(doc, [], { colour: 'red' }), doc);
-  assert.equal(setLook(doc, ['zzzzzzzzzz'], { colour: 'red' }), doc);
+  assert.equal(setLook(doc, [id], { dash: 'solid', color: 'ink' }), doc);
+  assert.equal(setLook(doc, [], { color: 'red' }), doc);
+  assert.equal(setLook(doc, ['zzzzzzzzzz'], { color: 'red' }), doc);
   /* a size the file may not hold, and a color that is none, change nothing */
   assert.equal(setLook(doc, [id], { size: 0.1 }), doc);
   assert.equal(setLook(doc, [id], { size: 65 }), doc);
-  assert.equal(setLook(doc, [id], { colour: 'mauve' }), doc);
-  assert.equal(setLook(doc, [id], { colour: '#FF00AA' }), doc);
+  assert.equal(setLook(doc, [id], { color: 'mauve' }), doc);
+  assert.equal(setLook(doc, [id], { color: '#FF00AA' }), doc);
 });
 
 /* a drawing with one object of each type, as its file gives it back: a stroke, a shape that is turned, a connection
@@ -327,22 +327,22 @@ test('what is selected is turned together about a place, each about its own midd
 });
 
 test('a look is given to every selected object that has the property, and to no other', () => {
-  const looked = setLook(MIXED, ALL, { size: 6, dash: 'dashed', colour: 'red', pen: 'marker' });
+  const looked = setLook(MIXED, ALL, { size: 6, dash: 'dashed', color: 'red', pen: 'marker' });
   const of = (id: string): Record<string, unknown> => {
-    const { pen, dash, size, colour } = byId(looked, id) as ScribblesStroke;
-    return { pen, dash, size, colour };
+    const { pen, dash, size, color } = byId(looked, id) as ScribblesStroke;
+    return { pen, dash, size, color };
   };
-  assert.deepEqual(of('stroke0001'), { pen: 'marker', dash: 'dashed', size: 6, colour: 'red' });
-  assert.deepEqual(of('shape00001'), { pen: undefined, dash: 'dashed', size: 6, colour: 'red' });
-  assert.deepEqual(of('line000001'), { pen: undefined, dash: 'dashed', size: 6, colour: 'red' });
+  assert.deepEqual(of('stroke0001'), { pen: 'marker', dash: 'dashed', size: 6, color: 'red' });
+  assert.deepEqual(of('shape00001'), { pen: undefined, dash: 'dashed', size: 6, color: 'red' });
+  assert.deepEqual(of('line000001'), { pen: undefined, dash: 'dashed', size: 6, color: 'red' });
   /* a text has a color, and neither a line that is wide nor a stroke type */
-  assert.deepEqual(of('label00001'), { pen: undefined, dash: undefined, size: undefined, colour: 'red' });
+  assert.deepEqual(of('label00001'), { pen: undefined, dash: undefined, size: undefined, color: 'red' });
   assert.deepEqual(written(looked), looked);
   /* what a shape has beside it is left, and a default is not said */
   assert.equal((byId(looked, 'shape00001') as Extract<ScribblesObject, { type: 'shape' }>).fill, 'blue');
-  const plain = setLook(looked, ALL, { size: 2, dash: 'solid', colour: 'ink', pen: 'pen' });
+  const plain = setLook(looked, ALL, { size: 2, dash: 'solid', color: 'ink', pen: 'pen' });
   for (const object of plain.objects) {
-    for (const key of ['pen', 'dash', 'size', 'colour']) {
+    for (const key of ['pen', 'dash', 'size', 'color']) {
       assert.ok(!(key in object), `${key} is said of the ${object.type} that has its default`);
     }
   }
@@ -613,30 +613,30 @@ test('two objects with one number, of which the id decides, pass each other as a
 test('what the selected objects have of a look in common: a key none of them has is not named, and one they differ in has no value', () => {
   /* a stroke alone has all of a look, as it is said or as its default */
   assert.deepEqual(sharedLook(MIXED, ['stroke0001']), {
-    has: ['pen', 'dash', 'size', 'colour'],
-    look: { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' },
+    has: ['pen', 'dash', 'size', 'color'],
+    look: { pen: 'pen', dash: 'solid', size: 2, color: 'ink' },
   });
   /* a shape and a connection line have no pen type, and a text its color alone */
   assert.deepEqual(sharedLook(MIXED, ['shape00001', 'line000001']), {
-    has: ['route', 'begin', 'end', 'dash', 'size', 'colour', 'fill'],
-    look: { route: 'straight', begin: 'none', end: 'arrow', dash: 'solid', size: 2, colour: 'ink', fill: 'blue' },
+    has: ['route', 'begin', 'end', 'dash', 'size', 'color', 'fill'],
+    look: { route: 'straight', begin: 'none', end: 'arrow', dash: 'solid', size: 2, color: 'ink', fill: 'blue' },
   });
   /* a shape that says no fill has none, which is a value as any other */
   assert.deepEqual(sharedLook(addShape(EMPTY, 'basic/star', [0, 0], 1, () => 'a000000001').doc, ['a000000001']), {
-    has: ['dash', 'size', 'colour', 'fill'],
-    look: { dash: 'solid', size: 2, colour: 'ink', fill: 'none' },
+    has: ['dash', 'size', 'color', 'fill'],
+    look: { dash: 'solid', size: 2, color: 'ink', fill: 'none' },
   });
   /* a text has its color and how it is written, and a memo its background beside them */
   assert.deepEqual(sharedLook(MIXED, ['label00001']), {
-    has: ['colour', 'font', 'textSize', 'weight', 'italic', 'align'],
-    look: { colour: 'ink', font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left' },
+    has: ['color', 'font', 'textSize', 'weight', 'italic', 'align'],
+    look: { color: 'ink', font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left' },
   });
   assert.deepEqual(sharedLook(MIXED, ['label00001', 'memo000001']), {
-    has: ['colour', 'fill', 'font', 'textSize', 'weight', 'italic', 'align'],
-    look: { colour: 'ink', fill: 'none', font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left' },
+    has: ['color', 'fill', 'font', 'textSize', 'weight', 'italic', 'align'],
+    look: { color: 'ink', fill: 'none', font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left' },
   });
   /* together they have what any of them has, and the value where all that have it have the same */
-  const red = setLook(MIXED, ['shape00001', 'label00001'], { colour: 'red', size: 6 });
+  const red = setLook(MIXED, ['shape00001', 'label00001'], { color: 'red', size: 6 });
   assert.deepEqual(sharedLook(red, ALL), {
     has: [
       'pen',
@@ -645,7 +645,7 @@ test('what the selected objects have of a look in common: a key none of them has
       'end',
       'dash',
       'size',
-      'colour',
+      'color',
       'fill',
       'font',
       'textSize',
@@ -667,11 +667,11 @@ test('what the selected objects have of a look in common: a key none of them has
     },
   });
   assert.deepEqual(sharedLook(red, ['shape00001', 'label00001']), {
-    has: ['dash', 'size', 'colour', 'fill', 'font', 'textSize', 'weight', 'italic', 'align'],
+    has: ['dash', 'size', 'color', 'fill', 'font', 'textSize', 'weight', 'italic', 'align'],
     look: {
       dash: 'solid',
       size: 6,
-      colour: 'red',
+      color: 'red',
       fill: 'blue',
       font: 'sans',
       textSize: 16,
@@ -764,17 +764,17 @@ test('every primitive the tool has is added as a shape that its file gives back'
 
 test('a shape is given a fill, which can be none, beside the color, the size and the stroke type of its line; a stroke has no fill', () => {
   const { doc, ids } = addShape(MIXED, 'flowchart/decision', [300, 300], 1, () => 'a000000001');
-  const looked = setLook(doc, ids, { fill: 'yellow', colour: 'red', size: 6, dash: 'dotted' });
+  const looked = setLook(doc, ids, { fill: 'yellow', color: 'red', size: 6, dash: 'dotted' });
   const of = (in_: ScribblesDocument, id = 'a000000001'): Record<string, unknown> => {
-    const { fill, colour, size, dash } = byId(in_, id) as ScribblesShape;
-    return { fill, colour, size, dash };
+    const { fill, color, size, dash } = byId(in_, id) as ScribblesShape;
+    return { fill, color, size, dash };
   };
-  assert.deepEqual(of(looked), { fill: 'yellow', colour: 'red', size: 6, dash: 'dotted' });
+  assert.deepEqual(of(looked), { fill: 'yellow', color: 'red', size: 6, dash: 'dotted' });
   assert.deepEqual(written(looked), looked);
   /* its box, its primitive and its place in the order are left, and so is every other object */
   const {
     fill: _fill,
-    colour: _color,
+    color: _color,
     size: _size,
     dash: _dash,
     ...rest
@@ -787,7 +787,7 @@ test('a shape is given a fill, which can be none, beside the color, the size and
   assert.equal(of(setLook(looked, ids, { fill: '#12ab34' })).fill, '#12ab34');
   const none = setLook(looked, ids, { fill: 'none' });
   assert.ok(!('fill' in byId(none, 'a000000001')));
-  assert.deepEqual(of(none), { fill: undefined, colour: 'red', size: 6, dash: 'dotted' });
+  assert.deepEqual(of(none), { fill: undefined, color: 'red', size: 6, dash: 'dotted' });
   /* a fill that is no color, and the fill it has, change nothing */
   assert.equal(setLook(looked, ids, { fill: 'mauve' }), looked);
   assert.equal(setLook(looked, ids, { fill: '#FF00AA' }), looked);
@@ -842,7 +842,7 @@ test('a line is drawn between two anchor points: it names each shape and anchor,
   assert.deepEqual(written(doc), doc);
   assert.equal(BOXES.objects.length, 3, 'the drawing that was handed is changed');
   /* a look that is not the default is said, in the order the file has its keys in */
-  const look = { route: 'curve', begin: 'dot', end: 'arrow', size: 4, dash: 'dashed', colour: 'red' } as const;
+  const look = { route: 'curve', begin: 'dot', end: 'arrow', size: 4, dash: 'dashed', color: 'red' } as const;
   const curve = lineIn(addLine(BOXES, { x: 10, y: 10 }, { x: 50, y: 80.04 }, look, () => LINE).doc);
   assert.deepEqual(curve, {
     id: LINE,
@@ -855,7 +855,7 @@ test('a line is drawn between two anchor points: it names each shape and anchor,
     end: 'arrow',
     size: 4,
     dash: 'dashed',
-    colour: 'red',
+    color: 'red',
   });
   assert.deepEqual(Object.keys(curve), [
     'id',
@@ -868,9 +868,9 @@ test('a line is drawn between two anchor points: it names each shape and anchor,
     'end',
     'size',
     'dash',
-    'colour',
+    'color',
   ]);
-  const plain = { route: 'straight', begin: 'none', end: 'none', size: 2, dash: 'solid', colour: 'ink' } as const;
+  const plain = { route: 'straight', begin: 'none', end: 'none', size: 2, dash: 'solid', color: 'ink' } as const;
   assert.deepEqual(Object.keys(lineIn(addLine(BOXES, { x: 1, y: 1 }, { x: 5, y: 5 }, plain, () => LINE).doc)), [
     'id',
     'type',
@@ -944,11 +944,11 @@ test('an end of a line is let loose at a place and put on another anchor point; 
     x: 110,
     y: 30,
   });
-  assert.deepEqual(lineIn(setLook(moved, [LINE], { colour: 'red' })).from.x, 110);
+  assert.deepEqual(lineIn(setLook(moved, [LINE], { color: 'red' })).from.x, 110);
 });
 
 test('a line has a route, a begin and an end, for one and for several, and a curve a bend that no other route has', () => {
-  const look = { route: 'curve', begin: 'diamond', end: 'arrow', size: 4, dash: 'dotted', colour: 'blue' } as const;
+  const look = { route: 'curve', begin: 'diamond', end: 'arrow', size: 4, dash: 'dotted', color: 'blue' } as const;
   const all = setLook(JOINED, [LINE], look);
   assert.deepEqual(Object.keys(lineIn(all)), [
     'id',
@@ -961,7 +961,7 @@ test('a line has a route, a begin and an end, for one and for several, and a cur
     'end',
     'size',
     'dash',
-    'colour',
+    'color',
   ]);
   assert.deepEqual(sharedLook(all, [LINE]).look, look);
   assert.deepEqual(written(all), all);
@@ -978,8 +978,8 @@ test('a line has a route, a begin and an end, for one and for several, and a cur
   const rounded = setRoute(two, [LINE, 'line000003', 'left000001'], 'rounded');
   assert.deepEqual(others(rounded, two), [LINE, 'line000003']);
   assert.deepEqual(sharedLook(rounded, [LINE, 'line000003']), {
-    has: ['route', 'begin', 'end', 'dash', 'size', 'colour'],
-    look: { route: 'rounded', begin: 'none', dash: 'solid', size: 2, colour: 'ink' },
+    has: ['route', 'begin', 'end', 'dash', 'size', 'color'],
+    look: { route: 'rounded', begin: 'none', dash: 'solid', size: 2, color: 'ink' },
   });
   /* the bend of a curve: a place counted from the middle between its ends, in tenths */
   const curve = setRoute(JOINED, [LINE], 'curve');
@@ -993,7 +993,7 @@ test('a line has a route, a begin and an end, for one and for several, and a cur
   assert.equal(setBend(curve, 'left000001', [10, -30]), curve);
   /* a line that is no curve any more has none */
   assert.ok(!('bend' in lineIn(setRoute(bent, [LINE], 'angled'))));
-  assert.deepEqual(lineIn(setLook(bent, [LINE], { colour: 'red' })).bend, [10, -30]);
+  assert.deepEqual(lineIn(setLook(bent, [LINE], { color: 'red' })).bend, [10, -30]);
 });
 
 test('a shape that is removed leaves its line with a loose end where its anchor point was then, also where the shape was moved since the line was written', () => {
@@ -1079,7 +1079,7 @@ const CROSSED: ScribblesDocument = written({
       height: 0,
       dash: 'dashed',
       size: 4,
-      colour: 'red',
+      color: 'red',
       points: [0, 0, 200, 0],
     },
     { id: 'down000001', type: 'stroke', order: 2, x: 200, y: 0, width: 0, height: 200, points: [0, 0, 0, 200] },
@@ -1142,7 +1142,7 @@ test('the area eraser takes what was under its circle: of the parts that are lef
     height: 0,
     dash: 'dashed',
     size: 4,
-    colour: 'red',
+    color: 'red',
     points: [0, 0, 94, 0],
   });
   assert.deepEqual(byId(cut, 'part000001'), { ...byId(cut, 'across0001'), id: 'part000001', x: 206 });
@@ -1308,7 +1308,7 @@ test('a label is added at a place and a memo in a box, over all others: each say
     weight: 'bold',
     italic: true,
     align: 'centre',
-    colour: 'red',
+    color: 'red',
     fill: 'yellow',
     size: 6,
   } as const;
@@ -1325,7 +1325,7 @@ test('a label is added at a place and a memo in a box, over all others: each say
     weight: 'bold',
     italic: true,
     align: 'centre',
-    colour: 'red',
+    color: 'red',
   });
   const note = addMemo(EMPTY, { x: 0, y: 0, width: 100, height: 50 }, 'Note', look, () => 'memo000003').doc.objects[0];
   assert.deepEqual(note, {
@@ -1343,7 +1343,7 @@ test('a label is added at a place and a memo in a box, over all others: each say
     weight: 'normal',
     italic: false,
     align: 'left',
-    colour: 'ink',
+    color: 'ink',
     fill: 'none',
   } as const;
   assert.deepEqual(Object.keys(nth(addLabel(EMPTY, [0, 0], 'Quiet', plain).doc.objects, 0)).sort(), [
@@ -1453,12 +1453,12 @@ test('a shape and a line carry a text of their own, typed later: it is kept with
   const styled = setLook(named, ['shape00001', 'line000001'], {
     font: 'mono',
     textSize: 12,
-    textColour: 'red',
+    textColor: 'red',
     align: 'left',
   });
-  const { font, textSize, textColour, align, colour } = byId(styled, 'shape00001') as ScribblesShape;
-  assert.deepEqual([font, textSize, textColour, align, colour], ['mono', 12, 'red', 'left', undefined]);
-  assert.equal((byId(styled, 'line000001') as ScribblesShape).textColour, 'red');
+  const { font, textSize, textColor, align, color } = byId(styled, 'shape00001') as ScribblesShape;
+  assert.deepEqual([font, textSize, textColor, align, color], ['mono', 12, 'red', 'left', undefined]);
+  assert.equal((byId(styled, 'line000001') as ScribblesShape).textColor, 'red');
   assert.deepEqual(written(styled), styled);
   /* without its text the object is as it was before it had one */
   const bare = setText(setText(styled, 'shape00001', ''), 'line000001', '  ');
@@ -1475,7 +1475,7 @@ test('a text has a font, a size of its letters, a weight, italic, an alignment a
     weight: 'semibold',
     italic: true,
     align: 'right',
-    colour: 'blue',
+    color: 'blue',
     fill: 'yellow',
   });
   const label = byId(loud, 'label00001') as ScribblesText;
@@ -1491,13 +1491,13 @@ test('a text has a font, a size of its letters, a weight, italic, an alignment a
     weight: 'semibold',
     italic: true,
     align: 'right',
-    colour: 'blue',
+    color: 'blue',
   });
   const memo = byId(loud, 'memo000001') as ScribblesText;
   assert.deepEqual([memo.font, memo.italic, memo.fill, memo.width], ['serif', true, 'yellow', 120]);
   assert.deepEqual(written(loud), loud);
   assert.deepEqual(sharedLook(loud, ['label00001', 'memo000001']).look, {
-    colour: 'blue',
+    color: 'blue',
     fill: 'yellow',
     font: 'serif',
     textSize: 32,
@@ -1512,7 +1512,7 @@ test('a text has a font, a size of its letters, a weight, italic, an alignment a
     weight: 'normal',
     italic: false,
     align: 'left',
-    colour: 'ink',
+    color: 'ink',
     fill: 'none',
   });
   assert.deepEqual(quiet.objects, MIXED.objects);
@@ -1531,25 +1531,25 @@ test('a text has a font, a size of its letters, a weight, italic, an alignment a
   }
   /* a shape and a line that say nothing have no text to write otherwise, and a stroke never has */
   assert.equal(
-    setLook(MIXED, ['shape00001', 'line000001', 'stroke0001'], { font: 'mono', italic: true, textColour: 'red' }),
+    setLook(MIXED, ['shape00001', 'line000001', 'stroke0001'], { font: 'mono', italic: true, textColor: 'red' }),
     MIXED,
   );
-  assert.deepEqual(sharedLook(MIXED, ['shape00001']).has, ['dash', 'size', 'colour', 'fill']);
+  assert.deepEqual(sharedLook(MIXED, ['shape00001']).has, ['dash', 'size', 'color', 'fill']);
   /* a shape with a text has the keys of a text, with its own alignment and color where it says none */
   const named = setText(MIXED, 'shape00001', 'Ingest');
   assert.deepEqual(sharedLook(named, ['shape00001']), {
-    has: ['dash', 'size', 'colour', 'fill', 'font', 'textSize', 'weight', 'italic', 'align', 'textColour'],
+    has: ['dash', 'size', 'color', 'fill', 'font', 'textSize', 'weight', 'italic', 'align', 'textColor'],
     look: {
       dash: 'solid',
       size: 2,
-      colour: 'ink',
+      color: 'ink',
       fill: 'blue',
       font: 'sans',
       textSize: 16,
       weight: 'normal',
       italic: false,
       align: 'centre',
-      textColour: 'ink',
+      textColor: 'ink',
     },
   });
   /* a label is written from the left and a shape's own text in the middle: together they have no alignment in common */
@@ -1622,7 +1622,7 @@ test('a memo whose letters get larger or whose box gets narrower is as high as i
   assert.deepEqual(boxed(nth(texts(setLook(doc, ['memo000009'], { textSize: 32 })), 0)), [0, 0, 40, 40]);
   /* what leaves its lines as they are leaves its box */
   assert.deepEqual(
-    boxed(nth(texts(setLook(doc, ['memo000009'], { colour: 'red', weight: 'bold' }, MEASURE)), 0)),
+    boxed(nth(texts(setLook(doc, ['memo000009'], { color: 'red', weight: 'bold' }, MEASURE)), 0)),
     [0, 0, 40, 40],
   );
   /* half as wide: two letters fit on a line, so there are three lines of 19.2 */
@@ -1656,8 +1656,8 @@ test('a label that is turned keeps the corner its first line starts at where it 
   /* what leaves its size leaves its place */
   assert.deepEqual(
     [
-      nth(texts(setLook(turned, ['label00009'], { colour: 'red' }, MEASURE)), 0).x,
-      nth(texts(setLook(turned, ['label00009'], { colour: 'red' }, MEASURE)), 0).y,
+      nth(texts(setLook(turned, ['label00009'], { color: 'red' }, MEASURE)), 0).x,
+      nth(texts(setLook(turned, ['label00009'], { color: 'red' }, MEASURE)), 0).y,
     ],
     [0, 0],
   );

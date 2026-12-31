@@ -53,8 +53,8 @@ export const YearView = ({ of }: { of: Drawing }): VNode => {
                   >
                     {at + 1}
                     <span class="cal-marks">
-                      {held.slice(0, MARKS).map((colour, mark) => (
-                        <i key={mark} style={`--c:${colour}`} />
+                      {held.slice(0, MARKS).map((color, mark) => (
+                        <i key={mark} style={`--c:${color}`} />
                       ))}
                     </span>
                   </button>

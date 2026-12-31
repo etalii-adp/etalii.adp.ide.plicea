@@ -166,7 +166,7 @@ const CSS_TEXT = `/* The look of the meter cards of the portal */
   padding: 16px;
   background: var(--card);
   border-radius: 8px;
-  colour: var(--accent);
+  color: var(--accent);
 }
 
 .meter-card .reading {

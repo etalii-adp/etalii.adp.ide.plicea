@@ -139,7 +139,7 @@ export const sharing: ReadonlyArray<AgentFunction<string>> = [
     'Add a material.',
     {
       name: NAME,
-      colour: { type: 'string', description: 'Its color as #rrggbb.' },
+      color: { type: 'string', description: 'Its color as #rrggbb.' },
       transparency: { type: 'number', minimum: 0, maximum: 1, description: 'From 0, solid, to 1, not to be seen.' },
     },
     ['name'],

@@ -5,6 +5,7 @@ import type { SharedForm } from '../../../../../ide/ide-collaboration/0.0.1/publ
 import { MIND_LINES, treeOf, type MindShared, type MindTree } from './nodes';
 import { needsIds, nodesOf } from './nodes-of';
 import { perhaps, present } from '../../../../../../core/platform/present';
+import { spelledNow } from '../../../../../../core/platform/texts/former-keys';
 
 const isTree = (value: unknown): value is MindTree =>
   typeof value === 'object' &&
@@ -60,7 +61,7 @@ export const form: SharedForm = {
   pageText: (_identity, shared) => JSON.stringify(treeOf(shared as MindShared), null, 2) + '\n',
   pageDoc: text => {
     try {
-      const doc: unknown = JSON.parse(text);
+      const doc: unknown = spelledNow(JSON.parse(text));
       return isTree(doc) ? { doc } : { error: 'A mind map has a central topic.' };
     } catch {
       return { error: 'The mind map cannot be read.' };

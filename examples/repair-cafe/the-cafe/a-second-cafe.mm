@@ -91,7 +91,7 @@
             "mode": "expanded"
           }
         ],
-        "colour": "red"
+        "color": "red"
       },
       {
         "id": "428s2gxpa0722e8jhuir8rc58",
@@ -131,7 +131,7 @@
     {
       "id": "6gqodz4z8fcagyn2idpklgl0i",
       "text": "Can we **sell** what nobody collects?",
-      "colour": "yellow",
+      "color": "yellow",
       "x": -621,
       "y": 289,
       "width": 220,

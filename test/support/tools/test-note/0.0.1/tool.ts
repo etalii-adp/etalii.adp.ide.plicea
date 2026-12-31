@@ -5,7 +5,7 @@ export const kind = {
   name: 'test-note',
   label: 'Test note',
   icon: 'doc',
-  colour: 'muted',
+  color: 'muted',
   stored: '.adp',
   tool: 'test-note',
   word: 'Designer',

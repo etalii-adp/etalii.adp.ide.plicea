@@ -3,7 +3,7 @@ name: "Species"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 4mhzxbweilvzk93l6av4f2ijd, name: "Name", type: text, title: true }
-  - { id: e5uezbdgwx1imv4z0gdm54yi6, name: "Kind", type: selection, options: [{ id: bbonincy033d5cvy45moxo175, name: "Whale", colour: blue }, { id: 1h0dhld7tz7cet414ifml822c, name: "Turtle", colour: green }, { id: 3ak0w03prn1hs9o4dxe8l11av, name: "Shark", colour: red }, { id: 6vdsc52wvier57avc5hb8eswr, name: "Fish", colour: orange }, { id: 6snvopeu9znpemv57h4zcdff8, name: "Bird", colour: yellow }, { id: 6rs7y00x0ohom12ti067qckjo, name: "Coral", colour: pink }, { id: 96abcuv906y9dmmvlpc5aj7p0, name: "Plant", colour: teal }] }
+  - { id: e5uezbdgwx1imv4z0gdm54yi6, name: "Kind", type: selection, options: [{ id: bbonincy033d5cvy45moxo175, name: "Whale", color: blue }, { id: 1h0dhld7tz7cet414ifml822c, name: "Turtle", color: green }, { id: 3ak0w03prn1hs9o4dxe8l11av, name: "Shark", color: red }, { id: 6vdsc52wvier57avc5hb8eswr, name: "Fish", color: orange }, { id: 6snvopeu9znpemv57h4zcdff8, name: "Bird", color: yellow }, { id: 6rs7y00x0ohom12ti067qckjo, name: "Coral", color: pink }, { id: 96abcuv906y9dmmvlpc5aj7p0, name: "Plant", color: teal }] }
   - { id: 635qow6s5hrg4tvee87g29419, name: "Lives in", type: relation, target: 0l6x958xyplr53nsxokcj16y9 }
 views:
   - { id: dbc068vr76d405znnaypso01f, name: "All", columns: [{ property: 4mhzxbweilvzk93l6av4f2ijd }, { property: e5uezbdgwx1imv4z0gdm54yi6 }, { property: 635qow6s5hrg4tvee87g29419, width: 620 }] }

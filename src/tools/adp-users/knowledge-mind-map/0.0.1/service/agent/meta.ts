@@ -30,7 +30,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
         nodes: [
           { text: 'Travel', key: 'travel' },
           { text: 'Train', parent: 'travel' },
-          { text: 'Budget', colour: 'green' },
+          { text: 'Budget', color: 'green' },
         ],
       },
     ],
@@ -55,7 +55,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     title: 'Add a note to a mind map',
     effect: { does: 'adds' },
     when: "Use it for a remark beside the nodes; a node's own note (add_node, change_node) shows only where the pointer rests on it.",
-    examples: [{ text: 'Ask the team about the **budget**', colour: 'blue', x: 200, y: -200 }],
+    examples: [{ text: 'Ask the team about the **budget**', color: 'blue', x: 200, y: -200 }],
   },
   change_note: {
     title: 'Change a note of a mind map',

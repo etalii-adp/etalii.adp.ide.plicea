@@ -38,7 +38,7 @@ export interface SurfaceNode {
 export interface SurfaceOption {
   id: string;
   name: string;
-  colour: string;
+  color: string;
   implicit: boolean;
 }
 export interface SurfaceOptionList {

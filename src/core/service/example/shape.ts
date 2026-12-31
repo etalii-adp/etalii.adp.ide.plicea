@@ -12,7 +12,7 @@ export type Severity = 'error' | 'warning' | 'info';
 export interface ProjectData {
   name: string;
   initials: string;
-  colour: string;
+  color: string;
   path: string;
   branch: string;
   about: string;

@@ -102,11 +102,11 @@ const EVENT_ICONS: Readonly<Record<string, string>> = {
 };
 export const iconOfEvent = (event: string): string => EVENT_ICONS[event] ?? 'sparkle';
 
-const entry = (sort: string, one: { id: string; label: string; icon: string }, colour: string): ToolboxEntry => ({
+const entry = (sort: string, one: { id: string; label: string; icon: string }, color: string): ToolboxEntry => ({
   id: `${sort}.${one.id}`,
   label: one.label,
   icon: one.icon,
-  colour,
+  color,
 });
 
 export const OFFERS: readonly ToolboxGroup[] = [

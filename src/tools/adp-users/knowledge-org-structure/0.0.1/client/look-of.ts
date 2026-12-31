@@ -11,8 +11,8 @@ export const lookOf = (
   type: UnitKind;
   sort: UnitSort;
   icon: string;
-  colour: string;
-  symbol: { kind: KindName; icon: string; colour: string };
+  color: string;
+  symbol: { kind: KindName; icon: string; color: string };
   label: string;
   subtitle: string;
 } => {
@@ -21,13 +21,13 @@ export const lookOf = (
     type,
     sort: TYPES[type].sort,
     icon: TYPES[type].icon,
-    colour: colorOf(type),
+    color: colorOf(type),
     /* the icon as an item's is drawn, in the color of its sort */
-    symbol: { kind: 'knowledge-org-structure', icon: TYPES[type].icon, colour: SORTS[TYPES[type].sort].colour },
+    symbol: { kind: 'knowledge-org-structure', icon: TYPES[type].icon, color: SORTS[TYPES[type].sort].color },
     label: TYPES[type].label,
     subtitle: subtitleOf(unit),
   };
 };
 /* the color of a line, by its type */
-export const lineColour = (type: string): string =>
+export const lineColor = (type: string): string =>
   type === 'member' ? 'var(--purple)' : type === 'works-with' ? 'var(--teal)' : 'var(--muted)';

@@ -1,5 +1,5 @@
 /* Draws the charts that stand on categories: columns, bars, lines, areas and what is made of them. */
-import { type ChartData, type ChartLine, colourAt } from './data';
+import { type ChartData, type ChartLine, colorAt } from './data';
 import {
   AXIS,
   type Box,
@@ -32,7 +32,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
   const lying = isLying(data.kind);
   const gantt = data.kind === 'gantt';
   const full = data.series.some(one => isFull(one.kind));
-  const names = data.series.map((one, at) => [one.name, one.colour ?? colourAt(data, at)] as const);
+  const names = data.series.map((one, at) => [one.name, one.color ?? colorAt(data, at)] as const);
   const { shapes, box } = framed(data, width, height, data.series.length > 1 ? names : []);
   const stacks = stacked(data);
   const all = data.series.flatMap(one =>
@@ -161,7 +161,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
     );
     if (!touches && at.x >= 0 && at.x + long <= width) {
       labelled = [...labelled, at];
-      shapes.push(text(x, y, said, { size: 7.5, colour: INK, anchor }));
+      shapes.push(text(x, y, said, { size: 7.5, color: INK, anchor }));
     }
   };
   const several = data.series.length > 1;
@@ -169,7 +169,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
     `${data.categories[at] ?? ''}${several ? `\n${one.name}` : ''}\n${said}`;
 
   data.series.forEach((one, index) => {
-    const colour = one.colour ?? colourAt(data, index);
+    const color = one.color ?? colorAt(data, index);
     const kind = plainOf(one.kind);
     const stack = stacks.get(one);
     const says = (at: number, value: number): string =>
@@ -199,7 +199,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
           ? { x: low + (value < 0 ? 0 : gap), y: side, width: Math.max(0.5, high - low - gap), height: thick }
           : { x: side, y: low + (value < 0 ? gap : 0), width: thick, height: Math.max(0.5, high - low - gap) };
         const end = !last ? 'none' : lying ? (value < 0 ? 'left' : 'right') : value < 0 ? 'down' : 'up';
-        shapes.push(path(bar(box, end), { fill: point?.colour ?? colour }, tipOf(one, at, says(at, value))));
+        shapes.push(path(bar(box, end), { fill: point?.color ?? color }, tipOf(one, at, says(at, value))));
         if (data.labels && !stack) {
           if (lying) {
             label(
@@ -227,7 +227,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
           const back = [...run].reverse().map(({ i, x }) => ({ x, y: stack ? place(stack[i]?.[0] ?? 0) : zero }));
           shapes.push(
             path(`${d}${back.map(({ x, y }) => `L${n(x)} ${n(y)}`).join('')}Z`, {
-              fill: colour,
+              fill: color,
               'fill-opacity': stack ? 0.85 : 0.12,
               ...(stack ? { stroke: PAPER, 'stroke-width': 1 } : {}),
             }),
@@ -237,7 +237,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
           shapes.push(
             path(d, {
               fill: 'none',
-              stroke: colour,
+              stroke: color,
               'stroke-width': 1.6,
               'stroke-linejoin': 'round',
               'stroke-linecap': 'round',
@@ -254,7 +254,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
               cx: n(point.x),
               cy: n(point.y),
               r: few && !stack ? 2.6 : 4,
-              fill: few && !stack ? colour : 'transparent',
+              fill: few && !stack ? color : 'transparent',
               ...(few && !stack ? { stroke: PAPER, 'stroke-width': 1.2 } : {}),
             },
             tip: tipOf(one, point.i, says(point.i, point.value)),
@@ -278,7 +278,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
           'straight',
         );
         const back = [...run].reverse().map(({ x, low }) => `L${n(x)} ${n(place(low))}`);
-        shapes.push(path(`${up}${back.join('')}Z`, { fill: colour, 'fill-opacity': 0.22 }));
+        shapes.push(path(`${up}${back.join('')}Z`, { fill: color, 'fill-opacity': 0.22 }));
         for (const { i, x, low, high } of run) {
           shapes.push(
             path(
@@ -314,7 +314,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
             width: n(box.width),
             height: n(box.height),
             rx: Math.min(3, box.width / 2, box.height / 2),
-            fill: point.colour ?? colour,
+            fill: point.color ?? color,
           },
           tip: tipOf(
             one,
@@ -327,7 +327,7 @@ export function overCategories(data: ChartData, width: number, height: number): 
       const x = middle(at);
       const { open, close } = point;
       const rose = open === undefined || close === undefined || close >= open;
-      const own = data.series.length > 1 ? colour : rose ? '#008a17' : '#c8372f';
+      const own = data.series.length > 1 ? color : rose ? '#008a17' : '#c8372f';
       const said = [
         open === undefined ? '' : `Open ${amount(data, open)}`,
         `High ${amount(data, high)}`,

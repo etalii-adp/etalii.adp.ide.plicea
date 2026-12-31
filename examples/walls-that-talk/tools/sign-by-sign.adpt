@@ -7,7 +7,7 @@ about: "Reads old writing in a picture sign by sign, keeps the signs and the rul
 purpose: "data"
 keywords: []
 icon: "eye"
-colour: "yellow"
+color: "yellow"
 applies:
   to: file
   file: ".signs"

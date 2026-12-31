@@ -5,7 +5,7 @@ properties:
   - { id: djzrqkg0xpr5uusmi86plz9y9, name: "Name", type: text, title: true }
   - { id: 00di1poee1gqqvlnzbeiownsg, name: "Region", type: selection, options: [{ id: 654pg29cz63lxd7wnginphavq, name: "Africa" }, { id: 7tkisn2jnn7o8nrrhr39hocgq, name: "Americas" }, { id: duxg85iycnibxe9tlk3ra9ts2, name: "Asia" }, { id: 7ix5zsh7a66x0anrg7u54aj0w, name: "Europe" }, { id: 7wf05xz04nnse6lm7j2d3ixsc, name: "Oceania" }] }
   - { id: aeh7zyuqmr4emkhgx0mvpmss0, name: "Joined", type: date }
-  - { id: cv87f3okzmblrzbx1depe9z3w, name: "Coast", type: selection, options: [{ id: atz0ev3ev0vcx0gqrq7o2380v, name: "Coast", colour: blue }, { id: egm7umq4mi50k2wx0dno3fzwe, name: "Landlocked", colour: orange }] }
+  - { id: cv87f3okzmblrzbx1depe9z3w, name: "Coast", type: selection, options: [{ id: atz0ev3ev0vcx0gqrq7o2380v, name: "Coast", color: blue }, { id: egm7umq4mi50k2wx0dno3fzwe, name: "Landlocked", color: orange }] }
   - { id: 2d30e36v7c5jfoes21oncika6, name: "People (millions)", type: number }
 views:
   - { id: 5we4vw3jsz54k0f7lg22b0xi2, name: "All", groupBy: cv87f3okzmblrzbx1depe9z3w, collapsed: [atz0ev3ev0vcx0gqrq7o2380v] }

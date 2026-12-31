@@ -44,7 +44,7 @@ export interface Scene {
   readonly way: string;
   readonly locked: boolean;
   /* the color something new is drawn in */
-  readonly colour: string;
+  readonly color: string;
 }
 
 /* a text that is typed in grows from its top left, rather than from its middle */
@@ -73,7 +73,7 @@ const EIGHTH = Math.PI / 4;
 /* The settings a shape is drawn with. */
 export function drawnBy(scene: Scene, from: Point, to: Point, places: readonly Point[], even: boolean): Drawn {
   const line = lineFor(turnedSize(scene.size, scene.doc.turn));
-  const looks = { colour: scene.colour, line };
+  const looks = { color: scene.color, line };
   if (scene.way === 'pen') {
     return { ...looks, kind: 'pen', ...penThrough(places.length > 1 ? places : [from, to]) };
   }

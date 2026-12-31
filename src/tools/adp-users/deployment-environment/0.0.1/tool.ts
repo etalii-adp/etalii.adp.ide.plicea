@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['environment'],
   label: 'Environment',
   icon: 'server',
-  colour: 'red',
+  color: 'red',
   stored: '.env.yaml',
   tool: 'form',
   word: 'Designer',

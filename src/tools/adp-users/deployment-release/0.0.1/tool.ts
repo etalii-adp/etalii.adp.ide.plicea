@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['release'],
   label: 'Release pipeline',
   icon: 'rocket',
-  colour: 'red',
+  color: 'red',
   stored: ['pipeline.did', 'stages.yaml'],
   tool: 'flow',
   word: 'Diagram',

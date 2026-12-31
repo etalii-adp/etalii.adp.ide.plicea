@@ -111,7 +111,7 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
         description:
           'How a value is written: {value} stands for the number, as "€{value}M" or "{value} TWh"; "" writes the number alone.',
       },
-      flow_colour: {
+      flow_color: {
         type: 'string',
         enum: ['source', 'target'],
         description:
@@ -142,16 +142,16 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
           args.format.trim() ? `values are written as "${args.format.trim()}"` : 'values are written as numbers',
         );
       }
-      if (args.flow_colour !== undefined && args.flow_colour !== null) {
-        if (args.flow_colour !== 'source' && args.flow_colour !== 'target') {
-          throw new Error('flow_colour is source or target.');
+      if (args.flow_color !== undefined && args.flow_color !== null) {
+        if (args.flow_color !== 'source' && args.flow_color !== 'target') {
+          throw new Error('flow_color is source or target.');
         }
-        if (args.flow_colour === 'source') {
+        if (args.flow_color === 'source') {
           doc['flow-color'] = 'source';
         } else {
           delete doc['flow-color'];
         }
-        said.push(`flows take the color of the node they ${args.flow_colour === 'source' ? 'leave' : 'reach'}`);
+        said.push(`flows take the color of the node they ${args.flow_color === 'source' ? 'leave' : 'reach'}`);
       }
       const thickness = numberArg(args, 'thickness');
       if (thickness !== undefined) {
@@ -166,7 +166,7 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
         said.push(`it is drawn ${thickness} times as thick`);
       }
       if (!said.length) {
-        throw new Error('Say what to change: format, flow_colour or thickness.');
+        throw new Error('Say what to change: format, flow_color or thickness.');
       }
       return { document: doc, said: `Changed the diagram: ${said.join(', ')}.`, label: 'Change diagram' };
     },

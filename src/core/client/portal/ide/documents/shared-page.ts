@@ -37,7 +37,7 @@ function canvasOf(level: Item, shown: ReadonlySet<string>): CanvasDocument {
       y: note.y,
       width: note.width,
       height: note.height,
-      colour: note.colour,
+      color: note.color,
       text: note.text,
       author: note.author,
       addedAt: note.addedAt.toISOString(),
@@ -84,12 +84,12 @@ async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDoc
     const old = notes.get(note.id);
     const box = { x: note.x, y: note.y, width: note.width, height: note.height };
     if (!old) {
-      await act(openedProject().levels.addNote(level, box, note.colour, note.of ? '' : note.text, note.id, note.of));
+      await act(openedProject().levels.addNote(level, box, note.color, note.of ? '' : note.text, note.id, note.of));
     } else {
       const moved = old.x !== note.x || old.y !== note.y || old.width !== note.width || old.height !== note.height;
       const change = {
         ...(moved ? { box } : {}),
-        ...(old.colour !== note.colour ? { colour: note.colour } : {}),
+        ...(old.color !== note.color ? { color: note.color } : {}),
         ...(old.text !== note.text && !note.of ? { text: note.text } : {}),
       };
       if (Object.keys(change).length) {

@@ -46,11 +46,11 @@ export function changed(
 /* how a text is written, in the keys every text has */
 const WRITTEN = ['font', 'textSize', 'weight', 'italic', 'align'] as const;
 const LOOKS = {
-  stroke: ['pen', 'dash', 'size', 'colour'],
-  shape: ['dash', 'size', 'colour', 'fill'],
-  line: ['route', 'begin', 'end', 'dash', 'size', 'colour'],
-  label: ['colour', ...WRITTEN],
-  memo: ['colour', 'fill', ...WRITTEN],
+  stroke: ['pen', 'dash', 'size', 'color'],
+  shape: ['dash', 'size', 'color', 'fill'],
+  line: ['route', 'begin', 'end', 'dash', 'size', 'color'],
+  label: ['color', ...WRITTEN],
+  memo: ['color', 'fill', ...WRITTEN],
 } as const satisfies Record<string, ReadonlyArray<keyof Look>>;
 /* What of a look an object has: a stroke all of a line, a shape and a connection line no pen type, a shape its fill
    beside it, and a label and a memo their color and how they are written, a memo its background beside them. A
@@ -63,7 +63,7 @@ function looksOf(object: DeepReadonly<ScribblesObject>): ReadonlyArray<keyof Loo
   if (object.type === 'stroke' || !object.text) {
     return LOOKS[object.type];
   }
-  return [...LOOKS[object.type], ...WRITTEN, 'textColour'];
+  return [...LOOKS[object.type], ...WRITTEN, 'textColor'];
 }
 /* What a key of a look holds where the file does not say: a line begins as it ends, with nothing; a text is upright
    and written from the left, and the one a shape or a line carries from its middle, in the color of ink. */
@@ -74,8 +74,8 @@ function defaultOf(key: keyof Look, object: DeepReadonly<ScribblesObject>): Look
   if (key === 'align') {
     return object.type === 'text' ? 'left' : 'centre';
   }
-  if (key === 'textColour') {
-    return DEFAULTS.colour;
+  if (key === 'textColor') {
+    return DEFAULTS.color;
   }
   return DEFAULTS[key === 'begin' ? 'end' : key];
 }
@@ -85,7 +85,7 @@ export interface SharedLook {
   has: Array<keyof Look>;
   look: Look;
 }
-const LOOK_KEYS = ['pen', 'route', 'begin', 'end', 'dash', 'size', 'colour', 'fill', ...WRITTEN, 'textColour'] as const;
+const LOOK_KEYS = ['pen', 'route', 'begin', 'end', 'dash', 'size', 'color', 'fill', ...WRITTEN, 'textColor'] as const;
 /* What the objects with these ids have in common in their look, as the toolbar shows it. */
 export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly string[]): SharedLook {
   const named = new Set(ids);
@@ -131,7 +131,7 @@ export function setLook(
         pen: object.pen ?? DEFAULTS.pen,
         dash: object.dash ?? DEFAULTS.dash,
         size: object.size ?? DEFAULTS.size,
-        colour: object.colour ?? DEFAULTS.colour,
+        color: object.color ?? DEFAULTS.color,
         ...to,
       };
       return strokeOf(object, is, object.widths);
@@ -181,7 +181,7 @@ export function settled<T extends DeepReadonly<ScribblesLine>>(line: T, among: A
 }
 /* a line as its file holds it, in the order of its keys: what has its default is not said */
 export function lineOf(line: ScribblesLine): ScribblesLine {
-  const { id, type, order, route, from, to, begin, end, bend, size, dash, colour, ...words } = line;
+  const { id, type, order, route, from, to, begin, end, bend, size, dash, color, ...words } = line;
   return {
     id,
     type,
@@ -194,7 +194,7 @@ export function lineOf(line: ScribblesLine): ScribblesLine {
     ...(bend ? { bend } : {}),
     ...(size !== undefined && size !== DEFAULTS.size ? { size } : {}),
     ...(dash !== undefined && dash !== DEFAULTS.dash ? { dash } : {}),
-    ...(colour !== undefined && colour !== DEFAULTS.colour ? { colour } : {}),
+    ...(color !== undefined && color !== DEFAULTS.color ? { color } : {}),
     ...words,
   };
 }
@@ -217,7 +217,7 @@ export function addLine(
   if (nth(ends, 0).x === nth(ends, 1).x && nth(ends, 0).y === nth(ends, 1).y) {
     return { doc, ids: [] };
   }
-  const { route, begin, end, dash, size, colour } = allowed(look);
+  const { route, begin, end, dash, size, color } = allowed(look);
   const line = lineOf({
     id: objectId(doc.objects, make),
     type: 'line',
@@ -229,7 +229,7 @@ export function addLine(
     end,
     size,
     dash,
-    colour,
+    color,
   });
   return { doc: { ...doc, objects: [...doc.objects, line] }, ids: [line.id] };
 }

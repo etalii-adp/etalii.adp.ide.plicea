@@ -11,6 +11,6 @@ import { ICON_COLORS } from '../../../tools/ide/ide-symbols/0.0.1/colors';
 import { provideIcons } from '../portal/symbols';
 import { provideSymbols } from '../../symbols';
 
-provideIcons({ ico, addIcons, menuIcon, IconPicker, colours: ICON_COLORS });
+provideIcons({ ico, addIcons, menuIcon, IconPicker, colors: ICON_COLORS });
 /* and the colors to the forms on disk the page reads with (src/core/disk/settings.ts) */
-provideSymbols({ colours: ICON_COLORS });
+provideSymbols({ colors: ICON_COLORS });

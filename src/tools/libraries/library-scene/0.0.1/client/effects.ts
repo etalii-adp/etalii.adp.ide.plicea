@@ -46,7 +46,7 @@ function dot({ THREE }: ThreeKit): Three.Texture | null {
 function particles(
   kit: ThreeKit,
   count: number,
-  colour: string,
+  color: string,
   size: number,
   opacity: number,
   place: (index: number, seconds: number, reach: number, to: Float32Array) => void,
@@ -57,7 +57,7 @@ function particles(
   geometry.setAttribute('position', new THREE.BufferAttribute(places, 3));
   const map = dot(kit);
   const material = new THREE.PointsMaterial({
-    color: colour,
+    color: color,
     size,
     transparent: true,
     opacity,
@@ -84,12 +84,12 @@ function particles(
 export function effectOf(
   kit: ThreeKit,
   kind: EffectKind,
-  colour: string | undefined,
+  color: string | undefined,
   size: number,
   units: number,
 ): Drawn {
   const { THREE } = kit;
-  const tint = colour && /^#[0-9a-fA-F]{6}$/.test(colour) ? colour : COLORS[kind];
+  const tint = color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : COLORS[kind];
   if (kind === 'smoke') {
     const count = 70;
     return particles(kit, count, tint, 0.6 * size * units, 0.42, (index, seconds, reach, to) => {

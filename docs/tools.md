@@ -73,5 +73,5 @@ What the agent learns of one tool holds for the others, so the functions on a do
 
 - A function begins with a word for its tool (`name` of its `AgentForm`) and then says a verb with what it is done to, as `add_node` and `remove_flow` of the Sankey diagram. None is a bare `add`, `move` or `remove`.
 - Names and arguments are words with `_` between them: `peak_end`, never `peakEnd`. The builder of a tool's functions hands the code of the tool the same arguments in its own way of writing.
-- A color is a `colour`, in every tool.
+- A color is a `color`, in every tool.
 - An element is named by what it is, as `topic`, `flow` or `variable`, with what a person sees of it or the id the tool's reading function gave. The first argument is never called `id` or `key`, and none is called `item`: that is the document the function works on.

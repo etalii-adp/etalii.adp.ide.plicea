@@ -6,11 +6,11 @@ import { standIn } from '../../../../../../test/support/stand-in';
 import type { Item, PageReach, ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
 import { found, kindEntries, kindOf, offerFor, reachOf } from '../client/window';
 
-const KIND = { label: 'Mind Map', icon: 'mind', colour: 'purple' };
+const KIND = { label: 'Mind Map', icon: 'mind', color: 'purple' };
 reachOf(
   standIn<PageReach>({
     model: { lockedBy: (item: Item) => (item.name === 'Linked' ? 'It is linked from elsewhere' : '') },
-    kinds: { of: { 'knowledge-mind-map': KIND }, colour: () => 'purple', word: () => 'Diagram' },
+    kinds: { of: { 'knowledge-mind-map': KIND }, color: () => 'purple', word: () => 'Diagram' },
   }),
 );
 const item = (of: Partial<Item>): Item => standIn<Item>({ kind: 'knowledge-mind-map', name: 'Ideas', ...of });
@@ -40,7 +40,7 @@ test('a search finds entries by their name and by where they are, and leaves the
 
 test('an item offers what can be added to it, and says why it cannot be where there is something to add', () => {
   const offered = offerFor(item({}), 'Diagram', 'the map', GROUPS);
-  assert.deepEqual([offered.icon, offered.colour, offered.name, offered.locked], ['mind', 'purple', 'Ideas', '']);
+  assert.deepEqual([offered.icon, offered.color, offered.name, offered.locked], ['mind', 'purple', 'Ideas', '']);
   assert.equal(offerFor(item({ icon: 'star' }), 'Diagram').icon, 'star');
   const linked = item({ name: 'Linked' });
   assert.equal(offerFor(linked, 'Diagram', 'the map', GROUPS).locked, 'It is linked from elsewhere');

@@ -52,26 +52,26 @@ const shuffled = <T>(values: readonly T[]): T[] => {
 /* The avatars of one collaboration, in an order drawn when it starts. */
 export class Avatars {
   private readonly figures = shuffled(FIGURES);
-  private readonly colours = shuffled(AVATAR_COLORS);
+  private readonly colors = shuffled(AVATAR_COLORS);
 
   /* the next avatar beside the ones taken: a figure and a color no one has where there are, and otherwise a pair no
      one has */
   next(taken: readonly Avatar[]): Avatar {
     const figures = new Set(taken.map(avatar => avatar.figure));
-    const colours = new Set(taken.map(avatar => avatar.colour));
-    const pairs = new Set(taken.map(avatar => `${avatar.figure}/${avatar.colour}`));
+    const colors = new Set(taken.map(avatar => avatar.color));
+    const pairs = new Set(taken.map(avatar => `${avatar.figure}/${avatar.color}`));
     const figure = this.figures.find(one => !figures.has(one));
-    const colour = this.colours.find(one => !colours.has(one));
-    if (figure && colour) {
-      return { figure, colour };
+    const color = this.colors.find(one => !colors.has(one));
+    if (figure && color) {
+      return { figure, color };
     }
     for (const f of this.figures) {
-      for (const c of this.colours) {
+      for (const c of this.colors) {
         if (!pairs.has(`${f}/${c}`)) {
-          return { figure: f, colour: c };
+          return { figure: f, color: c };
         }
       }
     }
-    return { figure: nth(this.figures, 0), colour: nth(this.colours, 0) };
+    return { figure: nth(this.figures, 0), color: nth(this.colors, 0) };
   }
 }

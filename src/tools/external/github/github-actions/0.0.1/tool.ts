@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['ghactions'],
   label: 'GitHub Actions',
   icon: 'flow',
-  colour: 'blue',
+  color: 'blue',
   stored: '.yml',
   also: ['.yaml'],
   tool: 'github-actions',

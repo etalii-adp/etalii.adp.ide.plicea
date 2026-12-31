@@ -653,7 +653,7 @@ const largeTable = rows =>
     'kind: adp/knowledge-designer@0.0.1',
     'properties:',
     '  - { id: name, name: "Name", type: text, title: true }',
-    '  - { id: sort, name: "Sort", type: selection, options: [{ id: a, name: "A", colour: blue }, { id: b, name: "B", colour: green }, { id: c, name: "C" }] }',
+    '  - { id: sort, name: "Sort", type: selection, options: [{ id: a, name: "A", color: blue }, { id: b, name: "B", color: green }, { id: c, name: "C" }] }',
     '  - { id: size, name: "Size", type: number }',
     '  - { id: done, name: "Done", type: checkbox }',
     '  - { id: day, name: "Day", type: date }',

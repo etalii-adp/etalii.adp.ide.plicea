@@ -53,8 +53,8 @@ export const viewWith = ({
         {
           title: 'Hype cycle',
           entries: [
-            { id: 'trend', label: 'Trend', icon: 'hypegraph', colour: 'orange' },
-            { id: 'trigger', label: 'Trigger', colour: 'purple', icon: 'zap' },
+            { id: 'trend', label: 'Trend', icon: 'hypegraph', color: 'orange' },
+            { id: 'trigger', label: 'Trigger', color: 'purple', icon: 'zap' },
           ],
         },
       ],

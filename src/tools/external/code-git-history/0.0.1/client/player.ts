@@ -133,8 +133,8 @@ export class Player extends PlayerControls {
       return;
     }
     /* the colors are read again now and then, as the theme may be another */
-    if (!this.colours || time - this.colorsAt > 700) {
-      this.colours = new Colors(getComputedStyle(this.canvas));
+    if (!this.colors || time - this.colorsAt > 700) {
+      this.colors = new Colors(getComputedStyle(this.canvas));
       this.colorsAt = time;
     }
     const sharp = this.canvas.width / this.wide;
@@ -146,7 +146,7 @@ export class Player extends PlayerControls {
       high: this.high,
       sharp,
       types: this.types,
-      colours: this.colours,
+      colors: this.colors,
       names: this.names,
       picked: this.picked,
       by: this.by,

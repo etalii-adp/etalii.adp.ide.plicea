@@ -100,12 +100,12 @@ export function objectOf(F: typeof Fabric, mark: DrawnMark): Fabric.FabricObject
   } as const;
   const lined = {
     ...placed,
-    stroke: mark.colour,
+    stroke: mark.color,
     strokeWidth: mark.line ?? 1,
     strokeUniform: true,
     /* only the line itself is clicked: what is inside of it can be too */
     perPixelTargetFind: true,
-    fill: mark.filled ? mark.colour : 'transparent',
+    fill: mark.filled ? mark.color : 'transparent',
   };
   switch (mark.kind) {
     case 'box':
@@ -143,7 +143,7 @@ export function objectOf(F: typeof Fabric, mark: DrawnMark): Fabric.FabricObject
       const text = new F.Textbox(mark.text ?? '', {
         ...placed,
         width: mark.width,
-        fill: mark.colour,
+        fill: mark.color,
         fontSize: mark.size ?? 12,
         fontFamily: 'Arial, Helvetica, sans-serif',
         lineHeight: LINE_HEIGHT,

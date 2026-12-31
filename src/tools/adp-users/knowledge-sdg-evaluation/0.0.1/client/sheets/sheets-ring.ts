@@ -23,7 +23,7 @@ export function targetSheet(doc: Evaluation, number: string, element: string, gi
   const passageNamed = (id: string): string => doc.passages.find(one => one.id === id)?.name ?? id;
   return {
     icon: 'target',
-    colour: state === 'for' ? 'green' : state === 'against' ? 'red' : 'muted',
+    color: state === 'for' ? 'green' : state === 'against' ? 'red' : 'muted',
     title: `${target.number} ${target.name}`,
     subtitle: `Target of goal ${target.goal}, ${STATE_NAMES[state].toLowerCase()}`,
     groups: [
@@ -93,7 +93,7 @@ export function goalSheet(doc: Evaluation, id: string, _element: string, given: 
   const { change, locked } = given;
   return {
     icon: 'goals',
-    colour: 'teal',
+    color: 'teal',
     title: `${goal.number} ${goal.name}`,
     subtitle: `Goal, ${goal.targets.length} targets`,
     groups: [
@@ -150,7 +150,7 @@ export function sectionSheet(doc: Evaluation, id: string, _element: string, give
   const elements = section.all.map(one => `p:${one.id}`);
   return {
     icon: 'doc',
-    colour: 'muted',
+    color: 'muted',
     title: section.name,
     subtitle: id === 'lost' ? 'Passages whose words are gone from the document' : 'Section of the document',
     groups: [

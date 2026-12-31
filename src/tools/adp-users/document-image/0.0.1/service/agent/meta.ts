@@ -31,8 +31,8 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       {
         drawings: [
           { kind: 'box', x: 120, y: 80, width: 200, height: 90 },
-          { kind: 'arrow', x: 500, y: 300, to_x: 330, to_y: 140, colour: 'blue' },
-          { kind: 'text', x: 510, y: 300, text: 'Replace this one', colour: 'blue' },
+          { kind: 'arrow', x: 500, y: 300, to_x: 330, to_y: 140, color: 'blue' },
+          { kind: 'text', x: 510, y: 300, text: 'Replace this one', color: 'blue' },
         ],
       },
     ],

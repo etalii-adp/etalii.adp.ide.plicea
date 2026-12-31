@@ -137,7 +137,7 @@ test('what a guest does reaches the tool as the others: its avatar, pointer, sel
   assert.equal(presence.looks, false);
   const [other] = leading(presence.others, 1);
   assert.equal(other.name, 'Ana');
-  assert.ok(other.figure && other.colour);
+  assert.ok(other.figure && other.color);
   assert.deepEqual(other.pointer, { x: 10, y: 20 });
   assert.deepEqual(other.selection, ['aaaaaaaaaa']);
   assert.equal(noteOfLine(other.live ?? '')?.id, 'livelivel1');

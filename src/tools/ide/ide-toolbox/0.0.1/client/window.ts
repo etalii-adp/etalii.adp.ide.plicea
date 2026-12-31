@@ -89,7 +89,7 @@ export const offerFor = (
       ? 'folder'
       : 'file'
     : (nonEmpty(item.icon) ?? present(page().kinds.of[item.kind], 'page().kinds.of[item.kind]').icon),
-  colour: page().kinds.colour(item),
+  color: page().kinds.color(item),
   name: item.name,
   what,
   onto,
@@ -118,7 +118,7 @@ export const kindEntries = (kinds: readonly KindName[]): ToolboxEntry[] =>
     id: 'kind:' + kind,
     label: present(page().kinds.of[kind], 'page().kinds.of[kind]').label,
     icon: present(page().kinds.of[kind], 'page().kinds.of[kind]').icon,
-    colour: present(page().kinds.of[kind], 'page().kinds.of[kind]').colour,
+    color: present(page().kinds.of[kind], 'page().kinds.of[kind]').color,
   }));
 /* the kind an entry of kindEntries stands for */
 export const kindOf = (entry: string): KindName => entry.slice(5) as KindName;
@@ -239,7 +239,7 @@ export function renderToolbox(): void {
     h(Toolbox, {
       view: current && {
         icon: current.icon,
-        colour: current.colour,
+        color: current.color,
         name: current.name,
         what: current.what,
         ways: current.ways?.groups ?? [],

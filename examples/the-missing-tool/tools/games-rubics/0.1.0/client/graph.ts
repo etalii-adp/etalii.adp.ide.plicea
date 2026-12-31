@@ -4,7 +4,7 @@ import { nth } from '../../../../../core/platform/present';
 import type { Cube } from '../model/cube';
 import { angleAt, type Circle, circleFor, CIRCLES, circlesAt, gliding, pulled, REACH, type Spot, SPOTS } from '../model/graph';
 import type { Axis } from '../model/turns';
-import { STICKERS } from './colours';
+import { STICKERS } from './colors';
 import type { Moving } from './player';
 
 const SVG = 'http://www.w3.org/2000/svg';

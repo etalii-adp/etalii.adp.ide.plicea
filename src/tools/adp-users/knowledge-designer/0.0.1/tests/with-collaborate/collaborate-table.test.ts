@@ -27,7 +27,7 @@ const table = (): KnowledgeTableDocument => ({
       name: 'State',
       type: 'selection',
       options: [
-        { id: 'new', name: 'New', colour: 'blue' },
+        { id: 'new', name: 'New', color: 'blue' },
         { id: 'done', name: 'Done' },
       ],
     },
@@ -84,7 +84,7 @@ test('a knowledge table is its objects and back, and a line it cannot hold is re
     assert.deepEqual(tableOfLine(TABLE_LINES.lineOf(object)), object);
   }
   /* a property of a type the table has not, a row with a cell of two values, and an unknown member */
-  assert.equal(tableOfLine('{"id":"p.x","t":"p","order":1,"name":"X","type":"colour"}'), undefined);
+  assert.equal(tableOfLine('{"id":"p.x","t":"p","order":1,"name":"X","type":"color"}'), undefined);
   assert.equal(tableOfLine('{"id":"r.x","t":"r","order":1,"c.name":{"text":"a","number":1}}'), undefined);
   assert.equal(tableOfLine('{"id":"v.x","t":"v","order":1,"name":"X","script":"run()"}'), undefined);
   assert.equal(tableOfLine('{"id":"x.x","t":"r","order":1}'), undefined);

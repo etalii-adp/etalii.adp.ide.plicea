@@ -5,7 +5,7 @@ A large requirement document: the controls of [NIST SP 800-53 Revision 5](https:
 | File | What it is |
 |---|---|
 | `nist-sp-800-53.md` | The requirement document: 20 families, 300 controls and 714 control enhancements as 1,034 items three levels deep, and 1,582 requirements |
-| `nist-sp-800-53.adp` | Its registration: the four baseline tags and their colours, every family collapsed, and three stored filters |
+| `nist-sp-800-53.adp` | Its registration: the four baseline tags and their colors, every family collapsed, and three stored filters |
 | `generate.py` | The script that wrote both from NIST's files |
 | `LICENSE.md` | The licence of the repository the data comes from, verbatim |
 

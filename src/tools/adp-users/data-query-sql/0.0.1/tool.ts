@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['code', 'analysis-query'],
   label: 'SQL query',
   icon: 'code',
-  colour: 'yellow',
+  color: 'yellow',
   stored: '.sql',
   tool: 'code',
   word: 'Editor',

@@ -9,19 +9,19 @@ import type { Branch } from './layout';
 import { METRICS, metricOf, metricSaid, type FileRow, type Metric, type TestRow, type AnalysisView } from './opened';
 import { namesIn } from '../../../../../core/platform/fields';
 
-export const SEVERITY_MARK: Readonly<Record<FindingSeverity, readonly [icon: string, colour: string]>> = {
+export const SEVERITY_MARK: Readonly<Record<FindingSeverity, readonly [icon: string, color: string]>> = {
   blocker: ['stop', 'var(--red)'],
   high: ['error', 'var(--orange)'],
   medium: ['warning', 'var(--yellow)'],
   low: ['down', 'var(--blue)'],
   info: ['info', 'var(--muted)'],
 };
-export const OUTCOME_MARK: Readonly<Record<string, readonly [icon: string, colour: string, said: string]>> = {
+export const OUTCOME_MARK: Readonly<Record<string, readonly [icon: string, color: string, said: string]>> = {
   passed: ['check', 'var(--green)', 'Passed'],
   failed: ['x', 'var(--red)', 'Failed'],
   skipped: ['minus', 'var(--yellow)', 'Skipped'],
 };
-export const outcomeOf = (outcome: string): readonly [icon: string, colour: string, said: string] =>
+export const outcomeOf = (outcome: string): readonly [icon: string, color: string, said: string] =>
   OUTCOME_MARK[outcome] ?? ['clock', 'var(--muted)', 'Not run'];
 
 export const severityParts = (counts: ReadonlyArray<{ key: FindingSeverity; count: number }>): Part[] =>
@@ -30,14 +30,14 @@ export const severityParts = (counts: ReadonlyArray<{ key: FindingSeverity; coun
     label: SEVERITY_SAID[key],
     value: count,
     icon: SEVERITY_MARK[key][0],
-    colour: SEVERITY_MARK[key][1],
+    color: SEVERITY_MARK[key][1],
   }));
 export const outcomeParts = (tests: readonly TestRow[]): Part[] =>
-  Object.entries(OUTCOME_MARK).map(([key, [icon, colour, label]]) => ({
+  Object.entries(OUTCOME_MARK).map(([key, [icon, color, label]]) => ({
     key,
     label,
     icon,
-    colour,
+    color,
     value: tests.filter(one => one.test.outcome === key).length,
   }));
 
@@ -68,7 +68,7 @@ const isWorst = (of: Branch<TestRow>): string =>
     : of.leaves.some(one => one.test.outcome === 'skipped')
       ? 'skipped'
       : (of.leaves[0]?.test.outcome ?? '');
-export const testOutcome = (of: Branch<TestRow>): readonly [icon: string, colour: string, said: string] =>
+export const testOutcome = (of: Branch<TestRow>): readonly [icon: string, color: string, said: string] =>
   outcomeOf(isWorst(of));
 const timeOf = (of: Branch<TestRow>): number => of.leaves.reduce((most, one) => Math.max(most, one.test.ms), 0);
 export const testColor =

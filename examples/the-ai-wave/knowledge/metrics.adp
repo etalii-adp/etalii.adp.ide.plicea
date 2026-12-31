@@ -4,7 +4,7 @@ kind: adp/knowledge-designer@0.0.1
 icon: chart
 properties:
   - { id: aadi35ahv0miqnx1nsyzht644, name: "Metric", type: text, title: true }
-  - { id: 8hz4ajg2c83by2b3we3fob16f, name: "Kind", type: selection, options: [{ id: e7ulryawca7tayjj8t4ujc4ue, name: "Capability", colour: purple }, { id: c1tsvr3bpk7sd4mreajoibpke, name: "Cost", colour: green }, { id: 1pdt0vo3gxwjl15ltpbkqokg8, name: "Adoption", colour: blue }, { id: 9z97n85wccn2mz9zhxpk966d6, name: "Money", colour: orange }, { id: ba9djubjaqmanhiv7ktf4sv5o, name: "Energy", colour: red }, { id: 0rcohz2p0iqd4g8k4baf6h982, name: "Value", colour: yellow }] }
+  - { id: 8hz4ajg2c83by2b3we3fob16f, name: "Kind", type: selection, options: [{ id: e7ulryawca7tayjj8t4ujc4ue, name: "Capability", color: purple }, { id: c1tsvr3bpk7sd4mreajoibpke, name: "Cost", color: green }, { id: 1pdt0vo3gxwjl15ltpbkqokg8, name: "Adoption", color: blue }, { id: 9z97n85wccn2mz9zhxpk966d6, name: "Money", color: orange }, { id: ba9djubjaqmanhiv7ktf4sv5o, name: "Energy", color: red }, { id: 0rcohz2p0iqd4g8k4baf6h982, name: "Value", color: yellow }] }
   - { id: 8jygarsn6mh3h1grdxx3q8ror, name: "Was", type: text }
   - { id: 8p67r8minasogvyq074ldmaia, name: "Is", type: text }
   - { id: 941xtt32bi7nw3bo6zx83z476, name: "Times", type: number }

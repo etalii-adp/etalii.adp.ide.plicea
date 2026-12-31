@@ -85,7 +85,7 @@ export class ReportTables extends ReportCharts {
     bold: { type: 'boolean', description: 'Whether the letters are bold.' },
     italic: { type: 'boolean', description: 'Whether the letters are slanted.' },
     underline: { type: 'boolean', description: 'Whether the letters are underlined.' },
-    colour: text('The color of the letters, as #rrggbb, or an expression.', 4000),
+    color: text('The color of the letters, as #rrggbb, or an expression.', 4000),
     fill: text(
       'The color behind it, as #rrggbb, or an expression, so that a cell of a table is colored by its value; empty for nothing.',
       4000,
@@ -97,7 +97,7 @@ export class ReportTables extends ReportCharts {
       description: 'Where the words stand up and down.',
     },
     format: text('How a number or a date is written, as #,##0.0 or yyyy-MM-dd; empty for as it is.', 100),
-    line_colour: text('The color of its line, as #rrggbb; empty for none.', 200),
+    line_color: text('The color of its line, as #rrggbb; empty for none.', 200),
     line_width: { type: 'number', minimum: 0, maximum: 50, description: 'How wide its line is, in points.' },
   } as const satisfies Readonly<Record<string, AgentParameter>>;
 
@@ -119,12 +119,12 @@ export class ReportTables extends ReportCharts {
       bold: flag('bold'),
       italic: flag('italic'),
       underline: flag('underline'),
-      colour: paint('colour'),
+      color: paint('color'),
       fill: paint('fill'),
       align: choiceArg(args, 'align', SIDES),
       valign: choiceArg(args, 'vertical_align', ['top', 'middle', 'bottom']),
       format: saidArg(args, 'format') === '' ? null : saidArg(args, 'format'),
-      lineColour: paint('line_colour'),
+      lineColor: paint('line_color'),
       lineWidth: numberArg(args, 'line_width')?.toString(),
     });
   };

@@ -151,7 +151,7 @@ if (process.platform !== 'win32') {
             return [style.textDecorationLine, style.textDecorationStyle, style.textDecorationColor].join(' ');
           });
       await page.locator('#doc .marks i.warning').waitFor();
-      const colour = name =>
+      const color = name =>
         page.evaluate(of => {
           const probe = document.createElement('i');
           probe.style.color = `var(${of})`;
@@ -160,8 +160,8 @@ if (process.platform !== 'win32') {
           probe.remove();
           return is;
         }, name);
-      equal(await drawn('error'), `underline wavy ${await colour('--red')}`, 'an error has a red wave');
-      equal(await drawn('warning'), `underline wavy ${await colour('--yellow')}`, 'a warning has a yellow wave');
+      equal(await drawn('error'), `underline wavy ${await color('--red')}`, 'an error has a red wave');
+      equal(await drawn('warning'), `underline wavy ${await color('--yellow')}`, 'a warning has a yellow wave');
 
       /* a right click offers the context actions first, and Alt+Enter lists the ways of the place of the cursor: the
          fix of what was found there first, and no line ends in an ellipsis */

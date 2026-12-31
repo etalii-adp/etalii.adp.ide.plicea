@@ -48,8 +48,8 @@ message NoteBox {
 message Note {
   string id = 1;
   NoteBox box = 2;
-  // One of the colours the catalogue lists as "note-colours".
-  string colour = 3;
+  // One of the colors the catalogue lists as "note-colors".
+  string color = 3;
   // Markdown.
   string text = 4;
   // The name of who added it, and when, as RFC 3339.
@@ -122,7 +122,7 @@ message AddNoteRequest {
   string project_id = 1;
   string item_id = 2;
   NoteBox box = 3;
-  string colour = 4;
+  string color = 4;
   string text = 5;
   // The id the note is to have, where a collaboration gave it one; another is made where it is empty or taken.
   string note_id = 6;
@@ -142,7 +142,7 @@ message ChangeNoteRequest {
   string item_id = 2;
   string note_id = 3;
   NoteBox box = 4;
-  optional string colour = 5;
+  optional string color = 5;
   optional string text = 6;
 }
 

@@ -141,14 +141,14 @@ test('what is wrong in a file is found where it is, whichever version of its sch
   const lines = text.split('\n');
   const at = lines.findIndex(line => /^ {2}"[a-z]+":/.test(line));
   assert.ok(at > 0);
-  const added = [...lines.slice(0, at), '  "colourful": true,', ...lines.slice(at)].join('\n');
+  const added = [...lines.slice(0, at), '  "colorful": true,', ...lines.slice(at)].join('\n');
   const found = (await findingsOf('plan.did', added)) ?? [];
   assert.deepEqual(
     found.map(one => [one.range.start.line, one.severity]),
     [[at, 1]],
     JSON.stringify(found),
   );
-  assert.match(found[0]?.message ?? '', /colourful/);
+  assert.match(found[0]?.message ?? '', /colorful/);
   /* the same file under another ending is another language's, and does not fit it */
   assert.ok(((await findingsOf('plan.fbl', text)) ?? []).length > 0);
   /* a text that is no JSON is marked where it breaks */

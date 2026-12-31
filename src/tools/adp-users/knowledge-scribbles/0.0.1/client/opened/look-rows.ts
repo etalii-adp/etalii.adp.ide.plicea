@@ -28,10 +28,10 @@ import { ALIGN_NAMES, DASH_NAMES, END_NAMES, FONT_NAMES, ROUTE_NAMES, WEIGHT_NAM
 import { colorOf } from '../objects/letters';
 
 /* a color that is typed as its value: told where it is one, and said how one is written where it is not */
-const valued = (host: ToolHost, value: string, set: (colour: string) => void): void => {
-  const colour = value.toLowerCase();
-  if (COLOR_VALUE.test(colour)) {
-    set(colour);
+const valued = (host: ToolHost, value: string, set: (color: string) => void): void => {
+  const color = value.toLowerCase();
+  if (COLOR_VALUE.test(color)) {
+    set(color);
   } else {
     if (value) {
       host.shell.toast('A color value is written as #rrggbb, as #1a7f5c.');
@@ -164,32 +164,32 @@ export function lookRows(
         },
       ],
     ],
-    colour: () => [
+    color: () => [
       [
         'Color',
         {
-          swatch: look.colour ?? '',
+          swatch: look.color ?? '',
           swatches: PALETTE.map(name => [name, named(name), colorOf(name)] as const),
           set: value => {
-            set({ colour: value });
+            set({ color: value });
           },
           lock: locked,
-          differs: differs('colour'),
+          differs: differs('color'),
         },
       ],
       [
         'Color value',
         {
           ...typed(
-            look.colour !== undefined && COLOR_VALUE.test(look.colour) ? look.colour : '',
+            look.color !== undefined && COLOR_VALUE.test(look.color) ? look.color : '',
             value => {
-              valued(host, value, colour => {
-                set({ colour });
+              valued(host, value, color => {
+                set({ color });
               });
             },
             locked,
           ),
-          differs: differs('colour'),
+          differs: differs('color'),
         },
       ],
     ],
@@ -303,32 +303,32 @@ export function lookRows(
         },
       ],
     ],
-    textColour: () => [
+    textColor: () => [
       [
         'Text color',
         {
-          swatch: look.textColour ?? '',
+          swatch: look.textColor ?? '',
           swatches: PALETTE.map(name => [name, named(name), colorOf(name)] as const),
           set: value => {
-            set({ textColour: value });
+            set({ textColor: value });
           },
           lock: locked,
-          differs: differs('textColour'),
+          differs: differs('textColor'),
         },
       ],
       [
         'Text color value',
         {
           ...typed(
-            look.textColour !== undefined && COLOR_VALUE.test(look.textColour) ? look.textColour : '',
+            look.textColor !== undefined && COLOR_VALUE.test(look.textColor) ? look.textColor : '',
             value => {
-              valued(host, value, textColour => {
-                set({ textColour });
+              valued(host, value, textColor => {
+                set({ textColor });
               });
             },
             locked,
           ),
-          differs: differs('textColour'),
+          differs: differs('textColor'),
         },
       ],
     ],

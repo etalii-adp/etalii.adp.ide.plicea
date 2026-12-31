@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['source'],
   label: 'Data source',
   icon: 'plug',
-  colour: 'teal',
+  color: 'teal',
   stored: '.source.yaml',
   tool: 'form',
   word: 'Designer',

@@ -11,6 +11,7 @@ import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/p
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import { nth, present } from '../../../../../../core/platform/present';
 import { knownAs } from '../../../../../../core/platform/fields';
+import { spelledNow } from '../../../../../../core/platform/texts/former-keys';
 
 /* a node of a mind map as its file holds it, as the mind map's own tool has it */
 export interface MindTreeNode {
@@ -18,7 +19,7 @@ export interface MindTreeNode {
   text: string;
   note?: string | undefined;
   link?: string | undefined;
-  colour?: string | undefined;
+  color?: string | undefined;
   folded?: boolean;
   mode?: TextMode;
   children?: MindTreeNode[];
@@ -27,7 +28,7 @@ export interface MindTreeNode {
 export interface MindTreeNote {
   id: string;
   text: string;
-  colour: string;
+  color: string;
   x: number;
   y: number;
   width: number;
@@ -51,7 +52,7 @@ export interface MindObject {
   text: string;
   note?: string;
   link?: string;
-  colour?: string;
+  color?: string;
   folded?: true;
   mode?: TextMode;
 }
@@ -76,8 +77,8 @@ export const ID = /^[A-Za-z0-9_-]{1,64}$/;
 export const newNodeId = newShortGuid;
 
 const MOST_TEXT = 100_000;
-const KEYS = new Set(['id', 'parent', 'order', 'text', 'note', 'link', 'colour', 'folded', 'mode']);
-const NOTE_KEYS = new Set(['id', 'kind', 'text', 'colour', 'x', 'y', 'width', 'height', 'author', 'addedAt']);
+const KEYS = new Set(['id', 'parent', 'order', 'text', 'note', 'link', 'color', 'folded', 'mode']);
+const NOTE_KEYS = new Set(['id', 'kind', 'text', 'color', 'x', 'y', 'width', 'height', 'author', 'addedAt']);
 const optional = (value: unknown): boolean =>
   value === undefined || (typeof value === 'string' && value.length <= MOST_TEXT);
 
@@ -90,7 +91,7 @@ export function lineOfNode(object: MindObject | MindNoteObject | MindMapObject):
           id: object.id,
           kind: 'note',
           text: object.text,
-          colour: object.colour,
+          color: object.color,
           x: object.x,
           y: object.y,
           width: object.width,
@@ -107,7 +108,7 @@ export function lineOfNode(object: MindObject | MindNoteObject | MindMapObject):
     text: node.text,
     ...(node.note !== undefined ? { note: node.note } : {}),
     ...(node.link !== undefined ? { link: node.link } : {}),
-    ...(node.colour !== undefined ? { colour: node.colour } : {}),
+    ...(node.color !== undefined ? { color: node.color } : {}),
     ...(node.folded ? { folded: true } : {}),
     ...(node.mode !== undefined ? { mode: node.mode } : {}),
   });
@@ -129,7 +130,7 @@ function otherOfLine(object: Record<string, unknown>): MindNoteObject | MindMapO
   if (typeof object.text !== 'string' || object.text.length > MOST_TEXT) {
     return undefined;
   }
-  if (typeof object.colour !== 'string' || object.colour.length > 64) {
+  if (typeof object.color !== 'string' || object.color.length > 64) {
     return undefined;
   }
   if (![object.x, object.y, object.width, object.height].every(finite)) {
@@ -144,7 +145,7 @@ function otherOfLine(object: Record<string, unknown>): MindNoteObject | MindMapO
 export function nodeOfLine(line: string): MindObject | MindNoteObject | MindMapObject | undefined {
   let value: unknown;
   try {
-    value = JSON.parse(line);
+    value = spelledNow(JSON.parse(line));
   } catch {
     return undefined;
   }
@@ -176,7 +177,7 @@ export function nodeOfLine(line: string): MindObject | MindNoteObject | MindMapO
   if (typeof node.text !== 'string' || node.text.length > MOST_TEXT) {
     return undefined;
   }
-  if (!optional(node.note) || !optional(node.link) || !optional(node.colour)) {
+  if (!optional(node.note) || !optional(node.link) || !optional(node.color)) {
     return undefined;
   }
   if (node.folded !== undefined && node.folded !== true) {
@@ -275,7 +276,7 @@ export function treeOf(document: MindShared): MindTree {
       text: node.text,
       ...(node.note !== undefined ? { note: node.note } : {}),
       ...(node.link !== undefined ? { link: node.link } : {}),
-      ...(node.colour !== undefined ? { colour: node.colour } : {}),
+      ...(node.color !== undefined ? { color: node.color } : {}),
       ...(node.folded ? { folded: true } : {}),
       ...(node.mode !== undefined ? { mode: node.mode } : {}),
       ...(children.length ? { children } : {}),

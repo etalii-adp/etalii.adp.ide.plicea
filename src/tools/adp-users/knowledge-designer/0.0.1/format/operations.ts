@@ -65,7 +65,7 @@ export {
   PLAIN,
   addOption,
   renameOption,
-  recolourOption,
+  recolorOption,
   moveOption,
   usesOf,
   NO_TYPE,

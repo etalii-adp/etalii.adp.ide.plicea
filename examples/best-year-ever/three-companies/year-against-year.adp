@@ -7,7 +7,7 @@ properties:
   - { id: 852ux4y40ers2rc4jl1oonl27, name: "2025", type: number }
   - { id: 08qrdzq2wdkzz0b9hrnls04zi, name: "2026", type: number }
   - { id: 1so0m0uhi47kxnrh73yyv557o, name: "In the report", type: checkbox }
-  - { id: ddluq97aotwcxuebaujorbaoa, name: "Compared", type: selection, options: [{ id: 8eh50zxdkuge56oy332mqvt3d, name: "Better", colour: green }, { id: 2izqz7qbm00qiybwe9v01i50f, name: "Worse", colour: red }, { id: d3jup9izl2ftaqtcv13r42n5f, name: "Not comparable", colour: yellow }, { id: by9k9fj84zzodx10jctpdtapj, name: "The same", colour: gray }] }
+  - { id: ddluq97aotwcxuebaujorbaoa, name: "Compared", type: selection, options: [{ id: 8eh50zxdkuge56oy332mqvt3d, name: "Better", color: green }, { id: 2izqz7qbm00qiybwe9v01i50f, name: "Worse", color: red }, { id: d3jup9izl2ftaqtcv13r42n5f, name: "Not comparable", color: yellow }, { id: by9k9fj84zzodx10jctpdtapj, name: "The same", color: gray }] }
   - { id: cwp6piu3k1dwklewtlp6mxsdj, name: "What changed in the count", type: text }
   - { id: 1fspdyrj0cb1265m63r7xsc9u, name: "2026, counted again", type: number }
   - { id: 6g2a1xdt8mfif4lipyex40ut2, name: "Under", type: relation, limit: one, parent: true }

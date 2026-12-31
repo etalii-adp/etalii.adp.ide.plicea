@@ -13,7 +13,7 @@ export const kind = {
   formerly: ['netsln', 'code-net-solution'],
   label: '.NET solution',
   icon: 'layers',
-  colour: 'purple',
+  color: 'purple',
   /* the folder of its solution file, as a Solution Explorer shows a solution: the solution file is named after the
      folder (Atlas.Grid/Atlas.Grid.slnx), as `dotnet new sln` names it, and is the document, and the projects, folders
      and files the folder holds are under it */

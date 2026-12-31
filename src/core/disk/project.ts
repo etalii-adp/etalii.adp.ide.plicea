@@ -29,7 +29,7 @@ export interface Part {
   kind: string;
   icon?: string;
   /* the color its icon is drawn in, where that is not the color of its kind */
-  colour?: string;
+  color?: string;
   /* the tools added to a file element, as the .NET xUnit tests to a project file; a folder's are in its .adp */
   tools?: string[];
   /* the keys its kind lets its entry carry, as the NVG version of a NATO Vector Graphics file (entry-keys.ts) */
@@ -167,8 +167,8 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
         if (item.icon) {
           part.icon = item.icon;
         }
-        if (item.colour) {
-          part.colour = item.colour;
+        if (item.color) {
+          part.color = item.color;
         }
         if (!item.folder && item.tools?.length) {
           part.tools = [...item.tools];
@@ -228,8 +228,8 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
   if (settings.icon) {
     root.icon = settings.icon;
   }
-  if (settings.colour) {
-    root.colour = settings.colour;
+  if (settings.color) {
+    root.color = settings.color;
   }
   /* the root is an item as its children are: a kind no tool here knows is said of it too, which no level above it
      would say (Peter, 2026-12-20: a linked component whose tool was gone read as a group, and nothing said so) */
@@ -261,8 +261,8 @@ function entryOf(part: Part): Entry {
   if (part.icon) {
     entry.icon = part.icon;
   }
-  if (part.colour) {
-    entry.colour = part.colour;
+  if (part.color) {
+    entry.color = part.color;
   }
   if (part.tools?.length) {
     entry.tools = [...part.tools];
@@ -291,7 +291,7 @@ export function writeProject(root: Part): Map<string, string> {
                 name: part.name,
                 kind: part.kind,
                 icon: part.icon,
-                colour: part.colour,
+                color: part.color,
               })
             : part.text,
         );
@@ -310,10 +310,10 @@ export function writeProject(root: Part): Map<string, string> {
     } else {
       delete settings.icon;
     }
-    if (part.colour) {
-      settings.colour = part.colour;
+    if (part.color) {
+      settings.color = part.color;
     } else {
-      delete settings.colour;
+      delete settings.color;
     }
     files.set(settingsPath(path), writeSettings(settings));
     if (folder.user) {

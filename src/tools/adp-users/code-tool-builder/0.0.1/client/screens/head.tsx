@@ -90,7 +90,7 @@ export const Head = ({ p }: { p: BuilderPage }): VNode => {
   return (
     <header class="tool-builder-head">
       <div class="tool-builder-title">
-        <span class="tool-builder-face">{ico(doc.icon, `c-${doc.colour}`)}</span>
+        <span class="tool-builder-face">{ico(doc.icon, `c-${doc.color}`)}</span>
         <div>
           <h2>
             {doc.name}

@@ -10,7 +10,7 @@ import { IDENTITY, times, within, type Placement, type Vec3 } from './vectors';
 
 export interface Look {
   /** three shares from 0 to 1 */
-  readonly colour: Vec3;
+  readonly color: Vec3;
   /** 0 is solid, 1 is not to be seen */
   readonly clear: number;
 }
@@ -48,13 +48,13 @@ function lookOfStyles(model: Model, styles: readonly Entity[]): Look | undefined
     }
     if (style.type === 'IfcSurfaceStyle') {
       const shading = model.many(style, 'Styles').find(one => model.is(one, 'IfcSurfaceStyleShading'));
-      const colour = model.one(shading, 'SurfaceColour');
-      if (shading && colour) {
+      const color = model.one(shading, 'SurfaceColour');
+      if (shading && color) {
         return {
-          colour: [
-            model.number(colour, 'Red') ?? 0.8,
-            model.number(colour, 'Green') ?? 0.8,
-            model.number(colour, 'Blue') ?? 0.8,
+          color: [
+            model.number(color, 'Red') ?? 0.8,
+            model.number(color, 'Green') ?? 0.8,
+            model.number(color, 'Blue') ?? 0.8,
           ],
           clear: model.number(shading, 'Transparency') ?? 0,
         };

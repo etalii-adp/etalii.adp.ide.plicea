@@ -51,7 +51,7 @@ async function syncMarks(page, branch) {
     const of = one =>
       one && {
         arrow: one.querySelector('svg.i').innerHTML,
-        colour: getComputedStyle(one.querySelector('svg.i')).color,
+        color: getComputedStyle(one.querySelector('svg.i')).color,
         count: one.querySelector('b').textContent,
       };
     const themes = {};

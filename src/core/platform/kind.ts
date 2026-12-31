@@ -19,7 +19,7 @@ export interface ToolKind {
   formerly?: readonly string[];
   label: string;
   icon: string;
-  colour: string;
+  color: string;
   /* how an item is kept: a file suffix, the files of its folder, or '@' for inside its parent's file; without one it
      is a folder of its own. A file of the folder whose name starts with '*' is named after the folder, and then the item
      wraps the folder: what else it holds is under it, as a .NET project is the folder of its Atlas.Grid.csproj */

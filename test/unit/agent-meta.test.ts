@@ -230,7 +230,6 @@ test('the functions on a document speak one vocabulary: a verb with what it is d
       assert.ok(!('item' in one.parameters.properties), `${name} names a parameter "item", as the document's own is`);
       for (const argument of argumentsOf(one.parameters)) {
         assert.match(argument, /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/, `${argument} of ${name} is not in words with _`);
-        assert.doesNotMatch(argument, /color/, `${argument} of ${name} says color, where every other says colour`);
       }
       const [first = ''] = Object.keys(one.parameters.properties);
       assert.doesNotMatch(first, /^(?:id|ids|key|keys)$/, `${name} names an element by "${first}", not by what it is`);

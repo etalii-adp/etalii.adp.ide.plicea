@@ -34,7 +34,7 @@ const node: Check = (value, path, found) => {
       text,
       note: text,
       link: text,
-      colour: either(oneOf(...COLORS), hexColor),
+      color: either(oneOf(...COLORS), hexColor),
       folded: flag,
       mode: MODE,
       children: listOf(node),
@@ -47,7 +47,7 @@ const note: Check = objectOf(
   {
     id: text,
     text,
-    colour: oneOf(...NOTE_COLORS),
+    color: oneOf(...NOTE_COLORS),
     x: number,
     y: number,
     width: wholeFrom(NOTE_SIZE.least.width, NOTE_SIZE.most),
@@ -55,7 +55,7 @@ const note: Check = objectOf(
     author: text,
     addedAt: time,
   },
-  ['id', 'text', 'colour', 'x', 'y', 'width', 'height'],
+  ['id', 'text', 'color', 'x', 'y', 'width', 'height'],
 );
 
 /* every id of the nodes under one, with how often it is carried */

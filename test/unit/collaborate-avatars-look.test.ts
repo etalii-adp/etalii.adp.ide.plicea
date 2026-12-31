@@ -44,21 +44,18 @@ const apart = (a: string, b: string): number => {
 
 test('every color of an avatar is a token of its own in both themes, and stands out from the surface', () => {
   assert.ok((AVATAR_COLORS.length as number) >= 12);
-  for (const colour of AVATAR_COLORS) {
-    assert.equal(avatarColor(colour), `var(--${colour})`);
-    assert.ok(own.has(colour), `the light theme takes --${colour} from the dark one`);
+  for (const color of AVATAR_COLORS) {
+    assert.equal(avatarColor(color), `var(--${color})`);
+    assert.ok(own.has(color), `the light theme takes --${color} from the dark one`);
     for (const [theme, has] of [
       ['dark', dark],
       ['light', light],
     ] as const) {
-      const stands = apart(
-        present(has.get(colour), 'has.get(colour)'),
-        present(has.get('editor'), "has.get('editor')"),
-      );
-      assert.ok(stands >= 3, `${colour} stands ${stands.toFixed(2)} from the ${theme} surface`);
+      const stands = apart(present(has.get(color), 'has.get(color)'), present(has.get('editor'), "has.get('editor')"));
+      assert.ok(stands >= 3, `${color} stands ${stands.toFixed(2)} from the ${theme} surface`);
     }
   }
-  assert.equal(new Set(AVATAR_COLORS.map(colour => dark.get(colour))).size, AVATAR_COLORS.length);
+  assert.equal(new Set(AVATAR_COLORS.map(color => dark.get(color))).size, AVATAR_COLORS.length);
 });
 
 test('every figure of an avatar has a drawing, and there are sixteen', () => {

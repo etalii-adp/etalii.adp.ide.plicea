@@ -51,7 +51,7 @@
       {"name": "vase", "label": "Vase", "words": "pottery ceramics antiquity archaeology", "drawing": "<path d=\"M6 2h4M6.500 2c0 2-2.500 3.500-2.500 7 0 2.500 1.500 4 2.500 5h3c1-1 2.500-2.500 2.500-5 0-3.500-2.500-5-2.500-7M4 9h8\"/>"},
       {"name": "monument", "label": "Monument", "words": "column heritage museum classical", "drawing": "<path d=\"M4 2.500h8M4 2.500v2M12 2.500v2M4.500 4.500h7M5.500 4.500v8M8 4.500v8M10.500 4.500v8M4.500 12.500h7M3.500 14.500h9\"/>"},
       {"name": "stage", "label": "Stage", "words": "theatre curtains performance", "drawing": "<path d=\"M1.500 2.500h13M2.500 2.500v12M13.500 2.500v12M6 2.500c0 4-1.500 7-3.500 9M10 2.500c0 4 1.500 7 3.500 9M1.500 14.500h13\"/>"},
-      {"name": "palette", "label": "Palette", "words": "painting colours"},
+      {"name": "palette", "label": "Palette", "words": "painting colors"},
       {"name": "brush", "label": "Brush", "words": "painting"}
     ]
   },

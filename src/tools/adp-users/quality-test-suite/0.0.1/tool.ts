@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['testsuite'],
   label: 'Test suite',
   icon: 'check',
-  colour: 'green',
+  color: 'green',
   stored: ['suite.yaml', 'cases.jsonl'],
   tool: 'check',
   word: 'Designer',

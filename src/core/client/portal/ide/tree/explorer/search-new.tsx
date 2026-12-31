@@ -42,7 +42,7 @@ export const SearchNew = ({
             choose(kind);
           }}
         >
-          {ico(kind.icon, 'c-' + kind.colour)}
+          {ico(kind.icon, 'c-' + kind.color)}
           <span>{kind.label}</span>
           {why ? <span class="why">{why}</span> : ''}
         </button>

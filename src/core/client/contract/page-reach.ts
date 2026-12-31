@@ -130,7 +130,7 @@ export interface PageReach {
     readonly of: Readonly<Record<KindName, KindInfo>>;
     /* every kind of the catalogue, in its order */
     all: () => readonly KindInfo[];
-    colour: (item: Pick<Item, 'kind' | 'colour' | 'pseudo'>) => string;
+    color: (item: Pick<Item, 'kind' | 'color' | 'pseudo'>) => string;
     /* the word for what a tool is: a diagram, a designer or an editor */
     word: (tool: ToolName) => string;
   };

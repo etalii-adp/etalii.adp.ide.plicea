@@ -27,8 +27,8 @@ export const IconPicker = ({
   domains,
   found,
   current,
-  colours,
-  colour,
+  colors,
+  color,
   ofKind,
   query,
   only,
@@ -40,11 +40,11 @@ export const IconPicker = ({
     role="presentation"
     onClick={event => {
       const button = hit(event, '[data-ic]');
-      const swatch = hit(event, '[data-colour]');
+      const swatch = hit(event, '[data-color]');
       if (button) {
         on.choose(button.dataset.ic ?? '');
       } else if (swatch) {
-        on.colour(swatch.dataset.colour ?? '');
+        on.color(swatch.dataset.color ?? '');
       }
     }}
   >
@@ -119,10 +119,10 @@ export const IconPicker = ({
     <div class="msep"></div>
     <div class="ip-colors" role="group" aria-label="Color of the icon">
       <span>Color</span>
-      {colours.map(one => {
+      {colors.map(one => {
         const label = capital(one) + (one === ofKind ? `, the default for ${kind}` : '');
         return (
-          <button class={'ib' + (one === colour ? ' on' : '')} data-colour={one} title={label} aria-label={label}>
+          <button class={'ib' + (one === color ? ' on' : '')} data-color={one} title={label} aria-label={label}>
             <i class={'c-' + one}></i>
           </button>
         );

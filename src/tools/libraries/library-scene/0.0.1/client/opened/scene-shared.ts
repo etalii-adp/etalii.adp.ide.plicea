@@ -53,7 +53,7 @@ export interface SceneLooks {
   readonly shared: Presence | null;
   readonly follow: (id: string | null) => void;
   /* who else has a row selected, by the key of the row */
-  readonly others: ReadonlyMap<string, ReadonlyArray<{ name: string; colour: string }>>;
+  readonly others: ReadonlyMap<string, ReadonlyArray<{ name: string; color: string }>>;
   readonly wide: number;
   readonly resize: (event: PointerEvent) => void;
 }

@@ -19,7 +19,7 @@ export const kind = {
   formerly: ['netstructure', 'code-net-project-structure'],
   label: '.NET C# project structure',
   icon: 'canvas',
-  colour: 'purple',
+  color: 'purple',
   stored: '.structure.adp',
   also: ['.netstructure'],
   tool: 'code-dotnet-project-structure',

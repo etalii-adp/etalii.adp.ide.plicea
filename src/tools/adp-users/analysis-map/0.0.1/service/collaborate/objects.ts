@@ -9,6 +9,7 @@ import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/p
 import type { Position } from '../../../../../libraries/library-geo/0.0.1/public';
 import { LAYER_ID, newLayerId, type MapDocument, type MapLayer } from '../../document';
 import { nth } from '../../../../../../core/platform/present';
+import { spelledNow } from '../../../../../../core/platform/texts/former-keys';
 
 /* the object that is the map itself, and a layer, whose object's id is `l.` and its own */
 export type MapObject =
@@ -18,7 +19,7 @@ export type MapObject =
       t: 'l';
       order: number;
       name: string;
-      colour: string;
+      color: string;
       data?: string;
       hidden?: true;
       labels?: true;
@@ -36,7 +37,7 @@ const isText = (value: unknown): value is string => typeof value === 'string' &&
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const KEYS = {
   m: ['id', 't', 'at', 'zoom', 'shows', 'base'],
-  l: ['id', 't', 'order', 'name', 'colour', 'data', 'hidden', 'labels', 'filled', 'filter'],
+  l: ['id', 't', 'order', 'name', 'color', 'data', 'hidden', 'labels', 'filled', 'filter'],
 } as const;
 
 /* an object as one line: its members in one order, so that the same object is the same line */
@@ -54,7 +55,7 @@ export function lineOfMap(object: MapObject): string {
 export function mapOfLine(line: string): MapObject | undefined {
   let value: unknown;
   try {
-    value = JSON.parse(line);
+    value = spelledNow(JSON.parse(line));
   } catch {
     return undefined;
   }
@@ -90,7 +91,7 @@ export function mapOfLine(line: string): MapObject | undefined {
   if (typeof object.id !== 'string' || !object.id.startsWith(LAYER) || !LAYER_ID.test(object.id.slice(LAYER.length))) {
     return undefined;
   }
-  if (!isNumber(object.order) || !isText(object.name) || !isText(object.colour)) {
+  if (!isNumber(object.order) || !isText(object.name) || !isText(object.color)) {
     return undefined;
   }
   for (const key of ['data', 'filter'] as const) {
@@ -118,7 +119,7 @@ export function mapDocOf(shared: MapShared): MapDocument {
       id: layer.id.slice(LAYER.length),
       name: layer.name,
       ...(layer.data !== undefined ? { data: layer.data } : {}),
-      colour: layer.colour,
+      color: layer.color,
       ...(layer.hidden ? { hidden: true } : {}),
       ...(layer.labels ? { labels: true } : {}),
       ...(layer.filled ? { filled: true } : {}),
@@ -166,7 +167,7 @@ export function mapSharedOf(ordersOf: SharingKit['ordersOf'], doc: MapDocument, 
         t: 'l',
         order: nth(orders, at),
         name: layer.name,
-        colour: layer.colour,
+        color: layer.color,
         ...(layer.data !== undefined ? { data: layer.data } : {}),
         ...(layer.hidden ? { hidden: true as const } : {}),
         ...(layer.labels ? { labels: true as const } : {}),

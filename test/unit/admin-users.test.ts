@@ -193,8 +193,8 @@ test('at the set-up what the computer had is taken in: every account a folder, i
     join(folders.data, 'accounts', dana.id, 'projects.yaml'),
     stringify({
       projects: [
-        { id: 'p1', name: 'Web Shop', colour: 'blue', repository: shop, root: '' },
-        { id: 'p2', name: 'Charging', colour: 'teal', repository: shop, root: 'examples/charging' },
+        { id: 'p1', name: 'Web Shop', color: 'blue', repository: shop, root: '' },
+        { id: 'p2', name: 'Charging', color: 'teal', repository: shop, root: 'examples/charging' },
       ],
       lastOpenedId: 'p1',
     }),

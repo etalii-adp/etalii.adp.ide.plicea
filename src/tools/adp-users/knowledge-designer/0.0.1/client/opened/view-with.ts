@@ -225,17 +225,17 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
       follow: followElements,
       onto: 'the designer',
       offers: [
-        { title: 'Rows', entries: [{ id: 'row', label: 'Row', icon: 'sheet', colour: 'yellow' }] },
+        { title: 'Rows', entries: [{ id: 'row', label: 'Row', icon: 'sheet', color: 'yellow' }] },
         {
           title: 'Properties',
           entries: OFFERED.map(type => ({
             id: type,
             label: TYPES[type].label,
             icon: TYPES[type].icon,
-            colour: 'muted',
+            color: 'muted',
           })),
         },
-        { title: 'Views', entries: [{ id: 'view', label: 'View', icon: 'eye', colour: 'blue' }] },
+        { title: 'Views', entries: [{ id: 'view', label: 'View', icon: 'eye', color: 'blue' }] },
       ],
       add: (doc, { entry, item }) => {
         if (entry === 'row') {
@@ -254,8 +254,8 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
           options:
             type === 'selection' || type === 'multipleSelection'
               ? [
-                  { id: 'first', name: 'First', colour: nth(COLORS, 0) },
-                  { id: 'second', name: 'Second', colour: nth(COLORS, 1) },
+                  { id: 'first', name: 'First', color: nth(COLORS, 0) },
+                  { id: 'second', name: 'Second', color: nth(COLORS, 1) },
                 ]
               : undefined,
         });

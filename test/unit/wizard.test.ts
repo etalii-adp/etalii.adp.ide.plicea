@@ -361,7 +361,7 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
   const first = await none.solution.add(none.solution.root, 'structure-area');
   assert.equal(first.item.parent, none.solution.root);
   /* the two were made after each other: their badges differ, and both are listed before the ones that were there */
-  assert.notEqual(made.colour, bare.colour);
+  assert.notEqual(made.color, bare.color);
   assert.deepEqual(
     storage.projects.list.slice(0, 2).map(p => p.name),
     ['Bare', 'Small'],

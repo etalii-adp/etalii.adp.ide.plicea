@@ -94,8 +94,8 @@ export const chartKindOf = (element: XmlElement): ChartKind => {
     return 'radar';
   }
   const type = chartTypeOf(element);
-  const { colours } = chartPaths(element, type);
-  return kindFor(type, attributeAt(element, [colours, 'orientation']));
+  const { colors } = chartPaths(element, type);
+  return kindFor(type, attributeAt(element, [colors, 'orientation']));
 };
 const numberSaid = (said: string | undefined): number | undefined => {
   const value = Number(spoken(said) || Number.NaN);
@@ -103,11 +103,11 @@ const numberSaid = (said: string | undefined): number | undefined => {
 };
 /* the bands of color of a dial: the parts of a meter, or how low and how high a thermometer goes */
 function rangesOf(plot: XmlElement | undefined, seven: boolean): ChartRange[] {
-  const rangeOf = (of: XmlElement | undefined, colour: string | undefined, label = ''): ChartRange[] => {
+  const rangeOf = (of: XmlElement | undefined, color: string | undefined, label = ''): ChartRange[] => {
     const [from, to] = [numberSaid(saidAt(of, 'lowExpression')), numberSaid(saidAt(of, 'highExpression'))];
     return from === undefined || to === undefined
       ? []
-      : [{ from, to, ...(colour ? { colour } : {}), ...(label ? { label } : {}) }];
+      : [{ from, to, ...(color ? { color } : {}), ...(label ? { label } : {}) }];
   };
   const inner = childrenOf(plot, seven ? 'interval' : 'meterInterval').flatMap(one =>
     rangeOf(
@@ -123,7 +123,7 @@ function rangesOf(plot: XmlElement | undefined, seven: boolean): ChartRange[] {
   ];
   return [
     ...inner,
-    ...levels.flatMap(([name, colour]) => rangeOf(under(plot, `${name}/dataRange`) ?? childOf(plot, name), colour)),
+    ...levels.flatMap(([name, color]) => rangeOf(under(plot, `${name}/dataRange`) ?? childOf(plot, name), color)),
   ];
 }
 /* What a chart element says: its kind, its series, its titles and its look. */
@@ -177,13 +177,13 @@ export function chartIn(element: XmlElement): ChartSaid {
     format: attributeAt(element, dial ? [`${paths.plot}/valueDisplay`, 'mask'] : paths.upFormat) ?? '',
     /* a pie has its names beside its slices unless it says otherwise */
     labels: attributeAt(element, paths.labels) === 'true' || (kind === 'pie' && !attributeAt(element, paths.labels)),
-    palette: childrenOf(under(element, paths.colours), 'seriesColor')
+    palette: childrenOf(under(element, paths.colors), 'seriesColor')
       .map(one => ({
         at: Number(attributeOf(one, paths.colorOrder)) || 0,
-        colour: colorOf(attributeOf(one, 'color')) ?? '',
+        color: colorOf(attributeOf(one, 'color')) ?? '',
       }))
       .sort((a, b) => a.at - b.at)
-      .map(one => one.colour)
+      .map(one => one.color)
       .filter(Boolean),
     ranges: dial ? rangesOf(plot, seven) : [],
   };

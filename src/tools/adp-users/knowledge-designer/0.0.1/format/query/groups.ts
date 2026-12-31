@@ -24,7 +24,7 @@ export interface TableGroup {
   key: string;
   label: string;
   tag: boolean;
-  colour: string | undefined;
+  color: string | undefined;
   rows: Row[];
   hidden: boolean;
   folded: boolean;
@@ -53,11 +53,11 @@ export function groupsIn(
   if (!view || !by || !groupable(by) || nests(by)) {
     return undefined;
   }
-  const groups = new Map<string, Pick<TableGroup, 'label' | 'tag' | 'colour'>>();
-  const plain = (label: string): Pick<TableGroup, 'label' | 'tag' | 'colour'> => ({
+  const groups = new Map<string, Pick<TableGroup, 'label' | 'tag' | 'color'>>();
+  const plain = (label: string): Pick<TableGroup, 'label' | 'tag' | 'color'> => ({
     label,
     tag: false,
-    colour: undefined,
+    color: undefined,
   });
   if (by.type === 'checkbox') {
     groups.set('true', plain('Checked')).set('false', plain('Unchecked'));
@@ -72,7 +72,7 @@ export function groupsIn(
     }
   } else {
     for (const option of by.options ?? []) {
-      groups.set(option.id, { label: option.name, tag: true, colour: option.colour });
+      groups.set(option.id, { label: option.name, tag: true, color: option.color });
     }
   }
   if (by.type !== 'checkbox') {

@@ -107,7 +107,7 @@ function listWritten(body: Body, registration: Registration, list: List): { regi
   const block = blockFor(next, list.block, () => []);
   block.entries = [
     ...block.entries.filter(entry => entry.raw),
-    ...members.map(member => ({ key: member.name, value: member.colour })),
+    ...members.map(member => ({ key: member.name, value: member.color })),
   ];
   return { registration: next, block };
 }
@@ -189,7 +189,7 @@ export function clearWord(texts: Texts, list: List, targetId: string, typed?: st
 export function listEdit(
   texts: Texts,
   list: List,
-  operation: 'add' | 'rename' | 'recolour' | 'move' | 'delete',
+  operation: 'add' | 'rename' | 'recolor' | 'move' | 'delete',
   targetId: string,
   params: Params,
 ): Applied {
@@ -202,7 +202,7 @@ export function listEdit(
   const key = targetId.startsWith(`${list.id}/`) ? targetId.slice(list.id.length + 1) : targetId;
   const member = entryOf(block, key);
   const name = named(params.name, list);
-  const colour = COLORS.find(one => one === params.colour) ?? '';
+  const color = COLORS.find(one => one === params.color) ?? '';
   let lines = body.lines;
   let label = '';
   if (operation === 'add') {
@@ -212,15 +212,15 @@ export function listEdit(
     if (entryOf(block, name)) {
       return refused(`${name} is a ${list.one} of this document already.`);
     }
-    block.entries.push({ key: name, value: nonEmpty(colour) ?? 'default' });
+    block.entries.push({ key: name, value: nonEmpty(color) ?? 'default' });
     label = `Add ${list.one} ${name}`;
   } else if (!member) {
     return refused(DRIFTED);
-  } else if (operation === 'recolour') {
-    if (!colour) {
-      return refused(`${params.colour} is no colour: one of ${COLORS.join(', ')}.`);
+  } else if (operation === 'recolor') {
+    if (!color) {
+      return refused(`${params.color} is no color: one of ${COLORS.join(', ')}.`);
     }
-    member.value = colour;
+    member.value = color;
     label = `Color ${list.one} ${member.key}`;
   } else if (operation === 'move') {
     const after = params.after ? entryOf(block, params.after.replace(`${list.id}/`, '')) : undefined;

@@ -131,6 +131,6 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   change_option: {
     title: 'Change an option of a selection',
     effect: { does: 'changes' },
-    examples: [{ property: 'Status', option: 'Open', colour: 'green', after: '' }],
+    examples: [{ property: 'Status', option: 'Open', color: 'green', after: '' }],
   },
 };

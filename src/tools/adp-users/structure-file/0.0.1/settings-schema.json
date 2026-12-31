@@ -14,8 +14,8 @@
     "icon": {
       "$ref": "../tools-settings-common-schema.json#/$defs/icon"
     },
-    "colour": {
-      "$ref": "../tools-settings-common-schema.json#/$defs/colour"
+    "color": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/color"
     }
   },
   "required": [

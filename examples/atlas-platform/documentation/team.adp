@@ -3,8 +3,8 @@ name: "Team"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: a6g5cy0jl535oino22p758dya, name: "Name", type: text, title: true }
-  - { id: bx43v5prkgfq8vj99ei742j6t, name: "Role", type: selection, options: [{ id: 8wgz808rgy6ho2amlm8mpigen, name: "Product lead", colour: red }, { id: e9o7gr72lyo8bpwmzs3hjjjh0, name: "Data engineer", colour: blue }, { id: d8s2jkrc9hduhlgjpzpy0esi1, name: "Ontologist", colour: purple }, { id: 80310n2nm9n7wqcjhr7atq7vh, name: "Front-end developer", colour: green }] }
-  - { id: 1y7rmhm160jwfkcw5jarvw8fx, name: "Works on", type: multipleSelection, options: [{ id: 226xb2inb3vsvxmzlzu3czhk7, name: "Ingestion", colour: blue }, { id: d8s2jkrc9hduhlgjpzpy0esi1, name: "Ontology", colour: purple }, { id: 6w6kb8mkg7qq6oxun16exbsox, name: "AI", colour: orange }, { id: d69pz9kihjfp1nuim2stsoryq, name: "Data analysis", colour: teal }, { id: 0w434qqoaej45lby3r5yg83go, name: "Portal", colour: green }, { id: e70pmngslb28mn0em3bkts1f6, name: "Delivery" }, { id: 1v65p3hmul2yxqode06k6a2bv, name: "Quality", colour: red }] }
+  - { id: bx43v5prkgfq8vj99ei742j6t, name: "Role", type: selection, options: [{ id: 8wgz808rgy6ho2amlm8mpigen, name: "Product lead", color: red }, { id: e9o7gr72lyo8bpwmzs3hjjjh0, name: "Data engineer", color: blue }, { id: d8s2jkrc9hduhlgjpzpy0esi1, name: "Ontologist", color: purple }, { id: 80310n2nm9n7wqcjhr7atq7vh, name: "Front-end developer", color: green }] }
+  - { id: 1y7rmhm160jwfkcw5jarvw8fx, name: "Works on", type: multipleSelection, options: [{ id: 226xb2inb3vsvxmzlzu3czhk7, name: "Ingestion", color: blue }, { id: d8s2jkrc9hduhlgjpzpy0esi1, name: "Ontology", color: purple }, { id: 6w6kb8mkg7qq6oxun16exbsox, name: "AI", color: orange }, { id: d69pz9kihjfp1nuim2stsoryq, name: "Data analysis", color: teal }, { id: 0w434qqoaej45lby3r5yg83go, name: "Portal", color: green }, { id: e70pmngslb28mn0em3bkts1f6, name: "Delivery" }, { id: 1v65p3hmul2yxqode06k6a2bv, name: "Quality", color: red }] }
   - { id: 273rspm184g5joz8souyqc1wv, name: "With the team since", type: date }
   - { id: 6ehyvb9vdr69s262qq9qz2nl6, name: "Knows best", type: relation, target: project, limit: one }
 views:

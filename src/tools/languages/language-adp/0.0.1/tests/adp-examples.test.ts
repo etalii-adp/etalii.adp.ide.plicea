@@ -60,10 +60,10 @@ test('what is wrong in an .adp is found where it is', async () => {
   assert.deepEqual(await findingsOf('plan.adp', TIMELINE), []);
   /* an id of another shape is no finding, as Plicea takes any id */
   assert.deepEqual(await findingsOf('plan.adp', TIMELINE.replace('254ll6xynbjob57rdy600pnw4', 'short')), []);
-  const found = (await findingsOf('plan.adp', `${TIMELINE.replace('plan.tml', 'plan.txt')}colourful: true\n`)) ?? [];
+  const found = (await findingsOf('plan.adp', `${TIMELINE.replace('plan.tml', 'plan.txt')}colorful: true\n`)) ?? [];
   const at = (line: number) => found.filter(one => one.range.start.line === line).map(one => one.message);
   assert.equal(at(3).length, 1, JSON.stringify(found));
-  assert.match(at(4).join(' '), /colourful/);
+  assert.match(at(4).join(' '), /colorful/);
   /* a key that is missing, and a value of the wrong type */
   const lacking = (await findingsOf('plan.adp', 'id: a\nkind: adp/knowledge-timeline@0.0.1\nname: 3\n')) ?? [];
   assert.ok(lacking.length >= 1, JSON.stringify(lacking));

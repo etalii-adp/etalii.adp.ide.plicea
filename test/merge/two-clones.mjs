@@ -181,7 +181,7 @@ const does = {
       note,
       by: who,
       at: `2026-12-01T20:${String(round).padStart(2, '0')}:00Z`,
-      colour: 'yellow',
+      color: 'yellow',
       box: { x: 0, y: 0, width: 240, height: 120 },
       text,
     });
@@ -247,7 +247,7 @@ const tabled = {
       name: `Of ${who} ${round}`,
       type: 'selection',
       options: [
-        { id: 'high', name: 'High', colour: 'red' },
+        { id: 'high', name: 'High', color: 'red' },
         { id: 'low', name: 'Low' },
       ],
     });
@@ -339,7 +339,7 @@ const drawn = {
       width: 98.4 + round,
       height: 9.2,
       pen: who === 'one' ? 'marker' : 'brush',
-      colour: who === 'one' ? 'yellow' : '#ff00aa',
+      color: who === 'one' ? 'yellow' : '#ff00aa',
       points,
       ...(who === 'one' ? {} : { widths: [0.5, 1, 1.6, 0.4] }),
     });
@@ -813,7 +813,7 @@ if (union) {
   must(clones.two, 'pull', '--quiet', '--ff-only', origin, 'main');
   const changes = {
     one: object => (object.id === on.id ? { ...object, x: on.x + 300, y: on.y + 40 } : object),
-    two: object => (object.id === LINE ? { ...object, colour: 'red' } : object),
+    two: object => (object.id === LINE ? { ...object, color: 'red' } : object),
   };
   for (const who of ['one', 'two']) {
     const kept = readDrawing(clones[who]);
@@ -844,7 +844,7 @@ if (union) {
     if (shape?.x !== on.x + 300 || shape?.y !== on.y + 40) {
       said.push('the shape is not where it was moved to');
     }
-    if (line?.colour !== 'red') {
+    if (line?.color !== 'red') {
       said.push('the line does not have its color');
     }
     if (line?.from.object !== on.id || line?.from.anchor !== 'right') {

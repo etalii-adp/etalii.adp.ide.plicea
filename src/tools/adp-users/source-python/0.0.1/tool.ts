@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['python'],
   label: 'Python file',
   icon: 'filecode',
-  colour: 'blue',
+  color: 'blue',
   stored: '.py',
   tool: 'code',
   word: 'Editor',

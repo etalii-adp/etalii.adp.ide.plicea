@@ -102,9 +102,9 @@ export function findingsOf(read: unknown): Finding[] {
     ...(Object.hasOwn(PURPOSES, doc.purpose)
       ? []
       : [`"${doc.purpose}" is no purpose a tool is listed under, which are ${oneOf(Object.keys(PURPOSES))}.`]),
-    ...(COLORS.some(one => one === doc.colour)
+    ...(COLORS.some(one => one === doc.color)
       ? []
-      : [`"${doc.colour}" is no color of an icon, which are ${oneOf(COLORS)}.`]),
+      : [`"${doc.color}" is no color of an icon, which are ${oneOf(COLORS)}.`]),
     ...(doc.runsOn.length ? [] : [`It does not say where it runs: ${oneOf(PLACES)}, or both.`]),
     ...appliesFindings(doc),
     ...needFindings(doc),

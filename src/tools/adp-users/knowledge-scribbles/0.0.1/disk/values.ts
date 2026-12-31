@@ -46,7 +46,7 @@ export const DEFAULTS = {
   pen: 'pen',
   dash: 'solid',
   size: 2,
-  colour: 'ink',
+  color: 'ink',
   fill: 'none',
   route: 'straight',
   end: 'none',

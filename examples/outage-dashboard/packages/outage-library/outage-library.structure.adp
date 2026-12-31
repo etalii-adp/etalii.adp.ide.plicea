@@ -2,7 +2,7 @@ id: egpn3i92p14lb0naojceo13ck
 name: "Structure"
 kind: adp/code-nodejs-project-structure@0.0.1
 elements:
-  - { id: 8tmpxdj2dkagye3gz7h4evgdd, x: 0, y: 0, is: note, text: "# From outage to notice\nThe **control room** judges every outage with a rule, and tells its listeners of those that are more than minor.", colour: yellow, width: 280, height: 150 }
+  - { id: 8tmpxdj2dkagye3gz7h4evgdd, x: 0, y: 0, is: note, text: "# From outage to notice\nThe **control room** judges every outage with a rule, and tells its listeners of those that are more than minor.", color: yellow, width: 280, height: 150 }
   - { id: 4pz5mdqfkw73vd035v8zrdjyw, x: 0, y: 230, is: type, type: Outage, form: interface, file: src/outage.ts, width: 200, height: 179 }
   - { id: aghp005ngjd9fiwpx6eipgs1a, x: 360, y: 250, is: type, type: ControlRoom, form: class, file: src/notices/control-room.ts, width: 200, height: 94 }
   - { id: bbwl10qso4p8pcl4zbxicrvvs, x: 645, y: 235, is: figure, figure: pattern/strategy, label: Strategy, width: 150, height: 110 }
@@ -31,7 +31,7 @@ elements:
   - { id: 8nt4wwsji8sghey82gkv3deuo, x: 385, y: 860, is: figure, figure: flowchart/decision, label: "More than minor?", width: 120, height: 90 }
   - { id: apgy8wvgkj9y65havy1gc5wg5, x: 585, y: 870, is: figure, figure: flowchart/process, label: "Tell the listeners", width: 120, height: 70 }
   - { id: brrf4um3tj2750zx99ae1h0py, x: 785, y: 880, is: figure, figure: flowchart/terminator, label: Done, width: 120, height: 50 }
-  - { id: 4g52i2ls4blm64uqtre4seyhw, x: -300, y: 850, is: note, text: "What `report()` does with an outage, step by step.", colour: blue, width: 230, height: 110 }
+  - { id: 4g52i2ls4blm64uqtre4seyhw, x: -300, y: 850, is: note, text: "What `report()` does with an outage, step by step.", color: blue, width: 230, height: 110 }
 relations:
   - { id: ashmn7ybmn7slacptxmrhitiz, from: aghp005ngjd9fiwpx6eipgs1a, to: 4pz5mdqfkw73vd035v8zrdjyw, label: takes }
   - { id: bbg7y0z1yrqj867a87fj3ltx0, from: aghp005ngjd9fiwpx6eipgs1a, to: bbwl10qso4p8pcl4zbxicrvvs, fromAnchor: right, toAnchor: left, label: context }

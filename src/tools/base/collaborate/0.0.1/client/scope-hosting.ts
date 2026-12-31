@@ -28,7 +28,7 @@ export class ScopeHosting extends ScopeFiles {
       name: item.name,
       kind: item.kind,
       ...(item.icon ? { icon: item.icon } : {}),
-      ...(item.colour ? { colour: item.colour } : {}),
+      ...(item.color ? { color: item.color } : {}),
       ...(opens && item.tools?.length ? { tools: [...item.tools] } : {}),
       open: opens,
     });

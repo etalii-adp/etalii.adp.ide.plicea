@@ -3,8 +3,8 @@ name: "Technicians"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 6uw8f4o5a6115q2b8igx60u66, name: "Name", type: text, title: true }
-  - { id: 0abx1sc3nh0dtlg794db5z6qs, name: "Crew", type: selection, options: [{ id: a4zjvl56tc41vexp2qpkg2h40, name: "North", colour: blue }, { id: a264czy1z764ynr96kro2a2q7, name: "East", colour: teal }, { id: 9r6kdxwy8j6ix0jcbd1o5n1lb, name: "South", colour: orange }, { id: 4dc1anva1yawek9vkvil0t6h8, name: "Planning", colour: purple }] }
-  - { id: 0wpu9alrgcdds262vssprtifl, name: "Can do", type: multipleSelection, options: [{ id: ddveny342nmi4gll6cqq01l4a, name: "meters", colour: blue }, { id: 8vqj6dqgf5prczdoyprqbmb7f, name: "cables", colour: orange }, { id: 2zpos3904eei4vdayzjl15sip, name: "transformers", colour: red }, { id: cuabif4ad5ifg4u0lo6mxialo, name: "connections", colour: green }] }
+  - { id: 0abx1sc3nh0dtlg794db5z6qs, name: "Crew", type: selection, options: [{ id: a4zjvl56tc41vexp2qpkg2h40, name: "North", color: blue }, { id: a264czy1z764ynr96kro2a2q7, name: "East", color: teal }, { id: 9r6kdxwy8j6ix0jcbd1o5n1lb, name: "South", color: orange }, { id: 4dc1anva1yawek9vkvil0t6h8, name: "Planning", color: purple }] }
+  - { id: 0wpu9alrgcdds262vssprtifl, name: "Can do", type: multipleSelection, options: [{ id: ddveny342nmi4gll6cqq01l4a, name: "meters", color: blue }, { id: 8vqj6dqgf5prczdoyprqbmb7f, name: "cables", color: orange }, { id: 2zpos3904eei4vdayzjl15sip, name: "transformers", color: red }, { id: cuabif4ad5ifg4u0lo6mxialo, name: "connections", color: green }] }
   - { id: 7g62r3xzbj12bwp1957qevtls, name: "Visits a day", type: number }
   - { id: e48m5lf1715a4k758pcw471cn, name: "In the pilot", type: checkbox }
   - { id: 0ygou7fjbcnqk0r56jknqdtyn, name: "Starts at", type: text }

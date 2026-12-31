@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['scribbles'],
   label: 'Scribbles',
   icon: 'brush',
-  colour: 'orange',
+  color: 'orange',
   stored: '.adp',
   tool: 'knowledge-scribbles',
   word: 'Diagram',

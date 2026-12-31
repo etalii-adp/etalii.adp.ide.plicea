@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['graphquery'],
   label: 'Graph query',
   icon: 'search',
-  colour: 'purple',
+  color: 'purple',
   stored: '.gql',
   tool: 'data-graph-query',
   word: 'Editor',

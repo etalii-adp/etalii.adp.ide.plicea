@@ -5,8 +5,8 @@ import type { Look } from './shapes';
 import { ref, tidy, word, type Ref } from '../schema/values';
 
 /** A new style of a surface, which says one color and how much light it lets through. */
-export function styleOf(model: Model, { colour, clear }: Look, name: string | null = null): Ref {
-  const [red, green, blue] = colour.map(one => tidy(Math.round(one * 1000) / 1000));
+export function styleOf(model: Model, { color, clear }: Look, name: string | null = null): Ref {
+  const [red, green, blue] = color.map(one => tidy(Math.round(one * 1000) / 1000));
   const style = model.create('IfcSurfaceStyle', {
     Name: name,
     Side: word('BOTH'),

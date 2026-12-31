@@ -31,7 +31,7 @@ export interface RefRow {
 /* a label on a commit: a branch or a tag that is at it */
 export interface RefLabel {
   name: string;
-  colour: string;
+  color: string;
   head: boolean;
 }
 
@@ -45,13 +45,13 @@ export interface LogRow {
   selected: boolean;
   /* the repository it is of, where the log has the commits of several: its name, its color, and whether the name
      shows beside the stripe in that color, in a column as wide as the longest of the names, in letters */
-  root?: { name: string; colour: string; named: boolean; letters: number };
+  root?: { name: string; color: string; named: boolean; letters: number };
 }
 
 /* the graph beside the log: a line from a commit to each of its parents, and a dot per commit */
 export interface Graph {
-  lines: ReadonlyArray<{ d: string; colour: string }>;
-  dots: ReadonlyArray<{ x: number; y: number; colour: string }>;
+  lines: ReadonlyArray<{ d: string; color: string }>;
+  dots: ReadonlyArray<{ x: number; y: number; color: string }>;
   width: number;
   height: number;
 }

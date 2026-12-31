@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['mobileapp'],
   label: 'Mobile app',
   icon: 'phone',
-  colour: 'teal',
+  color: 'teal',
   takes: ['structure-group', 'web-page', 'component-web', 'component-typescript', 'web-theme'],
   holdsFiles: true,
   holdsGroups: true,

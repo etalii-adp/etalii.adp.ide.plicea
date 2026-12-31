@@ -48,7 +48,7 @@ const FOLLOWS_NOTHING = ['Live outage map'];
 const SOON = 2000;
 
 /* an item as it is compared: how deep it is, its name, its kind, and its icon in its color */
-const line = (item, kind) => `${item.depth} ${item.name} | ${kind} | ${item.colour} ${item.icon}`;
+const line = (item, kind) => `${item.depth} ${item.name} | ${kind} | ${item.color} ${item.icon}`;
 
 /* a program of its own with a clone of the example open in the IDE */
 async function atlas(another, errors, person = {}) {

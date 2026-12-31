@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['wardley'],
   label: 'Wardley map',
   icon: 'wardley',
-  colour: 'green',
+  color: 'green',
   stored: '.owm',
   tool: 'knowledge-wardley-map',
   word: 'Diagram',

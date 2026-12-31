@@ -3,7 +3,7 @@ name: "Stakeholders"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: cnrgu85pczg5a13409mnvffrt, name: "Name", type: text, title: true }
-  - { id: 00oq133tcroznmh7da920tun1, name: "Role", type: selection, options: [{ id: 6ysor5upc7vk00e3ni8825ter, name: "Decides", colour: red }, { id: aq6spxvm3feyg9cx6f1oedohm, name: "Builds", colour: blue }, { id: 1chhvffrheb10al0h97mb5wdo, name: "Is asked" }] }
+  - { id: 00oq133tcroznmh7da920tun1, name: "Role", type: selection, options: [{ id: 6ysor5upc7vk00e3ni8825ter, name: "Decides", color: red }, { id: aq6spxvm3feyg9cx6f1oedohm, name: "Builds", color: blue }, { id: 1chhvffrheb10al0h97mb5wdo, name: "Is asked" }] }
   - { id: 4p44cj2t6p7jl9ig2o7qx30ch, name: "Wants", type: text }
   - { id: 307bcd1l3v3gpfjilju6jmjj3, name: "Their part in", type: relation, target: project, limit: one }
 views:

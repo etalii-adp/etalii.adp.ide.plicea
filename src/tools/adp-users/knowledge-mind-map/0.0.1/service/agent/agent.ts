@@ -12,7 +12,7 @@ import {
   everyNode,
   modeOf,
   nodeNamed,
-  noteColour,
+  noteColor,
   noteNamed,
   noteSize,
   noteText,
@@ -44,6 +44,7 @@ import {
 import { hierarchyText } from '../../format/hierarchy-text';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
+import { spelledNow } from '../../../../../../core/platform/texts/former-keys';
 
 const reading: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
@@ -68,7 +69,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
       text: { type: 'string', description: 'What it says now.' },
       note: { type: 'string', description: 'Its note; "" takes it away.' },
       link: { type: 'string', description: 'Its link; "" takes it away.' },
-      colour: COLOR,
+      color: COLOR,
       mode: MODE,
       folded: { type: 'boolean', description: 'Whether its branches are hidden; only a node that has branches folds.' },
     },
@@ -196,7 +197,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
     'Adds a note to the map, as a note on a canvas: a text in Markdown (**bold**, *italic*, - bullets, - [ ] checkboxes) in a box of its own beside the nodes, in a color. It belongs to no node.',
     {
       text: { type: 'string', description: 'What the note says, in Markdown.' },
-      colour: NOTE_COLOR,
+      color: NOTE_COLOR,
       x: PLACE('x'),
       y: PLACE('y'),
       width: SIZE('width'),
@@ -215,7 +216,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
         { x, y },
         {
           text: said,
-          colour: noteColour(args) ?? NOTE_COLORS[0],
+          color: noteColor(args) ?? NOTE_COLORS[0],
           author: 'Agent',
           ...(noteSize(args, 'width') !== undefined ? { width: noteSize(args, 'width') } : {}),
           ...(noteSize(args, 'height') !== undefined ? { height: noteSize(args, 'height') } : {}),
@@ -224,7 +225,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
       const note = present(noteOf(doc, id), 'noteOf(doc, id)');
       return {
         document: doc,
-        said: `Added a ${note.colour} note (id ${id}) at ${note.x}, ${note.y}, ${note.width} × ${note.height}.`,
+        said: `Added a ${note.color} note (id ${id}) at ${note.x}, ${note.y}, ${note.width} × ${note.height}.`,
         label: 'Add a note',
       };
     },
@@ -235,7 +236,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
     {
       note: NOTE,
       text: { type: 'string', description: 'What it says now, in Markdown.' },
-      colour: NOTE_COLOR,
+      color: NOTE_COLOR,
       x: PLACE('x'),
       y: PLACE('y'),
       width: SIZE('width'),
@@ -247,7 +248,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
       const id = noteNamed(doc, args);
       const what = {
         text: noteText(args),
-        colour: noteColour(args),
+        color: noteColor(args),
         x: pixels(args, 'x'),
         y: pixels(args, 'y'),
         width: noteSize(args, 'width'),
@@ -287,7 +288,7 @@ export const agent: AgentForm<Doc> = {
   about:
     "A mind map collects ideas around one central topic: every other node is under one node, the central topic or another, as a tree; a node says a few words, and may have a note, a link and a color of its own (otherwise it has the color of its branch). A node shows its text in a text mode, its own or the map's: compact, expanded or multiline. Beside its nodes a map has notes, as a canvas has: texts in Markdown in boxes of their own, placed from the middle of the central topic. The branches of the central topic are drawn half to its right and half to its left; a node may be folded, its branches hidden. Read a map before you change it. Name a node by its id where you can. Moving a node takes everything under it along.",
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { root: { text: 'Central topic' } };
+    const doc: unknown = source.trim() ? spelledNow(JSON.parse(source)) : { root: { text: 'Central topic' } };
     if (!isDocument(doc)) {
       throw new Error('A mind map has a central topic.');
     }

@@ -148,7 +148,7 @@ export interface ChartPaths {
   readonly series: string;
   readonly plot: string;
   /* where the colors of the series stand, and the attributes of the order and the way it lies */
-  readonly colours: string;
+  readonly colors: string;
   readonly colorOrder: string;
   readonly acrossTitle: string;
   readonly upTitle: string;
@@ -177,7 +177,7 @@ export function chartPaths(element: XmlElement, type = chartTypeOf(element)): Ch
       run: at('dataset/datasetRun'),
       series: form.series ? 'series' : '',
       plot,
-      colours: plot,
+      colors: plot,
       colorOrder: 'order',
       acrossTitle: `${plot}/${inSeven(across)}LabelExpression`,
       upTitle: `${plot}/${inSeven(up)}LabelExpression`,
@@ -199,7 +199,7 @@ export function chartPaths(element: XmlElement, type = chartTypeOf(element)): Ch
     run: `${data}/dataset/datasetRun`,
     series: form.series,
     plot,
-    colours: `${plot}/plot`,
+    colors: `${plot}/plot`,
     colorOrder: 'seriesOrder',
     acrossTitle: `${plot}/${across}LabelExpression`,
     upTitle: `${plot}/${up}LabelExpression`,

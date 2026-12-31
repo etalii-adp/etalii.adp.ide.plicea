@@ -25,7 +25,7 @@ export interface DrawnNvgMap {
   zoomTo: Dispatch<StateUpdater<number | undefined>>;
   features: GeoFeature[];
   looked: string;
-  colour: string;
+  color: string;
   base: BaseLayer;
   chooseBase: ((x: number, y: number) => void) | undefined;
   picked: string;
@@ -43,7 +43,7 @@ export interface DrawnNvgMap {
 export function useNvgMap({
   document,
   size,
-  colour,
+  color,
   base,
   chooseBase,
   picked,
@@ -59,7 +59,7 @@ export function useNvgMap({
   document: NvgDocument;
   /* how large its symbols are drawn, in pixels (layers.ts, sizeSymbols): drawn again when it changes */
   size: number;
-  colour: string;
+  color: string;
   base: BaseLayer;
   /* opens the menu of the base layers beside the zoom, at a point of the page */
   chooseBase?: (x: number, y: number) => void;
@@ -105,7 +105,7 @@ export function useNvgMap({
     zoomTo,
     features,
     looked,
-    colour,
+    color,
     base,
     chooseBase,
     picked,

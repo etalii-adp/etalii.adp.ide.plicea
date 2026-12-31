@@ -118,7 +118,7 @@ const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; 
         >
           {on.looking(item).map(one => (
             <span key={one.id} class={'co-here-one' + (one.away ? ' away' : '')} title={`${one.name} looks here`}>
-              <Figure figure={one.figure} colour={one.colour} size={16} />
+              <Figure figure={one.figure} color={one.color} size={16} />
             </span>
           ))}
         </span>

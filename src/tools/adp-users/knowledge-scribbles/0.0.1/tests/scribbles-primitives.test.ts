@@ -510,9 +510,9 @@ test('a primitive that no file of the tool names, described here and handed to t
     const small = shape(addShape(EMPTY, NAME, [200, 200], 2).doc);
     assert.deepEqual([small.width, small.height], [40, 60]);
     /* colored, and drawn: its forms at its size, the outline with its fill and the stick with none */
-    const looked = setLook(doc, ids, { fill: 'teal', colour: 'purple', size: 4, dash: 'dashed' });
+    const looked = setLook(doc, ids, { fill: 'teal', color: 'purple', size: 4, dash: 'dashed' });
     assert.deepEqual(shapeLook(shape(looked)), {
-      colour: 'var(--purple)',
+      color: 'var(--purple)',
       width: 4,
       dashes: present(
         shapeLook({ ...shape(looked), primitive: 'basic/rectangle' }),

@@ -74,7 +74,7 @@ export const viewWith =
       [
         {
           title: 'Attributes',
-          entries: types.map(type => ({ id: type, label: type, colour: 'yellow', square: true })),
+          entries: types.map(type => ({ id: type, label: type, color: 'yellow', square: true })),
         },
       ],
       entry => add(entry),

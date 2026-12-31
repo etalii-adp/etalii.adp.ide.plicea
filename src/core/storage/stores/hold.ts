@@ -3,6 +3,7 @@ import type { TextForm } from '../../platform/disk';
 import { type AdpDocument, type DocumentIdentity, readDocument } from '../../loader/documents';
 import type { FileState } from '../views/git';
 import { log } from '../../log';
+import { spelledNow } from '../../platform/texts/former-keys';
 
 /* How the text of a document is what its tool reads: JSON, the text itself, or the file of a document that is an .adp
    of its own (project-format.md, section 11), whose first lines say what the item is and are not the tool's. */
@@ -32,7 +33,7 @@ export const hold = (doc: { revision: number; text: string } & Partial<FileState
   let identity: DocumentIdentity | undefined;
   if (form === 'json' && doc.text) {
     try {
-      parsed = JSON.parse(doc.text);
+      parsed = spelledNow(JSON.parse(doc.text));
     } catch (error) {
       /* not a document a tool can read: it shows as empty */
       log.debug('storage/stores/content', 'An error was let go', error);

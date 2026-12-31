@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['graphview'],
   label: 'Graph view',
   icon: 'share',
-  colour: 'purple',
+  color: 'purple',
   stored: '.gview',
   tool: 'data-graph-view',
   word: 'Diagram',

@@ -5,7 +5,7 @@ import type { Three, ThreeKit } from '../../../../libraries/library-scene/0.0.1/
 import { TALL, WIDTH } from '../document';
 import type { Base } from '../model/base';
 import type { Spot } from '../model/shapes';
-import { BLOCK, FLATS, RAILS, type Rgb, ROADS, TARMAC } from './colours';
+import { BLOCK, FLATS, RAILS, type Rgb, ROADS, TARMAC } from './colors';
 
 /** How much higher a building is drawn than it is, so that a town shows from afar. */
 const STANDS = 1.5;
@@ -17,10 +17,10 @@ const chance = (x: number, y: number): number => {
   return wild - Math.floor(wild);
 };
 /* a color as a mesh keeps it for each point */
-const shade = (colour: Rgb): [number, number, number] => [
-  (colour[0] / 255) ** 2.2,
-  (colour[1] / 255) ** 2.2,
-  (colour[2] / 255) ** 2.2,
+const shade = (color: Rgb): [number, number, number] => [
+  (color[0] / 255) ** 2.2,
+  (color[1] / 255) ** 2.2,
+  (color[2] / 255) ** 2.2,
 ];
 /* what is drawn of one kind: where each of its points is on the sketch, and how far above the ground */
 interface Drawn {
@@ -103,7 +103,7 @@ export class BaseLayer {
     }
     return ring.length < 3 ? [] : THREE.ShapeUtils.triangulateShape(ring, []);
   }
-  private flats(rings: readonly number[][], colour: Rgb, up: number, order: number): void {
+  private flats(rings: readonly number[][], color: Rgb, up: number, order: number): void {
     const { THREE } = this.kit;
     const [positions, on, above]: [number[], number[], number[]] = [[], [], []];
     for (const points of rings) {
@@ -117,7 +117,7 @@ export class BaseLayer {
       }
     }
     const look = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(colour[0] / 255, colour[1] / 255, colour[2] / 255),
+      color: new THREE.Color(color[0] / 255, color[1] / 255, color[2] / 255),
       side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -order,
@@ -128,7 +128,7 @@ export class BaseLayer {
     this.made.push(look);
     this.group.add(flat);
   }
-  private lines(lines: ReadonlyArray<{ readonly points: number[] }>, colour: Rgb, up: number): void {
+  private lines(lines: ReadonlyArray<{ readonly points: number[] }>, color: Rgb, up: number): void {
     const { THREE } = this.kit;
     const [positions, on, above]: [number[], number[], number[]] = [[], [], []];
     for (const { points } of lines) {
@@ -142,7 +142,7 @@ export class BaseLayer {
       }
     }
     const look = new THREE.LineBasicMaterial({
-      color: new THREE.Color(colour[0] / 255, colour[1] / 255, colour[2] / 255),
+      color: new THREE.Color(color[0] / 255, color[1] / 255, color[2] / 255),
     });
     const drawn = new THREE.LineSegments(this.keep(positions, on, above), look);
     drawn.renderOrder = 6;
@@ -150,7 +150,7 @@ export class BaseLayer {
     this.group.add(drawn);
   }
   /* a road as a band as wide as it is, which is what shows from close by; the lines show it from afar */
-  private bands(roads: ReadonlyArray<{ readonly points: number[] }>, colour: Rgb, half: number, up: number): void {
+  private bands(roads: ReadonlyArray<{ readonly points: number[] }>, color: Rgb, half: number, up: number): void {
     const { THREE } = this.kit;
     const [positions, on, above]: [number[], number[], number[]] = [[], [], []];
     const put = (x: number, y: number): void => {
@@ -176,7 +176,7 @@ export class BaseLayer {
       }
     }
     const look = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(colour[0] / 255, colour[1] / 255, colour[2] / 255),
+      color: new THREE.Color(color[0] / 255, color[1] / 255, color[2] / 255),
       side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -5,
@@ -223,14 +223,14 @@ export class BaseLayer {
   /* every building as a block: its roof, and a wall with windows for each side */
   private blocks(base: Base, unit: number): void {
     const { THREE } = this.kit;
-    const [positions, on, above, colours, places]: [number[], number[], number[], number[], number[]] = [
+    const [positions, on, above, colors, places]: [number[], number[], number[], number[], number[]] = [
       [],
       [],
       [],
       [],
       [],
     ];
-    const [tops, topOn, topAbove, topColours]: [number[], number[], number[], number[]] = [[], [], [], []];
+    const [tops, topOn, topAbove, topColors]: [number[], number[], number[], number[]] = [[], [], [], []];
     const towns = base.named.filter(one => one.kind === 'town').map(one => one.at);
     for (const { points, floors } of base.blocks) {
       const count = points.length / 2;
@@ -251,7 +251,7 @@ export class BaseLayer {
           tops.push(nth(points, corner * 2) - WIDTH / 2, high, nth(points, corner * 2 + 1) - TALL / 2);
           topOn.push(mx, my);
           topAbove.push(high);
-          topColours.push(...shade(roof));
+          topColors.push(...shade(roof));
         }
       }
       let along = wild * 8;
@@ -274,16 +274,16 @@ export class BaseLayer {
           positions.push(x - WIDTH / 2, up, y - TALL / 2);
           on.push(mx, my);
           above.push(up);
-          colours.push(lit, lit, lit);
+          colors.push(lit, lit, lit);
           places.push(u, v);
         }
       }
     }
     const walls = this.keep(positions, on, above);
-    walls.setAttribute('color', new THREE.BufferAttribute(new Float32Array(colours), 3));
+    walls.setAttribute('color', new THREE.BufferAttribute(new Float32Array(colors), 3));
     walls.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(places), 2));
     const roofs = this.keep(tops, topOn, topAbove);
-    roofs.setAttribute('color', new THREE.BufferAttribute(new Float32Array(topColours), 3));
+    roofs.setAttribute('color', new THREE.BufferAttribute(new Float32Array(topColors), 3));
     for (const [shape, look] of [
       [walls, new THREE.MeshBasicMaterial({ vertexColors: true, map: this.windows(), side: THREE.DoubleSide })],
       [roofs, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })],

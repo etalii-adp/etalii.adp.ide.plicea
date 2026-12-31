@@ -53,7 +53,7 @@ export const position = (args: Args): number | undefined => {
 };
 /* a color a node can have: one of the palette, or a value as #rrggbb; '' takes the node's own color away */
 export const colorOf = (args: Args): string | undefined => {
-  const value = args.colour;
+  const value = args.color;
   if (value === undefined || value === null) {
     return undefined;
   }
@@ -98,8 +98,8 @@ export const noteSize = (args: Args, name: 'width' | 'height'): number | undefin
   return value;
 };
 /* the color of a note, where one was given */
-export const noteColour = (args: Args): string | undefined => {
-  const value = args.colour;
+export const noteColor = (args: Args): string | undefined => {
+  const value = args.color;
   if (value === undefined || value === null) {
     return undefined;
   }
@@ -185,7 +185,7 @@ export function describe(doc: Doc): string {
     const depth = path.split('.').length - 2;
     const bits = [
       node.id ? `id ${node.id}` : '',
-      node.colour ? `color ${node.colour}` : '',
+      node.color ? `color ${node.color}` : '',
       node.folded ? 'folded' : '',
       node.mode ? `text mode ${node.mode}` : '',
       node.note ? `note: ${JSON.stringify(node.note)}` : '',
@@ -201,7 +201,7 @@ export function describe(doc: Doc): string {
       `Notes on the map (${notes.length}), each placed by its top left corner, in pixels from the middle of the central topic (x to the right, y down):`,
       ...notes.map(
         note =>
-          `- id ${note.id}, ${note.colour}, at ${note.x}, ${note.y}, ${note.width} × ${note.height}${note.author ? `, added by ${note.author}` : ''}: ${JSON.stringify(note.text)}`,
+          `- id ${note.id}, ${note.color}, at ${note.x}, ${note.y}, ${note.width} × ${note.height}${note.author ? `, added by ${note.author}` : ''}: ${JSON.stringify(note.text)}`,
       ),
     );
   }

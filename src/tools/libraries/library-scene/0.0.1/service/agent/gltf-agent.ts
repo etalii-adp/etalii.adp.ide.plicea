@@ -45,7 +45,7 @@ function gltfFunctions(glb: boolean): ReadonlyArray<AgentFunction<Model>> {
     return { ...(translation ? { translation } : {}), ...(rotation ? { rotation } : {}), ...(scale ? { scale } : {}) };
   };
   const LOOKS = {
-    base_colour: {
+    base_color: {
       type: 'array',
       items: { type: 'number', minimum: 0, maximum: 1 },
       minItems: 4,
@@ -69,7 +69,7 @@ function gltfFunctions(glb: boolean): ReadonlyArray<AgentFunction<Model>> {
     double_sided: { type: 'boolean', description: 'Whether both sides of its faces show.' },
   } satisfies Readonly<Record<string, AgentParameter>>;
   const lookOf = (args: Args) => {
-    const baseColor = sharesArg(args, 'base_colour', 4);
+    const baseColor = sharesArg(args, 'base_color', 4);
     const emissive = sharesArg(args, 'emissive', 3);
     const metallic = numberArg(args, 'metallic');
     const roughness = numberArg(args, 'roughness');
@@ -256,7 +256,7 @@ function gltfFunctions(glb: boolean): ReadonlyArray<AgentFunction<Model>> {
           type: 'string',
           enum: [...PICTURES],
           description:
-            'What the picture is for: colour (base color), roughness (metallic and roughness), bumps (a normal map), shadows (occlusion) or glow (emissive).',
+            'What the picture is for: color (base color), roughness (metallic and roughness), bumps (a normal map), shadows (occlusion) or glow (emissive).',
         },
         file: {
           type: 'string',

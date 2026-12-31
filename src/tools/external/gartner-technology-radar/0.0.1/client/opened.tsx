@@ -41,9 +41,9 @@ export const HypeCycle = (props: Shown<HypeCycleDocument> & { together?: Togethe
         <Side>
           <span class="km-legend hide-s">
             Plateau in
-            {PLATEAUS.map(([plateau, colour]) => (
+            {PLATEAUS.map(([plateau, color]) => (
               <span>
-                <i class={'km-dot c-' + colour}></i>
+                <i class={'km-dot c-' + color}></i>
                 {plateau}
               </span>
             ))}
@@ -74,7 +74,7 @@ export const HypeCycle = (props: Shown<HypeCycleDocument> & { together?: Togethe
         </span>
       ))}
       {doc.trends.map((trend, i) => {
-        const colour = PLATEAUS.find(plateau => plateau[0] === trend.plateau)?.[1] ?? 'muted';
+        const color = PLATEAUS.find(plateau => plateau[0] === trend.plateau)?.[1] ?? 'muted';
         /* Up the peak and up the slope a name goes to the left of its trend, where the curve is under it; a name
                  that has no room there goes under the curve. Down the peak it goes to the right. */
         const room = x(trend.at) - 16 - (trend.link ? 24 : 0);
@@ -102,7 +102,7 @@ export const HypeCycle = (props: Shown<HypeCycleDocument> & { together?: Togethe
             data-item={trend.id}
             onPointerDown={selecting.press(String(i))}
           >
-            <i class={'km-dot c-' + colour}></i>
+            <i class={'km-dot c-' + color}></i>
             {renaming === String(i) ? (
               <NameField
                 naming={diagram}

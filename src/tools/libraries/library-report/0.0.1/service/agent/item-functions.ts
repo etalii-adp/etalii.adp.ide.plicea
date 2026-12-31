@@ -52,7 +52,7 @@ export const itemFunctions = (agent: ReportRows): ReadonlyArray<AgentFunction<Do
         description: 'What to add; a line with a height of 0 goes across, with a width of 0 down.',
       },
       fill: agent.LOOK.fill,
-      line_colour: agent.LOOK.line_colour,
+      line_color: agent.LOOK.line_color,
       line_width: agent.LOOK.line_width,
       ...PLACE,
     },

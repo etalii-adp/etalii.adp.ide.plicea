@@ -60,7 +60,7 @@ test('the graph has a dot a commit and a line to each parent, in the lane the li
     ],
   );
   assert.deepEqual(
-    graph.lines.map(line => line.colour),
+    graph.lines.map(line => line.color),
     ['var(--blue)', 'var(--green)', 'var(--green)', 'var(--blue)'],
   );
   /* the lane the storage names for a line is the one it runs in, and makes the graph as wide as it needs */
@@ -96,9 +96,9 @@ test('the labels of a commit are the branches and tags at it in its repository, 
     { root: 'link', refs: [ref('main', 'm', 'local')], head: 'v2' },
   ]);
   assert.deepEqual(labels.get(commitKey('', 'm')), [
-    { name: 'main', head: true, colour: 'green' },
-    { name: 'origin/main', head: false, colour: 'purple' },
+    { name: 'main', head: true, color: 'green' },
+    { name: 'origin/main', head: false, color: 'purple' },
   ]);
-  assert.deepEqual(labels.get(commitKey('', 'b')), [{ name: 'v1', head: false, colour: 'yellow' }]);
-  assert.deepEqual(labels.get(commitKey('link', 'm')), [{ name: 'main', head: false, colour: 'blue' }]);
+  assert.deepEqual(labels.get(commitKey('', 'b')), [{ name: 'v1', head: false, color: 'yellow' }]);
+  assert.deepEqual(labels.get(commitKey('link', 'm')), [{ name: 'main', head: false, color: 'blue' }]);
 });

@@ -59,7 +59,7 @@ export const DEFAULTS = {
   pen: 'pen',
   dash: 'solid',
   size: 2,
-  colour: 'ink',
+  color: 'ink',
   fill: 'none',
   route: 'straight',
   end: 'none',
@@ -92,14 +92,14 @@ export interface ScribblesWords {
   italic?: true;
   align?: ScribblesAlign;
   /* the color of a shape's and a line's own text; a label and a memo have it as their color */
-  textColour?: string;
+  textColor?: string;
 }
 export interface ScribblesStroke extends Placed, Boxed {
   type: 'stroke';
   pen?: ScribblesPen;
   dash?: ScribblesDash;
   size?: number;
-  colour?: string;
+  color?: string;
   /* x, y, x, y and so on, counted from the top left corner of the box */
   points: number[];
   /* for a brush: the width at each point, as a part of its size */
@@ -112,7 +112,7 @@ export interface ScribblesShape extends Placed, Boxed, ScribblesWords {
   fill?: string;
   size?: number;
   dash?: ScribblesDash;
-  colour?: string;
+  color?: string;
 }
 /* an end of a line: on an anchor point of a shape, with the place it last had, or loose at a place */
 export interface ScribblesEnd {
@@ -132,9 +132,9 @@ export interface ScribblesLine extends Placed, ScribblesWords {
   bend?: [number, number];
   size?: number | undefined;
   dash?: ScribblesDash | undefined;
-  colour?: string | undefined;
+  color?: string | undefined;
 }
-export interface ScribblesText extends Placed, Omit<ScribblesWords, 'textColour'> {
+export interface ScribblesText extends Placed, Omit<ScribblesWords, 'textColor'> {
   type: 'text';
   form?: ScribblesTextForm;
   x: number;
@@ -145,7 +145,7 @@ export interface ScribblesText extends Placed, Omit<ScribblesWords, 'textColour'
   rotation?: number;
   /* the background of a memo */
   fill?: string;
-  colour?: string;
+  color?: string;
   text: string;
 }
 export type ScribblesObject = ScribblesStroke | ScribblesShape | ScribblesLine | ScribblesText;

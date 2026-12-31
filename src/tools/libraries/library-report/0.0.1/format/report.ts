@@ -29,12 +29,12 @@ export interface Look {
   readonly bold?: boolean | string;
   readonly italic?: boolean | string;
   readonly underline?: boolean | string;
-  readonly colour?: string;
+  readonly color?: string;
   readonly fill?: string;
   readonly align?: string;
   readonly valign?: string;
   readonly format?: string;
-  readonly lineColour?: string;
+  readonly lineColor?: string;
   readonly lineWidth?: string;
 }
 export const LOOKS = [
@@ -43,12 +43,12 @@ export const LOOKS = [
   'bold',
   'italic',
   'underline',
-  'colour',
+  'color',
   'fill',
   'align',
   'valign',
   'format',
-  'lineColour',
+  'lineColor',
   'lineWidth',
 ] as const satisfies ReadonlyArray<keyof Look>;
 export type LookName = (typeof LOOKS)[number];
@@ -61,7 +61,7 @@ export interface SeriesSaid {
   readonly values: Readonly<Partial<Record<Slot, string>>>;
   /* a kind of its own, where a chart holds several together */
   readonly kind?: ChartKind;
-  readonly colour?: string;
+  readonly color?: string;
 }
 export interface ChartSaid {
   readonly kind: ChartKind;
@@ -197,7 +197,7 @@ export interface Dressed {
   readonly bold: boolean;
   readonly italic: boolean;
   readonly underline: boolean;
-  readonly colour: string;
+  readonly color: string;
   readonly fill?: string;
   readonly align: 'left' | 'center' | 'right';
   readonly valign: 'top' | 'middle' | 'bottom';
@@ -205,7 +205,7 @@ export interface Dressed {
   readonly pad: { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
   /* a line at each side that has one: its width and its color */
   readonly lines: Readonly<
-    Partial<Record<'left' | 'right' | 'top' | 'bottom', readonly [width: number, colour: string]>>
+    Partial<Record<'left' | 'right' | 'top' | 'bottom', readonly [width: number, color: string]>>
   >;
 }
 export interface Placed {

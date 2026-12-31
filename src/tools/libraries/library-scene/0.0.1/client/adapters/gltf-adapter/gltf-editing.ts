@@ -149,8 +149,8 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
       {
         title: 'Model',
         entries: [
-          { id: 'node', label: 'Node', icon: 'shape-box', colour: 'blue' },
-          { id: 'material', label: 'Material', icon: 'palette', colour: 'red' },
+          { id: 'node', label: 'Node', icon: 'shape-box', color: 'blue' },
+          { id: 'material', label: 'Material', icon: 'palette', color: 'red' },
         ],
       },
     ],

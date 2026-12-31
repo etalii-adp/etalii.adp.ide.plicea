@@ -21,12 +21,12 @@ const FORMATS: ReadonlyArray<readonly [Format, title: string, shows: () => strin
 ];
 
 /* colors are the colors a note can have, by name */
-export const StickyNote = (props: { view: StickyView; colours: readonly string[]; on: StickyActions }): VNode => {
-  const { field, head, view, colours, on } = useStickyNote(props);
+export const StickyNote = (props: { view: StickyView; colors: readonly string[]; on: StickyActions }): VNode => {
+  const { field, head, view, colors, on } = useStickyNote(props);
 
   return (
     <div
-      class={`note n-${view.colour}${view.selected ? ' on' : ''}${view.editing ? ' editing' : ''}${head ? ' of' : ''}`}
+      class={`note n-${view.color}${view.selected ? ' on' : ''}${view.editing ? ' editing' : ''}${head ? ' of' : ''}`}
       data-note={view.id}
       {...Object.fromEntries(Object.entries(view.data ?? {}).map(([name, value]) => [`data-${name}`, value]))}
       style={`left:${view.box.x}px;top:${view.box.y}px;width:${view.box.width}px;height:${view.box.height}px`}
@@ -66,16 +66,16 @@ export const StickyNote = (props: { view: StickyView; colours: readonly string[]
             </button>
           )}
           <span class="nsep"></span>
-          {colours.map(colour => (
+          {colors.map(color => (
             <button
-              class={`nsw n-${colour}${colour === view.colour ? ' on' : ''}`}
-              data-colour={colour}
-              title={capital(colour)}
-              aria-label={capital(colour)}
-              aria-pressed={colour === view.colour}
+              class={`nsw n-${color}${color === view.color ? ' on' : ''}`}
+              data-color={color}
+              title={capital(color)}
+              aria-label={capital(color)}
+              aria-pressed={color === view.color}
               onPointerDown={keepFocus}
               onClick={() => {
-                on.colour(view.id, colour);
+                on.color(view.id, color);
               }}
             ></button>
           ))}

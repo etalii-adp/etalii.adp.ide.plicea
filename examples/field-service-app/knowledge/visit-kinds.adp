@@ -5,9 +5,9 @@ properties:
   - { id: 7t368x6woaqav9og21tqrmd0w, name: "Name", type: text, title: true }
   - { id: 60yc70tq3m7eudt0gzlxsvsbr, name: "Steps", type: number }
   - { id: czdd6jiwkxff8qiqw7dj1sp1n, name: "Minutes planned", type: number }
-  - { id: bdpg1k69g9aq958clmtorlnqm, name: "Photos asked", type: multipleSelection, options: [{ id: cy1lto38t4czkm72b29tiygp8, name: "before", colour: blue }, { id: 0hn9ghf862f7eui7rraompt03, name: "after", colour: green }, { id: cutjlk3pxdn4pdq3o2vl3jztu, name: "damage", colour: red }] }
+  - { id: bdpg1k69g9aq958clmtorlnqm, name: "Photos asked", type: multipleSelection, options: [{ id: cy1lto38t4czkm72b29tiygp8, name: "before", color: blue }, { id: 0hn9ghf862f7eui7rraompt03, name: "after", color: green }, { id: cutjlk3pxdn4pdq3o2vl3jztu, name: "damage", color: red }] }
   - { id: 9wzbm8khb2hqsisuidvjhdn26, name: "Who can do it", type: relation, target: 9dctclyv5dh2ehsimj2nh393n }
-  - { id: e2giwnhqz88vh5hh3prk2o8pb, name: "Urgency", type: selection, options: [{ id: 09t4x55utyung1i2ju3ej4s0x, name: "Today", colour: red }, { id: 21tnkdcxbjq9bfsaoxdc7hgm1, name: "This week", colour: orange }, { id: 35edy38weeldyrnllg1kakqnv, name: "Planned" }] }
+  - { id: e2giwnhqz88vh5hh3prk2o8pb, name: "Urgency", type: selection, options: [{ id: 09t4x55utyung1i2ju3ej4s0x, name: "Today", color: red }, { id: 21tnkdcxbjq9bfsaoxdc7hgm1, name: "This week", color: orange }, { id: 35edy38weeldyrnllg1kakqnv, name: "Planned" }] }
   - { id: 78ecusj9rq677c9mv0nn4o3lf, name: "Done on", type: relation, target: project, limit: one }
 views:
   - { id: bhntm9k5d0g912bl5xoq7dhn9, name: "All kinds", columns: [{ property: 7t368x6woaqav9og21tqrmd0w, width: 240, calculate: count-all }, { property: 60yc70tq3m7eudt0gzlxsvsbr, calculate: sum }, { property: czdd6jiwkxff8qiqw7dj1sp1n, calculate: range }, { property: bdpg1k69g9aq958clmtorlnqm }, { property: 9wzbm8khb2hqsisuidvjhdn26 }, { property: e2giwnhqz88vh5hh3prk2o8pb, calculate: count-unique }, { property: 78ecusj9rq677c9mv0nn4o3lf }], sorts: [{ property: czdd6jiwkxff8qiqw7dj1sp1n, direction: descending }] }

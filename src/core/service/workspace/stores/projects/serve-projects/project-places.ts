@@ -47,7 +47,7 @@ export interface ProjectPlacesParts {
           id?: string;
           name?: string;
           initials?: string;
-          colour?: string;
+          color?: string;
           path?: string;
           branch?: string;
           about?: string;
@@ -76,7 +76,7 @@ export interface ProjectPlacesParts {
     id: string;
     name: string;
     initials: string;
-    colour: string;
+    color: string;
     path: string;
     branch: string;
     repository: string;
@@ -186,7 +186,7 @@ export function makeProjectPlaces(workspace: Workspace): ProjectPlacesParts {
     id: listed.id,
     name: listed.name,
     initials: initialsOf(listed.name),
-    colour: listed.colour,
+    color: listed.color,
     path: listed.root ? join(listed.repository, ...listed.root.split('/')) : listed.repository,
     branch: await refOf(listed.repository),
     repository: listed.repository,
@@ -199,7 +199,7 @@ export function makeProjectPlaces(workspace: Workspace): ProjectPlacesParts {
     const listed: Listed = kept.projects.find(project => project.id === at.id) ?? {
       id: at.id,
       name: at.name,
-      colour: nth(BADGE_COLORS, kept.projects.length % BADGE_COLORS.length),
+      color: nth(BADGE_COLORS, kept.projects.length % BADGE_COLORS.length),
       repository: at.repository,
       root: at.root,
     };
@@ -231,7 +231,7 @@ export function makeProjectPlaces(workspace: Workspace): ProjectPlacesParts {
               kept.projects.push({
                 id: at.id,
                 name: at.name,
-                colour: nth(BADGE_COLORS, kept.projects.length % BADGE_COLORS.length),
+                color: nth(BADGE_COLORS, kept.projects.length % BADGE_COLORS.length),
                 repository: at.repository,
                 root: at.root,
               });

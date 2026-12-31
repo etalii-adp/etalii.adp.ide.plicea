@@ -9,8 +9,8 @@ import { nonEmpty } from '../../../../../../core/platform/present';
 const NAMED: Record<string, string> = { ink: 'fg', grey: 'muted' };
 
 /* a color as it is drawn: one of the palette in the color the theme that shows has for it, or its value */
-export const colorOf = (colour: string | undefined): string => {
-  const name = colour ?? DEFAULTS.colour;
+export const colorOf = (color: string | undefined): string => {
+  const name = color ?? DEFAULTS.color;
   return COLOR_VALUE.test(name) ? name : `var(--${NAMED[name] ?? name})`;
 };
 
@@ -38,13 +38,13 @@ export interface Written {
 
 export const writtenAs = (
   words: DeepReadonly<ScribblesWords>,
-  colour: string | undefined,
+  color: string | undefined,
   align: ScribblesAlign,
   back?: string,
 ): Written => ({
   'data-font': words.font ?? DEFAULTS.font,
   'data-align': words.align ?? align,
-  style: `${lettersOf(words)};color:${colorOf(colour)}${back ? `;background:${back}` : ''}`,
+  style: `${lettersOf(words)};color:${colorOf(color)}${back ? `;background:${back}` : ''}`,
 });
 
 /* What measures a text in the page (Measure): an element that is written as a text is drawn and that nobody sees says

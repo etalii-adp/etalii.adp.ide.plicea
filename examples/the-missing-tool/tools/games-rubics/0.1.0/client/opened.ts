@@ -7,10 +7,10 @@ import { emptyDocument, type ToolDocument } from '../document';
 import { FACE_NAMES } from '../model/cube';
 import { cubeNow, paint, reset, turnBy } from '../model/edits';
 import { capital } from '../model/solver/first-layer';
-import { COLOURS } from '../model/pieces';
+import { COLORS } from '../model/pieces';
 import { FACES, letterOf, turnSaid } from '../model/turns';
 
-const FACE_COLOURS: Readonly<Record<string, string>> = {
+const FACE_COLORS: Readonly<Record<string, string>> = {
   U: 'muted',
   R: 'red',
   F: 'green',
@@ -18,11 +18,11 @@ const FACE_COLOURS: Readonly<Record<string, string>> = {
   L: 'orange',
   B: 'blue',
 };
-const entry = (turn: string): { id: string; label: string; icon: string; colour: string } => ({
+const entry = (turn: string): { id: string; label: string; icon: string; color: string } => ({
   id: turn,
   label: `${turn}  ${turnSaid(turn).split(',')[0]}`,
   icon: 'reset',
-  colour: FACE_COLOURS[letterOf(turn)] ?? 'accent',
+  color: FACE_COLORS[letterOf(turn)] ?? 'accent',
 });
 const stickerOf = (element: string): number | undefined => {
   const at = /^sticker-(\d+)$/.exec(element)?.[1];
@@ -48,11 +48,11 @@ export const viewWith = ({ View }: { View: (shown: Shown<ToolDocument>) => VNode
         if (sticker === undefined) {
           return null;
         }
-        const colour = nth(cubeNow(doc), sticker);
+        const color = nth(cubeNow(doc), sticker);
         const face = capital(nth(FACE_NAMES, Math.floor(sticker / 9)));
         return {
           icon: 'cube',
-          title: `${capital(COLOURS[colour] ?? '')} sticker`,
+          title: `${capital(COLORS[color] ?? '')} sticker`,
           subtitle: `${face} face, row ${Math.floor((sticker % 9) / 3) + 1}, column ${(sticker % 3) + 1}`,
           groups: [
             [
@@ -61,8 +61,8 @@ export const viewWith = ({ View }: { View: (shown: Shown<ToolDocument>) => VNode
                 [
                   'Color',
                   choice(
-                    colour,
-                    Object.entries(COLOURS).map(([letter, name]) => [letter, capital(name)]),
+                    color,
+                    Object.entries(COLORS).map(([letter, name]) => [letter, capital(name)]),
                     to =>
                       void change(held => {
                         paint(held, sticker, to);

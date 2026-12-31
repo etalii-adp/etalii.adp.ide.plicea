@@ -25,7 +25,7 @@ export type Details = Partial<
     | 'keywords'
     | 'tag'
     | 'icon'
-    | 'colour'
+    | 'color'
     | 'runsOn'
     | 'short'
     | 'at'
@@ -55,11 +55,11 @@ export function setDetails(doc: BuilderDocument, change: Details, kept = true): 
   const was = idOf(doc.name);
   const now = change.name === undefined ? was : idOf(change.name);
   const follows = !kept && change.tool === undefined && doc.tool === was && now !== was;
-  const { name, tool, version, is, about, purpose, icon, colour, keywords, runsOn, ...rest } = change;
+  const { name, tool, version, is, about, purpose, icon, color, keywords, runsOn, ...rest } = change;
   Object.assign(
     doc,
     Object.fromEntries(
-      Object.entries({ name, tool, version, is, purpose, icon, colour }).flatMap(([key, value]) =>
+      Object.entries({ name, tool, version, is, purpose, icon, color }).flatMap(([key, value]) =>
         value === undefined ? [] : [[key, value.trim()]],
       ),
     ),

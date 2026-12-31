@@ -43,7 +43,7 @@ import {
   duplicateProperty,
   moveOption,
   moveProperty,
-  recolourOption,
+  recolorOption,
   renameOption,
 } from '../../format/operations/properties';
 import { optionName, titleOf } from '../../format/query/values';
@@ -348,7 +348,7 @@ export const viewFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       property: PROPERTY,
       option: { type: 'string', description: 'The option: its name, or its id.' },
       name: { type: 'string', description: 'Its new name.' },
-      colour: { type: 'string', enum: COLORS, description: 'Its new color.' },
+      color: { type: 'string', enum: COLORS, description: 'Its new color.' },
       after: {
         type: 'string',
         description: 'The option it goes after: its name, or its id. Empty: it goes first. Left out, it stays.',
@@ -363,14 +363,14 @@ export const viewFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       if (name) {
         done(renameOption(table, property.id, id, name));
       }
-      if (typeof args.colour === 'string') {
-        done(recolourOption(table, property.id, id, args.colour));
+      if (typeof args.color === 'string') {
+        done(recolorOption(table, property.id, id, args.color));
       }
       if (typeof args.after === 'string') {
         const after = afterOf(args, named => ({ id: optionOf(property, named) }));
         done(moveOption(table, property.id, id, after));
       }
-      const options = (property.options ?? []).map(one => `"${one.name}" (${one.colour ?? 'default'})`);
+      const options = (property.options ?? []).map(one => `"${one.name}" (${one.color ?? 'default'})`);
       return { said: `The options of ${property.name} are: ${options.join(', ')}.`, label: `Change option ${was}` };
     }),
   ),

@@ -88,7 +88,7 @@ interface SettingsFile {
   name?: string;
   kind?: string;
   shape?: string;
-  colour?: string;
+  color?: string;
   view?: string;
   icon?: string;
   file?: string;
@@ -100,7 +100,7 @@ interface SettingsFile {
 interface Note {
   note?: string;
   at?: string;
-  colour?: string;
+  color?: string;
   box: { width: number };
 }
 type Kind = (typeof KINDS)[number];
@@ -585,7 +585,7 @@ test('a settings schema is of the kind the catalogue names, and the common parts
     assert.match(tool, new RegExp(present(present(parts.tool, 'parts.tool').pattern, 'its pattern')));
   }
   assert.ok(!('enum' in present(parts.tool, 'parts.tool')));
-  assert.deepEqual(present(parts.noteColour, 'parts.noteColour').enum, OPTIONS['note-colors']);
+  assert.deepEqual(present(parts.noteColor, 'parts.noteColor').enum, OPTIONS['note-colors']);
   for (const kind of KINDS) {
     assert.match(
       present(kind.type, 'kind.type'),
@@ -732,7 +732,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     ],
     ['a kind nobody knows', 'structure-area', file => (file.kind = 'adp/structure-shelf@0.0.1')],
     ['a property nobody knows', 'structure-group', file => (file.shape = 'round')],
-    ['a color no icon is drawn in', 'structure-group', file => (file.colour = 'pink')],
+    ['a color no icon is drawn in', 'structure-group', file => (file.color = 'pink')],
     ['a view nobody knows', 'structure-group', file => (file.view = 'tiles')],
     ['a place as text', 'structure-group', file => onCanvas(file).push({ place: id, x: '10', y: 20 })],
     ['a place without y', 'structure-group', file => onCanvas(file).push({ place: id, x: 10 })],
@@ -764,7 +764,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     [
       'a note in a color nobody knows',
       'structure-area',
-      file => (nth(notesOf(file), 0).colour = 'pink'),
+      file => (nth(notesOf(file), 0).color = 'pink'),
       file => notesOf(file).length > 0,
     ],
     [
@@ -909,7 +909,7 @@ test('what is written for a folder on disk is what the schema of its kind allows
     name: 'Data',
     kind: 'adp/structure-group@0.0.1',
     icon: 'database',
-    colour: 'teal',
+    color: 'teal',
     view: 'files',
     showAllFiles: true,
     accepts: ['adp/data-query-sql', 'adp/structure-link'],
@@ -921,7 +921,7 @@ test('what is written for a folder on disk is what the schema of its kind allows
         name: 'Outage report',
         kind: 'adp/data-query-sql@0.0.1',
         icon: 'chart',
-        colour: 'red',
+        color: 'red',
       },
     ],
     canvas: [
@@ -931,7 +931,7 @@ test('what is written for a folder on disk is what the schema of its kind allows
         note: nth(ids, 0),
         by: 'A person',
         at: '2026-12-01T20:00:00Z',
-        colour: 'yellow',
+        color: 'yellow',
         box: { x: 0, y: 0, width: 240, height: 120 },
         text: '# A note',
       },

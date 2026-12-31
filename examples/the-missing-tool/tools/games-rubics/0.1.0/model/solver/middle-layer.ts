@@ -1,7 +1,7 @@
 /* The middle layer: the four edges without yellow, each put in from the upper layer. */
 import { leading, nth } from '../../../../../../core/platform/present';
 import { type Cube, turned } from '../cube';
-import { COLOURS, EDGES, fits, pieceAt, pieceSaid } from '../pieces';
+import { COLORS, EDGES, fits, pieceAt, pieceSaid } from '../pieces';
 import { capital } from './first-layer';
 import { does, hold, set, type Walk } from './walk';
 
@@ -34,7 +34,7 @@ export function middleEdges(walk: Walk): void {
       walk.add({
         stage: 2,
         title: capital(pieceSaid(piece)),
-        seen: `It is above the ${COLOURS[front]} middle, and has to go down to the ${right ? 'right' : 'left'}.`,
+        seen: `It is above the ${COLORS[front]} middle, and has to go down to the ${right ? 'right' : 'left'}.`,
         why: `First the edge moves away from its place. Then the corner below its place comes up to meet it, and the two go back in together. The first layer is open for a moment, and whole again at the end.`,
         parts: [hold(about), set(up), does(right ? 'Edge to the right' : 'Edge to the left', right ? TO_RIGHT : TO_LEFT)],
         pieces: [piece],

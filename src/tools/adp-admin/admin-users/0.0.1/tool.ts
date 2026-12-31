@@ -5,7 +5,7 @@ export const kind = {
   name: 'admin-users',
   label: 'Users',
   icon: 'users',
-  colour: 'teal',
+  color: 'teal',
   takes: ['admin-user'],
   system: true,
 } as const satisfies ToolKind;

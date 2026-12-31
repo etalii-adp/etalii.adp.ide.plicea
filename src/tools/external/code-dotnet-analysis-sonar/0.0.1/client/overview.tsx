@@ -114,7 +114,7 @@ export const FileMap = ({
       <HeatMap
         label={`Files by ${METRICS[metric].toLowerCase()}`}
         tree={tree}
-        colour={fileColor(metric, most)}
+        color={fileColor(metric, most)}
         name={of => of.name}
         said={of => fileSaid(of, metric, isCovered)}
         pick={of => {

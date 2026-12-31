@@ -172,7 +172,7 @@ test('properties are moved and copied, and options renamed, recolored and moved'
     property: 'Severity',
     option: 'Low',
     name: 'Slight',
-    colour: 'green',
+    color: 'green',
     after: '',
   });
   assert.equal(done.said, 'The options of Severity are: "Slight" (green), "High" (default).');

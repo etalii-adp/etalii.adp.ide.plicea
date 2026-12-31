@@ -18,7 +18,7 @@ import { formatted, keyOnNote, putTyped, typedIn, type StickyActions, type Stick
 export interface KeptNote {
   id: string;
   text: string;
-  colour: string;
+  color: string;
   author?: string;
   addedAt?: string;
   x: number;
@@ -27,7 +27,7 @@ export interface KeptNote {
   height: number;
 }
 /* what of a note is changed */
-export type NoteChange = Partial<Pick<KeptNote, 'text' | 'colour' | 'x' | 'y' | 'width' | 'height'>>;
+export type NoteChange = Partial<Pick<KeptNote, 'text' | 'color' | 'x' | 'y' | 'width' | 'height'>>;
 
 /* a note as the plane draws it: where, and how large */
 export interface DrawnNote {
@@ -172,10 +172,10 @@ export function useStickyNotes<T>({
   const on: StickyActions = {
     edit: startEditing,
     remove,
-    colour: (id, colour) => {
-      if (!locked && noteOf(id)?.colour !== colour) {
+    color: (id, color) => {
+      if (!locked && noteOf(id)?.color !== color) {
         void change(d => {
-          changeNote(d, id, { colour });
+          changeNote(d, id, { color });
         });
       }
     },
@@ -300,7 +300,7 @@ export function useStickyNotes<T>({
     const known = added && !Number.isNaN(added.getTime()) ? added : undefined;
     return {
       id: note.id,
-      colour: note.colour,
+      color: note.color,
       author: note.author ?? '',
       ...(known ? { addedAt: known } : {}),
       box,

@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['area'],
   label: 'Area',
   icon: 'folder',
-  colour: 'muted',
+  color: 'muted',
   /* an area that is added takes whatever a solution is made of; the areas of a seed say themselves what they take */
   takes: [
     'structure-group',

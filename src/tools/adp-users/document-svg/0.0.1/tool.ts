@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['svg'],
   label: 'SVG drawing',
   icon: 'line-curve',
-  colour: 'purple',
+  color: 'purple',
   stored: '.svg',
   tool: 'document-svg',
   word: 'Designer',

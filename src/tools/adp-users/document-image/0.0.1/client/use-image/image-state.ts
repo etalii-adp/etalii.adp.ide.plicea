@@ -218,7 +218,7 @@ export function useImageState(props: ImageShown): ImageState {
   useLayoutEffect(() => {
     if (stage) {
       const first = !stage.shown();
-      stage.show({ doc, picture, draws, size, selected, way, locked, colour: colorKept(host) });
+      stage.show({ doc, picture, draws, size, selected, way, locked, color: colorKept(host) });
       const kept = host.shell.looked(key) as PlaneView | null | undefined;
       if (first && kept) {
         stage.setView(kept);

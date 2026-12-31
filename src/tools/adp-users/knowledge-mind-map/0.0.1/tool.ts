@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['mindmap'],
   label: 'Mind map',
   icon: 'mindmap',
-  colour: 'purple',
+  color: 'purple',
   stored: '.mm',
   tool: 'knowledge-mind-map',
   word: 'Diagram',

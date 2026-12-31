@@ -32,7 +32,7 @@ const map = (): MindMapDocument => ({
     text: 'Topic',
     children: [
       { text: 'A', children: [{ text: 'A1' }, { text: 'A2' }, { text: 'A3' }] },
-      { text: 'B', colour: 'red', children: [{ text: 'B1' }] },
+      { text: 'B', color: 'red', children: [{ text: 'B1' }] },
       { text: 'C' },
     ],
   },
@@ -169,6 +169,6 @@ test('a node without a color of its own has the color of its branch, which a col
   assert.equal(inherited(doc, 'r.0.1'), 'blue');
   assert.equal(inherited(doc, 'r.1'), 'green');
   assert.equal(inherited(doc, 'r.1.0'), 'red');
-  nth(present(doc.root.children, 'doc.root.children'), 0).colour = '#123abc';
+  nth(present(doc.root.children, 'doc.root.children'), 0).color = '#123abc';
   assert.equal(inherited(doc, 'r.0.2'), '#123abc');
 });

@@ -2,7 +2,7 @@ id: 68rsc357p67cifzw6o2p2hjv7
 name: "Structure"
 kind: adp/code-rust-project-structure@0.0.1
 elements:
-  - { id: 2xlbkc2cebl7igzx313jli416, x: 0, y: 0, is: note, text: "# What a reading sets off\nEvery reading is **watched** as it comes in, and **priced** by the tariff of its household at the end of the month.", colour: yellow, width: 260, height: 160 }
+  - { id: 2xlbkc2cebl7igzx313jli416, x: 0, y: 0, is: note, text: "# What a reading sets off\nEvery reading is **watched** as it comes in, and **priced** by the tariff of its household at the end of the month.", color: yellow, width: 260, height: 160 }
   - { id: c7meor0kofdq3ij8dqosmn37a, x: -250, y: 260, is: figure, figure: uml/node, label: "Smart meter", width: 130, height: 80 }
   - { id: cgwkq27bmcuju4ki55t531iyx, x: -245, y: 440, is: figure, figure: flowchart/document, label: "Readings as CSV", width: 120, height: 80 }
   - { id: e01iepcbq7aav3drteva85u3f, x: 0, y: 230, is: type, type: Reading, form: struct, file: src/reading.rs, width: 200, height: 128 }
@@ -19,7 +19,7 @@ elements:
   - { id: 1mpeqfd7hyno31wacutza2ecf, x: 300, y: 740, is: type, type: Bill, form: struct, file: src/tariffs/bill.rs, width: 200, height: 111 }
   - { id: ak4aiaosn55g126sja6ue0qat, x: 860, y: 460, is: type, type: DayNightTariff, form: struct, file: src/tariffs/day_night.rs, width: 200, height: 128 }
   - { id: 2fkwj6w761wpvbnnqd8uvo7sk, x: 860, y: 680, is: type, type: FlatTariff, form: struct, file: src/tariffs/flat.rs, width: 200, height: 77 }
-  - { id: 6m03pr9jhziyzdmwl1lylrz5y, x: 1160, y: 0, is: note, text: "The modules of the crate, **shown as** packages.", colour: blue, width: 200, height: 90 }
+  - { id: 6m03pr9jhziyzdmwl1lylrz5y, x: 1160, y: 0, is: note, text: "The modules of the crate, **shown as** packages.", color: blue, width: 200, height: 90 }
   - { id: 4ttq5oxyesewnlr6j7q0uayr1, x: 1160, y: 300, is: type, type: "./lib", form: module, file: src/lib.rs, width: 160, height: 100, figure: uml/package }
   - { id: 1yeykjk1uw64b1fbxthxkxagk, x: 1440, y: 80, is: type, type: "./reading", form: module, file: src/reading.rs, width: 160, height: 100, figure: uml/package }
   - { id: f3eaaxwhz2sxnti9aadnazdtj, x: 1440, y: 230, is: type, type: "./alarms", form: module, file: src/alarms/mod.rs, width: 160, height: 100, figure: uml/package }

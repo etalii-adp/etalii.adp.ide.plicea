@@ -14,12 +14,12 @@ export interface ChartPoint {
   readonly start?: number;
   readonly end?: number;
   /* the color the report gives this point alone */
-  readonly colour?: string;
+  readonly color?: string;
 }
 export interface ChartLine {
   readonly name: string;
   readonly kind: ChartKind;
-  readonly colour?: string;
+  readonly color?: string;
   /* one for each category, or as many as there are on a plane; undefined where the data has none */
   readonly points: ReadonlyArray<ChartPoint | undefined>;
 }
@@ -27,7 +27,7 @@ export type LegendPlace = 'none' | 'top' | 'right' | 'bottom' | 'left';
 export interface ChartRange {
   readonly from: number;
   readonly to: number;
-  readonly colour?: string;
+  readonly color?: string;
   readonly label?: string;
 }
 export interface ChartData {
@@ -67,7 +67,7 @@ export const PALETTE = [
   '#ec4647',
 ] as const;
 /** The color of a series or a part by its place. */
-export const colourAt = (data: Pick<ChartData, 'palette'>, at: number): string => {
+export const colorAt = (data: Pick<ChartData, 'palette'>, at: number): string => {
   const among = data.palette?.length ? data.palette : PALETTE;
   return among[at % among.length] ?? PALETTE[0];
 };
@@ -75,18 +75,18 @@ export const colourAt = (data: Pick<ChartData, 'palette'>, at: number): string =
 /* at most so many parts of a whole have a color of their own */
 const MOST = PALETTE.length;
 /** The parts of a whole, the smallest of too many put together as Others. */
-export function partsIn(data: ChartData): Array<{ name: string; value: number; colour: string }> {
+export function partsIn(data: ChartData): Array<{ name: string; value: number; color: string }> {
   const points = data.series[0]?.points ?? [];
   const all = data.categories.flatMap((name, at) => {
     const value = points[at]?.value;
-    return value !== undefined && value > 0 ? [{ name, value, colour: points[at]?.colour }] : [];
+    return value !== undefined && value > 0 ? [{ name, value, color: points[at]?.color }] : [];
   });
   const room = Math.max(MOST, data.palette?.length ?? 0);
   const shown = all.length > room ? all.slice(0, room - 1) : all;
   const rest = all.slice(shown.length);
   const others = rest.reduce((sum, one) => sum + one.value, 0);
   return [
-    ...shown.map((one, at) => ({ ...one, colour: one.colour ?? colourAt(data, at) })),
-    ...(rest.length ? [{ name: `Others (${rest.length})`, value: others, colour: '#8a919e' }] : []),
+    ...shown.map((one, at) => ({ ...one, color: one.color ?? colorAt(data, at) })),
+    ...(rest.length ? [{ name: `Others (${rest.length})`, value: others, color: '#8a919e' }] : []),
   ];
 }

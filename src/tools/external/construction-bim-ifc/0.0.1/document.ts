@@ -42,10 +42,10 @@ export function exampleModel(name: string, at?: string): string {
     edit.setParameter('WindowHeight', { formula: '=WallHeight - 1.4' });
   });
   const [brick, plaster, tiles, concrete] = step(edit => [
-    edit.addMaterial('Brick', { colour: [0.72, 0.42, 0.32], clear: 0 }),
-    edit.addMaterial('Plaster', { colour: [0.92, 0.9, 0.85], clear: 0 }),
-    edit.addMaterial('Roof tiles', { colour: [0.35, 0.36, 0.4], clear: 0 }),
-    edit.addMaterial('Concrete', { colour: [0.7, 0.7, 0.68], clear: 0 }),
+    edit.addMaterial('Brick', { color: [0.72, 0.42, 0.32], clear: 0 }),
+    edit.addMaterial('Plaster', { color: [0.92, 0.9, 0.85], clear: 0 }),
+    edit.addMaterial('Roof tiles', { color: [0.35, 0.36, 0.4], clear: 0 }),
+    edit.addMaterial('Concrete', { color: [0.7, 0.7, 0.68], clear: 0 }),
   ]);
   const outer = step(edit => {
     const type = edit.addType('wall', 'Outer wall');

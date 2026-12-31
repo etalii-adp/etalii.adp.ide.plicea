@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['orgchart'],
   label: 'Organization structure',
   icon: 'org',
-  colour: 'blue',
+  color: 'blue',
   stored: '.adp',
   also: ['.org.json'],
   tool: 'knowledge-org-structure',

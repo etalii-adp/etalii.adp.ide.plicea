@@ -24,7 +24,7 @@ export type DrawnGeoData =
       change: (by: (doc: GeoDocument) => void, pick?: string | (() => string)) => Promise<void>;
       way: string | undefined;
       choose: ((way: string) => void) | undefined;
-      colour: string;
+      color: string;
       add: () => void;
       base: BaseLayer;
       chooseBase: (x: number, y: number) => void;
@@ -53,7 +53,7 @@ export function useGeoData({
   change,
   way,
   choose,
-  colour,
+  color,
   add,
   showMap,
   base,
@@ -65,7 +65,7 @@ export function useGeoData({
   item,
 }: Shown<GeoDocument> & {
   host: ToolHost;
-  colour: string;
+  color: string;
   add: () => void;
   showMap: () => void;
   base: BaseLayer;
@@ -101,7 +101,7 @@ export function useGeoData({
     change,
     way,
     choose,
-    colour,
+    color,
     add,
     base,
     chooseBase,

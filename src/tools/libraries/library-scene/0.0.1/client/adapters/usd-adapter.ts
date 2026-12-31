@@ -295,8 +295,8 @@ export const usdAdapter: Adapter<UsdLayer> = {
     {
       title: 'Structure',
       entries: [
-        { id: 'Xform', label: 'Group', icon: 'shape-box', colour: 'blue' },
-        { id: 'Scope', label: 'Scope', icon: 'shape-oval', colour: 'blue' },
+        { id: 'Xform', label: 'Group', icon: 'shape-box', color: 'blue' },
+        { id: 'Scope', label: 'Scope', icon: 'shape-oval', color: 'blue' },
       ],
     },
     {
@@ -305,23 +305,23 @@ export const usdAdapter: Adapter<UsdLayer> = {
         id,
         label: id,
         icon: 'cube',
-        colour: 'green',
+        color: 'green',
       })),
     },
     {
       title: 'Cameras and lights',
       entries: [
-        { id: 'Camera', label: 'Camera', icon: 'eye', colour: 'purple' },
-        { id: 'DistantLight', label: 'Sun', icon: 'sparkle', colour: 'amber' },
-        { id: 'SphereLight', label: 'Lamp', icon: 'sparkle', colour: 'amber' },
-        { id: 'DomeLight', label: 'Sky', icon: 'sparkle', colour: 'amber' },
+        { id: 'Camera', label: 'Camera', icon: 'eye', color: 'purple' },
+        { id: 'DistantLight', label: 'Sun', icon: 'sparkle', color: 'amber' },
+        { id: 'SphereLight', label: 'Lamp', icon: 'sparkle', color: 'amber' },
+        { id: 'DomeLight', label: 'Sky', icon: 'sparkle', color: 'amber' },
       ],
     },
     {
       title: 'Looks and physics',
       entries: [
-        { id: 'Material', label: 'Material', icon: 'palette', colour: 'red' },
-        { id: 'PhysicsScene', label: 'Physics scene', icon: 'target', colour: 'red' },
+        { id: 'Material', label: 'Material', icon: 'palette', color: 'red' },
+        { id: 'PhysicsScene', label: 'Physics scene', icon: 'target', color: 'red' },
       ],
     },
   ],

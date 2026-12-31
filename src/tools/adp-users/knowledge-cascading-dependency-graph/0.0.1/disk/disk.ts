@@ -234,8 +234,8 @@ export function readCascading(source: string): CascadingRead {
     if (found.has('icon')) {
       identity.icon = textOf(present(found.get('icon'), "found.get('icon')"), 'Its icon');
     }
-    if (found.has('colour')) {
-      identity.colour = textOf(present(found.get('colour'), "found.get('colour')"), 'Its color');
+    if (found.has('color')) {
+      identity.color = textOf(present(found.get('color'), "found.get('color')"), 'Its color');
     }
     return { identity, graph };
   } catch (error) {

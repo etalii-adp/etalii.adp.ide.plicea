@@ -92,7 +92,7 @@ export function setEntire(doc: CalendarDocument, id: string, entire: boolean): s
 }
 
 /** What can be set of an entry beside when it is: a text that is empty takes it away. */
-export type Said = 'title' | 'repeats' | 'colour' | 'icon' | 'link' | 'text';
+export type Said = 'title' | 'repeats' | 'color' | 'icon' | 'link' | 'text';
 /** Sets one of those texts of an entry. */
 export function setSaid(doc: CalendarDocument, id: string, field: Said, value: string | undefined): string {
   const entry = entryOf(doc, id);

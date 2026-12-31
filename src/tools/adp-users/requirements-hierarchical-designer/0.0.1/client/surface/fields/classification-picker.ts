@@ -29,11 +29,11 @@ export interface DrawnClassificationPicker {
     clear: string;
     add: string;
     rename: string;
-    recolour: string;
+    recolor: string;
     move: string;
     delete: string;
   };
-  params: { value: string; name: string; colour: string; after: string };
+  params: { value: string; name: string; color: string; after: string };
   words: { list: string; value: string; clear: string };
   value: string | undefined;
   member: SurfaceOption | undefined;

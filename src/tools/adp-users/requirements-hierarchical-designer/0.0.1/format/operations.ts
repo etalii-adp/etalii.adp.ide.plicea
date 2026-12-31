@@ -224,7 +224,7 @@ const KEPT = new Set([
   'setColumnWidth',
   'resetColumnWidth',
 ]);
-const LIST = /^(add|rename|recolour|move|delete)(Tag|Category|State)$/;
+const LIST = /^(add|rename|recolor|move|delete)(Tag|Category|State)$/;
 const LIST_OF = { Tag: TAGS, Category: CATEGORIES, State: STATES } as const;
 
 export const OPERATIONS: readonly string[] = [
@@ -233,7 +233,7 @@ export const OPERATIONS: readonly string[] = [
   'setDescription',
   'addTag',
   'removeTag',
-  ...['Tag', 'Category', 'State'].flatMap(list => ['rename', 'recolour', 'move', 'delete'].map(verb => verb + list)),
+  ...['Tag', 'Category', 'State'].flatMap(list => ['rename', 'recolor', 'move', 'delete'].map(verb => verb + list)),
   'addCategory',
   'addState',
   'setCategory',

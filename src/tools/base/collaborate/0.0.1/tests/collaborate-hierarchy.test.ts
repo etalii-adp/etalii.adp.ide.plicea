@@ -31,7 +31,7 @@ const canvas = (): CanvasDocument => ({
       y: 200,
       width: 160,
       height: 90,
-      colour: 'yellow',
+      color: 'yellow',
       text: 'Ask the team',
       author: 'Peter',
       addedAt: '2026-12-07T10:00:00.000Z',

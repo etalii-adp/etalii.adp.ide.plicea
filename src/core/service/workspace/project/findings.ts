@@ -6,6 +6,7 @@ import { textFormOf } from '../../../loader/documents';
 import { userTools } from '../../../loader/set';
 import { textOrder } from '../../../platform/texts/order';
 import { ignored } from '../../../log';
+import { spelledNow } from '../../../platform/texts/former-keys';
 
 /* the settings of a kind's tool, by key */
 type ToolSettings = Readonly<Record<string, unknown>>;
@@ -138,7 +139,7 @@ export class Findings {
     }
     try {
       const form = textFormOf(this.typeNamed(kind) ?? '');
-      return form ? form.read(source) : JSON.parse(source);
+      return form ? form.read(source) : spelledNow(JSON.parse(source));
     } catch {
       return undefined;
     }

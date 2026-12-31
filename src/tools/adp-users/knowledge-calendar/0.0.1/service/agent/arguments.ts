@@ -28,7 +28,7 @@ export const ABOUT = {
       'How it recurs: daily, weekly, monthly or yearly, or every N days, weeks, months or years; then, for weeks, "on Monday, Wednesday", or, for months, "on the last Friday"; then "until 2027-03-01" or "for 10 times". An empty text makes it recur no more.',
   },
   description: { type: 'string', description: 'What it is about, in Markdown. An empty text takes it away.' },
-  colour: { type: 'string', enum: ['', ...COLORS], description: 'Its color; an empty text for none.' },
+  color: { type: 'string', enum: ['', ...COLORS], description: 'Its color; an empty text for none.' },
   icon: {
     type: 'string',
     enum: ['', ...ICONS.map(([name]) => name)],
@@ -79,7 +79,7 @@ const FIELDS: ReadonlyArray<readonly [arg: string, field: Said]> = [
   ['title', 'title'],
   ['repeats', 'repeats'],
   ['description', 'text'],
-  ['colour', 'colour'],
+  ['color', 'color'],
   ['icon', 'icon'],
 ];
 function valueOf(args: Args, arg: string): string | undefined {
@@ -90,7 +90,7 @@ function valueOf(args: Args, arg: string): string | undefined {
     }
     return value;
   }
-  if (arg === 'colour' && !isColor(value)) {
+  if (arg === 'color' && !isColor(value)) {
     throw new Error(`color is one of ${COLORS.join(', ')}.`);
   }
   if (arg === 'icon' && !ICONS.some(([name]) => name === value)) {

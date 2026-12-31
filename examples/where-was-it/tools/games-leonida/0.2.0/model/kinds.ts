@@ -7,19 +7,19 @@ export interface KindSaid {
   readonly kind: Kind;
   readonly name: string;
   readonly icon: string;
-  readonly colour: string;
+  readonly color: string;
 }
 export const KINDS: readonly KindSaid[] = [
-  { kind: 'viewpoint', name: 'Viewpoint', icon: 'binoculars', colour: 'amber' },
-  { kind: 'landmark', name: 'Landmark', icon: 'lighthouse', colour: 'orange' },
-  { kind: 'vehicle', name: 'Vehicle', icon: 'car', colour: 'blue' },
-  { kind: 'wildlife', name: 'Wildlife', icon: 'paw', colour: 'green' },
-  { kind: 'water', name: 'On the water', icon: 'anchor', colour: 'cyan' },
-  { kind: 'shop', name: 'Shop', icon: 'cart', colour: 'lime' },
-  { kind: 'stash', name: 'Stash', icon: 'gem', colour: 'purple' },
-  { kind: 'event', name: 'Event', icon: 'flag', colour: 'red' },
-  { kind: 'home', name: 'Safehouse', icon: 'home', colour: 'teal' },
-  { kind: 'secret', name: 'Secret', icon: 'sparkle', colour: 'pink' },
+  { kind: 'viewpoint', name: 'Viewpoint', icon: 'binoculars', color: 'amber' },
+  { kind: 'landmark', name: 'Landmark', icon: 'lighthouse', color: 'orange' },
+  { kind: 'vehicle', name: 'Vehicle', icon: 'car', color: 'blue' },
+  { kind: 'wildlife', name: 'Wildlife', icon: 'paw', color: 'green' },
+  { kind: 'water', name: 'On the water', icon: 'anchor', color: 'cyan' },
+  { kind: 'shop', name: 'Shop', icon: 'cart', color: 'lime' },
+  { kind: 'stash', name: 'Stash', icon: 'gem', color: 'purple' },
+  { kind: 'event', name: 'Event', icon: 'flag', color: 'red' },
+  { kind: 'home', name: 'Safehouse', icon: 'home', color: 'teal' },
+  { kind: 'secret', name: 'Secret', icon: 'sparkle', color: 'pink' },
 ];
 export const kindOf = (kind: string): KindSaid => KINDS.find(one => one.kind === kind) ?? { ...(KINDS[1] as KindSaid) };
 export const isKind = (kind: string): kind is Kind => KINDS.some(one => one.kind === kind);

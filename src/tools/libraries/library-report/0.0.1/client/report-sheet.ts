@@ -41,7 +41,7 @@ export function reportSheet(sheet: Sheet): PropSheet {
   ];
   return {
     icon: 'chart',
-    colour: 'blue',
+    color: 'blue',
     title: sheets.item.name,
     subtitle: 'The report itself',
     groups: [
@@ -124,7 +124,7 @@ export function sectionSheet(sheet: Sheet, key: string): PropSheet | null {
   }
   return {
     icon: 'chart',
-    colour: 'blue',
+    color: 'blue',
     title: section.label,
     subtitle: 'A section of the report',
     groups: [

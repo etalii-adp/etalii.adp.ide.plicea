@@ -76,7 +76,7 @@ export const PHASES = [
 /* One phase of a trend as it is drawn: from which month up to which. */
 export interface Phase {
   name: string;
-  colour: string;
+  color: string;
   from: number;
   to: number;
 }
@@ -94,7 +94,7 @@ export function phasesOf(trend: DeepReadonly<Trend>): Phase[] {
     const even = start + ((stop - start) * (i + 1)) / count;
     const to =
       i === count - 1 ? stop : Math.min(stop, Math.max(from, given && isMonth(given) ? monthOf(given) + 1 : even));
-    const phase = { name: nth(PHASES, i)[0], colour: nth(PHASES, i)[1], from, to };
+    const phase = { name: nth(PHASES, i)[0], color: nth(PHASES, i)[1], from, to };
     from = to;
     return phase;
   });

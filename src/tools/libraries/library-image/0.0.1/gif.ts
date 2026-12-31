@@ -8,7 +8,7 @@ type Color = readonly number[];
 export interface Gifenc {
   quantize: (
     pixels: Uint8ClampedArray,
-    colours: number,
+    colors: number,
     how: { format: string; oneBitAlpha: number | false },
   ) => Color[];
   applyPalette: (pixels: Uint8ClampedArray, palette: readonly Color[], format: string) => Uint8Array;
@@ -45,7 +45,7 @@ export function gifOf(
   const way = clear ? 'rgba4444' : 'rgb565';
   const palette = quantize(pixels, 256, { format: way, oneBitAlpha: clear ? OPAQUE : false });
   const places = applyPalette(pixels, palette, way);
-  const none = clear ? palette.findIndex(colour => colour[3] === 0) : -1;
+  const none = clear ? palette.findIndex(color => color[3] === 0) : -1;
   const file = GIFEncoder();
   file.writeFrame(places, width, height, { palette, transparent: none >= 0, transparentIndex: Math.max(none, 0) });
   file.finish();

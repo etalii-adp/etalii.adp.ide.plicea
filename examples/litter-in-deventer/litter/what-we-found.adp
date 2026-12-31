@@ -3,9 +3,9 @@ name: "What we found"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: aa6tdwiwa17mzcxi28aceli7m, name: "Name", type: text, title: true }
-  - { id: 6kx7s33t2fspmgiz3urff61f8, name: "Which litter", type: selection, options: [{ id: 5duciz8no2gzge5vurgxqntfx, name: "Beside the containers", colour: orange }, { id: 2z1ul5jcq0p1r94z7qha2lkg9, name: "In the centre", colour: blue }, { id: 6soxban5scmxvjw78513iifbt, name: "On the river bank", colour: teal }, { id: 8r9tkawfd1f0x4sumeew1hb3s, name: "The whole city", colour: gray }, { id: 4gv8homrlsvtnrzr63oma327y, name: "Household waste", colour: green }] }
+  - { id: 6kx7s33t2fspmgiz3urff61f8, name: "Which litter", type: selection, options: [{ id: 5duciz8no2gzge5vurgxqntfx, name: "Beside the containers", color: orange }, { id: 2z1ul5jcq0p1r94z7qha2lkg9, name: "In the centre", color: blue }, { id: 6soxban5scmxvjw78513iifbt, name: "On the river bank", color: teal }, { id: 8r9tkawfd1f0x4sumeew1hb3s, name: "The whole city", color: gray }, { id: 4gv8homrlsvtnrzr63oma327y, name: "Household waste", color: green }] }
   - { id: c69ukscziw9fmrzcmixy88032, name: "When", type: text }
-  - { id: cc1ono30k7cj6m8en4zgsxeed, name: "How we know", type: selection, options: [{ id: 3n5j31qzdzm62fno6z566e06j, name: "Measured", colour: green }, { id: cbq18zh48iy0llozbgiadp8ls, name: "Counted by volunteers", colour: yellow }, { id: ey1915izswvi8opo1x0pnic2g, name: "From people who call", colour: blue }] }
+  - { id: cc1ono30k7cj6m8en4zgsxeed, name: "How we know", type: selection, options: [{ id: 3n5j31qzdzm62fno6z566e06j, name: "Measured", color: green }, { id: cbq18zh48iy0llozbgiadp8ls, name: "Counted by volunteers", color: yellow }, { id: ey1915izswvi8opo1x0pnic2g, name: "From people who call", color: blue }] }
   - { id: 4so423ps59k5m3sbrcgy0jmzh, name: "Source", type: text }
 views:
   - { id: 645wi9jqvrvd2ta0p2whxrnkn, name: "All", columns: [{ property: aa6tdwiwa17mzcxi28aceli7m, width: 470 }, { property: 6kx7s33t2fspmgiz3urff61f8, width: 210 }, { property: c69ukscziw9fmrzcmixy88032, width: 170 }, { property: cc1ono30k7cj6m8en4zgsxeed, width: 230 }, { property: 4so423ps59k5m3sbrcgy0jmzh, width: 330 }], groupBy: 6kx7s33t2fspmgiz3urff61f8 }

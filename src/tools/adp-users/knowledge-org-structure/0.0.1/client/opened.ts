@@ -210,7 +210,7 @@ export const viewWith = ({
           });
         return {
           icon: TYPES[type].icon,
-          colour: SORTS[TYPES[type].sort].colour,
+          color: SORTS[TYPES[type].sort].color,
           title: unit.name,
           subtitle: `${TYPES[type].label} · ${SORTS[TYPES[type].sort].label}`,
           groups: [
@@ -326,7 +326,7 @@ export const OFFERS: readonly ToolboxGroup[] = namesIn(SORTS).map(sort => ({
     id: type,
     label: TYPES[type].label,
     icon: TYPES[type].icon,
-    colour: SORTS[sort].colour,
+    color: SORTS[sort].color,
   })),
 }));
 

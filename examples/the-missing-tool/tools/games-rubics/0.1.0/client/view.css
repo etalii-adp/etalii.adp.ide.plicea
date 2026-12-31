@@ -1,6 +1,6 @@
 /* How the page of Rubics Cube solver looks: every color is one of Plicea's own (src/core/client/portal/css/tokens.css), so
    that it is right in the light and the dark theme, and every class begins with the tool's id. The colors of the cube
-   itself are in colours.ts. */
+   itself are in colors.ts. */
 .games-rubics {
   display: flex;
   flex-direction: row;

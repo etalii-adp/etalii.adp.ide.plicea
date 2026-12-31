@@ -41,16 +41,16 @@ test('every tool with a file format of its own has a check', () => {
 test('each check says what is wrong, with where, and nothing of a file that is right', async () => {
   assert.deepEqual(
     await check('knowledge-mind-map', {
-      root: { text: 'A', colour: 'blue', children: [{ text: 'B', colour: '#12ab9f' }] },
+      root: { text: 'A', color: 'blue', children: [{ text: 'B', color: '#12ab9f' }] },
     }),
     [],
   );
   assert.deepEqual(
     await check('knowledge-mind-map', {
-      root: { id: 'a', text: 'A', colour: 'pink', children: [{ id: 'a', text: 'B' }] },
+      root: { id: 'a', text: 'A', color: 'pink', children: [{ id: 'a', text: 'B' }] },
     }),
     [
-      'root.colour is not "blue" or "green" or "orange" or "purple" or "teal" or "red" or "yellow"',
+      'root.color is not "blue" or "green" or "orange" or "purple" or "teal" or "red" or "yellow"',
       'the id "a" is carried by 2 nodes; an id is carried by one',
     ],
   );
@@ -83,13 +83,13 @@ test('each check says what is wrong, with where, and nothing of a file that is r
   );
   assert.match(
     present(
-      (await check('analysis-map', { layers: [{ name: 'L', colour: 'red', filter: 'within(' }] }))[0],
+      (await check('analysis-map', { layers: [{ name: 'L', color: 'red', filter: 'within(' }] }))[0],
       'the value',
     ),
     /^layers\[0\]\.filter is no filter: /,
   );
-  assert.deepEqual(await check('analysis-map', { layers: [{ name: 'L', colour: 'pink' }], zoom: 40 }), [
-    'layers[0].colour is not "blue" or "green" or "orange" or "purple" or "teal" or "yellow" or "red" or "muted"',
+  assert.deepEqual(await check('analysis-map', { layers: [{ name: 'L', color: 'pink' }], zoom: 40 }), [
+    'layers[0].color is not "blue" or "green" or "orange" or "purple" or "teal" or "yellow" or "red" or "muted"',
     'zoom is not from 3 to 18, as close as the map shows',
   ]);
   assert.deepEqual(await check('gartner-technology-radar', { trends: [{ name: 'T', at: 120, plateau: 'soon' }] }), [
@@ -164,9 +164,9 @@ test('an .adp is checked against the settings schema of its kind: what it does n
   const { settingsFindings } = await import('../../src/core/service/workspace/checks/settings-checks');
   const kind = 'adp/knowledge-timeline@0.0.1';
   assert.deepEqual(settingsFindings(kind, { id: 'short', name: 'Plan', kind, file: 'plan.tml' }), []);
-  const found = settingsFindings(kind, { id: 'short', name: 'Plan', kind, file: 'plan.txt', colourful: true });
+  const found = settingsFindings(kind, { id: 'short', name: 'Plan', kind, file: 'plan.txt', colorful: true });
   assert.ok(
-    found.some(one => one.includes('colourful')),
+    found.some(one => one.includes('colorful')),
     found.join('\n'),
   );
   assert.ok(

@@ -106,7 +106,7 @@ export interface Part {
   readonly key: string;
   readonly label: string;
   readonly value: number;
-  readonly colour: string;
+  readonly color: string;
   readonly icon?: string;
 }
 /** The parts of a pie as arcs of a ring of circumference 100: how long each is, and where it starts. */

@@ -23,7 +23,7 @@ const canvas = (): StructureDocument => ({
       file: 'Feeder.cs',
     },
     { id: 'watch', is: 'figure', x: 300, y: 0, width: 150, height: 110, figure: 'pattern/observer', label: 'Observer' },
-    { id: 'why', is: 'note', x: 0, y: 200, width: 220, height: 140, text: 'Why', colour: 'yellow', author: 'Ana' },
+    { id: 'why', is: 'note', x: 0, y: 200, width: 220, height: 140, text: 'Why', color: 'yellow', author: 'Ana' },
   ],
   relations: [{ id: 'r1', from: 'feeder', to: 'watch', toAnchor: 'left', label: 'subject' }],
 });

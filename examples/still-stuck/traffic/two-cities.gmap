@@ -3,42 +3,42 @@
     {
       "id": "9vi06sqj7r1oxade93ayynp9t",
       "name": "Here you pay",
-      "colour": "purple",
+      "color": "purple",
       "data": "16hgpeuw33tjbw52rtclhf0y8",
       "labels": true
     },
     {
       "id": "8q0o6csit9ndmqv1zga0jjoz7",
       "name": "7 lanes and more",
-      "colour": "red",
+      "color": "red",
       "data": "c233537h5tl19dutx89qvw1kq",
       "filter": "lanes >= 7"
     },
     {
       "id": "e8am9rurmmnbuix9dwmfkmxvj",
       "name": "6 lanes",
-      "colour": "orange",
+      "color": "orange",
       "data": "c233537h5tl19dutx89qvw1kq",
       "filter": "lanes = 6"
     },
     {
       "id": "5sloe7jv7nt4q042yui1xdvfw",
       "name": "5 lanes",
-      "colour": "yellow",
+      "color": "yellow",
       "data": "c233537h5tl19dutx89qvw1kq",
       "filter": "lanes = 5"
     },
     {
       "id": "7m5x79c6f37vchzmx1thmdpbo",
       "name": "4 lanes",
-      "colour": "green",
+      "color": "green",
       "data": "c233537h5tl19dutx89qvw1kq",
       "filter": "lanes = 4"
     },
     {
       "id": "03bol65e5zpo0g2nroa2rst7d",
       "name": "Up to 3 lanes",
-      "colour": "teal",
+      "color": "teal",
       "data": "c233537h5tl19dutx89qvw1kq",
       "filter": "lanes <= 3"
     }

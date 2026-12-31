@@ -183,8 +183,8 @@ export const Coverage = ({ v, report }: Of): VNode => {
             <Pie
               label="Lines a test can run"
               parts={[
-                { key: 'run', label: 'Covered', value: lines - bare, colour: 'var(--green)', icon: 'check' },
-                { key: 'bare', label: 'Not covered', value: bare, colour: 'var(--red)', icon: 'x' },
+                { key: 'run', label: 'Covered', value: lines - bare, color: 'var(--green)', icon: 'check' },
+                { key: 'bare', label: 'Not covered', value: bare, color: 'var(--red)', icon: 'x' },
               ]}
               middle={lines ? percentSaid((100 * (lines - bare)) / lines) : '-'}
               of="of the lines"
@@ -290,7 +290,7 @@ export const Tests = ({ v, report }: Of): VNode => {
           <HeatMap
             label={v.byTime ? 'Tests by duration' : 'Tests by result'}
             tree={v.testTree}
-            colour={testColor(v.byTime, slowest)}
+            color={testColor(v.byTime, slowest)}
             icon={of =>
               v.byTime ? null : <span style={{ color: testOutcome(of)[1] }}>{ico(testOutcome(of)[0])}</span>
             }

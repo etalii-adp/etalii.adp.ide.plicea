@@ -20,7 +20,7 @@ export interface CanvasNote {
   y: number;
   width: number;
   height: number;
-  colour: string;
+  color: string;
   text: string;
   author: string;
   addedAt: string;

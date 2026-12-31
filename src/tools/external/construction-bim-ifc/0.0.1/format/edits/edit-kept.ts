@@ -262,7 +262,7 @@ export abstract class EditKept extends EditShapes {
     this.model.remove(id);
   }
   /** Gives an element a color of its own, over the one of its material, or takes it away. */
-  colour(id: string, look: Look | undefined): void {
+  color(id: string, look: Look | undefined): void {
     const entity = this.entity(id);
     const items = this.model.many(bodyOf(this.model, entity), 'Items');
     if (!items.length) {

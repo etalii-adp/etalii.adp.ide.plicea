@@ -42,7 +42,7 @@ test('a line that is no object of the compass is refused', () => {
   for (const wrong of [
     line('d').replace(/"reflect":\d+/, '"reflect":0'),
     line('d').replace('"choice"', '"guess"'),
-    line('v').replace('"name"', '"colour"'),
+    line('v').replace('"name"', '"color"'),
     line('v').replace('"t":"v"', '"t":"c"'),
     line('c').replace('"more"', '"most"'),
     line('c').replace(/"order":\d+/, '"order":"1"'),

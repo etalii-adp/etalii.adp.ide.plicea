@@ -1,4 +1,4 @@
-/* The map of the open outages. The colours are the tokens of the page it is on, where that has them. */
+/* The map of the open outages. The colors are the tokens of the page it is on, where that has them. */
 .outage-map { position: relative; margin: 0; }
 .outage-map svg { display: block; width: 100%; height: auto; }
 .outage-map figcaption { margin-top: 6px; font-size: 12px; color: var(--ds-text-muted, #5b6470); }

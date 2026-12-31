@@ -6,7 +6,7 @@ import {
   PLAIN,
   addOption,
   moveOption,
-  recolourOption,
+  recolorOption,
   renameOption,
   usesOf,
 } from '../../../format/operations/properties';
@@ -46,7 +46,7 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
   return (
     <div class="km-list">
       {options.map((option, i) => {
-        const colour = option.colour && COLORS.includes(option.colour) ? option.colour : 'muted';
+        const color = option.color && COLORS.includes(option.color) ? option.color : 'muted';
         const uses = usesOf(doc, property.id, option.id);
         return (
           <div key={option.id} class="fb-line km-opt" data-key={option.id} data-option={option.id}>
@@ -80,18 +80,18 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
               ]}
             />
             <button
-              class={'pill c-' + colour}
+              class={'pill c-' + color}
               title="Give this option another color"
-              data-colour={option.id}
+              data-color={option.id}
               onClick={event => {
                 menuUnder(
                   shown.host,
                   event.currentTarget,
                   PALETTE.map(([to, label]) => ({
                     label,
-                    checked: (option.colour ?? PLAIN) === to,
+                    checked: (option.color ?? PLAIN) === to,
                     action: () => {
-                      act(table => recolourOption(table, property.id, option.id, to));
+                      act(table => recolorOption(table, property.id, option.id, to));
                     },
                   })),
                 );

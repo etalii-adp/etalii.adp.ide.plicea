@@ -33,7 +33,7 @@ const LAYERS = [
   /* the symbols of the IDE (src/tools/ide/ide-symbols/): the icon set, how an icon is drawn, the icon of a command of a
      menu, the colors of an icon and the icons per domain. A system tool, and below the page's primitives and the tool
      kit, which draw with it; its icon picker is a tool's view like any other */
-  ['symbols', /^src\/tools\/ide\/ide-symbols\/(client\/(icons|icon|menu-icons|public)\.|service\/|colours\.)/, 2],
+  ['symbols', /^src\/tools\/ide\/ide-symbols\/(client\/(icons|icon|menu-icons|public)\.|service\/|colors\.)/, 2],
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
   [
     'page-base',

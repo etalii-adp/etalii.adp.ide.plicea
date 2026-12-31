@@ -131,13 +131,13 @@ const idOf = (prim: UsdPrim | undefined): string => {
 /* the shader of a material that says how its surface looks, and the picture its color is read from where it has one */
 function surfaceOf(layer: UsdLayer, material: UsdPrim): { surface?: UsdPrim; picture?: UsdPrim; connected: boolean } {
   const surface = material.children.find(one => one.type === 'Shader' && idOf(one) === 'UsdPreviewSurface');
-  const colour = surface?.properties.find(one => one.name === 'inputs:diffuseColor' && one.written === 'connect');
-  const from = colour?.targets?.[0];
+  const color = surface?.properties.find(one => one.name === 'inputs:diffuseColor' && one.written === 'connect');
+  const from = color?.targets?.[0];
   const picture = from ? layer.byPath.get(from.slice(0, from.lastIndexOf('.'))) : undefined;
   return {
     ...(surface ? { surface } : {}),
     ...(picture && idOf(picture) === 'UsdUVTexture' ? { picture } : {}),
-    connected: !!colour,
+    connected: !!color,
   };
 }
 /** The file the color of a material is read from, as the layer names it; '' where it is a color alone. */
@@ -161,7 +161,7 @@ export function setMaterialPicture(text: string, path: string, file: string | nu
     throw new Error(`"${material.name}" has no surface (a UsdPreviewSurface shader) a picture could color.`);
   }
   const done = { paths: [path] };
-  const colour = { type: 'color3f', name: 'inputs:diffuseColor' };
+  const color = { type: 'color3f', name: 'inputs:diffuseColor' };
   if (picture && file !== null) {
     return {
       text: setProperty(text, picture.path, { type: 'asset', name: 'inputs:file' }, assetSaid(file)).text,
@@ -177,9 +177,9 @@ export function setMaterialPicture(text: string, path: string, file: string | nu
     if (!picture) {
       return { text, ...done };
     }
-    const link = surface.properties.find(one => one.name === colour.name && one.written === 'connect');
+    const link = surface.properties.find(one => one.name === color.name && one.written === 'connect');
     const unlinked = link ? splice(text, wholeLines(text, link.span), '') : text;
-    const colored = setProperty(unlinked, surface.path, colour, '(0.6, 0.6, 0.6)').text;
+    const colored = setProperty(unlinked, surface.path, color, '(0.6, 0.6, 0.6)').text;
     const reader = picture.properties.find(one => one.name === 'inputs:st' && one.written === 'connect')?.targets?.[0];
     const readerPath = reader ? reader.slice(0, reader.lastIndexOf('.')) : '';
     const gone = [picture.path, ...(layer.byPath.get(readerPath)?.path.startsWith(`${path}/`) ? [readerPath] : [])];
@@ -209,11 +209,11 @@ export function setMaterialPicture(text: string, path: string, file: string | nu
       'float3 outputs:rgb',
     ],
   }).text;
-  now = setProperty(now, surface.path, colour, null).text;
+  now = setProperty(now, surface.path, color, null).text;
   now = setProperty(
     now,
     surface.path,
-    { ...colour, name: `${colour.name}.connect` },
+    { ...color, name: `${color.name}.connect` },
     `<${path}/${name}.outputs:rgb>`,
   ).text;
   return { text: now, ...done };

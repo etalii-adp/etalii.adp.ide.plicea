@@ -10,8 +10,8 @@ import { Steady } from './kit/surface.tsx';
 import { avatarColor, useSelectionFrame, usePresenceRow } from './presence';
 
 /* an avatar: its figure on a disc of its color */
-export const Figure = ({ figure, colour, size = 22 }: { figure: string; colour: string; size?: number }): VNode => (
-  <span class="co-figure" data-figure={figure} style={`--av:${avatarColor(colour)};width:${size}px;height:${size}px`}>
+export const Figure = ({ figure, color, size = 22 }: { figure: string; color: string; size?: number }): VNode => (
+  <span class="co-figure" data-figure={figure} style={`--av:${avatarColor(color)};width:${size}px;height:${size}px`}>
     <svg
       class="i"
       viewBox="0 0 16 16"
@@ -51,10 +51,10 @@ export const PresenceRow = (props: {
         disabled={who.me || !follow}
         onClick={() => follow?.(followed?.id === who.id ? null : who.id)}
       >
-        <Figure figure={who.figure} colour={who.colour} />
+        <Figure figure={who.figure} color={who.color} />
         {leads ? (
           <span class="co-follows" title={`Follows ${leads.name}`}>
-            <Figure figure={leads.figure} colour={leads.colour} size={12} />
+            <Figure figure={leads.figure} color={leads.color} size={12} />
           </span>
         ) : null}
       </button>
@@ -84,7 +84,7 @@ export const PointerMark = ({ who, k }: { who: Collaborator; k: number }): VNode
       class="co-pointer"
       data-id={who.id}
       transform={`translate(${who.pointer.x} ${who.pointer.y}) scale(${1 / k})`}
-      style={`--av:${avatarColor(who.colour)}`}
+      style={`--av:${avatarColor(who.color)}`}
     >
       <path d="M0 0l0 15 4-4 3 6 2-1-3-6 6 0z" />
       <text x="14" y="24">
@@ -102,7 +102,7 @@ export const SelectionFrame = (props: {
   const { gap, who, box, k } = useSelectionFrame(props);
 
   return (
-    <g class="co-frame" data-id={who.id} style={`--av:${avatarColor(who.colour)}`}>
+    <g class="co-frame" data-id={who.id} style={`--av:${avatarColor(who.color)}`}>
       <rect
         x={box.x - gap}
         y={box.y - gap}

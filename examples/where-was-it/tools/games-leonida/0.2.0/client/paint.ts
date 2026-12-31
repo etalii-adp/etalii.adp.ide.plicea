@@ -3,7 +3,7 @@
 import { nth } from '../../../../../core/platform/present';
 import { TALL, WIDTH } from '../document';
 import { COLS, type Ground, ROWS, STEP } from '../model/ground';
-import { FOUND, HEIGHTS, LEFT, LINE, type Rgb, SEA, SHORE, SURF } from './colours';
+import { FOUND, HEIGHTS, LEFT, LINE, type Rgb, SEA, SHORE, SURF } from './colors';
 
 /** The shores as they are, point for point: where a map has them, the picture is finer and its coast follows them. */
 export interface Coast {
@@ -57,7 +57,7 @@ const mixed = (from: Rgb, to: Rgb, part: number): Rgb => [
   from[1] + (to[1] - from[1]) * part,
   from[2] + (to[2] - from[2]) * part,
 ];
-function colourAt(meters: number): Rgb {
+function colorAt(meters: number): Rgb {
   let [low, high] = [nth(HEIGHTS, 0), nth(HEIGHTS, HEIGHTS.length - 1)];
   for (let at = 1; at < HEIGHTS.length; at++) {
     if (meters <= nth(HEIGHTS, at)[0]) {
@@ -110,17 +110,17 @@ export function paintGround(ground: Ground, canvas: HTMLCanvasElement, exact?: C
       /* the coast as it is decides what is land; how far the shore is, which is known less finely, only how it glows */
       const dry = land ? (land[at] ? Math.max(0.01, nth(shore, at)) : Math.min(-1.2, nth(shore, at))) : nth(shore, at);
       const [east, south] = [meters[at + 1] ?? high, meters[at + WIDE] ?? high];
-      let colour: Rgb;
+      let color: Rgb;
       if (dry <= 0) {
         const glow = Math.exp(dry / (land ? 9 : 16));
         const ring = 0.5 + 0.5 * Math.cos(dry / 5.5);
         const by = land ? glow * 0.42 : glow * (0.55 + 0.45 * ring);
-        colour = mixed(SEA, SURF, by);
+        color = mixed(SEA, SURF, by);
         if (dry > -1.1) {
-          colour = SHORE;
+          color = SHORE;
         }
       } else {
-        const base = colourAt(high);
+        const base = colorAt(high);
         /* the light comes from the north-west */
         const light = Math.max(-1, Math.min(1, ((high - east + (high - south)) / wide) * 0.9));
         const lit = 1 + light * 0.55;
@@ -129,13 +129,13 @@ export function paintGround(ground: Ground, canvas: HTMLCanvasElement, exact?: C
         const thick = lined && Math.max(step, Math.floor(east / BETWEEN), Math.floor(south / BETWEEN)) % THICK === 0;
         const line = lined ? (thick ? 0.62 : 0.3) : 0;
         const lit0 = (one: number): number => Math.max(0, Math.min(255, one * lit));
-        colour = mixed([lit0(base[0]), lit0(base[1]), lit0(base[2])], LINE, line);
+        color = mixed([lit0(base[0]), lit0(base[1]), lit0(base[2])], LINE, line);
       }
       /* the grid of kilometers, faint */
       const grid = x % km < 1 || y % km < 1 ? 0.13 : 0;
-      picture.data[at * 4] = colour[0] + (255 - colour[0]) * grid;
-      picture.data[at * 4 + 1] = colour[1] + (255 - colour[1]) * grid;
-      picture.data[at * 4 + 2] = colour[2] + (255 - colour[2]) * grid;
+      picture.data[at * 4] = color[0] + (255 - color[0]) * grid;
+      picture.data[at * 4 + 1] = color[1] + (255 - color[1]) * grid;
+      picture.data[at * 4 + 2] = color[2] + (255 - color[2]) * grid;
       picture.data[at * 4 + 3] = 255;
     }
   }
@@ -153,10 +153,10 @@ export function paintGround(ground: Ground, canvas: HTMLCanvasElement, exact?: C
 export function paintFound(where: Uint8Array): Uint8Array {
   const out = new Uint8Array(COLS * ROWS * 4);
   for (let cell = 0; cell < where.length; cell++) {
-    const [colour, strength] = where[cell] ? [FOUND, 96] : [LEFT, 168];
+    const [color, strength] = where[cell] ? [FOUND, 96] : [LEFT, 168];
     /* a picture of data begins with its lowest row, and the ground with its most northern one */
     const row = ROWS - 1 - Math.floor(cell / COLS);
-    out.set([...colour, strength], (row * COLS + (cell % COLS)) * 4);
+    out.set([...color, strength], (row * COLS + (cell % COLS)) * 4);
   }
   return out;
 }

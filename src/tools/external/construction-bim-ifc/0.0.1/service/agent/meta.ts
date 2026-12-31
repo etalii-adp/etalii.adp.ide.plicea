@@ -53,7 +53,7 @@ export const metas: Readonly<Record<string, AgentFunctionMeta>> = {
   duplicate_elements: { title: 'Copy elements', effect: { does: 'adds' } },
   remove_elements: { title: 'Remove elements or storeys', effect: { does: 'removes' } },
   rename_element: { title: 'Rename an element, a storey, a type or a material', effect: changes },
-  set_colour: { title: 'Set the color of an element or a material', effect: changes },
+  set_color: { title: 'Set the color of an element or a material', effect: changes },
   add_storey: { title: 'Add a storey', effect: { does: 'adds' }, examples: [{ name: 'First floor', elevation: 3 }] },
   set_elevation: { title: 'Set how high a storey lies', effect: changes },
   move_to_storey: { title: 'Move elements to another storey', effect: changes },
@@ -87,7 +87,7 @@ export const metas: Readonly<Record<string, AgentFunctionMeta>> = {
     examples: [{ element: '120', set: 'Pset_WallCommon', property: 'FireRating', text: 'F60' }],
   },
   remove_property: { title: 'Remove a property', effect: { does: 'removes' } },
-  add_material: { title: 'Add a material', effect: { does: 'adds' }, examples: [{ name: 'Brick', colour: '#a5563c' }] },
+  add_material: { title: 'Add a material', effect: { does: 'adds' }, examples: [{ name: 'Brick', color: '#a5563c' }] },
   assign_material: { title: 'Say what elements are made of', effect: changes },
   remove_material_or_type: { title: 'Remove a material or a type', effect: { does: 'removes' } },
 };

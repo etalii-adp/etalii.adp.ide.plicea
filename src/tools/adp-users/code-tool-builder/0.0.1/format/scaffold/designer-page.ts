@@ -10,7 +10,7 @@ export const viewWith = ({ View }: { View: (shown: Shown<ToolDocument>) => VNode
     host.shell.editor<ToolDocument>({
       View,
       empty: emptyDocument,
-      offers: [{ title: @Q_NAME@, entries: [{ id: 'entry', label: 'Entry', icon: '@ICON@', colour: '@COLOR@' }] }],
+      offers: [{ title: @Q_NAME@, entries: [{ id: 'entry', label: 'Entry', icon: '@ICON@', color: '@COLOR@' }] }],
       /* what the Toolbox adds; the id it answers is the entry that is chosen then */
       add: doc => addEntry(doc, 'New entry').id,
       selection: {

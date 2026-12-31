@@ -37,9 +37,9 @@ message ReadProjectsRequest {}
 message Project {
   string id = 1;
   string name = 2;
-  // Two letters and a colour, for its badge.
+  // Two letters and a color, for its badge.
   string initials = 3;
-  string colour = 4;
+  string color = 4;
   string path = 5;
   string branch = 6;
   string about = 7;

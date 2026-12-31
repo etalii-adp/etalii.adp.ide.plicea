@@ -70,7 +70,7 @@ export const Icons = ({ p, choose }: { p: BuilderPage; choose: (icon: string) =>
               choose(one.name);
             }}
           >
-            {ico(one.name, `c-${p.doc.colour}`)}
+            {ico(one.name, `c-${p.doc.color}`)}
           </button>
         ))}
       </div>

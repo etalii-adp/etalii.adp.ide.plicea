@@ -14,7 +14,7 @@ export const selectEntry = (hint: string, key = 'V'): ToolboxEntry => ({
   id: SELECT,
   label: 'Select',
   icon: 'cursor',
-  colour: 'muted',
+  color: 'muted',
   key,
   hint,
 });
@@ -23,7 +23,7 @@ export const relationEntry = (hint: string, key = 'R'): ToolboxEntry => ({
   id: RELATION,
   label: 'Relation',
   icon: 'relation',
-  colour: 'blue',
+  color: 'blue',
   key,
   hint,
 });

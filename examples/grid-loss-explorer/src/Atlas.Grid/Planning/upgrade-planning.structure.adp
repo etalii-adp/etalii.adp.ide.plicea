@@ -2,7 +2,7 @@ id: cm443j52z1wwdrsb1lwycs8ah
 name: "Upgrade planning"
 kind: adp/code-dotnet-project-structure@0.0.1
 elements:
-  - { id: c807evlovtywubihg8ky7ncn2, x: -40, y: 0, is: note, text: "# When does a feeder need an upgrade?\nThe planner looks for the first year in which the **peak** is more than the weakest segment carries.", colour: yellow, width: 250, height: 170 }
+  - { id: c807evlovtywubihg8ky7ncn2, x: -40, y: 0, is: note, text: "# When does a feeder need an upgrade?\nThe planner looks for the first year in which the **peak** is more than the weakest segment carries.", color: yellow, width: 250, height: 170 }
   - { id: ayvvycyvb9wuuvy09ytgfkcwv, x: 0, y: 290, is: type, type: Atlas.Grid.Planning.UpgradePlanner, form: class, file: UpgradePlanner.cs, width: 200, height: 77 }
   - { id: 14v02ti3bj4ng2qkieyyh5737, x: 0, y: 500, is: type, type: Atlas.Grid.Planning.UpgradePlan, form: record, file: UpgradePlan.cs, width: 200, height: 128 }
   - { id: ay7wgpzqt8pirnp29hu5507qb, x: 295, y: 0, is: type, type: Atlas.Grid.Planning.ILoadForecast, form: interface, file: ILoadForecast.cs, width: 200, height: 77 }
@@ -12,7 +12,7 @@ elements:
   - { id: 1gljf80mbdsukqs75hk66v8u3, x: 295, y: 350, is: type, type: Atlas.Grid.Planning.IFeederRepository, form: interface, file: IFeederRepository.cs, width: 200, height: 94 }
   - { id: cn6l4wp8o5hud494u9b94fsx0, x: 320, y: 520, is: figure, figure: pattern/repository, label: Repository, width: 150, height: 110 }
   - { id: 406ny4op1v73k7whr05mfhey5, x: 640, y: 525, is: type, type: Atlas.Grid.Planning.InMemoryFeederRepository, form: class, file: InMemoryFeederRepository.cs, width: 90, height: 100, figure: flowchart/database }
-  - { id: 3yy52f5l8vic9h9yhbctrkx8o, x: 820, y: 480, is: note, text: "The repository keeps the feeders in memory, so it is **shown as** a database here.", colour: green, width: 200, height: 130 }
+  - { id: 3yy52f5l8vic9h9yhbctrkx8o, x: 820, y: 480, is: note, text: "The repository keeps the feeders in memory, so it is **shown as** a database here.", color: green, width: 200, height: 130 }
   - { id: cbjtdndln0z1sa7lqcznliecq, x: 1200, y: 0, is: figure, figure: flowchart/terminator, label: "Plan a feeder", width: 120, height: 50 }
   - { id: 5ct38az66kdlce9wcy88oxud6, x: 1200, y: 110, is: figure, figure: flowchart/process, label: "Take the peak of the next year", width: 120, height: 70 }
   - { id: f2eronqp57wo0s9idqvjj9ui8, x: 1200, y: 240, is: figure, figure: flowchart/decision, label: "Too much?", width: 120, height: 90 }

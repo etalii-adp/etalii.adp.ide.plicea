@@ -6,7 +6,7 @@
       {
         "id": "3srgoyk6o9tjla2mcv3ry90ar",
         "text": "Helps, now",
-        "colour": "green",
+        "color": "green",
         "children": [
           {
             "id": "0yw7vke963ejd39jgryakybtw",
@@ -25,7 +25,7 @@
       {
         "id": "e2fpsmp05cfv9dpd0976hcw5w",
         "text": "Harms, now",
-        "colour": "red",
+        "color": "red",
         "children": [
           {
             "id": "3v4zw8shcwocso0b44immafb9",
@@ -44,7 +44,7 @@
       {
         "id": "83aw6r0y9pm5vyyx59o2tfpzj",
         "text": "Helps, later",
-        "colour": "teal",
+        "color": "teal",
         "children": [
           {
             "id": "4wfmvs028y6ks7rk76nvpszo2",
@@ -55,7 +55,7 @@
       {
         "id": "efssnybcu21q0gx3nwipfxgom",
         "text": "Harms, later",
-        "colour": "orange",
+        "color": "orange",
         "children": [
           {
             "id": "b7cx4kvvmo6lfiqsibqgf8sv9",

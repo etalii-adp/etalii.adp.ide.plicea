@@ -24,15 +24,15 @@ export const boxOf = (box: Box | undefined, otherwise?: Box): NoteBox =>
       within(nonZero(box?.height) ?? nonZero(otherwise?.height) ?? 150, SMALLEST.height, LARGEST.height),
     ),
   });
-const colours = (): string[] => present(options()['note-colors'], "options()['note-colors']");
+const colors = (): string[] => present(options()['note-colors'], "options()['note-colors']");
 /* the color a note has when nobody says one: the first of the note colors (catalogue/kinds.ts) */
 export const FIRST_COLOR = 'yellow';
 /* The color of a note, refusing one that notes do not have. */
-export function colorOf(colour: string): string {
-  if (!colours().includes(colour)) {
-    throw new Refused('invalid', `A note cannot be ${colour || 'without a color'}.`);
+export function colorOf(color: string): string {
+  if (!colors().includes(color)) {
+    throw new Refused('invalid', `A note cannot be ${color || 'without a color'}.`);
   }
-  return colour;
+  return color;
 }
 /* The text of a note, with its line breaks made plain, refusing one longer than a note holds. */
 export function textOf(text: string): string {
@@ -44,9 +44,9 @@ export function textOf(text: string): string {
 /* What a change to a note is called, by what of it is another: Edit, Recolor, Resize or Move, and nothing where
    nothing is. Only what is given changes. */
 export function changeOf(
-  note: { box?: Box; colour: string; text: string },
+  note: { box?: Box; color: string; text: string },
   box: Box | undefined,
-  colour: string | undefined,
+  color: string | undefined,
   text: string | undefined,
 ): '' | 'Edit' | 'Recolor' | 'Resize' | 'Move' {
   const moved =
@@ -55,7 +55,7 @@ export function changeOf(
     (box.x !== note.box.x || box.y !== note.box.y || box.width !== note.box.width || box.height !== note.box.height);
   return text !== undefined && text !== note.text
     ? 'Edit'
-    : colour !== undefined && colour !== note.colour
+    : color !== undefined && color !== note.color
       ? 'Recolor'
       : moved
         ? box.width !== present(note.box, 'note.box').width || box.height !== present(note.box, 'note.box').height

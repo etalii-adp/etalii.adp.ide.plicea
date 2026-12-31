@@ -238,12 +238,12 @@ export function lookOf(element: XmlElement): Look {
     bold: boolOf(styled(from, 'FontWeight'), 'bold'),
     italic: boolOf(styled(from, 'FontStyle'), 'italic'),
     underline: boolOf(styled(from, 'TextDecoration'), 'underline'),
-    colour: styled(from, 'Color'),
+    color: styled(from, 'Color'),
     fill: styled([element], 'BackgroundColor'),
     align: styled(from, 'TextAlign'),
     valign: styled([element], 'VerticalAlign'),
     format: styled(from, 'Format'),
-    lineColour: styled([element], 'Border/Color'),
+    lineColor: styled([element], 'Border/Color'),
     lineWidth: styled([element], 'Border/Style') === 'None' ? undefined : styled([element], 'Border/Width'),
   };
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined));

@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['hypegraph', 'knowledge-hype-cycle-graph'],
   label: 'Gartner hype cycle graph',
   icon: 'hypegraph',
-  colour: 'orange',
+  color: 'orange',
   stored: '.ghg',
   tool: 'gartner-hype-cycle-graph',
   word: 'Diagram',

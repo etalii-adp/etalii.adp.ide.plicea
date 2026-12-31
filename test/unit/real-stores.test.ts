@@ -224,7 +224,7 @@ const SHOP = {
     [],
     [
       'place: docs0000, x: 40, y: 60',
-      'note: n1, by: "Dana", at: "2026-12-01", colour: yellow, box: { x: 0, y: 0, width: 200, height: 100 }, text: "Ask Lee"',
+      'note: n1, by: "Dana", at: "2026-12-01", color: yellow, box: { x: 0, y: 0, width: 200, height: 100 }, text: "Ask Lee"',
     ],
   ),
   '.gitignore': '.user.adp\npreview.cache\n',
@@ -287,7 +287,7 @@ test('the settings of the levels are read from .adp and a person’s own from .u
     [['docs0000', 40, 60]],
   );
   assert.deepEqual(
-    root.notes.map(note => [note.id, note.text, note.colour, note.author, note.addedAt]),
+    root.notes.map(note => [note.id, note.text, note.color, note.author, note.addedAt]),
     [['n1', 'Ask Lee', 'yellow', 'Dana', '2026-12-01']],
   );
   /* a person's own view of a level goes before the one everybody gets */
@@ -711,14 +711,14 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
     toolCall('list_items', {}),
     toolCall('add_item', { parent: 'root0000', kind: 'structure-group', name: 'Ideas' }),
     toolCall('canvas_add_arrow', { level: 'root0000', from: 'Docs', to: 'Ideas' }),
-    toolCall('canvas_add_note', { level: 'root0000', text: 'Grow **here**', colour: 'green' }),
+    toolCall('canvas_add_note', { level: 'root0000', text: 'Grow **here**', color: 'green' }),
     toolCall('read_canvas', { level: 'root0000' }),
     toolCall('read_document', { item: 'note0000' }),
     toolCall('add_item', { parent: 'note0000', kind: 'structure-group' }),
     /* another place in its own level, before the first, and last again */
     toolCall('move_item', { item: 'note0000', before: 'docs0000' }),
     toolCall('move_item', { item: 'note0000', before: 'note0000' }),
-    toolCall('canvas_show_document_as', { level: 'root0000', item: 'Notes', as: 'note', colour: 'blue' }),
+    toolCall('canvas_show_document_as', { level: 'root0000', item: 'Notes', as: 'note', color: 'blue' }),
     toolCall('read_canvas', { level: 'root0000' }),
     { choices: [{ message: { content: 'Done.' } }] },
   ];

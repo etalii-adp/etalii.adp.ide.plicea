@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['toolbuilder', 'ide-tool-builder'],
   label: 'Tool builder',
   icon: 'hammer',
-  colour: 'orange',
+  color: 'orange',
   stored: '.adpt',
   tool: 'code-tool-builder',
   word: 'Designer',

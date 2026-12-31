@@ -36,7 +36,7 @@ export interface Found {
   kind: string;
   icon?: string | undefined;
   /* the color its icon is drawn in, where that is not the color of its kind */
-  colour?: string | undefined;
+  color?: string | undefined;
   /* the keys its kind lets its entry carry (entry-keys.ts), for a file entered with its name and kind */
   keys?: Record<string, string> | undefined;
   /* the tools added to a file entered with its name and kind; a folder's are in its own settings */

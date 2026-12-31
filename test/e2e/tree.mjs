@@ -76,7 +76,7 @@ export async function rowsOf(page) {
           id: row.dataset.id,
           depth: Number(row.style.getPropertyValue('--d')),
           name: row.querySelector('.nm')?.textContent ?? '',
-          colour: [...(icon?.classList ?? [])].find(name => name.startsWith('c-')) ?? '',
+          color: [...(icon?.classList ?? [])].find(name => name.startsWith('c-')) ?? '',
           drawn: icon?.innerHTML ?? '',
           link: row.querySelector('.ref')?.textContent ?? '',
         };

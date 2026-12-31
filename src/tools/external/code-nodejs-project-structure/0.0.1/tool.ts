@@ -19,7 +19,7 @@ export const kind = {
   formerly: ['nodestructure'],
   label: 'Node.js project structure',
   icon: 'canvas',
-  colour: 'purple',
+  color: 'purple',
   stored: '.structure.adp',
   tool: 'code-nodejs-project-structure',
   word: 'Diagram',

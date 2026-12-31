@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['page'],
   label: 'Web page',
   icon: 'window',
-  colour: 'teal',
+  color: 'teal',
   stored: ['page.html', 'page.css'],
   tool: 'web-page',
   word: 'Designer',

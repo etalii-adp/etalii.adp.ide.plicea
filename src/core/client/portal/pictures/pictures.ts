@@ -4,7 +4,7 @@ import { makeCloud, type Cloud, type Rgb } from './cloud';
 import { shapeHandshake, shapeSilos, shapeStructure, type Stroke } from './shapes';
 
 /* each picture with the color of the theme it is drawn in */
-export const PICTURES: ReadonlyArray<[colour: string, picture: Stroke[]]> = [
+export const PICTURES: ReadonlyArray<[color: string, picture: Stroke[]]> = [
   ['--muted', shapeSilos()],
   ['--blue', shapeStructure()],
   ['--green', shapeHandshake()],

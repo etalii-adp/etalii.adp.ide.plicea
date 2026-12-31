@@ -29,8 +29,8 @@ const risks = (): KnowledgeTableDocument => ({
       name: 'Severity',
       type: 'selection',
       options: [
-        { id: 'high', name: 'High', colour: 'red' },
-        { id: 'medium', name: 'Medium', colour: 'orange' },
+        { id: 'high', name: 'High', color: 'red' },
+        { id: 'medium', name: 'Medium', color: 'orange' },
         { id: 'low', name: 'Low' },
       ],
     },
@@ -440,7 +440,7 @@ test('what a group is called, and what it is drawn with', () => {
       group.key,
       group.label,
       group.tag,
-      group.colour,
+      group.color,
     ]);
   assert.deepEqual(of('severity'), [
     ['high', 'High', true, 'red'],

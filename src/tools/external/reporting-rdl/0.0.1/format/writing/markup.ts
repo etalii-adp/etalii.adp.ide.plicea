@@ -18,8 +18,8 @@ export interface Pen {
   readonly name: (like: string) => string;
   readonly length: (points: number) => string;
 }
-export const line = (side: string, width: string, colour: string): string =>
-  tag(side, {}, said('Color', colour), said('Style', 'Solid'), said('Width', width));
+export const line = (side: string, width: string, color: string): string =>
+  tag(side, {}, said('Color', color), said('Style', 'Solid'), said('Width', width));
 export const LINE = '#8a919e';
 export const PADDING = ['Left', 'Right', 'Top', 'Bottom'].map(side => said(`Padding${side}`, '2pt'));
 
@@ -87,8 +87,8 @@ export function legends(place: LegendPlace): string {
     ),
   );
 }
-export const palette = (colours: readonly string[]): string =>
-  tag('ChartCustomPaletteColors', {}, ...colours.map(one => said('ChartCustomPaletteColor', one)));
+export const palette = (colors: readonly string[]): string =>
+  tag('ChartCustomPaletteColors', {}, ...colors.map(one => said('ChartCustomPaletteColor', one)));
 export const group = (name: string, by: string): string =>
   tag('Group', { Name: name }, tag('GroupExpressions', {}, said('GroupExpression', by)));
 /* the members of the categories, or of the series: one for each group, or one that is there once */
@@ -178,7 +178,7 @@ export function chartData(chart: ChartSaid): string {
                 'Style',
                 {},
                 lines && tag('Border', {}, said('Width', '1.5pt')),
-                !!one.colour && said('Color', one.colour),
+                !!one.color && said('Color', one.color),
               ),
               tag(
                 'ChartMarker',

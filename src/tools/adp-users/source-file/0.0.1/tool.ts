@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['srcfile'],
   label: 'Source file',
   icon: 'filecode',
-  colour: 'blue',
+  color: 'blue',
   tool: 'code',
   word: 'Editor',
   files: true,

@@ -10,7 +10,7 @@ export const kind = {
   formerly: ['snmp'],
   label: 'SNMP devices',
   icon: 'server',
-  colour: 'teal',
+  color: 'teal',
   stored: '.adp',
   tool: 'network-snmp',
   word: 'Designer',

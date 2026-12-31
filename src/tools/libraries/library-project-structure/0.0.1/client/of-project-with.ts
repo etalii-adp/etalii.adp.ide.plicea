@@ -65,11 +65,11 @@ function noteGroups(host: ToolHost, sheets: Sheets<Doc>, one: DeepReadonly<Struc
         [
           'Color',
           choice(
-            one.colour,
+            one.color,
             NOTE_COLORS.map((name): Choice => [name, name.charAt(0).toUpperCase() + name.slice(1)]),
-            colour =>
+            color =>
               void sheets.change(doc => {
-                changeNote(doc, one.id, { colour });
+                changeNote(doc, one.id, { color });
               }),
             sheets.locked,
           ),
@@ -215,7 +215,7 @@ const sheetOf =
     const word = one.is === 'type' ? 'from canvas' : one.is === 'note' ? 'note' : 'shape';
     return {
       icon: one.is === 'note' ? 'note' : 'canvas',
-      ...(one.is === 'note' ? { colour: one.colour } : {}),
+      ...(one.is === 'note' ? { color: one.color } : {}),
       title: one.is === 'note' && one.of ? (documentOf(host, one.of)?.name ?? 'Note') : calledOf(one),
       subtitle:
         one.is === 'type'

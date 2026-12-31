@@ -6,7 +6,7 @@
       {
         "id": "f16m4lqzpzmxkiy84bzsnk32b",
         "text": "Fast: five goals",
-        "colour": "green",
+        "color": "green",
         "children": [
           {
             "id": "cllp35f2cvaxgkb9s8ohlp304",
@@ -33,7 +33,7 @@
       {
         "id": "16jpw14yvx1ssnppek5x4og6p",
         "text": "Moderate: nine goals",
-        "colour": "blue",
+        "color": "blue",
         "children": [
           {
             "id": "czhmhu3rhuweqoromw75gzfgt",
@@ -56,7 +56,7 @@
       {
         "id": "d759krikk0i3banog58lkl0wt",
         "text": "Standing still",
-        "colour": "orange",
+        "color": "orange",
         "children": [
           {
             "id": "1wj6puq4e763xch8bdhpg84ie",
@@ -75,7 +75,7 @@
       {
         "id": "7yxgtrs6vzurekg9kcpwx44e3",
         "text": "Falling back",
-        "colour": "red",
+        "color": "red",
         "children": [
           {
             "id": "a13q0qqyxm6pnf2gu5ekjaoe9",
@@ -102,7 +102,7 @@
       {
         "id": "caql3a8hr9lrtr9kfg37xhopl",
         "text": "How Eurostat counts",
-        "colour": "purple",
+        "color": "purple",
         "children": [
           {
             "id": "0yu2gumzfjs0853izuuiy2r6k",

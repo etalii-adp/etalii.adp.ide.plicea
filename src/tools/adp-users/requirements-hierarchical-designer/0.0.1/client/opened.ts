@@ -290,7 +290,7 @@ export function useDesigner(
         : null,
     held: node => {
       const who = shared?.others.find(other => !other.away && other.selection.includes(node.id));
-      return who ? `var(--${who.colour})` : undefined;
+      return who ? `var(--${who.color})` : undefined;
     },
   };
 

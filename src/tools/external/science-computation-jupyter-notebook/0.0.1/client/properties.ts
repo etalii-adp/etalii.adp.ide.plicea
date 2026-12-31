@@ -226,7 +226,7 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
   ];
   return {
     icon: cell.type === 'code' ? 'code' : cell.type === 'markdown' ? 'text' : 'braces',
-    colour: cell.type === 'code' ? 'blue' : cell.type === 'markdown' ? 'green' : 'muted',
+    color: cell.type === 'code' ? 'blue' : cell.type === 'markdown' ? 'green' : 'muted',
     title: `${TYPE_NAMES[cell.type]} cell ${cell.index + 1}`,
     subtitle: cell.unknown ? `Of the type "${cell.unknown}", which nbformat does not know` : 'Cell of the notebook',
     groups,
@@ -248,7 +248,7 @@ function notebookSheet(doc: DeepReadonly<NotebookBox>, sheets: Sheets<NotebookBo
   };
   return {
     icon: 'notebook',
-    colour: 'orange',
+    color: 'orange',
     title: title || 'Jupyter notebook',
     subtitle: `nbformat ${notebook.major ?? '?'}.${notebook.minor ?? '?'}, ${notebook.cells.length} cell${notebook.cells.length === 1 ? '' : 's'}`,
     groups: [

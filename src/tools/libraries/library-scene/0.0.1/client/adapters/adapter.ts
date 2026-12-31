@@ -167,8 +167,8 @@ const hex = (share: number): string =>
     .toString(16)
     .padStart(2, '0');
 /** A color of three shares from 0 to 1 as #rrggbb. */
-export const hexOf = (colour: readonly number[] | undefined): string =>
-  colour && colour.length >= 3 ? `#${hex(colour[0] ?? 0)}${hex(colour[1] ?? 0)}${hex(colour[2] ?? 0)}` : '';
+export const hexOf = (color: readonly number[] | undefined): string =>
+  color && color.length >= 3 ? `#${hex(color[0] ?? 0)}${hex(color[1] ?? 0)}${hex(color[2] ?? 0)}` : '';
 /** The three shares of a color written as #rgb or #rrggbb; nothing for anything else. */
 export function sharesOf(said: string): [number, number, number] | undefined {
   const text = said.trim().replace(/^#/, '');

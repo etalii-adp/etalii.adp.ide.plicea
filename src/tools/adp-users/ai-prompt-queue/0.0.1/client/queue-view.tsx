@@ -88,7 +88,7 @@ export const QueueView = (page: QueuePage): VNode => {
         tabIndex={-1}
         aria-selected={on}
         data-key={entry.key}
-        style={other ? `--av:var(--${other.colour})` : undefined}
+        style={other ? `--av:var(--${other.color})` : undefined}
         data-picked-by={other?.id}
         data-at={entry.at}
         data-state={entry.state}
@@ -158,7 +158,7 @@ export const QueueView = (page: QueuePage): VNode => {
             );
           }}
         >
-          {ico(look.icon, look.colour)}
+          {ico(look.icon, look.color)}
         </button>
         <Typed
           class="in pq-type"
@@ -283,7 +283,7 @@ export const QueueView = (page: QueuePage): VNode => {
                   setFilter({ ...filter, tab });
                 }}
               >
-                {tab === 'all' ? '' : ico(LOOKS[tab].icon, LOOKS[tab].colour)}
+                {tab === 'all' ? '' : ico(LOOKS[tab].icon, LOOKS[tab].color)}
                 {TAB_NAMES[tab]}
                 <TabCount count={counts[tab]} />
               </Tab>

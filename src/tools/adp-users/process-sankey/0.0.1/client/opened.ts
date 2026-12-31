@@ -91,7 +91,7 @@ export const viewWith = ({
             });
           return {
             icon: 'sankey',
-            colour: 'teal',
+            color: 'teal',
             title: `${named(flow.from)} → ${named(flow.to)}`,
             subtitle: `Flow · ${formatted(doc.format, flow.value ?? 0)}`,
             groups: [
@@ -156,9 +156,9 @@ export const viewWith = ({
                   ],
                   ...colorRows(
                     flow.color,
-                    colour =>
+                    color =>
                       change(doc => {
-                        setColor(nth(doc.flows, at), colour);
+                        setColor(nth(doc.flows, at), color);
                       }),
                     locked,
                     'Of its node',
@@ -249,7 +249,7 @@ export const viewWith = ({
         const going = flowsOf(doc, at).length;
         return {
           icon: 'sankey',
-          colour: 'teal',
+          color: 'teal',
           title: labelOf(node),
           subtitle: `Node · ${formatted(nodeFormat(doc, node), value)}`,
           groups: [
@@ -266,9 +266,9 @@ export const viewWith = ({
                 ],
                 ...colorRows(
                   node.color,
-                  colour =>
+                  color =>
                     change(doc => {
-                      setColor(nth(doc.nodes, at), colour);
+                      setColor(nth(doc.nodes, at), color);
                     }),
                   locked,
                   'Gray',
@@ -351,7 +351,7 @@ export const viewWith = ({
 
 /* the Toolbox: a node */
 export const OFFERS: readonly ToolboxGroup[] = [
-  { title: 'Sankey diagram', entries: [{ id: 'node', label: 'Node', icon: 'sankey', colour: 'teal' }] },
+  { title: 'Sankey diagram', entries: [{ id: 'node', label: 'Node', icon: 'sankey', color: 'teal' }] },
 ];
 
 /* the ways to work on a diagram: select, and drag a node up or down its column; or draw a flow between two nodes */

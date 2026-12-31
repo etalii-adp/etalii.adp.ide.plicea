@@ -81,8 +81,8 @@ export interface Finding {
   element: string;
   message: string;
 }
-const NOT_A_COLOR = (colour: string): string =>
-  `\`${colour}\` is not a color this diagram knows - one of ${COLORS.join(', ')}, or #rrggbb; it is drawn as if it stated none.`;
+const NOT_A_COLOR = (color: string): string =>
+  `\`${color}\` is not a color this diagram knows - one of ${COLORS.join(', ')}, or #rrggbb; it is drawn as if it stated none.`;
 /* The findings of a Sankey diagram: its version, ids that are missing or twice, and flows that lead nowhere. */
 export function findingsOf(doc: Read): Finding[] {
   const findings: Finding[] = [];

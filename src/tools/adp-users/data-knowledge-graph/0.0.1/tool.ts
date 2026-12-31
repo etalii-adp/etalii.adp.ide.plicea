@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['kgraph'],
   label: 'Knowledge graph',
   icon: 'network',
-  colour: 'purple',
+  color: 'purple',
   stored: ['graph.adp'],
   also: ['graph.yaml'],
   tool: 'data-knowledge-graph',

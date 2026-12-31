@@ -15,7 +15,7 @@ export interface CalendarEntry {
   repeats?: string;
   /* the days on which it would recur and does not */
   skips?: string[];
-  colour?: string;
+  color?: string;
   icon?: string;
   tags?: string[];
   /* the item of the project it leads to, by its id */

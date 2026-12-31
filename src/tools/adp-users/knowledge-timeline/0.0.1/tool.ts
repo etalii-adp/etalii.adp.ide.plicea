@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['timeline'],
   label: 'Timeline',
   icon: 'timeline',
-  colour: 'blue',
+  color: 'blue',
   stored: '.tml',
   tool: 'knowledge-timeline',
   word: 'Diagram',

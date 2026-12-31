@@ -41,7 +41,7 @@ export const kind = {
   name: 'sample-addable',
   label: 'Sample',
   icon: 'note',
-  colour: 'green',
+  color: 'green',
   stored: '.sample.md',
   tool: 'code',
   word: 'Editor',

@@ -24,8 +24,8 @@ export const WAYS: readonly ToolboxGroup[] = [
     title: 'Tools',
     two: true,
     entries: [
-      { id: SELECT, label: 'Select', icon: 'cursor', colour: 'muted', key: 'V', hint: SELECT_HINT },
-      { id: CARD_WAY, label: 'Card', icon: 'plus', colour: 'indigo', key: 'C', hint: CARD_HINT, draws: 'place' },
+      { id: SELECT, label: 'Select', icon: 'cursor', color: 'muted', key: 'V', hint: SELECT_HINT },
+      { id: CARD_WAY, label: 'Card', icon: 'plus', color: 'indigo', key: 'C', hint: CARD_HINT, draws: 'place' },
     ],
   },
 ];

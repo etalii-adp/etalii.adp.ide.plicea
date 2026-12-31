@@ -7,7 +7,7 @@ import type { Three, ThreeKit } from '../../../../libraries/library-scene/0.0.1/
 import { type Cube, dot, PLACES } from '../model/cube';
 import { whereIs } from '../model/pieces';
 import { type Axis, letterFor, turnBy } from '../model/turns';
-import { STICKERS } from './colours';
+import { STICKERS } from './colors';
 import { GraphView, type Room, roomIn } from './graph';
 import { NetView } from './net';
 import { eased, type Player } from './player';
@@ -136,9 +136,9 @@ export class Stage {
 
   /* ---- what it is made of ---- */
 
-  private plastic(colour: string | number, rough: number): Three.MeshPhysicalMaterial {
+  private plastic(color: string | number, rough: number): Three.MeshPhysicalMaterial {
     return new this.kit.THREE.MeshPhysicalMaterial({
-      color: colour,
+      color: color,
       roughness: rough,
       clearcoat: 0.6,
       clearcoatRoughness: 0.25,

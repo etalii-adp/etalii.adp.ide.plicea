@@ -142,7 +142,7 @@ const optionText = (option: TableOption): string =>
   braces([
     `id: ${word(option.id)}`,
     `name: ${quoted(option.name)}`,
-    !!option.colour && option.colour !== 'default' && `colour: ${word(option.colour)}`,
+    !!option.color && option.color !== 'default' && `color: ${word(option.color)}`,
   ]);
 const propertyLine = (property: TableProperty): string =>
   braces([

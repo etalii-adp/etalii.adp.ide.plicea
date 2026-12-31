@@ -24,7 +24,7 @@ export interface Mark {
   height: number;
   /* how far it is turned about its middle, in degrees with the clock; 0 where it is not said */
   angle?: number;
-  colour: string;
+  color: string;
   /* how thick its line is; none for a text */
   line?: number;
   /* a box or an oval that is filled with its color, as to cover what is under it */

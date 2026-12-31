@@ -1,12 +1,12 @@
 /* The kinds of signs, rules and words, each with what it is called and what it does. */
 import type { RuleKind, SignKind } from '../document';
 
-export const SIGN_KINDS: ReadonlyArray<{ kind: SignKind; name: string; many: string; about: string; colour: string }> = [
-  { kind: 'sound', name: 'Sound', many: 'Sounds', about: 'It says one sound or a few.', colour: 'blue' },
-  { kind: 'word', name: 'Word sign', many: 'Word Signs', about: 'It says a whole word.', colour: 'purple' },
-  { kind: 'silent', name: 'Silent', many: 'Silent Signs', about: 'It is not said. It shows what kind of word it is.', colour: 'amber' },
-  { kind: 'divider', name: 'Divider', many: 'Dividers', about: 'It ends a word.', colour: 'teal' },
-  { kind: 'frame', name: 'Frame', many: 'Frames', about: 'It goes around a name.', colour: 'pink' },
+export const SIGN_KINDS: ReadonlyArray<{ kind: SignKind; name: string; many: string; about: string; color: string }> = [
+  { kind: 'sound', name: 'Sound', many: 'Sounds', about: 'It says one sound or a few.', color: 'blue' },
+  { kind: 'word', name: 'Word sign', many: 'Word Signs', about: 'It says a whole word.', color: 'purple' },
+  { kind: 'silent', name: 'Silent', many: 'Silent Signs', about: 'It is not said. It shows what kind of word it is.', color: 'amber' },
+  { kind: 'divider', name: 'Divider', many: 'Dividers', about: 'It ends a word.', color: 'teal' },
+  { kind: 'frame', name: 'Frame', many: 'Frames', about: 'It goes around a name.', color: 'pink' },
 ]; // prettier-ignore
 export const RULE_KINDS: ReadonlyArray<{ is: RuleKind; name: string; about: string }> = [
   { is: 'order', name: 'Word order', about: 'Which words follow each other, which is read first, and what they mean together.' },

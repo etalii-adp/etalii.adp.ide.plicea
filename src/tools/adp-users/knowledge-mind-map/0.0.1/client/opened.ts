@@ -60,8 +60,8 @@ export const viewWith = ({
         {
           title: 'Nodes',
           entries: [
-            { id: 'branch', label: 'Branch', icon: 'mindmap', colour: 'purple' },
-            { id: 'note', label: 'Note', icon: 'note', colour: 'yellow' },
+            { id: 'branch', label: 'Branch', icon: 'mindmap', color: 'purple' },
+            { id: 'note', label: 'Note', icon: 'note', color: 'yellow' },
           ],
         },
       ],
@@ -86,7 +86,7 @@ export const viewWith = ({
           const added = note.addedAt ? new Date(note.addedAt) : undefined;
           return {
             icon: 'note',
-            colour: note.colour,
+            color: note.color,
             title: 'Note',
             subtitle: 'On ' + sheets.item.name,
             groups: [
@@ -98,11 +98,11 @@ export const viewWith = ({
                   [
                     'Color',
                     {
-                      swatch: note.colour,
+                      swatch: note.color,
                       swatches: NOTE_COLORS.map(name => [name, named(name), colorCss(name)] as const),
-                      set: colour =>
+                      set: color =>
                         void change(doc => {
-                          changeNote(doc, marked, { colour });
+                          changeNote(doc, marked, { color });
                         }),
                       lock: locked,
                     },
@@ -233,14 +233,14 @@ export const viewWith = ({
                 [
                   'Color',
                   {
-                    swatch: node.colour ?? '',
+                    swatch: node.color ?? '',
                     swatches: [
                       ['', `Automatic (${named(inherited(doc, path))})`, colorCss(inherited(doc, path))] as const,
                       ...COLORS.map(name => [name, named(name), colorCss(name)] as const),
                     ],
                     set: value =>
                       void change(
-                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = value || undefined),
+                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').color = value || undefined),
                       ),
                     lock: locked,
                   },
@@ -248,12 +248,12 @@ export const viewWith = ({
                 [
                   'Color value',
                   typed(
-                    node.colour && COLOR_VALUE.test(node.colour) ? node.colour : '',
+                    node.color && COLOR_VALUE.test(node.color) ? node.color : '',
                     value => {
-                      const colour = value.trim().toLowerCase();
-                      if (!colour || COLOR_VALUE.test(colour)) {
+                      const color = value.trim().toLowerCase();
+                      if (!color || COLOR_VALUE.test(color)) {
                         void change(
-                          doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = colour || undefined),
+                          doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').color = color || undefined),
                         );
                       }
                     },

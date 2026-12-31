@@ -11,7 +11,7 @@ export const kind = {
   formerly: ['pysln'],
   label: 'Python solution',
   icon: 'layers',
-  colour: 'blue',
+  color: 'blue',
   /* the folder of its pyproject.toml: the pyproject.toml is the document, and the projects, folders and files the folder
      holds are under it */
   stored: ['./pyproject.toml'],

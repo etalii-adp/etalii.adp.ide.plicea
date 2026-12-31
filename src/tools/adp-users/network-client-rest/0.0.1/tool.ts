@@ -10,7 +10,7 @@ export const kind = {
   formerly: ['netrest'],
   label: 'REST API client',
   icon: 'globe',
-  colour: 'blue',
+  color: 'blue',
   stored: '.adp',
   tool: 'network-client-rest',
   word: 'Designer',

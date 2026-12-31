@@ -13,7 +13,7 @@ export const kind = {
   formerly: ['netpkgs', 'code-net-packages'],
   label: '.NET package management',
   icon: 'cube',
-  colour: 'blue',
+  color: 'blue',
   /* the one name its file has */
   stored: 'Directory.Packages.props',
   tool: 'code-dotnet-packages',

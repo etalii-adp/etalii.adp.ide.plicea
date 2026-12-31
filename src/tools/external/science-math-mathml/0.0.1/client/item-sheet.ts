@@ -134,7 +134,7 @@ export function itemSheet(sheet: Sheet, part: ItemPlace, sheets: Sheets<MmlBox>)
   }
   return {
     icon: 'sigma',
-    colour: 'indigo',
+    color: 'indigo',
     title: itemSaid(item),
     subtitle: `In ${linearOf(found.step.formula)}`,
     groups,

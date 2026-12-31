@@ -7,6 +7,7 @@ import { textFormOf } from '../../loader/documents';
 import { isOwnAdp } from '../../storage/rules/names-and-paths';
 import type { HeldItem } from '../../platform/service/inside';
 import { insideFormOf } from '../../loader/service/insides';
+import { spelledNow } from '../../platform/texts/former-keys';
 
 /* the tools whose document is text as it is, beside the kinds that say so of themselves */
 const TEXT = new Set(['code']);
@@ -36,10 +37,11 @@ export function keptOf(kind: KeptKind, text: string, nameOf: (id: string) => str
   }
   const form = kind.type ? textFormOf(kind.type) : undefined;
   if (form) {
-    return form.write(JSON.parse(text) as object);
+    return form.write(spelledNow(JSON.parse(text)) as object);
   }
   const inside = insideFormOf(kind.type);
-  return written(inside ? inside.kept(JSON.parse(text), nameOf) : JSON.parse(text));
+  const held = spelledNow(JSON.parse(text));
+  return written(inside ? inside.kept(held, nameOf) : held);
 }
 
 /* the text a tool reads, from the file of its document */
@@ -56,7 +58,8 @@ export function readOf(kind: KeptKind, file: string): string {
     return JSON.stringify(form.read(text));
   }
   const inside = insideFormOf(kind.type);
-  return JSON.stringify(inside ? inside.read(JSON.parse(text)) : JSON.parse(text));
+  const held = spelledNow(JSON.parse(text));
+  return JSON.stringify(inside ? inside.read(held) : held);
 }
 
 /* the items the file of a document names that holds items of its own (an ontology model its entity types), in its

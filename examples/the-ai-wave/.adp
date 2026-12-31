@@ -15,4 +15,4 @@ canvas:
   - { place: 5utnhzboncjile5uorif84b18, x: 300, y: 230 }
   - { from: 5njfb2y9ehgo6hphgs04gyqwn, to: dymmuoku8tkj7rlvsj94f0wan }
   - { from: 5njfb2y9ehgo6hphgs04gyqwn, to: 41bl8am5v6ny5ahdkeuk2resx }
-  - { note: 07ofle1d3m7bz041s02ibs4hg, by: "Sam Rivera", at: "2026-12-27T09:00:00.000Z", colour: yellow, box: { x: 0, y: -130, width: 560, height: 150 }, text: "**The question**\nEveryone asks whether AI is a bubble.\nIs it? And how would we know?" }
+  - { note: 07ofle1d3m7bz041s02ibs4hg, by: "Sam Rivera", at: "2026-12-27T09:00:00.000Z", color: yellow, box: { x: 0, y: -130, width: 560, height: 150 }, text: "**The question**\nEveryone asks whether AI is a bubble.\nIs it? And how would we know?" }

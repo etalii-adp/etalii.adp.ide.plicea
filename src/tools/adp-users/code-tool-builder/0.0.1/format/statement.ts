@@ -21,7 +21,7 @@ export function kindOf(doc: BuilderDocument): Record<string, unknown> | undefine
     name: doc.tool,
     label: doc.name,
     icon: doc.icon,
-    colour: doc.colour,
+    color: doc.color,
     ...(stored ? { stored } : {}),
     ...(filled(applies.also) ? { also: applies.also } : {}),
     ...(doc.is === 'none' ? {} : { tool: doc.tool, word: WORDS[doc.is] }),

@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['openmath-sheet'],
   label: 'OpenMath designer',
   icon: 'sigma',
-  colour: 'indigo',
+  color: 'indigo',
   stored: '.omt',
   tool: 'science-math-openmath',
   word: 'Designer',

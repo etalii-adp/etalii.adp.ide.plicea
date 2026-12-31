@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['agent'],
   label: 'Agent',
   icon: 'bot',
-  colour: 'orange',
+  color: 'orange',
   stored: ['agent.ded', 'instructions.md', 'tools.yaml'],
   tool: 'form',
   word: 'Designer',

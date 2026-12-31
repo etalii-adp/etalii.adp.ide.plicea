@@ -57,7 +57,7 @@ export function visualArg(args: Args, name: string): string | undefined {
 }
 /* An argument of the agent that is a color. */
 export function colorArg(args: Args): string | undefined {
-  const value = textArg(args, 'colour', true);
+  const value = textArg(args, 'color', true);
   if (value && !(NOTE_COLORS as readonly string[]).includes(value)) {
     throw new Error(`color is one of ${NOTE_COLORS.join(', ')}.`);
   }
@@ -145,7 +145,7 @@ export function describe(doc: Doc): string {
       lines.push(`- ${one.figure} "${one.label}" (${place})`);
     } else {
       lines.push(
-        `- note (${place}, ${one.colour}): ${one.of ? `shows the Markdown document ${one.of}` : JSON.stringify(one.text)}`,
+        `- note (${place}, ${one.color}): ${one.of ? `shows the Markdown document ${one.of}` : JSON.stringify(one.text)}`,
       );
     }
   }

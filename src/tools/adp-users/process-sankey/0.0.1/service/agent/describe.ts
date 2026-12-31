@@ -24,7 +24,7 @@ export const nameOf = (doc: Doc, id: string): string => labelOf(doc.nodes[nodeOf
 
 /* a color, where one is given: a word of the palette, #rrggbb, or "" for none */
 function colorArg(args: Args): string | undefined {
-  const value = args.colour;
+  const value = args.color;
   if (value === undefined || value === null) {
     return undefined;
   }
@@ -93,14 +93,14 @@ export function setTexts(one: SankeyNode | SankeyFlow, args: Args, keys: readonl
     }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }
-  const colour = colorArg(args);
-  if (colour !== undefined) {
-    if (colour) {
-      one.color = colour;
+  const color = colorArg(args);
+  if (color !== undefined) {
+    if (color) {
+      one.color = color;
     } else {
       delete one.color;
     }
-    said.push(colour ? `its color is ${colour}` : 'its own color taken away');
+    said.push(color ? `its color is ${color}` : 'its own color taken away');
   }
   return said;
 }
@@ -161,10 +161,10 @@ export const NODE = {
 } as const;
 const COLOR = {
   type: 'string',
-  description: `A colour: one of ${COLORS.join(', ')}, or #rrggbb; "" takes it away.`,
+  description: `A color: one of ${COLORS.join(', ')}, or #rrggbb; "" takes it away.`,
 } as const;
 export const NODE_DETAILS = {
-  colour: COLOR,
+  color: COLOR,
   note: { type: 'string', description: 'A line shown under its value; "" takes it away.' },
   format: {
     type: 'string',
@@ -183,9 +183,9 @@ export const NODE_DETAILS = {
 export const FLOW_DETAILS = {
   value: { type: 'number', minimum: 0, description: 'How much flows, in the unit of the diagram.' },
   step: { type: 'number', description: 'How much one step up or down changes its value; above 0.' },
-  colour: {
+  color: {
     ...COLOR,
-    description: `Its own colour: one of ${COLORS.join(', ')}, or #rrggbb; "" takes it away, and it takes the color of one of its nodes.`,
+    description: `Its own color: one of ${COLORS.join(', ')}, or #rrggbb; "" takes it away, and it takes the color of one of its nodes.`,
   },
   description: { type: 'string', description: 'A few words of what flows; "" takes it away.' },
 } as const;

@@ -21,8 +21,8 @@ export class SolutionStore extends ChangedSolution {
     return this.call(Solution.method.setIcon, { itemId: item.id, icon });
   }
   /* an empty color gives the icon of the item the color of its kind again */
-  setColor(item: Item, colour: string): Promise<Done> {
-    return this.call(Solution.method.setColour, { itemId: item.id, colour });
+  setColor(item: Item, color: string): Promise<Done> {
+    return this.call(Solution.method.setColor, { itemId: item.id, color });
   }
   /* a key the kind of a file item lets its entry carry, as the version of NVG; an empty value takes it out */
   setEntryKey(item: Item, key: string, value: string): Promise<Done> {

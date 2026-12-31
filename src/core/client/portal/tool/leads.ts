@@ -10,5 +10,5 @@ export const ItemIcon = ({
   item,
 }: {
   host: ToolHost;
-  item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>;
+  item: Pick<Item, 'kind' | 'icon' | 'color' | 'pseudo'>;
 }): VNode => host.symbols.itemIcon(item);

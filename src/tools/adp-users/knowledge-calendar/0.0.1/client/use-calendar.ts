@@ -148,7 +148,7 @@ export function useCalendar(shown: CalendarShown): CalendarState {
     draw,
     named: naming ? { day: naming.day, on: Math.max(from, naming.day) } : null,
     theirs: new Map(
-      (shared?.others ?? []).flatMap(who => who.selection.map(id => [id, `var(--${who.colour})`] as const)),
+      (shared?.others ?? []).flatMap(who => who.selection.map(id => [id, `var(--${who.color})`] as const)),
     ),
     goTo,
     everything: at => {

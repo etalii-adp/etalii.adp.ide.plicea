@@ -103,10 +103,10 @@ export interface QueuePage {
 }
 
 /* the icon, the color and the name of each state */
-export const LOOKS: Record<EntryState, { icon: string; colour: string }> = {
-  prepared: { icon: 'clock', colour: 'c-muted' },
-  processing: { icon: 'play', colour: 'c-orange' },
-  processed: { icon: 'check', colour: 'c-green' },
+export const LOOKS: Record<EntryState, { icon: string; color: string }> = {
+  prepared: { icon: 'clock', color: 'c-muted' },
+  processing: { icon: 'play', color: 'c-orange' },
+  processed: { icon: 'check', color: 'c-green' },
 };
 
 /* What names an entry to the others where the queue is shared: its key, which is read alike from alike texts, made

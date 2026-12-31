@@ -145,13 +145,13 @@ export function addFigure(doc: Doc, at: Point, name: string, label?: string): st
 export const addNote = (
   doc: Doc,
   at: Point,
-  made: { text?: string; of?: string | undefined; colour?: string | undefined; author?: string; addedAt?: Date } = {},
+  made: { text?: string; of?: string | undefined; color?: string | undefined; author?: string; addedAt?: Date } = {},
 ): string =>
   put(doc, at, {
     is: 'note',
     text: made.text ?? '',
     ...(made.of ? { of: made.of } : {}),
-    colour: made.colour ?? NOTE_COLORS[0],
+    color: made.color ?? NOTE_COLORS[0],
     ...NOTE,
     ...(made.author ? { author: made.author } : {}),
     addedAt: (made.addedAt ?? new Date()).toISOString(),
@@ -176,7 +176,7 @@ export function resizeElement(doc: Doc, id: string, width: number, height: numbe
 export function changeNote(
   doc: Doc,
   id: string,
-  what: Partial<Pick<NoteElement, 'text' | 'colour' | 'x' | 'y' | 'width' | 'height'>>,
+  what: Partial<Pick<NoteElement, 'text' | 'color' | 'x' | 'y' | 'width' | 'height'>>,
 ): void {
   const note = element(doc, id);
   if (note?.is !== 'note') {
@@ -185,7 +185,7 @@ export function changeNote(
   if (what.text !== undefined) {
     note.text = what.text.replace(/\r\n?/g, '\n');
   }
-  note.colour = what.colour ?? note.colour;
+  note.color = what.color ?? note.color;
   note.x = Math.round(what.x ?? note.x);
   note.y = Math.round(what.y ?? note.y);
   Object.assign(note, sized('note', what.width ?? note.width, what.height ?? note.height));

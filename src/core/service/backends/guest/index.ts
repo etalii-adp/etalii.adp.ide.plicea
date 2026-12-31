@@ -54,7 +54,7 @@ function itemsOf(welcomed: Welcomed): Held[] {
     name: crumb.name,
     kind: crumb.kind,
     ...(crumb.icon ? { icon: crumb.icon } : {}),
-    ...(crumb.colour ? { colour: crumb.colour } : {}),
+    ...(crumb.color ? { color: crumb.color } : {}),
     ...(at ? { parent: ids[at - 1] } : {}),
   }));
 }

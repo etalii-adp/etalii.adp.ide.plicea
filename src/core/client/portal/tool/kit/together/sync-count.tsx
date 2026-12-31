@@ -8,7 +8,7 @@ import { SYNC_MARKS, type SyncWay } from './sync-count';
 /* the icon of a way and the count beside it, which is left out where there is nothing */
 export const SyncCount = ({ way, count }: { way: SyncWay; count: number }): VNode => (
   <>
-    {ico(SYNC_MARKS[way].icon, count ? SYNC_MARKS[way].colour : '')}
+    {ico(SYNC_MARKS[way].icon, count ? SYNC_MARKS[way].color : '')}
     <b>{count || ''}</b>
   </>
 );

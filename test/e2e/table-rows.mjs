@@ -214,7 +214,7 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await leaves('A name that is no option, typed and confirmed', table => [
     [property(table, TECHNOLOGIES.maturity).options.at(-1), cell(table, TECHNOLOGIES.batteries, TECHNOLOGIES.maturity)],
     [
-      { id: made(table, TECHNOLOGIES.maturity, 'Retired'), name: 'Retired', colour: 'yellow' },
+      { id: made(table, TECHNOLOGIES.maturity, 'Retired'), name: 'Retired', color: 'yellow' },
       { option: made(table, TECHNOLOGIES.maturity, 'Retired') },
     ],
   ]);
@@ -276,7 +276,7 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await leaves('A name that is no option, typed and confirmed in the list of several', table => [
     [property(table, TECHNOLOGIES.tags).options.at(-1), cell(table, TECHNOLOGIES.batteries, TECHNOLOGIES.tags)],
     [
-      { id: made(table, TECHNOLOGIES.tags, 'storage'), name: 'storage', colour: 'teal' },
+      { id: made(table, TECHNOLOGIES.tags, 'storage'), name: 'storage', color: 'teal' },
       {
         options: [
           { option: TECHNOLOGIES.grid },

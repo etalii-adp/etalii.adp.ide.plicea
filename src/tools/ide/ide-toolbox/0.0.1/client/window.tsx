@@ -10,9 +10,9 @@ const Sign = ({ entry }: { entry: ToolboxEntry }): VNode =>
   entry.drawing ? (
     <span class="tx-d">{entry.drawing}</span>
   ) : entry.square || !entry.icon ? (
-    <span class={'sq c-' + (entry.colour ?? 'muted')}></span>
+    <span class={'sq c-' + (entry.color ?? 'muted')}></span>
   ) : (
-    ico(entry.icon, 'c-' + (entry.colour ?? 'muted'))
+    ico(entry.icon, 'c-' + (entry.color ?? 'muted'))
   );
 
 /* press gets the pointer that went down on an entry, to drag it by; add gets the entry that was double-clicked, or
@@ -42,7 +42,7 @@ export const Toolbox = ({
   view ? (
     <>
       <div class="tx-for">
-        {ico(view.icon, 'c-' + view.colour)}
+        {ico(view.icon, 'c-' + view.color)}
         <b>{view.name}</b>
         <small>{view.what}</small>
       </div>

@@ -66,15 +66,15 @@ test('an item is given an icon and a color, and those of its kind again', async 
   const found = (await run('find_icons', { query: 'rocket' })).said;
   const icon = /^- (\S+) /.exec(found)?.[1] ?? '';
   assert.ok(icon, found);
-  await run('set_item_look', { item, icon, colour: 'teal' });
+  await run('set_item_look', { item, icon, color: 'teal' });
   assert.match(await read(item), new RegExp(`Icon: ${icon}\nColor: teal`));
   await undo();
   assert.match(await read(item), new RegExp(`Icon: ${icon}\nColor: that of its kind`));
   await run('set_item_look', { item, icon: '' });
   assert.match(await read(item), /Icon: that of its kind/);
   await wrong('set_item_look', { item, icon: 'no-such-icon' }, /No icon is called/);
-  await wrong('set_item_look', { item, colour: 'mauve' }, /mauve/);
-  await wrong('set_item_look', { item }, /"icon", a "colour" or both/);
+  await wrong('set_item_look', { item, color: 'mauve' }, /mauve/);
+  await wrong('set_item_look', { item }, /"icon", a "color" or both/);
 });
 
 test('what can be added to a level is chosen by name or label, and nothing else of it changes', async () => {

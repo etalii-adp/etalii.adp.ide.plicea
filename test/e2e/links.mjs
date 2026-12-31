@@ -48,7 +48,7 @@ const INSIDE = ['Entity type'];
 const SOON = 2000;
 
 /* an item as it is compared: how deep it is, its name, its kind, its icon in its color, and the branch of a link */
-const line = (item, kind) => `${item.depth} ${item.name} | ${kind} | ${item.colour} ${item.icon} | ${item.link}`;
+const line = (item, kind) => `${item.depth} ${item.name} | ${kind} | ${item.color} ${item.icon} | ${item.link}`;
 const menuItem = (page, name) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
 const properties = page => page.locator('[data-panel="properties"]');

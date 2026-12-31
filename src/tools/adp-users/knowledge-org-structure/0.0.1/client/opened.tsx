@@ -32,7 +32,7 @@ import {
 } from '../../../../../core/client/portal/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { BOX } from './layout';
-import { lineColour, lookOf } from './look-of';
+import { lineColor, lookOf } from './look-of';
 import { useOrgChart } from './use-org-chart';
 import { viewWith } from './opened';
 import { nth } from '../../../../../core/platform/present';
@@ -120,7 +120,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
                     class={
                       'org-line org-' + line.type + (on ? ' on' : '') + (findingOf.has(`l.${i}`) ? ' org-warning' : '')
                     }
-                    style={on ? undefined : `color:${lineColour(line.type)}`}
+                    style={on ? undefined : `color:${lineColor(line.type)}`}
                     marker-end={line.type === 'works-with' ? undefined : on ? 'url(#ar-on)' : 'url(#ar)'}
                     d={curve.d}
                   />
@@ -183,7 +183,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
                   title={finding?.message ?? unit.about}
                   data-unit={i}
                   data-item={unit.id}
-                  style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${BOX.width}px;height:${BOX.height}px;color:${look.colour}`}
+                  style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${BOX.width}px;height:${BOX.height}px;color:${look.color}`}
                   onPointerDown={chart.pressUnit(i)}
                 >
                   {renaming === `u.${i}` ? (

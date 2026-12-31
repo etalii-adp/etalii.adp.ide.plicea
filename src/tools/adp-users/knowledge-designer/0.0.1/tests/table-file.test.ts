@@ -18,7 +18,7 @@ const EXAMPLE =
   HEAD +
   `properties:
   - { id: name, name: "Name", type: text, title: true }
-  - { id: severity, name: "Severity", type: selection, options: [{ id: high, name: "High", colour: red }, { id: medium, name: "Medium", colour: orange }, { id: low, name: "Low" }] }
+  - { id: severity, name: "Severity", type: selection, options: [{ id: high, name: "High", color: red }, { id: medium, name: "Medium", color: orange }, { id: low, name: "Low" }] }
   - { id: chance, name: "Chance in 5", type: number }
   - { id: threatens, name: "Threatens", type: relation, target: 6ya0hsyna514n8p8mr5y4ljwy }
   - { id: handled, name: "Handled", type: checkbox }
@@ -70,8 +70,8 @@ test("a table's file reads as what identifies the table and everything in it, ea
   );
   assert.deepEqual(table.properties[0], { id: 'name', name: 'Name', type: 'text', title: true });
   assert.deepEqual(nth(table.properties, 1).options, [
-    { id: 'high', name: 'High', colour: 'red' },
-    { id: 'medium', name: 'Medium', colour: 'orange' },
+    { id: 'high', name: 'High', color: 'red' },
+    { id: 'medium', name: 'Medium', color: 'orange' },
     { id: 'low', name: 'Low' },
   ]);
   assert.equal(nth(table.properties, 3).target, '6ya0hsyna514n8p8mr5y4ljwy');
@@ -112,11 +112,11 @@ test('a file in the one form that is read and written again is the same text, by
     '# The risks of the strategy.\n# Kept by hand.\n' +
     HEAD +
     `icon: flame
-colour: red
+color: red
 activeView: late
 properties:
   - { id: name, name: "Name", type: text, title: true }
-  - { id: tags, name: "Tags", type: multipleSelection, options: [{ id: a, name: "A", colour: teal }, { id: b, name: "B", colour: gray }] }
+  - { id: tags, name: "Tags", type: multipleSelection, options: [{ id: a, name: "A", color: teal }, { id: b, name: "B", color: gray }] }
   - { id: day, name: "On", type: date }
   - { id: at, name: "At", type: dateTime }
   - { id: from, name: "From", type: time }
@@ -133,16 +133,16 @@ rows:
   const { identity, table } = read(full);
   assert.deepEqual(identity.header, ['# The risks of the strategy.', '# Kept by hand.']);
   assert.equal(identity.icon, 'flame');
-  assert.equal(identity.colour, 'red');
+  assert.equal(identity.color, 'red');
   assert.match(
-    (readTable(full.replace('colour: red', 'colour: pink')) as { error: string }).error,
-    /colour is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\./,
+    (readTable(full.replace('color: red', 'color: pink')) as { error: string }).error,
+    /color is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\./,
   );
   assert.equal(table.activeView, 'late');
   assert.equal(nth(table.rows, 0).cells?.[0]?.text, 'A "quoted" text\nover two lines');
   assert.deepEqual(table.rows[1], { id: 'two' });
   /* gray, brown and pink are the definition's, and are kept as written */
-  assert.equal(nth(table.properties, 1).options?.[1]?.colour, 'gray');
+  assert.equal(nth(table.properties, 1).options?.[1]?.color, 'gray');
   assert.equal(nth(table.properties, 6).backlinkName, 'Risks');
 });
 
@@ -152,7 +152,7 @@ test('a key that has its default is read as one that is not there, and is not wr
     `activeView: all
 properties:
   - { id: name, name: "Name", type: text, title: true, parent: false }
-  - { id: kind, name: "Kind", type: selection, title: false, limit: none, options: [{ id: a, name: "A", colour: default }] }
+  - { id: kind, name: "Kind", type: selection, title: false, limit: none, options: [{ id: a, name: "A", color: default }] }
 views:
   - { id: all, name: "All", columns: [{ property: kind, visible: true, wrap: false }], sorts: [{ property: kind, direction: ascending }], filterMatch: all, hideEmptyGroups: false, groupOrder: [], filter: [] }
 rows:
@@ -318,17 +318,14 @@ test('a file that is not a table cannot be read, and says what is wrong with its
     ['id: [\n', /^It is not YAML: .* at line \d+, column \d+/],
     ['- one\n- two\n', /^The file is not a set of keys\.$/],
     [small('shape: round'), /^The file has the key "shape", which its form does not know\.$/],
-    [
-      small('colour: pink'),
-      /^colour is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\.$/,
-    ],
+    [small('color: pink'), /^color is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\.$/],
     [small().replace('id:', 'name: "Twice"\nid:'), /^The file has the key "name" twice\.$/],
     [small().replace(`id: ${ID}\n`, ''), /^id is empty\.$/],
     [small().replace('"Risks"', '12'), /^name is not a text\.$/],
     [small('rows:', '  - one'), /^Line 9 is not a set of keys\.$/],
     [small('rows:', '  - { cells: [] }'), /^Line 9, id is empty\.$/],
     [small('rows: { id: one }'), /^rows is not a list\.$/],
-    [small('rows:', '  - { id: one, colour: red }'), /^Line 9 has the key "colour", which its form does not know\.$/],
+    [small('rows:', '  - { id: one, color: red }'), /^Line 9 has the key "color", which its form does not know\.$/],
     [small('rows:', '  - { id: one, cells: [{ property: name }] }'), /^Line 9, cells has a cell without a value\.$/],
     [
       small('rows:', '  - { id: one, cells: [{ property: name, text: "a", number: 1 }] }'),
@@ -348,8 +345,8 @@ test('a file that is not a table cannot be read, and says what is wrong with its
     ],
     [small('properties:', '  - { id: b, name: "B", type: text, width: 3 }'), /^Line 9 has the key "width"/],
     [
-      small('properties:', '  - { id: b, name: "B", type: selection, options: [{ id: a, name: "A", colour: mauve }] }'),
-      /^Line 9, options, colour is "mauve", and is one of default, gray, /,
+      small('properties:', '  - { id: b, name: "B", type: selection, options: [{ id: a, name: "A", color: mauve }] }'),
+      /^Line 9, options, color is "mauve", and is one of default, gray, /,
     ],
     [
       small('  - { id: b, name: "B", columns: [{ property: name, width: 31 }] }'),
@@ -449,8 +446,8 @@ test('a table without a title, a view or a row is written and read: what it lack
 });
 
 test("a table's file is given the id, name, kind, icon and color the table has now, and nothing else of it changes", () => {
-  const stamped = stampTable(EXAMPLE, { id: 'other', name: 'Threats', kind: KIND, icon: 'flame', colour: 'red' });
-  assert.equal(stamped, EXAMPLE.replace(HEAD, `id: other\nname: "Threats"\nkind: ${KIND}\nicon: flame\ncolour: red\n`));
+  const stamped = stampTable(EXAMPLE, { id: 'other', name: 'Threats', kind: KIND, icon: 'flame', color: 'red' });
+  assert.equal(stamped, EXAMPLE.replace(HEAD, `id: other\nname: "Threats"\nkind: ${KIND}\nicon: flame\ncolor: red\n`));
   assert.equal(stampTable(stamped, { id: ID, name: 'Risks', kind: KIND }), EXAMPLE);
   /* what cannot be read is left as it is */
   assert.equal(stampTable('id: [\n', { id: ID, name: 'Risks', kind: KIND }), 'id: [\n');

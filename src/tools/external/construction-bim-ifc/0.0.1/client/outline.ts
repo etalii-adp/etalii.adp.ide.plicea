@@ -15,7 +15,7 @@ export interface Row {
   readonly name: string;
   readonly note?: string;
   readonly dim?: boolean;
-  readonly colour?: string;
+  readonly color?: string;
   /** a heading of rows no entity stands for: it cannot be selected */
   readonly heads?: boolean;
 }
@@ -132,7 +132,7 @@ export function sectionsOf(model: Model): Section[] {
           depth: 0,
           icon: 'palette',
           name: nameOf(model, one),
-          ...(look ? { colour: colorSaid(look), note: colorSaid(look) } : {}),
+          ...(look ? { color: colorSaid(look), note: colorSaid(look) } : {}),
         };
       }),
     },

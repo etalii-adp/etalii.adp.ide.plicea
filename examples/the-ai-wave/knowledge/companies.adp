@@ -4,7 +4,7 @@ kind: adp/knowledge-designer@0.0.1
 icon: users
 properties:
   - { id: 05srg789jmabnygqt42hiw22v, name: "Name", type: text, title: true }
-  - { id: bxanmf6ewakpuwi8dvrmpqz2p, name: "Role", type: selection, options: [{ id: 67t8ws7cju0vfsacojldd1pxu, name: "Model lab", colour: blue }, { id: ahyy9gedblkxei8g0um1pgdey, name: "Chips", colour: orange }, { id: 5hmp22d49rjk6yw2zeo5o7ov8, name: "Cloud", colour: green }] }
+  - { id: bxanmf6ewakpuwi8dvrmpqz2p, name: "Role", type: selection, options: [{ id: 67t8ws7cju0vfsacojldd1pxu, name: "Model lab", color: blue }, { id: ahyy9gedblkxei8g0um1pgdey, name: "Chips", color: orange }, { id: 5hmp22d49rjk6yw2zeo5o7ov8, name: "Cloud", color: green }] }
   - { id: 14uac2l2ds5e6evnidk9jqpun, name: "City", type: text }
   - { id: et6joqa1hcjzw2augb78hzkwr, name: "Country", type: text }
   - { id: es1l15a1zgknu67nu2849pg4d, name: "Founded", type: number }

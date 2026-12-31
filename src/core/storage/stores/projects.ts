@@ -18,7 +18,7 @@ const info = (project: Project): ProjectInfo => ({
   id: project.id,
   name: project.name,
   initials: project.initials,
-  colour: project.colour,
+  color: project.color,
   path: project.path,
   branch: project.branch,
   about: project.about,

@@ -150,7 +150,7 @@ export const flow =
       [
         {
           title: 'Steps',
-          entries: types.map(type => ({ id: type, label: type, colour: TYPE_COLORS[type], square: true })),
+          entries: types.map(type => ({ id: type, label: type, color: TYPE_COLORS[type], square: true })),
         },
       ],
       (entry, at) => add(area, item, host, entry as StepKind, at),

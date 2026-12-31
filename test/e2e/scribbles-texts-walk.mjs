@@ -118,7 +118,7 @@ export async function writes(page, { read } = {}) {
           weight: style.fontWeight,
           slant: style.fontStyle,
           align: style.textAlign,
-          colour: style.color,
+          color: style.color,
           box: [box.left, box.top, box.right, box.bottom],
         };
       }),
@@ -154,7 +154,7 @@ export async function writes(page, { read } = {}) {
           .locator(`[data-sw="${name}"]`)
           .evaluate(swatch => getComputedStyle(swatch).backgroundColor)
           .catch(() => ''),
-      colour => /^(rgb|color|oklch)/.test(colour),
+      color => /^(rgb|color|oklch)/.test(color),
     );
   const idsOf = () => page.locator('#sc-plane [data-el]').evaluateAll(list => list.map(each => each.dataset.el));
   const typing = () => sc.getAttribute('data-typing');
@@ -384,7 +384,7 @@ export async function writes(page, { read } = {}) {
   await field(page, 'Color').locator('[data-sw="red"]').click();
   const red = await shade('Color', 'red');
   await written('in red', label, {
-    colour: red,
+    color: red,
     font: 'hand',
     size: '24px',
     weight: '700',
@@ -393,18 +393,18 @@ export async function writes(page, { read } = {}) {
   });
   await framed('written otherwise', label);
   /* it lies where it lay, and its line alone changed */
-  const looked = `  - { id: ${label}, type: text, order: 1, x: 60, y: 50, text: "North\\nand south", font: hand, textSize: 24, weight: bold, italic: true, align: right, colour: red }`;
+  const looked = `  - { id: ${label}, type: text, order: 1, x: 60, y: 50, text: "North\\nand south", font: hand, textSize: 24, weight: bold, italic: true, align: right, color: red }`;
   lines = await lineIs('it is written otherwise', label, looked, lines);
   /* each choice is one command */
   await undo('Change label');
   await shows(
     'whether the label is red once its color is undone',
-    async () => (await textOf(label))?.colour === red,
+    async () => (await textOf(label))?.color === red,
     false,
   );
   await written('once the color is undone', label, { slant: 'italic', align: 'right', weight: '700' });
   await redo('Change label');
-  await written('once the color is done again', label, { colour: red });
+  await written('once the color is done again', label, { color: red });
 
   /* ---- typed into again: by a double click, with the caret where it was clicked, and by Enter (FR-034) ---- */
   const lies = (await textOf(label)).box;
@@ -424,7 +424,7 @@ export async function writes(page, { read } = {}) {
   }
   await page.keyboard.press('Escape');
   await left('after Escape');
-  await written('that was typed into', label, { says: 'North\nhere and south', typed: false, colour: red });
+  await written('that was typed into', label, { says: 'North\nhere and south', typed: false, color: red });
   lines = await lineIs('it is typed into', label, looked.replace('and south', 'here and south'), lines);
   await selected('a label was typed into', 1);
   await framed('that was typed into', label);
@@ -704,13 +704,13 @@ export async function writes(page, { read } = {}) {
   ]);
   await field(page, 'Text color').locator('[data-sw="blue"]').click();
   const blue = await shade('Text color', 'blue');
-  await written('of the shape in blue', shape, { colour: blue });
+  await written('of the shape in blue', shape, { color: blue });
   await field(page, 'Weight').selectOption('bold');
   await written('of the shape in bold', shape, { weight: '700' });
   lines = await lineIs(
     'the text of a shape is written otherwise',
     shape,
-    new RegExp(`^  - \\{ id: ${shape}, type: shape, .*, text: "Meter", weight: bold, textColour: blue \\}$`),
+    new RegExp(`^  - \\{ id: ${shape}, type: shape, .*, text: "Meter", weight: bold, textColor: blue \\}$`),
     lines,
   );
   /* the shape is moved: what it says goes with it */
@@ -748,7 +748,7 @@ export async function writes(page, { read } = {}) {
     const bare = await shows(
       'the line of the shape without a text',
       async () => linesOf(await read()).find(line => idOf(line) === shape),
-      line => !!line && !/, (text|weight|textColour): /.test(line),
+      line => !!line && !/, (text|weight|textColor): /.test(line),
       1000,
     );
     if (!bare) {
@@ -756,7 +756,7 @@ export async function writes(page, { read } = {}) {
     }
   }
   await undo('Delete text of shape');
-  await written('of the shape once that is undone', shape, { says: 'Meter', weight: '700', colour: blue });
+  await written('of the shape once that is undone', shape, { says: 'Meter', weight: '700', color: blue });
 
   /* ---- and so does a connection line: its text lies at the middle of its route (FR-035) ---- */
   await chooseWay(page, 'line:straight');

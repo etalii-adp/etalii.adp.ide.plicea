@@ -209,7 +209,7 @@ export function makeWizardView(
         tree: hierarchy(),
         name: answers.name,
         root,
-        brief: brief && { name: catalogue.brief, icon: brief.icon, colour: brief.colour },
+        brief: brief && { name: catalogue.brief, icon: brief.icon, color: brief.color },
         toggle: toggleRecipe,
         all: keepAll,
         open: openArea,

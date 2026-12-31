@@ -3,42 +3,42 @@
     {
       "id": "91pn670w935svjls2ayfe1kpw",
       "name": "75 and more",
-      "colour": "red",
+      "color": "red",
       "data": "4s9bhenzu03gzvg4my2ulhn8n",
       "filter": "deaths >= 75"
     },
     {
       "id": "53dbrim44re80sm47avcoox08",
       "name": "50 and more",
-      "colour": "red",
+      "color": "red",
       "data": "4s9bhenzu03gzvg4my2ulhn8n",
       "filter": "deaths >= 50"
     },
     {
       "id": "amc7lpglemrsx69c6vbssu0y8",
       "name": "25 to 50",
-      "colour": "orange",
+      "color": "orange",
       "data": "4s9bhenzu03gzvg4my2ulhn8n",
       "filter": "deaths >= 25 AND deaths < 50"
     },
     {
       "id": "eorzdbogcytjeu7ftt3n1aun8",
       "name": "10 to 25",
-      "colour": "yellow",
+      "color": "yellow",
       "data": "4s9bhenzu03gzvg4my2ulhn8n",
       "filter": "deaths >= 10 AND deaths < 25"
     },
     {
       "id": "9c8eq8f6cmz8q0hskavu3th36",
       "name": "5 to 10",
-      "colour": "green",
+      "color": "green",
       "data": "4s9bhenzu03gzvg4my2ulhn8n",
       "filter": "deaths >= 5 AND deaths < 10"
     },
     {
       "id": "64wweus0x17fs5it7lks2hv49",
       "name": "Fewer than 5",
-      "colour": "teal",
+      "color": "teal",
       "data": "4s9bhenzu03gzvg4my2ulhn8n",
       "filter": "deaths < 5"
     }

@@ -50,7 +50,7 @@ const roots = {
   'offline/index.html': '/',
 };
 const frame = 'portal/page.html';
-const colours = 'portal/css/tokens.css';
+const colors = 'portal/css/tokens.css';
 /* the folders of the tool sets (src/tools/<set>/), with a folder for every tool, and where the pages load the style
    sheet of each set from: those of ADP, and those of the administration portal */
 /* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
@@ -114,8 +114,8 @@ for (const [page, root] of Object.entries(roots)) {
 for (const file of included) {
   await rm(`${out}/${file}`);
 }
-const themedColors = themed(await text(colours));
-await writeText(`${out}/${colours}`, themedColors);
+const themedColors = themed(await text(colors));
+await writeText(`${out}/${colors}`, themedColors);
 /* and at the address they had before, which the documentation of plicea.net loads them from */
 await mkdir(`${out}/common/css`, { recursive: true });
 await writeText(`${out}/common/css/tokens.css`, themedColors);

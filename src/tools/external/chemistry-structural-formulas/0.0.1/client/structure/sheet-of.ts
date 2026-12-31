@@ -56,7 +56,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
     const hydrogens = implicitHydrogens(molecule, atom);
     return {
       icon: 'molecule',
-      colour: 'teal',
+      color: 'teal',
       title: `${atom.element} ${atom.id}`,
       subtitle: `Atom of ${molecule.title ?? molecule.id}`,
       groups: [
@@ -250,7 +250,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
     const length = from && to ? Math.hypot(from.x - to.x, from.y - to.y) : 0;
     return {
       icon: 'molecule',
-      colour: 'teal',
+      color: 'teal',
       title: `${from?.element ?? '?'}–${to?.element ?? '?'} bond`,
       subtitle: `Bond of ${molecule.title ?? molecule.id}`,
       groups: [
@@ -329,7 +329,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
   }
   return {
     icon: 'molecule',
-    colour: 'teal',
+    color: 'teal',
     title: molecule.title ?? formulaOf(molecule),
     subtitle: 'Molecule',
     groups: [

@@ -166,7 +166,7 @@ export function readScribbles(source: string): ScribblesRead {
 
 const braces = (parts: Array<string | false | undefined>): string => `{ ${parts.filter(Boolean).join(', ')} }`;
 const num = (value: number): string => String(tenth(value));
-const colour = (value: string): string => (COLOR_VALUE.test(value) ? quoted(value) : value);
+const color = (value: string): string => (COLOR_VALUE.test(value) ? quoted(value) : value);
 const boxText = (object: {
   x: number;
   y: number;
@@ -183,11 +183,11 @@ const boxText = (object: {
 const lookText = (object: {
   size?: number | undefined;
   dash?: string | undefined;
-  colour?: string | undefined;
+  color?: string | undefined;
 }): Array<string | false> => [
   object.size !== undefined && object.size !== DEFAULTS.size && `size: ${num(object.size)}`,
   !!object.dash && object.dash !== DEFAULTS.dash && `dash: ${object.dash}`,
-  !!object.colour && object.colour !== DEFAULTS.colour && `colour: ${colour(object.colour)}`,
+  !!object.color && object.color !== DEFAULTS.color && `color: ${color(object.color)}`,
 ];
 const wordsText = (object: ScribblesWords, own: boolean): Array<string | false> =>
   object.text
@@ -198,10 +198,7 @@ const wordsText = (object: ScribblesWords, own: boolean): Array<string | false> 
         !!object.weight && object.weight !== DEFAULTS.weight && `weight: ${object.weight}`,
         !!object.italic && 'italic: true',
         !!object.align && object.align !== (own ? 'centre' : 'left') && `align: ${object.align}`,
-        own &&
-          !!object.textColour &&
-          object.textColour !== DEFAULTS.colour &&
-          `textColour: ${colour(object.textColour)}`,
+        own && !!object.textColor && object.textColor !== DEFAULTS.color && `textColor: ${color(object.textColor)}`,
       ]
     : [];
 const endText = (end: ScribblesEnd): string =>
@@ -220,7 +217,7 @@ function written(object: ScribblesObject): string {
       ...boxText(object),
       !!object.pen && object.pen !== DEFAULTS.pen && `pen: ${object.pen}`,
       ...lookText({ dash: object.dash }),
-      ...lookText({ size: object.size, colour: object.colour }),
+      ...lookText({ size: object.size, color: object.color }),
       `points: [${object.points.map(num).join(', ')}]`,
       object.pen === 'brush' && !!object.widths?.length && `widths: [${object.widths.map(num).join(', ')}]`,
     ]);
@@ -230,9 +227,9 @@ function written(object: ScribblesObject): string {
       ...first,
       ...boxText(object),
       `primitive: ${object.primitive}`,
-      !!object.fill && object.fill !== DEFAULTS.fill && `fill: ${colour(object.fill)}`,
+      !!object.fill && object.fill !== DEFAULTS.fill && `fill: ${color(object.fill)}`,
       ...lookText({ size: object.size }),
-      ...lookText({ dash: object.dash, colour: object.colour }),
+      ...lookText({ dash: object.dash, color: object.color }),
       ...wordsText(object, true),
     ]);
   }
@@ -246,7 +243,7 @@ function written(object: ScribblesObject): string {
       !!object.end && object.end !== DEFAULTS.end && `end: ${object.end}`,
       !!object.bend && `bend: [${num(object.bend[0])}, ${num(object.bend[1])}]`,
       ...lookText({ size: object.size }),
-      ...lookText({ dash: object.dash, colour: object.colour }),
+      ...lookText({ dash: object.dash, color: object.color }),
       ...wordsText(object, true),
     ]);
   }
@@ -255,9 +252,9 @@ function written(object: ScribblesObject): string {
     ...first,
     ...boxText(memo ? object : { x: object.x, y: object.y, rotation: object.rotation }),
     memo && 'form: memo',
-    memo && !!object.fill && object.fill !== DEFAULTS.fill && `fill: ${colour(object.fill)}`,
+    memo && !!object.fill && object.fill !== DEFAULTS.fill && `fill: ${color(object.fill)}`,
     ...wordsText(object, false),
-    ...lookText({ colour: object.colour }),
+    ...lookText({ color: object.color }),
   ]);
 }
 /* the line of an object; the one it was written as before, where it is the object it was */

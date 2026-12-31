@@ -90,7 +90,7 @@ const KIND_FIELDS = [
   'formerly',
   'label',
   'icon',
-  'colour',
+  'color',
   'stored',
   'also',
   'tool',
@@ -139,7 +139,7 @@ function documentOf(tool: string, version: string, said: Known, short: string | 
     keywords: discovery.keywords ?? [],
     ...(said.tag ? { tag: said.tag } : {}),
     icon: kind?.icon ?? 'puzzle',
-    colour: kind?.colour ?? 'blue',
+    color: kind?.color ?? 'blue',
     from: { tool, version },
     applies: {
       to,

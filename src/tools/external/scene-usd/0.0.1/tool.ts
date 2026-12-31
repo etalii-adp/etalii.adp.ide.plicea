@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['usd-scene'],
   label: 'USD scene',
   icon: 'globe',
-  colour: 'blue',
+  color: 'blue',
   stored: '.usda',
   tool: 'scene-usd',
   word: 'Designer',

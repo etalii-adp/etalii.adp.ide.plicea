@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['structural-formula'],
   label: 'Chemistry structural formula',
   icon: 'molecule',
-  colour: 'teal',
+  color: 'teal',
   stored: '.cml',
   tool: 'chemistry-structural-formulas',
   word: 'Diagram',

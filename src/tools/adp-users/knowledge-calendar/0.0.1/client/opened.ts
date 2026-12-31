@@ -20,9 +20,9 @@ import { weekStart } from './settings';
 import { severalOf, sheetOf } from './sheet/sheet';
 
 const OFFERS: readonly ToolboxEntry[] = [
-  { id: 'entry', label: 'Entry', icon: 'calendar', colour: 'blue' },
-  { id: 'entire', label: 'Entire Day Entry', icon: 'flag', colour: 'teal' },
-  { id: 'recurring', label: 'Recurring Entry', icon: 'cycle', colour: 'purple' },
+  { id: 'entry', label: 'Entry', icon: 'calendar', color: 'blue' },
+  { id: 'entire', label: 'Entire Day Entry', icon: 'flag', color: 'teal' },
+  { id: 'recurring', label: 'Recurring Entry', icon: 'cycle', color: 'purple' },
 ];
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */

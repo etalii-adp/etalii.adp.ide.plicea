@@ -202,7 +202,7 @@ export function iconPick(item: Item, atX: number, atY: number): void {
     void act(openedProject().solution.setIcon(item, icon));
   };
   /* the color of the kind is no color of the item's own: nothing is kept of it */
-  const colour = (chosen: string): void => {
+  const color = (chosen: string): void => {
     closePopup();
     if (chosen === iconColor(item)) {
       return;
@@ -210,7 +210,7 @@ export function iconPick(item: Item, atX: number, atY: number): void {
     void act(
       openedProject().solution.setColor(
         item,
-        chosen === present(KINDS[item.kind], 'KINDS[item.kind]').colour ? '' : chosen,
+        chosen === present(KINDS[item.kind], 'KINDS[item.kind]').color ? '' : chosen,
       ),
     );
   };
@@ -229,9 +229,9 @@ export function iconPick(item: Item, atX: number, atY: number): void {
       domains: byDomain,
       found: found(),
       current,
-      colours: iconColors(),
-      colour: iconColor(item),
-      ofKind: present(KINDS[item.kind], 'KINDS[item.kind]').colour,
+      colors: iconColors(),
+      color: iconColor(item),
+      ofKind: present(KINDS[item.kind], 'KINDS[item.kind]').color,
       query,
       only,
       note: over ?? 'Current: ' + nameOf(current),
@@ -257,7 +257,7 @@ export function iconPick(item: Item, atX: number, atY: number): void {
           }
         },
         choose,
-        colour,
+        color,
       },
     });
   const popup: HTMLElement = raise(view());

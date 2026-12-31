@@ -29,12 +29,12 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
       follow: followElements,
       onto: 'the knowledge graph',
       offers: [
-        { title: 'Graph', entries: [{ id: 'node', label: 'Node', icon: 'network', colour: 'purple' }] },
+        { title: 'Graph', entries: [{ id: 'node', label: 'Node', icon: 'network', color: 'purple' }] },
         {
           title: 'Types',
           entries: [
-            { id: 'type', label: 'Node type', icon: 'shapes', colour: 'purple' },
-            { id: 'relation', label: 'Relation type', icon: 'link', colour: 'purple' },
+            { id: 'type', label: 'Node type', icon: 'shapes', color: 'purple' },
+            { id: 'relation', label: 'Relation type', icon: 'link', color: 'purple' },
           ],
         },
       ],
@@ -45,11 +45,11 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
             'New type',
             doc.types.map(type => type.name),
           );
-          return `t.${doc.types.push({ name, colour: nth(COLORS, doc.types.length % COLORS.length), properties: [] }) - 1}`;
+          return `t.${doc.types.push({ name, color: nth(COLORS, doc.types.length % COLORS.length), properties: [] }) - 1}`;
         }
         if (entry === 'relation') {
           if (!doc.types.length) {
-            doc.types.push({ name: 'Thing', colour: nth(COLORS, 0), properties: [] });
+            doc.types.push({ name: 'Thing', color: nth(COLORS, 0), properties: [] });
           }
           const name = free(
             'relatesTo',
@@ -120,9 +120,9 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
               [
                 'Color',
                 choice(
-                  type.colour,
+                  type.color,
                   COLORS,
-                  colour => void change(doc => void (nth(doc.types, at).colour = colour)),
+                  color => void change(doc => void (nth(doc.types, at).color = color)),
                   locked,
                 ),
               ],
@@ -144,7 +144,7 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
           ];
           return {
             icon: 'shapes',
-            colour: type.colour,
+            color: type.color,
             title: type.name,
             subtitle: 'Node type',
             groups: [
@@ -232,7 +232,7 @@ export const TABS: ReadonlyArray<readonly [Shows, string]> = [
 /* Adds a node of a type to a graph and says what it is called as an element. A graph without types gets one first. */
 export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
   if (!doc.types.length) {
-    doc.types.push({ name: 'Thing', colour: nth(COLORS, 0), properties: [] });
+    doc.types.push({ name: 'Thing', color: nth(COLORS, 0), properties: [] });
   }
   const of = doc.types.find(one => one.name === type) ?? nth(doc.types, 0);
   /* a new id: a ShortGuid, as every id (src/core/platform/ids.ts) */
@@ -284,7 +284,7 @@ export type DrawnManage =
       typeOf:
         | {
             readonly name: string;
-            readonly colour: string;
+            readonly color: string;
             readonly properties: readonly string[];
             readonly link?: string | undefined;
           }

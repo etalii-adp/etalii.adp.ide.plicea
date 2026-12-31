@@ -172,7 +172,7 @@ const PaneShown = ({ pane, does }: { pane: Pane; does: Shows }): VNode | null =>
                 does.menu(event, tab);
               }}
             >
-              {ico(one.pinned ? 'pin' : said.icon, one.pinned ? '' : said.colour)}
+              {ico(one.pinned ? 'pin' : said.icon, one.pinned ? '' : said.color)}
               <span>{one.title}</span>
             </Tab>
           );

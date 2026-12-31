@@ -18,7 +18,7 @@ export function pickOption(shown: TableShown, property: Property, row: Row, from
   shown.host.shell.popup(
     () =>
       h(Picker, {
-        lines: options.map(option => ({ id: option.id, label: option.name, colour: colorOf(property, option.id) })),
+        lines: options.map(option => ({ id: option.id, label: option.name, color: colorOf(property, option.id) })),
         holds: listOf(valueOf(row, property)),
         many,
         asks: 'Search for an option, or type a new one',
@@ -32,14 +32,14 @@ export function pickOption(shown: TableShown, property: Property, row: Row, from
         },
         /* an option that is made gets its color by turns, as one made in the panel of the options does */
         make: name => {
-          const colour = nth(COLORS, options.length % COLORS.length);
+          const color = nth(COLORS, options.length % COLORS.length);
           let id = '';
           const kept = shown.does(table => {
-            const outcome = setNewOption(table, on, property.id, name, colour);
+            const outcome = setNewOption(table, on, property.id, name, color);
             id = outcome.made ?? '';
             return outcome;
           });
-          return kept && id ? { id, label: name, colour } : undefined;
+          return kept && id ? { id, label: name, color } : undefined;
         },
         done: () => {
           shown.host.shell.closePopup();

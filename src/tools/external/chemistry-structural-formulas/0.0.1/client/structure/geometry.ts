@@ -66,7 +66,7 @@ export interface DrawnAtom {
   /* the label where it has one, starting at x0 on the line of y */
   parts: LabelPart[];
   x0: number;
-  colour: string;
+  color: string;
   /* what is wrong with it, said by findings */
   problem?: string;
 }
@@ -298,7 +298,7 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
         y: at.y,
         parts: label.parts,
         x0: label.x0,
-        colour: colorOf(atom.element),
+        color: colorOf(atom.element),
         ...(problems.has(key) ? { problem: present(problems.get(key), 'problems.get(key)') } : {}),
       };
       drawing.atoms.push(drawn);
