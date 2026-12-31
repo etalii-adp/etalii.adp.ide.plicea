@@ -309,7 +309,7 @@ const About = ({ signs }: { signs: Signs }): VNode | null => {
         <p>
           {marks.length} signs: {marks.length - open - guessed} named, {guessed} guessed, {open} open
         </p>
-        {note ? <p class="note">{note}</p> : null}
+        {note ? <p class="language-signs-found">{note}</p> : null}
       </section>
       <section>
         <h3>Rules at work</h3>

@@ -6,9 +6,10 @@ import { form } from '../disk/disk';
 import { emptyDocument, isToolDocument, type Sign, type ToolDocument } from '../document';
 import { addMark, addPiece, addRule, addSign, addText, addWord, nameMark, putInOrder, remove, whole } from '../model/edits'; // prettier-ignore
 import { findingsOf, readsDocument } from '../model/findings';
-import { findSigns, type Gray, inkIn, inOrder } from '../model/find';
+import { findSigns, type Gray, inkIn, inOrder, smaller } from '../model/find';
 import { guessesOf } from '../model/guess';
 import { drawn, lookOf } from '../model/look';
+import { isPicture, NEW_PICTURE, readFrom } from '../model/pictures';
 import { readText } from '../model/read';
 import { spell } from '../model/write';
 import { agent } from '../service/agent/agent';
@@ -72,10 +73,27 @@ test('the signs in a clear drawing are found, in the order they are read, and lo
   assert.equal(signs.length, 3);
   const across = inOrder(signs.map(at => ({ at })), 'right', false); // prettier-ignore
   const text = addText(doc, { name: 'Drawing', picture: 'drawing.png', runs: 'right', marks: [] });
-  const best = across.map(({ at }) => guessesOf(doc, text, { id: 'one', look: lookOf(inkIn(gray, at)) ?? '' })[0]?.sign);
+  const best = across.map(
+    ({ at }) => guessesOf(doc, text, { id: 'one', look: lookOf(inkIn(gray, at)) ?? '' })[0]?.sign,
+  );
   assert.deepEqual(best, [ids['p'], ids['t'], ids['x']]);
+  /* a large photo is looked through at a smaller size, and holds the same three */
+  assert.equal(findSigns(smaller(gray, 2)).signs.length, 3);
+  assert.equal(smaller(gray, 1), gray);
   const back = inOrder(signs.map(at => ({ at })), 'left', false); // prettier-ignore
   assert.deepEqual(back, [...across].reverse());
+});
+test('a picture from disk fills the text that waits for one, and is a text of its own otherwise', () => {
+  const { doc } = made();
+  const waiting = addText(doc, { name: NEW_PICTURE, runs: 'right', marks: [] });
+  const sentence = addText(doc, { name: 'Written', runs: 'right', pieces: [] });
+  assert.equal(readFrom(doc, 'temple_wall-2.jpg', [600, 200], waiting.id), waiting.id);
+  assert.deepEqual([waiting.name, waiting.picture, waiting.size], ['Temple wall 2', 'temple_wall-2.jpg', [600, 200]]);
+  const own = readFrom(doc, 'pictures/horn.png', undefined, sentence.id);
+  assert.equal(doc.texts.length, 3);
+  assert.deepEqual(doc.texts.find(one => one.id === own)?.name, 'Horn');
+  assert.equal(sentence.picture, undefined);
+  assert.deepEqual(['wall.JPG', 'wall.webp', 'wall.heic', 'wall'].map(isPicture), [true, true, false, false]);
 });
 test('a sign that a person named is an example for the next one', () => {
   const { doc, ids } = made();
@@ -130,7 +148,10 @@ test('a sentence whose words stand in another order is noticed, and put in order
   addPiece(doc, text.id, { name: 'Mila' });
   addPiece(doc, text.id, { word: doc.words.find(one => one.means === 'good')?.id ?? '' });
   assert.equal(readText(doc, text).misordered?.name, 'Good comes first');
-  assert.ok(findingsOf(doc).some(line => line.includes('order')), findingsOf(doc).join('\n'));
+  assert.ok(
+    findingsOf(doc).some(line => line.includes('order')),
+    findingsOf(doc).join('\n'),
+  );
   putInOrder(doc, text.id);
   const [now] = doc.texts;
   assert.ok(now);

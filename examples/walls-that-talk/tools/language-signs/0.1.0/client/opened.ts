@@ -33,6 +33,7 @@ import {
   whole,
 } from '../model/edits';
 import { CLASSES, isRuleKind, isSignKind, RULE_KINDS, SIGN_KINDS } from '../model/kinds';
+import { NEW_PICTURE } from '../model/pictures';
 import { readText } from '../model/read';
 import { BOX_WAY } from './use-signs';
 
@@ -55,7 +56,7 @@ const offers: readonly ToolboxGroup[] = [
     title: 'Words and Texts',
     entries: [
       { id: 'word', label: 'Word', icon: 'book', colour: 'green', hint: 'A word of the list, with the signs it has.' },
-      { id: 'picture', label: 'Picture to read', icon: 'image', colour: 'amber', hint: 'A picture beside this file.' },
+      { id: 'picture', label: 'Picture to read', icon: 'image', colour: 'amber', hint: 'A picture from this computer or of the project.' },
       { id: 'sentence', label: 'New sentence', icon: 'pen', colour: 'purple', hint: 'A sentence to write with the signs.' },
     ],
   },
@@ -482,7 +483,7 @@ function put(doc: ToolDocument, entry: string): string {
     return addWord(doc, { signs: [], says: '…', means: 'New word', class: 'thing' }).id;
   }
   if (what === 'picture') {
-    return addText(doc, { name: 'New picture', runs: doc.runs, marks: [] }).id;
+    return addText(doc, { name: NEW_PICTURE, runs: doc.runs, marks: [] }).id;
   }
   return addText(doc, newText(doc.runs)).id;
 }

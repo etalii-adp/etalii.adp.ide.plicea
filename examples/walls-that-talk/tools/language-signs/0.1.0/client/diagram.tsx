@@ -64,7 +64,7 @@ const Boxes = ({ signs }: { signs: Signs }): VNode | null => {
   );
 };
 const Picture = ({ signs }: { signs: Signs }): VNode | null => {
-  const { board, text, seen, picture, way } = signs;
+  const { board, text, picture, way } = signs;
   if (!board || !text) {
     return null;
   }
@@ -91,11 +91,7 @@ const Picture = ({ signs }: { signs: Signs }): VNode | null => {
       style={at(board.picture)}
       onPointerDown={signs.drawBox}
     >
-      {picture ? (
-        <img src={picture.url} alt={text.name} draggable={false} />
-      ) : (
-        <p>{seen === 'gone' || !text.picture ? 'Say in the Properties which picture this is.' : 'The picture is coming.'}</p>
-      )}
+      {picture ? <img src={picture.url} alt={text.name} draggable={false} /> : <p>The picture is coming.</p>}
       <Boxes signs={signs} />
     </div>
   );
@@ -206,7 +202,7 @@ const Means = ({ signs }: { signs: Signs }): VNode | null => {
 export const Diagram = ({ signs }: { signs: Signs }): VNode | null => {
   const { board, text, item, pick, ids, locked } = signs;
   if (!board || !text) {
-    return <p class="language-signs-nothing">Add a picture or a new sentence from the Toolbox.</p>;
+    return null;
   }
   return (
     <Surface
