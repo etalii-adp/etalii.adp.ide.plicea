@@ -47,6 +47,7 @@ export const kind = {
     'knowledge-tension-graph',
     'knowledge-calendar',
     'knowledge-values-compass',
+    'knowledge-path-dependence',
     'knowledge-sdg-evaluation',
     'knowledge-org-structure',
     'process-sankey',

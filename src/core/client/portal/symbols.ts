@@ -3,10 +3,10 @@
    tool (etalii.adp spec 116, FR-039, FR-040): each page's entry point hands them at start-up (client/given/symbols.ts), and
    the page draws with what it was handed. */
 import type { VNode } from 'preact';
-import type { IconGroup } from '../../symbols';
+import type { IconGroup } from '../../platform/kind/symbols';
 
 /* what the icon picker asks for: a search, a category or domain to keep to, the icon the pointer is over by its label,
-   the first icon that was found, an icon by its name, where no name is the icon of the kind, and a color for the
+   the first icon that was found, an icon by its name, where no name is no icon of its own, and a color for the
    icon by its name */
 export interface IconActions {
   search: (query: string) => void;
@@ -16,18 +16,19 @@ export interface IconActions {
   choose: (icon: string) => void;
   colour: (colour: string) => void;
 }
-/* what the icon picker of an item is drawn from */
+/* what the icon picker is drawn from */
 export interface IconPickerProps {
   name: string;
-  kind: string;
+  /* what the choice of no icon is called */
+  none: string;
   count: number;
   general: readonly IconGroup[];
   domains: readonly IconGroup[];
   found: readonly IconGroup[];
   current: string;
-  colours: readonly string[];
-  colour: string;
-  ofKind: string;
+  /* the colors it can be drawn in, the one it is in, the usual one and what that is usual for; nothing where no color
+     is chosen */
+  colours: { all: readonly string[]; current: string; usual: string; of: string } | undefined;
   query: string;
   only: string;
   note: string;

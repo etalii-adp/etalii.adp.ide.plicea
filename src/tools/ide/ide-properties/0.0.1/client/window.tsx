@@ -110,7 +110,13 @@ const Stepper = (props: { control: PropStepper; label: string }): VNode => {
 
 const Action = ({ control }: { control: PropAction }): VNode => (
   <span>
-    <button class="btn" data-act={control.action} onClick={control.run}>
+    <button
+      class="btn"
+      data-act={control.action}
+      onClick={event => {
+        control.run(event.currentTarget);
+      }}
+    >
       {ico(control.icon)}
       {control.action}
     </button>

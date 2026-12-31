@@ -41,7 +41,7 @@ const FORM_GOES_BY = new Set([
   /* how a failure that is of no use to anybody is written down (ADP-RUNTIME-006) */
   'src/core/log',
   SYMBOLS + 'colours',
-  'src/core/symbols',
+  'src/core/platform/kind/symbols',
 ]);
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */
 function formMay(file, named) {

@@ -1,5 +1,5 @@
-/* The icon picker of an item, as it looks: what the Explorer's Change Icon opens (src/core/client/portal/ide/tree/explorer.ts,
-   iconPick, which keeps what was searched and sets what was chosen). It is the IDE's symbols' (ide-symbols), beside the
+/* The icon picker, as it looks: what the Explorer's Change Icon opens for an item and a tool for a part of its document
+   (src/core/client/portal/ide/tree/icon-picking.ts, which keeps what was searched and tells what was chosen). It is the IDE's symbols' (ide-symbols), beside the
    icon set it offers. */
 import type { VNode } from 'preact';
 import { Dropdown, hit, type IconGroup } from '../../../../../core/client/portal/tool/kit';
@@ -15,21 +15,36 @@ const Categories = ({ groups }: { groups: readonly IconGroup[] }): VNode => (
   </>
 );
 
-/* The icon picker of an item: search, a choice of one category or domain, the icons that were found category by
-   category, the colors an icon is drawn in, and the way back to the icon of its kind. note is the line under the
-   icons: the icon the pointer is over, or the current one. color is the color its icon has now and ofKind the one of
-   its kind, which is said at that color. */
+/* The colors an icon is drawn in; the usual one is said to be that. */
+const Colors = ({ of }: { of: NonNullable<IconPickerProps['colours']> }): VNode => (
+  <>
+    <div class="msep"></div>
+    <div class="ip-colors" role="group" aria-label="Color of the icon">
+      <span>Color</span>
+      {of.all.map(one => {
+        const label = capital(one) + (one === of.usual ? `, the default for ${of.of}` : '');
+        return (
+          <button class={'ib' + (one === of.current ? ' on' : '')} data-colour={one} title={label} aria-label={label}>
+            <i class={'c-' + one}></i>
+          </button>
+        );
+      })}
+    </div>
+  </>
+);
+
+/* The icon picker: search, a choice of one category or domain, the icons that were found category by
+   category, the colors an icon is drawn in where one is chosen, and the way back to no icon of its own. note is the line
+   under the icons: the icon the pointer is over, or the current one. */
 export const IconPicker = ({
   name,
-  kind,
+  none,
   count,
   general,
   domains,
   found,
   current,
   colours,
-  colour,
-  ofKind,
   query,
   only,
   note,
@@ -116,22 +131,11 @@ export const IconPicker = ({
     <div class="ip-foot" id="ip-name">
       {note}
     </div>
-    <div class="msep"></div>
-    <div class="ip-colors" role="group" aria-label="Color of the icon">
-      <span>Color</span>
-      {colours.map(one => {
-        const label = capital(one) + (one === ofKind ? `, the default for ${kind}` : '');
-        return (
-          <button class={'ib' + (one === colour ? ' on' : '')} data-colour={one} title={label} aria-label={label}>
-            <i class={'c-' + one}></i>
-          </button>
-        );
-      })}
-    </div>
+    {colours ? <Colors of={colours} /> : null}
     <div class="msep"></div>
     <button class="mi" data-ic="">
       <span class="lead">{ico('reset')}</span>
-      {`Use the default for ${kind}`}
+      {none}
     </button>
   </div>
 );
