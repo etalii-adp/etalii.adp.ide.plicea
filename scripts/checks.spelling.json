@@ -23,15 +23,16 @@
   "former": {
     "why": "A key of a color as files of before 2027 spell it, which is still read as the key of now (keyNow in src/core/disk/pairs-of.ts).",
     "names": [
+      "base_colour",
       "colour",
       "colours",
-      "textColour",
-      "noteColour",
-      "lineColour",
-      "nodeColour",
-      "base_colour",
       "flow_colour",
+      "lineColour",
       "line_colour",
+      "nodeColour",
+      "noteColour",
+      "osm-colours",
+      "textColour",
       "text_colour"
     ]
   },
