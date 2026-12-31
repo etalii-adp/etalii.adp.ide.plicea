@@ -399,6 +399,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Best year ever',
       'Laugh, then think',
       'One small box',
+      'Walls that talk',
       'Why so late',
     ],
     'the examples offered',

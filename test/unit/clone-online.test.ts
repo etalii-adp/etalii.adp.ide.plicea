@@ -134,6 +134,7 @@ before(async () => {
       'examples/best-year-ever',
       'examples/laugh-then-think',
       'examples/one-small-box',
+      'examples/walls-that-talk',
       'examples/why-so-late',
     ],
     commit: published,

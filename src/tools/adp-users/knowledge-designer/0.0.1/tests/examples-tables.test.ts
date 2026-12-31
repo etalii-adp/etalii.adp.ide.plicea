@@ -32,13 +32,14 @@ import {
   SHARED_WHEELS,
   ONE_SUBSTATION,
   ONE_WALL,
+  WALLS,
   typeOf,
 } from '../../../../../../test/support/for-tools';
 import { present } from '../../../../../core/platform/present';
 
 /* the knowledge tables of the examples: three in the project that opens, five in the knowledge management example
-   four in the field service app and twenty-nine in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
-test('the examples hold their forty-three knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
+   four in the field service app and thirty in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
+test('the examples hold their forty-four knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
   const tables: Array<[string, string, string]> = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
@@ -83,6 +84,7 @@ test('the examples hold their forty-three knowledge tables, each an element of i
     [BEST_YEAR, 'three-companies/year-against-year.adp', 'Year against year'],
     [LAUGH, 'silly-science/every-prize.adp', 'Every prize'],
     [ONE_BOX, 'a-tangled-world/when-somebody-made-it-clear.adp', 'When somebody made it clear'],
+    [WALLS, 'research/who-cracked-what.adp', 'Who cracked what'],
     [WHY_LATE, 'railway-2026/month-by-month.adp', 'Month by month'],
     [WHY_LATE, 'railway-2026/what-is-known.adp', 'What is known'],
     [WHY_LATE, 'railway-2026/still-open.adp', 'Still open'],

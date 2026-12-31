@@ -59,6 +59,7 @@ export const [
   BEST_YEAR,
   LAUGH,
   ONE_BOX,
+  WALLS,
   WHY_LATE,
 ] = [
   folderOf('atlas'),
@@ -90,6 +91,7 @@ export const [
   folderOf('best-year-ever'),
   folderOf('laugh-then-think'),
   folderOf('one-small-box'),
+  folderOf('walls-that-talk'),
   folderOf('why-so-late'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */

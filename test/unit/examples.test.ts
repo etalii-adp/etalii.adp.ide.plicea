@@ -241,6 +241,7 @@ test('the wizard offers the project that opens, the knowledge management example
       ['best-year-ever', 'Best year ever'],
       ['laugh-then-think', 'Laugh, then think'],
       ['one-small-box', 'One small box'],
+      ['walls-that-talk', 'Walls that talk'],
       ['why-so-late', 'Why so late'],
     ],
   );
