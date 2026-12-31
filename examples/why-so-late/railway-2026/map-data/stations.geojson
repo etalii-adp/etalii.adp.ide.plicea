@@ -1,0 +1,5409 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "1ahif5mnuxl725g5bpogo9ywr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.018,
+          51.1418
+        ]
+      },
+      "properties": {
+        "name": "Lennestadt-Grevenbrück",
+        "late_or_cancelled": 90.2,
+        "late": 88,
+        "cancelled": 18.7,
+        "minutes": 16,
+        "arrivals": 1064
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6fqc6mseanvhm98ds83z0ihii",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.0298,
+          50.896
+        ]
+      },
+      "properties": {
+        "name": "Siegen-Weidenau",
+        "late_or_cancelled": 88.3,
+        "late": 85.7,
+        "cancelled": 18.6,
+        "minutes": 17,
+        "arrivals": 1063
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "45fbo8lahlxf1p36ft9v4527v",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.9917,
+          50.956
+        ]
+      },
+      "properties": {
+        "name": "Kreuztal",
+        "late_or_cancelled": 88.1,
+        "late": 85.4,
+        "cancelled": 18.6,
+        "minutes": 16.3,
+        "arrivals": 1063
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "796tur37rzb3dxssp3o2r00mc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.0715,
+          51.1041
+        ]
+      },
+      "properties": {
+        "name": "Lennestadt-Altenhundem",
+        "late_or_cancelled": 87.3,
+        "late": 84.4,
+        "cancelled": 18.7,
+        "minutes": 15.2,
+        "arrivals": 1063
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "10046tx98zzznjelixzoh6avu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.9646,
+          51.173
+        ]
+      },
+      "properties": {
+        "name": "Finnentrop",
+        "late_or_cancelled": 86.7,
+        "late": 83.6,
+        "cancelled": 18.7,
+        "minutes": 15.9,
+        "arrivals": 1064
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a6o6mcz4s52ghdzqmaja04w1j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.0165,
+          50.8759
+        ]
+      },
+      "properties": {
+        "name": "Siegen Hbf",
+        "late_or_cancelled": 84.7,
+        "late": 80.6,
+        "cancelled": 21.6,
+        "minutes": 15.5,
+        "arrivals": 1062
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7g8c88jzpqtryetpezazlqm3l",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.8689,
+          51.2319
+        ]
+      },
+      "properties": {
+        "name": "Plettenberg",
+        "late_or_cancelled": 83,
+        "late": 79.1,
+        "cancelled": 18.7,
+        "minutes": 15.3,
+        "arrivals": 1064
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4v7o9y4so5e6gd006bfrf9qox",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7575,
+          51.2595
+        ]
+      },
+      "properties": {
+        "name": "Werdohl",
+        "late_or_cancelled": 82.7,
+        "late": 78.7,
+        "cancelled": 18.8,
+        "minutes": 15.3,
+        "arrivals": 1063
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2x04y9owe5bemq6d9nb5mz59i",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.6688,
+          51.302
+        ]
+      },
+      "properties": {
+        "name": "Altena (Westf)",
+        "late_or_cancelled": 81.3,
+        "late": 76.9,
+        "cancelled": 18.8,
+        "minutes": 15.2,
+        "arrivals": 1063
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4c0njesynhnzryl61o4nxbcko",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.4602,
+          51.3627
+        ]
+      },
+      "properties": {
+        "name": "Hagen Hbf",
+        "late_or_cancelled": 79.1,
+        "late": 76.6,
+        "cancelled": 10.5,
+        "minutes": 21.2,
+        "arrivals": 11201,
+        "rank": 1,
+        "from_best": 213
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "93p1x4uj6l1fmhhy1qofdp6ua",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.0042,
+          51.1608
+        ]
+      },
+      "properties": {
+        "name": "Solingen Hbf",
+        "late_or_cancelled": 77,
+        "late": 74.4,
+        "cancelled": 10.2,
+        "minutes": 20.3,
+        "arrivals": 6279,
+        "rank": 2,
+        "from_best": 212
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6emuy0f9h5sfpllz30fpomstq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.6184,
+          51.3628
+        ]
+      },
+      "properties": {
+        "name": "Iserlohn-Letmathe",
+        "late_or_cancelled": 77,
+        "late": 71.6,
+        "cancelled": 18.8,
+        "minutes": 14.9,
+        "arrivals": 1063
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1kfcopyf1ognm6ak38c48culw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1495,
+          51.2544
+        ]
+      },
+      "properties": {
+        "name": "Wuppertal Hbf",
+        "late_or_cancelled": 74.4,
+        "late": 71.3,
+        "cancelled": 10.7,
+        "minutes": 20.6,
+        "arrivals": 11557,
+        "rank": 3,
+        "from_best": 211
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "61kmc67ox966g748qsfbz4njx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.3488,
+          51.6707
+        ]
+      },
+      "properties": {
+        "name": "Lippstadt",
+        "late_or_cancelled": 74.3,
+        "late": 70.7,
+        "cancelled": 12.3,
+        "minutes": 19,
+        "arrivals": 1444
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "de7xwz64qvszqzq12iilvcr0h",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7405,
+          51.713
+        ]
+      },
+      "properties": {
+        "name": "Paderborn Hbf",
+        "late_or_cancelled": 73.2,
+        "late": 69.9,
+        "cancelled": 11.2,
+        "minutes": 18.3,
+        "arrivals": 1752,
+        "rank": 4,
+        "from_best": 210
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d210i0pbjfwlimgqbc99x4sd7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.1638,
+          51.493
+        ]
+      },
+      "properties": {
+        "name": "Warburg (Westf)",
+        "late_or_cancelled": 72.8,
+        "late": 68.8,
+        "cancelled": 12.8,
+        "minutes": 17.5,
+        "arrivals": 1282
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3bkbowaflsog1edci79wewzpf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1025,
+          51.5049
+        ]
+      },
+      "properties": {
+        "name": "Gelsenkirchen Hbf",
+        "late_or_cancelled": 72.3,
+        "late": 68,
+        "cancelled": 13.5,
+        "minutes": 19.2,
+        "arrivals": 11327,
+        "rank": 5,
+        "from_best": 209
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "57fn1782bz4xf224cxvdiaq0b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.9433,
+          51.7664
+        ]
+      },
+      "properties": {
+        "name": "Altenbeken",
+        "late_or_cancelled": 70.7,
+        "late": 67,
+        "cancelled": 11.2,
+        "minutes": 17.4,
+        "arrivals": 1741,
+        "rank": 6,
+        "from_best": 208
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1y0po5zmojd59o558iqw45j8a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.4593,
+          51.5179
+        ]
+      },
+      "properties": {
+        "name": "Dortmund Hbf",
+        "late_or_cancelled": 70.6,
+        "late": 68.5,
+        "cancelled": 6.5,
+        "minutes": 21.1,
+        "arrivals": 38082,
+        "rank": 7,
+        "from_best": 207
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cocqvc5mbgc6sy638csrusr1p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.3109,
+          54.9068
+        ]
+      },
+      "properties": {
+        "name": "Westerland (Sylt)",
+        "late_or_cancelled": 69.8,
+        "late": 64.4,
+        "cancelled": 15.3,
+        "minutes": 28.5,
+        "arrivals": 862
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "adg5ywa6j4uo6lmp7y3w1lpws",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.9352,
+          53.5527
+        ]
+      },
+      "properties": {
+        "name": "Hamburg-Altona",
+        "late_or_cancelled": 69.3,
+        "late": 65.9,
+        "cancelled": 10.1,
+        "minutes": 22.1,
+        "arrivals": 13517,
+        "rank": 8,
+        "from_best": 206
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3hkebjnrwv2uog42k2x7unhxz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1277,
+          50.7385
+        ]
+      },
+      "properties": {
+        "name": "Bonn-Beuel",
+        "late_or_cancelled": 69.2,
+        "late": 66.5,
+        "cancelled": 7.9,
+        "minutes": 24,
+        "arrivals": 902
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1ze796yillopx6vamotzl10lo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2035,
+          51.6164
+        ]
+      },
+      "properties": {
+        "name": "Recklinghausen Hbf",
+        "late_or_cancelled": 69.1,
+        "late": 64.9,
+        "cancelled": 11.9,
+        "minutes": 16.3,
+        "arrivals": 6856,
+        "rank": 9,
+        "from_best": 205
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a3ubabsish0iswfufns4vm5uu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.8516,
+          51.4749
+        ]
+      },
+      "properties": {
+        "name": "Oberhausen Hbf",
+        "late_or_cancelled": 69,
+        "late": 67.1,
+        "cancelled": 5.8,
+        "minutes": 18.4,
+        "arrivals": 9652,
+        "rank": 10,
+        "from_best": 204
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "etntsdob2i1n016hji597b6b6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3023,
+          52.5042
+        ]
+      },
+      "properties": {
+        "name": "Berlin-Charlottenburg",
+        "late_or_cancelled": 68.7,
+        "late": 63.1,
+        "cancelled": 15.3,
+        "minutes": 16.4,
+        "arrivals": 1219
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9q0ggmiw8wv9o2zvxw61qlpwf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5713,
+          50.0512
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt (Main) Flughafen Regionalbahnhof",
+        "late_or_cancelled": 68.6,
+        "late": 60.3,
+        "cancelled": 20.9,
+        "minutes": 16.4,
+        "arrivals": 1460
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dt9zo482xe9tu206yb9ny5099",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.2941,
+          50.7349
+        ]
+      },
+      "properties": {
+        "name": "Dillenburg",
+        "late_or_cancelled": 68.6,
+        "late": 59.5,
+        "cancelled": 22.4,
+        "minutes": 15,
+        "arrivals": 1012
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3jdzauigsw08rtfjxeb0h1hbi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5327,
+          52.0293
+        ]
+      },
+      "properties": {
+        "name": "Bielefeld Hbf",
+        "late_or_cancelled": 68.2,
+        "late": 65.1,
+        "cancelled": 8.8,
+        "minutes": 19,
+        "arrivals": 19643,
+        "rank": 11,
+        "from_best": 203
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5h37kezr2xb76it69okob2l52",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.1046,
+          51.5784
+        ]
+      },
+      "properties": {
+        "name": "Soest",
+        "late_or_cancelled": 68,
+        "late": 63.9,
+        "cancelled": 11.3,
+        "minutes": 17.4,
+        "arrivals": 1751,
+        "rank": 12,
+        "from_best": 202
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cyiwi1c85lp8kxvg78avfxp8e",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.5883,
+          50.3509
+        ]
+      },
+      "properties": {
+        "name": "Koblenz Hbf",
+        "late_or_cancelled": 67.3,
+        "late": 64.6,
+        "cancelled": 7.7,
+        "minutes": 17.8,
+        "arrivals": 12909,
+        "rank": 13,
+        "from_best": 201
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evoa1heq9d8oe6pekbk5zbj6d",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.3294,
+          51.4355
+        ]
+      },
+      "properties": {
+        "name": "Witten Hbf",
+        "late_or_cancelled": 67.3,
+        "late": 59.7,
+        "cancelled": 18.9,
+        "minutes": 14.7,
+        "arrivals": 1064
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cvhrdq04ao7ji1bpmxh4rka96",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.5103,
+          53.9239
+        ]
+      },
+      "properties": {
+        "name": "Itzehoe",
+        "late_or_cancelled": 66.4,
+        "late": 62.3,
+        "cancelled": 10.8,
+        "minutes": 18.7,
+        "arrivals": 1711,
+        "rank": 14,
+        "from_best": 200
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "97oez1rmfjv7t4v0qb09fmh6z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.9587,
+          50.943
+        ]
+      },
+      "properties": {
+        "name": "Köln Hbf",
+        "late_or_cancelled": 66.1,
+        "late": 63.6,
+        "cancelled": 6.9,
+        "minutes": 19.4,
+        "arrivals": 48891,
+        "rank": 15,
+        "from_best": 199
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4gg5ekvwwgileu6xa2k9tn5sq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1658,
+          51.5313
+        ]
+      },
+      "properties": {
+        "name": "Wanne-Eickel Hbf",
+        "late_or_cancelled": 66,
+        "late": 62.7,
+        "cancelled": 8.7,
+        "minutes": 14.7,
+        "arrivals": 5238,
+        "rank": 16,
+        "from_best": 198
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "57tlgst3q3744ntqxk54bpu4k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.8078,
+          51.6781
+        ]
+      },
+      "properties": {
+        "name": "Hamm (Westf) Hbf",
+        "late_or_cancelled": 65.7,
+        "late": 62.7,
+        "cancelled": 7.9,
+        "minutes": 19.1,
+        "arrivals": 22410,
+        "rank": 17,
+        "from_best": 197
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "51ez4qwuzku4vbg4o58z983it",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5038,
+          50.5656
+        ]
+      },
+      "properties": {
+        "name": "Wetzlar",
+        "late_or_cancelled": 64.7,
+        "late": 54.3,
+        "cancelled": 22.9,
+        "minutes": 14.8,
+        "arrivals": 956
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cnpi6d0syavrho25ue4md43aw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6393,
+          50.1189
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt (Main) West",
+        "late_or_cancelled": 64.6,
+        "late": 53.2,
+        "cancelled": 24.3,
+        "minutes": 16.7,
+        "arrivals": 856
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3pis692eqjk287mvc9615nn04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.0971,
+          50.732
+        ]
+      },
+      "properties": {
+        "name": "Bonn Hbf",
+        "late_or_cancelled": 64.5,
+        "late": 60.6,
+        "cancelled": 9.9,
+        "minutes": 17.1,
+        "arrivals": 12662,
+        "rank": 18,
+        "from_best": 196
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1rtcye09wy7kto0ucfp8mpej1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.2349,
+          51.8399
+        ]
+      },
+      "properties": {
+        "name": "Dessau Hbf",
+        "late_or_cancelled": 64.2,
+        "late": 56.8,
+        "cancelled": 17.1,
+        "minutes": 16.9,
+        "arrivals": 709
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6rlqtmc9hkizxea0it90xmzcj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7493,
+          50.3679
+        ]
+      },
+      "properties": {
+        "name": "Bad Nauheim",
+        "late_or_cancelled": 63.8,
+        "late": 53.1,
+        "cancelled": 22.8,
+        "minutes": 15.7,
+        "arrivals": 958
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "81imk5wl6eapa2nuqnxhj0h76",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.6357,
+          51.9566
+        ]
+      },
+      "properties": {
+        "name": "Münster (Westf) Hbf",
+        "late_or_cancelled": 63.7,
+        "late": 61.7,
+        "cancelled": 5.2,
+        "minutes": 18.6,
+        "arrivals": 21092,
+        "rank": 19,
+        "from_best": 195
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bzjh1qowosyc3h6t8ose80y92",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.5661,
+          52.4006
+        ]
+      },
+      "properties": {
+        "name": "Brandenburg Hbf",
+        "late_or_cancelled": 63.7,
+        "late": 59.3,
+        "cancelled": 10.6,
+        "minutes": 22.1,
+        "arrivals": 1748,
+        "rank": 20,
+        "from_best": 194
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f2cct0see99nvtvg38z1vb12f",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.132,
+          54.315
+        ]
+      },
+      "properties": {
+        "name": "Kiel Hbf",
+        "late_or_cancelled": 63.4,
+        "late": 57.8,
+        "cancelled": 13.2,
+        "minutes": 17.8,
+        "arrivals": 2142,
+        "rank": 21,
+        "from_best": 193
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dnqxcnl4ubzavh6avdns42r9a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.1795,
+          52.421
+        ]
+      },
+      "properties": {
+        "name": "Berlin-Wannsee",
+        "late_or_cancelled": 62.4,
+        "late": 56.5,
+        "cancelled": 13.6,
+        "minutes": 22.2,
+        "arrivals": 1506,
+        "rank": 22,
+        "from_best": 192
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dj58nflhs2hi31s8cqmq2xhfe",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.9347,
+          52.2901
+        ]
+      },
+      "properties": {
+        "name": "Minden (Westf)",
+        "late_or_cancelled": 62.3,
+        "late": 58.3,
+        "cancelled": 9.5,
+        "minutes": 17.6,
+        "arrivals": 10302,
+        "rank": 23,
+        "from_best": 191
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "816afox6w42znut2wnq2iskpj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.1375,
+          50.9193
+        ]
+      },
+      "properties": {
+        "name": "Bad Schandau",
+        "late_or_cancelled": 61.1,
+        "late": 60.6,
+        "cancelled": 1.2,
+        "minutes": 20.4,
+        "arrivals": 7475,
+        "rank": 24,
+        "from_best": 190
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5xi3j3m1cma9i5dtlen5howth",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.6269,
+          52.1303
+        ]
+      },
+      "properties": {
+        "name": "Magdeburg Hbf",
+        "late_or_cancelled": 60.9,
+        "late": 56.6,
+        "cancelled": 9.9,
+        "minutes": 14.8,
+        "arrivals": 14275,
+        "rank": 25,
+        "from_best": 189
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e7d83v1vx4cw1vq39g12mpx4s",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.7943,
+          51.22
+        ]
+      },
+      "properties": {
+        "name": "Düsseldorf Hbf",
+        "late_or_cancelled": 60.6,
+        "late": 58,
+        "cancelled": 6.4,
+        "minutes": 16.5,
+        "arrivals": 48751,
+        "rank": 26,
+        "from_best": 188
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bp7fzzsirrsueadsecbdej7n1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.7868,
+          51.292
+        ]
+      },
+      "properties": {
+        "name": "Düsseldorf Flughafen",
+        "late_or_cancelled": 60.5,
+        "late": 55.7,
+        "cancelled": 10.9,
+        "minutes": 17.1,
+        "arrivals": 10065,
+        "rank": 27,
+        "from_best": 187
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3l1lns1gzo9ogmc7pnrloxc0o",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.0148,
+          51.4514
+        ]
+      },
+      "properties": {
+        "name": "Essen Hbf",
+        "late_or_cancelled": 60.2,
+        "late": 56.7,
+        "cancelled": 8.1,
+        "minutes": 16.7,
+        "arrivals": 32657,
+        "rank": 28,
+        "from_best": 186
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cvydao5wvvt9vjoi41k8wko0y",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.2587,
+          50.0011
+        ]
+      },
+      "properties": {
+        "name": "Mainz Hbf",
+        "late_or_cancelled": 59.8,
+        "late": 55.5,
+        "cancelled": 9.6,
+        "minutes": 15.1,
+        "arrivals": 11289,
+        "rank": 29,
+        "from_best": 185
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cn65te40d630ds4u314lwg0hn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.7759,
+          51.4298
+        ]
+      },
+      "properties": {
+        "name": "Duisburg Hbf",
+        "late_or_cancelled": 59.8,
+        "late": 56.8,
+        "cancelled": 6.9,
+        "minutes": 15.4,
+        "arrivals": 42875,
+        "rank": 30,
+        "from_best": 184
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c3fcpd66i0f8cjr3ysidq947y",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.7878,
+          52.4295
+        ]
+      },
+      "properties": {
+        "name": "Wolfsburg Hbf",
+        "late_or_cancelled": 59.7,
+        "late": 57.2,
+        "cancelled": 5.7,
+        "minutes": 16.6,
+        "arrivals": 21287,
+        "rank": 31,
+        "from_best": 183
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "66xohzgd6rvxmutpkurre9ncs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.0667,
+          52.3915
+        ]
+      },
+      "properties": {
+        "name": "Potsdam Hbf",
+        "late_or_cancelled": 59.7,
+        "late": 55.3,
+        "cancelled": 9.7,
+        "minutes": 19.8,
+        "arrivals": 2992,
+        "rank": 32,
+        "from_best": 182
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "69c8qa9awosk7h1uyonuuxcn2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.9535,
+          52.1606
+        ]
+      },
+      "properties": {
+        "name": "Hildesheim Hbf",
+        "late_or_cancelled": 59,
+        "late": 55.2,
+        "cancelled": 8.5,
+        "minutes": 12.6,
+        "arrivals": 9841,
+        "rank": 33,
+        "from_best": 181
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f3s633opkiem93sig0ctppyax",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.0106,
+          52.2221
+        ]
+      },
+      "properties": {
+        "name": "Helmstedt",
+        "late_or_cancelled": 58.8,
+        "late": 51.2,
+        "cancelled": 15.5,
+        "minutes": 10.6,
+        "arrivals": 4527,
+        "rank": 34,
+        "from_best": 180
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eyrd6yxxcn5v8559yowhk8w88",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2233,
+          51.4786
+        ]
+      },
+      "properties": {
+        "name": "Bochum Hbf",
+        "late_or_cancelled": 58.8,
+        "late": 55.2,
+        "cancelled": 8,
+        "minutes": 16.2,
+        "arrivals": 26805,
+        "rank": 35,
+        "from_best": 179
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4v60fzl9p768laxtdslmjii2n",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8346,
+          54.7896
+        ]
+      },
+      "properties": {
+        "name": "Niebüll",
+        "late_or_cancelled": 58.5,
+        "late": 52.3,
+        "cancelled": 13.1,
+        "minutes": 18.6,
+        "arrivals": 1704,
+        "rank": 36,
+        "from_best": 178
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0t3cb4wq4ob8q9igp3qby2jam",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0915,
+          50.7678
+        ]
+      },
+      "properties": {
+        "name": "Aachen Hbf",
+        "late_or_cancelled": 58.2,
+        "late": 56.8,
+        "cancelled": 3.4,
+        "minutes": 13,
+        "arrivals": 7253,
+        "rank": 37,
+        "from_best": 177
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7qskanxha97fgullxyamuyjre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.7629,
+          53.0031
+        ]
+      },
+      "properties": {
+        "name": "Wittenberge",
+        "late_or_cancelled": 58.1,
+        "late": 55.6,
+        "cancelled": 5.5,
+        "minutes": 15.9,
+        "arrivals": 5003,
+        "rank": 38,
+        "from_best": 176
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "881fzzx0thfaxpu652l68gzps",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.055,
+          54.4723
+        ]
+      },
+      "properties": {
+        "name": "Husum",
+        "late_or_cancelled": 57.9,
+        "late": 52.5,
+        "cancelled": 11.5,
+        "minutes": 19.3,
+        "arrivals": 1707,
+        "rank": 39,
+        "from_best": 175
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2fxrey6pqeuc8kk44c95zhy0a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.5403,
+          52.2522
+        ]
+      },
+      "properties": {
+        "name": "Braunschweig Hbf",
+        "late_or_cancelled": 57.8,
+        "late": 52.8,
+        "cancelled": 10.4,
+        "minutes": 13.9,
+        "arrivals": 22685,
+        "rank": 40,
+        "from_best": 174
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0rpz2ehhkcy3kkjji773j12pd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.6233,
+          53.475
+        ]
+      },
+      "properties": {
+        "name": "Büchen",
+        "late_or_cancelled": 57.5,
+        "late": 54.1,
+        "cancelled": 7.3,
+        "minutes": 16.5,
+        "arrivals": 3517,
+        "rank": 41,
+        "from_best": 173
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "45rs4oqjs5k9tl2m9vtsydssi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.0996,
+          49.0117
+        ]
+      },
+      "properties": {
+        "name": "Regensburg Hbf",
+        "late_or_cancelled": 57.4,
+        "late": 56.3,
+        "cancelled": 2.6,
+        "minutes": 19.8,
+        "arrivals": 2618,
+        "rank": 42,
+        "from_best": 172
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4unlzgi22obuz0n1m269vlh7r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.3851,
+          51.9069
+        ]
+      },
+      "properties": {
+        "name": "Gütersloh Hbf",
+        "late_or_cancelled": 57.4,
+        "late": 50.2,
+        "cancelled": 14.4,
+        "minutes": 14.9,
+        "arrivals": 7123,
+        "rank": 43,
+        "from_best": 171
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "53d0zecw1f3k5r8xl7b5o5rub",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.3217,
+          52.5199
+        ]
+      },
+      "properties": {
+        "name": "Lingen (Ems)",
+        "late_or_cancelled": 56.7,
+        "late": 52.7,
+        "cancelled": 8.5,
+        "minutes": 16,
+        "arrivals": 4205,
+        "rank": 44,
+        "from_best": 170
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7bwwes2i6x6ouq4o2s9r3uesl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.741,
+          52.3768
+        ]
+      },
+      "properties": {
+        "name": "Hannover Hbf",
+        "late_or_cancelled": 56.4,
+        "late": 53.9,
+        "cancelled": 5.6,
+        "minutes": 15.8,
+        "arrivals": 69348,
+        "rank": 45,
+        "from_best": 169
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0rt9dxmv89j5nvoht444n9ci3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.4461,
+          51.1966
+        ]
+      },
+      "properties": {
+        "name": "Mönchengladbach Hbf",
+        "late_or_cancelled": 56.4,
+        "late": 49.3,
+        "cancelled": 14,
+        "minutes": 15,
+        "arrivals": 1340
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2gpqnwv3vbf5lp013qa3o6cp3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.4945,
+          53.3347
+        ]
+      },
+      "properties": {
+        "name": "Ludwigslust",
+        "late_or_cancelled": 56.3,
+        "late": 53.6,
+        "cancelled": 5.8,
+        "minutes": 16,
+        "arrivals": 4852,
+        "rank": 46,
+        "from_best": 168
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8nauxft40t50ybhyo1fv38vnr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2298,
+          50.5772
+        ]
+      },
+      "properties": {
+        "name": "Remagen",
+        "late_or_cancelled": 56.3,
+        "late": 51.7,
+        "cancelled": 9.5,
+        "minutes": 14.2,
+        "arrivals": 1519,
+        "rank": 47,
+        "from_best": 167
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bso89anuk8vdoojmzc1d9l9pj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.1869,
+          47.9856
+        ]
+      },
+      "properties": {
+        "name": "Memmingen",
+        "late_or_cancelled": 56.3,
+        "late": 54.8,
+        "cancelled": 3.1,
+        "minutes": 12,
+        "arrivals": 4703,
+        "rank": 48,
+        "from_best": 166
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "84re4krhozmcwblpck62q13du",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.0618,
+          52.2729
+        ]
+      },
+      "properties": {
+        "name": "Osnabrück Hbf",
+        "late_or_cancelled": 56.2,
+        "late": 54.4,
+        "cancelled": 4.1,
+        "minutes": 16.2,
+        "arrivals": 19620,
+        "rank": 49,
+        "from_best": 165
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5m2bpd4fzkuv0o1fzq1ce8c26",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.732,
+          51.0406
+        ]
+      },
+      "properties": {
+        "name": "Dresden Hbf",
+        "late_or_cancelled": 55.2,
+        "late": 53.2,
+        "cancelled": 4.3,
+        "minutes": 16.1,
+        "arrivals": 15872,
+        "rank": 50,
+        "from_best": 164
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5wnaln598viyux6jhupsf3go3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.1437,
+          49.9806
+        ]
+      },
+      "properties": {
+        "name": "Aschaffenburg Hbf",
+        "late_or_cancelled": 55,
+        "late": 53.3,
+        "cancelled": 3.8,
+        "minutes": 14.7,
+        "arrivals": 13821,
+        "rank": 51,
+        "from_best": 163
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dq22avrezr0uaf5ogm22rn9o3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.87,
+          51.4553
+        ]
+      },
+      "properties": {
+        "name": "Ruhland",
+        "late_or_cancelled": 55,
+        "late": 54,
+        "cancelled": 2.3,
+        "minutes": 14.6,
+        "arrivals": 1316
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5j3b1ny1oszoo46eacw7z6jqm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.5381,
+          54.4995
+        ]
+      },
+      "properties": {
+        "name": "Schleswig",
+        "late_or_cancelled": 54.8,
+        "late": 48.2,
+        "cancelled": 12.7,
+        "minutes": 15.9,
+        "arrivals": 4504,
+        "rank": 52,
+        "from_best": 162
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ce2d34ymfrsec42m6bvig2xi6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.4048,
+          50.4345
+        ]
+      },
+      "properties": {
+        "name": "Andernach",
+        "late_or_cancelled": 54.6,
+        "late": 49.8,
+        "cancelled": 9.6,
+        "minutes": 13.5,
+        "arrivals": 1488
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4zo8d915a1bzi3nb67t3623dm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6636,
+          52.1196
+        ]
+      },
+      "properties": {
+        "name": "Herford",
+        "late_or_cancelled": 54.5,
+        "late": 46.6,
+        "cancelled": 14.8,
+        "minutes": 13.1,
+        "arrivals": 5976,
+        "rank": 53,
+        "from_best": 161
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8vq6jv51963atchvaj3wi89nh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.101,
+          54.1936
+        ]
+      },
+      "properties": {
+        "name": "Heide (Holst)",
+        "late_or_cancelled": 54.2,
+        "late": 48.3,
+        "cancelled": 11.3,
+        "minutes": 18.1,
+        "arrivals": 1706,
+        "rank": 54,
+        "from_best": 160
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "80ryou718m8lfsai2xqb20yd3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6865,
+          50.0994
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt (Main) Süd",
+        "late_or_cancelled": 54.1,
+        "late": 50.7,
+        "cancelled": 7,
+        "minutes": 15,
+        "arrivals": 9874,
+        "rank": 55,
+        "from_best": 159
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5nfv6nysrjph80yr65xvv7rzj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6638,
+          50.1071
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt (Main) Hbf",
+        "late_or_cancelled": 54.1,
+        "late": 51.4,
+        "cancelled": 5.5,
+        "minutes": 14,
+        "arrivals": 66358,
+        "rank": 56,
+        "from_best": 158
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4iaz2tz5yiuw7a76mfietls73",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5739,
+          52.2021
+        ]
+      },
+      "properties": {
+        "name": "Bünde (Westf)",
+        "late_or_cancelled": 53.9,
+        "late": 51.9,
+        "cancelled": 4,
+        "minutes": 13.3,
+        "arrivals": 4572,
+        "rank": 57,
+        "from_best": 157
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2gd77lx2b6dzzdrfz02spe4iq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.162,
+          52.8581
+        ]
+      },
+      "properties": {
+        "name": "Salzwedel",
+        "late_or_cancelled": 53.9,
+        "late": 50.8,
+        "cancelled": 6.2,
+        "minutes": 11,
+        "arrivals": 4107,
+        "rank": 58,
+        "from_best": 156
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e69mg8hpwyyvzkd8xup6hz4ox",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.298,
+          52.696
+        ]
+      },
+      "properties": {
+        "name": "Meppen",
+        "late_or_cancelled": 53.8,
+        "late": 49.5,
+        "cancelled": 8.5,
+        "minutes": 14.9,
+        "arrivals": 4205,
+        "rank": 59,
+        "from_best": 155
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bxelhirbgxg1g2zb1sfm9pvcf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.7929,
+          52.3169
+        ]
+      },
+      "properties": {
+        "name": "Hannover-Messe / Laatzen",
+        "late_or_cancelled": 53.7,
+        "late": 51,
+        "cancelled": 5.5,
+        "minutes": 13.1,
+        "arrivals": 939
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "avjk1fbcykpqtykx2kd1bgvny",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.929,
+          50.121
+        ]
+      },
+      "properties": {
+        "name": "Hanau Hbf",
+        "late_or_cancelled": 53.6,
+        "late": 51.4,
+        "cancelled": 4.6,
+        "minutes": 14.4,
+        "arrivals": 14450,
+        "rank": 60,
+        "from_best": 154
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1lb0rahi805iz29cgab465fct",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.5567,
+          48.1415
+        ]
+      },
+      "properties": {
+        "name": "München Hbf",
+        "late_or_cancelled": 53.6,
+        "late": 53,
+        "cancelled": 1.4,
+        "minutes": 15.2,
+        "arrivals": 2092,
+        "rank": 61,
+        "from_best": 153
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0ml288xyn5tan890smfd3tvt9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3695,
+          52.5256
+        ]
+      },
+      "properties": {
+        "name": "Berlin Hauptbahnhof",
+        "late_or_cancelled": 53.4,
+        "late": 50.2,
+        "cancelled": 6.5,
+        "minutes": 15.9,
+        "arrivals": 58767,
+        "rank": 62,
+        "from_best": 152
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9rdzdw4t5zcxoeornhnn8rjsm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.1816,
+          48.7841
+        ]
+      },
+      "properties": {
+        "name": "Stuttgart Hbf",
+        "late_or_cancelled": 53.3,
+        "late": 50.5,
+        "cancelled": 5.6,
+        "minutes": 13.7,
+        "arrivals": 44995,
+        "rank": 63,
+        "from_best": 151
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0cu27lnuapefx8p9uhfhn1ijy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4347,
+          52.5105
+        ]
+      },
+      "properties": {
+        "name": "Berlin Ostbahnhof",
+        "late_or_cancelled": 53.3,
+        "late": 49.9,
+        "cancelled": 6.8,
+        "minutes": 17,
+        "arrivals": 10669,
+        "rank": 64,
+        "from_best": 150
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8rcza2jhk9r3zssl3siyluup8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.8843,
+          49.9687
+        ]
+      },
+      "properties": {
+        "name": "Bingen (Rhein) Hbf",
+        "late_or_cancelled": 53.3,
+        "late": 48.3,
+        "cancelled": 9.6,
+        "minutes": 12.8,
+        "arrivals": 903
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dgtof6uvotpbflfl1lri5g9bx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4689,
+          49.4794
+        ]
+      },
+      "properties": {
+        "name": "Mannheim Hbf",
+        "late_or_cancelled": 53,
+        "late": 51.3,
+        "cancelled": 3.6,
+        "minutes": 14.5,
+        "arrivals": 61101,
+        "rank": 65,
+        "from_best": 149
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "01h575ockqqivuwnw0msmzwyq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1588,
+          53.6243
+        ]
+      },
+      "properties": {
+        "name": "Norddeich Mole",
+        "late_or_cancelled": 53,
+        "late": 48.1,
+        "cancelled": 9.3,
+        "minutes": 15.7,
+        "arrivals": 1909,
+        "rank": 66,
+        "from_best": 148
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1jb3rc7cn4ihzw02mmnm1k8ag",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.3803,
+          52.6048
+        ]
+      },
+      "properties": {
+        "name": "Diepholz",
+        "late_or_cancelled": 52.3,
+        "late": 50.7,
+        "cancelled": 3.2,
+        "minutes": 16.7,
+        "arrivals": 1726,
+        "rank": 67,
+        "from_best": 147
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b22vnbusb0qht9dxketh4h6ar",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.5583,
+          48.1402
+        ]
+      },
+      "properties": {
+        "name": "München Hbf",
+        "late_or_cancelled": 52.2,
+        "late": 49.8,
+        "cancelled": 4.8,
+        "minutes": 16,
+        "arrivals": 44464,
+        "rank": 68,
+        "from_best": 146
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4wn29affswzwr9hwja4vrk795",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7965,
+          52.2054
+        ]
+      },
+      "properties": {
+        "name": "Bad Oeynhausen",
+        "late_or_cancelled": 52.1,
+        "late": 43.3,
+        "cancelled": 15.5,
+        "minutes": 12,
+        "arrivals": 4410,
+        "rank": 69,
+        "from_best": 145
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8lfdpf6uzny5qv4w7d01z2d1b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4022,
+          48.9935
+        ]
+      },
+      "properties": {
+        "name": "Karlsruhe Hbf",
+        "late_or_cancelled": 52,
+        "late": 49.7,
+        "cancelled": 4.5,
+        "minutes": 14.5,
+        "arrivals": 34316,
+        "rank": 70,
+        "from_best": 144
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5xtka1j5pjk9psdxnuanpvzwj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3885,
+          52.549
+        ]
+      },
+      "properties": {
+        "name": "Berlin Gesundbrunnen",
+        "late_or_cancelled": 51.9,
+        "late": 48.2,
+        "cancelled": 7.2,
+        "minutes": 14.4,
+        "arrivals": 18554,
+        "rank": 71,
+        "from_best": 143
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "98nit1id8jnyo6p0ippxf0c1z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.5531,
+          52.9698
+        ]
+      },
+      "properties": {
+        "name": "Uelzen",
+        "late_or_cancelled": 51.7,
+        "late": 48.3,
+        "cancelled": 6.7,
+        "minutes": 11.4,
+        "arrivals": 14734,
+        "rank": 72,
+        "from_best": 142
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cxm8k6z7apd9f9ionk0ltxiud",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.1857,
+          50.9107
+        ]
+      },
+      "properties": {
+        "name": "Treysa",
+        "late_or_cancelled": 51.5,
+        "late": 41.9,
+        "cancelled": 16.5,
+        "minutes": 8.8,
+        "arrivals": 2215,
+        "rank": 73,
+        "from_best": 141
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dxt22oc50cwa82yqqkhkilkxe",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.2314,
+          51.4328
+        ]
+      },
+      "properties": {
+        "name": "Hoyerswerda",
+        "late_or_cancelled": 51.4,
+        "late": 50.4,
+        "cancelled": 1.9,
+        "minutes": 14.1,
+        "arrivals": 1316
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "17y61c4wj1sg0x5l3gxjzbwup",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.0963,
+          48.841
+        ]
+      },
+      "properties": {
+        "name": "Aalen Hbf",
+        "late_or_cancelled": 51.3,
+        "late": 44.4,
+        "cancelled": 12.5,
+        "minutes": 9.6,
+        "arrivals": 4456,
+        "rank": 74,
+        "from_best": 140
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9ixlczbtlw4peowk7cnu1s63d",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.5782,
+          49.298
+        ]
+      },
+      "properties": {
+        "name": "Ansbach",
+        "late_or_cancelled": 51.1,
+        "late": 45.2,
+        "cancelled": 10.7,
+        "minutes": 10,
+        "arrivals": 5412,
+        "rank": 75,
+        "from_best": 139
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c2hr22gkgjymdoab7iko6kurb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.0069,
+          53.5527
+        ]
+      },
+      "properties": {
+        "name": "Hamburg Hbf",
+        "late_or_cancelled": 51.1,
+        "late": 47.2,
+        "cancelled": 7.4,
+        "minutes": 14.7,
+        "arrivals": 57635,
+        "rank": 76,
+        "from_best": 138
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6perdxl66u9qbhiwhi8c12lju",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.3867,
+          53.0897
+        ]
+      },
+      "properties": {
+        "name": "Papenburg (Ems)",
+        "late_or_cancelled": 50.6,
+        "late": 46,
+        "cancelled": 8.5,
+        "minutes": 14.1,
+        "arrivals": 4206,
+        "rank": 77,
+        "from_best": 137
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aues6vhlzidk7nq4nrrz7dgq0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.332,
+          50.9769
+        ]
+      },
+      "properties": {
+        "name": "Eisenach Hbf",
+        "late_or_cancelled": 50.5,
+        "late": 48.6,
+        "cancelled": 3.6,
+        "minutes": 13.2,
+        "arrivals": 14367,
+        "rank": 78,
+        "from_best": 136
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bp7lahp2ppw4ezpn85rtqckx2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6641,
+          49.2914
+        ]
+      },
+      "properties": {
+        "name": "Wiesloch-Walldorf",
+        "late_or_cancelled": 50.4,
+        "late": 39.9,
+        "cancelled": 17.5,
+        "minutes": 9.9,
+        "arrivals": 3470,
+        "rank": 79,
+        "from_best": 135
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "33lw2bii7jgtzvjedtwzk8lp1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7621,
+          50.3326
+        ]
+      },
+      "properties": {
+        "name": "Friedberg (Hess)",
+        "late_or_cancelled": 50.1,
+        "late": 41.6,
+        "cancelled": 14.5,
+        "minutes": 11.3,
+        "arrivals": 936
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8ybtqcjuhx2m6diokt8mdempw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.0625,
+          52.6205
+        ]
+      },
+      "properties": {
+        "name": "Celle Pbf",
+        "late_or_cancelled": 50,
+        "late": 46.9,
+        "cancelled": 5.9,
+        "minutes": 12.7,
+        "arrivals": 6986,
+        "rank": 80,
+        "from_best": 134
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "75yhtk178r6ia9r0ua5u6wgt3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.5548,
+          48.1399
+        ]
+      },
+      "properties": {
+        "name": "München Hbf",
+        "late_or_cancelled": 50,
+        "late": 47.5,
+        "cancelled": 4.7,
+        "minutes": 12.9,
+        "arrivals": 4480,
+        "rank": 81,
+        "from_best": 133
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "epfxezbanqxscq2d75bmgyncs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.358,
+          51.1031
+        ]
+      },
+      "properties": {
+        "name": "Wabern (Bz Kassel)",
+        "late_or_cancelled": 50,
+        "late": 40.2,
+        "cancelled": 16.4,
+        "minutes": 8.5,
+        "arrivals": 2214,
+        "rank": 82,
+        "from_best": 132
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0hnmant9w4nx6nmlld9aa0idr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.4199,
+          53.2497
+        ]
+      },
+      "properties": {
+        "name": "Lüneburg",
+        "late_or_cancelled": 49.9,
+        "late": 45.6,
+        "cancelled": 8,
+        "minutes": 11.1,
+        "arrivals": 16972,
+        "rank": 83,
+        "from_best": 131
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "30lbxc7zcny5t2s7yg2t87coq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.1969,
+          52.5346
+        ]
+      },
+      "properties": {
+        "name": "Berlin-Spandau",
+        "late_or_cancelled": 49.8,
+        "late": 46,
+        "cancelled": 7,
+        "minutes": 14.2,
+        "arrivals": 34842,
+        "rank": 84,
+        "from_best": 130
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0zcn7op1xd8jhsqt544tv5xyw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5755,
+          48.2957
+        ]
+      },
+      "properties": {
+        "name": "Oberndorf (Neckar)",
+        "late_or_cancelled": 49.6,
+        "late": 48.1,
+        "cancelled": 2.8,
+        "minutes": 7.9,
+        "arrivals": 6252,
+        "rank": 85,
+        "from_best": 129
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6vosq3t81btntzwxzb2xjxzvl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.5778,
+          50.9233
+        ]
+      },
+      "properties": {
+        "name": "Jena West",
+        "late_or_cancelled": 49.5,
+        "late": 26.5,
+        "cancelled": 31.3,
+        "minutes": 8.1,
+        "arrivals": 1286
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1exgdltljm1iox1473xvwa315",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.9467,
+          48.4765
+        ]
+      },
+      "properties": {
+        "name": "Offenburg",
+        "late_or_cancelled": 49,
+        "late": 47.2,
+        "cancelled": 3.4,
+        "minutes": 15.5,
+        "arrivals": 16754,
+        "rank": 86,
+        "from_best": 128
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ayue4afby2sxr49i35x7i6von",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.4343,
+          52.2763
+        ]
+      },
+      "properties": {
+        "name": "Rheine",
+        "late_or_cancelled": 49,
+        "late": 45.8,
+        "cancelled": 5.9,
+        "minutes": 13.2,
+        "arrivals": 9094,
+        "rank": 87,
+        "from_best": 127
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dhqclkixsfninte8cu4qb4csr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.332,
+          52.5073
+        ]
+      },
+      "properties": {
+        "name": "Berlin Zoologischer Garten",
+        "late_or_cancelled": 48.7,
+        "late": 44.4,
+        "cancelled": 7.7,
+        "minutes": 14.7,
+        "arrivals": 4936,
+        "rank": 88,
+        "from_best": 126
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a822qd9157rsu1s89nhq3m3vy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.7162,
+          48.0337
+        ]
+      },
+      "properties": {
+        "name": "Buchloe",
+        "late_or_cancelled": 48.5,
+        "late": 47.8,
+        "cancelled": 1.5,
+        "minutes": 11.4,
+        "arrivals": 4171,
+        "rank": 89,
+        "from_best": 125
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5no6pqb8lololp4wwl0xrdbik",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.7228,
+          50.8682
+        ]
+      },
+      "properties": {
+        "name": "Stadtroda",
+        "late_or_cancelled": 48.5,
+        "late": 25.8,
+        "cancelled": 30.6,
+        "minutes": 8.1,
+        "arrivals": 1302
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "arex0ryxpb6i5aon0phvncuvl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3653,
+          52.475
+        ]
+      },
+      "properties": {
+        "name": "Berlin Südkreuz",
+        "late_or_cancelled": 48.5,
+        "late": 46.1,
+        "cancelled": 4.6,
+        "minutes": 14.3,
+        "arrivals": 52320,
+        "rank": 90,
+        "from_best": 124
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "alyzxbq5rgjr1daewv43abn7g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.9798,
+          54.0758
+        ]
+      },
+      "properties": {
+        "name": "Neumünster",
+        "late_or_cancelled": 48.5,
+        "late": 42.6,
+        "cancelled": 10.2,
+        "minutes": 13,
+        "arrivals": 5059,
+        "rank": 91,
+        "from_best": 123
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "568hl4489q3nzvhno20n9ewm4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.0643,
+          49.1379
+        ]
+      },
+      "properties": {
+        "name": "Crailsheim",
+        "late_or_cancelled": 48.5,
+        "late": 43.5,
+        "cancelled": 8.8,
+        "minutes": 8.8,
+        "arrivals": 4164,
+        "rank": 92,
+        "from_best": 122
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "83kglg61f9ixxo18rhbxtovjn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8138,
+          53.0835
+        ]
+      },
+      "properties": {
+        "name": "Bremen Hbf",
+        "late_or_cancelled": 48.3,
+        "late": 45.7,
+        "cancelled": 4.9,
+        "minutes": 13.7,
+        "arrivals": 22468,
+        "rank": 93,
+        "from_best": 121
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f0osxtx48iixxivnwaqff3wdh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.9741,
+          50.9417
+        ]
+      },
+      "properties": {
+        "name": "Köln Messe/Deutz",
+        "late_or_cancelled": 48.3,
+        "late": 44.6,
+        "cancelled": 6.6,
+        "minutes": 12.3,
+        "arrivals": 16950,
+        "rank": 94,
+        "from_best": 120
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9p9bit9bo6y6z99m9qvmew7lj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.8586,
+          50.9038
+        ]
+      },
+      "properties": {
+        "name": "Hermsdorf-Klosterlausnitz",
+        "late_or_cancelled": 48.3,
+        "late": 25.4,
+        "cancelled": 30.7,
+        "minutes": 8.1,
+        "arrivals": 1301
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1vgrm1fhfr4n7hvq1igq1d4av",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.3265,
+          50.9915
+        ]
+      },
+      "properties": {
+        "name": "Weimar",
+        "late_or_cancelled": 48.1,
+        "late": 36.2,
+        "cancelled": 18.7,
+        "minutes": 10.9,
+        "arrivals": 1474
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7q6im6mqlrotroxeqgo7847g3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6393,
+          48.1653
+        ]
+      },
+      "properties": {
+        "name": "Rottweil",
+        "late_or_cancelled": 48,
+        "late": 46.6,
+        "cancelled": 2.6,
+        "minutes": 7.7,
+        "arrivals": 10218,
+        "rank": 95,
+        "from_best": 119
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4usgw0c0mmeqrlkozzcce68fy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.684,
+          50.5547
+        ]
+      },
+      "properties": {
+        "name": "Fulda",
+        "late_or_cancelled": 48,
+        "late": 46.2,
+        "cancelled": 3.3,
+        "minutes": 12.5,
+        "arrivals": 39551,
+        "rank": 96,
+        "from_best": 118
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8e7527spzz600v6ylnbgeik13",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.6623,
+          51.8678
+        ]
+      },
+      "properties": {
+        "name": "Lutherstadt Wittenberg Hbf",
+        "late_or_cancelled": 47.9,
+        "late": 46,
+        "cancelled": 3.5,
+        "minutes": 13.5,
+        "arrivals": 17341,
+        "rank": 97,
+        "from_best": 117
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "93gsyuzf1i2oxaxmwos4c3rx7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.9261,
+          51.5368
+        ]
+      },
+      "properties": {
+        "name": "Göttingen",
+        "late_or_cancelled": 47.8,
+        "late": 45.5,
+        "cancelled": 4.2,
+        "minutes": 12.5,
+        "arrivals": 42558,
+        "rank": 98,
+        "from_best": 116
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0fg56uspxh74u4y8s2fcstnlg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.8639,
+          48.7796
+        ]
+      },
+      "properties": {
+        "name": "Plattling",
+        "late_or_cancelled": 47.8,
+        "late": 47.1,
+        "cancelled": 1.2,
+        "minutes": 13.3,
+        "arrivals": 1905,
+        "rank": 99,
+        "from_best": 115
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0bo40y9cdcuue6qp1qoo7d3g4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.0385,
+          50.9726
+        ]
+      },
+      "properties": {
+        "name": "Erfurt Hbf",
+        "late_or_cancelled": 47.5,
+        "late": 45.7,
+        "cancelled": 3.4,
+        "minutes": 13.2,
+        "arrivals": 47037,
+        "rank": 100,
+        "from_best": 114
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "20ks7o5vo8ib9prxe23i59dkf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4469,
+          51.3131
+        ]
+      },
+      "properties": {
+        "name": "Kassel-Wilhelmshöhe",
+        "late_or_cancelled": 47.3,
+        "late": 45,
+        "cancelled": 4.2,
+        "minutes": 13.1,
+        "arrivals": 42950,
+        "rank": 101,
+        "from_best": 113
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0od1mxbvm742nhwrm4zmivjhk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.1908,
+          48.7903
+        ]
+      },
+      "properties": {
+        "name": "Baden-Baden",
+        "late_or_cancelled": 47.2,
+        "late": 45,
+        "cancelled": 4,
+        "minutes": 16.9,
+        "arrivals": 10313,
+        "rank": 102,
+        "from_best": 112
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "094yv8v45y1bjvxbf33ah17to",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.9894,
+          51.7519
+        ]
+      },
+      "properties": {
+        "name": "Köthen",
+        "late_or_cancelled": 47.2,
+        "late": 41.1,
+        "cancelled": 10.4,
+        "minutes": 10.5,
+        "arrivals": 9374,
+        "rank": 103,
+        "from_best": 111
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9p0p315c2zmh29m5djikzqslp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.1297,
+          48.9641
+        ]
+      },
+      "properties": {
+        "name": "Ellwangen",
+        "late_or_cancelled": 47.2,
+        "late": 41.4,
+        "cancelled": 9.8,
+        "minutes": 8.5,
+        "arrivals": 3930,
+        "rank": 104,
+        "from_best": 110
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cj5qyx8qw5tc164op19b5fk3h",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.7878,
+          48.801
+        ]
+      },
+      "properties": {
+        "name": "Schwäbisch Gmünd",
+        "late_or_cancelled": 47.2,
+        "late": 41.8,
+        "cancelled": 9.3,
+        "minutes": 8.7,
+        "arrivals": 3902,
+        "rank": 105,
+        "from_best": 109
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "agj2s65o62zmiwktdb2annpsh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.9358,
+          49.8018
+        ]
+      },
+      "properties": {
+        "name": "Würzburg Hbf",
+        "late_or_cancelled": 47.2,
+        "late": 45.6,
+        "cancelled": 2.8,
+        "minutes": 14.7,
+        "arrivals": 35798,
+        "rank": 106,
+        "from_best": 108
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ee7qfxgd984jlg9oosl20rzp5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.9576,
+          48.9481
+        ]
+      },
+      "properties": {
+        "name": "Vaihingen (Enz)",
+        "late_or_cancelled": 47.1,
+        "late": 40.8,
+        "cancelled": 10.7,
+        "minutes": 10.7,
+        "arrivals": 9915,
+        "rank": 107,
+        "from_best": 107
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b3qbkbdslmwoxoejsybco4o0s",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.2437,
+          50.0708
+        ]
+      },
+      "properties": {
+        "name": "Wiesbaden Hbf",
+        "late_or_cancelled": 47,
+        "late": 41.2,
+        "cancelled": 9.8,
+        "minutes": 10,
+        "arrivals": 2030,
+        "rank": 108,
+        "from_best": 106
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "anyktwmt43f7uin83nwb1gh3k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.6388,
+          47.8697
+        ]
+      },
+      "properties": {
+        "name": "Traunstein",
+        "late_or_cancelled": 46.9,
+        "late": 45.7,
+        "cancelled": 2.2,
+        "minutes": 11,
+        "arrivals": 8152,
+        "rank": 109,
+        "from_best": 105
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bz91c36jj3tt8vpph3gzfif2r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4508,
+          48.5736
+        ]
+      },
+      "properties": {
+        "name": "Passau Hbf",
+        "late_or_cancelled": 46.9,
+        "late": 45.7,
+        "cancelled": 2.1,
+        "minutes": 16.4,
+        "arrivals": 2761,
+        "rank": 110,
+        "from_best": 104
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6nrame2tdpgohf6aoh1xzlueu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.3821,
+          51.3455
+        ]
+      },
+      "properties": {
+        "name": "Leipzig Hbf",
+        "late_or_cancelled": 46.6,
+        "late": 43.9,
+        "cancelled": 4.9,
+        "minutes": 13.6,
+        "arrivals": 35135,
+        "rank": 111,
+        "from_best": 103
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7e43b15fj57m3h9npd1z2tjy1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.689,
+          48.4415
+        ]
+      },
+      "properties": {
+        "name": "Horb",
+        "late_or_cancelled": 46.6,
+        "late": 45.1,
+        "cancelled": 2.7,
+        "minutes": 7.5,
+        "arrivals": 10462,
+        "rank": 112,
+        "from_best": 102
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6ubd7z1ap3jvw775mon19h19o",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1952,
+          53.369
+        ]
+      },
+      "properties": {
+        "name": "Emden Hbf",
+        "late_or_cancelled": 46.5,
+        "late": 41.7,
+        "cancelled": 8.2,
+        "minutes": 11.8,
+        "arrivals": 7539,
+        "rank": 113,
+        "from_best": 101
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8zhn690dzxmjvhcgpq9qdsuwx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.8319,
+          51.2987
+        ]
+      },
+      "properties": {
+        "name": "Niesky",
+        "late_or_cancelled": 46.2,
+        "late": 45.2,
+        "cancelled": 1.8,
+        "minutes": 12.4,
+        "arrivals": 728
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "65ltmsbwfl9dsds1tbcujilzm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.9871,
+          51.4775
+        ]
+      },
+      "properties": {
+        "name": "Halle (Saale) Hbf",
+        "late_or_cancelled": 45.8,
+        "late": 42.8,
+        "cancelled": 5.3,
+        "minutes": 11.5,
+        "arrivals": 30019,
+        "rank": 114,
+        "from_best": 100
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a6vl6i39yjfq6yh4xyv6it9o7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.451,
+          52.4222
+        ]
+      },
+      "properties": {
+        "name": "Wunstorf",
+        "late_or_cancelled": 45.7,
+        "late": 40.8,
+        "cancelled": 8.3,
+        "minutes": 10.4,
+        "arrivals": 827
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6famyoqekzwcl3qmzvnjwdvne",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.2234,
+          51.4233
+        ]
+      },
+      "properties": {
+        "name": "Flughafen Leipzig/Halle",
+        "late_or_cancelled": 45.7,
+        "late": 39.3,
+        "cancelled": 10.5,
+        "minutes": 11.3,
+        "arrivals": 5089,
+        "rank": 115,
+        "from_best": 99
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dldkf0nnsta2h4p0yal1obm18",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.083,
+          49.4456
+        ]
+      },
+      "properties": {
+        "name": "Nürnberg Hbf",
+        "late_or_cancelled": 45.7,
+        "late": 43.5,
+        "cancelled": 3.8,
+        "minutes": 13.2,
+        "arrivals": 57381,
+        "rank": 116,
+        "from_best": 98
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ag247ntkrd0gsbqgbw4atbk4c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.9917,
+          53.4559
+        ]
+      },
+      "properties": {
+        "name": "Hamburg-Harburg",
+        "late_or_cancelled": 45.6,
+        "late": 42.8,
+        "cancelled": 4.8,
+        "minutes": 13.3,
+        "arrivals": 35004,
+        "rank": 117,
+        "from_best": 97
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dkkk80819c0nfmxk90rqr4vw7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.775,
+          50.8193
+        ]
+      },
+      "properties": {
+        "name": "Marburg (Lahn)",
+        "late_or_cancelled": 45.6,
+        "late": 34.8,
+        "cancelled": 16.4,
+        "minutes": 7.8,
+        "arrivals": 2219,
+        "rank": 118,
+        "from_best": 96
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "df67g2latczzz2i0x71zk7tpr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.8412,
+          47.9977
+        ]
+      },
+      "properties": {
+        "name": "Freiburg (Breisgau) Hbf",
+        "late_or_cancelled": 45.5,
+        "late": 43.7,
+        "cancelled": 3.1,
+        "minutes": 14.4,
+        "arrivals": 21211,
+        "rank": 119,
+        "from_best": 95
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2o2xqhsh2azv3ij778a2xgmz2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5702,
+          50.0532
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt am Main Flughafen Fernbahnhof",
+        "late_or_cancelled": 45.3,
+        "late": 42.7,
+        "cancelled": 4.5,
+        "minutes": 12,
+        "arrivals": 54675,
+        "rank": 120,
+        "from_best": 94
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2en1tg6ivpswc2xfcj4u1je50",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.9896,
+          53.5608
+        ]
+      },
+      "properties": {
+        "name": "Hamburg Dammtor",
+        "late_or_cancelled": 45.3,
+        "late": 40.7,
+        "cancelled": 7.7,
+        "minutes": 13.1,
+        "arrivals": 17040,
+        "rank": 121,
+        "from_best": 93
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "55rsp4ndjukqqx3a7lz0yh5b4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.8544,
+          52.5947
+        ]
+      },
+      "properties": {
+        "name": "Stendal Hbf",
+        "late_or_cancelled": 45.3,
+        "late": 40.7,
+        "cancelled": 7.8,
+        "minutes": 10.3,
+        "arrivals": 14958,
+        "rank": 122,
+        "from_best": 92
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ch0750awze86l3sedc5d6q9x2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8461,
+          48.9532
+        ]
+      },
+      "properties": {
+        "name": "Mühlacker",
+        "late_or_cancelled": 45.3,
+        "late": 35.3,
+        "cancelled": 15.4,
+        "minutes": 9,
+        "arrivals": 3465,
+        "rank": 123,
+        "from_best": 91
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cj3shmvoqe96u4sn4lwhcrgxo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.9709,
+          51.2046
+        ]
+      },
+      "properties": {
+        "name": "Weißenfels",
+        "late_or_cancelled": 45.2,
+        "late": 38.5,
+        "cancelled": 11,
+        "minutes": 9.2,
+        "arrivals": 1010
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9y9ftyy1daypajxn7qihfxz5g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.5935,
+          50.8839
+        ]
+      },
+      "properties": {
+        "name": "Jena-Göschwitz",
+        "late_or_cancelled": 45,
+        "late": 34.6,
+        "cancelled": 15.9,
+        "minutes": 9.7,
+        "arrivals": 3089,
+        "rank": 124,
+        "from_best": 90
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a5d5eqdzfvopa82n2ncv6f4e8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.9822,
+          48.3994
+        ]
+      },
+      "properties": {
+        "name": "Ulm Hbf",
+        "late_or_cancelled": 44.7,
+        "late": 41.9,
+        "cancelled": 4.9,
+        "minutes": 11.5,
+        "arrivals": 30798,
+        "rank": 125,
+        "from_best": 89
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "buc0emfkd4yzvopi6zxxizd7y",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6615,
+          50.5791
+        ]
+      },
+      "properties": {
+        "name": "Gießen",
+        "late_or_cancelled": 44.5,
+        "late": 33.5,
+        "cancelled": 16.6,
+        "minutes": 7.5,
+        "arrivals": 2225,
+        "rank": 126,
+        "from_best": 88
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "25j3ox9uaooc15x4hc9lrg5hw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8277,
+          48.5236
+        ]
+      },
+      "properties": {
+        "name": "Bondorf (b Herrenberg)",
+        "late_or_cancelled": 44.4,
+        "late": 42.8,
+        "cancelled": 2.8,
+        "minutes": 7.3,
+        "arrivals": 5617,
+        "rank": 127,
+        "from_best": 87
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "axc3c66jf1hpcocst73o7epsy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.3169,
+          51.6229
+        ]
+      },
+      "properties": {
+        "name": "Bitterfeld",
+        "late_or_cancelled": 44.3,
+        "late": 41.9,
+        "cancelled": 4,
+        "minutes": 12.4,
+        "arrivals": 10847,
+        "rank": 128,
+        "from_best": 86
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cdckgzp7c81iaqn7eemm2rbs8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.7126,
+          50.9391
+        ]
+      },
+      "properties": {
+        "name": "Gotha",
+        "late_or_cancelled": 44.3,
+        "late": 41.2,
+        "cancelled": 5.1,
+        "minutes": 10.4,
+        "arrivals": 7315,
+        "rank": 129,
+        "from_best": 85
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5u1e3sar4ac9j7rqbhttxiwer",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.652,
+          48.7
+        ]
+      },
+      "properties": {
+        "name": "Göppingen",
+        "late_or_cancelled": 44.2,
+        "late": 42.7,
+        "cancelled": 2.6,
+        "minutes": 14.7,
+        "arrivals": 2121,
+        "rank": 130,
+        "from_best": 84
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3714zdrbx3matnl6b995vltx4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7401,
+          48.069
+        ]
+      },
+      "properties": {
+        "name": "Spaichingen",
+        "late_or_cancelled": 43.9,
+        "late": 42.3,
+        "cancelled": 2.7,
+        "minutes": 7.4,
+        "arrivals": 5608,
+        "rank": 131,
+        "from_best": 83
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "90h4y032sz3c7m6thuqv4oonc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.0016,
+          49.5958
+        ]
+      },
+      "properties": {
+        "name": "Erlangen",
+        "late_or_cancelled": 43.9,
+        "late": 40.9,
+        "cancelled": 4.9,
+        "minutes": 11.8,
+        "arrivals": 9947,
+        "rank": 132,
+        "from_best": 82
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4gjlto60qkmfkx4dhjjkgm4kk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7031,
+          48.8942
+        ]
+      },
+      "properties": {
+        "name": "Pforzheim Hbf",
+        "late_or_cancelled": 43.8,
+        "late": 33.6,
+        "cancelled": 15.4,
+        "minutes": 8.8,
+        "arrivals": 3467,
+        "rank": 133,
+        "from_best": 81
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bhtxdpl1nu3ii5elsxa1iimcc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.2877,
+          51.3097
+        ]
+      },
+      "properties": {
+        "name": "Riesa",
+        "late_or_cancelled": 43.6,
+        "late": 39.1,
+        "cancelled": 7.4,
+        "minutes": 11.7,
+        "arrivals": 9400,
+        "rank": 134,
+        "from_best": 80
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4ls9jpeuoyjfwbdb9zkkqe6x2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.3201,
+          50.2396
+        ]
+      },
+      "properties": {
+        "name": "Kronach",
+        "late_or_cancelled": 43.6,
+        "late": 37.6,
+        "cancelled": 9.5,
+        "minutes": 9.9,
+        "arrivals": 1079
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2qnytx3lv9dpph4xau5dcz7bt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.7714,
+          48.714
+        ]
+      },
+      "properties": {
+        "name": "Donauwörth",
+        "late_or_cancelled": 43.3,
+        "late": 38.8,
+        "cancelled": 7.3,
+        "minutes": 10.2,
+        "arrivals": 6568,
+        "rank": 135,
+        "from_best": 79
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2zsg2pk6tjlwvzgnrgsv7t1li",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7728,
+          47.8563
+        ]
+      },
+      "properties": {
+        "name": "Engen",
+        "late_or_cancelled": 43.2,
+        "late": 41.7,
+        "cancelled": 2.7,
+        "minutes": 7.7,
+        "arrivals": 5189,
+        "rank": 136,
+        "from_best": 78
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0cswyjngjsf85nmw3hwofddm4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.383,
+          50.4866
+        ]
+      },
+      "properties": {
+        "name": "Ludwigsstadt",
+        "late_or_cancelled": 43.2,
+        "late": 37.2,
+        "cancelled": 9.5,
+        "minutes": 9.6,
+        "arrivals": 1079
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8tc3jbyoxbct63mrjydc7mw3t",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3695,
+          52.5256
+        ]
+      },
+      "properties": {
+        "name": "Berlin Hauptbahnhof",
+        "late_or_cancelled": 43,
+        "late": 38.6,
+        "cancelled": 7.3,
+        "minutes": 13,
+        "arrivals": 17818,
+        "rank": 137,
+        "from_best": 77
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1z5q6stavq2h1ljiqqza1xgwe",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6367,
+          48.3665
+        ]
+      },
+      "properties": {
+        "name": "Sulz (Neckar)",
+        "late_or_cancelled": 43,
+        "late": 41.4,
+        "cancelled": 2.9,
+        "minutes": 7,
+        "arrivals": 6314,
+        "rank": 138,
+        "from_best": 76
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8475poz8vvx3a6nid7in58qkq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6754,
+          49.4036
+        ]
+      },
+      "properties": {
+        "name": "Heidelberg Hbf",
+        "late_or_cancelled": 42.9,
+        "late": 35.5,
+        "cancelled": 11.5,
+        "minutes": 9.5,
+        "arrivals": 17404,
+        "rank": 139,
+        "from_best": 75
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f33zcn80cngx9loely1zodk76",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.7162,
+          50.8696
+        ]
+      },
+      "properties": {
+        "name": "Bad Hersfeld",
+        "late_or_cancelled": 42.4,
+        "late": 40.7,
+        "cancelled": 2.7,
+        "minutes": 8.8,
+        "arrivals": 5213,
+        "rank": 140,
+        "from_best": 74
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8651zv7wxs96qffxce4w59rx6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.9573,
+          50.2629
+        ]
+      },
+      "properties": {
+        "name": "Coburg",
+        "late_or_cancelled": 42.4,
+        "late": 38.7,
+        "cancelled": 6,
+        "minutes": 11.4,
+        "arrivals": 2700,
+        "rank": 141,
+        "from_best": 73
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e1kjct4aojw3t6pksp0ybkbja",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.9082,
+          48.9613
+        ]
+      },
+      "properties": {
+        "name": "Treuchtlingen",
+        "late_or_cancelled": 42.1,
+        "late": 38.7,
+        "cancelled": 5.5,
+        "minutes": 14.1,
+        "arrivals": 2118,
+        "rank": 142,
+        "from_best": 72
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "82rxer00ib2yo23sanwbvdjkg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.5875,
+          50.9249
+        ]
+      },
+      "properties": {
+        "name": "Jena Paradies",
+        "late_or_cancelled": 42,
+        "late": 34.6,
+        "cancelled": 11.3,
+        "minutes": 9.1,
+        "arrivals": 2131,
+        "rank": 143,
+        "from_best": 71
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "209euz9qwk9uj6lvlofadn5yn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.3389,
+          50.7179
+        ]
+      },
+      "properties": {
+        "name": "Rudolstadt (Thür)",
+        "late_or_cancelled": 41.9,
+        "late": 36,
+        "cancelled": 9.4,
+        "minutes": 9.2,
+        "arrivals": 1080
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d70qq83go9jqjbl12r3ql6ude",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.773,
+          48.2487
+        ]
+      },
+      "properties": {
+        "name": "Ringsheim/Europa-Park",
+        "late_or_cancelled": 41.9,
+        "late": 39.2,
+        "cancelled": 4.6,
+        "minutes": 8.1,
+        "arrivals": 1228
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4z9y37253oychfqo5e9qpnhay",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.5119,
+          52.3648
+        ]
+      },
+      "properties": {
+        "name": "Flughafen BER",
+        "late_or_cancelled": 41.9,
+        "late": 39.6,
+        "cancelled": 3.9,
+        "minutes": 8.7,
+        "arrivals": 4352,
+        "rank": 144,
+        "from_best": 70
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "29nubtii6jscavgoxsnmqrabg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.8856,
+          48.3654
+        ]
+      },
+      "properties": {
+        "name": "Augsburg Hbf",
+        "late_or_cancelled": 41.9,
+        "late": 38.8,
+        "cancelled": 4.9,
+        "minutes": 11.6,
+        "arrivals": 38536,
+        "rank": 145,
+        "from_best": 69
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1tlpwwxfusbfxgwki8gf9mhbx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.2227,
+          53.1443
+        ]
+      },
+      "properties": {
+        "name": "Oldenburg (Oldb) Hbf",
+        "late_or_cancelled": 41.7,
+        "late": 38.4,
+        "cancelled": 5.4,
+        "minutes": 9,
+        "arrivals": 6094,
+        "rank": 146,
+        "from_best": 68
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8ye90s08ed3sj9hf2y4nb0am0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.203,
+          50.7939
+        ]
+      },
+      "properties": {
+        "name": "Siegburg/Bonn",
+        "late_or_cancelled": 41.7,
+        "late": 39.1,
+        "cancelled": 4.3,
+        "minutes": 10.6,
+        "arrivals": 21271,
+        "rank": 147,
+        "from_best": 67
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b7y3b3v2g8wdaqilqxg4iny5c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.7033,
+          47.5524
+        ]
+      },
+      "properties": {
+        "name": "Lindau-Reutin",
+        "late_or_cancelled": 41.5,
+        "late": 40.5,
+        "cancelled": 1.6,
+        "minutes": 8.4,
+        "arrivals": 4924,
+        "rank": 148,
+        "from_best": 66
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2ii9z408vv4xdd6lcqjp2br0y",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.9772,
+          47.8369
+        ]
+      },
+      "properties": {
+        "name": "Freilassing",
+        "late_or_cancelled": 41.3,
+        "late": 40.1,
+        "cancelled": 2,
+        "minutes": 10.1,
+        "arrivals": 7781,
+        "rank": 149,
+        "from_best": 65
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9j9qvap4tj7loenwdecwxnu0c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.8995,
+          49.9008
+        ]
+      },
+      "properties": {
+        "name": "Bamberg",
+        "late_or_cancelled": 41.3,
+        "late": 38.2,
+        "cancelled": 5,
+        "minutes": 11.4,
+        "arrivals": 13069,
+        "rank": 150,
+        "from_best": 64
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dwh199az3el03ydmkqkrl4cdw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.991,
+          49.2411
+        ]
+      },
+      "properties": {
+        "name": "Saarbrücken Hbf",
+        "late_or_cancelled": 41.3,
+        "late": 37.4,
+        "cancelled": 6.2,
+        "minutes": 10.2,
+        "arrivals": 3554,
+        "rank": 151,
+        "from_best": 63
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cq380ysx7ax6ngvhlg2v8z66u",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2565,
+          51.8342
+        ]
+      },
+      "properties": {
+        "name": "Emmerich",
+        "late_or_cancelled": 41.1,
+        "late": 38,
+        "cancelled": 5.1,
+        "minutes": 9,
+        "arrivals": 2564,
+        "rank": 152,
+        "from_best": 62
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8d02dcy39rmfxeti7mi9qilcy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.3001,
+          48.7388
+        ]
+      },
+      "properties": {
+        "name": "Esslingen (Neckar)",
+        "late_or_cancelled": 41.1,
+        "late": 35.3,
+        "cancelled": 8.9,
+        "minutes": 9.2,
+        "arrivals": 3532,
+        "rank": 153,
+        "from_best": 61
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "954o5zw8mys5pyasrkee35fdo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8503,
+          48.5597
+        ]
+      },
+      "properties": {
+        "name": "Gäufelden",
+        "late_or_cancelled": 41,
+        "late": 39.3,
+        "cancelled": 2.8,
+        "minutes": 6.9,
+        "arrivals": 5581,
+        "rank": 154,
+        "from_best": 60
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bj39e7tlcks61t0slkc7niwnv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.4653,
+          53.2317
+        ]
+      },
+      "properties": {
+        "name": "Leer (Ostfriesl)",
+        "late_or_cancelled": 40.9,
+        "late": 36.5,
+        "cancelled": 6.9,
+        "minutes": 10.3,
+        "arrivals": 9548,
+        "rank": 155,
+        "from_best": 59
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7suu2l04qp28xrazpy3ejqlgu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.3746,
+          50.6503
+        ]
+      },
+      "properties": {
+        "name": "Saalfeld (Saale)",
+        "late_or_cancelled": 40.8,
+        "late": 36.7,
+        "cancelled": 6.5,
+        "minutes": 9.5,
+        "arrivals": 1624,
+        "rank": 156,
+        "from_best": 58
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "502jrhujjizlo01mjjjgjg9ou",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.0595,
+          50.1465
+        ]
+      },
+      "properties": {
+        "name": "Lichtenfels",
+        "late_or_cancelled": 40.2,
+        "late": 36,
+        "cancelled": 6.6,
+        "minutes": 9.4,
+        "arrivals": 1622,
+        "rank": 157,
+        "from_best": 57
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bn1h47j73iu1dleunqd02vmjz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.7407,
+          51.0659
+        ]
+      },
+      "properties": {
+        "name": "Dresden-Neustadt",
+        "late_or_cancelled": 40.2,
+        "late": 37.3,
+        "cancelled": 4.6,
+        "minutes": 11.2,
+        "arrivals": 24630,
+        "rank": 158,
+        "from_best": 56
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dmoatfq4u3cc5p4sblqlyev7l",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7985,
+          47.9806
+        ]
+      },
+      "properties": {
+        "name": "Tuttlingen",
+        "late_or_cancelled": 40.1,
+        "late": 38.5,
+        "cancelled": 2.6,
+        "minutes": 7.2,
+        "arrivals": 10093,
+        "rank": 159,
+        "from_best": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9sjhve6mffei0ob8g4mo3zng5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.2062,
+          53.4898
+        ]
+      },
+      "properties": {
+        "name": "Hamburg-Bergedorf",
+        "late_or_cancelled": 39.6,
+        "late": 37.4,
+        "cancelled": 3.4,
+        "minutes": 9.8,
+        "arrivals": 1637,
+        "rank": 160,
+        "from_best": 54
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8lp4qrafrn4c2sq7hma9q7kyb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.2793,
+          48.4606
+        ]
+      },
+      "properties": {
+        "name": "Günzburg",
+        "late_or_cancelled": 39.2,
+        "late": 35.6,
+        "cancelled": 5.7,
+        "minutes": 8.5,
+        "arrivals": 6884,
+        "rank": 161,
+        "from_best": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8wld9ly7y0nyjy27tlouikfjx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8627,
+          48.594
+        ]
+      },
+      "properties": {
+        "name": "Herrenberg",
+        "late_or_cancelled": 39,
+        "late": 37.1,
+        "cancelled": 3,
+        "minutes": 6.7,
+        "arrivals": 5829,
+        "rank": 162,
+        "from_best": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9719k5egih2fp1ju6oapznbsz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.605,
+          48.1274
+        ]
+      },
+      "properties": {
+        "name": "München Ost",
+        "late_or_cancelled": 39,
+        "late": 37,
+        "cancelled": 3.1,
+        "minutes": 11.8,
+        "arrivals": 16850,
+        "rank": 163,
+        "from_best": 51
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "27ig6g1cr976ektak3zclvmcs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.8665,
+          53.3216
+        ]
+      },
+      "properties": {
+        "name": "Prenzlau",
+        "late_or_cancelled": 38.9,
+        "late": 35.6,
+        "cancelled": 5.1,
+        "minutes": 9.2,
+        "arrivals": 2173,
+        "rank": 164,
+        "from_best": 50
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7bvkg36dv4enu9qbtocbrque8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.2178,
+          52.6456
+        ]
+      },
+      "properties": {
+        "name": "Nienburg (Weser)",
+        "late_or_cancelled": 38.8,
+        "late": 35,
+        "cancelled": 5.8,
+        "minutes": 8.4,
+        "arrivals": 4135,
+        "rank": 165,
+        "from_best": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2hcdmpaff5da86eebf6lcyz1b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6296,
+          49.8725
+        ]
+      },
+      "properties": {
+        "name": "Darmstadt Hbf",
+        "late_or_cancelled": 38.6,
+        "late": 31.6,
+        "cancelled": 10.3,
+        "minutes": 7.7,
+        "arrivals": 10102,
+        "rank": 166,
+        "from_best": 48
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9998d5j4whgprididivzekma0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.4373,
+          48.7445
+        ]
+      },
+      "properties": {
+        "name": "Ingolstadt Hbf",
+        "late_or_cancelled": 38.6,
+        "late": 36.3,
+        "cancelled": 3.6,
+        "minutes": 10.9,
+        "arrivals": 17828,
+        "rank": 167,
+        "from_best": 47
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9nwf6byostphp2semyeyzt6zl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.797,
+          51.1631
+        ]
+      },
+      "properties": {
+        "name": "Naumburg (Saale) Hbf",
+        "late_or_cancelled": 38.4,
+        "late": 33.4,
+        "cancelled": 7.6,
+        "minutes": 8.5,
+        "arrivals": 1911,
+        "rank": 168,
+        "from_best": 46
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2v6u766eeu9takmfpfbf6syct",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.4619,
+          48.1499
+        ]
+      },
+      "properties": {
+        "name": "München-Pasing",
+        "late_or_cancelled": 38.3,
+        "late": 34.5,
+        "cancelled": 5.8,
+        "minutes": 10.3,
+        "arrivals": 24228,
+        "rank": 169,
+        "from_best": 45
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "56lhvnj66z88gbr18e0lucdil",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.1192,
+          47.85
+        ]
+      },
+      "properties": {
+        "name": "Rosenheim",
+        "late_or_cancelled": 38.2,
+        "late": 37,
+        "cancelled": 1.9,
+        "minutes": 11,
+        "arrivals": 19480,
+        "rank": 170,
+        "from_best": 44
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evst500v7ory3111ogau9zgak",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1608,
+          53.6216
+        ]
+      },
+      "properties": {
+        "name": "Norddeich",
+        "late_or_cancelled": 37.8,
+        "late": 29.7,
+        "cancelled": 11.5,
+        "minutes": 8.7,
+        "arrivals": 3931,
+        "rank": 171,
+        "from_best": 43
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cyv4zfpw41c5zfw7g2r1cstao",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.7971,
+          52.834
+        ]
+      },
+      "properties": {
+        "name": "Eberswalde Hbf",
+        "late_or_cancelled": 37.7,
+        "late": 34.5,
+        "cancelled": 4.9,
+        "minutes": 8.3,
+        "arrivals": 3505,
+        "rank": 172,
+        "from_best": 42
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d6jmdbhswejpmdecs362v92ld",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7687,
+          49.4361
+        ]
+      },
+      "properties": {
+        "name": "Kaiserslautern Hbf",
+        "late_or_cancelled": 37.2,
+        "late": 32.9,
+        "cancelled": 6.5,
+        "minutes": 8.7,
+        "arrivals": 4681,
+        "rank": 173,
+        "from_best": 41
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aei6emg5b3c0zyhck52c9tkbd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1585,
+          52.3098
+        ]
+      },
+      "properties": {
+        "name": "Bad Bentheim",
+        "late_or_cancelled": 37.2,
+        "late": 34.4,
+        "cancelled": 4.2,
+        "minutes": 10.3,
+        "arrivals": 4532,
+        "rank": 174,
+        "from_best": 40
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5zm57glnf0yhwet0tmro53gel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.2379,
+          52.9208
+        ]
+      },
+      "properties": {
+        "name": "Verden (Aller)",
+        "late_or_cancelled": 37,
+        "late": 32.9,
+        "cancelled": 6.1,
+        "minutes": 8.1,
+        "arrivals": 4170,
+        "rank": 175,
+        "from_best": 39
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2crdi0t7v9oignyldwapggune",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5896,
+          49.1246
+        ]
+      },
+      "properties": {
+        "name": "Bruchsal",
+        "late_or_cancelled": 36.7,
+        "late": 26.4,
+        "cancelled": 14,
+        "minutes": 6.6,
+        "arrivals": 7217,
+        "rank": 176,
+        "from_best": 38
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e5u5ycmz3bokqg36q3gnrublq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2189,
+          53.5882
+        ]
+      },
+      "properties": {
+        "name": "Norden",
+        "late_or_cancelled": 36.7,
+        "late": 31.2,
+        "cancelled": 8,
+        "minutes": 9.2,
+        "arrivals": 4398,
+        "rank": 177,
+        "from_best": 37
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "74i1sp1fwicln001i98eh63xk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.9889,
+          53.5154
+        ]
+      },
+      "properties": {
+        "name": "Pasewalk",
+        "late_or_cancelled": 36.4,
+        "late": 33,
+        "cancelled": 5.1,
+        "minutes": 7.9,
+        "arrivals": 2845,
+        "rank": 178,
+        "from_best": 36
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6209oct5l8scdb021ro390s3j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.8066,
+          48.5767
+        ]
+      },
+      "properties": {
+        "name": "Kehl",
+        "late_or_cancelled": 36.3,
+        "late": 34.6,
+        "cancelled": 2.6,
+        "minutes": 8.8,
+        "arrivals": 1125
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "29gsfimwmdcnpg7x02d2shw0a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.1132,
+          48.7263
+        ]
+      },
+      "properties": {
+        "name": "Stuttgart-Vaihingen",
+        "late_or_cancelled": 36.1,
+        "late": 32.5,
+        "cancelled": 5.4,
+        "minutes": 6.3,
+        "arrivals": 1118
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cd1jt0bhtaoshtpgj39dk21jk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.1311,
+          54.0782
+        ]
+      },
+      "properties": {
+        "name": "Rostock Hbf",
+        "late_or_cancelled": 35.9,
+        "late": 32.4,
+        "cancelled": 5.3,
+        "minutes": 8.5,
+        "arrivals": 5573,
+        "rank": 179,
+        "from_best": 35
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dafomouwfx36hmx6a9kn8dru4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.1408,
+          49.3496
+        ]
+      },
+      "properties": {
+        "name": "Neustadt (Weinstr) Hbf",
+        "late_or_cancelled": 35.7,
+        "late": 30.3,
+        "cancelled": 7.7,
+        "minutes": 8.2,
+        "arrivals": 2259,
+        "rank": 180,
+        "from_best": 34
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "asbknuriqmlazea8ihsfoi6ht",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.5164,
+          51.4597
+        ]
+      },
+      "properties": {
+        "name": "Elsterwerda",
+        "late_or_cancelled": 35.4,
+        "late": 32.9,
+        "cancelled": 3.8,
+        "minutes": 7.7,
+        "arrivals": 5773,
+        "rank": 181,
+        "from_best": 33
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2afvaahp0vmv4x8tn6fkm2dwi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.3466,
+          47.8555
+        ]
+      },
+      "properties": {
+        "name": "Prien am Chiemsee",
+        "late_or_cancelled": 34.6,
+        "late": 33.3,
+        "cancelled": 2,
+        "minutes": 7.5,
+        "arrivals": 4204,
+        "rank": 182,
+        "from_best": 32
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cm3drlmds1mkq7q8d1d5ehmqf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.0031,
+          53.1825
+        ]
+      },
+      "properties": {
+        "name": "Bad Zwischenahn",
+        "late_or_cancelled": 34.2,
+        "late": 30.6,
+        "cancelled": 5.3,
+        "minutes": 7.4,
+        "arrivals": 5492,
+        "rank": 183,
+        "from_best": 31
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d4at9kfq3uuv2ek3b15mxjwj5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6298,
+          53.0528
+        ]
+      },
+      "properties": {
+        "name": "Delmenhorst",
+        "late_or_cancelled": 34.1,
+        "late": 30.3,
+        "cancelled": 5.5,
+        "minutes": 7.7,
+        "arrivals": 6520,
+        "rank": 184,
+        "from_best": 30
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ai44gv0ix80btoeaudy6bkpzb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.8865,
+          53.2022
+        ]
+      },
+      "properties": {
+        "name": "Westerstede-Ocholt",
+        "late_or_cancelled": 33.9,
+        "late": 30.2,
+        "cancelled": 5.2,
+        "minutes": 7.4,
+        "arrivals": 5491,
+        "rank": 185,
+        "from_best": 29
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "98vzzb866p8pcvhpjm3nia502",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.8253,
+          50.4448
+        ]
+      },
+      "properties": {
+        "name": "Montabaur",
+        "late_or_cancelled": 33.6,
+        "late": 29.8,
+        "cancelled": 5.5,
+        "minutes": 7.4,
+        "arrivals": 9439,
+        "rank": 186,
+        "from_best": 28
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f16zkh0zqspkd9ir8drt6sxms",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.0041,
+          48.6878
+        ]
+      },
+      "properties": {
+        "name": "Böblingen",
+        "late_or_cancelled": 33.5,
+        "late": 31.6,
+        "cancelled": 2.8,
+        "minutes": 6.3,
+        "arrivals": 8575,
+        "rank": 187,
+        "from_best": 27
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9elmxq7ok0n7pr1ziyf6ol4w2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.5263,
+          48.8072
+        ]
+      },
+      "properties": {
+        "name": "Schorndorf",
+        "late_or_cancelled": 33.3,
+        "late": 25.7,
+        "cancelled": 10.2,
+        "minutes": 6,
+        "arrivals": 831
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f04bd0szuhc1w3tcx95ogcry3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.1193,
+          50.8789
+        ]
+      },
+      "properties": {
+        "name": "Köln/Bonn Flughafen",
+        "late_or_cancelled": 33.2,
+        "late": 29,
+        "cancelled": 6,
+        "minutes": 7.7,
+        "arrivals": 1477
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7tsl9x1tnwgkocdvhuv064oai",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6167,
+          49.6813
+        ]
+      },
+      "properties": {
+        "name": "Bensheim",
+        "late_or_cancelled": 33.2,
+        "late": 25.2,
+        "cancelled": 10.6,
+        "minutes": 5.8,
+        "arrivals": 8381,
+        "rank": 188,
+        "from_best": 26
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bmu6zq5dkj0gorwnaiksfdd18",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.2496,
+          52.7537
+        ]
+      },
+      "properties": {
+        "name": "Oranienburg",
+        "late_or_cancelled": 32.9,
+        "late": 29.3,
+        "cancelled": 5.1,
+        "minutes": 6.2,
+        "arrivals": 4092,
+        "rank": 189,
+        "from_best": 25
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3euk0xxfuysd9fo1319bjnvuc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7597,
+          53.2209
+        ]
+      },
+      "properties": {
+        "name": "Augustfehn",
+        "late_or_cancelled": 32.6,
+        "late": 28.9,
+        "cancelled": 5.3,
+        "minutes": 7.3,
+        "arrivals": 5492,
+        "rank": 190,
+        "from_best": 24
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2gj51d8flm3096ve7iveax3zs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.0961,
+          50.3825
+        ]
+      },
+      "properties": {
+        "name": "Limburg Süd",
+        "late_or_cancelled": 32.6,
+        "late": 28.8,
+        "cancelled": 5.3,
+        "minutes": 7.4,
+        "arrivals": 9399,
+        "rank": 191,
+        "from_best": 23
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bpd82g4saugmsqw6sytl5uf3w",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7822,
+          48.48
+        ]
+      },
+      "properties": {
+        "name": "Eutingen im Gäu",
+        "late_or_cancelled": 32.4,
+        "late": 29.8,
+        "cancelled": 3.6,
+        "minutes": 5.7,
+        "arrivals": 880
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8fsvqb0pxzqruludm39d69zik",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.0746,
+          53.3593
+        ]
+      },
+      "properties": {
+        "name": "Neustrelitz Hbf",
+        "late_or_cancelled": 32.3,
+        "late": 28.7,
+        "cancelled": 5,
+        "minutes": 6.4,
+        "arrivals": 4268,
+        "rank": 192,
+        "from_best": 22
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2yulh85em2kjy06ysqd9opkdz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.337,
+          49.3281
+        ]
+      },
+      "properties": {
+        "name": "Homburg (Saar) Hbf",
+        "late_or_cancelled": 32.3,
+        "late": 26.5,
+        "cancelled": 7.8,
+        "minutes": 7.9,
+        "arrivals": 2252,
+        "rank": 193,
+        "from_best": 21
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2h88ratjhuegojfx0rnshs3j2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6654,
+          49.5533
+        ]
+      },
+      "properties": {
+        "name": "Weinheim (Bergstr) Hbf",
+        "late_or_cancelled": 32.1,
+        "late": 23.3,
+        "cancelled": 11.5,
+        "minutes": 5.2,
+        "arrivals": 8308,
+        "rank": 194,
+        "from_best": 20
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bo231dtf4ndj7of43jorute3v",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.5465,
+          52.3364
+        ]
+      },
+      "properties": {
+        "name": "Frankfurt (Oder)",
+        "late_or_cancelled": 32.1,
+        "late": 31,
+        "cancelled": 1.6,
+        "minutes": 10,
+        "arrivals": 6421,
+        "rank": 195,
+        "from_best": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b4fz0hiw052xzdqbj3dxzbp1f",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.6807,
+          53.5215
+        ]
+      },
+      "properties": {
+        "name": "Waren (Müritz)",
+        "late_or_cancelled": 31.7,
+        "late": 28,
+        "cancelled": 5.1,
+        "minutes": 6.5,
+        "arrivals": 4119,
+        "rank": 196,
+        "from_best": 18
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ddyfsjiql42c6jnm00anlts4o",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.7018,
+          53.8561
+        ]
+      },
+      "properties": {
+        "name": "Anklam",
+        "late_or_cancelled": 31.5,
+        "late": 27.9,
+        "cancelled": 5,
+        "minutes": 7.7,
+        "arrivals": 2534,
+        "rank": 197,
+        "from_best": 17
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2hryymnx0lliq2oevwug4l8j6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.8031,
+          54.2773
+        ]
+      },
+      "properties": {
+        "name": "Velgast",
+        "late_or_cancelled": 31.5,
+        "late": 28.3,
+        "cancelled": 4.4,
+        "minutes": 6.8,
+        "arrivals": 1930,
+        "rank": 198,
+        "from_best": 16
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "350jq077k9799wntkql65n24s",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.0773,
+          54.3086
+        ]
+      },
+      "properties": {
+        "name": "Stralsund Hbf",
+        "late_or_cancelled": 31.4,
+        "late": 27.7,
+        "cancelled": 5.1,
+        "minutes": 7.1,
+        "arrivals": 5040,
+        "rank": 199,
+        "from_best": 15
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9synrwj9scktfdtgx844rma49",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.2744,
+          53.5192
+        ]
+      },
+      "properties": {
+        "name": "Marienhafe",
+        "late_or_cancelled": 31.4,
+        "late": 26.7,
+        "cancelled": 6.3,
+        "minutes": 7.4,
+        "arrivals": 2379,
+        "rank": 200,
+        "from_best": 14
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f5hkidf8pij3yo4kcr092nlfa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3441,
+          50.9087
+        ]
+      },
+      "properties": {
+        "name": "Freiberg (Sachs)",
+        "late_or_cancelled": 30.9,
+        "late": 27.5,
+        "cancelled": 4.7,
+        "minutes": 6.7,
+        "arrivals": 877
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0ygfvlkr3zofy7cqr8x7szpti",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4967,
+          52.5101
+        ]
+      },
+      "properties": {
+        "name": "Berlin-Lichtenberg",
+        "late_or_cancelled": 30.6,
+        "late": 28.5,
+        "cancelled": 2.9,
+        "minutes": 7.8,
+        "arrivals": 2168,
+        "rank": 201,
+        "from_best": 13
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4ghs3rr6w87r6q2uqpjctdl7g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.3703,
+          54.0929
+        ]
+      },
+      "properties": {
+        "name": "Greifswald",
+        "late_or_cancelled": 30.5,
+        "late": 26.7,
+        "cancelled": 5.2,
+        "minutes": 7.2,
+        "arrivals": 3746,
+        "rank": 202,
+        "from_best": 12
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e46s0k3wnqw4izsr1thf34psq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.6005,
+          54.4048
+        ]
+      },
+      "properties": {
+        "name": "Ostseebad Binz",
+        "late_or_cancelled": 29.5,
+        "late": 24.7,
+        "cancelled": 6.4,
+        "minutes": 6.9,
+        "arrivals": 1999,
+        "rank": 203,
+        "from_best": 11
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5zb11lo7zjw6q4vyqmtjc0u9r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.6698,
+          53.8675
+        ]
+      },
+      "properties": {
+        "name": "Lübeck Hbf",
+        "late_or_cancelled": 29.5,
+        "late": 16.6,
+        "cancelled": 15.5,
+        "minutes": 3.7,
+        "arrivals": 750
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0zqeqakoixl09dbtu1srdqs06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.4075,
+          53.6347
+        ]
+      },
+      "properties": {
+        "name": "Schwerin Hbf",
+        "late_or_cancelled": 29.4,
+        "late": 27,
+        "cancelled": 3.3,
+        "minutes": 7.5,
+        "arrivals": 3954,
+        "rank": 204,
+        "from_best": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "972fmj87lmjyqonzb9mjrs251",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.461,
+          53.1094
+        ]
+      },
+      "properties": {
+        "name": "Hude",
+        "late_or_cancelled": 29.4,
+        "late": 25.6,
+        "cancelled": 5.1,
+        "minutes": 7,
+        "arrivals": 5900,
+        "rank": 205,
+        "from_best": 9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3o6a6vg6y9pzsz4oz2krmflyo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.437,
+          54.2392
+        ]
+      },
+      "properties": {
+        "name": "Ribnitz-Damgarten West",
+        "late_or_cancelled": 29,
+        "late": 25.8,
+        "cancelled": 4.3,
+        "minutes": 7,
+        "arrivals": 2022,
+        "rank": 206,
+        "from_best": 8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7fvkp9f0kdipfabgex4ay3ij3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.5482,
+          53.9739
+        ]
+      },
+      "properties": {
+        "name": "Züssow",
+        "late_or_cancelled": 29,
+        "late": 25.4,
+        "cancelled": 4.9,
+        "minutes": 6.8,
+        "arrivals": 3521,
+        "rank": 207,
+        "from_best": 7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b4zw4kocb7duw9lypafs561ep",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4691,
+          52.503
+        ]
+      },
+      "properties": {
+        "name": "Berlin Ostkreuz",
+        "late_or_cancelled": 28,
+        "late": 26,
+        "cancelled": 2.6,
+        "minutes": 5.9,
+        "arrivals": 2752,
+        "rank": 208,
+        "from_best": 6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ac1gtapp0pebmydz5kxv373hm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4178,
+          54.4205
+        ]
+      },
+      "properties": {
+        "name": "Bergen auf Rügen",
+        "late_or_cancelled": 27.9,
+        "late": 23.4,
+        "cancelled": 5.8,
+        "minutes": 5,
+        "arrivals": 4030,
+        "rank": 209,
+        "from_best": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "708inoqvzh83xnpoxmbtiku0r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8404,
+          47.7584
+        ]
+      },
+      "properties": {
+        "name": "Singen (Hohentwiel)",
+        "late_or_cancelled": 27.3,
+        "late": 24.6,
+        "cancelled": 3.5,
+        "minutes": 5.5,
+        "arrivals": 10963,
+        "rank": 210,
+        "from_best": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "71tlgzs4ei2zw20wi9t8q5kho",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.4669,
+          53.767
+        ]
+      },
+      "properties": {
+        "name": "Bad Kleinen",
+        "late_or_cancelled": 26.5,
+        "late": 18.5,
+        "cancelled": 9.8,
+        "minutes": 5.8,
+        "arrivals": 1793,
+        "rank": 211,
+        "from_best": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eqtmhyqfadg9sdixsfhpm5j90",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.9982,
+          53.8371
+        ]
+      },
+      "properties": {
+        "name": "Bützow",
+        "late_or_cancelled": 25.9,
+        "late": 20.9,
+        "cancelled": 6.3,
+        "minutes": 6,
+        "arrivals": 3628,
+        "rank": 212,
+        "from_best": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evx4olnm4hzwyesvv7nj64xy8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.969,
+          47.7359
+        ]
+      },
+      "properties": {
+        "name": "Radolfzell",
+        "late_or_cancelled": 25.6,
+        "late": 23.6,
+        "cancelled": 2.7,
+        "minutes": 4.5,
+        "arrivals": 1082
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4ddk6egvanug66dkadrk1bo84",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4365,
+          54.774
+        ]
+      },
+      "properties": {
+        "name": "Flensburg",
+        "late_or_cancelled": 23.7,
+        "late": 19.3,
+        "cancelled": 5.4,
+        "minutes": 4,
+        "arrivals": 3065,
+        "rank": 213,
+        "from_best": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7dqjl6xpvj4rh3f1957vcgf9t",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.5993,
+          47.8097
+        ]
+      },
+      "properties": {
+        "name": "Müllheim im Markgräflerland",
+        "late_or_cancelled": 23.2,
+        "late": 14.1,
+        "cancelled": 10.6,
+        "minutes": 4.2,
+        "arrivals": 724
+      }
+    }
+  ]
+}

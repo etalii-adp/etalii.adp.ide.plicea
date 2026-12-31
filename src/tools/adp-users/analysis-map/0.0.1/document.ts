@@ -14,6 +14,8 @@ export interface MapLayer {
   hidden?: boolean | undefined;
   /* whether the features show their names */
   labels?: boolean | undefined;
+  /* whether its areas are filled strongly and without an outline, so that areas side by side read as a heat map */
+  filled?: boolean | undefined;
   /* what the features are kept to, as status = 'open' AND homes >= 50 */
   filter?: string | undefined;
 }

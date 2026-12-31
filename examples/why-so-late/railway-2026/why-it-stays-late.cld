@@ -1,0 +1,42 @@
+variables:
+  - { id: bv8mp36qryi52awie2rkcluv3, name: "Late trains", x: 700, y: 420 }
+  - { id: 5kh72xxt43rs353dkpnp3j9q0, name: "Missed slots", x: 420, y: 170 }
+  - { id: 2cz2bjxobdbi3oleuw06tzzo5, name: "Crowded stations", x: 980, y: 170 }
+  - { id: 5x1ezlrfmdce4mukmxp39ygr6, name: Faults, x: 420, y: 650 }
+  - { id: dh5q0jpwdhhd3bmftsiwwrhfa, name: "Quick repairs", x: 60, y: 650 }
+  - { id: 9g06z12x3529q0g88d9l56uct, name: "Time to renew", x: 60, y: 930 }
+  - { id: 35bzt61dqv9ghnugn7j3kozkv, name: "Old track and signals", x: 400, y: 930 }
+  - { id: 1ye3zdtq6g90kvry1n3t0sk40, name: "Pressure to act", x: 1000, y: 650 }
+  - { id: 54jvfn3tv5ltmd2h5esx2n58d, name: Rebuilding, x: 760, y: 930 }
+  - { id: 15j959qu23ohsv4xw5l7w9uoa, name: "Closed lines", x: 1200, y: 930 }
+  - { id: 0mcqby56s0lw4fizj8f93317h, name: Detours, x: 1640, y: 560 }
+  - { id: 4mccntfskznt6bguqfqlzi8pb, name: "Fewer trains", x: 1330, y: 410 }
+  - { id: 298uc9bjxnf60iz9yc0x9ho34, name: "Fuller trains", x: 1010, y: 440 }
+  - { id: 1yb5qkdn3vhnj9qopdqbj0hn2, name: "Years of waiting", x: 130, y: 1110, pressure: 1 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 0, sign: "+" }
+  - { from: 6, to: 3, sign: "+" }
+  - { from: 3, to: 4, sign: "+" }
+  - { from: 4, to: 5, sign: "-" }
+  - { from: 5, to: 6, sign: "-" }
+  - { from: 3, to: 0, sign: "+" }
+  - { from: 0, to: 7, sign: "+" }
+  - { from: 7, to: 8, sign: "+" }
+  - { from: 8, to: 6, sign: "-", delay: true }
+  - { from: 8, to: 9, sign: "+" }
+  - { from: 9, to: 10, sign: "+" }
+  - { from: 10, to: 2, sign: "+" }
+  - { from: 7, to: 11, sign: "+" }
+  - { from: 11, to: 2, sign: "-" }
+  - { from: 11, to: 12, sign: "+", flipped: true }
+  - { from: 12, to: 0, sign: "+" }
+  - { from: 13, to: 6, sign: "+" }
+loops:
+  - { id: ex87v53mfuxo0b9cy85591hn2, name: "Late makes late", type: R, x: 700, y: 265, members: [bv8mp36qryi52awie2rkcluv3, 5kh72xxt43rs353dkpnp3j9q0, 2cz2bjxobdbi3oleuw06tzzo5] }
+  - { id: 1aoabj99fahumhohxiuaihtql, name: "Always patching", type: R, x: 235, y: 790, members: [35bzt61dqv9ghnugn7j3kozkv, 5x1ezlrfmdce4mukmxp39ygr6, dh5q0jpwdhhd3bmftsiwwrhfa, 9g06z12x3529q0g88d9l56uct] }
+  - { id: 5oxj7u608il64w4vi7m36082a, name: "Rebuild it", type: B, x: 690, y: 700, members: [bv8mp36qryi52awie2rkcluv3, 1ye3zdtq6g90kvry1n3t0sk40, 54jvfn3tv5ltmd2h5esx2n58d, 35bzt61dqv9ghnugn7j3kozkv, 5x1ezlrfmdce4mukmxp39ygr6] }
+  - { id: apg9sho9c8xxrlffakh86begk, name: "First it hurts", type: R, x: 1330, y: 700, members: [2cz2bjxobdbi3oleuw06tzzo5, bv8mp36qryi52awie2rkcluv3, 1ye3zdtq6g90kvry1n3t0sk40, 54jvfn3tv5ltmd2h5esx2n58d, 15j959qu23ohsv4xw5l7w9uoa, 0mcqby56s0lw4fizj8f93317h] }
+  - { id: a4d5smjv9ep12lh2ny23ylarv, name: "Fewer trains", type: B, x: 1160, y: 300, members: [1ye3zdtq6g90kvry1n3t0sk40, 4mccntfskznt6bguqfqlzi8pb, 2cz2bjxobdbi3oleuw06tzzo5, bv8mp36qryi52awie2rkcluv3] }
+  - { id: 0r5wx5tzwcd0aifdh1r81hlsh, name: "Fuller trains", type: R, x: 1010, y: 540, members: [1ye3zdtq6g90kvry1n3t0sk40, 4mccntfskznt6bguqfqlzi8pb, 298uc9bjxnf60iz9yc0x9ho34, bv8mp36qryi52awie2rkcluv3] }

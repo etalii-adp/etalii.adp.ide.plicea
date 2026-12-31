@@ -282,6 +282,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['laugh-then-think', 'Laugh, then think', 'main'],
       ['one-small-box', 'One small box', 'main'],
       ['walls-that-talk', 'Walls that talk', 'main'],
+      ['why-so-late', 'Why so late', 'main'],
     ],
   );
   assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));

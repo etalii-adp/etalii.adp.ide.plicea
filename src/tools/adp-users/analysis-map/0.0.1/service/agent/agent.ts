@@ -58,6 +58,7 @@ export function describe(doc: Doc): string {
       layer.data ? `shows the data of item ${layer.data}` : 'shows no data yet',
       `color ${layer.colour}`,
       layer.labels ? 'with names' : '',
+      layer.filled ? 'areas filled' : '',
       layer.hidden ? 'hidden' : '',
       layer.filter ? `filter ${JSON.stringify(layer.filter)}` : '',
     ].filter(Boolean);
@@ -83,6 +84,10 @@ const SETS = {
   },
   colour: { type: 'string', description: 'Its color.', enum: LAYER_COLORS },
   labels: { type: 'boolean', description: 'Whether its features show their names.' },
+  filled: {
+    type: 'boolean',
+    description: 'Whether its areas are filled strongly and without an outline, as those of a heat map are.',
+  },
   hidden: { type: 'boolean', description: 'Whether it is hidden.' },
   filter: {
     type: 'string',
@@ -106,6 +111,14 @@ function setOn(layer: MapLayer, args: Args): void {
       layer.labels = true;
     } else {
       delete layer.labels;
+    }
+  }
+  const filled = flag(args, 'filled');
+  if (filled !== undefined) {
+    if (filled) {
+      layer.filled = true;
+    } else {
+      delete layer.filled;
     }
   }
   const hidden = flag(args, 'hidden');

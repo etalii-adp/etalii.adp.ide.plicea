@@ -247,3 +247,11 @@ examples:
     parts: [ Tool builder, Mind map, Knowledge table, Timeline ]
     summary: Your own tool · 3 areas, 4 items
     branch: main
+  - id: why-so-late
+    field: think
+    folder: why-so-late
+    about: Half of the long distance trains in Germany were late in 2026. Where, and why?
+    icon: map
+    parts: [ Mind map, Map view, Knowledge table, Causal loops, Cascading graph ]
+    summary: Knowledge · 1 area, 15 items
+    branch: main

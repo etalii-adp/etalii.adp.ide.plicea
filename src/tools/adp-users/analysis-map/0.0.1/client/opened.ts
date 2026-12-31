@@ -200,6 +200,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
                 ],
                 ['Shown', tick(!layer.hidden, (layer, on) => void (layer.hidden = on ? undefined : true))],
                 ['Names', tick(!!layer.labels, (layer, on) => void (layer.labels = on || undefined))],
+                ['Areas filled', tick(!!layer.filled, (layer, on) => void (layer.filled = on || undefined))],
               ],
             ],
             [

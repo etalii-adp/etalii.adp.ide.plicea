@@ -50,6 +50,7 @@ import {
   LAUGH,
   ONE_BOX,
   WALLS,
+  WHY_LATE,
   typeOf,
   under,
 } from '../support/examples';
@@ -98,6 +99,7 @@ test('every example is a project that reads without an error, with the files a r
       LAUGH,
       ONE_BOX,
       WALLS,
+      WHY_LATE,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

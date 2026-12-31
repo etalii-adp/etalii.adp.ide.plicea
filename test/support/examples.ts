@@ -60,6 +60,7 @@ export const [
   LAUGH,
   ONE_BOX,
   WALLS,
+  WHY_LATE,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -91,6 +92,7 @@ export const [
   folderOf('laugh-then-think'),
   folderOf('one-small-box'),
   folderOf('walls-that-talk'),
+  folderOf('why-so-late'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(
