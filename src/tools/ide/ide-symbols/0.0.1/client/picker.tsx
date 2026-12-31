@@ -16,7 +16,7 @@ const Categories = ({ groups }: { groups: readonly IconGroup[] }): VNode => (
 );
 
 /* The colors an icon is drawn in; the usual one is said to be that. */
-const Colors = ({ of }: { of: NonNullable<IconPickerProps['colours']> }): VNode => (
+const Colors = ({ of }: { of: NonNullable<IconPickerProps['colors']> }): VNode => (
   <>
     <div class="msep"></div>
     <div class="ip-colors" role="group" aria-label="Color of the icon">
@@ -24,7 +24,7 @@ const Colors = ({ of }: { of: NonNullable<IconPickerProps['colours']> }): VNode 
       {of.all.map(one => {
         const label = capital(one) + (one === of.usual ? `, the default for ${of.of}` : '');
         return (
-          <button class={'ib' + (one === of.current ? ' on' : '')} data-colour={one} title={label} aria-label={label}>
+          <button class={'ib' + (one === of.current ? ' on' : '')} data-color={one} title={label} aria-label={label}>
             <i class={'c-' + one}></i>
           </button>
         );
@@ -44,7 +44,7 @@ export const IconPicker = ({
   domains,
   found,
   current,
-  colours,
+  colors,
   query,
   only,
   note,
@@ -131,7 +131,7 @@ export const IconPicker = ({
     <div class="ip-foot" id="ip-name">
       {note}
     </div>
-    {colours ? <Colors of={colours} /> : null}
+    {colors ? <Colors of={colors} /> : null}
     <div class="msep"></div>
     <button class="mi" data-ic="">
       <span class="lead">{ico('reset')}</span>

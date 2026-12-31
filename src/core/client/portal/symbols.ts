@@ -28,7 +28,7 @@ export interface IconPickerProps {
   current: string;
   /* the colors it can be drawn in, the one it is in, the usual one and what that is usual for; nothing where no color
      is chosen */
-  colours: { all: readonly string[]; current: string; usual: string; of: string } | undefined;
+  colors: { all: readonly string[]; current: string; usual: string; of: string } | undefined;
   query: string;
   only: string;
   note: string;
