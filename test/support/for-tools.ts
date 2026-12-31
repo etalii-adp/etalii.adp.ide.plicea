@@ -23,6 +23,7 @@ export {
   BEST_YEAR,
   LAUGH,
   ONE_BOX,
+  WALLS,
   everyPart,
   examples,
   FIELD_SERVICE,

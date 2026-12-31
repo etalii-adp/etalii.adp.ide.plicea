@@ -239,3 +239,11 @@ examples:
     parts: [ Cascading graph, Causal loops, Knowledge table, Notes ]
     summary: Knowledge · 1 area, 3 items
     branch: main
+  - id: walls-that-talk
+    field: software
+    folder: walls-that-talk
+    about: A wall said one name for 3,200 years. Make the tool that reads it, sign by sign.
+    icon: wall
+    parts: [ Tool builder, Mind map, Knowledge table, Timeline ]
+    summary: Your own tool · 3 areas, 4 items
+    branch: main
