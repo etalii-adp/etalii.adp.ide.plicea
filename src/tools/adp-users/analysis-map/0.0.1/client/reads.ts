@@ -23,6 +23,7 @@ const layer = object((members, at) =>
     maybe(members.filter, `${at}.filter`, text),
     maybe(members.hidden, `${at}.hidden`, flag),
     maybe(members.labels, `${at}.labels`, flag),
+    maybe(members.filled, `${at}.filled`, flag),
   ),
 );
 

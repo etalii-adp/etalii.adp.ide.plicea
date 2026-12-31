@@ -1,0 +1,38 @@
+{
+  "layers": [
+    {
+      "id": "73kznjdql2ray0erwi6tsz0lw",
+      "name": "6 minutes lost and more",
+      "colour": "red",
+      "data": "961p1u0sr2geuw2a0tcxc18iu",
+      "labels": true,
+      "filter": "lost >= 6"
+    },
+    {
+      "id": "1mrqxdoltx0rv76umfj4dt6tv",
+      "name": "4 to 6 minutes lost",
+      "colour": "orange",
+      "data": "961p1u0sr2geuw2a0tcxc18iu",
+      "filter": "lost >= 4 AND lost < 6"
+    },
+    {
+      "id": "bjsudrx8p2byf42lxp1oged9r",
+      "name": "1.5 to 4 minutes lost",
+      "colour": "yellow",
+      "data": "961p1u0sr2geuw2a0tcxc18iu",
+      "filter": "lost > 0 AND lost < 4"
+    },
+    {
+      "id": "7ucqczpjlfx5yt9dpoxr7u1c2",
+      "name": "Minutes won back",
+      "colour": "teal",
+      "data": "961p1u0sr2geuw2a0tcxc18iu",
+      "filter": "lost < 0"
+    }
+  ],
+  "at": [
+    10.45,
+    51.2
+  ],
+  "zoom": 7
+}

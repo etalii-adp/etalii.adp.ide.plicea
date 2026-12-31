@@ -120,6 +120,7 @@ export const MapView = (props: MapShown): VNode => {
                 key: `f.${one.at}`,
                 colour: one.layer.colour,
                 labels: !!one.layer.labels,
+                filled: !!one.layer.filled,
                 features: one.kept,
                 /* a feature is an item of the data of its layer, which other documents name by its id (ide-links) */
                 item: one.source ? feature => linkOf(present(one.source, 'one.source'), feature).id : undefined,

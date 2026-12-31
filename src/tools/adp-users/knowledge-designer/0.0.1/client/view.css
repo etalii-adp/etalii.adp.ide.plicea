@@ -229,6 +229,21 @@
 .km-sheet td .km-rel + .km-rel {
   margin-left: 5px;
 }
+/* the address of a page a text cell holds: the sign that opens it, at the end of the cell */
+.km-sheet td:has(> .km-address) {
+  position: relative;
+}
+.km-sheet td .cell:has(+ .km-address) {
+  padding-right: 28px;
+  color: var(--accent);
+}
+.km-address {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: inline-flex;
+  color: var(--accent);
+}
 /* a row a relation names: its name, and the link icon that leads to it (ide-links) */
 .km-rel {
   display: inline-flex;

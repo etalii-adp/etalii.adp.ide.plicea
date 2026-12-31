@@ -46,6 +46,8 @@ export interface DrawnLayer {
   key: string;
   colour: string;
   labels: boolean;
+  /* whether its areas are filled strongly and without an outline, as those of a heat map are */
+  filled?: boolean | undefined;
   features: readonly Feature[];
   faded?: ReadonlySet<string> | undefined;
   /* the id another document names a feature by, as a linked item (data-item), where it has one */

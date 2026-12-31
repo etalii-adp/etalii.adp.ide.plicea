@@ -47,6 +47,7 @@ import {
   WHO_LIGHTS,
   PARTNER,
   BEST_YEAR,
+  WHY_LATE,
   typeOf,
   under,
 } from '../support/examples';
@@ -92,6 +93,7 @@ test('every example is a project that reads without an error, with the files a r
       WHO_LIGHTS,
       PARTNER,
       BEST_YEAR,
+      WHY_LATE,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

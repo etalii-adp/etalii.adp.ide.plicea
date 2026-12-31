@@ -223,3 +223,11 @@ examples:
     parts: [ Knowledge table, Sankey diagram, Timeline, Causal loops, Requirements ]
     summary: Knowledge · 1 area, 5 items
     branch: main
+  - id: why-so-late
+    field: think
+    folder: why-so-late
+    about: Half of the long distance trains in Germany were late in 2026. Where, and why?
+    icon: map
+    parts: [ Mind map, Map view, Knowledge table, Causal loops, Cascading graph ]
+    summary: Knowledge · 1 area, 15 items
+    branch: main

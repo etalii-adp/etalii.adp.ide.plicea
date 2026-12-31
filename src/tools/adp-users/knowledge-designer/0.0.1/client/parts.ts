@@ -37,6 +37,10 @@ export const TYPES: Record<TablePropertyKind, { label: string; icon: string }> =
   rollup: { label: 'Rollup', icon: 'fetch' },
 };
 
+/* the address of a web page a text is, where it is one and nothing else: its cell leads there */
+export const addressOf = (text: string): string | undefined =>
+  /^https?:\/\/[^\s/]\S*$/i.test(text.trim()) ? text.trim() : undefined;
+
 /* the property that names the rows is a text, and is called and signed as what it is */
 const TITLE = { label: 'Title', icon: 'tagi' };
 

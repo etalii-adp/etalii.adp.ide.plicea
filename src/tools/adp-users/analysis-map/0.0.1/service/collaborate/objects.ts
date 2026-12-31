@@ -22,6 +22,7 @@ export type MapObject =
       data?: string;
       hidden?: true;
       labels?: true;
+      filled?: true;
       filter?: string;
     };
 export type MapShared = Shared<MapObject>;
@@ -35,7 +36,7 @@ const isText = (value: unknown): value is string => typeof value === 'string' &&
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const KEYS = {
   m: ['id', 't', 'at', 'zoom', 'shows', 'base'],
-  l: ['id', 't', 'order', 'name', 'colour', 'data', 'hidden', 'labels', 'filter'],
+  l: ['id', 't', 'order', 'name', 'colour', 'data', 'hidden', 'labels', 'filled', 'filter'],
 } as const;
 
 /* an object as one line: its members in one order, so that the same object is the same line */
@@ -97,7 +98,7 @@ export function mapOfLine(line: string): MapObject | undefined {
       return undefined;
     }
   }
-  for (const key of ['hidden', 'labels'] as const) {
+  for (const key of ['hidden', 'labels', 'filled'] as const) {
     if (object[key] !== undefined && object[key] !== true) {
       return undefined;
     }
@@ -120,6 +121,7 @@ export function mapDocOf(shared: MapShared): MapDocument {
       colour: layer.colour,
       ...(layer.hidden ? { hidden: true } : {}),
       ...(layer.labels ? { labels: true } : {}),
+      ...(layer.filled ? { filled: true } : {}),
       ...(layer.filter !== undefined ? { filter: layer.filter } : {}),
     }));
   return {
@@ -168,6 +170,7 @@ export function mapSharedOf(ordersOf: SharingKit['ordersOf'], doc: MapDocument, 
         ...(layer.data !== undefined ? { data: layer.data } : {}),
         ...(layer.hidden ? { hidden: true as const } : {}),
         ...(layer.labels ? { labels: true as const } : {}),
+        ...(layer.filled ? { filled: true as const } : {}),
         ...(layer.filter !== undefined ? { filter: layer.filter } : {}),
       })),
     ],
