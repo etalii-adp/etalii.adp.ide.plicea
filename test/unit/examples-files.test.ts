@@ -49,6 +49,7 @@ import {
   BEST_YEAR,
   LAUGH,
   ONE_BOX,
+  WALLS,
   typeOf,
   under,
 } from '../support/examples';
@@ -96,6 +97,7 @@ test('every example is a project that reads without an error, with the files a r
       BEST_YEAR,
       LAUGH,
       ONE_BOX,
+      WALLS,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

@@ -1,0 +1,38 @@
+{
+  "name": "@etalii/adp-plicea-tool-language-signs",
+  "version": "0.1.0",
+  "description": "Reads old writing in a picture sign by sign, keeps the signs and the rules, and writes new sentences with them.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp"
+  ],
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-hierarchy": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-properties": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-settings": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-toolbox": ">=0.0.1 <1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@etalii/adp-plicea-tool-ide-agent": {
+      "optional": true
+    },
+    "@etalii/adp-plicea-tool-collaborate": {
+      "optional": true
+    }
+  }
+}

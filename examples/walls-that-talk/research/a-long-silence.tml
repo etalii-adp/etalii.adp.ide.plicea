@@ -1,0 +1,12 @@
+timeline: 1
+elements:
+  - { id: ci4f19s4erewezsefqcaxfqvp, label: "The golden horn with runes is found", begin: 1734-04-21, row: 1 }
+  - { id: 1u7ruofbny930kgsejccb4chd, label: "The Rosetta Stone is found", begin: 1799-07-15, row: 0 }
+  - { id: a4pbqg3bv52r8oklgmy6947s9, label: "The horn is stolen and melted down", begin: 1802-05-04, row: 1 }
+  - { id: 5fydhghrdeiud5dn83jmhd3cv, label: "Old Persian: the first kings are read", begin: 1802-09-04, row: 2 }
+  - { id: 5os9gnguly2dwtg9brg116dgy, label: "Champollion reads Ramesses", begin: 1822-09-14, row: 0 }
+  - { id: d7pumjzzmq6n1mv8xdmc8y1f6, label: "He tells the world", begin: 1822-09-27, row: 0 }
+  - { id: cfbwacqregaba691w7v9bb3er, label: "Linear B is read", begin: 1952-07-01, row: 3 }
+connections:
+  - { id: 74u6rm1z11cd10pzaq1nov50n, from: 1u7ruofbny930kgsejccb4chd, to: 5os9gnguly2dwtg9brg116dgy }
+  - { id: b74r9uh4vk250rgh5dhw0e3ei, from: 5os9gnguly2dwtg9brg116dgy, to: d7pumjzzmq6n1mv8xdmc8y1f6 }
