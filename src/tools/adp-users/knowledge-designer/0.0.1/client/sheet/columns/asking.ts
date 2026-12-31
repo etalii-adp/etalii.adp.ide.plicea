@@ -26,7 +26,7 @@ export function askProperty({ shown, view }: Of, after: string | null | undefine
   });
 }
 
-/* "Edit relation": the table a relation names rows of and how many rows a cell holds, as one change once it is
+/* "Edit Relation": the table a relation names rows of and how many rows a cell holds, as one change once it is
    confirmed. */
 export function askRelation({ shown }: Of, property: Property): void {
   shown.host.shell.dialog('Edit Relation', h(RelationAsked, { shown, of: property }), 'Save', form => {
@@ -43,7 +43,7 @@ export function askRelation({ shown }: Of, property: Property): void {
   $<HTMLSelectElement>('.dlg #kp-table').focus();
 }
 
-/* "Edit rollup": what a rollup fetches from, what it shows of each and the calculation, as one change once it is
+/* "Edit Rollup": what a rollup fetches from, what it shows of each and the calculation, as one change once it is
    confirmed. */
 export function askRollup({ shown }: Of, property: Property): void {
   shown.host.shell.dialog('Edit Rollup', h(RollupAsked, { shown, of: property }), 'Save', form => {

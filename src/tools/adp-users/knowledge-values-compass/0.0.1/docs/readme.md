@@ -1,4 +1,4 @@
-# Values Compass
+# Values compass
 
 A compass that shows which values matter most to you, found by comparing them two at a time. It is made for a person who wants to know what guides them, and for a team that wants to agree on it.
 

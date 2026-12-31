@@ -11,7 +11,7 @@ The area **Midnight** holds five documents, in the order the video opens them.
 - **Who decided what**: a timeline, from the count of the injured on New Year’s Day 2026 to the first numbers that are expected after the first night.
 - **What was counted**: a knowledge table of the figures, each with where it comes from.
 - **What people say**: a mind map with the words of everyone who has a say, as bold as they are said.
-- **Who can live with what**: a Tension Graph. “Ban it or not” turns out to be five questions: who may light, how loud, where, how much police, and whether the city gives a show. They lie on a wheel, and everyone who wants something of them stands around it. The number in the middle says how many are left out.
+- **Who can live with what**: a Tension graph. “Ban it or not” turns out to be five questions: who may light, how loud, where, how much police, and whether the city gives a show. They lie on a wheel, and everyone who wants something of them stands around it. The number in the middle says how many are left out.
 - **A ban on paper**: a causal loop diagram of what happens when a ban is hardly enforced.
 
 **Police** is one and the same item in the graph and in the loop. Give it another name in one, and the other has it too.

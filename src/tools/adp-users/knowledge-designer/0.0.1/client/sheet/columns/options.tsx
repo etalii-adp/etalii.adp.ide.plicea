@@ -57,14 +57,14 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
               }}
               lines={() => [
                 {
-                  label: 'Move up',
+                  label: 'Move Up',
                   disabled: i === 0,
                   action: () => {
                     act(table => moveOption(table, property.id, option.id, options[i - 2]?.id));
                   },
                 },
                 {
-                  label: 'Move down',
+                  label: 'Move Down',
                   disabled: i === options.length - 1,
                   action: () => {
                     act(table => moveOption(table, property.id, option.id, options[i + 1]?.id));

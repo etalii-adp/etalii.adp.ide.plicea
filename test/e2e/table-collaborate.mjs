@@ -212,7 +212,7 @@ await test('table: a title the guest changes shows at the host, and a row the ho
   );
   await (await line(host, start[2])).hover();
   await (await line(host, start[2])).locator('.km-handle').click();
-  await host.locator('body > .menu > .mi', { hasText: 'Move up' }).click();
+  await host.locator('body > .menu > .mi', { hasText: 'Move Up' }).click();
   await until(
     async () =>
       JSON.stringify(await titlesOf(ana)) === JSON.stringify(['Renamed by Ana', start[2], start[1], ...start.slice(3)]),
@@ -258,7 +258,7 @@ await test('table: stopping ends it for the guest', async () => {
   const at = await under(host);
   await host.mouse.click(at.x, at.y, { button: 'right' });
   await host.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest is not told that the collaboration ended',

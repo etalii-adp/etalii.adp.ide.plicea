@@ -548,7 +548,7 @@ await test('each linked repository is a root of its own in the git views: it is 
     await logs(page, ['As it was written'], 'the log of a branch of the project');
     equal(await page.locator('#g-rows .g-row .g-root').count(), 0, 'how many stripes the log of one repository has');
     await page.click('#g-fb');
-    await menuItem(page, 'All branches').click();
+    await menuItem(page, 'All Branches').click();
     await page.locator('#g-fr b', { hasText: 'All' }).waitFor();
     await logs(
       page,

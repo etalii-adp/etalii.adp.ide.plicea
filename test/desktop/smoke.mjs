@@ -33,8 +33,8 @@ try {
     args: [...appFolder, folder, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
     env: {
       ...process.env,
-      ADP_DATA_FOLDER: join(scratch, 'data'),
-      ADP_SETTINGS_FOLDER: join(scratch, 'settings'),
+      PLICEA_DATA_FOLDER: join(scratch, 'data'),
+      PLICEA_SETTINGS_FOLDER: join(scratch, 'settings'),
       XDG_DATA_HOME: join(scratch, 'xdg-data'),
       XDG_CONFIG_HOME: join(scratch, 'xdg-config'),
     },

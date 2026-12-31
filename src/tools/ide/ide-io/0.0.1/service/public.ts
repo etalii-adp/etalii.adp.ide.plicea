@@ -11,7 +11,7 @@
      it (ToolShared.io.loopback), as a debugger speaks with the inspector of a program it started.
 
    Which faces a program offers is said once when it starts (offerIo): a program on a person's own computer offers
-   them all, a deployment that others reach runs no processes unless ADP_TOOL_PROCESSES says so, and the online
+   them all, a deployment that others reach runs no processes unless PLICEA_TOOL_PROCESSES says so, and the online
    version, whose service runs in the page, loads none of this. */
 import { basename, isAbsolute, join } from 'node:path';
 import { readdir, realpath, stat } from 'node:fs/promises';

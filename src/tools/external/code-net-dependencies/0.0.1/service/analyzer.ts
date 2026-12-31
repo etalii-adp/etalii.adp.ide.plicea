@@ -4,7 +4,7 @@
    those of Microsoft's container and Autofac, and classes that are made by hand; an if, a switch or a choice between
    two values is a switch of the program only where it compares one expression with values it names. */
 import { ANSWER } from './program/answer';
-import { CALLS } from './program/calls';
+import { CALLS } from './program/invocations';
 import { CONDITIONS } from './program/conditions';
 import { CONTAINERS } from './program/containers';
 import { REGISTRATIONS } from './program/registrations';

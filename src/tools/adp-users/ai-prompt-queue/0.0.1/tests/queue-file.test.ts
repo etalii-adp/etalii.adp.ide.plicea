@@ -85,7 +85,7 @@ test('a prompt of several lines is indented by two spaces, and its empty lines s
   assert.equal(nth(readQueue(changed).entries, 3).prompt, 'One\n\n- two\n  - three');
 });
 
-test('Set state changes several entries in one text', () => {
+test('Set State changes several entries in one text', () => {
   const changed = changedEntries(EXAMPLE, [0, 2, 3], { state: 'processing' });
   assert.deepEqual(
     readQueue(changed).entries.map(entry => entry.state),

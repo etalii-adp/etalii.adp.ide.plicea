@@ -62,7 +62,7 @@ export {
   typeSize,
   whyNotRelation,
 } from './operations';
-export { structureAgent } from './agent';
+export { structureAgent } from './service/agent/agent';
 export { structureChecks } from './checks';
 export { structureSharing } from './collaborate';
 export { structureItems } from './items';

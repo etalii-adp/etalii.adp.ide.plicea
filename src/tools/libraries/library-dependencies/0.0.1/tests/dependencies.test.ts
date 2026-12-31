@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { Analysis } from '../analysis';
 import { dependenciesChecks } from '../checks';
-import { dependenciesCalls } from '../calls';
+import { dependenciesCalls } from '../service/calls/calls';
 import { cardsOf, composed, compositionsOf } from '../composition';
 import { examined, problemSaid } from '../composition/examined';
 import { readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from '../kept';

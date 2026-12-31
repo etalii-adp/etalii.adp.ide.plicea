@@ -48,7 +48,7 @@ import { meta } from './meta';
 const reading: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'read_hierarchy',
-    'Answers the text of a node and of every node under it, folded ones too, as Copy hierarchy of its context menu puts it on the clipboard: a line for each node, further in for each level, behind the bullet of its level. It changes nothing and does not touch the clipboard.',
+    'Answers the text of a node and of every node under it, folded ones too, as Copy Hierarchy of its context menu puts it on the clipboard: a line for each node, further in for each level, behind the bullet of its level. It changes nothing and does not touch the clipboard.',
     { node: { ...NODE, description: `${NODE.description} The central topic where none is given.` } },
     [],
     (doc, args) => {

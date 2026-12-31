@@ -97,7 +97,7 @@ export function sheetOf(item: Item): PropSheet {
     'General',
     [
       ['Name', { name: 1, lock: !!lockedBy }],
-      ['Kind', present(KINDS[item.kind], 'KINDS[item.kind]').label],
+      ['Tool type', present(KINDS[item.kind], 'KINDS[item.kind]').label],
       ['ID', item.id],
       ['Icon', { icon: 1, lock: !!lockedBy }],
       ...entryRows(item, !!lockedBy).filter(row => !owned.has(row[0])),

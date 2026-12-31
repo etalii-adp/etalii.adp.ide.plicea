@@ -5,11 +5,11 @@ import { isNetDocument } from '../document';
 import { findingsOf } from '../format/findings';
 import type { Protocol } from '../format/protocol';
 
-export { clientCalls, type ClientService, type Exchange } from './calls';
+export { clientCalls, type ClientService, type Exchange } from './calls/calls';
 export { answerSaid } from './said';
 export { closeTalks } from './talks';
 export type { Suggestion } from '../format/protocol';
-export { clientAgent } from './agent';
+export { clientAgent } from './agent/agent';
 export { bodyOf, noteOf, talked, MOST_HEARD, type Until } from './sockets';
 export { judgingOf } from './judging';
 

@@ -129,7 +129,7 @@ async function share(host, access) {
   await host.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
   await host.locator('body > .menu .mi', { hasText: /^Collaborat/ }).click();
   if (await host.locator('#co-running').count()) {
-    await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+    await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
     await host.locator('.dlg').waitFor({ state: 'detached' });
     await host.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
     await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();

@@ -35,7 +35,7 @@ export {
   type TestResult,
   type TestRun,
 } from './results';
-export { nodeCalls, type NodeCallsOf, nodeLauncher } from './calls';
+export { nodeCalls, type NodeCallsOf, nodeLauncher } from './service/calls/calls';
 export {
   type Built,
   type Discovered,
@@ -45,7 +45,7 @@ export {
   type StartedRun,
   type Tested,
   type TestPackage,
-} from './calls/results';
+} from './service/calls/results';
 export {
   ENDED,
   followed,
@@ -59,5 +59,5 @@ export {
 export { NODE_DEBUGS } from './debugs';
 export { NodeInspector } from './node-inspector';
 export { chatterOf, fileUrlOf, pathOfUrl, valueOf } from './inspector';
-export { packageFunctions, packageMeta, packageSaid, changed } from './agent';
+export { packageFunctions, packageMeta, packageSaid, changed } from './service/agent/agent';
 export { nodeOf } from './settings';

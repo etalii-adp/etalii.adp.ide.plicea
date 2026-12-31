@@ -114,7 +114,7 @@ async function stop(page) {
   const room = await page.locator('#doc .gm-map').boundingBox();
   await page.mouse.click(room.x + 40, room.y + room.height / 2, { button: 'right' });
   await page.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
-  await page.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await page.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
 }
 
 const host = await pageOf({ width: 1440, height: 900 });

@@ -2,7 +2,7 @@
 
    The example's Spec Kit item opens on its Overview with the counts of its features and tasks; Features lists every
    feature with its stage; a feature opens on its tabs, its spec reads as Markdown and its Tasks tab lists its tasks by
-   phase; Copy prompt puts the task and where it is on the clipboard; the online version, which writes no file, lets no box
+   phase; Copy Prompt puts the task and where it is on the clipboard; the online version, which writes no file, lets no box
    be ticked and says why (ticking is tested on real files in spec-kit-real.test.ts); the Constitution reads. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -102,21 +102,21 @@ await test('a feature reads its spec, and its Tasks tab lists the tasks by phase
   assert((await page.locator('#doc .sk-phase').count()) >= 2, 'tasks by phase');
 });
 
-await test('Copy prompt puts the task and its feature on the clipboard', async page => {
+await test('Copy Prompt puts the task and its feature on the clipboard', async page => {
   await opened(page);
   await feature(page, 'specs/002-tariff-classes');
   await tab(page, 'Tasks');
   const task = page.locator('#doc .sk-task').last();
   const id = await task.getAttribute('data-task');
   await task.locator('.sk-task-text').click({ button: 'right' });
-  await menuItem(page, 'Copy prompt').click();
+  await menuItem(page, 'Copy Prompt').click();
   await page.waitForTimeout(300);
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   assert(copied.startsWith(`Implement task ${id} of the Spec Kit feature specs/002-tariff-classes/`), copied);
   assert(copied.includes(`\n\n${id} `), copied);
 });
 
-await test('a task is ticked in the online version as on a computer, and Mark done is offered', async page => {
+await test('a task is ticked in the online version as on a computer, and Mark Done is offered', async page => {
   await opened(page);
   await feature(page, 'specs/002-tariff-classes');
   await tab(page, 'Tasks');
@@ -138,7 +138,7 @@ await test('a task is ticked in the online version as on a computer, and Mark do
     before - 1,
   );
   await page.locator('#doc .sk-task .sk-task-text').last().click({ button: 'right' });
-  assert((await menuItem(page, 'Mark done').count()) === 1, 'Mark done is in the menu');
+  assert((await menuItem(page, 'Mark Done').count()) === 1, 'Mark Done is in the menu');
   await page.keyboard.press('Escape');
 });
 

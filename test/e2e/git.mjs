@@ -1855,7 +1855,7 @@ await test('the log shows the commits of the repository a part at a time with th
       'what shows of a log that is kept to what is checked out',
     );
     await page.click('#g-fb');
-    await menuItem(page, 'All branches').click();
+    await menuItem(page, 'All Branches').click();
     await logs(page, everything.slice(0, 100), 'the log of every branch, from the filter');
 
     /* kept to a text: in any line of a message, in any case, and the start of a hash; nothing connects such commits */
@@ -2119,7 +2119,7 @@ await test('the log shows the commits of the repository a part at a time with th
     clone.git('branch', '-D', 'features/more');
     await page.locator('#g-rows .hint', { hasText: 'No commits match these filters.' }).waitFor();
     await page.click('#g-fb');
-    await menuItem(page, 'All branches').click();
+    await menuItem(page, 'All Branches').click();
     await logs(page, ['From a terminal', ...after].slice(0, 100), 'the log of every branch after one was deleted');
   } finally {
     await program.stop();

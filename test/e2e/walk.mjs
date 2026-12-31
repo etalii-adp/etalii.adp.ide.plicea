@@ -695,7 +695,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   await step('git: one branch', () => panel('git').locator('[data-b="features/load-forecast"]').click());
   await step('git: all branches', async () => {
     await page.locator('#g-fb').click();
-    await item('All branches').click();
+    await item('All Branches').click();
   });
   await step('git: one user', async () => {
     await page.locator('#g-fu').click();
@@ -810,7 +810,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   });
   await step('settings: back', async () => {
     await page.locator('#w-gear').click();
-    await item('Follow the system').click();
+    await item('Follow the System').click();
     await page.locator('#w-gear').click();
     await page.locator('body > .menu > .mi', { hasText: 'Default' }).first().click();
     await page.locator('#w-gear').click();

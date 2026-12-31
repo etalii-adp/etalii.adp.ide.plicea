@@ -55,26 +55,26 @@ const readsRealFiles = (): string[] =>
 function written(): string {
   const families = [...new Set(KINDS.map(kind => familyOf(present(kind.type, 'kind.type'))))];
   const lines = [
-    '# Element kinds',
+    '# Element tool types',
     '',
-    'Every element of a solution is of one kind. The `.adp` file of an element names its kind by its type: a media type, `adp/` and then the family of the kind and what it is, with a semantic version after an `@`.',
+    'Every element of a solution is of one tool type, which the files and the code of Plicea name its `kind`. The `.adp` file of an element names its tool type by its type: a media type, `adp/` and then the family of the tool type and what it is, with a semantic version after an `@`.',
     '',
-    'Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else ' +
+    'Kept as says how an element of the tool type is stored in the project, and Opens in what the document area shows it in. Takes names the tool types an element of the tool type can hold, where the tool type decides that; a container that names none takes what the element itself says, or else ' +
       DEFAULT_ACCEPTS.map(name => labelOf.get(name)).join(' and ') +
       '.',
     '',
-    "In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: " +
+    "In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its tool type where that tool reads real files: " +
       readsRealFiles().join(', ') +
-      '. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.',
+      '. An element of any other tool type that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.',
     '',
-    `This file lists the ${KINDS.length} kinds of the catalogue (the \`tool.ts\` of each folder under \`src/tools/adp-users/\`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, \`WRITE_KINDS=1 node test/unit/run.mjs kinds\` writes it again.`,
+    `This file lists the ${KINDS.length} tool types of the catalogue (the \`tool.ts\` of each folder under \`src/tools/adp-users/\`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, \`WRITE_KINDS=1 node test/unit/run.mjs tool types\` writes it again.`,
   ];
   for (const family of families) {
     lines.push(
       '',
       `## ${headingOf(family)}`,
       '',
-      '| Kind | Type | Kept as | Opens in | Takes |',
+      '| Tool type | Type | Kept as | Opens in | Takes |',
       '| --- | --- | --- | --- | --- |',
     );
     for (const kind of KINDS.filter(one => familyOf(present(one.type, 'one.type')) === family)) {
@@ -89,9 +89,9 @@ function written(): string {
     '',
     '## The administration portal',
     '',
-    `The administration portal has a catalogue of its own, of ${ADMIN.length} kinds (the \`tool.ts\` of each folder under \`src/tools/adp-admin/\`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these kinds, and a data folder holds no other.`,
+    `The administration portal has a catalogue of its own, of ${ADMIN.length} tool types (the \`tool.ts\` of each folder under \`src/tools/adp-admin/\`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these tool types, and a data folder holds no other.`,
     '',
-    '| Kind | Type | Kept as | Takes |',
+    '| Tool type | Type | Kept as | Takes |',
     '| --- | --- | --- | --- |',
   );
   for (const kind of ADMIN) {

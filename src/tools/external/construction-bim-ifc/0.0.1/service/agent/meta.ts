@@ -50,7 +50,7 @@ export const metas: Readonly<Record<string, AgentFunctionMeta>> = {
   turn_element: { title: 'Turn an element', effect: changes },
   set_line: { title: 'Set where a wall or a beam starts and ends', effect: changes },
   set_corners: { title: 'Set the corners of a slab, a flat roof or a room', effect: changes },
-  copy_elements: { title: 'Copy elements', effect: { does: 'adds' } },
+  duplicate_elements: { title: 'Copy elements', effect: { does: 'adds' } },
   remove_elements: { title: 'Remove elements or storeys', effect: { does: 'removes' } },
   rename_element: { title: 'Rename an element, a storey, a type or a material', effect: changes },
   set_colour: { title: 'Set the color of an element or a material', effect: changes },

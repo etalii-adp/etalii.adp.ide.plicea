@@ -49,8 +49,8 @@ export {
   type ToldTests,
   typeErrorsIn,
 } from './results';
-export { pythonCalls } from './calls';
-export { programOutput } from './calls/python';
+export { pythonCalls } from './service/calls/calls';
+export { programOutput } from './service/calls/python';
 export {
   type Built,
   type Discovered,
@@ -60,7 +60,7 @@ export {
   type StartedRun,
   type Tested,
   type TestProject,
-} from './calls/results';
+} from './service/calls/results';
 export { PYTHON_DEBUGS } from './debugging/debugs';
 export { settledFor } from './settings';
 export { NO_PYTHON } from './environment';
@@ -75,4 +75,4 @@ export {
   scriptFunctions,
   sourceSaid,
   workspaceSaid,
-} from './agent';
+} from './service/agent/agent';

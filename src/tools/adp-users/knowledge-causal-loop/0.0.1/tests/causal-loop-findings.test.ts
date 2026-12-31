@@ -1,6 +1,6 @@
 /* What the arrows of a causal loop diagram make of it (format/loops.ts): its cycles, which a loop can be said to be, and
    what is wrong with it after an arrow or a variable is taken away, an arrow is turned round or what it does is
-   inverted; and the context menu's Flip curve. */
+   inverted; and the context menu's Flip Curve. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CausalLoopDocument } from '../document';
@@ -120,7 +120,7 @@ test('a variable connected to nothing is warned of', () => {
   );
 });
 
-test('Flip curve bends an arrow to the other side, and back', () => {
+test('Flip Curve bends an arrow to the other side, and back', () => {
   const doc = diagram();
   const before = present(laidOut(doc).arrows[0], 'laidOut(doc).arrows[0]');
   flipCurve(doc, 0);

@@ -13,7 +13,7 @@ The Agent window of the IDE: a conversation with the AI agent of your choice abo
 - Write a question of several lines with Shift+Enter: the field grows with it.
 - Scroll back to read, and go to the end of the conversation again with the arrow over it; the conversation keeps its place while you work elsewhere.
 - Keep conversations and go back to earlier ones.
-- Show the agent as a document beside your other documents: choose "Document panel" in the menu of its button or of the three dots of its window, switch between the conversation (Chat) and earlier ones (History) with the buttons above it, and start a new conversation with the plus beside its path.
+- Show the agent as a document beside your other documents: choose "Document Panel" in the menu of its button or of the three dots of its window, switch between the conversation (Chat) and earlier ones (History) with the buttons above it, and start a new conversation with the plus beside its path.
 
 ---
 

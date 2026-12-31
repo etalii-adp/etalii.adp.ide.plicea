@@ -5,7 +5,7 @@
    for the item's own) and its name. */
 import type { KindName } from '../../../../../core/platform/shapes';
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/portal/tool/kit';
-import type { Profile } from '../calls';
+import type { Profile } from '../service/calls/calls';
 import { crateNameOf, workspaceHolds } from '../cargo-toml';
 import { cratePathOf, readCargoToml, type CargoToml } from '../read-cargo-toml';
 import { targetsOf, type CargoTarget } from '../targets';

@@ -115,7 +115,7 @@ export function makeTimelineOperations(
         },
         '-',
         {
-          label: 'Remove relation',
+          label: 'Delete Relation',
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
@@ -144,14 +144,14 @@ export function makeTimelineOperations(
       },
       element.end === undefined
         ? {
-            label: 'Give it an end',
+            label: 'Give It an End',
             disabled: no,
             action: () => {
               giveEnd(at);
             },
           }
         : {
-            label: 'Remove its end',
+            label: 'Remove Its End',
             disabled: no,
             action: () => {
               run(d => {
@@ -164,7 +164,7 @@ export function makeTimelineOperations(
       host.links.entry(item, element.id ?? `@e.${at}`, no),
       '-',
       {
-        label: 'Add element after',
+        label: 'Add Element After',
         shortcut: KEYS.addChild,
         icon: 'plus',
         disabled: no,
@@ -173,7 +173,7 @@ export function makeTimelineOperations(
         },
       },
       {
-        label: 'Add element below',
+        label: 'Add Element Below',
         shortcut: KEYS.addSibling,
         disabled: no,
         action: () => {
