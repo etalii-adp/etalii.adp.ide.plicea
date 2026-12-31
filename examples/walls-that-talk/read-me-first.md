@@ -10,12 +10,13 @@ A temple wall in the south of Egypt has said one name for more than 3,200 years.
 
 ## What to try
 
-1. Open "Sign by Sign" and press **Load**. Show "Writings" as File System, right-click `egyptian.signs` and choose **Add as Sign by Sign**.
+1. Open "Sign by Sign", press **Trust Project** and then **Load**. Show "Writings" as File System, right-click `egyptian.signs` and choose **Add as Sign by Sign**.
 2. In **Diagram**, choose "The wall at Abu Simbel" and follow the lines from the stone to its meaning. The numbers say in which order the signs are read.
 3. Pick a sign in the picture. Beside it stands which signs it looks like, and how much. Every sign a person confirms is an example for the next picture.
 4. In **Designer**, open **Rules** and switch "The god is written first" off. Go back to the wall and see what is left of the sentence.
 5. Make a new sentence in **Diagram** and type your own name. Put the words in the wrong order and see which rule notices.
-6. Add the other three as well. The same tool reads runes, wedges and the lists of a Greek palace, because what it knows of a writing is in the file and not in the code.
+6. Read a picture of your own: press **Add Picture** above the diagram, or drop the file on the page. **Find the Signs** boxes them in a clear drawing; in a photo, take **Box a Sign** from the Toolbox.
+7. Add the other three as well. The same tool reads runes, wedges and the lists of a Greek palace, because what it knows of a writing is in the file and not in the code.
 
 ## What is certain, and what is not
 
