@@ -415,7 +415,7 @@ await test('hierarchy: the host that follows a guest goes to every document the 
 await test('hierarchy: stopping ends it for the guest', async () => {
   await row(host, 'Documentation').click({ button: 'right' });
   await menuItem(host, 'Collaborating').click();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest is not told that the collaboration ended',
@@ -453,7 +453,7 @@ await test('hierarchy: the project is shared from its root, with every shared it
   );
   await row(host, project).click({ button: 'right' });
   await menuItem(host, 'Collaborating').click();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await until(
     async () => (await bo.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest of the project is not told that the collaboration ended',

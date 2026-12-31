@@ -116,7 +116,7 @@ async function joined(link, name) {
 }
 async function stopped(host, guest) {
   await collaborateOn(host);
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await until(
     async () => (await guest.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest is not told that the collaboration ended',

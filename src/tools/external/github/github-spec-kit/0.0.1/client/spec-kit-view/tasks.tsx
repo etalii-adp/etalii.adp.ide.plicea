@@ -67,7 +67,7 @@ export function TaskList({
     page.menu(
       [
         {
-          label: 'Copy prompt',
+          label: 'Copy Prompt',
           icon: 'copy',
           action: () => {
             copy(one.feature, acted);
@@ -79,7 +79,7 @@ export function TaskList({
         },
         '-',
         {
-          label: 'Mark done',
+          label: 'Mark Done',
           icon: 'check',
           disabled: locked ?? acted.every(t => t.done),
           action: () => {
@@ -91,7 +91,7 @@ export function TaskList({
           },
         },
         {
-          label: 'Mark open',
+          label: 'Mark Open',
           disabled: locked ?? acted.every(t => !t.done),
           action: () => {
             page.tick(

@@ -81,7 +81,7 @@ export async function collaborates(page) {
   if ((await page.locator('#co-running .co-address').first().inputValue()) !== address) {
     fail('the panel of the collaboration that runs shows another link');
   }
-  await page.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await page.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await page.locator('#doc-over #co-row').waitFor({ state: 'detached' });
   await page.locator('#tabs .on .co-shared').waitFor({ state: 'detached' });
   /* and the drawing is drawn on as before */

@@ -1,7 +1,7 @@
 /* The Visualize view of a causal loop diagram: its flow page (flow-page/page.ts), the diagram animated as flows of
    influence, in a frame of the page the tool serves (flow-page/frame.ts), with the diagram in the frame's address. It
    is made as the diagram is laid out on its canvas, and made again as it changes; Save as a page, beside the
-   breadcrumbs, saves it as a page of its own, as Generate visualization does. */
+   breadcrumbs, saves it as a page of its own, as Generate Visualization does. */
 import type { VNode } from 'preact';
 import { Nothing, Side, type DeepReadonly, type Item, type ToolHost } from '../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';

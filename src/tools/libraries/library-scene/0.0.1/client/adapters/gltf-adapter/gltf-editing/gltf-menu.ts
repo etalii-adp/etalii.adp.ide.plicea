@@ -101,7 +101,7 @@ export function makeGltfMenu(glb: boolean, { editPart, edit }: GltfEditsParts): 
       );
     } else if (first.startsWith('animations/')) {
       entries.push('-', {
-        label: 'Remove Animation',
+        label: 'Delete Animation',
         icon: 'x',
         disabled: working.locked,
         action: () => {

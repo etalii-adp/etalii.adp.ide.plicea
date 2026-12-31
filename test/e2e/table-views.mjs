@@ -67,8 +67,8 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   await shows('the menu of the tab of the view that shows', menuLines, [
     'Rename',
     'Duplicate',
-    'Move left',
-    'Move right',
+    'Move Left',
+    'Move Right',
     'Delete',
   ]);
   /* a name is edited in its tab, and one that is no name is refused with the reason and changes nothing */
@@ -259,10 +259,10 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   ]);
   /* what is dragged has a menu that does the same */
   await tool.locator('.km-sort[data-key="0"] .km-grip').click();
-  await shows('the menu of a sort', menuLines, ['Move up', 'Move down', 'Remove']);
-  await choose('Move down');
+  await shows('the menu of a sort', menuLines, ['Move Up', 'Move Down', 'Remove']);
+  await choose('Move Down');
   gestures++;
-  await shows('the rows after "Move down" of the first sort', rows, [
+  await shows('the rows after "Move Down" of the first sort', rows, [
     RISKS.rebound,
     RISKS['no-tariff'],
     RISKS['too-few'],
@@ -338,8 +338,8 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   await leaves('Showing every hidden group again', table => [view(table, 'Open risks').hiddenGroups, undefined]);
   /* a group has a place in the editor too, by a menu */
   await tool.locator('.km-grp[data-key="true"] .km-grip').click();
-  await shows('the menu of a group in the editor', menuLines, ['Move up', 'Move down']);
-  await choose('Move up');
+  await shows('the menu of a group in the editor', menuLines, ['Move Up', 'Move Down']);
+  await choose('Move Up');
   gestures++;
   await shows('the groups after one was moved up in the editor', headings, ['Checked 2', 'Unchecked 2']);
   await tool.locator('#km-hide-empty').click();
@@ -368,10 +368,10 @@ export async function viewsOfRisks(page, { read, leave, again }) {
     [['Open risks', 'All risks', 'Open', 'High'], undefined],
   ]);
   await tabMenu();
-  await choose('Move right');
+  await choose('Move Right');
   gestures++;
-  await shows('the views after "Move right" of a tab', tabs, ['All risks', 'Open risks', 'Open', 'High']);
-  await leaves('"Move right" of a tab', table => [table.activeView, added(table)]);
+  await shows('the views after "Move Right" of a tab', tabs, ['All risks', 'Open risks', 'Open', 'High']);
+  await leaves('"Move Right" of a tab', table => [table.activeView, added(table)]);
   await tabMenu();
   await choose('Duplicate');
   gestures++;
@@ -406,7 +406,7 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   }
   await shows('the views with one left', tabs, ['All risks']);
   await tabMenu();
-  await shows('the menu of the tab of the only view', menuLines, ['Rename', 'Duplicate', 'Move left', 'Move right']);
+  await shows('the menu of the tab of the only view', menuLines, ['Rename', 'Duplicate', 'Move Left', 'Move Right']);
   if ((await page.locator('body > .menu > .mi.dis').count()) !== 2) {
     fail('The only view is offered to be moved among the tabs.');
   }

@@ -67,13 +67,13 @@ export function useQueueKeys(
     return [
       { label: 'Copy', shortcut: KEYS.copy, icon: 'copy', action: () => void copy(on) },
       {
-        label: 'Copy + Set state to "Processing"',
+        label: 'Copy + Set State to "Processing"',
         icon: 'clipboard',
         disabled: why,
         action: () => void copy(on, true),
       },
       {
-        label: 'Set state',
+        label: 'Set State',
         icon: 'check',
         disabled: why,
         submenu: STATES.map(state => ({
@@ -86,14 +86,14 @@ export function useQueueKeys(
       },
       '-',
       {
-        label: 'Add entry above',
+        label: 'Add Entry Above',
         disabled: why,
         action: () => {
           add(first, queue.entries[first]?.type ?? '');
         },
       },
       {
-        label: 'Add entry below',
+        label: 'Add Entry Below',
         shortcut: KEYS.addEntry,
         disabled: why,
         action: () => {
@@ -102,7 +102,7 @@ export function useQueueKeys(
       },
       '-',
       {
-        label: 'Move up',
+        label: 'Move Up',
         shortcut: KEYS.moveUp,
         disabled: why ?? (ordered ? NOT_MOVED : first === 0),
         action: () => {
@@ -110,7 +110,7 @@ export function useQueueKeys(
         },
       },
       {
-        label: 'Move down',
+        label: 'Move Down',
         shortcut: KEYS.moveDown,
         disabled: why ?? (ordered ? NOT_MOVED : last === queue.entries.length - 1),
         action: () => {

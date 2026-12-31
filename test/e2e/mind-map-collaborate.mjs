@@ -265,7 +265,7 @@ await test("mind map: the guest's Undo takes back its own branch and keeps the h
 await test('mind map: stopping ends it for the guest', async () => {
   await host.locator('#doc .km-mind .kn[data-el="r"]').click({ button: 'right' });
   await host.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest is not told that the collaboration ended',

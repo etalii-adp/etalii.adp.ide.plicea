@@ -1,4 +1,4 @@
-# Tension Graph
+# Tension graph
 
 A wheel that shows what people want of the same values, how far each is from what they can live with, and who is left out by how things are set. It is made for questions that have no setting everybody can live with.
 

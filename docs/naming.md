@@ -19,3 +19,10 @@ Three sorts of names keep another spelling:
 A tool's files that every tool has are named alike and are in the same folder in every tool ([tools.md](tools.md)). Three of them are held by a check: what a tool offers the agent is `service/agent/agent.ts`, what each of those functions tells beside its name is `service/agent/meta.ts`, and what the tool's pages ask its service is `service/calls/calls.ts`. A library that other tools borrow from keeps to the same places, and hands the code on through its `public.ts`. A file that is something else has another name.
 
 `scripts/checks-folders.mjs` refuses an `agent.ts`, a `meta.ts` or a `calls.ts` of a tool that is anywhere else.
+
+## Labels
+
+- **A line of a menu is in Title Case**, as a JetBrains IDE writes them: Move Up, Hide in View, Copy Hierarchy. The small words (a, an, the, and, or, of, in, on, to, for, with, as, at, by, from) stay small after the first word, and the name of a file stays as it is written. This holds in a context menu, a gear menu, a menu of the title bar and the application menu. `test/unit/menu-labels.test.ts` refuses a line of a menu that is worded otherwise, and one that ends in "..." or "…".
+- **Everything else is in sentence case**: the label of a field, a row of the Properties, a heading of the Settings, a button, a message. Only the first word and a proper name begin with a capital: Font size, Check for updates, REST API client.
+- **The label of a tool is in sentence case** too, as a person reads it in the Toolbox and in New: Causal loop diagram, Tension graph, Values compass. A name that is another's keeps its capitals: GitHub Actions, Spec Kit, OSM Overpass.
+- **Delete takes a thing away for good; Remove takes it out of a set it stays outside of.** A row, a node, a relation or a file is deleted; a project is removed from the list of projects and a sort from a view.

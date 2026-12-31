@@ -82,7 +82,7 @@ function runningPanel(item: Item): void {
       }
     },
     'Close',
-    { label: 'Stop collaborating', action: () => void hostings().stop(item) },
+    { label: 'Stop Collaborating', action: () => void hostings().stop(item) },
     { wide: true },
   );
 }

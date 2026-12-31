@@ -1,4 +1,4 @@
-/* The Values Compass in the online version of Plicea, on the example of Atlas: the next two values are asked and
+/* The Values compass in the online version of Plicea, on the example of Atlas: the next two values are asked and
    answered, asked again and skipped, with undo and redo; an arrow is drawn from one value to another; values come from
    the Toolbox; the most valued are thought through as virtues; and two people work on one compass at the same time
    (spec 102), through the tests' signaling relay on the loopback.

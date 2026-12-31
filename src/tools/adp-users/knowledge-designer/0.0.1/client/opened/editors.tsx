@@ -134,14 +134,14 @@ export const Sorts = (props: Of): VNode => {
               }}
               lines={() => [
                 {
-                  label: 'Move up',
+                  label: 'Move Up',
                   disabled: i === 0,
                   action: () => {
                     act(table => moveSort(table, view.id, i, i < 2 ? undefined : i - 2));
                   },
                 },
                 {
-                  label: 'Move down',
+                  label: 'Move Down',
                   disabled: i === sorts.length - 1,
                   action: () => {
                     act(table => moveSort(table, view.id, i, i + 1));
@@ -272,8 +272,8 @@ export const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }
                     act(table => moveGroup(table, view.id, group.key, keys, after));
                   }}
                   lines={() => [
-                    { label: 'Move up', disabled: !up, action: up },
-                    { label: 'Move down', disabled: !down, action: down },
+                    { label: 'Move Up', disabled: !up, action: up },
+                    { label: 'Move Down', disabled: !down, action: down },
                   ]}
                 />
                 <input

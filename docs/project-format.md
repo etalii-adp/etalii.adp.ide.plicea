@@ -953,9 +953,9 @@ flows: []
 | Timeline | `<name>.tml` | The same file with JSON in it |
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
-| Tension Graph | `<name>.tg` | |
+| Tension graph | `<name>.tg` | |
 | Calendar | `<name>.xcl` | |
-| Values Compass | `<name>.adp` | |
+| Values compass | `<name>.adp` | |
 | Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
@@ -992,9 +992,9 @@ passages:
 
 A passage has no place on the page in the file: it is found by what it says, on its page first and then on every other, whatever spaces, line ends and hyphens at a line end are between its words. So a newer edition of the PDF file can take the place of the old one, and each passage is where its words are now. One whose words are gone is kept, and is a row in the Problems, as is a PDF file that is not there, is none, or is locked with a password.
 
-### 19.2 A Tension Graph: what people want of the same values
+### 19.2 A Tension graph: what people want of the same values
 
-A Tension Graph (`adp/knowledge-tension-graph`) is one `<name>.tg` file, which holds the document alone:
+A Tension graph (`adp/knowledge-tension-graph`) is one `<name>.tg` file, which holds the document alone:
 
 ```yaml
 values:
@@ -1067,9 +1067,9 @@ A field Plicea does not know is kept, and so is what the header holds. An entry 
 
 The day a week starts on, the view and what is searched for are how a person looks at a calendar, and never in the file: the first is a setting of the tool ([settings-schema.json](../src/tools/adp-users/knowledge-calendar/0.0.1/settings-schema.json)).
 
-### 19.4 A Values Compass: values that are weighed two by two
+### 19.4 A Values compass: values that are weighed two by two
 
-A Values Compass (`adp/knowledge-values-compass`) is one `<name>.adp` file, which says what it is and holds the document:
+A Values compass (`adp/knowledge-values-compass`) is one `<name>.adp` file, which says what it is and holds the document:
 
 ```yaml
 id: dm4wibe9sbg79d90vaekjegpy

@@ -797,8 +797,8 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   const rowLines = async () => (await menuLines()).filter(name => name !== 'Collaborate');
   /* each line that has keys shows them, as the Keymap says them */
   await shows('the menu of the handle of a row', rowLines, [
-    'Move up\nAlt+Shift+Up',
-    'Move down\nAlt+Shift+Down',
+    'Move Up\nAlt+Shift+Up',
+    'Move Down\nAlt+Shift+Down',
     'Link',
     'Delete\nDel',
   ]);
@@ -809,24 +809,24 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await shows('the context menu of a row', menuLines, handleLines);
   await closeMenu();
   await handle(TECHNOLOGIES['smart-meters']).click();
-  await choose('Move up');
+  await choose('Move Up');
   gestures++;
   now = [...IDS.slice(0, 2), TECHNOLOGIES['smart-meters'], underneath, ...IDS.slice(3)];
-  await shows('the rows after "Move up"', rows, now);
-  await leaves('"Move up" of a row', table => [order(table), now]);
+  await shows('the rows after "Move Up"', rows, now);
+  await leaves('"Move Up" of a row', table => [order(table), now]);
   await handle(TECHNOLOGIES['smart-meters']).click();
-  await choose('Move down');
+  await choose('Move Down');
   gestures++;
   now = [...IDS.slice(0, 2), underneath, ...IDS.slice(2)];
-  await shows('the rows after "Move down"', rows, now);
-  await leaves('"Move down" of a row', table => [order(table), now]);
+  await shows('the rows after "Move Down"', rows, now);
+  await leaves('"Move Down" of a row', table => [order(table), now]);
   /* the first row is not moved up, and the last not down */
   await handle(TECHNOLOGIES['smart-charging']).click();
   await shows(
     'the lines that are not offered for the first row',
     async () =>
       (await page.locator('body > .menu > .mi.dis').allInnerTexts()).map(words => words.replace(/\s+/g, ' ').trim()),
-    ['Move up Alt+Shift+Up'],
+    ['Move Up Alt+Shift+Up'],
   );
   await closeMenu();
   /* the handle is dragged to after another row, and to before the first */
@@ -872,7 +872,7 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
       (await page.locator('body > .menu > .mi.dis > span:not(.lead):not(.why)').allInnerTexts()).map(words =>
         words.trim(),
       ),
-    ['Move up', 'Move down'],
+    ['Move Up', 'Move Down'],
   );
   await closeMenu();
   await shows(

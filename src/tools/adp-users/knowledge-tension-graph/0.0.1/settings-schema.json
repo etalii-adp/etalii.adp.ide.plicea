@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/knowledge-tension-graph/settings-schema.json",
-  "title": "Tension Graph",
+  "title": "Tension graph",
   "description": "The settings of a tension graph, as its .adp file keeps them. It is kept as one file, *.tg, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
   "type": "object",
   "allOf": [

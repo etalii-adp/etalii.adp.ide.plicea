@@ -2,7 +2,7 @@
 
    The Atlas Platform's queue opens in its Designer view, with the fields of its header and a row for each entry with
    its state, its type and its prompt. Rows are selected with a click, Ctrl-click, Shift-click and Ctrl+A; the context
-   menu copies one prompt as it is and several as numbered requests under the copy preamble, and Copy + Set state to
+   menu copies one prompt as it is and several as numbered requests under the copy preamble, and Copy + Set State to
    "Processing" changes the states of what it copied in one step of Undo; a state is set from the icon; an entry is
    added, typed in and deleted; entries move with Alt+arrows; the tabs All, Prepared, Processing and Processed and the
    search keep the rows they match, say how many show, act on those alone, and are there again after a reload, never in
@@ -164,7 +164,7 @@ await test('Copy puts one prompt as it is, and several under the preamble, numbe
   same(await rows(page), STARTING, 'the states after Copy');
 });
 
-await test('Copy + Set state to "Processing" changes the states as one step of Undo, and only their lines', async page => {
+await test('Copy + Set State to "Processing" changes the states as one step of Undo, and only their lines', async page => {
   await opened(page);
   const before = await textOf(page);
   await entry(page, 2).locator('.pq-grip').click();
@@ -172,7 +172,7 @@ await test('Copy + Set state to "Processing" changes the states as one step of U
     .locator('.pq-grip')
     .click({ modifiers: ['Control'] });
   await entry(page, 3).locator('.pq-grip').click({ button: 'right' });
-  await page.locator('body > .menu > .mi', { hasText: 'Copy + Set state to' }).click();
+  await page.locator('body > .menu > .mi', { hasText: 'Copy + Set State to' }).click();
   await settled(
     page,
     () => document.querySelector('#doc .pq-row[data-at="3"]')?.dataset.state === 'processing',
@@ -202,7 +202,7 @@ await test('Copy + Set state to "Processing" changes the states as one step of U
   same(await rows(page), STARTING, 'the states after Undo');
 });
 
-await test('a state is set from the icon, and from Set state for several rows', async page => {
+await test('a state is set from the icon, and from Set State for several rows', async page => {
   await opened(page);
   await entry(page, 4).locator('.pq-state').click();
   await menuItem(page, 'Processed').click();
@@ -216,12 +216,12 @@ await test('a state is set from the icon, and from Set state for several rows', 
     .locator('.pq-grip')
     .click({ modifiers: ['Control'] });
   await entry(page, 1).locator('.pq-grip').click({ button: 'right' });
-  await menuItem(page, 'Set state').hover();
+  await menuItem(page, 'Set State').hover();
   await subItem(page, 'Prepared').click();
   await settled(
     page,
     () => document.querySelector('#doc .pq-row[data-at="0"]')?.dataset.state === 'prepared',
-    'Set state',
+    'Set State',
   );
   same(
     await rows(page),
@@ -419,7 +419,7 @@ await test('the Type header sorts the rows by type, ascending, descending and as
 /* T026: a person new to Plicea, from the start of the online version: they find the example queue in the Explorer, add an
    entry and type it, copy it with its state set to Processing from its context menu, and find it marked; and a queue
    they start themselves says what to do first */
-await test('a new user finds the example queue, adds an entry, copies it with Copy + Set state to "Processing" and finds it marked; a new queue says how to start', async page => {
+await test('a new user finds the example queue, adds an entry, copies it with Copy + Set State to "Processing" and finds it marked; a new queue says how to start', async page => {
   const started = Date.now();
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await pageDrawn(page);
@@ -433,7 +433,7 @@ await test('a new user finds the example queue, adds an entry, copies it with Co
   await page.keyboard.type('Review');
   await page.keyboard.press('Enter');
   await entry(page, 5).locator('.pq-grip').click({ button: 'right' });
-  await page.locator('body > .menu > .mi', { hasText: 'Copy + Set state to' }).click();
+  await page.locator('body > .menu > .mi', { hasText: 'Copy + Set State to' }).click();
   await settled(
     page,
     () => document.querySelector('#doc .pq-row[data-at="5"]')?.dataset.state === 'processing',

@@ -491,7 +491,7 @@ await test('collaborate: ten guests take part at once', async () => {
 
 await test('collaborate: stopping ends it for everyone', async () => {
   await hostPanel();
-  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop Collaborating' }).click();
   await cannotAt(ana, 'The host ended the collaboration');
   if (await host.locator('#tabs .co-shared').count()) {
     fail('the tab still says the document is shared');

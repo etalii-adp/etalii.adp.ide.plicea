@@ -136,7 +136,7 @@ export function fillGitChosen(
           branches: button => {
             menuAt(button, [
               {
-                label: 'All branches',
+                label: 'All Branches',
                 checked: !linked && !log.branch,
                 action: () => {
                   if (linked) {

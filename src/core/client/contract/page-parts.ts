@@ -110,7 +110,7 @@ export interface PartDrawn {
   readonly window: PartWindow;
   readonly stores: readonly string[];
   draw: () => void;
-  /* Where a tool window can show as a document of the document area as well (the "Document panel" of the menu of its
+  /* Where a tool window can show as a document of the document area as well (the "Document Panel" of the menu of its
      button and its header): what it has there. What they read is read where the document area is drawn, so it is drawn
      again when that changed. */
   document?: () => WindowDocument;

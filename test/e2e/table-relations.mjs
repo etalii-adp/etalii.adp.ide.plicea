@@ -260,12 +260,12 @@ export async function relationsOfRisks(page, { read, step = () => Promise.resolv
     { rows: [{ row: MILESTONE.default }] },
   ]);
 
-  /* ---- the menu of a column: "Edit relation" on a relation, "Nest rows by this" on one to the table itself ---- */
+  /* ---- the menu of a column: "Edit Relation" on a relation, "Nest Rows by This" on one to the table itself ---- */
   await menuOf(RISK.threatens);
   await shows(
     'what the menu of a relation to another table has of the two',
     async () => (await menuLines()).filter(entry => /relation|Nest/.test(entry)),
-    ['Edit relation'],
+    ['Edit Relation'],
   );
   await closeMenu();
   await menuOf(RISK.severity);
@@ -275,12 +275,12 @@ export async function relationsOfRisks(page, { read, step = () => Promise.resolv
     [],
   );
   await closeMenu();
-  /* "Edit relation" shows what the relation is, and writes what is changed when it is confirmed */
+  /* "Edit Relation" shows what the relation is, and writes what is changed when it is confirmed */
   await menuOf(blocks);
-  await choose('Edit relation');
+  await choose('Edit Relation');
   await dialog.waitFor();
   await shows(
-    'what "Edit relation" shows of the relation',
+    'what "Edit Relation" shows of the relation',
     () =>
       dialog.evaluate(asked =>
         ['#kp-table', '#kp-limit', '#kp-by'].map(id => asked.querySelector(id).selectedOptions[0].textContent.trim()),
@@ -289,12 +289,12 @@ export async function relationsOfRisks(page, { read, step = () => Promise.resolv
   );
   await dialog.locator('#kp-limit').selectOption({ label: 'Any number' });
   await dialog.locator('#kp-by').selectOption({ label: 'State' });
-  await leaves('"Edit relation" that is not confirmed yet', ({ risks }) => [named(risks, 'Blocks').limit, 'one']);
+  await leaves('"Edit Relation" that is not confirmed yet', ({ risks }) => [named(risks, 'Blocks').limit, 'one']);
   await dialog.locator('.btn.pri').click();
   await dialog.waitFor({ state: 'detached' });
   gestures++;
   let state = '';
-  await leaves('"Edit relation" that is confirmed', ({ risks, milestones }) => {
+  await leaves('"Edit Relation" that is confirmed', ({ risks, milestones }) => {
     state = milestones.properties.find(one => one.name === 'State')?.id;
     return [
       named(risks, 'Blocks'),
@@ -313,7 +313,7 @@ export async function relationsOfRisks(page, { read, step = () => Promise.resolv
     await page.locator('[data-tw="properties"]').click();
   }
   await shows(
-    'how many rows a cell holds, as the Properties say it after "Edit relation"',
+    'how many rows a cell holds, as the Properties say it after "Edit Relation"',
     () => page.locator('[data-panel="properties"] select[data-f="A cell holds"]').first().inputValue(),
     '',
   );
@@ -422,11 +422,11 @@ export async function relationsOfRisks(page, { read, step = () => Promise.resolv
   await shows(
     'what the menu of a relation to the table itself has of the two',
     async () => (await menuLines()).filter(entry => /relation|Nest/.test(entry)),
-    ['Edit relation', 'Nest rows by this'],
+    ['Edit Relation', 'Nest Rows by This'],
   );
-  await choose('Nest rows by this');
+  await choose('Nest Rows by This');
   gestures++;
-  await leaves('"Nest rows by this"', ({ milestones }) => [
+  await leaves('"Nest Rows by This"', ({ milestones }) => [
     named(milestones, 'Comes after'),
     { id: MILESTONE.after, name: 'Comes after', type: 'relation', limit: 'one', parent: true },
   ]);

@@ -1164,7 +1164,7 @@ await test('agent: the conversation keeps its place whatever else is opened, an 
     await agent.click();
     await stands(top, `hiding the Agent and showing it moved the conversation, ${where}`);
     await agent.click({ button: 'right' });
-    await menuItem(page, 'Document panel').click();
+    await menuItem(page, 'Document Panel').click();
     await page.locator('#doc .ag-log').waitFor();
     await stands(top, `showing the Agent as a document moved the conversation, ${where}`);
     await row(page, 'Ingestion').click();
@@ -4008,7 +4008,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   /* and so do the commits of somebody else on every branch, of which one is the parent of another and two are
      in a lane further out where the log is whole */
   await page.locator('#g-fb').click();
-  await menuItem(page, 'All branches').click();
+  await menuItem(page, 'All Branches').click();
   await page.locator('#g-fu').click();
   await menuItem(page, 'Mei Tanaka').click();
   await page
@@ -6538,7 +6538,7 @@ const KNOWLEDGE = [
   ['requirements', 'Requirements', 'Designer', 4],
   ['cascade', 'Failure cascade', 'Diagram', 4],
   ['orgchart', 'Organization structure', 'Diagram', 9],
-  ['tension', 'Tension Graph', 'Diagram', 6],
+  ['tension', 'Tension graph', 'Diagram', 6],
 ];
 /* opens an item of the Explorer and waits for its tool */
 const openTool = async (page, name) => {
@@ -7592,7 +7592,7 @@ await test('editing: the list of a relation that is opened before the other tabl
 });
 
 /* a rollup (Peter, 2026-12-16): a new property asks what it fetches, what it shows of each and a calculation, and
-   its cells show what the rows its relation names hold, each value or calculated; "Edit rollup" changes it */
+   its cells show what the rows its relation names hold, each value or calculated; "Edit Rollup" changes it */
 /* @ in the question (Peter, 2026-12-16): the list of the documents and items of the project opens, what is typed
    searches it, and the one chosen is named in the question and added to it, until it is sent */
 await test('agent: @ in the question lists the documents and items of the project, and the one chosen is added to the question', async (context, errors) => {
@@ -7698,14 +7698,14 @@ await test('editing: @ in the title of a new row of a knowledge table lists the 
   await page.keyboard.press('Escape');
 });
 
-await test('editing: Wrap text of a column wraps a text in its lines, and the options of a column that wraps keep the space between them', async (context, errors) => {
+await test('editing: Wrap Text of a column wraps a text in its lines, and the options of a column that wraps keep the space between them', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Technologies');
   const tool = page.locator('#doc');
   const wrap = async id => {
     await tool.locator(`thead th[data-el="p.${id}"]`).click();
-    await menuItem(page, 'Wrap text').click();
+    await menuItem(page, 'Wrap Text').click();
     await tool.locator(`tbody td.wraps[data-col="${id}"]`).first().waitFor();
   };
   /* a text: its field goes on in a next line, as high as its lines, and keeps what is typed in it */
@@ -7744,7 +7744,7 @@ await test('editing: Wrap text of a column wraps a text in its lines, and the op
   );
 });
 
-await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit rollup"', async (context, errors) => {
+await test('editing: a rollup of a knowledge table shows what the rows of a relation hold, each value or a calculation, as a new property and through "Edit Rollup"', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
   await openTool(page, 'Risks');
@@ -7775,13 +7775,13 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
   await dialog.waitFor({ state: 'detached' });
   await tool.locator('thead th[data-el]', { hasText: 'Dates' }).waitFor();
   is(await rolled(), ['2027-04-01', '2027-10-01']);
-  /* "Edit rollup" offers the calculations of dates, and the cell shows the one chosen */
+  /* "Edit Rollup" offers the calculations of dates, and the cell shows the one chosen */
   await tool.locator('thead th[data-el]', { hasText: 'Dates' }).click();
-  await page.locator('body > .menu .mi', { hasText: 'Edit rollup' }).click();
+  await page.locator('body > .menu .mi', { hasText: 'Edit Rollup' }).click();
   await dialog.waitFor();
   assert(
     (await dialog.locator('#kp-calculate option').allInnerTexts()).some(name => name.trim() === 'Earliest date'),
-    'Edit rollup offers no Earliest date',
+    'Edit Rollup offers no Earliest date',
   );
   await dialog.locator('#kp-calculate').selectOption({ label: 'Earliest date' });
   await dialog.locator('.btn.pri').click();
@@ -7848,9 +7848,9 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
       .last()
       .evaluate(cell => [...cell.querySelectorAll('.km-rolled')].map(one => one.textContent));
   is(await where(), ['The regulator does not approve a tariff by the hour']);
-  /* named by the severity in "Edit rollup" */
+  /* named by the severity in "Edit Rollup" */
   await tool.locator('thead th[data-el]', { hasText: 'Where' }).click();
-  await page.locator('body > .menu .mi', { hasText: 'Edit rollup' }).click();
+  await page.locator('body > .menu .mi', { hasText: 'Edit Rollup' }).click();
   await dialog.waitFor();
   await dialog.locator('#kp-named').selectOption({ label: 'Severity' });
   await dialog.locator('.btn.pri').click();
@@ -10482,7 +10482,7 @@ await test('mind map: a node goes under another node with everything under it, d
   equal(await count('r.1'), was, 'the node is no longer under the second main branch');
 });
 
-await test('mind map: Copy hierarchy of a node puts its text and that of everything under it on the clipboard, folded or not, with one bullet for each level', async (context, errors) => {
+await test('mind map: Copy Hierarchy of a node puts its text and that of everything under it on the clipboard, folded or not, with one bullet for each level', async (context, errors) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site.url });
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
@@ -10507,7 +10507,7 @@ await test('mind map: Copy hierarchy of a node puts its text and that of everyth
   const copied = async path => {
     await page.evaluate(() => navigator.clipboard.writeText('nothing yet'));
     await page.locator(`#doc [data-el="${path}"]`).click({ button: 'right' });
-    await menuItem(page, 'Copy hierarchy').click();
+    await menuItem(page, 'Copy Hierarchy').click();
     await page.waitForFunction(() => navigator.clipboard.readText().then(now => now !== 'nothing yet'));
     return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
   };
