@@ -264,14 +264,14 @@ export async function relationsOfRisks(page, { read, step = () => Promise.resolv
   await menuOf(RISK.threatens);
   await shows(
     'what the menu of a relation to another table has of the two',
-    async () => (await menuLines()).filter(entry => /relation|Nest/.test(entry)),
+    async () => (await menuLines()).filter(entry => /Relation|Nest/.test(entry)),
     ['Edit Relation'],
   );
   await closeMenu();
   await menuOf(RISK.severity);
   await shows(
     'what the menu of a selection has of the two',
-    async () => (await menuLines()).filter(entry => /relation|Nest/.test(entry)),
+    async () => (await menuLines()).filter(entry => /Relation|Nest/.test(entry)),
     [],
   );
   await closeMenu();
@@ -421,7 +421,7 @@ export async function relationsOfRisks(page, { read, step = () => Promise.resolv
   await menuOf(MILESTONE.after);
   await shows(
     'what the menu of a relation to the table itself has of the two',
-    async () => (await menuLines()).filter(entry => /relation|Nest/.test(entry)),
+    async () => (await menuLines()).filter(entry => /Relation|Nest/.test(entry)),
     ['Edit Relation', 'Nest Rows by This'],
   );
   await choose('Nest Rows by This');
