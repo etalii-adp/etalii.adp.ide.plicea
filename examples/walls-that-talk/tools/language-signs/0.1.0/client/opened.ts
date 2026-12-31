@@ -43,21 +43,21 @@ const offers: readonly ToolboxGroup[] = [
     entries: SIGN_KINDS.map(one => ({
       id: `sign:${one.kind}`,
       label: one.name,
-      colour: one.colour,
+      color: one.color,
       square: true,
       hint: one.about,
     })),
   },
   {
     title: 'Rules',
-    entries: RULE_KINDS.map(one => ({ id: `rule:${one.is}`, label: one.name, icon: 'flow', colour: 'teal', hint: one.about })), // prettier-ignore
+    entries: RULE_KINDS.map(one => ({ id: `rule:${one.is}`, label: one.name, icon: 'flow', color: 'teal', hint: one.about })), // prettier-ignore
   },
   {
     title: 'Words and Texts',
     entries: [
-      { id: 'word', label: 'Word', icon: 'book', colour: 'green', hint: 'A word of the list, with the signs it has.' },
-      { id: 'picture', label: 'Picture to read', icon: 'image', colour: 'amber', hint: 'A picture from this computer or of the project.' },
-      { id: 'sentence', label: 'New sentence', icon: 'pen', colour: 'purple', hint: 'A sentence to write with the signs.' },
+      { id: 'word', label: 'Word', icon: 'book', color: 'green', hint: 'A word of the list, with the signs it has.' },
+      { id: 'picture', label: 'Picture to read', icon: 'image', color: 'amber', hint: 'A picture from this computer or of the project.' },
+      { id: 'sentence', label: 'New sentence', icon: 'pen', color: 'purple', hint: 'A sentence to write with the signs.' },
     ],
   },
 ]; // prettier-ignore
@@ -70,7 +70,7 @@ const ways: readonly ToolboxGroup[] = [
         id: BOX_WAY,
         label: 'Box a Sign',
         icon: 'crop',
-        colour: 'amber',
+        color: 'amber',
         key: 'B',
         hint: 'Drag a box around a sign in the picture.',
       },
@@ -102,7 +102,7 @@ function signSheet(sign: Sign, doc: ToolDocument, { change, locked }: Of): PropS
   const seen = doc.texts.flatMap(one => one.marks ?? []).filter(one => one.sign === id && one.sure).length;
   return {
     icon: 'eye',
-    colour: kind?.colour,
+    color: kind?.color,
     title: `${sign.code} ${sign.name}`,
     subtitle: `${kind?.name ?? 'Sign'}, found ${seen} times`,
     groups: [
@@ -160,7 +160,7 @@ function wordSheet(word: Word, doc: ToolDocument, { change, locked }: Of): PropS
     );
   return {
     icon: 'book',
-    colour: 'green',
+    color: 'green',
     title: word.means,
     subtitle: `Word, ${word.class}`,
     groups: [
@@ -249,7 +249,7 @@ function ruleSheet(rule: Rule, { change, locked }: Of): PropSheet {
   const words = (value: string): string[] => value.split(/[,+]/).map(one => one.trim()).filter(Boolean); // prettier-ignore
   return {
     icon: 'flow',
-    colour: 'teal',
+    color: 'teal',
     title: rule.name,
     subtitle: `Rule, ${RULE_KINDS.find(one => one.is === rule.is)?.name ?? ''}`,
     groups: [
@@ -343,7 +343,7 @@ function sheetOf(held: DeepReadonly<ToolDocument>, element: string, sheets: Of):
     const at = read.findIndex(one => one.mark === element);
     return {
       icon: 'crop',
-      colour: 'amber',
+      color: 'amber',
       title: is ? `${is.code} ${is.name}` : 'A sign without a name',
       subtitle: `Sign ${at + 1} of ${read.length} in ${own.text.name}`,
       groups: [
@@ -385,7 +385,7 @@ function sheetOf(held: DeepReadonly<ToolDocument>, element: string, sheets: Of):
   if (piece) {
     return {
       icon: 'pen',
-      colour: 'purple',
+      color: 'purple',
       title: piece.piece.name ?? doc.words.find(one => one.id === piece.piece.word)?.means ?? 'Sign',
       subtitle: `Part of ${piece.text.name}`,
       groups: [
@@ -436,7 +436,7 @@ function sheetOf(held: DeepReadonly<ToolDocument>, element: string, sheets: Of):
       );
     return {
       icon: text.pieces ? 'pen' : 'image',
-      colour: text.pieces ? 'purple' : 'amber',
+      color: text.pieces ? 'purple' : 'amber',
       title: text.name,
       subtitle: text.pieces ? 'A sentence that is written here' : 'A picture that is read',
       groups: [
