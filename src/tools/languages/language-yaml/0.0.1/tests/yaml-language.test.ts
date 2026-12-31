@@ -95,7 +95,7 @@ test('a file that is shown is told to Problems as it is typed, held to the schem
     found.map(one => [one.severity, one.line]),
     [3, 4].map(line => ['error', line]),
   );
-  assert.match(found[1]?.message ?? '', /color/);
+  assert.match(found[1]?.message ?? '', /colour/);
   await call('typed', { file: 'shown.yaml', text: GOOD, version: 2 }, host);
   await until(() => !to.found.get(SOURCE)?.get('shown.yaml'), 'the findings to go');
   /* a text whose form is broken is told too, whatever it names */
