@@ -31,7 +31,7 @@ const OFFERS: readonly ToolboxGroup[] = [
       id: sort,
       label: SORT_NAMES[sort][0].replace(/^./, first => first.toUpperCase()),
       icon: 'graph',
-      colour: COLOR_OF[sort],
+      color: COLOR_OF[sort],
       square: true,
     })),
   },

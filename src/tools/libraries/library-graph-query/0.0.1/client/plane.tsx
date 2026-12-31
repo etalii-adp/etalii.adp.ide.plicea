@@ -12,7 +12,7 @@ export const Legend = ({ types }: { types: Types }): VNode => (
   <span class="km-legend hide-s">
     {types.map(type => (
       <span key={type.name}>
-        <span class={'sq km-dot c-' + type.colour}></span>
+        <span class={'sq km-dot c-' + type.color}></span>
         {type.name}
       </span>
     ))}

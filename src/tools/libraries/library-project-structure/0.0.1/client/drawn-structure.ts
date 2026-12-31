@@ -81,7 +81,7 @@ export interface DrawnStructure {
     on: {
       edit: (id: string) => void;
       remove: (id: string) => void;
-      colour: (id: string, colour: string) => void;
+      color: (id: string, color: string) => void;
       tick: (id: string, box: number, checked: boolean) => void;
       input: (id: string, text: string) => void;
       key: (id: string, event: KeyboardEvent, field: HTMLTextAreaElement) => void;
@@ -97,7 +97,7 @@ export interface DrawnStructure {
         note: {
           readonly id: string;
           readonly text: string;
-          readonly colour: string;
+          readonly color: string;
           readonly author?: string;
           readonly addedAt?: string;
           readonly x: number;

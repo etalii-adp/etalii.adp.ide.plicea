@@ -1,9 +1,9 @@
 # Shared settings of this folder. Committed with the project.
 id: 4ns32l1lcoys8hutnuvq2ux5i
 name: "Wheels.Backend"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/code-net-project-structure]
-tools: [adp/code-net-dependencies]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/code-dotnet-project-structure]
+tools: [adp/code-dotnet-dependencies]
 children:
   - { id: 4403vlv9fr5i03mf5dmniqr8p, file: BookingDesk.cs, name: "BookingDesk", kind: adp/source-csharp@0.0.1 }
   - { id: 64w3z0o89ga52734qbf6g3mny, file: Composition.cs, name: "Composition", kind: adp/source-csharp@0.0.1 }

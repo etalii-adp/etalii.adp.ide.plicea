@@ -120,7 +120,7 @@ export const viewWith =
         [
           {
             title: 'Fields',
-            entries: options('field-types').map(type => ({ id: type, label: type, colour: 'teal', square: true })),
+            entries: options('field-types').map(type => ({ id: type, label: type, color: 'teal', square: true })),
           },
         ],
         entry => add(entry),

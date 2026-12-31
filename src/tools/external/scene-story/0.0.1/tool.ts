@@ -9,7 +9,7 @@ export const kind = {
   name: 'scene-story',
   label: 'Scene story',
   icon: 'motion',
-  colour: 'purple',
+  color: 'purple',
   stored: '.adp',
   tool: 'scene-story',
   word: 'Designer',

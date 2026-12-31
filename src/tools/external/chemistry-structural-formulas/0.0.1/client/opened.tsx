@@ -110,7 +110,7 @@ export const StructuralFormula = (props: FormulaShown): VNode => {
                 <g key={atom.key} class="cml-atom">
                   {atom.problem ? <circle class="cml-problem" cx={atom.x} cy={atom.y} r="12" /> : null}
                   {atom.parts.length ? (
-                    <text x={atom.x0} y={atom.y + 5} style={`fill:${atom.colour}`}>
+                    <text x={atom.x0} y={atom.y + 5} style={`fill:${atom.color}`}>
                       {atom.parts.map((part, i) => (
                         <tspan key={i} class={'cml-' + part.size} dy={part.dy}>
                           {part.text}

@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['rust'],
   label: 'Rust file',
   icon: 'filecode',
-  colour: 'blue',
+  color: 'blue',
   stored: '.rs',
   tool: 'code',
   word: 'Editor',

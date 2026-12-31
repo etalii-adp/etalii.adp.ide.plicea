@@ -62,7 +62,7 @@ export function trailOf(item: Item): Crumb[] {
       name: at.name,
       kind: at.kind,
       ...(at.icon ? { icon: at.icon } : {}),
-      ...(at.colour ? { colour: at.colour } : {}),
+      ...(at.color ? { color: at.color } : {}),
     });
   }
   return path;

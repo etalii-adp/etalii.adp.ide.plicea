@@ -18,7 +18,7 @@ const layer = object((members, at) =>
   first(
     maybe(members.id, `${at}.id`, text),
     needed(members.name, `${at}.name`, text),
-    needed(members.colour, `${at}.colour`, text),
+    needed(members.color, `${at}.color`, text),
     maybe(members.data, `${at}.data`, text),
     maybe(members.filter, `${at}.filter`, text),
     maybe(members.hidden, `${at}.hidden`, flag),

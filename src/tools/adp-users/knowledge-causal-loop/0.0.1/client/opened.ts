@@ -67,9 +67,9 @@ export const viewWith = ({
         {
           title: 'Causal loops',
           entries: [
-            { id: 'variable', label: 'Variable', icon: 'causalloop', colour: 'red' },
-            { id: 'R', label: 'Reinforcing loop', colour: 'orange', square: true },
-            { id: 'B', label: 'Balancing loop', colour: 'teal', square: true },
+            { id: 'variable', label: 'Variable', icon: 'causalloop', color: 'red' },
+            { id: 'R', label: 'Reinforcing loop', color: 'orange', square: true },
+            { id: 'B', label: 'Balancing loop', color: 'teal', square: true },
           ],
         },
       ],

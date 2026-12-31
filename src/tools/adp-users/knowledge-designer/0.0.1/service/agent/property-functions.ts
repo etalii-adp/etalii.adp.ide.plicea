@@ -145,13 +145,13 @@ export const properties: ReadonlyArray<AgentFunction<Doc>> = [
     {
       property: PROPERTY,
       name: { type: 'string', description: 'What the option is called.' },
-      colour: { type: 'string', description: 'Its color.', enum: COLORS },
+      color: { type: 'string', description: 'Its color.', enum: COLORS },
     },
     ['property', 'name'],
     change((table, args) => {
       const property = propertyAt(table, textArg(args, 'property'));
       const name = textArg(args, 'name');
-      done(addOption(table, property.id, name, textArg(args, 'colour', true) || undefined));
+      done(addOption(table, property.id, name, textArg(args, 'color', true) || undefined));
       return { said: `Added the option "${name}" to "${property.name}".`, label: `Add option ${name}` };
     }),
   ),

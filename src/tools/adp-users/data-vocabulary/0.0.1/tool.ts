@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['vocabulary'],
   label: 'Vocabulary',
   icon: 'list',
-  colour: 'purple',
+  color: 'purple',
   stored: '.skos.ttl',
   tool: 'code',
   word: 'Editor',

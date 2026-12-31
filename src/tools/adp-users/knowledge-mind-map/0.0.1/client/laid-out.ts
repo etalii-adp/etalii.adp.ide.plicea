@@ -23,7 +23,7 @@ export interface Placed {
   width: number;
   height: number;
   mode: TextMode;
-  colour: string;
+  color: string;
   /* 1 to the right, -1 to the left, 0 for the central topic */
   side: number;
   from?: Placed;
@@ -77,7 +77,7 @@ export function place(
   edge: number,
   middle: number,
   side: number,
-  colour: string,
+  color: string,
   from: Placed,
   into: Placed[],
   map: TextMode,
@@ -93,7 +93,7 @@ export function place(
     width,
     height,
     mode,
-    colour: node.colour ?? colour,
+    color: node.color ?? color,
     side,
     from,
     hidden: node.folded ? (node.children?.length ?? 0) : 0,
@@ -109,7 +109,7 @@ export function place(
       side > 0 ? placed.x + width + NODE.reach : placed.x - NODE.reach,
       top + height / 2,
       side,
-      placed.colour,
+      placed.color,
       placed,
       into,
       map,
@@ -147,7 +147,7 @@ export function laidOut(
     width: rootSize.width,
     height: rootSize.height,
     mode: rootMode,
-    colour: '',
+    color: '',
     side: 0,
     hidden: 0,
   };

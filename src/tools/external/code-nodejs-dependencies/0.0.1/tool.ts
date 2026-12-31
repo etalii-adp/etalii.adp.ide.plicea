@@ -24,7 +24,7 @@ export const named = {
 
 /* the kinds it adds its view to, and the library whose diagram it is */
 export const needs = [
-  { tool: 'source-tscript' },
+  { tool: 'source-typescript' },
   { tool: 'code-nodejs-solution' },
   { tool: 'code-nodejs-project' },
   { tool: 'structure-group' },
@@ -50,7 +50,7 @@ export const addedTo = {
     'adp/code-nodejs-project',
     'adp/structure-group',
     'adp/structure-area',
-    'adp/source-tscript',
+    'adp/source-typescript',
   ],
 } as const satisfies ToolAddedTo;
 

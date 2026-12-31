@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['glb-model'],
   label: 'GLB model',
   icon: 'cube',
-  colour: 'amber',
+  color: 'amber',
   stored: '.glb',
   tool: 'scene-glb',
   word: 'Designer',

@@ -84,12 +84,12 @@ export function chartIn(chart: XmlElement): ChartSaid {
     if (kinds[at] === 'time' && by) {
       values.x = by;
     }
-    const colour = saidAt(point, 'Style/Color') ?? saidAt(one, 'Style/Color');
+    const color = saidAt(point, 'Style/Color') ?? saidAt(one, 'Style/Color');
     return {
       name: labels[at]?.label ?? attributeOf(one, 'Name') ?? `Series ${at + 1}`,
       values,
       ...(kinds[at] === kind ? {} : { kind: kinds[at] ?? kind }),
-      ...(colour && colorOf(colour) ? { colour } : {}),
+      ...(color && colorOf(color) ? { color } : {}),
     };
   });
   const [across, up] = [axisOf(chart, 'ChartCategoryAxes'), axisOf(chart, 'ChartValueAxes')];
@@ -140,14 +140,14 @@ export function dialIn(panel: XmlElement): ChartSaid {
   const found = gaugeIn(panel);
   const pointer = found && elementsOf(childOf(found.scale, 'GaugePointers') ?? found.scale)[0];
   const value = saidAt(pointer, 'GaugeInputValue/Value') ?? '';
-  const colour = saidAt(pointer, 'Style/BackgroundColor');
+  const color = saidAt(pointer, 'Style/BackgroundColor');
   return {
     kind: found?.radial === false ? 'thermometer' : 'gauge',
     data: saidAt(panel, 'DataSetName') ?? '',
     title: saidAt(panel, 'GaugeLabels/GaugeLabel/Text') ?? '',
     category: '',
     group: '',
-    series: [{ name: 'Value', values: value ? { value } : {}, ...(colour && colorOf(colour) ? { colour } : {}) }],
+    series: [{ name: 'Value', values: value ? { value } : {}, ...(color && colorOf(color) ? { color } : {}) }],
     legend: 'none',
     categoryTitle: '',
     valueTitle: '',
@@ -159,7 +159,7 @@ export function dialIn(panel: XmlElement): ChartSaid {
     ranges: childrenOf(childOf(found?.scale, 'ScaleRanges'), 'ScaleRange').flatMap(range => {
       const [from, to] = [numberSaid(saidAt(range, 'StartValue/Value')), numberSaid(saidAt(range, 'EndValue/Value'))];
       const own = colorOf(saidAt(range, 'Style/BackgroundColor'));
-      return from === undefined || to === undefined ? [] : [{ from, to, ...(own ? { colour: own } : {}) }];
+      return from === undefined || to === undefined ? [] : [{ from, to, ...(own ? { color: own } : {}) }];
     }),
   };
 }

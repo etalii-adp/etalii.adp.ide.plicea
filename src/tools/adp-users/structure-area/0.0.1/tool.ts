@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['area'],
   label: 'Area',
   icon: 'folder',
-  colour: 'muted',
+  color: 'muted',
   /* an area that is added takes whatever a solution is made of; the areas of a seed say themselves what they take */
   takes: [
     'structure-group',
@@ -29,7 +29,7 @@ export const kind = {
     'web-page',
     'web-theme',
     'component-web',
-    'component-tscript',
+    'component-typescript',
     'deployment-release',
     'deployment-environment',
     'quality-test-suite',

@@ -10,13 +10,19 @@ import { items } from '../service/items/items';
 import { nth } from '../../../../../core/platform/present';
 
 const found = (text: string) => checks({ text, document: form.text.read(text) });
-const ATLAS = 'examples/atlas-platform/documentation/what-the-meters-may-tell.tg';
+const ATLAS = 'examples/atlas-platform/documentation/what-the-meters-may-tell.adp';
 
-test('a graph is written as YAML and read back as it was', () => {
+test('a graph is written as YAML and read back as it was, in its .adp and in a .tg of before', () => {
   const doc = newExampleFile();
-  const text = form.text.write(doc);
-  assert.match(text, /^values:\n {2}- \{ id: /);
+  /* its .adp keeps what it says of itself */
+  const says = 'id: 1kfa0c9s8x7d6e5r4t3y2u1i0\nname: "Heating"\nkind: adp/knowledge-tension-graph@0.0.1\n';
+  const text = form.text.write(doc, `${says}values: []\n`);
+  assert.equal(text.startsWith(`${says}values:\n  - { id: `), true, text);
   assert.deepEqual(form.text.read(text), doc);
+  /* a .tg of before holds the document alone, and stays so */
+  const before = form.text.write(doc, 'values: []\n');
+  assert.match(before, /^values:\n {2}- \{ id: /);
+  assert.deepEqual(form.text.read(before), doc);
 });
 
 test('the service finds a wish of nobody, and nothing in the example of Atlas', async () => {

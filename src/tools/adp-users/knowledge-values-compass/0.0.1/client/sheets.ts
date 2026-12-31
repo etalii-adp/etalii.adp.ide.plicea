@@ -64,7 +64,7 @@ function valueSheet(doc: Compass, at: number, element: string, given: Given): Pr
   const going = attached(doc, element);
   return {
     icon: 'compass',
-    colour: 'purple',
+    color: 'purple',
     title: value.name,
     subtitle: rank === null ? 'Value, not weighed yet' : `Value, number ${rank}`,
     groups: [
@@ -112,7 +112,7 @@ function comparisonSheet(doc: Compass, at: number, element: string, given: Given
   const against = contradictionsOf(doc).filter(each => each.comparisons.some(part => part.id === one.id));
   return {
     icon: 'relation',
-    colour: 'purple',
+    color: 'purple',
     title: `${first} and ${second}`,
     subtitle: 'Comparison',
     groups: [

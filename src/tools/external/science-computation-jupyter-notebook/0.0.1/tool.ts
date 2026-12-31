@@ -10,7 +10,7 @@ export const kind = {
   formerly: ['jupyter-notebook', 'analysis-notebook'],
   label: 'Jupyter notebook editor',
   icon: 'notebook',
-  colour: 'orange',
+  color: 'orange',
   stored: '.ipynb',
   tool: 'science-computation-jupyter-notebook',
   word: 'Editor',

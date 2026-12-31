@@ -14,7 +14,7 @@ const MOST_TEXT = 100_000;
 const KEYS = {
   p: ['id', 't', 'x', 'y'],
   f: ['id', 't', 'from', 'to'],
-  n: ['id', 't', 'x', 'y', 'width', 'height', 'colour', 'text', 'author', 'addedAt'],
+  n: ['id', 't', 'x', 'y', 'width', 'height', 'color', 'text', 'author', 'addedAt'],
 } as const;
 /* the keys an object may have beside its own: a note of an item names the item it shows (of) */
 const MAY: Readonly<Record<CanvasObject['t'], readonly string[]>> = { p: [], f: [], n: ['of'] };
@@ -76,7 +76,7 @@ export function canvasOfLine(line: string): CanvasObject | undefined {
   return object.id.startsWith('n.') &&
     ID.test(object.id.slice(2)) &&
     [object.x, object.y, object.width, object.height].every(isNumber) &&
-    [object.colour, object.text, object.author, object.addedAt].every(isText) &&
+    [object.color, object.text, object.author, object.addedAt].every(isText) &&
     (object.of === undefined || (typeof object.of === 'string' && ID.test(object.of)))
     ? (object as CanvasObject)
     : undefined;

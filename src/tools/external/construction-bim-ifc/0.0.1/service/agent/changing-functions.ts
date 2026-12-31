@@ -119,11 +119,11 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
       }),
   ),
   fn(
-    'set_colour',
+    'set_color',
     'Set the color of a material, or of one element over the one of its material.',
     {
       element: { type: 'string', description: 'The id of the element or the material.' },
-      colour: {
+      color: {
         type: 'string',
         description: 'The color as #rrggbb. Left out, an element has the color of its material again.',
       },
@@ -135,7 +135,7 @@ export const changing: ReadonlyArray<AgentFunction<string>> = [
         const id = textArg(args, 'element');
         const look = lookArg(args);
         if (edit.entity(id).type !== 'IfcMaterial') {
-          edit.colour(id, look);
+          edit.color(id, look);
         } else if (look) {
           edit.colorMaterial(id, look);
         } else {

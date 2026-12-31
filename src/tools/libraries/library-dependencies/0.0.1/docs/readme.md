@@ -2,7 +2,7 @@
 
 What Plicea's tools for dependency injection share: the diagram of which type answers for which service, what each takes and how long it lives, the compositions a program can choose between, and the file that keeps it. The tools for C#, TypeScript, Python and Rust each read the code of their language and hand it to this library.
 
-![The dependencies of a C# program, drawn by this library](code-net-dependencies.png)
+![The dependencies of a C# program, drawn by this library](code-dotnet-dependencies.png)
 
 ## What you can do
 

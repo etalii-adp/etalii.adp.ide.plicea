@@ -103,22 +103,22 @@ test('a connection line is drawn with what is at its begin and at its end, a str
     end: 'arrow',
     dash: 'solid',
     size: 2,
-    colour: 'ink',
+    color: 'ink',
   });
   assert.equal(
-    setLineLookOf(window, { begin: 'dot', end: 'triangle', dash: 'dotted', size: 4, colour: '#00aaff' }),
+    setLineLookOf(window, { begin: 'dot', end: 'triangle', dash: 'dotted', size: 4, color: '#00aaff' }),
     true,
   );
-  const drawn = { begin: 'dot', end: 'triangle', dash: 'dotted', size: 4, colour: '#00aaff' };
+  const drawn = { begin: 'dot', end: 'triangle', dash: 'dotted', size: 4, color: '#00aaff' };
   for (const route of ROUTES) {
     assert.deepEqual(lineLookOf(window, lineWay(route)), { route, ...drawn });
   }
   /* the pens are as they were */
-  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
+  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, color: 'ink' });
   /* what the file may not hold is not taken, and what is there already changes nothing */
   assert.equal(setLineLookOf(window, { end: 'feather' as never }), false);
   assert.equal(setLineLookOf(window, { size: 0.1 }), false);
-  assert.equal(setLineLookOf(window, { colour: 'mauve' }), false);
+  assert.equal(setLineLookOf(window, { color: 'mauve' }), false);
   assert.equal(setLineLookOf(window, { end: 'triangle' }), false);
   assert.deepEqual(lineLookOf(window, 'line:straight'), { route: 'straight', ...drawn });
   /* a size goes a step up and down as a pen's does */
@@ -147,23 +147,23 @@ test('a window has the pen until another way is chosen, and a way that is none i
 
 test('each pen draws with a stroke type, a size and a color of its own, which the file may hold', () => {
   const window = unchosen();
-  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
+  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, color: 'ink' });
   for (const pen of PENS) {
     const look = lookOf(window, pen);
     assert.equal(look.pen, pen);
     assert.ok((SIZES as readonly number[]).includes(look.size), `${pen} starts at a size that is not offered`);
   }
-  assert.equal(lookOf(window, 'highlighter').colour, 'yellow');
-  assert.equal(setLookOf(window, 'marker', { dash: 'dashed', size: 12, colour: '#00aaff' }), true);
-  assert.deepEqual(lookOf(window, 'marker'), { pen: 'marker', dash: 'dashed', size: 12, colour: '#00aaff' });
+  assert.equal(lookOf(window, 'highlighter').color, 'yellow');
+  assert.equal(setLookOf(window, 'marker', { dash: 'dashed', size: 12, color: '#00aaff' }), true);
+  assert.deepEqual(lookOf(window, 'marker'), { pen: 'marker', dash: 'dashed', size: 12, color: '#00aaff' });
   /* the other pens are as they were */
-  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
+  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, color: 'ink' });
   /* what the file may not hold is not taken, and what is there already changes nothing */
   assert.equal(setLookOf(window, 'marker', { size: 0.1 }), false);
-  assert.equal(setLookOf(window, 'marker', { colour: 'mauve' }), false);
-  assert.equal(setLookOf(window, 'marker', { colour: '#00AAFF' }), false);
+  assert.equal(setLookOf(window, 'marker', { color: 'mauve' }), false);
+  assert.equal(setLookOf(window, 'marker', { color: '#00AAFF' }), false);
   assert.equal(setLookOf(window, 'marker', { size: 12 }), false);
-  assert.deepEqual(lookOf(window, 'marker'), { pen: 'marker', dash: 'dashed', size: 12, colour: '#00aaff' });
+  assert.deepEqual(lookOf(window, 'marker'), { pen: 'marker', dash: 'dashed', size: 12, color: '#00aaff' });
 });
 
 test('a size goes a step up and a step down through the sizes that are offered, and stops at the first and the last', () => {
@@ -223,7 +223,7 @@ test('the two erasers are ways: the stroke eraser has a circle of one size, and 
   assert.equal(eraserOf(window, AREA_ERASER)?.size, 64);
   /* Select has no size, the pens are as they were, and another window has its own */
   assert.equal(sized(window, SELECT, 1), false);
-  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
+  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, color: 'ink' });
   assert.equal(eraserOf(unchosen(), AREA_ERASER)?.size, 24);
 });
 
@@ -236,7 +236,7 @@ test('a label and a memo are ways: both are written with a font, a size of the l
   assert.equal(window.way, 'memo');
   assert.equal(chooseWay(window, LABEL), true);
   assert.equal(window.way, 'label');
-  const first = { font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left', colour: 'ink' };
+  const first = { font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left', color: 'ink' };
   assert.deepEqual(textLookOf(window, LABEL), first);
   /* a memo is written as a label is, on a background, which a label has none of */
   assert.deepEqual(textLookOf(window, MEMO), { ...first, fill: 'yellow' });
@@ -246,7 +246,7 @@ test('a label and a memo are ways: both are written with a font, a size of the l
     weight: 'bold',
     italic: true,
     align: 'centre',
-    colour: '#00aaff',
+    color: '#00aaff',
   } as const;
   assert.equal(setTextLookOf(window, { ...other, fill: 'none' }), true);
   assert.deepEqual(textLookOf(window, LABEL), other);
@@ -259,7 +259,7 @@ test('a label and a memo are ways: both are written with a font, a size of the l
   assert.equal(setTextLookOf(window, { textSize: 2 }), false);
   assert.equal(setTextLookOf(window, { weight: 'heavy' as never }), false);
   assert.equal(setTextLookOf(window, { align: 'justify' as never }), false);
-  assert.equal(setTextLookOf(window, { colour: 'mauve' }), false);
+  assert.equal(setTextLookOf(window, { color: 'mauve' }), false);
   assert.equal(setTextLookOf(window, { fill: 'mauve' }), false);
   assert.equal(setTextLookOf(window, { font: 'hand', textSize: 24 }), false);
   assert.deepEqual(textLookOf(window, MEMO), { ...other, italic: false, fill: 'none' });
@@ -282,7 +282,7 @@ test('a label and a memo are ways: both are written with a font, a size of the l
   sized(window, LABEL, -1);
   assert.equal(textLookOf(window, LABEL).textSize, 16);
   /* the pens and the line are as they were, a text way is no eraser, and another window has its own */
-  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
+  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, color: 'ink' });
   assert.equal(lineLookOf(window, 'line:straight').size, 2);
   assert.equal(eraserOf(window, LABEL), null);
   assert.deepEqual(textLookOf(unchosen(), LABEL), first);

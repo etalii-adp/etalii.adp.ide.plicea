@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['model'],
   label: 'AI model',
   icon: 'chip',
-  colour: 'orange',
+  color: 'orange',
   stored: ['model.ded', 'evaluation.yaml'],
   tool: 'form',
   word: 'Designer',

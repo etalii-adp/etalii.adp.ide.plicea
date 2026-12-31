@@ -54,7 +54,7 @@ const Words = ({ box, look, lines = [] }: Placed): VNode => {
     <text
       style={styled(
         {
-          fill: look.colour,
+          fill: look.color,
           'font-family': fontOf(look.font),
           'font-size': size,
           'font-weight': look.bold ? 'bold' : 'normal',
@@ -80,19 +80,19 @@ export const MarkPicture = ({ mark, address }: { mark: Placed; address?: string 
   const { x, y, width, height } = box;
   const fill = look.fill;
   if (kind === 'line') {
-    const [wide, colour] = look.lines.top ?? [1, '#000000'];
+    const [wide, color] = look.lines.top ?? [1, '#000000'];
     return (
       <line
         x1={x}
         y1={mark.rises ? y + height : y}
         x2={x + width}
         y2={mark.rises ? y : y + height}
-        style={styled({ stroke: colour, 'stroke-width': wide }, PAINT)}
+        style={styled({ stroke: color, 'stroke-width': wide }, PAINT)}
       />
     );
   }
   if (kind === 'ellipse') {
-    const [wide, colour] = look.lines.top ?? [1, '#000000'];
+    const [wide, color] = look.lines.top ?? [1, '#000000'];
     return (
       <ellipse
         cx={x + width / 2}
@@ -100,7 +100,7 @@ export const MarkPicture = ({ mark, address }: { mark: Placed; address?: string 
         rx={width / 2}
         ry={height / 2}
         fill={fill ?? 'none'}
-        stroke={colour}
+        stroke={color}
         stroke-width={wide}
       />
     );

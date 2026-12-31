@@ -35,7 +35,7 @@ const edge: Check = (given, path, found) => {
 const GRAPH = objectOf(
   {
     types: listOf(
-      objectOf({ name: text, colour: text, properties: listOf(text), link: text }, ['name', 'colour', 'properties']),
+      objectOf({ name: text, color: text, properties: listOf(text), link: text }, ['name', 'color', 'properties']),
     ),
     relations: listOf(objectOf({ name: text, from: text, to: text }, ['name', 'from', 'to'])),
     nodes: listOf(objectOf({ id: text, type: text, name: text, values }, ['id', 'type', 'name'])),

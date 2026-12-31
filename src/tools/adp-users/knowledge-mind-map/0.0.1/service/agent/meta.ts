@@ -30,7 +30,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
         nodes: [
           { text: 'Travel', key: 'travel' },
           { text: 'Train', parent: 'travel' },
-          { text: 'Budget', colour: 'green' },
+          { text: 'Budget', color: 'green' },
         ],
       },
     ],

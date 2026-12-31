@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['channel'],
   label: 'Message channel',
   icon: 'queue',
-  colour: 'green',
+  color: 'green',
   stored: '.channel.yaml',
   tool: 'form',
   word: 'Designer',

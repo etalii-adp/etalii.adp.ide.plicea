@@ -42,7 +42,7 @@ export interface ServeProjectMakingParts {
       id: string;
       name: string;
       initials: string;
-      colour: string;
+      color: string;
       path: string;
       branch: string;
       repository: string;

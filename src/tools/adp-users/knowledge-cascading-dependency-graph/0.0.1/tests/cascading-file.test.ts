@@ -90,10 +90,7 @@ test('a file that is not of the grammar, or holds what the tool does not read, i
     errorOf(HEAD + 'elements:\n  - { id: a, name: "x", x: one, y: 2 }\n'),
     /Its x is "one", and is a number/,
   );
-  assert.match(
-    errorOf(HEAD + 'elements:\n  - { id: a, name: "x", x: 1, y: 2, colour: red }\n'),
-    /has the key "colour"/,
-  );
+  assert.match(errorOf(HEAD + 'elements:\n  - { id: a, name: "x", x: 1, y: 2, color: red }\n'), /has the key "color"/);
   assert.match(errorOf(HEAD + '  - { id: d, from: a, to: b }\n'), /^Line 4: An entry belongs under/);
   assert.match(errorOf(HEAD + 'rows:\n'), /"rows" is not a key of the file/);
   assert.match(errorOf(HEAD + 'name: "Again"\n'), /"name" is in the file twice/);

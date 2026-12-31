@@ -5,7 +5,7 @@ import type { Item, ToolHost } from '../../../../../core/client/portal/tool/kit'
 import { debugItem, debuggingAlready } from '../../../../ide/ide-debug/0.0.1/client/public';
 import { dotnetOf } from './runner';
 
-/** Builds a project in Debug and debugs its program in the IDE; type is the project's tool, as adp/code-net-project. */
+/** Builds a project in Debug and debugs its program in the IDE; type is the project's tool, as adp/code-dotnet-project. */
 export async function debugProject(host: ToolHost, item: Item, type: string): Promise<void> {
   if (debuggingAlready(host, item)) {
     return;

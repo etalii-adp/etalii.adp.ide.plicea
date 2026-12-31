@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['kqlquery'],
   label: 'KQL query',
   icon: 'code',
-  colour: 'blue',
+  color: 'blue',
   stored: '.kql',
   also: ['.csl'],
   tool: 'code',

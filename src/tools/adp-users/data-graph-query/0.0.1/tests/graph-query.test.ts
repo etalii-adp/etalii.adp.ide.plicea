@@ -10,7 +10,7 @@ import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
 
 const GRAPH: KnowledgeGraphDocument = {
-  types: [{ name: 'Person', colour: 'blue', properties: ['age'] }],
+  types: [{ name: 'Person', color: 'blue', properties: ['age'] }],
   relations: [],
   nodes: [
     { id: 'a', type: 'Person', name: 'Ada', values: { age: 41 } },

@@ -39,7 +39,7 @@ const drawnOf = page =>
       return {
         id: element.dataset.el,
         pen: element.dataset.pen,
-        colour: element.matches('path') ? element.getAttribute('stroke') : line.getAttribute('fill'),
+        color: element.matches('path') ? element.getAttribute('stroke') : line.getAttribute('fill'),
         x: Number(x),
         y: Number(y),
         width: round(box.width),
@@ -465,7 +465,7 @@ export async function selects(page, { read, another, back, again } = {}) {
   await panel(page, 'properties');
   await field(page, 'Color').locator('[data-sw="red"]').click();
   for (const id of [b, c]) {
-    await shows('the color of a stroke after red for two', async () => (await one(id))?.colour, 'var(--red)');
+    await shows('the color of a stroke after red for two', async () => (await one(id))?.color, 'var(--red)');
   }
   await selected('a color for two', [b, c]);
   if ((await field(page, 'Color').getAttribute('data-differs')) !== null) {
@@ -476,7 +476,7 @@ export async function selects(page, { read, another, back, again } = {}) {
       'the lines of the two in the file',
       async () => {
         const file = await text();
-        return [b, c].map(id => / colour: red, /.test(lineOf(file, id) ?? ''));
+        return [b, c].map(id => / color: red, /.test(lineOf(file, id) ?? ''));
       },
       [true, true],
       1000,
@@ -487,9 +487,9 @@ export async function selects(page, { read, another, back, again } = {}) {
     }
   }
   await undo('Change 2 objects');
-  await shows('the color of the marker after Undo', async () => (await one(b))?.colour, 'var(--blue)');
+  await shows('the color of the marker after Undo', async () => (await one(b))?.color, 'var(--blue)');
   await redo('Change 2 objects');
-  await shows('the color of the marker after Redo', async () => (await one(b))?.colour, 'var(--red)');
+  await shows('the color of the marker after Redo', async () => (await one(b))?.color, 'var(--red)');
 
   /* ---- copied and pasted: a copy with an id of its own, a step beside it and over everything, and selected ---- */
   await click(...EMPTY);
@@ -507,7 +507,7 @@ export async function selects(page, { read, another, back, again } = {}) {
   await selected('a paste', [pasted]);
   await is('a paste', pasted, { x: 276, y: 116, width: 60, height: 40, rotation: 0 });
   const copy = await one(pasted);
-  if (copy.pen !== 'marker' || copy.colour !== 'var(--red)') {
+  if (copy.pen !== 'marker' || copy.color !== 'var(--red)') {
     fail(`a copy of a red marker is ${JSON.stringify(copy)}`);
   }
   if (read) {
@@ -708,7 +708,7 @@ export async function selects(page, { read, another, back, again } = {}) {
     if (!near(there.x + 30, midX, 0.2) || !near(there.y + 20, midY, 0.2)) {
       fail(`what is pasted into another document is at ${there.x}, ${there.y}, with ${midX}, ${midY} the middle`);
     }
-    if (there.pen !== 'marker' || there.colour !== 'var(--red)' || there.id === b) {
+    if (there.pen !== 'marker' || there.color !== 'var(--red)' || there.id === b) {
       fail(`the copy in another document is ${JSON.stringify(there)}`);
     }
     await selected('a paste into another document', [there.id]);

@@ -1,6 +1,6 @@
 id: 92ou9z5mv1auiz0lwwfoa5nkr
 name: "How a sailing is decided"
-kind: adp/code-net-project-structure@0.0.1
+kind: adp/code-dotnet-project-structure@0.0.1
 elements:
   - { id: 9mja5rlr14yz9pgok846em1f2, x: 0, y: 240, is: type, type: Ferry.Timetable.DepartureDesk, form: class, file: DepartureDesk.cs, width: 200, height: 77 }
   - { id: 1pbzexy2fp6txnasa27frdkjq, x: 460, y: -60, is: type, type: Ferry.Timetable.ITimetable, form: interface, file: ITimetable.cs, width: 200, height: 77 }

@@ -4,7 +4,7 @@ kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 2ww3x38ok60wvzqu6j0a73jly, name: "Name", type: text, title: true }
   - { id: 35rwze5tf224637iz4zzftwhu, name: "Date", type: date }
-  - { id: ba81ww78gwrxcz272mumbqzu4, name: "State", type: selection, options: [{ id: 9l7o6ety5rat26ajnuwtsm68l, name: "Done", colour: green }, { id: 4are70pjl9md7ceniia7evkmg, name: "Planned", colour: blue }, { id: 9idyl1w41zct01cwg0szd9jou, name: "At risk", colour: red }] }
+  - { id: ba81ww78gwrxcz272mumbqzu4, name: "State", type: selection, options: [{ id: 9l7o6ety5rat26ajnuwtsm68l, name: "Done", color: green }, { id: 4are70pjl9md7ceniia7evkmg, name: "Planned", color: blue }, { id: 9idyl1w41zct01cwg0szd9jou, name: "At risk", color: red }] }
   - { id: 7qxo1szwnpwnk4p0wyc29r7m6, name: "Needs", type: relation, target: 8vdb0e4m7x1wc95d6ic54funu }
   - { id: 5jbl1uilx8d6mhxas6rxgaaie, name: "Owner", type: relation, target: 8cgx17v7s58v12vv0tdqyv5fv }
   - { id: ef39yfgb4fi0rxsfisfih4okz, name: "Comes after", type: relation }

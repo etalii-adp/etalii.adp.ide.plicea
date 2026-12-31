@@ -127,7 +127,7 @@ export function oneOf<T extends string>(args: Args, name: string, of: readonly T
   throw new Error(`${name} is one of ${of.join(', ')}.`);
 }
 function colorArg(args: Args): string | undefined {
-  const value = args.colour;
+  const value = args.color;
   if (value === undefined || value === null) {
     return undefined;
   }

@@ -23,7 +23,7 @@ export interface StickyBox {
    place it would have (head) says so over its text, and is taken away as removal says rather than deleted. */
 export interface StickyView {
   id: string;
-  colour: string;
+  color: string;
   author: string;
   addedAt?: Date;
   box: StickyBox;
@@ -50,7 +50,7 @@ export interface StickyView {
 export interface StickyActions {
   edit: (id: string) => void;
   remove: (id: string) => void;
-  colour: (id: string, colour: string) => void;
+  color: (id: string, color: string) => void;
   tick: (id: string, box: number, checked: boolean) => void;
   input: (id: string, text: string) => void;
   key: (id: string, event: KeyboardEvent, field: HTMLTextAreaElement) => void;
@@ -117,17 +117,17 @@ export function putTyped(field: HTMLTextAreaElement, to: Typed): void {
 /* what StickyNote shows and what its events do, worked out before it is drawn */
 export function useStickyNote({
   view,
-  colours,
+  colors,
   on,
 }: {
   view: StickyView;
-  colours: readonly string[];
+  colors: readonly string[];
   on: StickyActions;
 }): {
   field: (event: Event) => HTMLTextAreaElement | null;
   head: { shows: VNode; title: string; name: string } | undefined;
   view: StickyView;
-  colours: readonly string[];
+  colors: readonly string[];
   on: StickyActions;
 } {
   const field = (event: Event): HTMLTextAreaElement | null =>
@@ -136,5 +136,5 @@ export function useStickyNote({
       "(event.currentTarget as HTMLElement).closest('.note')",
     ).querySelector('textarea');
   const head = view.head;
-  return { field, head, view, colours, on };
+  return { field, head, view, colors, on };
 }

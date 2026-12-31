@@ -13,7 +13,7 @@ import { viewWith, useNvgData } from './opened';
 
 export const NvgData = (
   props: Shown<NvgBox> & {
-    colour: string;
+    color: string;
     base: BaseLayer;
     chooseBase: (x: number, y: number) => void;
     together?: MapTogether;
@@ -49,7 +49,7 @@ export const NvgData = (
     pick,
     choose,
     up,
-    colour,
+    color,
     base,
     chooseBase,
     together,
@@ -65,7 +65,7 @@ export const NvgData = (
     <NvgMap
       document={document}
       size={size}
-      colour={colour}
+      color={color}
       base={base}
       chooseBase={chooseBase}
       picked={picked}

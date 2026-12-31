@@ -133,7 +133,7 @@ function stepSheet(doc: Graph, at: number, element: string, given: Given): PropS
   const main = result.mainSteps.has(step.id);
   return {
     icon: step.icon ?? 'path-dependence',
-    colour: main ? 'accent' : 'muted',
+    color: main ? 'accent' : 'muted',
     title: step.name,
     subtitle: main ? 'Step of the main path' : 'Step',
     groups: [
@@ -180,7 +180,7 @@ function waySheet(doc: Graph, at: number, element: string, given: Given): PropSh
   const pullFor = (pull: number): string => (pull > MOST ? 'No pull is enough' : `From a pull of ${pull}`);
   return {
     icon: door.icon,
-    colour: now?.verdict === 'main' ? 'accent' : 'muted',
+    color: now?.verdict === 'main' ? 'accent' : 'muted',
     title: one.shown,
     subtitle: 'Path',
     groups: [
@@ -285,7 +285,7 @@ function gravitySheet(doc: Graph, at: number, element: string, given: Given): Pr
   const one: Named = { element, name: hold.name, shown: hold.name, icon: hold.icon, note: hold.note };
   return {
     icon: 'gravity',
-    colour: 'orange',
+    color: 'orange',
     title: hold.name,
     subtitle: `Gravity from ${stepNamed(doc, hold.step)} on`,
     groups: [

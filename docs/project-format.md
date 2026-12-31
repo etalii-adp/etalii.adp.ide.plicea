@@ -54,11 +54,11 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `name` | The element's name, as the person gave it | Always |
 | `kind` | The element's tool type with its version, as `adp/structure-group@0.0.1` | Always |
 | `icon` | An icon chosen in place of the icon of its tool type | When chosen |
-| `colour` | A color chosen for its icon in place of the color of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
+| `color` | A color chosen for its icon in place of the color of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
 | `view` | `logical` or `files`: how the folder shows to everyone | When not `logical` |
 | `showAllFiles` | Whether the files git ignores show too | When `true` |
 | `accepts` | The tool types the level takes, as a list on the key's own line | When the level says so itself |
-| `tools` | The tools a person added to the element, each named as a tool without its version (`adp/code-net-tests-xunit`), once | When any was added |
+| `tools` | The tools a person added to the element, each named as a tool without its version (`adp/code-dotnet-tests-xunit`), once | When any was added |
 | `link` | For a link only: `repository`, `ref`, `root` (section 8) | For a link |
 | `children` | The elements of the level (section 4) | When it has any |
 | `canvas` | What is on the level's canvas: places, arrows and notes (section 5) | When it has any |
@@ -85,7 +85,7 @@ children:
 canvas:
   - { place: 0c5f1d3e8a9b47d2a6e0f1b2c, x: 0, y: 95 }
   - { from: 0c5f1d3e8a9b47d2a6e0f1b2c, to: 0b7e2a4c9d1f43e8b5a6c7d8e }
-  - { note: 0d4e5f6a7b8c9d0e1f2a3b4c5, by: "Priya Nair", at: "2026-11-30T16:05:00Z", colour: yellow, box: { x: 300, y: -75, width: 250, height: 176 }, text: "**Before the release**\n- [ ] Tariff classes" }
+  - { note: 0d4e5f6a7b8c9d0e1f2a3b4c5, by: "Priya Nair", at: "2026-11-30T16:05:00Z", color: yellow, box: { x: 300, y: -75, width: 250, height: 176 }, text: "**Before the release**\n- [ ] Tariff classes" }
 ```
 
 ## 4. `children`: the elements of a level
@@ -103,7 +103,7 @@ children:
 | Form | For | Keys |
 | --- | --- | --- |
 | A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, tool type, icon, the color of its icon and its tools are in its own `.adp` |
-| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, `icon` and `colour` when chosen, `tools` when any was added, and the keys of its tool type when set |
+| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, `icon` and `color` when chosen, `tools` when any was added, and the keys of its tool type when set |
 | A plain file | A file beside the elements that is entered | The keys of a file element, with the file's name as its `name` and `adp/structure-file` as its `kind` |
 | A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, tool type, icon and the color of its icon are in the file itself |
 
@@ -116,8 +116,8 @@ Rules:
 - The name of a document that is an `.adp` of its own **MUST NOT** be empty before its ending: a file named `.adp` is the settings of a folder.
 - A writer adds a new entry as the last line of the list. It rewrites no other line.
 - A `kind` or an `accepts` that names a tool type as it was called before (its tool's `formerly`, as `adp/data-geojson` for `adp/data-gis-geojson`) is read as that tool type, with no error, and is written as the tool type is called now the next time the file is written.
-- The keys of its tool type are the properties of `$defs/entry` of the settings schema of its tool (the tool's `settings-schema.json`), as a NATO Vector Graphics file keeps the version of NVG it is read as: `- { id: …, file: outage-response.nvg, name: "Outage response", kind: adp/data-gis-nvg@0.0.1, nvg: 2.0.2 }`. Only a file element carries them, each a text, and only the keys its tool type names: any other key is an error (section 9), as a value the schema does not allow is. A writer writes them after `colour`, in the order the schema lists them, and a change of one rewrites the line of that entry alone. Properties shows a row for each, and an empty value takes the key out.
-- The tools added to an element are tools that add a way to show it in, as .NET xUnit tests adds Tests to a .NET solution, a .NET project, a group or an area, .NET Sonar analysis adds Analysis to a .NET solution or a .NET project, and .NET C# project structure, whose canvases are elements of a tool type of its own, adds Canvas to a .NET project: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `colour` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-net-solution@0.0.1, tools: [adp/code-net-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
+- The keys of its tool type are the properties of `$defs/entry` of the settings schema of its tool (the tool's `settings-schema.json`), as a NATO Vector Graphics file keeps the version of NVG it is read as: `- { id: …, file: outage-response.nvg, name: "Outage response", kind: adp/data-gis-nvg@0.0.1, nvg: 2.0.2 }`. Only a file element carries them, each a text, and only the keys its tool type names: any other key is an error (section 9), as a value the schema does not allow is. A writer writes them after `color`, in the order the schema lists them, and a change of one rewrites the line of that entry alone. Properties shows a row for each, and an empty value takes the key out.
+- The tools added to an element are tools that add a way to show it in, as .NET xUnit tests adds Tests to a .NET solution, a .NET project, a group or an area, .NET Sonar analysis adds Analysis to a .NET solution or a .NET project, and .NET C# project structure, whose canvases are elements of a tool type of its own, adds Canvas to a .NET project: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `color` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-dotnet-solution@0.0.1, tools: [adp/code-dotnet-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
 - A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
 - A file beside the elements that has the ending of a tool type the level takes **MUST** be entered as a plain file, since it would read as an element of that tool type otherwise. Another file beside the elements is entered only to give it a place among the files.
 
@@ -140,7 +140,7 @@ A YAML list in block style, each entry one line in flow style, in the order the 
 | --- | --- | --- |
 | A place | Where an element of the level is | `place`: the element's id, `x`, `y` |
 | An arrow | A flow from one element of the level to another | `from` and `to`: the ids of the two |
-| A note | A note for everyone who opens the level | `note`: the note's own id, `by`, `at`, `colour`, `box` with `x`, `y`, `width` and `height`, and `text`: its Markdown |
+| A note | A note for everyone who opens the level | `note`: the note's own id, `by`, `at`, `color`, `box` with `x`, `y`, `width` and `height`, and `text`: its Markdown |
 | An element shown as a note | An element whose tool type can show as a note (a Markdown document, section 15), shown in the place of its card | As a note, with `of`: the element's id, and no `text`: the text is the element's own file |
 
 A writer changes the line of the entry that changed, and adds a new entry as the last line of the list.
@@ -149,7 +149,7 @@ An element shown as a note keeps its color, its box, who showed it so and when i
 
 ```yaml
 canvas:
-  - { note: n7c1d2e3f4a5b6c7d8e9f0a1b2, of: arch0000000000000000000001, by: "Priya Nair", at: "2026-12-16T14:00:00Z", colour: blue, box: { x: 40, y: 220, width: 320, height: 240 } }
+  - { note: n7c1d2e3f4a5b6c7d8e9f0a1b2, of: arch0000000000000000000001, by: "Priya Nair", at: "2026-12-16T14:00:00Z", color: blue, box: { x: 40, y: 220, width: 320, height: 240 } }
 ```
 
 ## 6. `.user.adp`: what one person set
@@ -230,7 +230,7 @@ The six web pages of the examples, Home, Outage map, My usage, Report an outage 
 
 ## 11. A knowledge table: a document that is an `.adp` of its own
 
-A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. A knowledge table (this section), a Scribbles document (section 13), a cascading dependency graph (section 17) and the tool types section 19 lists are kept this way. Which of them a file is, is said by the `kind` its file names: `src/core/loader/documents.ts` reads what identifies a document, which is the same for all, and reads and writes the rest by the form of that tool type. A file that names another tool type is the error of 11.8.
+A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `color`, as the `.adp` of a folder does) and everything in it. A knowledge table (this section), a Scribbles document (section 13), a cascading dependency graph (section 17) and the tool types section 19 lists are kept this way. Which of them a file is, is said by the `kind` its file names: `src/core/loader/documents.ts` reads what identifies a document, which is the same for all, and reads and writes the rest by the form of that tool type. A file that names another tool type is the error of 11.8.
 
 A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
 
@@ -246,7 +246,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `name` | The table's name, as the person gave it | Always |
 | `kind` | `adp/knowledge-designer` with its version, as `adp/knowledge-designer@0.0.1` | Always |
 | `icon` | An icon chosen in place of the icon of its tool type | When chosen |
-| `colour` | A color chosen for its icon in place of the color of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
+| `color` | A color chosen for its icon in place of the color of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
 | `activeView` | The id of the view the table was last left in | When it is not the first view |
 | `properties` | The properties, in the order of the columns (11.2) | Always: a table has its title property |
 | `views` | The views, in the order of the tabs (11.3) | Always: a table has a view |
@@ -260,7 +260,7 @@ name: "Risks"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: name, name: "Name", type: text, title: true }
-  - { id: severity, name: "Severity", type: selection, options: [{ id: high, name: "High", colour: red }, { id: medium, name: "Medium", colour: orange }, { id: low, name: "Low" }] }
+  - { id: severity, name: "Severity", type: selection, options: [{ id: high, name: "High", color: red }, { id: medium, name: "Medium", color: orange }, { id: low, name: "Low" }] }
   - { id: chance, name: "Chance in 5", type: number }
   - { id: threatens, name: "Threatens", type: relation, target: 6ya0hsyna514n8p8mr5y4ljwy }
   - { id: handled, name: "Handled", type: checkbox }
@@ -282,7 +282,7 @@ One line of `properties`. Its keys, in the order they are written:
 | `name` | Its name. Two properties of one table **MUST NOT** have one name, ignoring case | Always |
 | `type` | `text`, `number`, `checkbox`, `date`, `dateTime`, `time`, `selection`, `multipleSelection`, `relation` or `rollup` | Always |
 | `title` | `true` for the title property: exactly one property of a table, and its type is `text` | When `true` |
-| `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, color }` with `colour` written when it is not `default` | When it has any |
+| `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, color }` with `color` written when it is not `default` | When it has any |
 | `target` | For a relation: what it names. The id of the item that holds the knowledge table whose rows it names; the id of the item of another document whose items it names; or `project` for the items of the project | When it is not this table |
 | `limit` | For a relation: `one` where a cell holds one row or item | When `one` |
 | `shows` | For a relation to rows: the id of the property of the table it names rows of that a row is shown and searched by, in place of its title (a rollup too). For a rollup: what it shows of each row it fetches | When chosen |
@@ -338,13 +338,13 @@ A value that no longer fits its property's type, as after a change of type that 
 - A file that is read in another layout of YAML, as one written by hand, or with what a merge left in it, is written in this form at its next change.
 - A key is written only when the tables above say so, in their order. A list key (`properties:`, `views:`, `rows:`) is written once.
 - A program that makes a table writes what its tool starts one with, with a new id, the name the person gave it and its tool type.
-- Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line, and giving its icon a color its `colour` line. Moving it moves its file and its entry. Deleting it deletes both.
+- Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line, and giving its icon a color its `color` line. Moving it moves its file and its entry. Deleting it deletes both.
 
 ### 11.6 Where it differs from the definition
 
 | The definition | This file | Why |
 | --- | --- | --- |
-| DED's envelope (`ded`, `designer`, a document id of 8 characters) | `id`, `name`, `kind`, `icon`, `colour` of an `.adp` of the concept | The file is an element of a level of the concept |
+| DED's envelope (`ded`, `designer`, a document id of 8 characters) | `id`, `name`, `kind`, `icon`, `color` of an `.adp` of the concept | The file is an element of a level of the concept |
 | A mapping of several lines for every entry | One line an entry, in flow style | A union merge keeps a line whole |
 | `target` is a link `$<document-id>@<file name>`; a related row is a link to the row | `target` is the id of the item that holds the table; a related row is the row's id | An item's id does not change when it is renamed or moved |
 | Nine types | And `link`, with the cell key `item` | The concept's link to an item is kept |
@@ -582,7 +582,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `name` | The document's name, as the person gave it | Always |
 | `kind` | `adp/knowledge-scribbles` with its version, as `adp/knowledge-scribbles@0.0.1` | Always |
 | `icon` | An icon chosen in place of the icon of its tool type | When chosen |
-| `colour` | A color chosen for its icon in place of the color of its tool type | When chosen |
+| `color` | A color chosen for its icon in place of the color of its tool type | When chosen |
 | `objects` | The objects on the surface (13.3 to 13.7), each one line | When it has any |
 
 Every line of the file is whole by itself: a key with its value, the key `objects:`, or one object between braces, with everything of that object on its line. A text is written between double quotes, with a line end in it as `\n`. Lines of comment before the first key are kept when a program writes the file; a comment anywhere else is not.
@@ -593,9 +593,9 @@ name: "Platform sketch"
 kind: adp/knowledge-scribbles@0.0.1
 objects:
   - { id: acxvg8d3qn00uf70ss1duibmi, type: shape, order: 1, x: 80, y: 60, width: 160, height: 80, primitive: basic/rounded-rectangle, fill: blue, text: "Ingest" }
-  - { id: 96ydyusa5ymash15424puway8, type: shape, order: 2, x: 360, y: 52, width: 96, height: 112, primitive: flowchart/database, size: 3, dash: dashed, colour: teal }
-  - { id: 84aux4pd9vaecw9vxprukl8cp, type: line, order: 3, route: rounded, from: { object: acxvg8d3qn00uf70ss1duibmi, anchor: right, x: 240, y: 100 }, to: { object: 96ydyusa5ymash15424puway8, anchor: left, x: 360, y: 108 }, begin: dot, end: arrow, colour: green }
-  - { id: dhbul6639t5d91dxxzmrpzkcn, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, colour: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }
+  - { id: 96ydyusa5ymash15424puway8, type: shape, order: 2, x: 360, y: 52, width: 96, height: 112, primitive: flowchart/database, size: 3, dash: dashed, color: teal }
+  - { id: 84aux4pd9vaecw9vxprukl8cp, type: line, order: 3, route: rounded, from: { object: acxvg8d3qn00uf70ss1duibmi, anchor: right, x: 240, y: 100 }, to: { object: 96ydyusa5ymash15424puway8, anchor: left, x: 360, y: 108 }, begin: dot, end: arrow, color: green }
+  - { id: dhbul6639t5d91dxxzmrpzkcn, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, color: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }
   - { id: 2s18v9bzgmfyevdziqhd16p7k, type: text, order: 5, x: 300, y: 190, text: "every 15 minutes", font: hand, textSize: 20 }
 ```
 
@@ -625,7 +625,7 @@ One line of `objects`. Its keys, in the order they are written; the keys of its 
 | `pen` | `pen`, `pencil`, `brush`, `marker` or `highlighter` | `pen` |
 | `dash` | A stroke type | `solid` |
 | `size` | A size | `2` |
-| `colour` | A color | `ink` |
+| `color` | A color | `ink` |
 | `points` | The places the pen was at, in the order they were drawn: a list of numbers `[x, y, x, y, …]`, counted from the top left corner of the box, each at least 0 and at most the box's width or height. An even count of at least two numbers | Always written |
 | `widths` | For a brush: the width at each point as a part of `size`, a list of as many numbers as there are points, each at least 0.2 and at most 2 | A brush without it is drawn at `size` throughout; **MUST NOT** be written for another pen |
 
@@ -641,7 +641,7 @@ One line of `objects`. Its keys, in the order they are written; the keys of its 
 | `fill` | A color, or `none` | `none` |
 | `size` | The width of its line | `2` |
 | `dash` | The stroke type of its line | `solid` |
-| `colour` | The color of its line | `ink` |
+| `color` | The color of its line | `ink` |
 | The keys of a text of its own (13.7.1) | The text typed into it | No text |
 
 - A primitive that the reader does not know is the error of 13.8. What a primitive is, is not in the file: its forms and its anchor points are the tool's ([data-model.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/data-model.md)).
@@ -658,7 +658,7 @@ A line has no box: it is where its ends are.
 | `bend` | For a curve whose handle was moved: `[x, y]`, the place of the handle counted from the middle between the two ends | A curve without it leaves each end in the direction of its anchor |
 | `size` | Its thickness | `2` |
 | `dash` | Its stroke type | `solid` |
-| `colour` | Its color | `ink` |
+| `color` | Its color | `ink` |
 | The keys of a text of its own (13.7.1) | The text typed onto it, drawn at the middle of its route | No text |
 
 - The place of an attached end is worked out from its shape and its anchor point wherever the line is drawn. Its `x` and `y` are where the end was when the line was last written; a writer **MUST NOT** write a line anew because a shape it is attached to was moved, turned or scaled.
@@ -683,10 +683,10 @@ A line has no box: it is where its ends are.
 | `weight` | `light`, `normal`, `semibold` or `bold` | `normal` |
 | `italic` | `true` | Not italic |
 | `align` | `left`, `centre` or `right` | `left` for a label and a memo, `centre` for a shape's and a line's own |
-| `textColour` | For a shape's and a line's own text: its color | `ink` |
-| `colour` | For a label and a memo: the color of the text | `ink` |
+| `textColor` | For a shape's and a line's own text: its color | `ink` |
+| `color` | For a label and a memo: the color of the text | `ink` |
 
-- For a shape and a line `font`, `textSize`, `weight`, `italic`, `align` and `textColour` **MUST NOT** be written without `text`.
+- For a shape and a line `font`, `textSize`, `weight`, `italic`, `align` and `textColor` **MUST NOT** be written without `text`.
 - A font names a kind of letters and no font file: a text is drawn with a font of that kind that the system it is read on has. So a text may be a little wider or narrower where it is read than where it was written.
 - The box of a label is as large as what it says where it is drawn: its `x` and `y` are the top left corner of that box before turning, and a label with a `rotation` is turned about the middle of it. A reader **MUST NOT** write a label because it measures otherwise than where it was written.
 - A writer that changes what a memo says, how it is written or how wide its box is writes a `height` that holds what it says where it is written: the box is made higher when its text needs more, and is not made lower when its text needs less. A reader draws a memo whose text is higher than its `height` with all of its text, and **MUST NOT** write the memo for that.
@@ -770,7 +770,7 @@ The last two name every folder in a workspace. The data folder's git **MUST NOT*
 
 ### 14.3 A user's `.adp`
 
-The keys of a level's `.adp` (`id`, `name`, `kind`, `icon`, `colour`, `view`, `showAllFiles`, `children`), and after `kind` and what is chosen of `icon` and `colour` two keys of its own, each one line in flow style:
+The keys of a level's `.adp` (`id`, `name`, `kind`, `icon`, `color`, `view`, `showAllFiles`, `children`), and after `kind` and what is chosen of `icon` and `color` two keys of its own, each one line in flow style:
 
 ```yaml
 id: 0a1b2c3d4e5f6a7b8c9d0e1f2
@@ -953,7 +953,7 @@ flows: []
 | Timeline | `<name>.tml` | The same file with JSON in it |
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |
-| Tension graph | `<name>.tg` | |
+| Tension graph | `<name>.adp` | `<name>.tg`, which holds the document alone |
 | Calendar | `<name>.xcl` | |
 | Values compass | `<name>.adp` | |
 | Path dependency graph | `<name>.adp` | |
@@ -995,9 +995,12 @@ A passage has no place on the page in the file: it is found by what it says, on 
 
 ### 19.2 A Tension graph: what people want of the same values
 
-A Tension graph (`adp/knowledge-tension-graph`) is one `<name>.tg` file, which holds the document alone:
+A Tension graph (`adp/knowledge-tension-graph`) is one `<name>.adp` file, which says what it is and holds the document. A `<name>.tg` file of before, which holds the document alone and is named by its level, is still read:
 
 ```yaml
+id: 9c3e7a1m5k2p8x0d4s6t1w3yb
+name: "What a warm home costs"
+kind: adp/knowledge-tension-graph@0.0.1
 values:
   - { id: 6f1p7x0c2m9k4d8s5t3w1y7zb, name: "Heating", low: "off", high: "full", at: 50 }
   - { id: 2k8r5v1n7q0j3h6g9f4d8s1ax, name: "Energy bill", low: "low", high: "high", at: 50 }
@@ -1040,7 +1043,7 @@ Times are those of Utrecht.
 - end: 2027-01-04 09:30
 - repeats: weekly on Monday, Wednesday until 2027-06-30
 - skips: 2027-01-06
-- colour: blue
+- color: blue
 - icon: users
 - tags: team
 
@@ -1059,7 +1062,7 @@ What is done, what comes next, and what is in the way.
 | `start`, `end` | A day (`2027-01-18`) for an entry of entire days, whose end is the last day of it, or a day and a time (`2027-01-04 09:15`). Without an `end` it takes that day, or an hour. Times are those of the place the calendar is about: the file names no time zone |
 | `repeats` | How it recurs: `daily`, `weekly`, `monthly` or `yearly`, or `every 2 weeks`; then `on Monday, Friday` for weeks or `on the last Friday` for months; then `until 2027-06-30` or `for 5 times`. A month without the day is passed over |
 | `skips` | The days on which an entry that recurs is left out, with a comma between two |
-| `colour` | `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` |
+| `color` | `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` |
 | `icon` | The name of an icon of Plicea |
 | `tags` | Words the entry is found by, with a comma between two |
 | `link` | The id of the item of the project it leads to |

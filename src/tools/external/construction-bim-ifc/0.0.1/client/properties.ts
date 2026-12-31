@@ -164,7 +164,7 @@ function projectSheet(making: Making, entity: Entity): PropSheet {
   }
   return {
     icon: 'cube',
-    colour: 'amber',
+    color: 'amber',
     title: nameOf(model, entity),
     subtitle: 'BIM model',
     groups: [

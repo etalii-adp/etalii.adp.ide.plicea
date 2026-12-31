@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['service'],
   label: 'Service',
   icon: 'server',
-  colour: 'blue',
+  color: 'blue',
   takes: ['structure-group', 'application-project', 'data-schema'],
   holdsFiles: true,
   holdsGroups: true,

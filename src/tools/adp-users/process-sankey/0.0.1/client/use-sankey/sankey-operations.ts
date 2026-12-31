@@ -84,8 +84,8 @@ export function makeSankeyOperations(
           label: 'Color',
           icon: 'brush',
           disabled: no,
-          submenu: colorsMenu(flow.color, (d, colour) => {
-            setColor(nth(d.flows, at), colour);
+          submenu: colorsMenu(flow.color, (d, color) => {
+            setColor(nth(d.flows, at), color);
           }),
         },
         {
@@ -162,8 +162,8 @@ export function makeSankeyOperations(
         label: 'Color',
         icon: 'brush',
         disabled: no,
-        submenu: colorsMenu(node.color, (d, colour) => {
-          setColor(nth(d.nodes, at), colour);
+        submenu: colorsMenu(node.color, (d, color) => {
+          setColor(nth(d.nodes, at), color);
         }),
       },
       {

@@ -140,7 +140,7 @@ function drawingSheet(document: SvgDocument, root: SvgNode, sheets: Sheets<SvgBo
   ];
   return {
     icon: 'line-curve',
-    colour: 'purple',
+    color: 'purple',
     title: titleOf(root) || sheets.item.name,
     subtitle: 'The drawing itself',
     groups: [
@@ -200,7 +200,7 @@ export function sheetOf(doc: DeepReadonly<SvgBox>, element: string, sheets: Shee
   const { locked } = sheets;
   return {
     icon: ICONS[node.local] ?? 'line-curve',
-    colour: 'purple',
+    color: 'purple',
     title: nameOf(node),
     subtitle: kindOf(node),
     groups: [

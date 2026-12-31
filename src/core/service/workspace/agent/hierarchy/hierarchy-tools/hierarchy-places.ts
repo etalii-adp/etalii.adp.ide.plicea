@@ -144,7 +144,7 @@ export function hierarchyPlaceFunctions(
       };
     },
   };
-  const colours = present(options()['note-colors'], "options()['note-colors']");
-  const COLOR = { type: 'string', description: 'Its color.', enum: colours } as const;
+  const colors = present(options()['note-colors'], "options()['note-colors']");
+  const COLOR = { type: 'string', description: 'Its color.', enum: colors } as const;
   return { COLOR, readCanvas, placeItem, renameFile, addFile };
 }

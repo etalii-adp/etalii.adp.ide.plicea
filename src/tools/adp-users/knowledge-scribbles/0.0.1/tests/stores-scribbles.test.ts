@@ -47,18 +47,18 @@ test('a Scribbles document is kept as the text of its own .adp: one file and one
     width: 30,
     height: 0,
     pen: 'marker',
-    colour: 'teal',
+    color: 'teal',
     points: [0, 0, 30, 0],
   };
   await project.content.write(sketch, { objects: [stroke] });
-  const drawn = `${head}objects:\n  - { id: a000000001, type: stroke, order: 1, x: 10, y: 20, width: 30, height: 0, pen: marker, colour: teal, points: [0, 0, 30, 0] }\n`;
+  const drawn = `${head}objects:\n  - { id: a000000001, type: stroke, order: 1, x: 10, y: 20, width: 30, height: 0, pen: marker, color: teal, points: [0, 0, 30, 0] }\n`;
   assert.equal(project.content.text(sketch), drawn);
   assert.deepEqual(project.content.doc(sketch), { objects: [stroke] });
   const again: ScribblesStroke = { ...stroke, id: 'a000000002', order: 2, y: 40 };
   await project.content.write(sketch, { objects: [stroke, again] });
   assert.equal(
     project.content.text(sketch),
-    `${drawn}  - { id: a000000002, type: stroke, order: 2, x: 10, y: 40, width: 30, height: 0, pen: marker, colour: teal, points: [0, 0, 30, 0] }\n`,
+    `${drawn}  - { id: a000000002, type: stroke, order: 2, x: 10, y: 40, width: 30, height: 0, pen: marker, color: teal, points: [0, 0, 30, 0] }\n`,
   );
   await project.history.undo();
   assert.equal((await project.content.again(sketch)).text, drawn, 'Undo takes the line of the second stroke back');
@@ -67,7 +67,7 @@ test('a Scribbles document is kept as the text of its own .adp: one file and one
   await project.solution.setIcon(sketch, 'trend');
   await project.solution.setColor(sketch, 'green');
   const now = (await project.content.again(sketch)).text;
-  assert.equal(now, drawn.replace('objects:', 'icon: trend\ncolour: green\nobjects:'));
+  assert.equal(now, drawn.replace('objects:', 'icon: trend\ncolor: green\nobjects:'));
   assert.doesNotMatch(await level(), /Load curve|trend|green/);
   const read = readScribbles(now);
   assert.ok('drawing' in read, 'error' in read ? read.error : '');
@@ -77,7 +77,7 @@ test('a Scribbles document is kept as the text of its own .adp: one file and one
     name: 'Load curve',
     kind: 'adp/knowledge-scribbles@0.0.1',
     icon: 'trend',
-    colour: 'green',
+    color: 'green',
   });
 
   /* moved into a group of its level, its file and its entry are there; deleted, both are gone, and Undo has them back */

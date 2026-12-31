@@ -15,7 +15,7 @@ import { setBody, type Profile } from '../write';
 
 /** The colors new elements are drawn in where no material says one. */
 const LOOKS: Partial<Record<KindName, Look>> = {
-  furniture: { colour: [0.72, 0.53, 0.34], clear: 0 },
+  furniture: { color: [0.72, 0.53, 0.34], clear: 0 },
 };
 export interface NewElement {
   readonly name?: string;

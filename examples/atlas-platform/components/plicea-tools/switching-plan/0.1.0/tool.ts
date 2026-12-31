@@ -7,7 +7,7 @@ export const kind = {
   name: 'switching-plan',
   label: 'Switching plan',
   icon: 'checklist',
-  colour: 'orange',
+  color: 'orange',
   stored: '.switching-plan.yaml',
   tool: 'switching-plan',
   word: 'Designer',

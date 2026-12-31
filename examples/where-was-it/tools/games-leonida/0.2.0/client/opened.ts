@@ -37,7 +37,7 @@ const offers: readonly ToolboxGroup[] = [
       id: one.kind,
       label: one.name,
       drawing: pic(one.icon),
-      colour: one.colour,
+      color: one.color,
       hint: PLACED,
       draws: 'place' as const,
     })),
@@ -49,7 +49,7 @@ const offers: readonly ToolboxGroup[] = [
         id: HEIGHT_ENTRY,
         label: 'Height',
         drawing: pic('mountain'),
-        colour: 'purple',
+        color: 'purple',
         hint: 'Click the map where you know how high it is.',
         draws: 'place',
       },
@@ -67,7 +67,7 @@ const ways: readonly ToolboxGroup[] = [
         id: ROUTE_WAY,
         label: 'Route',
         drawing: pic('route'),
-        colour: 'amber',
+        color: 'amber',
         key: 'R',
         hint: 'Click the places to go along, one after the other, then choose how to travel.',
       },
@@ -75,7 +75,7 @@ const ways: readonly ToolboxGroup[] = [
         id: SHORE_WAY,
         label: 'Shore',
         icon: 'pen',
-        colour: 'cyan',
+        color: 'cyan',
         key: 'S',
         hint: 'Drag a point of a shore to where the land ends.',
       },
@@ -101,7 +101,7 @@ function sheetOf(held: Doc, element: string, { change, locked, item }: Sheets<To
       });
     return {
       icon: 'pin',
-      colour: kind.colour,
+      color: kind.color,
       title: place.name,
       subtitle: `${kind.name} in ${regionAt(doc.regions, place.at)?.name ?? 'no part'}, ${Math.round(heightAt(ground, place.at))} m high`,
       groups: [
@@ -251,7 +251,7 @@ function sheetOf(held: Doc, element: string, { change, locked, item }: Sheets<To
     const { id } = height;
     return {
       icon: 'chart',
-      colour: 'purple',
+      color: 'purple',
       title: `${height.meters} m`,
       subtitle: `Height in ${regionAt(doc.regions, height.at)?.name ?? 'no part'}`,
       groups: [
@@ -311,7 +311,7 @@ function sheetOf(held: Doc, element: string, { change, locked, item }: Sheets<To
     const trip = tripOf(ground, route.by, stopsOf(doc, route), base);
     return {
       icon: 'flow',
-      colour: 'amber',
+      color: 'amber',
       title: route.name,
       subtitle: `${kmSaid(trip.km)}, about ${Math.max(1, Math.round(trip.minutes))} min, ${trip.climbs} m up`,
       groups: [
@@ -372,7 +372,7 @@ function sheetOf(held: Doc, element: string, { change, locked, item }: Sheets<To
     const { id } = region;
     return {
       icon: 'globe',
-      colour: 'teal',
+      color: 'teal',
       title: region.name,
       subtitle: `Part of the state, about ${km(doc, region.reach * 2)} across`,
       groups: [
@@ -427,7 +427,7 @@ function sheetOf(held: Doc, element: string, { change, locked, item }: Sheets<To
     const { id } = question;
     return {
       icon: 'search',
-      colour: 'blue',
+      color: 'blue',
       title: question.name,
       subtitle: 'A question that is kept',
       groups: [

@@ -151,7 +151,7 @@ if (process.platform !== 'win32') {
             return [style.textDecorationLine, style.textDecorationStyle, style.textDecorationColor].join(' ');
           });
       await page.locator('#doc .marks i.warning').waitFor();
-      const colour = name =>
+      const color = name =>
         page.evaluate(of => {
           const probe = document.createElement('i');
           probe.style.color = `var(${of})`;
@@ -160,8 +160,8 @@ if (process.platform !== 'win32') {
           probe.remove();
           return is;
         }, name);
-      equal(await drawn('error'), `underline wavy ${await colour('--red')}`, 'an error has a red wave');
-      equal(await drawn('warning'), `underline wavy ${await colour('--yellow')}`, 'a warning has a yellow wave');
+      equal(await drawn('error'), `underline wavy ${await color('--red')}`, 'an error has a red wave');
+      equal(await drawn('warning'), `underline wavy ${await color('--yellow')}`, 'a warning has a yellow wave');
 
       /* a right click offers the context actions first, and Alt+Enter lists the ways of the place of the cursor: the
          fix of what was found there first, and no line ends in an ellipsis */
@@ -237,7 +237,7 @@ await test('the settings of the TypeScript, Rust and C# languages name what Plic
     await row(page, 'Applications').waitFor();
     for (const [tool, name, says] of [
       [
-        'language-tscript',
+        'language-typescript',
         'tscript',
         /^tsc is not on the PATH\. Plicea can download TypeScript 7\.\d+\.\d+ by Microsoft \(Apache-2\.0, 1\d MB\) from registry\.npmjs\.org and install it for Plicea alone\./,
       ],

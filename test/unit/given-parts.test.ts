@@ -44,7 +44,7 @@ test('a part for the tools of some kinds is there only while one of them is', ()
   assert.deepEqual(windows(), [], 'before the kinds are known');
   kindsAre(() => [kind('knowledge-mind-map')]);
   assert.deepEqual(windows(), [], 'where none is of its kinds');
-  kindsAre(() => [kind('knowledge-mind-map'), kind('code-net-project', ['.cs'])]);
+  kindsAre(() => [kind('knowledge-mind-map'), kind('code-dotnet-project', ['.cs'])]);
   assert.deepEqual(windows(), ['debug']);
 });
 
@@ -52,7 +52,7 @@ test('looking a part up for an item goes through the kinds only where the part i
   let asked = 0;
   kindsAre(() => {
     asked++;
-    return [kind('code-net-project', ['.cs'])];
+    return [kind('code-dotnet-project', ['.cs'])];
   });
   const git = standIn<PagePart>({ uses: 'git', git: {} });
   const commit = standIn<PagePart>({ uses: 'git', commit: {} });

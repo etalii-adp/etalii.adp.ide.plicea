@@ -38,7 +38,7 @@ export interface OtherProjectsMade {
     $typeName: 'adp.storage.v1.Project';
     name: string;
     initials: string;
-    colour: string;
+    color: string;
     path: string;
     branch: string;
     about: string;

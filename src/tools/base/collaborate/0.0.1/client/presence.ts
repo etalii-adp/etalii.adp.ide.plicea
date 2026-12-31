@@ -24,7 +24,7 @@ export function collaborator(one: Participant, doing: Reported | undefined, me: 
     id: one.id,
     name: one.name,
     figure: one.avatar.figure,
-    colour: one.avatar.colour,
+    color: one.avatar.color,
     me: one.id === me,
     away: one.state === 'away',
     looks: one.access === 'look',
@@ -178,7 +178,7 @@ export interface KeptPlaces {
 }
 const placeKey = (places: Places): string =>
   JSON.stringify(
-    [...places].map(([doc, all]) => [doc, all.map(one => [one.id, one.name, one.figure, one.colour, one.away])]),
+    [...places].map(([doc, all]) => [doc, all.map(one => [one.id, one.name, one.figure, one.color, one.away])]),
   );
 /* The places where the others look, kept as they were where nothing of them changed, so that nothing is drawn again. */
 export function keptPlaces(before: KeptPlaces | undefined, now: Places): KeptPlaces {

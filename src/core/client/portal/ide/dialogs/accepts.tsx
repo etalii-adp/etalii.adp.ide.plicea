@@ -35,7 +35,7 @@ export const AcceptsPicker = ({
             on.toggle(kind.name);
           }}
         />
-        {ico(kind.icon, 'c-' + kind.colour)}
+        {ico(kind.icon, 'c-' + kind.color)}
         {kind.label}
       </label>
     )}

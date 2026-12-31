@@ -14,7 +14,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: SELECT,
         label: 'Select',
         icon: 'cursor',
-        colour: 'muted',
+        color: 'muted',
         key: 'V',
         hint: 'Click something on the report to select it, Shift-click to add to the selection, drag over the empty page to select with a frame, and drag what is selected to move it. Click a table twice to select a cell of it, and double-click a text to type in it',
       },

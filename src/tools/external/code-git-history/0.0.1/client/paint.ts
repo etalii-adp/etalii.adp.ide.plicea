@@ -33,12 +33,12 @@ type Taken = readonly [left: number, top: number, right: number, bottom: number]
 const isFree = (taken: readonly Taken[], [left, top, right, bottom]: Taken): boolean =>
   !taken.some(one => left < one[2] && right > one[0] && top < one[3] && bottom > one[1]);
 
-function paintPicked(context: CanvasRenderingContext2D, { picked, view, colours }: Painting): void {
+function paintPicked(context: CanvasRenderingContext2D, { picked, view, colors }: Painting): void {
   if (!picked || 'commits' in picked) {
     return;
   }
   const radius = ('drawn' in picked ? picked.drawn : Math.max(picked.room, 6)) + 4 / view.k;
-  context.strokeStyle = colours.of('--accent');
+  context.strokeStyle = colors.of('--accent');
   context.lineWidth = 2 / view.k;
   context.beginPath();
   context.arc(picked.x, picked.y, radius, 0, TAU);
@@ -53,7 +53,7 @@ function paintNames(
   large: readonly File[],
   taken: Taken[],
 ): void {
-  const { scene, view, wide, high, colours } = painting;
+  const { scene, view, wide, high, colors } = painting;
   const said = (text: string, x: number, y: number, size: number): void => {
     if (x < 0 || y < 0 || x > wide || y > high || taken.length > NAMES * 1.5) {
       return;
@@ -64,7 +64,7 @@ function paintNames(
       return;
     }
     taken.push(mine);
-    context.font = `${size}px ${colours.of('--ui')}`;
+    context.font = `${size}px ${colors.of('--ui')}`;
     context.lineWidth = 3;
     context.strokeText(text, x, y);
     context.fillText(text, x, y);
@@ -72,8 +72,8 @@ function paintNames(
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.lineJoin = 'round';
-  context.strokeStyle = colours.of('--editor');
-  context.fillStyle = colours.of('--fg');
+  context.strokeStyle = colors.of('--editor');
+  context.fillStyle = colors.of('--fg');
   const weight = new Map<string, number>();
   const folders = [...scene.folders.values()].filter(folder => {
     const shown = folder.room * view.k;
@@ -87,7 +87,7 @@ function paintNames(
     const size = Math.min(15, 11 + folder.room * view.k * 0.02);
     said(folder.name, folder.x * view.k + view.x, folder.y * view.k + view.y, size);
   }
-  context.fillStyle = colours.of('--muted');
+  context.fillStyle = colors.of('--muted');
   for (const file of [...large].sort((a, b) => b.drawn - a.drawn).slice(0, NAMES)) {
     const y = (file.y + file.drawn) * view.k + view.y + 8;
     said(file.name, file.x * view.k + view.x, y, 11);
@@ -117,7 +117,7 @@ function placed({ scene, view, picked }: Painting): { taken: Taken[]; named: Per
 }
 function paintPeople(
   context: CanvasRenderingContext2D,
-  { scene, view, colours, picked }: Painting,
+  { scene, view, colors, picked }: Painting,
   named: readonly Person[],
 ): void {
   context.textAlign = 'center';
@@ -127,22 +127,22 @@ function paintPeople(
   for (const person of scene.shown().reverse()) {
     const [x, y] = place(person);
     context.globalAlpha = person.seen;
-    context.fillStyle = colorOfPerson(person.name, colours.dark);
-    context.strokeStyle = colours.of(person === picked ? '--accent' : '--editor');
+    context.fillStyle = colorOfPerson(person.name, colors.dark);
+    context.strokeStyle = colors.of(person === picked ? '--accent' : '--editor');
     context.lineWidth = person === picked ? 3 : 2;
     context.beginPath();
     context.arc(x, y, DISC, 0, TAU);
     context.fill();
     context.stroke();
-    context.fillStyle = colours.dark ? 'black' : 'white';
-    context.font = `600 11px ${colours.of('--ui')}`;
+    context.fillStyle = colors.dark ? 'black' : 'white';
+    context.font = `600 11px ${colors.of('--ui')}`;
     context.fillText(lettersOf(person.name), x, y + 0.5);
   }
   /* the names over all of the discs */
-  context.strokeStyle = colours.of('--editor');
-  context.fillStyle = colours.of('--fg');
+  context.strokeStyle = colors.of('--editor');
+  context.fillStyle = colors.of('--fg');
   context.lineWidth = 3;
-  context.font = `500 12px ${colours.of('--ui')}`;
+  context.font = `500 12px ${colors.of('--ui')}`;
   for (const person of named) {
     const [x, y] = place(person);
     context.globalAlpha = person.seen;

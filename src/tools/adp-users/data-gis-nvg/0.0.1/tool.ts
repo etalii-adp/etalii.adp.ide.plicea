@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['nvg'],
   label: 'NATO Vector Graphics data',
   icon: 'flag',
-  colour: 'olive',
+  color: 'olive',
   stored: '.nvg',
   tool: 'data-gis-nvg',
   word: 'Designer',

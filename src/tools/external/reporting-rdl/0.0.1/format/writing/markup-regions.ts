@@ -84,7 +84,7 @@ export const ranges = (chart: Pick<ChartSaid, 'ranges'>): string =>
       tag(
         'ScaleRange',
         { Name: `Range${at + 1}` },
-        tag('Style', {}, said('BackgroundColor', one.colour ?? '#cfd4db')),
+        tag('Style', {}, said('BackgroundColor', one.color ?? '#cfd4db')),
         tag('StartValue', {}, said('Value', String(one.from))),
         tag('EndValue', {}, said('Value', String(one.to))),
       ),
@@ -118,7 +118,7 @@ function gaugeMarkup(name: string, chart: ChartSaid, ...place: readonly string[]
         radial ? 'RadialPointer' : 'LinearPointer',
         { Name: 'Pointer' },
         said('Type', radial ? 'Needle' : 'Thermometer'),
-        tag('Style', {}, !!own?.colour && said('BackgroundColor', own.colour)),
+        tag('Style', {}, !!own?.color && said('BackgroundColor', own.color)),
         tag('GaugeInputValue', {}, said('Value', own?.values.value ?? '')),
       ),
     ),

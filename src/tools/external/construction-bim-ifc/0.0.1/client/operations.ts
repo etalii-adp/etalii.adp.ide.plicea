@@ -159,7 +159,7 @@ export function addType(edit: Edit, picked: readonly string[]): string {
 export function addMaterial(edit: Edit, picked: readonly string[]): string {
   const { model } = edit;
   const names = model.all('IfcMaterial').map(one => model.words(one, 'Name'));
-  const id = edit.addMaterial(freeName(names, 'Material'), { colour: [0.7, 0.7, 0.7], clear: 0 });
+  const id = edit.addMaterial(freeName(names, 'Material'), { color: [0.7, 0.7, 0.7], clear: 0 });
   const elements = picked.filter(one => {
     const entity = model.get(one);
     return entity && (isShown(model, entity) || model.is(entity, 'IfcTypeObject'));

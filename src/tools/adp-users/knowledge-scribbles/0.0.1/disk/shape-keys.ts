@@ -41,10 +41,10 @@ const COMMON = ['id', 'type', 'order'] as const;
 const BOX = ['x', 'y', 'width', 'height', 'rotation'] as const;
 export const WORDS = ['text', 'font', 'textSize', 'weight', 'italic', 'align'] as const;
 export const KEYS: Record<ScribblesObject['type'], readonly string[]> = {
-  stroke: [...COMMON, ...BOX, 'pen', 'dash', 'size', 'colour', 'points', 'widths'],
-  shape: [...COMMON, ...BOX, 'primitive', 'fill', 'size', 'dash', 'colour', ...WORDS, 'textColour'],
-  line: [...COMMON, 'route', 'from', 'to', 'begin', 'end', 'bend', 'size', 'dash', 'colour', ...WORDS, 'textColour'],
-  text: [...COMMON, ...BOX, 'form', 'fill', ...WORDS, 'colour'],
+  stroke: [...COMMON, ...BOX, 'pen', 'dash', 'size', 'color', 'points', 'widths'],
+  shape: [...COMMON, ...BOX, 'primitive', 'fill', 'size', 'dash', 'color', ...WORDS, 'textColor'],
+  line: [...COMMON, 'route', 'from', 'to', 'begin', 'end', 'bend', 'size', 'dash', 'color', ...WORDS, 'textColor'],
+  text: [...COMMON, ...BOX, 'form', 'fill', ...WORDS, 'color'],
 };
 export const EVERY = [...new Set(Object.values(KEYS).flat())];
 export const ID = OBJECT_ID;

@@ -13,7 +13,7 @@ export interface KindInfo {
   readonly name: KindName;
   readonly label: string;
   readonly icon: string;
-  readonly colour: string;
+  readonly color: string;
   /* its type, the media type its files name it by (adp/<tool>@<version>) */
   readonly type?: string | undefined;
   /* how an item of this kind is stored: a file suffix, the files of its folder, or '@' for inside its parent's file */
@@ -82,7 +82,7 @@ export interface Note {
   readonly y: number;
   readonly width: number;
   readonly height: number;
-  readonly colour: string;
+  readonly color: string;
   readonly text: string;
   readonly author: string;
   readonly addedAt: Date;
@@ -97,7 +97,7 @@ export interface NoteBox {
 /* what of a note is changed: only what is given */
 export interface NoteChange {
   readonly box?: NoteBox;
-  readonly colour?: string;
+  readonly color?: string;
   readonly text?: string;
 }
 
@@ -114,11 +114,11 @@ export interface Item {
   readonly childCount?: number | undefined;
   /* an icon chosen for this item, in place of the icon of its kind, and a color chosen for its icon */
   readonly icon?: string | undefined;
-  readonly colour?: string | undefined;
+  readonly color?: string | undefined;
   /* the keys its kind lets the entry of its file carry, with their values (etalii.adp spec 117, FR-016) */
   readonly entryKeys?: Readonly<Record<string, string>> | undefined;
   /* the tools added to it, as the .NET xUnit tests to a solution: each the type of a tool without a version, as
-     adp/code-net-tests-xunit; the ways they add show on it alone */
+     adp/code-dotnet-tests-xunit; the ways they add show on it alone */
   readonly tools?: readonly string[] | undefined;
   /* made and not yet given content */
   readonly fresh?: boolean | undefined;
@@ -207,7 +207,7 @@ export interface ProjectInfo {
   readonly id: string;
   readonly name: string;
   readonly initials: string;
-  readonly colour: string;
+  readonly color: string;
   readonly path: string;
   readonly branch: string;
   readonly about: string;

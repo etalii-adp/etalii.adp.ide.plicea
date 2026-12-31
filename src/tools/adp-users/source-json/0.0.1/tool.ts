@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['jsonfile'],
   label: 'JSON file',
   icon: 'filecode',
-  colour: 'yellow',
+  color: 'yellow',
   stored: '.json',
   tool: 'code',
   word: 'Editor',

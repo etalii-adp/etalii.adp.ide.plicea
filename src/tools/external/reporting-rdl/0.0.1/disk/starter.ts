@@ -40,18 +40,18 @@ const escaped = (words: string): string => words.replace(/&/g, '&amp;').replace(
 interface RowLook {
   readonly letters: readonly string[];
   readonly border: 'TopBorder' | 'BottomBorder';
-  readonly colour: string;
+  readonly color: string;
   readonly width: string;
 }
 const BOLD = '<FontWeight>Bold</FontWeight>';
 const HEADER: RowLook = {
   letters: [BOLD, '<Color>#1c2430</Color>'],
   border: 'BottomBorder',
-  colour: '#1c2430',
+  color: '#1c2430',
   width: '1pt',
 };
-const DETAIL: RowLook = { letters: [], border: 'BottomBorder', colour: '#d5d9df', width: '0.25pt' };
-const TOTAL: RowLook = { letters: [BOLD], border: 'TopBorder', colour: '#1c2430', width: '1pt' };
+const DETAIL: RowLook = { letters: [], border: 'BottomBorder', color: '#d5d9df', width: '0.25pt' };
+const TOTAL: RowLook = { letters: [BOLD], border: 'TopBorder', color: '#1c2430', width: '1pt' };
 /* a cell of the table, on the indentation it has in the file */
 const cell = (look: RowLook, name: string, value: string, align?: 'Right'): string => `<TablixCell>
                       <CellContents>
@@ -73,7 +73,7 @@ const cell = (look: RowLook, name: string, value: string, align?: 'Right'): stri
                           </Paragraphs>
                           <Style>
                             <${look.border}>
-                              <Color>${look.colour}</Color>
+                              <Color>${look.color}</Color>
                               <Style>Solid</Style>
                               <Width>${look.width}</Width>
                             </${look.border}>

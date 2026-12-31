@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['sparqlquery'],
   label: 'SPARQL query',
   icon: 'code',
-  colour: 'purple',
+  color: 'purple',
   stored: '.rq',
   also: ['.sparql'],
   tool: 'code',

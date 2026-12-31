@@ -3,8 +3,8 @@ name: "Who lost the power"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: abxo56n60qi50qaaoeqgplu39, name: "Name", type: text, title: true }
-  - { id: 00h6nam4p6s86cf339ymaa4mw, name: "What happened", type: selection, options: [{ id: a5oexs1nkl5pciqy8xym1a67n, name: "Kept running", colour: green }, { id: au14zkrt7sw9q1iaawxa4gvxb, name: "Went dark", colour: red }, { id: 9hsylgb1bn78clxc7bts9zi3p, name: "Not in the report", colour: gray }] }
-  - { id: 4y5bl38cp26borg0jn6yfv5r5, name: "What took over", type: selection, options: [{ id: 4agpy6cwv2dw2860ritv62nom, name: "By itself", colour: green }, { id: 7xgopgafrfurqreil52tr5csv, name: "Somebody had to switch", colour: orange }, { id: 4qgr35g9j1nznlvbywnqrt52f, name: "Nothing", colour: red }, { id: 91ri2gonajuy25587uigbu77u, name: "Not in the report", colour: gray }] }
+  - { id: 00h6nam4p6s86cf339ymaa4mw, name: "What happened", type: selection, options: [{ id: a5oexs1nkl5pciqy8xym1a67n, name: "Kept running", color: green }, { id: au14zkrt7sw9q1iaawxa4gvxb, name: "Went dark", color: red }, { id: 9hsylgb1bn78clxc7bts9zi3p, name: "Not in the report", color: gray }] }
+  - { id: 4y5bl38cp26borg0jn6yfv5r5, name: "What took over", type: selection, options: [{ id: 4agpy6cwv2dw2860ritv62nom, name: "By itself", color: green }, { id: 7xgopgafrfurqreil52tr5csv, name: "Somebody had to switch", color: orange }, { id: 4qgr35g9j1nznlvbywnqrt52f, name: "Nothing", color: red }, { id: 91ri2gonajuy25587uigbu77u, name: "Not in the report", color: gray }] }
   - { id: 0sjgyhhiyfwsin7puoc24sq7x, name: "How long", type: text }
   - { id: 0a1is4y423jxtaa2dxkkngmxc, name: "Paragraph", type: text }
 views:

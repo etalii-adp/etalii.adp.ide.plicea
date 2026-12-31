@@ -124,7 +124,7 @@ async function shop(files: Record<string, string> = FILES) {
   const move = (itemId: string, parentId: string, beforeId = '') =>
     call(Solution.method.move, { projectId, itemId, parentId, beforeId });
   const setIcon = (itemId: string, icon: string) => call(Solution.method.setIcon, { projectId, itemId, icon });
-  const setColor = (itemId: string, colour: string) => call(Solution.method.setColour, { projectId, itemId, colour });
+  const setColor = (itemId: string, color: string) => call(Solution.method.setColor, { projectId, itemId, color });
   const setAccepts = (itemId: string, accepts: string[]) =>
     call(Solution.method.setAccepts, { projectId, itemId, accepts });
   const setTools = (itemId: string, tools: string[]) => call(Solution.method.setTools, { projectId, itemId, tools });
@@ -875,34 +875,34 @@ test('SetIcon keeps the icon of a file in its entry and of a folder in its own .
   assert.ok((await items()).includes(`docs/fresh.md | fresh | ${FRESH}`));
 });
 
-test("SetColour keeps the color of an icon where the icon is kept, a file's in its entry and a folder's in its own .adp, beside an icon or without one; without a color the icon has the color of its kind again, and a color that is none of the eight is refused", async () => {
+test("SetColor keeps the color of an icon where the icon is kept, a file's in its entry and a folder's in its own .adp, beside an icon or without one; without a color the icon has the color of its kind again, and a color that is none of the eight is refused", async () => {
   const { folder, git, page, projectId, items, lines, staged, history, setIcon, setColor, rename, move, undo } =
     await shop();
 
   assert.equal((await setColor('note0000', 'red')).message, 'Color saved in .adp');
   assert.deepEqual(lines('.adp'), [
     '-' + entry('note0000', 'notes.md', 'Notes'),
-    '+' + entry('note0000', 'notes.md', 'Notes', ', colour: red'),
+    '+' + entry('note0000', 'notes.md', 'Notes', ', color: red'),
   ]);
   assert.deepEqual(staged(), ['M  .adp']);
   assert.deepEqual(await history(), ['Change the color of Notes', '', ['Change the color of Notes']]);
   /* the page is told of the item with its color */
   const told = (await hierarchy(page.wire, projectId)).items.find(item => item.id === 'note0000');
-  assert.equal(told?.colour, 'red');
+  assert.equal(told?.color, 'red');
   /* an icon beside it, a rename, and a move to another level, where it is entered anew, keep it */
   await setIcon('note0000', 'star');
-  assert.ok(lines('.adp').includes('+' + entry('note0000', 'notes.md', 'Notes', ', icon: star, colour: red')));
+  assert.ok(lines('.adp').includes('+' + entry('note0000', 'notes.md', 'Notes', ', icon: star, color: red')));
   await rename('note0000', 'Memos');
   assert.ok(
     lines('.adp').some(line =>
-      /^\+ {2}- \{ id: note0000, file: [\w.-]+, name: "Memos", .*, icon: star, colour: red \}$/.test(line),
+      /^\+ {2}- \{ id: note0000, file: [\w.-]+, name: "Memos", .*, icon: star, color: red \}$/.test(line),
     ),
     lines('.adp').join('\n'),
   );
   await move('note0000', 'side0000');
   assert.ok(
     lines('side/.adp').some(line =>
-      /^\+ {2}- \{ id: note0000, file: [\w.-]+, name: "Memos", .*, icon: star, colour: red \}$/.test(line),
+      /^\+ {2}- \{ id: note0000, file: [\w.-]+, name: "Memos", .*, icon: star, color: red \}$/.test(line),
     ),
     lines('side/.adp').join('\n'),
   );
@@ -915,14 +915,14 @@ test("SetColour keeps the color of an icon where the icon is kept, a file's in i
   await undo();
 
   assert.equal((await setColor('docs0000', 'teal')).message, 'Color saved in docs/.adp');
-  assert.ok(lines('docs/.adp').includes('+colour: teal'), lines('docs/.adp').join('\n'));
+  assert.ok(lines('docs/.adp').includes('+color: teal'), lines('docs/.adp').join('\n'));
   assert.equal(lines('.adp').length, 0);
   await setColor('docs0000', '');
-  assert.ok(!lines('docs/.adp').includes('+colour: teal'), 'The color of a folder is not taken off.');
+  assert.ok(!lines('docs/.adp').includes('+color: teal'), 'The color of a folder is not taken off.');
   await undo();
   await undo();
   assert.equal((await setColor('root0000', 'purple')).message, 'Color saved in .adp');
-  assert.deepEqual(lines('.adp'), ['+colour: purple']);
+  assert.deepEqual(lines('.adp'), ['+color: purple']);
   await undo();
 
   /* the color it has already: nothing is written, and nothing is a command */
@@ -943,24 +943,24 @@ test("SetColour keeps the color of an icon where the icon is kept, a file's in i
 test("SetTools keeps the tools added to an element where its color is kept, a file's in its entry and a folder's in its own .adp, and the page is told of them; none takes them off, and a name that is no tool is refused", async () => {
   const { folder, page, projectId, lines, history, setTools, undo } = await shop();
 
-  assert.equal((await setTools('note0000', ['adp/code-net-tests-xunit'])).message, 'Tools saved in .adp');
+  assert.equal((await setTools('note0000', ['adp/code-dotnet-tests-xunit'])).message, 'Tools saved in .adp');
   assert.deepEqual(lines('.adp'), [
     '-' + entry('note0000', 'notes.md', 'Notes'),
-    '+' + entry('note0000', 'notes.md', 'Notes', ', tools: [adp/code-net-tests-xunit]'),
+    '+' + entry('note0000', 'notes.md', 'Notes', ', tools: [adp/code-dotnet-tests-xunit]'),
   ]);
   assert.deepEqual(await history(), ['Change the tools of Notes', '', ['Change the tools of Notes']]);
   const told = (await hierarchy(page.wire, projectId)).items.find(item => item.id === 'note0000');
-  assert.deepEqual(told?.tools, ['adp/code-net-tests-xunit']);
+  assert.deepEqual(told?.tools, ['adp/code-dotnet-tests-xunit']);
   await setTools('note0000', []);
   assert.deepEqual(lines('.adp'), []);
   await undo();
   await undo();
 
-  assert.equal((await setTools('docs0000', ['adp/code-net-tests-xunit'])).message, 'Tools saved in docs/.adp');
-  assert.ok(lines('docs/.adp').includes('+tools: [adp/code-net-tests-xunit]'), lines('docs/.adp').join('\n'));
+  assert.equal((await setTools('docs0000', ['adp/code-dotnet-tests-xunit'])).message, 'Tools saved in docs/.adp');
+  assert.ok(lines('docs/.adp').includes('+tools: [adp/code-dotnet-tests-xunit]'), lines('docs/.adp').join('\n'));
   assert.equal(lines('.adp').length, 0);
   const folderTold = (await hierarchy(page.wire, projectId)).items.find(item => item.id === 'docs0000');
-  assert.deepEqual(folderTold?.tools, ['adp/code-net-tests-xunit']);
+  assert.deepEqual(folderTold?.tools, ['adp/code-dotnet-tests-xunit']);
   await undo();
 
   const before = await moments(folder);

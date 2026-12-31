@@ -17,7 +17,7 @@ import {
 const type = object((members, at) =>
   first(
     needed(members.name, `${at}.name`, text),
-    needed(members.colour, `${at}.colour`, text),
+    needed(members.color, `${at}.color`, text),
     needed(members.properties, `${at}.properties`, list(text)),
     maybe(members.link, `${at}.link`, text),
   ),

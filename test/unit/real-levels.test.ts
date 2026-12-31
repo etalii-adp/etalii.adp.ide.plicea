@@ -19,7 +19,7 @@ const MD = 'kind: adp/document-markdown@0.0.1';
 const USER = '# Your personal overrides for this folder. Ignored by git, so they stay on this computer.\n';
 const CONFLICT = '<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> theirs\n';
 const NOTE =
-  '  - { note: n1, by: "Dana", at: "2026-12-01", colour: yellow, box: { x: 1, y: 2, width: 220, height: 150 }, text: "Ask Lee" }';
+  '  - { note: n1, by: "Dana", at: "2026-12-01", color: yellow, box: { x: 1, y: 2, width: 220, height: 150 }, text: "Ask Lee" }';
 const ROOT = adp(
   'root0000',
   'Shop',
@@ -107,15 +107,12 @@ async function shop(files: Record<string, string> = FILES, beside?: Record<strin
         fromId: now[0] ?? '',
         toId: now[1] ?? '',
       }),
-    addNote: (
-      itemId: string,
-      text: string,
-      more: { colour?: string; box?: Record<string, number>; of?: string } = {},
-    ) => call(Levels.method.addNote, { projectId, itemId, text, ...more }),
+    addNote: (itemId: string, text: string, more: { color?: string; box?: Record<string, number>; of?: string } = {}) =>
+      call(Levels.method.addNote, { projectId, itemId, text, ...more }),
     changeNote: (
       itemId: string,
       noteId: string,
-      change: { text?: string; colour?: string; box?: Record<string, number> },
+      change: { text?: string; color?: string; box?: Record<string, number> },
     ) => call(Levels.method.changeNote, { projectId, itemId, noteId, ...change }),
     removeNote: (itemId: string, noteId: string) => call(Levels.method.removeNote, { projectId, itemId, noteId }),
   };
@@ -192,7 +189,7 @@ test('an element that wraps its folder shows its files until a person says other
     ...FILES,
     '.adp': adp('root0000', 'Shop', 'structure-solution', ['id: code0000, folder: code']),
     'code/.adp': adp('code0000', 'Code', 'structure-group', ['id: proj0000, folder: App']),
-    'code/App/.adp': adp('proj0000', 'App', 'code-net-project', ['id: srcs0000, folder: src']),
+    'code/App/.adp': adp('proj0000', 'App', 'code-dotnet-project', ['id: srcs0000, folder: src']),
     'code/App/App.csproj': '<Project Sdk="Microsoft.NET.Sdk" />\n',
     'code/App/src/.adp': adp('srcs0000', 'Sources', 'structure-group'),
   };
@@ -223,9 +220,9 @@ test('an element that wraps its folder shows its files until a person says other
 test('a linked repository starts as Logical Structure, and so does what wraps its folder in it', async () => {
   /* the same solution twice: in a repository beside the shop that it links to, and in the shop itself */
   const project = (id: string) => ({
-    '.adp': adp(id, 'App', 'code-net-solution', [`id: ${id.slice(0, 4)}proj, folder: Lib`]),
+    '.adp': adp(id, 'App', 'code-dotnet-solution', [`id: ${id.slice(0, 4)}proj, folder: Lib`]),
     'App.slnx': '<Solution />\n',
-    'Lib/.adp': adp(`${id.slice(0, 4)}proj`, 'Lib', 'code-net-project'),
+    'Lib/.adp': adp(`${id.slice(0, 4)}proj`, 'Lib', 'code-dotnet-project'),
     'Lib/Lib.csproj': '<Project Sdk="Microsoft.NET.Sdk" />\n',
   });
   const under = (folder: string, files: Record<string, string>) =>
@@ -359,7 +356,7 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   assert.match(added.noteId, /^[0-9a-z]{25}$/);
   const first = line(
     added.noteId,
-    'colour: yellow, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Ask \\"Sam\\"\\nabout this"',
+    'color: yellow, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Ask \\"Sam\\"\\nabout this"',
   );
   assert.equal(await onDisk('.adp'), ROOT + first + '\n');
   assert.deepEqual(lines('.adp'), ['+' + first]);
@@ -369,7 +366,7 @@ test('a note is one line of the .adp of its level, added, changed and removed as
     'the value',
   );
   assert.deepEqual(
-    [kept.text, kept.colour, kept.author, kept.addedAt, kept.box?.width],
+    [kept.text, kept.color, kept.author, kept.addedAt, kept.box?.width],
     ['Ask "Sam"\nabout this', 'yellow', 'Dana Lee', '1970-01-01T00:16:40.000Z', 220],
   );
   assert.equal(told(other.page.events.slice(theirs), 'Levels').length, 1);
@@ -377,20 +374,20 @@ test('a note is one line of the .adp of its level, added, changed and removed as
 
   /* only what is given changes, and the command says what it was */
   const changes: Array<[Parameters<typeof changeNote>[2], string, string]> = [
-    [{ text: 'Asked' }, 'Edit', 'colour: yellow, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
-    [{ colour: 'blue' }, 'Recolor', 'colour: blue, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
+    [{ text: 'Asked' }, 'Edit', 'color: yellow, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
+    [{ color: 'blue' }, 'Recolor', 'color: blue, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
     [
       { box: { x: 5, y: 6, width: 220, height: 150 } },
       'Move',
-      'colour: blue, box: { x: 5, y: 6, width: 220, height: 150 }, text: "Asked"',
+      'color: blue, box: { x: 5, y: 6, width: 220, height: 150 }, text: "Asked"',
     ],
     [
       { box: { x: 5, y: 6, width: 300, height: 10 } },
       'Resize',
-      'colour: blue, box: { x: 5, y: 6, width: 300, height: 72 }, text: "Asked"',
+      'color: blue, box: { x: 5, y: 6, width: 300, height: 72 }, text: "Asked"',
     ],
     /* a place without a size keeps the size it has */
-    [{ box: { x: 9, y: 8 } }, 'Move', 'colour: blue, box: { x: 9, y: 8, width: 300, height: 72 }, text: "Asked"'],
+    [{ box: { x: 9, y: 8 } }, 'Move', 'color: blue, box: { x: 9, y: 8, width: 300, height: 72 }, text: "Asked"'],
   ];
   for (const [change, what, now] of changes) {
     await changeNote('root0000', added.noteId, change);
@@ -401,7 +398,7 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   const commands = await history();
   await changeNote('root0000', added.noteId, {
     text: 'Asked',
-    colour: 'blue',
+    color: 'blue',
     box: { x: 9, y: 8, width: 300, height: 72 },
   });
   assert.deepEqual(await history(), commands);
@@ -422,13 +419,13 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   assert.equal(await onDisk('.adp'), ROOT);
 
   /* a level with a file nobody entered: its .adp is written for the note, and the file is entered with it */
-  const second = await addNote('docs0000', 'Here', { colour: 'green' });
+  const second = await addNote('docs0000', 'Here', { color: 'green' });
   assert.equal(lines('docs/.adp').length, 3);
   assert.match(nth(lines('docs/.adp'), 0), /^\+ {2}- \{ id: [0-9a-z]{25}, file: fresh\.md, name: "fresh", /);
   assert.equal(lines('docs/.adp')[1], '+canvas:');
   assert.match(
     nth(lines('docs/.adp'), 2),
-    new RegExp(`^\\+  - \\{ note: ${second.noteId}, .*colour: green, .*text: "Here" \\}$`),
+    new RegExp(`^\\+  - \\{ note: ${second.noteId}, .*color: green, .*text: "Here" \\}$`),
   );
 });
 
@@ -436,10 +433,10 @@ test('a Markdown document shows as a note in the place of its card: its line kee
   const { git, onDisk, lines, level, history, undo, addNote, changeNote, removeNote } = await shop();
   const shown = await addNote('root0000', '', {
     of: 'note0000',
-    colour: 'blue',
+    color: 'blue',
     box: { x: 70, y: 80, width: 320, height: 240 },
   });
-  const line = `  - { note: ${shown.noteId}, of: note0000, by: "Dana Lee", at: "1970-01-01T00:16:40.000Z", colour: blue, box: { x: 70, y: 80, width: 320, height: 240 } }`;
+  const line = `  - { note: ${shown.noteId}, of: note0000, by: "Dana Lee", at: "1970-01-01T00:16:40.000Z", color: blue, box: { x: 70, y: 80, width: 320, height: 240 } }`;
   assert.deepEqual(lines('.adp'), ['+' + line]);
   assert.deepEqual((await history())[0], 'Show Notes as a note');
   const kept = present(
@@ -454,8 +451,8 @@ test('a Markdown document shows as a note in the place of its card: its line kee
   assert.deepEqual(lines('.adp'), ['+' + line]);
   assert.equal((await history())[0], 'Edit Notes');
   /* its color is the line's */
-  await changeNote('root0000', shown.noteId, { colour: 'green' });
-  assert.deepEqual(lines('.adp'), ['+' + line.replace('colour: blue', 'colour: green')]);
+  await changeNote('root0000', shown.noteId, { color: 'green' });
+  assert.deepEqual(lines('.adp'), ['+' + line.replace('color: blue', 'color: green')]);
   await undo();
   await undo();
   assert.equal(await onDisk('notes.md'), '# Notes\n');
@@ -482,9 +479,9 @@ test('a note is refused where it cannot be: on what has no canvas, in a color no
     return [answer.code, answer.message];
   };
   assert.deepEqual(await code(addNote('note0000', 'x')), ['invalid', 'Notes has no canvas.']);
-  assert.deepEqual(await code(addNote('root0000', 'x', { colour: 'plaid' })), ['invalid', 'A note cannot be plaid.']);
+  assert.deepEqual(await code(addNote('root0000', 'x', { color: 'plaid' })), ['invalid', 'A note cannot be plaid.']);
   assert.deepEqual(await code(addNote('root0000', 'x'.repeat(20001))), ['invalid', 'That is more than a note holds.']);
-  assert.deepEqual(await code(changeNote('root0000', 'n1', { colour: 'plaid' })), [
+  assert.deepEqual(await code(changeNote('root0000', 'n1', { color: 'plaid' })), [
     'invalid',
     'A note cannot be plaid.',
   ]);

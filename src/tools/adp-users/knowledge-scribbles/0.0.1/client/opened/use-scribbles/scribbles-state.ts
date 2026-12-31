@@ -51,7 +51,7 @@ interface ScribblesStateGiven {
   readonly locked: boolean;
   readonly choose: ((way: string) => void) & ((way: Way) => void);
   readonly selectIn: (ids: readonly string[]) => void;
-  readonly look: Whole<Pick<Look, 'pen' | 'dash' | 'size' | 'colour'>> | null;
+  readonly look: Whole<Pick<Look, 'pen' | 'dash' | 'size' | 'color'>> | null;
   readonly line: Required<LineLook> | null;
   readonly eraser: Eraser | null;
   readonly writes: TextLook | null;

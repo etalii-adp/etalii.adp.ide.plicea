@@ -12,7 +12,7 @@ import { standIn } from '../../../../../../test/support/stand-in';
 const person = (id: string, name: string): Participant => ({
   id,
   name,
-  avatar: { figure: 'fox', colour: 'blue' },
+  avatar: { figure: 'fox', color: 'blue' },
   access: 'edit',
   state: 'here',
 });

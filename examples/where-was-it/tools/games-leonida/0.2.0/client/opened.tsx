@@ -6,7 +6,7 @@ import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { ToolDocument } from '../document';
 import { kindOf } from '../model/kinds';
 import { TRAVEL } from '../model/travel';
-import { KIND_COLOURS, ROOM, ROUTE_COLOURS } from './colours';
+import { KIND_COLORS, ROOM, ROUTE_COLORS } from './colors';
 import { viewWith } from './opened';
 import { Bar, Bases, Lists, Profile } from './parts.tsx';
 import { pic } from './pictures.tsx';
@@ -85,7 +85,7 @@ const Marks = ({ map }: { map: Mapped }): VNode => {
               (asked && !found.has(place.id) ? ' out' : '') +
               (asked && found.has(place.id) ? ' hit' : '')
             }
-            style={{ color: KIND_COLOURS[kind.colour] }}
+            style={{ color: KIND_COLORS[kind.color] }}
             data-id={place.id}
             data-x={place.at[0]}
             data-y={place.at[1]}
@@ -127,7 +127,7 @@ const Marks = ({ map }: { map: Mapped }): VNode => {
           class="games-leonida-along"
           data-x={map.along[0]}
           data-y={map.along[1]}
-          style={{ color: ROUTE_COLOURS[map.route?.by ?? ''] }}
+          style={{ color: ROUTE_COLORS[map.route?.by ?? ''] }}
         />
       ) : null}
     </div>

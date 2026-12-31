@@ -118,7 +118,7 @@ export const MapView = (props: MapShown): VNode => {
               .filter(one => !one.layer.hidden)
               .map(one => ({
                 key: `f.${one.at}`,
-                colour: one.layer.colour,
+                color: one.layer.color,
                 labels: !!one.layer.labels,
                 filled: !!one.layer.filled,
                 features: one.kept,
@@ -186,7 +186,7 @@ export const MapView = (props: MapShown): VNode => {
                   >
                     {ico(one.layer.hidden ? 'eyeoff' : 'eye')}
                   </button>
-                  <span class={'sq c-' + one.layer.colour}></span>
+                  <span class={'sq c-' + one.layer.color}></span>
                   <span class="gm-called">
                     <ItemLabel host={host} item={item} linkKey={one.layer.id} name={one.layer.name} />
                   </span>
@@ -225,7 +225,7 @@ export const MapView = (props: MapShown): VNode => {
                     }}
                   >
                     <td class="ttl">
-                      <span class={'sq c-' + of.layer.colour}></span>
+                      <span class={'sq c-' + of.layer.color}></span>
                       {nameOf(feature)}
                     </td>
                     <td>{GEOMETRY[feature.geometry.type]}</td>

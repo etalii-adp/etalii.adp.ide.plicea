@@ -230,7 +230,7 @@ export const SHARED = [
   'name',
   'kind',
   'icon',
-  'colour',
+  'color',
   'view',
   'showAllFiles',
   'accepts',

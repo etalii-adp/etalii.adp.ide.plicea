@@ -9,7 +9,7 @@ import type { Base } from '../model/base';
 import { COLS, type Ground, ROWS, STEP, valueAt } from '../model/ground';
 import type { Spot } from '../model/shapes';
 import { BaseLayer } from './base-layer';
-import { SLAB } from './colours';
+import { SLAB } from './colors';
 import { paintFound, paintGround } from './paint';
 
 /** Where the map is looked at from: the place in the middle, round and down by how much, from how far, and whether the
@@ -26,7 +26,7 @@ export interface Looked {
 export interface Lined {
   readonly id: string;
   readonly points: readonly Spot[];
-  readonly colour: string;
+  readonly color: string;
   readonly picked?: boolean;
   readonly dashed?: boolean;
   /** Whether it goes through the air, above the ground. */
@@ -512,7 +512,7 @@ export class Stage {
         })
         .join('L');
       path.setAttribute('d', d ? 'M' + d : '');
-      path.setAttribute('stroke', line.colour);
+      path.setAttribute('stroke', line.color);
       path.setAttribute('class', (line.picked ? 'picked' : '') + (line.dashed ? ' dashed' : ''));
       path.dataset.id = line.id;
     });

@@ -206,7 +206,7 @@ export function looks(
               100,
               5,
               value => {
-                set({ colour: look.colour, clear: value / 100 });
+                set({ color: look.color, clear: value / 100 });
               },
               locked,
               { unit: '%' },

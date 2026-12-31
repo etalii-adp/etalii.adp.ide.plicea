@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['ontology'],
   label: 'Ontology model',
   icon: 'graph',
-  colour: 'purple',
+  color: 'purple',
   stored: ['model.did', 'shapes.ttl'],
   tool: 'data-ontology',
   word: 'Diagram',

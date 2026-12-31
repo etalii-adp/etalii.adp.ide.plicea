@@ -35,7 +35,7 @@ const Chip = ({ item, open }: { item: Item; open: (itemId: string) => void }): V
     {ico(
       nonEmpty(item.icon) ??
         present(present(page(), 'page()').kinds.of[item.kind], "present(page(), 'page()').kinds.of[item.kind]").icon,
-      'c-' + present(page(), 'page()').kinds.colour(item),
+      'c-' + present(page(), 'page()').kinds.color(item),
     )}
     <span>{item.name}</span>
   </button>

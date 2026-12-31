@@ -27,7 +27,7 @@ const notes = (list: KeptNote[]): Note[] | undefined =>
         y: note.box?.y ?? 0,
         width: note.box?.width ?? 0,
         height: note.box?.height ?? 0,
-        colour: note.colour,
+        color: note.color,
         text: note.text,
         author: note.author,
         addedAt: new Date(note.addedAt),
@@ -105,11 +105,11 @@ export class LevelsStore {
 
   /* puts a note on the canvas of a level; the backend says who added it and when. id is the id it is to have, where a
      collaboration gave it one; of is the child item the note shows in the place of its card, whose file is its text. */
-  async addNote(level: Item, box: NoteBox, colour = '', text = '', id = '', of = ''): Promise<NoteAdded> {
+  async addNote(level: Item, box: NoteBox, color = '', text = '', id = '', of = ''): Promise<NoteAdded> {
     const added = await this.call(Levels.method.addNote, {
       itemId: level.id,
       box,
-      colour,
+      color,
       text,
       noteId: id,
       of,

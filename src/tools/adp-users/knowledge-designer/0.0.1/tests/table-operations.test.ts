@@ -23,7 +23,7 @@ const risks = (): KnowledgeTableDocument => ({
       name: 'Severity',
       type: 'selection',
       options: [
-        { id: 'high', name: 'High', colour: 'red' },
+        { id: 'high', name: 'High', color: 'red' },
         { id: 'low', name: 'Low' },
       ],
     },
@@ -608,7 +608,7 @@ test('duplicateProperty: the property and its options, right after it, with a na
     name: 'Severity 2',
     type: 'selection',
     options: [
-      { id: 'high', name: 'High', colour: 'red' },
+      { id: 'high', name: 'High', color: 'red' },
       { id: 'low', name: 'Low' },
     ],
   });
@@ -716,7 +716,7 @@ function typed(type: TablePropertyKind, cells: Record<string, Omit<TableCell, 'p
         ...(type === 'selection' || type === 'multipleSelection'
           ? {
               options: [
-                { id: 'open', name: 'Open', colour: 'orange' },
+                { id: 'open', name: 'Open', color: 'orange' },
                 { id: 'closed', name: 'Closed' },
               ],
             }
@@ -849,7 +849,7 @@ test('changePropertyType, text to selection: "the option of that name, ignoring 
   assert.deepEqual(on.changePropertyType(again, 'it', 'selection', NAMED), {});
   assert.deepEqual(optionNames(again), { a: { option: 'open' }, b: { option: 'closed' }, c: { option: '#Open!' } });
   assert.deepEqual(nth(again.properties, 1).options?.slice(0, 2), [
-    { id: 'open', name: 'Open', colour: 'orange' },
+    { id: 'open', name: 'Open', color: 'orange' },
     { id: 'closed', name: 'Closed' },
   ]);
   assert.equal(nth(again.properties, 1).options?.[2]?.name, 'Open!');
@@ -1003,10 +1003,10 @@ test('addOption: an option of a selection, after the others, in a color or in no
   const high2 = made(on.addOption(doc, 'severity', 'High!', 'purple'));
   const none2 = made(on.addOption(doc, 'severity', 'None', 'default'));
   assert.deepEqual(options(doc), [
-    { id: 'high', name: 'High', colour: 'red' },
+    { id: 'high', name: 'High', color: 'red' },
     { id: 'low', name: 'Low' },
     { id: inBetween, name: 'In between' },
-    { id: high2, name: 'High!', colour: 'purple' },
+    { id: high2, name: 'High!', color: 'purple' },
     /* none is the key of the group of rows without a value: no option has it as its id */
     { id: none2, name: 'None' },
   ]);
@@ -1016,27 +1016,27 @@ test('addOption: an option of a selection, after the others, in a color or in no
   refused(doc => on.addOption(doc, 'gone', 'Any'), GONE);
 });
 
-test('renameOption, recolourOption: the name or the color, and nothing else: "cells and conditions store the option\'s id"', () => {
+test('renameOption, recolorOption: the name or the color, and nothing else: "cells and conditions store the option\'s id"', () => {
   const doc = risks();
   assert.deepEqual(on.renameOption(doc, 'severity', 'high', ' Severe '), {});
-  assert.deepEqual(on.recolourOption(doc, 'severity', 'low', 'green'), {});
+  assert.deepEqual(on.recolorOption(doc, 'severity', 'low', 'green'), {});
   assert.deepEqual(options(doc), [
-    { id: 'high', name: 'Severe', colour: 'red' },
-    { id: 'low', name: 'Low', colour: 'green' },
+    { id: 'high', name: 'Severe', color: 'red' },
+    { id: 'low', name: 'Low', color: 'green' },
   ]);
   /* the color every option starts with is not written */
-  assert.deepEqual(on.recolourOption(doc, 'severity', 'high', 'default'), {});
+  assert.deepEqual(on.recolorOption(doc, 'severity', 'high', 'default'), {});
   assert.deepEqual(options(doc), [
     { id: 'high', name: 'Severe' },
-    { id: 'low', name: 'Low', colour: 'green' },
+    { id: 'low', name: 'Low', color: 'green' },
   ]);
   assert.deepEqual(doc.views, risks().views);
   assert.deepEqual(on.renameOption(doc, 'severity', 'high', 'SEVERE'), {});
   refused(doc => on.renameOption(doc, 'severity', 'high', 'low'), 'Another option is called Low.');
   refused(doc => on.renameOption(doc, 'severity', 'high', ''), 'An option has a name.');
   refused(doc => on.renameOption(doc, 'severity', 'gone', 'Any'), GONE);
-  refused(doc => on.recolourOption(doc, 'severity', 'gone', 'red'), GONE);
-  refused(doc => on.recolourOption(doc, 'gone', 'high', 'red'), GONE);
+  refused(doc => on.recolorOption(doc, 'severity', 'gone', 'red'), GONE);
+  refused(doc => on.recolorOption(doc, 'gone', 'high', 'red'), GONE);
 });
 
 test('moveOption: after another option of its property, or first', () => {
@@ -1149,7 +1149,7 @@ const sheet = (): KnowledgeTableDocument => ({
       name: 'Severity',
       type: 'selection',
       options: [
-        { id: 'high', name: 'High', colour: 'red' },
+        { id: 'high', name: 'High', color: 'red' },
         { id: 'low', name: 'Low' },
       ],
     },

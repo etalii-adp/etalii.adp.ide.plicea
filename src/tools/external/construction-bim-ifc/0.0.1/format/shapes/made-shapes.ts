@@ -21,9 +21,9 @@ export function stairProfile(steps: number, riser: number, tread: number): Vec2[
   points.push([steps * tread, 0]);
   return points;
 }
-export const GLASS = { colour: [0.62, 0.78, 0.86], clear: 0.55 } as const;
-export const FRAME = { colour: [0.94, 0.94, 0.92], clear: 0 } as const;
-export const LEAF = { colour: [0.52, 0.36, 0.23], clear: 0 } as const;
+export const GLASS = { color: [0.62, 0.78, 0.86], clear: 0.55 } as const;
+export const FRAME = { color: [0.94, 0.94, 0.92], clear: 0 } as const;
+export const LEAF = { color: [0.52, 0.36, 0.23], clear: 0 } as const;
 export const corners = (x: number, z: number, x2: number, z2: number): Vec2[] => [
   [x, z],
   [x2, z],

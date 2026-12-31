@@ -1,6 +1,6 @@
 id: ag9qb49dpure9m8ilsnhgabmw
 name: "Backend interactions"
-kind: adp/code-net-project-structure@0.0.1
+kind: adp/code-dotnet-project-structure@0.0.1
 elements:
   - { id: a0dkokfgdbvaj4jc8tdmp8pjd, x: 20, y: 180, is: type, type: Wheels.Backend.WheelsRest, form: class, file: WheelsRest.cs, width: 200, height: 77 }
   - { id: 7e2n01dyocl1tpnhkbicflct5, x: 20, y: 560, is: type, type: Wheels.Backend.WheelsGrpc, form: class, file: WheelsGrpc.cs, width: 200, height: 111 }

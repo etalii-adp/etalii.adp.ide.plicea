@@ -197,7 +197,7 @@ export function eraseArea(
 const typed = (text: string): string => text.replace(/\r\n?/g, '\n').trimEnd();
 /* how a label or a memo is written, of what a look says: what is the default is not said, and a label has no fill */
 function writtenAs(look: Look, memo: boolean): Partial<ScribblesText> {
-  const { font, textSize, weight, italic, align, colour, fill } = allowed(look);
+  const { font, textSize, weight, italic, align, color, fill } = allowed(look);
   return {
     ...(memo && fill !== undefined && fill !== DEFAULTS.fill ? { fill } : {}),
     ...(font !== undefined && font !== DEFAULTS.font ? { font } : {}),
@@ -205,7 +205,7 @@ function writtenAs(look: Look, memo: boolean): Partial<ScribblesText> {
     ...(weight !== undefined && weight !== DEFAULTS.weight ? { weight } : {}),
     ...(italic ? { italic: true as const } : {}),
     ...(align !== undefined && align !== 'left' ? { align } : {}),
-    ...(colour !== undefined && colour !== DEFAULTS.colour ? { colour } : {}),
+    ...(color !== undefined && color !== DEFAULTS.color ? { color } : {}),
   };
 }
 /* A label is typed at a place (FR-032): it says what was typed, lies over all others with its corner there, and is
@@ -279,7 +279,7 @@ export function setText(doc: ScribblesDocument, id: string, text: string, measur
   if (object.type === 'text') {
     return says ? changed(doc, [id], () => rewritten(object, { ...object, text: says }, measure)) : remove(doc, [id]);
   }
-  const { text: _was, font, textSize, weight, italic, align, textColour, ...bare } = object;
+  const { text: _was, font, textSize, weight, italic, align, textColor, ...bare } = object;
   const next = says ? { ...object, text: says } : bare;
   const among = next.type === 'line' ? amongOf(doc.objects) : undefined;
   return changed(doc, [id], () => (next.type === 'line' ? lineOf(settled(next, present(among, 'among'))) : next));

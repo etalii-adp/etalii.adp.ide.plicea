@@ -1,13 +1,13 @@
 types:
-  - { name: Region, colour: muted, properties: [], link: 08moklr1aja7mhonh23n7s0z4 }
-  - { name: Substation, colour: purple, properties: [voltageLevel], link: 034sidy1chuwiynomxpe6uh8o }
-  - { name: Feeder, colour: orange, properties: [ratedCurrent], link: 034sidy1chuwiynomxpe6uh8o }
-  - { name: Switch, colour: red, properties: [state], link: 08moklr1aja7mhonh23n7s0z4 }
-  - { name: Transformer, colour: yellow, properties: [rating, phases], link: 034sidy1chuwiynomxpe6uh8o }
-  - { name: ServicePoint, colour: teal, properties: [connectionType], link: 034sidy1chuwiynomxpe6uh8o }
-  - { name: Meter, colour: green, properties: [installedOn, intervalMinutes], link: 034sidy1chuwiynomxpe6uh8o }
-  - { name: Customer, colour: blue, properties: [customerNumber, segment], link: 3r1uqv6daflva816uf0vl3cte }
-  - { name: Contract, colour: muted, properties: [startDate, tariff], link: 3r1uqv6daflva816uf0vl3cte }
+  - { name: Region, color: muted, properties: [], link: 08moklr1aja7mhonh23n7s0z4 }
+  - { name: Substation, color: purple, properties: [voltageLevel], link: 034sidy1chuwiynomxpe6uh8o }
+  - { name: Feeder, color: orange, properties: [ratedCurrent], link: 034sidy1chuwiynomxpe6uh8o }
+  - { name: Switch, color: red, properties: [state], link: 08moklr1aja7mhonh23n7s0z4 }
+  - { name: Transformer, color: yellow, properties: [rating, phases], link: 034sidy1chuwiynomxpe6uh8o }
+  - { name: ServicePoint, color: teal, properties: [connectionType], link: 034sidy1chuwiynomxpe6uh8o }
+  - { name: Meter, color: green, properties: [installedOn, intervalMinutes], link: 034sidy1chuwiynomxpe6uh8o }
+  - { name: Customer, color: blue, properties: [customerNumber, segment], link: 3r1uqv6daflva816uf0vl3cte }
+  - { name: Contract, color: muted, properties: [startDate, tariff], link: 3r1uqv6daflva816uf0vl3cte }
 relations:
   - { name: contains, from: Region, to: Substation }
   - { name: feeds, from: Substation, to: Feeder }

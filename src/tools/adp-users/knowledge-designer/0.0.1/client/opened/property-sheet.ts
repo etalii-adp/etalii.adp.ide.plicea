@@ -114,7 +114,7 @@ export function propertySheet(
                           }
                           const id = optionId(ids);
                           ids.push(id);
-                          return { id, name, colour: nth(COLORS, i % COLORS.length) };
+                          return { id, name, color: nth(COLORS, i % COLORS.length) };
                         });
                       });
                     },

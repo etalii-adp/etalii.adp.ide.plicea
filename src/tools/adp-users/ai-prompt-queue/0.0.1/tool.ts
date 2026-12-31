@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['promptqueue'],
   label: 'Prompt queue',
   icon: 'list',
-  colour: 'orange',
+  color: 'orange',
   stored: '.prompts.md',
   tool: 'ai-prompt-queue',
   word: 'Designer',

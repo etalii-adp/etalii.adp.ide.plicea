@@ -3,7 +3,7 @@ name: "What may cause it"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 5ytj56rlnzd0oo9df0gx7gvpg, name: "Name", type: text, title: true }
-  - { id: 329i2h7r72lmifw2nkjyrwb82, name: "Which litter", type: selection, options: [{ id: 1u1pev0rmhob3le18ew144t5z, name: "Beside the containers", colour: orange }, { id: 85i138qckyqqh5f7p53nx4cz4, name: "In the centre", colour: blue }, { id: cgdsp1erloypem0ck1qku6au1, name: "On the river bank", colour: teal }, { id: 5fe1ngnvbl9f3xf1mmobq33oo, name: "The whole city", colour: gray }, { id: 0vwcha50y8lcs6hlv3449bwwo, name: "Household waste", colour: green }] }
+  - { id: 329i2h7r72lmifw2nkjyrwb82, name: "Which litter", type: selection, options: [{ id: 1u1pev0rmhob3le18ew144t5z, name: "Beside the containers", color: orange }, { id: 85i138qckyqqh5f7p53nx4cz4, name: "In the centre", color: blue }, { id: cgdsp1erloypem0ck1qku6au1, name: "On the river bank", color: teal }, { id: 5fe1ngnvbl9f3xf1mmobq33oo, name: "The whole city", color: gray }, { id: 0vwcha50y8lcs6hlv3449bwwo, name: "Household waste", color: green }] }
   - { id: 2lw2m19gwwwfw6frusonk5a0f, name: "Who says so", type: text }
   - { id: 46fk75mzxfw3yqhxuh9rhi1sc, name: "Rests on", type: relation, target: 4oaqgqdhb97dibgbeu79jzpej, limit: one }
 views:

@@ -77,9 +77,10 @@ function take(entry: CalendarEntry, name: string, value: string): void {
     case 'link':
       entry[key] = value;
       return;
-    case 'colour':
+    /* 'colour' is how a file of before 2027 spells it */
     case 'color':
-      entry.colour = value;
+    case 'colour':
+      entry.color = value;
       return;
     case 'tags':
       entry.tags = [...new Set(listOf(value).map(tag => tag.replace(/^#/, '')))].filter(Boolean);
@@ -203,14 +204,14 @@ const line = (text: string): string =>
 
 /* the lines of an entry */
 function sectionText(entry: CalendarEntry): string {
-  const { id, title, start, end, repeats, skips, colour, icon, tags, link, text, extra } = entry;
+  const { id, title, start, end, repeats, skips, color, icon, tags, link, text, extra } = entry;
   const fields: ReadonlyArray<readonly [string, string | undefined]> = [
     ['id', id],
     ['start', start],
     ['end', end],
     ['repeats', repeats],
     ['skips', skips?.join(', ')],
-    ['colour', colour],
+    ['color', color],
     ['icon', icon],
     ['tags', tags?.join(', ')],
     ['link', link],

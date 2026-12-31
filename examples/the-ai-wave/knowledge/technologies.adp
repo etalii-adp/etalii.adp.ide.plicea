@@ -5,7 +5,7 @@ icon: bulb
 properties:
   - { id: 60z6h7tvt78j8j8uy5jpiyz8s, name: "Name", type: text, title: true }
   - { id: 9yzohz818otm1h0qgl9zc55wo, name: "Since", type: number }
-  - { id: 1o8qxllvox1sgf3jolywhs97f, name: "Where it is today", type: selection, options: [{ id: bwyutqnkjc00haxlbr2y4i47n, name: "Emerging", colour: purple }, { id: 24u1mii1k3l4itqkw6vzdtvtr, name: "At the peak", colour: yellow }, { id: 188nf8zk1yuifx7909o5thjof, name: "In the trough" }, { id: 6wq8wb4hyvz8lt9mcrpdv1b1v, name: "On the slope", colour: orange }, { id: 0rt4zl2pf9bqrssnnmth2kwqs, name: "Proven", colour: green }] }
+  - { id: 1o8qxllvox1sgf3jolywhs97f, name: "Where it is today", type: selection, options: [{ id: bwyutqnkjc00haxlbr2y4i47n, name: "Emerging", color: purple }, { id: 24u1mii1k3l4itqkw6vzdtvtr, name: "At the peak", color: yellow }, { id: 188nf8zk1yuifx7909o5thjof, name: "In the trough" }, { id: 6wq8wb4hyvz8lt9mcrpdv1b1v, name: "On the slope", color: orange }, { id: 0rt4zl2pf9bqrssnnmth2kwqs, name: "Proven", color: green }] }
   - { id: 1agbfqwia18qdnb1hmgpxjbyx, name: "What changed", type: text }
 views:
   - { id: 6okspf83urr9o7zzhjo11we26, name: "By year", columns: [{ property: 60z6h7tvt78j8j8uy5jpiyz8s, width: 300, calculate: count-all }, { property: 9yzohz818otm1h0qgl9zc55wo, width: 110, calculate: range }, { property: 1o8qxllvox1sgf3jolywhs97f, width: 200, calculate: count-unique }, { property: 1agbfqwia18qdnb1hmgpxjbyx, width: 900 }], sorts: [{ property: 9yzohz818otm1h0qgl9zc55wo }] }

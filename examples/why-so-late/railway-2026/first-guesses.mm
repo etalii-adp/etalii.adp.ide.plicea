@@ -6,7 +6,7 @@
       {
         "id": "32dokx3vxgsarzjikn28mg5bi",
         "text": "The tracks",
-        "colour": "red",
+        "color": "red",
         "children": [
           {
             "id": "68iu8oqxzpyegr7r5exun5uy2",
@@ -25,7 +25,7 @@
       {
         "id": "e2rq7e5n8cpfeypi3jpr504ku",
         "text": "The traffic",
-        "colour": "orange",
+        "color": "orange",
         "children": [
           {
             "id": "8qfwsqjmotz2dzpb2y9e7ed1l",
@@ -44,7 +44,7 @@
       {
         "id": "acn854iqsvjh0zq2pncakfjag",
         "text": "The building sites",
-        "colour": "yellow",
+        "color": "yellow",
         "children": [
           {
             "id": "1wla4xowqdlc8hs0iprpwauzb",
@@ -59,7 +59,7 @@
       {
         "id": "7qtubhnms085bg6eq3y7pypbq",
         "text": "The trains",
-        "colour": "purple",
+        "color": "purple",
         "children": [
           {
             "id": "66qqdvmunmb9zyz93vp49wvl2",
@@ -78,7 +78,7 @@
       {
         "id": "az94juxxqiuowjm2txr1qxzlc",
         "text": "From outside",
-        "colour": "teal",
+        "color": "teal",
         "children": [
           {
             "id": "2ea9rpwur13hblr2kbfksl3ls",

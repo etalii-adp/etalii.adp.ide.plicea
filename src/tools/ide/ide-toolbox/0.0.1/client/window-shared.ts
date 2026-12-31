@@ -8,7 +8,7 @@ import type { ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
    left of what can be added. */
 export interface ToolboxView {
   readonly icon: string;
-  readonly colour: string;
+  readonly color: string;
   readonly name: string;
   readonly what: string;
   readonly ways: readonly ToolboxGroup[];

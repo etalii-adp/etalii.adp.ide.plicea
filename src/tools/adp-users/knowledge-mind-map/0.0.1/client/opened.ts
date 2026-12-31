@@ -53,7 +53,7 @@ export const viewWith = ({
       offers: [
         {
           title: 'Nodes',
-          entries: [{ id: 'branch', label: 'Branch', icon: 'mindmap', colour: 'purple' }],
+          entries: [{ id: 'branch', label: 'Branch', icon: 'mindmap', color: 'purple' }],
         },
       ],
       /* a branch goes under the node that is marked, and under the central topic when none is */
@@ -147,14 +147,14 @@ export const viewWith = ({
                 [
                   'Color',
                   {
-                    swatch: node.colour ?? '',
+                    swatch: node.color ?? '',
                     swatches: [
                       ['', `Automatic (${named(inherited(doc, path))})`, colorCss(inherited(doc, path))] as const,
                       ...COLORS.map(name => [name, named(name), colorCss(name)] as const),
                     ],
                     set: value =>
                       void change(
-                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = value || undefined),
+                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').color = value || undefined),
                       ),
                     lock: locked,
                   },
@@ -162,12 +162,12 @@ export const viewWith = ({
                 [
                   'Color value',
                   typed(
-                    node.colour && COLOR_VALUE.test(node.colour) ? node.colour : '',
+                    node.color && COLOR_VALUE.test(node.color) ? node.color : '',
                     value => {
-                      const colour = value.trim().toLowerCase();
-                      if (!colour || COLOR_VALUE.test(colour)) {
+                      const color = value.trim().toLowerCase();
+                      if (!color || COLOR_VALUE.test(color)) {
                         void change(
-                          doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = colour || undefined),
+                          doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').color = color || undefined),
                         );
                       }
                     },

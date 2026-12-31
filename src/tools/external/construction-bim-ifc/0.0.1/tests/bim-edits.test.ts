@@ -188,7 +188,7 @@ test('what is removed leaves nothing of its own behind', () => {
     const wall = edit.addWall([0, 5], [4, 5], { name: 'Goes' });
     edit.addFilling('window', wall, 2, { name: 'Window' });
     edit.setProperty(wall, 'Mine', 'Checked', true);
-    edit.colour(wall, { colour: [1, 0, 0], clear: 0 });
+    edit.color(wall, { color: [1, 0, 0], clear: 0 });
   });
   const gone = change(more, edit => {
     edit.remove([called(more, 'Goes').id]);

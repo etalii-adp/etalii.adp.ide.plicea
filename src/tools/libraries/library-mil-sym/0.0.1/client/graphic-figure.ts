@@ -43,7 +43,7 @@ export function courseArrow(
 
 /* the picture of a symbol with the arrow of its course behind it: the picture grows to hold the arrow, which is drawn
    first, so the symbol lies over it */
-export function behindArrow(picture: SymbolPicture, degrees: number, colour: string, stroke: number): SymbolPicture {
+export function behindArrow(picture: SymbolPicture, degrees: number, color: string, stroke: number): SymbolPicture {
   const arrow = courseArrow(picture.body, picture.anchor.x, degrees);
   const all = [...arrow.line, ...arrow.head];
   const room = stroke;
@@ -60,8 +60,8 @@ export function behindArrow(picture: SymbolPicture, degrees: number, colour: str
   );
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
-    `<g class="course"><path d="${path(arrow.line)}" stroke="${colour}" stroke-width="${stroke}" stroke-linecap="round" fill="none"/>` +
-    `<path d="${path(arrow.head)}Z" stroke="none" fill="${colour}"/></g>${inner}</svg>`;
+    `<g class="course"><path d="${path(arrow.line)}" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" fill="none"/>` +
+    `<path d="${path(arrow.head)}Z" stroke="none" fill="${color}"/></g>${inner}</svg>`;
   return {
     svg,
     width,
@@ -87,9 +87,9 @@ export async function symbolPicture(
     return undefined;
   }
   const attributes = new Map([[lib.MilStdAttributes.PixelSize, String(size)]]);
-  const colour = graphicColor(lib, drawn);
-  if (colour) {
-    attributes.set(lib.MilStdAttributes.LineColor, colour);
+  const color = graphicColor(lib, drawn);
+  if (color) {
+    attributes.set(lib.MilStdAttributes.LineColor, color);
   }
   const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, keysOf(lib, modifiers), attributes);
   if (!made) {
@@ -106,7 +106,7 @@ export async function symbolPicture(
   };
   /* the line as wide as mil-sym-ts draws the arrow of a land unit at this size, in the color of its lines */
   const degrees = courseOf(lib, drawn, modifiers);
-  return degrees === undefined ? picture : behindArrow(picture, degrees, colour ?? '#000000', size / 25);
+  return degrees === undefined ? picture : behindArrow(picture, degrees, color ?? '#000000', size / 25);
 }
 
 /* the lines and areas of a geometry of the library's GeoJSON */
@@ -182,7 +182,7 @@ function partsOf(geometry: Their, properties: Readonly<Record<string, unknown>>)
             kind: 'text',
             at,
             text,
-            colour: said(properties.fontColor),
+            color: said(properties.fontColor),
             outline: said(properties.labelOutlineColor),
             size: pixelsOf(properties.fontSize),
             align: ALIGN[String(properties.labelAlign)] ?? 'middle',
@@ -280,13 +280,13 @@ export async function graphicFigure(
 }
 /* a part drawn in one color (with or without its opacity) drawn in another instead */
 function recolored(part: FigurePart, from: string, to: string): FigurePart {
-  const swap = (colour: string | undefined): string | undefined =>
-    colour?.slice(0, 7).toUpperCase() === from ? to + colour.slice(7) : colour;
+  const swap = (color: string | undefined): string | undefined =>
+    color?.slice(0, 7).toUpperCase() === from ? to + color.slice(7) : color;
   if (part.kind === 'shape') {
     return { ...part, stroke: swap(part.stroke), fill: swap(part.fill) };
   }
   if (part.kind === 'text') {
-    return { ...part, colour: swap(part.colour) };
+    return { ...part, color: swap(part.color) };
   }
   return { ...part, href: recoloredPicture(part.href, from, to) };
 }

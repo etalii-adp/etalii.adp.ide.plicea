@@ -14,6 +14,7 @@ import { IDENTITY, identityLines, identityOf } from './identity';
 import type { DocumentIdentity } from '../platform/adp-file';
 import { quoted, word } from './write-settings';
 import { Unreadable } from './pairs-of';
+import { keyNow, spelledNow } from '../platform/texts/former-keys';
 import type { Node } from 'yaml';
 import { ignored } from '../log';
 
@@ -88,7 +89,7 @@ const looksJson = (source: string): boolean => /^\s*\{/.test(source);
 function heldIn(source: string, identified: boolean): Held {
   if (looksJson(source)) {
     try {
-      const read = JSON.parse(source) as Values;
+      const read = spelledNow(JSON.parse(source)) as Values;
       return { identity: new Map(), document: read };
     } catch (error) {
       /* no JSON, and a map between braces is YAML all the same: read as that */ ignored('disk/yaml-document')(error);
@@ -104,7 +105,7 @@ function heldIn(source: string, identified: boolean): Held {
   const identity = new Map<string, Node | null>();
   const document: Values = {};
   for (const { key, value } of parsed.contents.items) {
-    const name = isScalar(key) ? String(key.value) : '';
+    const name = isScalar(key) ? keyNow(String(key.value)) : '';
     if (!name || name === '__proto__') {
       throw new Unreadable('A key of it is not a text.');
     }
@@ -115,7 +116,7 @@ function heldIn(source: string, identified: boolean): Held {
       identity.set(name, value);
       continue;
     }
-    const held: unknown = (value as Node | null)?.toJS(parsed) ?? null;
+    const held: unknown = spelledNow((value as Node | null)?.toJS(parsed) ?? null);
     const before = document[name];
     if (before === undefined) {
       document[name] = held;
@@ -166,10 +167,12 @@ export function yamlForm<D extends object>(says: {
         if (!identified) {
           return written(undefined, document);
         }
-        /* An .adp keeps what it says of itself. A file with an older ending, which says nothing of itself, stays the
-           JSON it is, as its name says. */
-        const identity = was?.trim() && !looksJson(was) ? identityIn(heldIn(was, true), was) : undefined;
-        return identity ? written(identity, document) : jsonOf(document);
+        /* An .adp keeps what it says of itself. A file with an older ending, which says nothing of itself, stays what
+           it is: the JSON its name says, or the YAML it holds, as a Tension graph's .tg. */
+        if (!was?.trim() || looksJson(was)) {
+          return jsonOf(document);
+        }
+        return written(identityIn(heldIn(was, true), was), document);
       },
       shared: (identity, document) => written(identified ? identity : undefined, document),
     },

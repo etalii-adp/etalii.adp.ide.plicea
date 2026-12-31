@@ -32,7 +32,7 @@ import {
 import { type Ground, groundFor, heightAt } from '../model/ground';
 import { isKind, kindOf } from '../model/kinds';
 import { type By, type Trip, tripOf } from '../model/travel';
-import { ROUTE_COLOURS } from './colours';
+import { ROUTE_COLORS } from './colors';
 import { type Lined, type Looked, Stage } from './stage';
 
 export const ROUTE_WAY = 'route';
@@ -333,9 +333,9 @@ export function useMap(shown: Shown<ToolDocument>): Mapped {
   useEffect(() => {
     const drawn: Lined[] = doc.routes.flatMap(one => {
       const trip = trips.get(one.id);
-      const colour = ROUTE_COLOURS[one.by] ?? '#fff';
+      const color = ROUTE_COLORS[one.by] ?? '#fff';
       return trip
-        ? [{ id: one.id, points: trip.points, colour, picked: picked.includes(one.id), flies: one.by === 'air' }]
+        ? [{ id: one.id, points: trip.points, color, picked: picked.includes(one.id), flies: one.by === 'air' }]
         : [];
     });
     const stops = through.flatMap(id => {
@@ -343,7 +343,7 @@ export function useMap(shown: Shown<ToolDocument>): Mapped {
       return stop ? [stop.at] : [];
     });
     stage.current?.line(
-      stops.length > 1 ? [...drawn, { id: 'through', points: stops, colour: '#ffffff', dashed: true }] : drawn,
+      stops.length > 1 ? [...drawn, { id: 'through', points: stops, color: '#ffffff', dashed: true }] : drawn,
     );
   });
   useEffect(() => {

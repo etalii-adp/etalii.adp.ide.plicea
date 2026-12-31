@@ -49,8 +49,8 @@ export function dressed(look: Look): Dressed {
   const align = look.align?.toLowerCase();
   const valign = look.valign?.toLowerCase();
   const fill = colorOf(look.fill);
-  const wide = numberIn(look.lineWidth) ?? (look.lineColour ? 1 : 0);
-  const line = [wide, colorOf(look.lineColour) ?? '#000000'] as const;
+  const wide = numberIn(look.lineWidth) ?? (look.lineColor ? 1 : 0);
+  const line = [wide, colorOf(look.lineColor) ?? '#000000'] as const;
   return {
     ...PLAIN,
     font: look.font ?? '',
@@ -58,7 +58,7 @@ export function dressed(look: Look): Dressed {
     bold: look.bold === true,
     italic: look.italic === true,
     underline: look.underline === true,
-    colour: colorOf(look.colour) ?? '#000000',
+    color: colorOf(look.color) ?? '#000000',
     ...(fill ? { fill } : {}),
     align: align === 'right' || align === 'center' ? align : 'left',
     valign: valign === 'middle' || valign === 'bottom' ? valign : 'top',
@@ -83,7 +83,7 @@ function designed(format: ReportFormat, report: Report, item: Item, files: Files
       return chart ? { key, kind: 'chart', box, look, chart } : { key, kind: 'note', box, look, lines: [why] };
     }
     case 'line': {
-      const line = look.lines.top ?? ([1, colorOf(item.look.lineColour) ?? '#000000'] as const);
+      const line = look.lines.top ?? ([1, colorOf(item.look.lineColor) ?? '#000000'] as const);
       return { key, kind: 'line', box, look: { ...look, lines: { top: line } } };
     }
     case 'image':

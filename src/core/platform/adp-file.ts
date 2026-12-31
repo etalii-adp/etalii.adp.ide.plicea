@@ -17,7 +17,7 @@ export interface Entry {
   name?: string;
   kind?: string;
   icon?: string;
-  colour?: string;
+  color?: string;
   /* the tools added to a file element, as the .NET xUnit tests to a project file: their types without a version */
   tools?: string[];
   /* the keys its kind lets the entry of a file carry beside these (entry-keys.ts), as the version of NVG a NATO
@@ -41,7 +41,7 @@ export interface NoteLine {
   of?: string;
   by: string;
   at: string;
-  colour: string;
+  color: string;
   box: Box;
   text: string;
 }
@@ -104,7 +104,7 @@ export interface Settings {
   kind: string;
   icon?: string;
   /* the color its icon is drawn in, where that is not the color of its kind */
-  colour?: string;
+  color?: string;
   view?: View;
   showAllFiles?: boolean;
   accepts?: string[];
@@ -141,5 +141,5 @@ export interface DocumentIdentity {
   kind: string;
   icon?: string | undefined;
   /* the color its icon is drawn in, where that is not the color of its kind */
-  colour?: string | undefined;
+  color?: string | undefined;
 }

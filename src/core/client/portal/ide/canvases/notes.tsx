@@ -13,11 +13,11 @@ export type { Format };
 /* colors are the colors a note can have, by name */
 export const NoteCard = ({
   view,
-  colours,
+  colors,
   on,
 }: {
   view: NoteView;
-  colours: readonly string[];
+  colors: readonly string[];
   on: NoteActions;
 }): VNode => {
   const { note, item } = view;
@@ -26,7 +26,7 @@ export const NoteCard = ({
       view={{
         ...view,
         id: note.id,
-        colour: note.colour,
+        color: note.color,
         author: note.author,
         addedAt: note.addedAt,
         ...(item
@@ -50,7 +50,7 @@ export const NoteCard = ({
             }
           : {}),
       }}
-      colours={colours}
+      colors={colors}
       on={on}
     />
   );

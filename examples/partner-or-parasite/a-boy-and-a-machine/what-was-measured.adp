@@ -4,8 +4,8 @@ kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 4o1cdo4erfaj2y7cpqdpthem2, name: "Name", type: text, title: true }
   - { id: d1yw49kk8iba33z7e7tnsxpn8, name: "What came out", type: text }
-  - { id: 0627pk4gkyb3lc2l174cxbts1, name: "For the child", type: selection, options: [{ id: 3zusycavwei1j5d4ac00uf7vo, name: "Helps", colour: green }, { id: 80j7luefij11wz0i9tvyabml7, name: "Harms", colour: red }, { id: ajzyss4j2rncaixhy6hh3eoyf, name: "No difference", colour: gray }, { id: euu2ow9gj7p79e2cagwczpbd7, name: "Nobody knows", colour: yellow }] }
-  - { id: 8zngm48iv0h2x0x8wo4ic33i6, name: "When", type: selection, options: [{ id: 4lihf8yrrljowx2xxudna0z1w, name: "Now", colour: blue }, { id: 2t1rjo2zs4ro01xgjlra6a7lg, name: "Later", colour: purple }] }
+  - { id: 0627pk4gkyb3lc2l174cxbts1, name: "For the child", type: selection, options: [{ id: 3zusycavwei1j5d4ac00uf7vo, name: "Helps", color: green }, { id: 80j7luefij11wz0i9tvyabml7, name: "Harms", color: red }, { id: ajzyss4j2rncaixhy6hh3eoyf, name: "No difference", color: gray }, { id: euu2ow9gj7p79e2cagwczpbd7, name: "Nobody knows", color: yellow }] }
+  - { id: 8zngm48iv0h2x0x8wo4ic33i6, name: "When", type: selection, options: [{ id: 4lihf8yrrljowx2xxudna0z1w, name: "Now", color: blue }, { id: 2t1rjo2zs4ro01xgjlra6a7lg, name: "Later", color: purple }] }
   - { id: 3foe01x2zdfttg4e3pn713ab1, name: "Who measured it", type: text }
 views:
   - { id: 4n5cgqutduyc8suoqeepb3yzl, name: "All" }

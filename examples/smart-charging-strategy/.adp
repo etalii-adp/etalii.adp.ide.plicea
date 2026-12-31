@@ -18,4 +18,4 @@ canvas:
   - { from: 4f4byw3ey4uzrishggmq6nnmq, to: 9xgxi65tj4jo94uzeyuagh4yv }
   - { from: 9xgxi65tj4jo94uzeyuagh4yv, to: dzgpchpr2j0ay09ajnvjxge9m }
   - { from: 0im5gyddv6wyd9d85j728yhei, to: 9xgxi65tj4jo94uzeyuagh4yv }
-  - { note: 2eajze1rbefilutjb99bnifz4, by: "Priya Nair", at: "2026-11-29T14:10:00.000Z", colour: yellow, box: { x: 290, y: -160, width: 270, height: 130 }, text: "**From thinking to doing**\nExplore what could be done, decide what will be done, and plan it.\nEach tool *leads to* the ones it builds on." }
+  - { note: 2eajze1rbefilutjb99bnifz4, by: "Priya Nair", at: "2026-11-29T14:10:00.000Z", color: yellow, box: { x: 290, y: -160, width: 270, height: 130 }, text: "**From thinking to doing**\nExplore what could be done, decide what will be done, and plan it.\nEach tool *leads to* the ones it builds on." }

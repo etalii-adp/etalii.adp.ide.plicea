@@ -86,7 +86,7 @@ export const viewWith = ({
       notes: true,
       follow: followElements,
       offers: [
-        { title: 'Dependency graph', entries: [{ id: 'node', label: 'Node', icon: 'depgraph', colour: 'teal' }] },
+        { title: 'Dependency graph', entries: [{ id: 'node', label: 'Node', icon: 'depgraph', color: 'teal' }] },
       ],
       ways: WAYS,
       /* several can be selected: everything by Select All, and Delete takes what is selected away */
@@ -317,4 +317,4 @@ export const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 export const stateOf = (state: string | undefined): DependencyState =>
   state !== undefined && Object.hasOwn(STATES, state) ? (state as DependencyState) : 'todo';
 
-export const colorOf = (state: string | undefined): string => `var(--${STATES[stateOf(state)].colour})`;
+export const colorOf = (state: string | undefined): string => `var(--${STATES[stateOf(state)].color})`;

@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['music-engraving'],
   label: 'Music engraving designer',
   icon: 'music',
-  colour: 'purple',
+  color: 'purple',
   stored: '.ly',
   /* a file a score includes is LilyPond too, and opens in the same tool */
   also: ['.ily'],

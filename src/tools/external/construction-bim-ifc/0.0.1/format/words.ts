@@ -30,12 +30,12 @@ const hex = (share: number): string =>
   Math.round(Math.max(0, Math.min(1, share)) * 255)
     .toString(16)
     .padStart(2, '0');
-export const colorSaid = ({ colour }: Look): string => `#${colour.map(hex).join('')}`;
+export const colorSaid = ({ color }: Look): string => `#${color.map(hex).join('')}`;
 /** The color of #rrggbb; nothing for anything else. */
 export function colorRead(said: string, clear = 0): Look | undefined {
   const found = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(said.trim());
   const part = (at: number): number => Math.round((Number.parseInt(found?.[at] ?? '0', 16) / 255) * 1000) / 1000;
-  return found ? { colour: [part(1), part(2), part(3)], clear } : undefined;
+  return found ? { color: [part(1), part(2), part(3)], clear } : undefined;
 }
 
 /** The types a model has that its elements can be of. */

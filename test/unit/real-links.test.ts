@@ -67,7 +67,7 @@ const PART = adp(
   [
     'place: wnot0000, x: 10, y: 20',
     'from: wnot0000, to: winn0000',
-    'note: n1, by: "Priya Nair", at: "2026-11-30T09:00:00.000Z", colour: yellow, box: { x: 1, y: 2, width: 30, height: 40 }, text: "Of the part"',
+    'note: n1, by: "Priya Nair", at: "2026-11-30T09:00:00.000Z", color: yellow, box: { x: 1, y: 2, width: 30, height: 40 }, text: "Of the part"',
   ],
 );
 const FILES: Record<string, string> = {
@@ -289,11 +289,7 @@ test("every write under a link that follows a branch is refused as read-only, an
       from,
       'saving a document',
     );
-    await no(
-      call(Levels.method.addNote, { projectId, itemId: link, text: 'A note', colour: 'yellow' }),
-      from,
-      'a note',
-    );
+    await no(call(Levels.method.addNote, { projectId, itemId: link, text: 'A note', color: 'yellow' }), from, 'a note');
     await no(
       call(Solution.method.link, {
         projectId,

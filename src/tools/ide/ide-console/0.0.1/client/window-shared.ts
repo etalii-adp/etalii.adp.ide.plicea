@@ -25,18 +25,18 @@ export interface Shows extends Does {
 export function stateSaid({ state, code }: Pick<Output, 'state' | 'code'>): {
   readonly words: string;
   readonly icon: string;
-  readonly colour: string;
+  readonly color: string;
 } {
   switch (state) {
     case 'running':
-      return { words: 'Running', icon: 'play', colour: 'c-green' };
+      return { words: 'Running', icon: 'play', color: 'c-green' };
     case 'stopped':
-      return { words: 'Stopped', icon: 'stop', colour: '' };
+      return { words: 'Stopped', icon: 'stop', color: '' };
     case 'refused':
-      return { words: 'Could not run', icon: 'error', colour: 'c-red' };
+      return { words: 'Could not run', icon: 'error', color: 'c-red' };
     case 'ended':
       return code === undefined || code === 0
-        ? { words: code === undefined ? 'Ended' : 'Ended with exit code 0', icon: 'check', colour: 'c-green' }
-        : { words: `Ended with exit code ${code}`, icon: 'error', colour: 'c-red' };
+        ? { words: code === undefined ? 'Ended' : 'Ended with exit code 0', icon: 'check', color: 'c-green' }
+        : { words: `Ended with exit code ${code}`, icon: 'error', color: 'c-red' };
   }
 }

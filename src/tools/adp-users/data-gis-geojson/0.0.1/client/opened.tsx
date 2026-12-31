@@ -30,7 +30,7 @@ import { useGeoData } from './view-shared';
 export const GeoData = (
   props: Shown<GeoDocument> & {
     host: ToolHost;
-    colour: string;
+    color: string;
     add: () => void;
     showMap: () => void;
     base: BaseLayer;
@@ -53,7 +53,7 @@ export const GeoData = (
     change,
     way,
     choose,
-    colour,
+    color,
     add,
     base,
     chooseBase,
@@ -108,7 +108,7 @@ export const GeoData = (
                   }}
                 >
                   <td class="ttl">
-                    <span class={'sq c-' + colour}></span>
+                    <span class={'sq c-' + color}></span>
                     <ItemLabel host={host} item={item} linkKey={String(feature.id)} name={nameOf(feature)} />
                   </td>
                   <td>{GEOMETRY[feature.geometry.type]}</td>
@@ -153,7 +153,7 @@ export const GeoData = (
             layers={[
               {
                 key: 'f',
-                colour,
+                color,
                 labels: true,
                 features: doc.features,
                 item: feature => String(feature.id),

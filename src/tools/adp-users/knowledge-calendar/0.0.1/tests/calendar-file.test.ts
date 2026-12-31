@@ -61,7 +61,7 @@ test('what a person wrote by hand is read, and stays as they wrote it but where 
   assert.equal(doc.intro, 'Who is where.');
   const [early, leave] = [nth(doc.entries, 0), nth(doc.entries, 1)];
   assert.equal(early.start, '2027-01-04 06:00');
-  assert.equal(early.colour, 'blue');
+  assert.equal(early.color, 'blue');
   assert.deepEqual(early.extra, { room: '2.14' });
   assert.equal(early.text, 'Bring the `keys`.\n\n### Handover\n\n## not a heading');
   assert.deepEqual([leave.start, leave.end], ['2027-01-05', '2027-01-05']);

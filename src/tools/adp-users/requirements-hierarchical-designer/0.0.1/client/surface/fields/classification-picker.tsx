@@ -17,7 +17,7 @@ export function ClassificationPicker(props: ClassificationPickerProps): VNode | 
   const { operations, params, words, value, member, open, setOpen, editorAt, setEditorAt, ref } =
     useClassificationPicker(props);
   if (!canEdit) {
-    return value === undefined ? null : <OptionTag label={value} color={member?.colour ?? 'default'} />;
+    return value === undefined ? null : <OptionTag label={value} color={member?.color ?? 'default'} />;
   }
 
   const set = (name: string) => {
@@ -56,7 +56,7 @@ export function ClassificationPicker(props: ClassificationPickerProps): VNode | 
             {words.value}
           </>
         ) : (
-          <OptionTag label={value} color={member?.colour ?? 'default'} />
+          <OptionTag label={value} color={member?.color ?? 'default'} />
         )}
       </span>
       {open && (

@@ -2,8 +2,8 @@
 id: bmkk7xqh9wo19yoev5kkzxn2g
 name: "Tests"
 kind: adp/structure-group@0.0.1
-accepts: [adp/code-net-project, adp/structure-group]
-tools: [adp/code-net-tests-xunit]
+accepts: [adp/code-dotnet-project, adp/structure-group]
+tools: [adp/code-dotnet-tests-xunit]
 children:
   - { id: a5cmb1c0u1rcviysuobjhbyy3, folder: Atlas.ConsoleClient.Tests }
 canvas:

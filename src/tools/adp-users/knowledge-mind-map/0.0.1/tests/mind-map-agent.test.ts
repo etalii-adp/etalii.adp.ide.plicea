@@ -37,11 +37,11 @@ test('the agent reads a map as an outline, and adds nodes under any node, each w
   assert.match(described, /Central topic: "Launch" \(id topic\)/);
   assert.match(described, /\n- "How" \(id how\)\n {2}- "Risks" \(id risk\)\n {4}- "Cost"\n- "Who"$/);
   const before = structuredClone(START);
-  const added = run(before, 'add_node', { parent: 'how', text: 'Plan', position: 0, colour: 'teal', note: 'First' });
+  const added = run(before, 'add_node', { parent: 'how', text: 'Plan', position: 0, color: 'teal', note: 'First' });
   assert.deepEqual(before, START, 'the document it was given stays as it was');
   const doc = present(added.document, 'added.document');
   assert.deepEqual(texts(doc, 'r.1'), ['Plan', 'Risks']);
-  assert.equal(present(nodeAt(doc, 'r.1.0'), "nodeAt(doc, 'r.1.0')").colour, 'teal');
+  assert.equal(present(nodeAt(doc, 'r.1.0'), "nodeAt(doc, 'r.1.0')").color, 'teal');
   assert.equal(present(nodeAt(doc, 'r.1.0'), "nodeAt(doc, 'r.1.0')").note, 'First');
   assert.ok(ids(doc.root), 'every node it answers has an id');
   assert.equal(
@@ -89,7 +89,7 @@ test('what cannot be done is said, and nothing is changed', () => {
     /No node says "Nowhere"\. The nodes are:/,
   );
   assert.throws(() => run(START, 'add_node', { parent: 'why', text: ' ' }), /text is a text that is not empty/);
-  assert.throws(() => run(START, 'change_node', { node: 'why', colour: 'pink' }), /color is one of/);
+  assert.throws(() => run(START, 'change_node', { node: 'why', color: 'pink' }), /color is one of/);
   assert.throws(() => run(START, 'change_node', { node: 'Who', folded: true }), /no branches to fold/);
   assert.throws(() => run(START, 'remove_node', { node: 'topic' }), /central topic stays/);
   const twice = structuredClone(START);
@@ -98,15 +98,15 @@ test('what cannot be done is said, and nothing is changed', () => {
 });
 
 test('the agent changes, folds and takes away a node', () => {
-  const changed = run(START, 'change_node', { node: 'how', text: 'Approach', folded: true, colour: '#AABBCC' });
+  const changed = run(START, 'change_node', { node: 'how', text: 'Approach', folded: true, color: '#AABBCC' });
   const doc = present(changed.document, 'changed.document');
   assert.deepEqual(
     {
       text: present(nodeAt(doc, 'r.1'), "nodeAt(doc, 'r.1')").text,
       folded: present(nodeAt(doc, 'r.1'), "nodeAt(doc, 'r.1')").folded,
-      colour: present(nodeAt(doc, 'r.1'), "nodeAt(doc, 'r.1')").colour,
+      color: present(nodeAt(doc, 'r.1'), "nodeAt(doc, 'r.1')").color,
     },
-    { text: 'Approach', folded: true, colour: '#aabbcc' },
+    { text: 'Approach', folded: true, color: '#aabbcc' },
   );
   assert.equal(changed.said, 'Changed "How": it says "Approach", colored #aabbcc, folded.');
   const removed = run(doc, 'remove_node', { node: 'Approach' });
@@ -122,8 +122,8 @@ test('the agent imports a whole outline as one change, each node under its paren
     nodes: [
       { text: 'Plan', key: 'plan' },
       { text: 'Week 1', parent: 'plan', note: 'Kick-off' },
-      { text: 'Week 2', parent: 'plan', colour: 'green' },
-      { text: 'Bad color', colour: 'sparkly' },
+      { text: 'Week 2', parent: 'plan', color: 'green' },
+      { text: 'Bad color', color: 'sparkly' },
       { text: 'Lost', parent: 'nowhere' },
       { text: 'Team', parent: 'Launch' },
     ],
@@ -139,7 +139,7 @@ test('the agent imports a whole outline as one change, each node under its paren
     "present(how.children, 'how.children').find(one => one.tex...",
   );
   assert.deepEqual(
-    present(plan.children, 'plan.children').map(one => [one.text, one.note, one.colour]),
+    present(plan.children, 'plan.children').map(one => [one.text, one.note, one.color]),
     [
       ['Week 1', 'Kick-off', undefined],
       ['Week 2', undefined, 'green'],

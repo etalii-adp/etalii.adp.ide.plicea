@@ -20,7 +20,7 @@ export interface TableOption {
   id: string;
   name: string;
   /* default where it has none */
-  colour?: string;
+  color?: string;
 }
 export interface TableProperty {
   id: string;

@@ -1,7 +1,7 @@
 /* The first layer: the white cross with white up, and then the white corners with white down. */
 import { leading, nth } from '../../../../../../core/platform/present';
 import { type Cube, goesTo, turned } from '../cube';
-import { CORNERS, COLOURS, EDGES, fits, heldWith, pieceAt, pieceSaid, whereIs } from '../pieces';
+import { CORNERS, COLORS, EDGES, fits, heldWith, pieceAt, pieceSaid, whereIs } from '../pieces';
 import { FACES } from '../turns';
 import { does, hold, set, type Walk } from './walk';
 
@@ -88,7 +88,7 @@ export function whiteCross(walk: Walk): void {
       stage: 0,
       title: capital(pieceSaid(piece)),
       seen: edgeSeen(cube, piece),
-      why: `${there ? `It goes to its place above the ${COLOURS[side]} middle, and the ${there === 1 ? 'edge that is there already comes back to its own' : 'edges that are there already come back to theirs'}.` : `White has to look up, and ${COLOURS[side]} has to meet the ${COLOURS[side]} middle.`} There is no fixed algorithm for the cross: look where the edge is, and where it has to go.`,
+      why: `${there ? `It goes to its place above the ${COLORS[side]} middle, and the ${there === 1 ? 'edge that is there already comes back to its own' : 'edges that are there already come back to theirs'}.` : `White has to look up, and ${COLORS[side]} has to meet the ${COLORS[side]} middle.`} There is no fixed algorithm for the cross: look where the edge is, and where it has to go.`,
       parts: [
         { what: 'hold', turns: holding },
         { what: 'does', turns },

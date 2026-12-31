@@ -36,11 +36,11 @@ export function TagField(props: TagFieldProps): VNode {
             }}
           >
             {values.map(value => (
-              <OptionTag key={value} label={value} color={optionOf(value)?.colour ?? 'default'} />
+              <OptionTag key={value} label={value} color={optionOf(value)?.color ?? 'default'} />
             ))}
           </span>
         ) : (
-          values.map(value => <OptionTag key={value} label={value} color={optionOf(value)?.colour ?? 'default'} />)
+          values.map(value => <OptionTag key={value} label={value} color={optionOf(value)?.color ?? 'default'} />)
         ))}
       {open && (
         <div
@@ -57,7 +57,7 @@ export function TagField(props: TagFieldProps): VNode {
             <div class="hs-tag-chosen">
               {values.map(value => (
                 <span key={value} class="hs-tag-chosen-value">
-                  <OptionTag label={value} color={optionOf(value)?.colour ?? 'default'} />
+                  <OptionTag label={value} color={optionOf(value)?.color ?? 'default'} />
                   <button
                     type="button"
                     class="mdi mdi-close hs-tag-remove"

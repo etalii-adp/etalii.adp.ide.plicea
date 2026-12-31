@@ -12,7 +12,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   add_type: {
     title: 'Add a node type to a knowledge graph',
     effect: { does: 'adds' },
-    examples: [{ name: 'Person', colour: 'blue', properties: ['role'] }],
+    examples: [{ name: 'Person', color: 'blue', properties: ['role'] }],
   },
   change_type: { title: 'Change a node type of a knowledge graph', effect: { does: 'changes' } },
   remove_type: { title: 'Remove a node type from a knowledge graph', effect: { does: 'removes' } },

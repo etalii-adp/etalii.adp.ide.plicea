@@ -3,9 +3,9 @@ name: "What is known"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 67iv0qsa29816ath8h3hvtluc, name: "What is known", type: text, title: true }
-  - { id: 2sc1j231iy9s6zpi11uhrv0d2, name: "Reason", type: selection, options: [{ id: 8td769cjkdw41rnqnql893sqo, name: "The tracks", colour: red }, { id: 4glq3a2vs3jxaabr4bmmt83il, name: "The traffic", colour: orange }, { id: egeoinbucz9nybfozs23gn8m6, name: "The building sites", colour: yellow }, { id: 7ixiqd1ikxa7rnb1xs4wvc7bv, name: "The way out", colour: green }] }
+  - { id: 2sc1j231iy9s6zpi11uhrv0d2, name: "Reason", type: selection, options: [{ id: 8td769cjkdw41rnqnql893sqo, name: "The tracks", color: red }, { id: 4glq3a2vs3jxaabr4bmmt83il, name: "The traffic", color: orange }, { id: egeoinbucz9nybfozs23gn8m6, name: "The building sites", color: yellow }, { id: 7ixiqd1ikxa7rnb1xs4wvc7bv, name: "The way out", color: green }] }
   - { id: es3kn5zvfm93zujq4itu5ur78, name: "How much", type: text }
-  - { id: 2yqmlf0kz28p0y801l7gitqid, name: "How we know", type: selection, options: [{ id: 05jayqsqz3owylckq9t3iqcs0, name: "Read", colour: green }, { id: 0tl2l5mzs9dg5w1hue0vn9hlz, name: "Search result", colour: yellow }, { id: 9yco8fjmftwlthha5rnsvi9ki, name: "Our count", colour: blue }] }
+  - { id: 2yqmlf0kz28p0y801l7gitqid, name: "How we know", type: selection, options: [{ id: 05jayqsqz3owylckq9t3iqcs0, name: "Read", color: green }, { id: 0tl2l5mzs9dg5w1hue0vn9hlz, name: "Search result", color: yellow }, { id: 9yco8fjmftwlthha5rnsvi9ki, name: "Our count", color: blue }] }
   - { id: 04ywmmke68abgwsvbrekh9yzo, name: "URL", type: text }
 views:
   - { id: am85p79j2gxtnnva2jeo4h3xs, name: "All", columns: [{ property: 67iv0qsa29816ath8h3hvtluc, width: 560 }, { property: 2sc1j231iy9s6zpi11uhrv0d2, width: 190 }, { property: es3kn5zvfm93zujq4itu5ur78, width: 420 }, { property: 2yqmlf0kz28p0y801l7gitqid, width: 170 }, { property: 04ywmmke68abgwsvbrekh9yzo, width: 620 }] }

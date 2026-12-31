@@ -23,7 +23,7 @@ import { named } from '../tool';
 import { settingsSchemas } from './support';
 
 const TIMELINE = 'id: 254ll6xynbjob57rdy600pnw4\nname: "Plan"\nkind: adp/knowledge-timeline@0.0.1\nfile: plan.tml\n';
-const WRONG = `${TIMELINE.replace('plan.tml', 'plan.txt')}colourful: true\n`;
+const WRONG = `${TIMELINE.replace('plan.tml', 'plan.txt')}colorful: true\n`;
 
 let root = '';
 before(async () => {
@@ -74,7 +74,7 @@ test('an .adp that is shown is told to Problems as it is typed', async () => {
       ['error', 5],
     ],
   );
-  assert.match(found[1]?.message ?? '', /colourful/);
+  assert.match(found[1]?.message ?? '', /colorful/);
   await call('typed', { file: 'shown.adp', text: TIMELINE, version: 2 }, host);
   await until(() => !to.found.get('ADP settings')?.get('shown.adp'), 'the findings to go');
   await call('closed', { file: 'shown.adp' }, host);
@@ -93,7 +93,7 @@ test('the agent is answered what is wrong in a file nobody has open', async () =
   );
   const text = foundSaid(found);
   assert.match(text, /^plans\/plan\.adp:4:\d+: error: /);
-  assert.match(text, /colourful/);
+  assert.match(text, /colorful/);
   /* a file with nothing wrong, and what was found under a folder before */
   assert.deepEqual((await call<Found>('findings', { path: 'plans/fine.adp' }, host)).marks, []);
   assert.equal((await call<Found>('findings', { path: 'plans' }, host)).marks.length, 2);

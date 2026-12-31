@@ -3,10 +3,10 @@ name: "Who can live with what"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 00ea8s3kw2bij60w0ywd0w8dh, name: "Name", type: text, title: true }
-  - { id: 82a7ymbd4lln26h0kbyagy108, name: "Mila", type: selection, options: [{ id: 24w0v7ngevdjgz6c9pzqqqz7b, name: "Better", colour: green }, { id: cpzd6ijqpzkbcd9ok7wyvp69u, name: "The same", colour: gray }, { id: 9auzsdvaidjxdzcd3eain15vc, name: "Worse", colour: red }] }
-  - { id: axbnric9tnyutt10bki3xrvue, name: "Ruth", type: selection, options: [{ id: 8aikxoavh2q6veu5dfnuacmbq, name: "Better", colour: green }, { id: 1hqwjev86rnp0p7ndxl9ze13m, name: "The same", colour: gray }, { id: 39fi6tyjvjd7hyxab2an62q2u, name: "Worse", colour: red }] }
-  - { id: d05mzf1y7q084dwrcaj9xzmti, name: "Daan", type: selection, options: [{ id: 0b8ig8trpvsvfvht5jop5tguw, name: "Better", colour: green }, { id: 46tvxaj7hep7nl27l3di2qcw7, name: "The same", colour: gray }, { id: 1uw1mypwd2l1izf9ims621h07, name: "Worse", colour: red }] }
-  - { id: brgdwf2o7dipf4s1zfq1t0zie, name: "Sam", type: selection, options: [{ id: 5o49j3rx72jyr4iqcoru1eqfz, name: "Better", colour: green }, { id: 9cs50y54lyp7xpe2prrl7dqud, name: "The same", colour: gray }, { id: 38gt1l918ouyc3gl750v4fum7, name: "Worse", colour: red }] }
+  - { id: 82a7ymbd4lln26h0kbyagy108, name: "Mila", type: selection, options: [{ id: 24w0v7ngevdjgz6c9pzqqqz7b, name: "Better", color: green }, { id: cpzd6ijqpzkbcd9ok7wyvp69u, name: "The same", color: gray }, { id: 9auzsdvaidjxdzcd3eain15vc, name: "Worse", color: red }] }
+  - { id: axbnric9tnyutt10bki3xrvue, name: "Ruth", type: selection, options: [{ id: 8aikxoavh2q6veu5dfnuacmbq, name: "Better", color: green }, { id: 1hqwjev86rnp0p7ndxl9ze13m, name: "The same", color: gray }, { id: 39fi6tyjvjd7hyxab2an62q2u, name: "Worse", color: red }] }
+  - { id: d05mzf1y7q084dwrcaj9xzmti, name: "Daan", type: selection, options: [{ id: 0b8ig8trpvsvfvht5jop5tguw, name: "Better", color: green }, { id: 46tvxaj7hep7nl27l3di2qcw7, name: "The same", color: gray }, { id: 1uw1mypwd2l1izf9ims621h07, name: "Worse", color: red }] }
+  - { id: brgdwf2o7dipf4s1zfq1t0zie, name: "Sam", type: selection, options: [{ id: 5o49j3rx72jyr4iqcoru1eqfz, name: "Better", color: green }, { id: 9cs50y54lyp7xpe2prrl7dqud, name: "The same", color: gray }, { id: 38gt1l918ouyc3gl750v4fum7, name: "Worse", color: red }] }
 views:
   - { id: 3ssboliebjlx6trsprqzv292m, name: "All", columns: [{ property: 00ea8s3kw2bij60w0ywd0w8dh, width: 370 }, { property: 82a7ymbd4lln26h0kbyagy108, width: 125 }, { property: axbnric9tnyutt10bki3xrvue, width: 125 }, { property: d05mzf1y7q084dwrcaj9xzmti, width: 125 }, { property: brgdwf2o7dipf4s1zfq1t0zie, width: 125 }] }
 rows:

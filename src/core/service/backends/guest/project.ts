@@ -42,7 +42,7 @@ export interface Held {
   /* its kind, by name */
   kind: string;
   icon?: string;
-  colour?: string;
+  color?: string;
   /* the tools that were added to it, by their types without a version */
   tools?: readonly string[];
 }
@@ -71,7 +71,7 @@ function linesOf(canvas: CanvasDocument, here: ReadonlySet<string>): CanvasLine[
       ...(note.of ? { of: note.of } : {}),
       by: note.author,
       at: note.addedAt,
-      colour: note.colour,
+      color: note.color,
       box: { x: note.x, y: note.y, width: note.width, height: note.height },
       text: note.text,
     })),
@@ -201,7 +201,7 @@ export class GuestProject {
         name: one.name,
         kind: one.kind,
         ...(one.icon ? { icon: one.icon } : {}),
-        ...(one.colour ? { colour: one.colour } : {}),
+        ...(one.color ? { color: one.color } : {}),
         ...(one.tools?.length ? { tools: one.tools } : {}),
         document: starterOf(one.kind, one.name) ?? '',
         canvas: this.canvases.get(one.id) ?? [],
@@ -240,7 +240,7 @@ export class GuestProject {
       }
       /* a file of an item: what an .adp of its own says of the item, which is nothing for any other file */
       const one = this.item(itemAt.get(path) ?? '');
-      const says = one && path.endsWith(SETTINGS_FILE) ? JSON.stringify([one.name, one.icon, one.colour]) : '';
+      const says = one && path.endsWith(SETTINGS_FILE) ? JSON.stringify([one.name, one.icon, one.color]) : '';
       if (was === undefined) {
         changes.push([path, text]);
       } else if (was !== says && one) {
@@ -248,7 +248,7 @@ export class GuestProject {
         const kind = present(KINDS.get(one.kind), 'KINDS.get(one.kind)').type;
         changes.push([
           path,
-          stampDocument(now ?? text, { id: one.id, name: one.name, kind, icon: one.icon, colour: one.colour }),
+          stampDocument(now ?? text, { id: one.id, name: one.name, kind, icon: one.icon, color: one.color }),
         ]);
         this.versions.delete(one.id);
       }
@@ -375,7 +375,7 @@ export class GuestProject {
           y: note.box.y,
           width: note.box.width,
           height: note.box.height,
-          colour: note.colour,
+          color: note.color,
           text: note.text,
           author: note.by,
           addedAt: note.at,

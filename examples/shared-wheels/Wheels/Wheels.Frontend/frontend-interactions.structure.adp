@@ -1,6 +1,6 @@
 id: ch891h12y9fmpbu5iidp42qdy
 name: "Frontend interactions"
-kind: adp/code-net-project-structure@0.0.1
+kind: adp/code-dotnet-project-structure@0.0.1
 elements:
   - { id: e2ym6fpal3u4f10fpicbaj1jo, x: 400, y: 40, is: type, type: Wheels.Frontend.BookingForm, form: class, file: BookingForm.cs, width: 200, height: 77 }
   - { id: el46l9op49clmtizm6na9ujdy, x: 400, y: 360, is: type, type: Wheels.Frontend.IShelf, form: interface, file: IShelf.cs, width: 200, height: 77 }

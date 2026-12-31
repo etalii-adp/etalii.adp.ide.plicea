@@ -137,8 +137,8 @@ const BimView = (props: BimShown): VNode => {
                   shown.rowMenu(row, event);
                 }}
               >
-                {row.colour ? (
-                  <i class="bim-swatch" style={`background:${row.colour}`} />
+                {row.color ? (
+                  <i class="bim-swatch" style={`background:${row.color}`} />
                 ) : hasDrawing(row.icon) ? (
                   drawn(row.icon)
                 ) : (
@@ -150,7 +150,7 @@ const BimView = (props: BimShown): VNode => {
                   <span
                     key={who.name}
                     class="bim-who"
-                    style={`background:${who.colour}`}
+                    style={`background:${who.color}`}
                     title={`Selected by ${who.name}`}
                   />
                 ))}

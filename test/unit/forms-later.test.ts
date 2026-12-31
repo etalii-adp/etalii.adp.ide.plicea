@@ -31,7 +31,11 @@ test('a form and a reader come the first time a document of their kind is read',
   for (const one of withReads) {
     assert.equal(one.name in PAGE_READS, false, `${one.name} reads at once`);
   }
-  const type = withForm.find(one => one.type !== UNNAMED)?.type ?? nth(withForm, 0).type;
+  /* one whose own document does not hold a name, which an .adp says of itself: a file with an ending of its own, as
+     the Tool builder's, is never written with what an .adp says */
+  const type =
+    withForm.find(one => one.type !== UNNAMED && !Object.keys(one.form?.empty() ?? {}).includes('name'))?.type ??
+    nth(withForm, 0).type;
   const brings = present(
     withForm.find(one => one.type === type),
     'withForm.find(one => one.type === type)',

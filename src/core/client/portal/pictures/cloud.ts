@@ -81,7 +81,7 @@ const known = (c: CloudColors): boolean =>
 export function makeCloud(
   canvas: HTMLCanvasElement,
   pictures: Stroke[][],
-  colours: () => CloudColors,
+  colors: () => CloudColors,
   /* how long a picture stays in front before the cloud turns by itself, in milliseconds */
   hold = 3200,
   /* how many points: fewer for a small cloud, whose points would otherwise run together */
@@ -107,7 +107,7 @@ export function makeCloud(
   let held = 0;
   let last = 0;
   const auto = !still;
-  let col = colours();
+  let col = colors();
   let styled = known(col);
   let asked = 0;
   let stopped = false;
@@ -170,7 +170,7 @@ export function makeCloud(
   }
   /* asks for the colors again, and takes them when the style sheet gave them */
   function look(): void {
-    const c = colours();
+    const c = colors();
     if (!known(c)) {
       return;
     }

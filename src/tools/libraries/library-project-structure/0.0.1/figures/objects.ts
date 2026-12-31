@@ -36,7 +36,7 @@ const PLACE = ['x', 'y', 'width', 'height'] as const;
 const MEMBERS: Readonly<Record<string, readonly string[]>> = {
   type: ['is', ...PLACE, 'type', 'form', 'file', 'figure'],
   figure: ['is', ...PLACE, 'figure', 'label'],
-  note: ['is', ...PLACE, 'text', 'of', 'colour', 'author', 'addedAt'],
+  note: ['is', ...PLACE, 'text', 'of', 'color', 'author', 'addedAt'],
   relation: ['from', 'to', 'fromAnchor', 'toAnchor', 'label'],
 };
 const OPTIONAL: Readonly<Record<string, readonly string[]>> = {

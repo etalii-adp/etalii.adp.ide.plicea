@@ -34,7 +34,7 @@ const SCHEMA = JSON.stringify({
   additionalProperties: false,
 });
 const GOOD = '# yaml-language-server: $schema=./meter.schema.json\nname: Hall\nphase: L2\n';
-const WRONG = '# yaml-language-server: $schema=./meter.schema.json\nname: Hall\nphase: L9\ncolour: red\n';
+const WRONG = '# yaml-language-server: $schema=./meter.schema.json\nname: Hall\nphase: L9\ncolor: red\n';
 const BROKEN = 'name: Hall\n  phase: [L2\n';
 const SOURCE = 'YAML';
 
@@ -95,7 +95,7 @@ test('a file that is shown is told to Problems as it is typed, held to the schem
     found.map(one => [one.severity, one.line]),
     [3, 4].map(line => ['error', line]),
   );
-  assert.match(found[1]?.message ?? '', /colour/);
+  assert.match(found[1]?.message ?? '', /color/);
   await call('typed', { file: 'shown.yaml', text: GOOD, version: 2 }, host);
   await until(() => !to.found.get(SOURCE)?.get('shown.yaml'), 'the findings to go');
   /* a text whose form is broken is told too, whatever it names */

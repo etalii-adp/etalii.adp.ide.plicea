@@ -117,7 +117,7 @@ export {
   type ChartLine,
   type ChartPoint,
   type ChartRange,
-  colourAt,
+  colorAt,
   type LegendPlace,
   PALETTE,
   partsIn,

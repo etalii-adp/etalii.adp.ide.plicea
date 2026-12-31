@@ -121,7 +121,7 @@ function boxOf(
   return box;
 }
 /* how a line is drawn: its size, its stroke type and its color, where they are not the default */
-function lookOf(found: Keys, what: string): { size?: number; dash?: ScribblesStroke['dash']; colour?: string } {
+function lookOf(found: Keys, what: string): { size?: number; dash?: ScribblesStroke['dash']; color?: string } {
   const look: ReturnType<typeof lookOf> = {};
   if (found.has('size')) {
     const size = within(found.get('size'), `${what}, size`, SIZE_RANGE);
@@ -135,10 +135,10 @@ function lookOf(found: Keys, what: string): { size?: number; dash?: ScribblesStr
       look.dash = dash;
     }
   }
-  if (found.has('colour')) {
-    const colour = colorOf(found.get('colour'), `${what}, colour`);
-    if (colour !== DEFAULTS.colour) {
-      look.colour = colour;
+  if (found.has('color')) {
+    const color = colorOf(found.get('color'), `${what}, color`);
+    if (color !== DEFAULTS.color) {
+      look.color = color;
     }
   }
   return look;
@@ -152,7 +152,7 @@ function wordsOf(found: Keys, what: string, own: boolean): ScribblesWords {
       fail(`${what}, text is empty; an object without a text has no text.`);
     }
   } else {
-    const without = [...WORDS, 'textColour'].find(key => found.has(key));
+    const without = [...WORDS, 'textColor'].find(key => found.has(key));
     if (without) {
       fail(`${what} has ${without} and no text.`);
     }
@@ -185,10 +185,10 @@ function wordsOf(found: Keys, what: string, own: boolean): ScribblesWords {
       words.align = align;
     }
   }
-  if (own && found.has('textColour')) {
-    const colour = colorOf(found.get('textColour'), `${what}, textColour`);
-    if (colour !== DEFAULTS.colour) {
-      words.textColour = colour;
+  if (own && found.has('textColor')) {
+    const color = colorOf(found.get('textColor'), `${what}, textColor`);
+    if (color !== DEFAULTS.color) {
+      words.textColor = color;
     }
   }
   return words;
@@ -340,10 +340,10 @@ export function objectOf(
       label.fill = fill;
     }
   }
-  if (all.has('colour')) {
-    const colour = colorOf(all.get('colour'), `${what}, colour`);
-    if (colour !== DEFAULTS.colour) {
-      label.colour = colour;
+  if (all.has('color')) {
+    const color = colorOf(all.get('color'), `${what}, color`);
+    if (color !== DEFAULTS.color) {
+      label.color = color;
     }
   }
   return label;

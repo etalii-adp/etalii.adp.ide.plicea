@@ -53,8 +53,8 @@ const PILLS = new Set(['a selection of the knowledge table']);
 const CHOICES = { short: 'HHHH', long: 'HHHH HHHH HHHH HHHH HHHH HHHH HHHH HHHH HHHH HHHH' };
 const OPTIONS = '<option>CHOICE</option><option>Two</option>';
 
-const luminance = colour => {
-  const [r, g, b] = colour
+const luminance = color => {
+  const [r, g, b] = color
     .match(/[\d.]+/g)
     .slice(0, 3)
     .map(part => Number(part) / 255)

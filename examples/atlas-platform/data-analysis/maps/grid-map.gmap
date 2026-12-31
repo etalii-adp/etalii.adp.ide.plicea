@@ -3,30 +3,30 @@
     {
       "name": "Outages",
       "data": "bk392i6wv1c0yp4c15q6vwsni",
-      "colour": "red"
+      "color": "red"
     },
     {
       "name": "Substations",
       "data": "d79k5hzbg3mep0wfm0wfib2hm",
-      "colour": "purple",
+      "color": "purple",
       "labels": true,
       "id": "0m1qtuoiwfsm64usxv89vj1g8"
     },
     {
       "name": "Transformers",
       "data": "69s69dtnwbotu752peq3eifcu",
-      "colour": "yellow"
+      "color": "yellow"
     },
     {
       "name": "Feeders",
       "data": "1q9mexdqsd7bgxj568vi6ahzw",
-      "colour": "orange",
+      "color": "orange",
       "id": "33jcdlwf0nn8y970f98vdn855"
     },
     {
       "name": "Regions",
       "data": "dkc8bpudxx4vwh9h9qbbo91ws",
-      "colour": "blue",
+      "color": "blue",
       "labels": true,
       "id": "8e2x4o4z8meq2x2t2694c2bcw"
     }

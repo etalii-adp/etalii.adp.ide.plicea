@@ -40,7 +40,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
           { x: 160, y: 119 },
         ],
         pen: 'marker',
-        colour: 'red',
+        color: 'red',
         size: 4,
       },
     ],

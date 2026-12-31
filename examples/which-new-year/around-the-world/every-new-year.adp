@@ -6,7 +6,7 @@ properties:
   - { id: 0kzj67zwu9ugvilmeycn3eui7, name: "Where", type: text }
   - { id: 0dl2x7cqsvm3w69zh33nrxne0, name: "In 2027", type: date }
   - { id: 1mh18lgtqahnb9gaxsvd2azww, name: "The year that begins", type: text }
-  - { id: 0iw8cf6iq7xuuocfg80uvrtjd, name: "Follows", type: selection, options: [{ id: 04rqg2y4s7w5wj8b5ulr9icq2, name: "The sun", colour: yellow }, { id: 0xbs4ckppe7gll03elm5xk7ba, name: "The moon", colour: blue }, { id: 0o3n66mv2z33brz0tjoe4ro8h, name: "Moon and sun", colour: purple }, { id: 00rq7jn7l6qm1gp1vvo0d70mo, name: "The stars", colour: teal }] }
+  - { id: 0iw8cf6iq7xuuocfg80uvrtjd, name: "Follows", type: selection, options: [{ id: 04rqg2y4s7w5wj8b5ulr9icq2, name: "The sun", color: yellow }, { id: 0xbs4ckppe7gll03elm5xk7ba, name: "The moon", color: blue }, { id: 0o3n66mv2z33brz0tjoe4ro8h, name: "Moon and sun", color: purple }, { id: 00rq7jn7l6qm1gp1vvo0d70mo, name: "The stars", color: teal }] }
   - { id: 070y15cdyq05w7cy91x1zrn8a, name: "How it is welcomed", type: text }
   - { id: 0jh36e6qer55qhq24xq8f4ixb, name: "URL", type: text }
 views:

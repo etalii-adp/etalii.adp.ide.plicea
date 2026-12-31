@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['usd-binary'],
   label: 'USD scene (binary)',
   icon: 'globe',
-  colour: 'teal',
+  color: 'teal',
   stored: '.usdz',
   /* a crate file by itself, and a .usd file, which is a crate file or text, are looked at the same way */
   also: ['.usdc', '.usd'],

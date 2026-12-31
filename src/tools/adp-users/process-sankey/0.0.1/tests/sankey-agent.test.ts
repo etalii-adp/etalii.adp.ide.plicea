@@ -45,8 +45,8 @@ test('every function says what it does, and the agent reads a diagram column by 
 test('the agent adds a node and a flow to it, and the diagram it was given stays', () => {
   const before = structuredClone(START);
   let doc = present(
-    run(before, 'add_node', { name: 'Rent', colour: 'blue', note: 'monthly' }).document,
-    "run(before, 'add_node', { name: 'Rent', colour: 'blue', no...",
+    run(before, 'add_node', { name: 'Rent', color: 'blue', note: 'monthly' }).document,
+    "run(before, 'add_node', { name: 'Rent', color: 'blue', no...",
   );
   assert.deepEqual(before, START);
   assert.deepEqual(
@@ -65,12 +65,12 @@ test('the agent adds a node and a flow to it, and the diagram it was given stays
   assert.throws(() => run(doc, 'add_flow', { from: 'Net income', to: 'Rent', value: 1 }));
   assert.throws(() => run(doc, 'add_flow', { from: 'Rent', to: 'Nobody', value: 1 }));
   assert.throws(() => run(doc, 'add_flow', { from: 'Tax', to: 'Rent', value: -1 }));
-  assert.throws(() => run(doc, 'add_node', { name: 'X', colour: 'mauve' }));
+  assert.throws(() => run(doc, 'add_node', { name: 'X', color: 'mauve' }));
 });
 
 test('the agent imports a whole diagram in one call, a flow naming a node of the list, of the diagram or a new one', () => {
   const done = run(START, 'import_flows', {
-    nodes: [{ name: 'Housing', key: 'h', colour: 'teal' }],
+    nodes: [{ name: 'Housing', key: 'h', color: 'teal' }],
     flows: [
       { from: 'Net income', to: 'h', value: 25 },
       { from: 'Net income', to: 'Food', value: 15 },
@@ -110,18 +110,18 @@ test('the agent changes, moves and takes away nodes and flows, and changes and a
     ['net', 'tax'],
   );
   doc = present(
-    run(doc, 'change_flow', { flow: 'f1', value: 22, step: 2, colour: 'red' }).document,
+    run(doc, 'change_flow', { flow: 'f1', value: 22, step: 2, color: 'red' }).document,
     "run(doc, 'change_flow', { flow: 'f1', value: 22, step: 2,...",
   );
   assert.deepEqual([nth(doc.flows, 0).value, nth(doc.flows, 0).step, nth(doc.flows, 0).color], [22, 2, 'red']);
   doc = present(
-    run(doc, 'change_flow', { from: 'Income', to: 'Net income', colour: '' }).document,
+    run(doc, 'change_flow', { from: 'Income', to: 'Net income', color: '' }).document,
     "run(doc, 'change_flow', { from: 'Income', to: 'Net income...",
   );
   assert.throws(() => run(doc, 'change_flow', { flow: 'f1', new_to: 'Net income' }));
   assert.throws(() => run(doc, 'change_flow', { flow: 'f1' }), /Say what to change/);
   doc = present(
-    run(doc, 'change_diagram', { format: '{value} EUR', flow_colour: 'source', thickness: 2 }).document,
+    run(doc, 'change_diagram', { format: '{value} EUR', flow_color: 'source', thickness: 2 }).document,
     "run(doc, 'change_diagram', { format: '{value} EUR', flow_...",
   );
   assert.deepEqual([doc.format, doc['flow-color'], doc.thickness], ['{value} EUR', 'source', 2]);

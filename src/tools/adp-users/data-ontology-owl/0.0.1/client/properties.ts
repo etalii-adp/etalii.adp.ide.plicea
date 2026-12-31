@@ -174,7 +174,7 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
   ];
   return {
     icon: 'graph',
-    colour: COLOR_OF[sort],
+    color: COLOR_OF[sort],
     title: shownName(ontology, value),
     subtitle: SORT_NAMES[sort][0],
     groups,

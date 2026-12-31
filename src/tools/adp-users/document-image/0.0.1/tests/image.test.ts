@@ -41,7 +41,7 @@ const PHOTO = 'examples/atlas-platform/documentation/substation-inspection.jpg';
 const found = async (start: Uint8Array): Promise<readonly Finding[]> =>
   (await checks({ text: '', document: undefined, start })) as readonly Finding[];
 const SIZE: Size = { width: 400, height: 300 };
-const box = (): Omit<Mark, 'id'> => ({ kind: 'box', x: 50, y: 40, width: 60, height: 20, colour: '#e5322d', line: 3 });
+const box = (): Omit<Mark, 'id'> => ({ kind: 'box', x: 50, y: 40, width: 60, height: 20, color: '#e5322d', line: 3 });
 
 /* a white sheet with a black corner, as a file of a format, as the tool is handed it */
 function sheet(format: ImageFormat, width = 200, height = 100): string {
@@ -87,10 +87,10 @@ test('the example is a picture and has no fault', async () => {
 test('four quarter turns, and mirroring twice, leave an image as it was, with what is cropped and drawn', () => {
   const start = untouched();
   addMark(start, { ...box(), angle: 30 });
-  addMark(start, { kind: 'arrow', colour: '#1f6feb', line: 3, ...arrowBetween({ x: 10, y: 20 }, { x: 110, y: 20 }) });
+  addMark(start, { kind: 'arrow', color: '#1f6feb', line: 3, ...arrowBetween({ x: 10, y: 20 }, { x: 110, y: 20 }) });
   addMark(start, {
     kind: 'pen',
-    colour: '#1f6feb',
+    color: '#1f6feb',
     line: 3,
     ...penThrough([
       { x: 5, y: 5 },
@@ -130,7 +130,7 @@ test('what is drawn stays on what it was drawn on when the picture turns', () =>
   assert.deepEqual(doc.crop, { x: 240, y: 0, width: 60, height: 100 });
   /* an arrow that points right points left once left and right are swapped */
   const pointed = untouched();
-  addMark(pointed, { kind: 'arrow', colour: '#1f6feb', line: 3, ...arrowBetween({ x: 0, y: 9 }, { x: 80, y: 9 }) });
+  addMark(pointed, { kind: 'arrow', color: '#1f6feb', line: 3, ...arrowBetween({ x: 0, y: 9 }, { x: 80, y: 9 }) });
   mirror(pointed, SIZE, false);
   assert.deepEqual([nth(pointed.marks, 0).x, nth(pointed.marks, 0).angle], [360, 180]);
 });
@@ -202,8 +202,8 @@ test('the agent draws into the picture, each refused alone', () => {
   const drew = run(file, 'draw_on_image', {
     drawings: [
       { kind: 'box', x: 40, y: 40, width: 30, height: 20, filled: true },
-      { kind: 'oval', x: 100, y: 40, width: 40, height: 40, colour: 'blue', line: 4 },
-      { kind: 'arrow', x: 10, y: 90, to_x: 60, to_y: 90, colour: 'green' },
+      { kind: 'oval', x: 100, y: 40, width: 40, height: 40, color: 'blue', line: 4 },
+      { kind: 'arrow', x: 10, y: 90, to_x: 60, to_y: 90, color: 'green' },
       { kind: 'text', x: 150, y: 10, text: 'Hôtel', size: 14 },
       {
         kind: 'pen',
@@ -214,7 +214,7 @@ test('the agent draws into the picture, each refused alone', () => {
       },
       { kind: 'text', x: 1, y: 1, text: '東京' },
       { kind: 'oval', x: 1 },
-      { kind: 'box', x: 1, y: 1, width: 5, height: 5, colour: 'reddish' },
+      { kind: 'box', x: 1, y: 1, width: 5, height: 5, color: 'reddish' },
     ],
   });
   assert.match(drew.said, /Drew 5/);

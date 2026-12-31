@@ -229,7 +229,7 @@ export const MapPlane = (props: {
                 return (
                   <g
                     key={is['data-el']}
-                    class={`${geometry.type === 'Polygon' ? 'gm-area' : 'gm-line'}${figure ? ' gm-figured' : ''}${layer.filled ? ' gm-filled' : ''} c-${layer.colour}${state}`}
+                    class={`${geometry.type === 'Polygon' ? 'gm-area' : 'gm-line'}${figure ? ' gm-figured' : ''}${layer.filled ? ' gm-filled' : ''} c-${layer.color}${state}`}
                   >
                     <path d={d} />
                     {figure}
@@ -251,7 +251,7 @@ export const MapPlane = (props: {
                 return named ? (
                   <span
                     key={is['data-el']}
-                    class={`gm-label ${geometry.type === 'Polygon' ? `gm-of-area c-${layer.colour}` : 'gm-of-line'}${state}`}
+                    class={`gm-label ${geometry.type === 'Polygon' ? `gm-of-area c-${layer.color}` : 'gm-of-line'}${state}`}
                     style={`left:${at.x.toFixed(1)}px;top:${at.y.toFixed(1)}px`}
                   >
                     {nameOf(feature)}
@@ -264,7 +264,7 @@ export const MapPlane = (props: {
               return (
                 <button
                   key={is['data-el']}
-                  class={`gm-point c-${layer.colour}${state}${feature.mark ? ' gm-marked' : ''}`}
+                  class={`gm-point c-${layer.color}${state}${feature.mark ? ' gm-marked' : ''}`}
                   style={`left:${at.x.toFixed(1)}px;top:${at.y.toFixed(1)}px`}
                   title={feature.mark?.said ? `${nameOf(feature)}: ${feature.mark.said}` : nameOf(feature)}
                   {...is}

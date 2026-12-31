@@ -99,7 +99,7 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
                   <span
                     key={who.name}
                     class="scene-who"
-                    style={`background:${who.colour}`}
+                    style={`background:${who.color}`}
                     title={`Selected by ${who.name}`}
                   />
                 ))}

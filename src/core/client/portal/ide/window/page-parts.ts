@@ -106,7 +106,7 @@ const reach: PageReach = {
   kinds: {
     of: KINDS,
     all: () => Object.values(pageStorage().catalogue.kinds),
-    colour: iconColor,
+    color: iconColor,
     word: tool => present(WORD[tool], 'WORD[tool]'),
   },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },

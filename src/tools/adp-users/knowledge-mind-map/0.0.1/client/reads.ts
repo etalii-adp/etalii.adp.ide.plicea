@@ -22,7 +22,7 @@ const node = (value: unknown, path: string): Fault | undefined =>
       needed(members.text, `${at}.text`, text),
       maybe(members.note, `${at}.note`, text),
       maybe(members.link, `${at}.link`, text),
-      maybe(members.colour, `${at}.colour`, text),
+      maybe(members.color, `${at}.color`, text),
       maybe(members.folded, `${at}.folded`, flag),
       maybe(members.mode, `${at}.mode`, MODE),
       maybe(members.children, `${at}.children`, list(node)),

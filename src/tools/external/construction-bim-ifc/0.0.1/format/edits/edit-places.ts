@@ -198,7 +198,7 @@ export abstract class EditPlaces extends EditMaking {
       one => shapeOf(this.model, this.entity(one)).parts.find(part => part.look)?.look,
     );
     if (said && from.made !== 'filling' && JSON.stringify(said) !== JSON.stringify(had)) {
-      this.colour(id, said);
+      this.color(id, said);
     }
   }
   /** Removes elements: a wall with its openings and what fills them, a door or a window with its opening. */

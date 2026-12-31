@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['srcproject'],
   label: 'Source project',
   icon: 'package',
-  colour: 'blue',
+  color: 'blue',
   takes: ['source-file', 'structure-group'],
   holdsFiles: true,
   holdsGroups: true,

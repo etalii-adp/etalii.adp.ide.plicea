@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['csharp'],
   label: 'C# file',
   icon: 'filecode',
-  colour: 'purple',
+  color: 'purple',
   stored: '.cs',
   tool: 'code',
   word: 'Editor',

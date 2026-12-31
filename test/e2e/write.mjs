@@ -735,10 +735,10 @@ const iconOf = (page, name) =>
   row(page, name)
     .locator(':scope > svg.i')
     .evaluate(svg => [...svg.classList].filter(one => one.startsWith('c-')).join(' '));
-const colorIn = async (page, name, colour) => {
+const colorIn = async (page, name, color) => {
   await row(page, name).click({ button: 'right' });
   await menuItem(page, 'Change Icon').click();
-  await page.locator(`.ipick [data-colour="${colour}"]`).click();
+  await page.locator(`.ipick [data-color="${color}"]`).click();
   await page.waitForFunction(() => !document.querySelector('.ipick'));
 };
 
@@ -760,12 +760,12 @@ await test('the color of an icon is one line of the .adp that keeps the icon and
       await expand(window, 'Atlas Platform');
       await expand(window, 'Documentation');
     }
-    const shows = async (window, name, colour, within = SAVED) => {
+    const shows = async (window, name, color, within = SAVED) => {
       const from = Date.now();
-      while ((await iconOf(window, name)) !== 'c-' + colour) {
+      while ((await iconOf(window, name)) !== 'c-' + color) {
         assert(
           Date.now() - from < within,
-          `The icon of ${name} is ${await iconOf(window, name)} and not ${colour} within ${within} ms.`,
+          `The icon of ${name} is ${await iconOf(window, name)} and not ${color} within ${within} ms.`,
         );
         await window.waitForTimeout(25);
       }
@@ -781,7 +781,7 @@ await test('the color of an icon is one line of the .adp that keeps the icon and
       changedLines(clone, `${DOCS}/.adp`).map(line => line.replace(/id: \w+/, 'id').replace(/@[\d.]+/, '')),
       [
         '-  - { id, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown }',
-        `+  - { id, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown, colour: ${other} }`,
+        `+  - { id, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown, color: ${other} }`,
       ],
       'what the color of an icon changes in the .adp',
     );
@@ -792,16 +792,16 @@ await test('the color of an icon is one line of the .adp that keeps the icon and
     await shows(two, 'Documentation', 'purple', SOON);
     equal(
       changedLines(clone, `${DOCS}/.adp`).filter(line => !line.includes('onboarding-guide.md')),
-      ['+colour: purple'],
+      ['+color: purple'],
       'what the color of the icon of a level changes in its .adp',
     );
     assert(
-      /^icon: book\ncolour: purple$/m.test(await text(clone, `${DOCS}/.adp`)),
+      /^icon: book\ncolor: purple$/m.test(await text(clone, `${DOCS}/.adp`)),
       'The color of the icon of a level is not under its icon.',
     );
     /* the color of the kind takes the line away again: the file is as it was, and so is git */
     await colorIn(page, 'Documentation', ofLevel);
-    await onDisk(clone, `${DOCS}/.adp`, now => !now.includes('colour: purple'));
+    await onDisk(clone, `${DOCS}/.adp`, now => !now.includes('color: purple'));
     await colorIn(page, 'Onboarding guide', ofKind);
     await shows(page, 'Onboarding guide', ofKind);
     await shows(two, 'Onboarding guide', ofKind, SOON);

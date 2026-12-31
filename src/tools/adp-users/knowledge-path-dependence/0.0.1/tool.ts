@@ -5,7 +5,7 @@ export const kind = {
   name: 'knowledge-path-dependence',
   label: 'Path dependency graph',
   icon: 'path-dependence',
-  colour: 'teal',
+  color: 'teal',
   stored: '.adp',
   tool: 'knowledge-path-dependence',
   word: 'Diagram',

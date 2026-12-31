@@ -12,7 +12,7 @@ export interface Drawing {
 }
 
 /* the color of an entry, and that of one that has none */
-export const colorOf = ({ colour }: Entry): string => `var(--${isColor(colour) ? (colour ?? '') : 'accent'})`;
+export const colorOf = ({ color }: Entry): string => `var(--${isColor(color) ? (color ?? '') : 'accent'})`;
 
 const minuteOf = (moment: number): string => timeText(((moment % DAY) + DAY) % DAY);
 /** The time an entry has in a day: "09:00 to 10:30"; nothing of entire days. */

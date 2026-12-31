@@ -334,7 +334,7 @@ export interface DrawnOptions {
   doc: Doc;
   property: Property;
   act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
-  options: ReadonlyArray<{ readonly id: string; readonly name: string; readonly colour?: string }>;
+  options: ReadonlyArray<{ readonly id: string; readonly name: string; readonly color?: string }>;
 }
 
 /* what Options shows and what its events do, worked out before it is drawn */

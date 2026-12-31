@@ -60,8 +60,8 @@ export const colorsOf = (chart: ChartSaid): string[] => {
   const own = chart.palette.length ? chart.palette : PALETTE.slice(0, 8);
   const all = own.map(one => colorOf(one) ?? one);
   chart.series.forEach((one, at) => {
-    if (one.colour) {
-      all[at] = one.colour;
+    if (one.color) {
+      all[at] = one.color;
     }
   });
   return all.map(hexOf);
@@ -112,8 +112,8 @@ export function rangesMarkup(form: Form, chart: ChartSaid): string[] {
       return form === 7 ? tag(name, {}, ...inner) : tag(name, {}, tag('dataRange', {}, ...inner));
     });
   }
-  return chart.ranges.map(({ from, to, colour, label }, at) => {
-    const own = hexOf(colour ?? ['#008A17', '#F2A600', '#D92D20'][at % 3] ?? '');
+  return chart.ranges.map(({ from, to, color, label }, at) => {
+    const own = hexOf(color ?? ['#008A17', '#F2A600', '#D92D20'][at % 3] ?? '');
     const said = { label: label ?? `${from} to ${to}` };
     return form === 7
       ? tag('interval', { ...said, backgroundColor: own, alpha: '1.0' }, rangeOf(from, to))
@@ -123,7 +123,7 @@ export function rangesMarkup(form: Form, chart: ChartSaid): string[] {
 /** The plot of a chart with what every one of its type has; its titles and its scale are set by their paths (write.ts). */
 export function plotMarkup(form: Form, type: string, chart: ChartSaid): string {
   const [, orientation] = typeFor(chart.kind);
-  const colours = seriesColors(form, chart);
+  const colors = seriesColors(form, chart);
   const dial = type === 'meter' || type === 'thermometer';
   const value = tag('valueDisplay', {
     color: '#1C2430',
@@ -149,18 +149,18 @@ export function plotMarkup(form: Form, type: string, chart: ChartSaid): string {
       : type === 'thermometer'
         ? {
             valueLocation: 'bulb',
-            mercuryColor: hexOf(chart.series[0]?.colour ?? chart.palette[0] ?? PALETTE[0]),
+            mercuryColor: hexOf(chart.series[0]?.color ?? chart.palette[0] ?? PALETTE[0]),
           }
         : type === 'scatter'
           ? /* else JasperReports ties the points together */ { [form === 7 ? 'showLines' : 'isShowLines']: 'false' }
           : {};
   if (form === 7) {
-    return tag('plot', { ...own, orientation }, ...(dial ? [value, range, ...rangesMarkup(form, chart)] : colours));
+    return tag('plot', { ...own, orientation }, ...(dial ? [value, range, ...rangesMarkup(form, chart)] : colors));
   }
   return tag(
     PLOTS[type] ?? 'barPlot',
     own,
-    dial ? tag('plot', {}) : tag('plot', { orientation }, ...colours),
+    dial ? tag('plot', {}) : tag('plot', { orientation }, ...colors),
     ...(dial ? [value, range, ...rangesMarkup(form, chart)] : []),
   );
 }

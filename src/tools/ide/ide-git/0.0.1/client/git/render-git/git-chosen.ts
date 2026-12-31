@@ -74,7 +74,7 @@ export function fillGitChosen(
             ? {
                 root: {
                   name: git.linked.find(one => one.id === commit.root)?.name ?? OWN,
-                  colour: `var(--${ROOT_COLORS[Math.max(0, roots.indexOf(commit.root)) % ROOT_COLORS.length]})`,
+                  color: `var(--${ROOT_COLORS[Math.max(0, roots.indexOf(commit.root)) % ROOT_COLORS.length]})`,
                   named: gitWindow.rootsNamed,
                   letters,
                 },

@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['group', 'application-console-csharp', 'application-project-python'],
   label: 'Group',
   icon: 'folder',
-  colour: 'muted',
+  color: 'muted',
   everywhere: true,
   inherits: true,
   system: true,

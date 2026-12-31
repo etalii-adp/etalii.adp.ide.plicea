@@ -27,7 +27,7 @@ const PROJECTS = {
   maui: {
     name: 'Tasks',
     folder: 'Tasks.Mobile',
-    tools: { 'Tasks.Mobile.Tests': ['adp/code-net-tests-xunit'] },
+    tools: { 'Tasks.Mobile.Tests': ['adp/code-dotnet-tests-xunit'] },
     ignores: ['bin/', 'obj/', '.vs/', '*.user'],
   },
   swift: { name: 'Tasks', folder: 'tasks-ios', ignores: ['.build/', '.swiftpm/', 'xcuserdata/'] },

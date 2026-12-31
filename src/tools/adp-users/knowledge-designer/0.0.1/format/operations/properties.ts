@@ -198,14 +198,14 @@ export const optionId = (taken: readonly string[]): string => freshId(taken);
 /* the color an option has where it is given none, which is not written */
 export const PLAIN = 'default';
 /* a new option after the others of a property */
-export function option(property: TableProperty, name: string, colour?: string): TableOption {
+export function option(property: TableProperty, name: string, color?: string): TableOption {
   const options = (property.options ??= []);
   const made: TableOption = {
     id: optionId(options.map(one => one.id)),
     name,
   };
-  if (colour && colour !== PLAIN) {
-    made.colour = colour;
+  if (color && color !== PLAIN) {
+    made.color = color;
   }
   options.push(made);
   return made;
@@ -220,7 +220,7 @@ export const optionIn = (
   return of && found ? { of, found } : undefined;
 };
 /* An option of a selection or a multiple selection, after the others. */
-export function addOption(doc: KnowledgeTableDocument, property: string, name: string, colour?: string): Outcome {
+export function addOption(doc: KnowledgeTableDocument, property: string, name: string, color?: string): Outcome {
   const of = propertyIn(doc, property);
   if (!of) {
     return gone();
@@ -235,7 +235,7 @@ export function addOption(doc: KnowledgeTableDocument, property: string, name: s
   if (other) {
     return { refused: `Another option is called ${other.name}.` };
   }
-  return { made: option(of, name.trim(), colour).id };
+  return { made: option(of, name.trim(), color).id };
 }
 /* Cells and conditions name an option by its id, so nothing else changes. */
 export function renameOption(doc: KnowledgeTableDocument, property: string, id: string, name: string): Outcome {
@@ -254,15 +254,15 @@ export function renameOption(doc: KnowledgeTableDocument, property: string, id: 
   return DONE;
 }
 /* Gives an option of a property another color, or none. */
-export function recolourOption(doc: KnowledgeTableDocument, property: string, id: string, colour: string): Outcome {
+export function recolorOption(doc: KnowledgeTableDocument, property: string, id: string, color: string): Outcome {
   const at = optionIn(doc, property, id);
   if (!at) {
     return gone();
   }
-  if (colour === PLAIN) {
-    delete at.found.colour;
+  if (color === PLAIN) {
+    delete at.found.color;
   } else {
-    at.found.colour = colour;
+    at.found.color = color;
   }
   return DONE;
 }

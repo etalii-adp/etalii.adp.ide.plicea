@@ -53,7 +53,7 @@ test('the agent tells a story by its functions, and refuses what does not fit', 
   doc = run(doc, 'move_shot', { shot: 'Gate', place: 3 });
   doc = run(doc, 'add_interaction', { name: 'Open the pump', on: '/World/Pump', does: 'go', shot: 'Pump' });
   doc = run(doc, 'add_interaction', { name: 'Ask', on: '/World/Pump', does: 'say', text: 'Pump 3.' });
-  doc = run(doc, 'add_effect', { name: 'Hot', kind: 'smoke', on: '/World/Pump', colour: '#FF0000', shots: ['Pump'] });
+  doc = run(doc, 'add_effect', { name: 'Hot', kind: 'smoke', on: '/World/Pump', color: '#FF0000', shots: ['Pump'] });
   doc = run(doc, 'change_effect', { effect: 'Hot', kind: 'glow', size: 2, shots: [] });
   doc = run(doc, 'change_interaction', { interaction: 'Ask', does: 'go', shot: 'Arrival' });
   doc = run(doc, 'change_shot', { shot: 'Pump', seconds: 8, caption: 'It runs.' });

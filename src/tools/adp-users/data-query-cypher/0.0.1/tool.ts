@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['cypherquery'],
   label: 'Cypher query',
   icon: 'code',
-  colour: 'teal',
+  color: 'teal',
   stored: '.cypher',
   also: ['.cyp'],
   tool: 'code',

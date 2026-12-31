@@ -88,7 +88,7 @@ const drawnLines = page =>
           begin: element.dataset.begin,
           end: element.dataset.end,
           dash: element.dataset.dash,
-          colour: element.getAttribute('stroke'),
+          color: element.getAttribute('stroke'),
           size: Number(element.getAttribute('stroke-width')),
           marks: [...element.querySelectorAll('[data-part]')].map(part => part.dataset.part),
           d: path.getAttribute('d'),
@@ -352,7 +352,7 @@ export async function connects(page, { read } = {}) {
     line.end !== 'arrow' ||
     line.dash !== 'solid' ||
     line.size !== 2 ||
-    line.colour !== 'var(--fg)' ||
+    line.color !== 'var(--fg)' ||
     !same(line.marks, ['route', 'end'])
   ) {
     fail(`a line as it is drawn first is ${JSON.stringify(line)}`);
@@ -467,7 +467,7 @@ export async function connects(page, { read } = {}) {
     loose.end !== 'triangle' ||
     loose.dash !== 'dashed' ||
     loose.size !== 4 ||
-    loose.colour !== 'var(--red)' ||
+    loose.color !== 'var(--red)' ||
     !same(loose.marks, ['route', 'begin', 'end']) ||
     !isAt(loose.from, [480, 200]) ||
     !isAt(loose.to, [560, 330])
@@ -477,7 +477,7 @@ export async function connects(page, { read } = {}) {
   await filed(
     'a line is drawn with another look',
     loose.id,
-    'type: line, order: 8, from: { x: 480, y: 200 }, to: { x: 560, y: 330 }, begin: dot, end: triangle, size: 4, dash: dashed, colour: red }',
+    'type: line, order: 8, from: { x: 480, y: 200 }, to: { x: 560, y: 330 }, begin: dot, end: triangle, size: 4, dash: dashed, color: red }',
     before,
   );
   /* the other routes draw with the same: what a line is drawn with is of every route */
@@ -532,10 +532,10 @@ export async function connects(page, { read } = {}) {
   await field(page, 'Stroke type').selectOption('dotted');
   await looks('another stroke type', straight, 'dash', 'dotted');
   await field(page, 'Color').locator('.sw[data-sw="blue"]').click();
-  await looks('another color', straight, 'colour', 'var(--blue)');
-  await filed('the look of a line is changed', straight, 'end: arrow, size: 3, dash: dotted, colour: blue }', before);
+  await looks('another color', straight, 'color', 'var(--blue)');
+  await filed('the look of a line is changed', straight, 'end: arrow, size: 3, dash: dotted, color: blue }', before);
   await undo('Change line');
-  await looks('Undo of another color', straight, 'colour', 'var(--fg)');
+  await looks('Undo of another color', straight, 'color', 'var(--fg)');
   /* its route, afterwards (FR-020) */
   await field(page, 'Route').selectOption('angled');
   await looks('another route', straight, 'route', 'angled');

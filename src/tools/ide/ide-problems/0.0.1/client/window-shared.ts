@@ -5,7 +5,7 @@ import type { Severity } from '../../../../../core/client/portal/tool/kit';
 export const severities: readonly Severity[] = ['error', 'warning', 'info'];
 
 /* icon and color of each severity */
-export const look: Record<Severity, [icon: string, colour: string]> = {
+export const look: Record<Severity, [icon: string, color: string]> = {
   error: ['error', 'red'],
   warning: ['warning', 'yellow'],
   info: ['info', 'blue'],

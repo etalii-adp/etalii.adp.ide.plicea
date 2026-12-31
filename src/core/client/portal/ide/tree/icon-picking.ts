@@ -10,11 +10,11 @@ import { pageStorage } from '../storage';
 
 /* what is asked for an item: a color as well, with the one its kind has and what that kind is called */
 interface Picking extends IconAsked {
-  readonly colours?: { current: string; usual: string; of: string; choose: (colour: string) => void };
+  readonly colors?: { current: string; usual: string; of: string; choose: (color: string) => void };
 }
 
 /* opens the picker at a point of the page, and tells what was chosen */
-export function openIconPicker({ name, current, none, choose, colours }: Picking, at: { x: number; y: number }): void {
+export function openIconPicker({ name, current, none, choose, colors }: Picking, at: { x: number; y: number }): void {
   closePopup();
   const { general, byDomain, all: groups, count } = pageStorage().catalogue.icons;
   const all = groups.flatMap(group => group[1]);
@@ -53,7 +53,7 @@ export function openIconPicker({ name, current, none, choose, colours }: Picking
       domains: byDomain,
       found: found(),
       current,
-      colours: colours && { all: iconColors(), ...colours },
+      colors: colors && { all: iconColors(), ...colors },
       query,
       only,
       note: over ?? (current ? `Current: ${labelOf(current)}` : 'No icon yet'),
@@ -79,9 +79,9 @@ export function openIconPicker({ name, current, none, choose, colours }: Picking
           }
         },
         choose: chosen,
-        colour: colour => {
+        color: color => {
           closePopup();
-          colours?.choose(colour);
+          colors?.choose(color);
         },
       },
     });

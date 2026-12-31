@@ -6,7 +6,7 @@
       {
         "id": "8ljygrqq62oqx2vr8ktyqcezs",
         "text": "A mother",
-        "colour": "teal",
+        "color": "teal",
         "children": [
           {
             "id": "cun07fnnkzik0m0uep7g3t2j7",
@@ -25,7 +25,7 @@
       {
         "id": "cwq344e7e16bx1n8s7futvru5",
         "text": "A father who loves it",
-        "colour": "orange",
+        "color": "orange",
         "children": [
           {
             "id": "035chhzfiobjju53c5hagiw2i",
@@ -44,7 +44,7 @@
       {
         "id": "afe6n6b8ak1dbqwqbzk0uvncg",
         "text": "The ambulance nurse",
-        "colour": "red",
+        "color": "red",
         "children": [
           {
             "id": "50viebpqqmnr9mdythtndtxf1",
@@ -59,7 +59,7 @@
       {
         "id": "4maek1jg2875ig7252t9yi4uh",
         "text": "The seller",
-        "colour": "purple",
+        "color": "purple",
         "children": [
           {
             "id": "9ik40xocvgtere59q3opok9zh",
@@ -74,7 +74,7 @@
       {
         "id": "2w5d83yhblf0cwsdi8zc17akw",
         "text": "The mayor",
-        "colour": "blue",
+        "color": "blue",
         "children": [
           {
             "id": "b2p79x73hp7xttpwppb5l6rx3",
@@ -89,7 +89,7 @@
       {
         "id": "9fw8mtbwhmsffefrkt7i4c0wv",
         "text": "The teenagers",
-        "colour": "yellow",
+        "color": "yellow",
         "children": [
           {
             "id": "801hpjsl0a3osiwcdtjawnaxh",
@@ -100,7 +100,7 @@
       {
         "id": "5wq22dctjxj0eo2diler28q9x",
         "text": "The dog",
-        "colour": "green",
+        "color": "green",
         "children": [
           {
             "id": "5elstgmtgc1uv0d1iuvipb670",

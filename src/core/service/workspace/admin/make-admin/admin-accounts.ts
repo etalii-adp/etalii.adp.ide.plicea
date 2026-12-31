@@ -86,7 +86,7 @@ export function serveAdminAccounts(given: {
   /* the data folder as a project of a list: there once it is chosen and can be used */
   const listed = (): Listed | undefined =>
     setUp.data
-      ? { id: DATA_PROJECT_ID, name: 'Administration', colour: 'teal', repository: setUp.dataFolder, root: '' }
+      ? { id: DATA_PROJECT_ID, name: 'Administration', color: 'teal', repository: setUp.dataFolder, root: '' }
       : undefined;
   /* Identity as the user portal has it, with settings of its own */
   serveIdentity(workspace, false);
@@ -115,7 +115,7 @@ export function serveAdminAccounts(given: {
       id: about.id,
       name: about.name,
       initials: initialsOf(about.name),
-      colour: about.colour,
+      color: about.color,
       path: about.repository,
       branch: ref,
       repository: about.repository,

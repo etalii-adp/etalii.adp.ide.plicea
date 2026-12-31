@@ -62,7 +62,7 @@ const shapesOf = page =>
         id: element.dataset.el,
         primitive: element.dataset.primitive,
         dash: element.dataset.dash,
-        colour: element.getAttribute('stroke'),
+        color: element.getAttribute('stroke'),
         size: Number(element.getAttribute('stroke-width')),
         dashes: element.getAttribute('stroke-dasharray'),
         fills: [...element.children].map(form => form.getAttribute('fill')),
@@ -306,7 +306,7 @@ export async function shapes(page, { read } = {}) {
       height,
       rotation: 0,
     });
-    if (shape.colour !== 'var(--fg)' || shape.size !== 2 || shape.dashes !== null || shape.dash !== 'solid') {
+    if (shape.color !== 'var(--fg)' || shape.size !== 2 || shape.dashes !== null || shape.dash !== 'solid') {
       fail(`the line of ${name} as it is dropped is ${JSON.stringify(shape)}`);
     }
     /* it is selected, and Select is the way from then on, so that it is moved and not drawn over */
@@ -463,7 +463,7 @@ export async function shapes(page, { read } = {}) {
   /* ---- another line color, size and stroke type ---- */
   before = await text();
   await field(page, 'Color').locator('[data-sw="red"]').click();
-  await looks('a line color', rectangle, 'colour', 'var(--red)');
+  await looks('a line color', rectangle, 'color', 'var(--red)');
   await field(page, 'Size').selectOption('6');
   await looks('a size', rectangle, 'size', 6);
   await field(page, 'Stroke type').selectOption('dashed');
@@ -475,7 +475,7 @@ export async function shapes(page, { read } = {}) {
   await filed(
     'a line color, a size and a stroke type',
     rectangle,
-    line => line.endsWith(' primitive: basic/rectangle, fill: yellow, size: 6, dash: dashed, colour: red }'),
+    line => line.endsWith(' primitive: basic/rectangle, fill: yellow, size: 6, dash: dashed, color: red }'),
     before,
   );
   await undo('Change shape');
@@ -483,9 +483,9 @@ export async function shapes(page, { read } = {}) {
   await undo('Change shape');
   await looks('Undo of a size', rectangle, 'size', 2);
   await undo('Change shape');
-  await looks('Undo of a line color', rectangle, 'colour', 'var(--fg)');
+  await looks('Undo of a line color', rectangle, 'color', 'var(--fg)');
   for (const [key, expected] of [
-    ['colour', 'var(--red)'],
+    ['color', 'var(--red)'],
     ['size', 6],
     ['dash', 'dashed'],
   ]) {

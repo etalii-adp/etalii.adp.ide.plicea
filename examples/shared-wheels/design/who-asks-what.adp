@@ -3,8 +3,8 @@ name: "Who asks what"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: ck14jqjydxsjt2dolx6skj8cl, name: "Name", type: text, title: true }
-  - { id: 0kji1ly4stv156leoncb8xh05, name: "Who asks", type: selection, options: [{ id: 43y0h3osuty9q8oxhun3eqoi8, name: "Neighbour", colour: blue }, { id: 37qs3wfswn77e9ttfkos1i4e4, name: "Lock", colour: orange }, { id: 3v3x6epvb55x2l0cn3mmwvxwl, name: "Clock", colour: gray }, { id: c31nsbvk15pkxr9h2r7uqz0o2, name: "Backend", colour: purple }, { id: 7ji8mnc4yau1lm6h6y06ydnq6, name: "Frontend", colour: teal }] }
-  - { id: atbrghbid0r5d8glcn08nr17p, name: "Speaks", type: multipleSelection, options: [{ id: 9kzq32sq780zermishx1in1xj, name: "REST", colour: green }, { id: 0ayfqargsz0kdbrnqb4j5oazs, name: "gRPC", colour: pink }, { id: 25xzkx5sh25txiddygv3fjezy, name: "Inside", colour: gray }] }
+  - { id: 0kji1ly4stv156leoncb8xh05, name: "Who asks", type: selection, options: [{ id: 43y0h3osuty9q8oxhun3eqoi8, name: "Neighbour", color: blue }, { id: 37qs3wfswn77e9ttfkos1i4e4, name: "Lock", color: orange }, { id: 3v3x6epvb55x2l0cn3mmwvxwl, name: "Clock", color: gray }, { id: c31nsbvk15pkxr9h2r7uqz0o2, name: "Backend", color: purple }, { id: 7ji8mnc4yau1lm6h6y06ydnq6, name: "Frontend", color: teal }] }
+  - { id: atbrghbid0r5d8glcn08nr17p, name: "Speaks", type: multipleSelection, options: [{ id: 9kzq32sq780zermishx1in1xj, name: "REST", color: green }, { id: 0ayfqargsz0kdbrnqb4j5oazs, name: "gRPC", color: pink }, { id: 25xzkx5sh25txiddygv3fjezy, name: "Inside", color: gray }] }
   - { id: 4lmy2nsnmo6uns81rmvcunfv1, name: "What it means", type: text }
   - { id: 7sma7knub59vttmjyxi9jbvpy, name: "Code", type: relation, target: project }
   - { id: a3ucu9deefviua536x9e4flyu, name: "Proof", type: relation, target: project }

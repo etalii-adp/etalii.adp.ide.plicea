@@ -16,7 +16,7 @@ const isEntry = (value: unknown): value is CalendarEntry =>
   isText(value.id) &&
   ID.test(value.id) &&
   [value.title, value.start, value.end].every(isText) &&
-  [value.repeats, value.colour, value.icon, value.link, value.text].every(one => orNone(one, isText)) &&
+  [value.repeats, value.color, value.icon, value.link, value.text].every(one => orNone(one, isText)) &&
   [value.skips, value.tags].every(one => orNone(one, isTexts)) &&
   orNone(value.extra, extra => isPlain(extra) && Object.values(extra).every(isText));
 

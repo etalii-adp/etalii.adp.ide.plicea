@@ -106,7 +106,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     [],
     (document, _args, context) => {
       const lists = namesIn(NAMED).map(list => {
-        const members = membersNow(document, context, list).map(one => `${one.name} (${one.colour})`);
+        const members = membersNow(document, context, list).map(one => `${one.name} (${one.color})`);
         return `${NAMED[list].block}: ${members.join(', ') || 'none'}`;
       });
       const filters = filtersNow(context).map(one => `- ${one.key}: ${one.value}`);
@@ -121,7 +121,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     {
       list: { ...LIST, enum: ['category', 'state'] },
       name: { ...MEMBER, description: 'Its name, one word.' },
-      colour: COLOR,
+      color: COLOR,
     },
     ['list', 'name'],
     (document, args, context) => {
@@ -130,7 +130,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       return changed(
         document,
         context,
-        [[`add${NAMED[list].operation}`, '', { name, colour: textArg(args, 'colour', true) }]],
+        [[`add${NAMED[list].operation}`, '', { name, color: textArg(args, 'color', true) }]],
         `Added the ${list} ${name}.`,
       );
     },
@@ -142,7 +142,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       list: LIST,
       name: MEMBER,
       new_name: { ...MEMBER, description: 'What it is called from then on, one word.' },
-      colour: COLOR,
+      color: COLOR,
       after: { ...MEMBER, description: 'The member of the list it comes after.' },
       first: { type: 'boolean', description: 'true to put it first in the list.' },
     },
@@ -152,14 +152,14 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
       const { block, operation } = NAMED[list];
       const members = membersNow(document, context, list);
       const member = memberNamed(members, list, textArg(args, 'name'));
-      const [name, colour, after] = [
+      const [name, color, after] = [
         textArg(args, 'new_name', true),
-        textArg(args, 'colour', true),
+        textArg(args, 'color', true),
         textArg(args, 'after', true),
       ];
       const steps: Array<readonly [string, string, Params?]> = [];
-      if (colour) {
-        steps.push([`recolour${operation}`, member.id, { colour }]);
+      if (color) {
+        steps.push([`recolor${operation}`, member.id, { color }]);
       }
       if (after || args.first === true) {
         const other = after ? memberNamed(members, list, after) : undefined;

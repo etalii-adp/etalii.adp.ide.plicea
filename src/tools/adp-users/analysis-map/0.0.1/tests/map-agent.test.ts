@@ -24,7 +24,7 @@ test('the agent adds layers over the others, filters and orders them, and says w
     run(doc, 'add_layer', {
       name: 'Outages',
       data: 'outages01',
-      colour: 'red',
+      color: 'red',
       filter: "status = 'open'",
     }).document,
     "run(doc, 'add_layer', { name: 'Outages', data: 'outages01...",

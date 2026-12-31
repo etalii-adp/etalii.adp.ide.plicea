@@ -18,6 +18,7 @@ import { Findings } from './findings';
 import { lookAt } from './look';
 import { type Looked, keptEndings, keptOf } from './looked';
 import { checkPage } from './page';
+import { spelledNow } from '../../../platform/texts/former-keys';
 
 /* what the checks ask of the project the elements are in (project.ts) */
 interface CheckedProject {
@@ -41,7 +42,7 @@ function unreadBy(kind: Kind, read: string): string | undefined {
   const form = textFormOf(kind.type);
   let document: unknown;
   try {
-    document = form ? form.read(read) : JSON.parse(read);
+    document = form ? form.read(read) : spelledNow(JSON.parse(read));
   } catch (error) {
     const why = error instanceof Error ? error.message : String(error);
     return form ? why : `It is not JSON: ${why}`;

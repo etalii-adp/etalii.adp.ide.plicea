@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['doc'],
   label: 'Markdown document',
   icon: 'doc',
-  colour: 'muted',
+  color: 'muted',
   stored: '.md',
   tool: 'document-markdown',
   word: 'Editor',

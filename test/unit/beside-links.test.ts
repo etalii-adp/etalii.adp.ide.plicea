@@ -138,7 +138,7 @@ test('a link to a repository beside the project shows its files as they are ther
     await stat(join(garage, one.path.slice('garage/'.length)));
     assert.match(await readFile(join(garage, '.adp'), 'utf8'), new RegExp(one.id));
   }
-  await call(Levels.method.addNote, { projectId, itemId: 'lgar0000', text: 'Tidy up', colour: 'yellow' });
+  await call(Levels.method.addNote, { projectId, itemId: 'lgar0000', text: 'Tidy up', color: 'yellow' });
   assert.match(await readFile(join(garage, '.adp'), 'utf8'), /Tidy up/);
   await call(Solution.method.rename, { projectId, itemId: 'tool0000', name: 'Hand tools' });
   assert.match(await readFile(join(garage, '.adp'), 'utf8'), /Hand tools/);

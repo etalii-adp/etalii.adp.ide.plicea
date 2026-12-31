@@ -3,7 +3,7 @@ name: "What was tried"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 5lkp4lsi8gu73x1ykcxxc6pw5, name: "Name", type: text, title: true }
-  - { id: 5jvmizz85nb8mn7u5io1uqh8h, name: "Which litter", type: selection, options: [{ id: 2mmuw7mbervxlpa4rnhpn1vw6, name: "Beside the containers", colour: orange }, { id: al46yehxr3jzcaz039hspw994, name: "In the centre", colour: blue }, { id: eig15k5qm48s6uauuobkkxxoi, name: "On the river bank", colour: teal }, { id: e9psmgjtvk7r661bk3a7ulzk3, name: "The whole city", colour: gray }, { id: 7u30otjymd7tfpcjw8qiirgvw, name: "Household waste", colour: green }] }
+  - { id: 5jvmizz85nb8mn7u5io1uqh8h, name: "Which litter", type: selection, options: [{ id: 2mmuw7mbervxlpa4rnhpn1vw6, name: "Beside the containers", color: orange }, { id: al46yehxr3jzcaz039hspw994, name: "In the centre", color: blue }, { id: eig15k5qm48s6uauuobkkxxoi, name: "On the river bank", color: teal }, { id: e9psmgjtvk7r661bk3a7ulzk3, name: "The whole city", color: gray }, { id: 7u30otjymd7tfpcjw8qiirgvw, name: "Household waste", color: green }] }
   - { id: 9xnt2it6gbxfoc15rqrofjeyz, name: "Did it help?", type: text }
 views:
   - { id: agy3pz3szydmgj9p1x4fwl3tw, name: "All", columns: [{ property: 5lkp4lsi8gu73x1ykcxxc6pw5, width: 340 }, { property: 5jvmizz85nb8mn7u5io1uqh8h, width: 210 }, { property: 9xnt2it6gbxfoc15rqrofjeyz, width: 260 }] }

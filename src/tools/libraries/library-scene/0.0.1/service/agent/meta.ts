@@ -57,7 +57,7 @@ export const gltfMeta: Readonly<Record<string, AgentFunctionMeta>> = {
   set_material: {
     title: 'Set the look of a material',
     effect: { does: 'changes', repeatable: true },
-    examples: [{ material: 'materials/0', base_colour: [0.8, 0.1, 0.1, 1], roughness: 0.4 }],
+    examples: [{ material: 'materials/0', base_color: [0.8, 0.1, 0.1, 1], roughness: 0.4 }],
   },
   assign_material: { title: 'Give a node a material', effect: { does: 'changes', repeatable: true } },
   remove_animation: { title: 'Remove an animation', effect: { does: 'removes' } },
@@ -65,7 +65,7 @@ export const gltfMeta: Readonly<Record<string, AgentFunctionMeta>> = {
   set_picture: {
     title: 'Give a material a picture',
     effect: { does: 'changes', repeatable: true },
-    examples: [{ material: 'materials/0', picture: 'colour', file: 'textures/steel.png' }],
+    examples: [{ material: 'materials/0', picture: 'color', file: 'textures/steel.png' }],
   },
 };
 export const storyMeta: Readonly<Record<string, AgentFunctionMeta>> = {

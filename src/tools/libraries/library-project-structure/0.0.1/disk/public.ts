@@ -19,7 +19,7 @@ export const exampleOf = (language: string): StructureDocument =>
           width: 300,
           height: 210,
           text: `# How this works\n- Drag a **${language} type** from the Toolbox\n- Drag a shape or a design pattern beside it\n- Point at an element, and drag from one of its anchors to link it\n- Select a type and change *Shown as* in the Properties`,
-          colour: 'yellow',
+          color: 'yellow',
         },
         {
           id: 'the-pattern',

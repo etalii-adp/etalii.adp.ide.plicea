@@ -10,7 +10,7 @@ children:
   - { id: r3l5n0t8e2s6h9t4m1l7d0c5q, file: release-notes.html, name: "Release notes", kind: adp/document-html@0.0.1 }
   - { id: t0sp4v8t5zr97w765n5xwskg5, file: platform-map.mm, name: "Platform map", kind: adp/knowledge-mind-map@0.0.1 }
   - { id: hvi3bww6vpt11k1fddn2i49yu, file: data-quality-dynamics.cld, name: "Data quality dynamics", kind: adp/knowledge-causal-loop@0.0.1 }
-  - { id: bm2z6r3iggp94ab33a09ujkg6, file: what-the-meters-may-tell.tg, name: "What the meters may tell", kind: adp/knowledge-tension-graph@0.0.1 }
+  - { id: bm2z6r3iggp94ab33a09ujkg6, file: what-the-meters-may-tell.adp }
   - { id: 0ytd552q8qh9maryevvghxic6, file: what-guides-our-team.adp }
   - { id: 7wv1rqsr9q0waoksuilqsdllx, file: how-keyboards-got-their-keys.adp }
   - { id: 0o91jrvmxdigzjmfunlqy4v9u, file: operations-calendar.xcl, name: "Operations calendar", kind: adp/knowledge-calendar@0.0.1 }

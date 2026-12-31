@@ -93,7 +93,7 @@ export function itemLookFunctions(workspace: Workspace, opened: Opened, nextCall
       ];
       const led = node.linked?.settings;
       lines.push(`Icon: ${node.found.icon ?? led?.icon ?? 'that of its kind'}`);
-      lines.push(`Color: ${node.found.colour ?? led?.colour ?? 'that of its kind'}`);
+      lines.push(`Color: ${node.found.color ?? led?.color ?? 'that of its kind'}`);
       if (disk.isLevel(node)) {
         lines.push(`Kinds that can be added to it: ${quoted(accepted(node).map(one => one.name))}`);
       }
@@ -164,30 +164,30 @@ export function itemLookFunctions(workspace: Workspace, opened: Opened, nextCall
       properties: {
         item: ITEM,
         icon: { type: 'string', description: 'The name of an icon, as find_icons gives it.' },
-        colour: { type: 'string', enum: ['', ...iconColors()], description: 'The color of its icon.' },
+        color: { type: 'string', enum: ['', ...iconColors()], description: 'The color of its icon.' },
       },
       required: ['item'],
     },
     run: async args => {
       const node = await nodeOf(args);
-      const [icon, colour] = [maybeEmpty(args, 'icon'), maybeEmpty(args, 'colour')];
-      if (icon === undefined && colour === undefined) {
-        throw new Refused('invalid', 'Give an "icon", a "colour" or both.');
+      const [icon, color] = [maybeEmpty(args, 'icon'), maybeEmpty(args, 'color')];
+      if (icon === undefined && color === undefined) {
+        throw new Refused('invalid', 'Give an "icon", a "color" or both.');
       }
       if (icon && !iconLibrary().groups.some(([, icons]) => icons.some(one => one.name === icon))) {
         throw new Refused('invalid', `No icon is called "${icon}". find_icons gives the names.`);
       }
-      if (colour && !iconColors().includes(colour)) {
-        throw new Refused('invalid', `An icon cannot be ${colour}. It is one of ${iconColors().join(', ')}.`);
+      if (color && !iconColors().includes(color)) {
+        throw new Refused('invalid', `An icon cannot be ${color}. It is one of ${iconColors().join(', ')}.`);
       }
       const said: string[] = [];
       if (icon !== undefined) {
         await server.run(Solution.method.setIcon, { projectId, itemId: node.id, icon }, nextCall());
         said.push(icon ? `the icon ${icon}` : 'the icon of its kind');
       }
-      if (colour !== undefined) {
-        await server.run(Solution.method.setColour, { projectId, itemId: node.id, colour }, nextCall());
-        said.push(colour ? `the color ${colour}` : 'the color of its kind');
+      if (color !== undefined) {
+        await server.run(Solution.method.setColor, { projectId, itemId: node.id, color }, nextCall());
+        said.push(color ? `the color ${color}` : 'the color of its kind');
       }
       return {
         said: `"${node.found.name}" has ${said.join(' and ')} now.`,

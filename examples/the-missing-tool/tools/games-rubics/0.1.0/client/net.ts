@@ -4,7 +4,7 @@ import { nth } from '../../../../../core/platform/present';
 import type { Three, ThreeKit } from '../../../../libraries/library-scene/0.0.1/client/public';
 import type { Cube } from '../model/cube';
 import { lies, MIDDLES, sliding } from '../model/slides';
-import { STICKERS } from './colours';
+import { STICKERS } from './colors';
 import type { Moving } from './player';
 import { stickerShape } from './shapes';
 

@@ -1,6 +1,6 @@
 id: 7omggnq2kj2fz07wltqb8nd8g
 name: "Where the tickets go"
-kind: adp/code-net-project-structure@0.0.1
+kind: adp/code-dotnet-project-structure@0.0.1
 elements:
   - { id: 6j5fd2wfso0fxit26nghy3jew, x: 0, y: 80, is: type, type: Ferry.Tickets.TicketDesk, form: class, file: TicketDesk.cs, width: 200, height: 77 }
   - { id: 54zytp3yxu0n2st7jpaf575vi, x: 0, y: 460, is: type, type: Ferry.Tickets.RefundDesk, form: class, file: RefundDesk.cs, width: 200, height: 77 }

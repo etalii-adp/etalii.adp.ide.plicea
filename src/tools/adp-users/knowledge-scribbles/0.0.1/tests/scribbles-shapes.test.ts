@@ -21,7 +21,7 @@ const shape = (primitive: string, more: Partial<ScribblesShape> = {}): Scribbles
 
 test('a shape that says nothing of its look is the forms of its primitive at its size, in ink, with no fill', () => {
   assert.deepEqual(shapeLook(shape('basic/rectangle')), {
-    colour: 'var(--fg)',
+    color: 'var(--fg)',
     width: 2,
     dashes: undefined,
     forms: [{ form: { is: 'rect', x: 0, y: 0, width: 200, height: 100, rx: 0 }, fill: 'none' }],
@@ -40,9 +40,9 @@ test('the line of a shape is as wide at every size, and its corners are as round
 });
 
 test('a shape has its fill, of the palette or a value, its line color, its size and its stroke type', () => {
-  const look = shapeLook(shape('basic/ellipse', { fill: 'yellow', colour: 'blue', size: 6, dash: 'dashed' }));
+  const look = shapeLook(shape('basic/ellipse', { fill: 'yellow', color: 'blue', size: 6, dash: 'dashed' }));
   assert.deepEqual(look, {
-    colour: 'var(--blue)',
+    color: 'var(--blue)',
     width: 6,
     dashes: dashesOf('dashed', 6, 'round'),
     forms: [{ form: { is: 'ellipse', cx: 100, cy: 50, rx: 100, ry: 50 }, fill: 'var(--yellow)' }],
@@ -55,7 +55,7 @@ test('a shape has its fill, of the palette or a value, its line color, its size 
 
 test('a form takes the fill of its shape, its line color as its fill, or no fill, as its primitive says', () => {
   /* a warning: its triangle, the line in it, and the dot under the line */
-  const warning = shapeLook(shape('symbols/warning', { fill: 'yellow', colour: 'red' }));
+  const warning = shapeLook(shape('symbols/warning', { fill: 'yellow', color: 'red' }));
   assert.deepEqual(
     warning?.forms.map(part => [part.form.is, part.fill]),
     [

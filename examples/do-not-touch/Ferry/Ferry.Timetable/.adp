@@ -1,8 +1,8 @@
 # Shared settings of this folder. Committed with the project.
 id: e67sj6kzjipcjq6w2tsu8d9ym
 name: "Ferry.Timetable"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/source-json, adp/code-net-project-structure]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/source-json, adp/code-dotnet-project-structure]
 children:
   - { id: 6luiknyx7v9zqugb5mhm0ja93, file: Decision.cs, name: "Decision", kind: adp/source-csharp@0.0.1 }
   - { id: 2kvajwipypc0e1qqunob94tut, file: DepartureDesk.cs, name: "DepartureDesk", kind: adp/source-csharp@0.0.1 }

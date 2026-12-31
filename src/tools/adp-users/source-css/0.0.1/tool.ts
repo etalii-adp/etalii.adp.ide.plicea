@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['cssfile'],
   label: 'CSS file',
   icon: 'filecode',
-  colour: 'blue',
+  color: 'blue',
   stored: '.css',
   tool: 'code',
   word: 'Editor',

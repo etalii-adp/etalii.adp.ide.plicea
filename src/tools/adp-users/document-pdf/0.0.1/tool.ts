@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['pdf'],
   label: 'PDF document',
   icon: 'pdf',
-  colour: 'red',
+  color: 'red',
   stored: '.adp',
   also: ['.pdf.json'],
   tool: 'document-pdf',

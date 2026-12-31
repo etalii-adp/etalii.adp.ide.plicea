@@ -7,7 +7,7 @@ export interface Level {
   name: string;
   kind: string;
   icon: string;
-  colour: string;
+  color: string;
   /* the recipes that put it there */
   from: string[];
   children: Level[];
@@ -16,7 +16,7 @@ export interface Level {
 /* an icon and the color it is drawn in */
 export interface Drawn {
   icon: string;
-  colour: string;
+  color: string;
 }
 
 /* what Steps shows and what its events do, worked out before it is drawn */

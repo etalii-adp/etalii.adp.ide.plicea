@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['hypecycle', 'knowledge-technology-radar'],
   label: 'Gartner technology radar',
   icon: 'hypecycle',
-  colour: 'orange',
+  color: 'orange',
   stored: '.radar',
   also: ['.radar.yaml'],
   tool: 'gartner-technology-radar',

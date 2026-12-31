@@ -31,7 +31,7 @@ function passageSheet(doc: Evaluation, id: string, element: string, given: Given
   const lost = !!sections && home?.id === 'lost';
   return {
     icon: 'quote',
-    colour: 'teal',
+    color: 'teal',
     title: passage.name,
     subtitle: lost ? 'Passage, its words are gone from the document' : 'Passage',
     groups: [
@@ -177,7 +177,7 @@ function tensionSheet(doc: Evaluation, id: string, element: string, given: Given
     });
   return {
     icon: 'relation',
-    colour: tension.score < 0 ? 'red' : tension.score > 0 ? 'green' : 'muted',
+    color: tension.score < 0 ? 'red' : tension.score > 0 ? 'green' : 'muted',
     title: `${tension.a} and ${tension.b}`,
     subtitle: tension.proposed ? `${scoreSaid(tension.score)}, proposed` : scoreSaid(tension.score),
     groups: [

@@ -29,4 +29,4 @@ canvas:
   - { from: 7yxxr39fc7tu44h9bfxtb1k7e, to: htu8p0symv4gewl4y6bi7g4km }
   - { from: htu8p0symv4gewl4y6bi7g4km, to: ojlow4scc2xka1z3xba458lsk }
   - { from: 2s68igpfe5qsmo84n6yr9ah4y, to: htu8p0symv4gewl4y6bi7g4km }
-  - { note: ftt3cxtf9iywc60zesfb2f2fx, by: "Jonas Weber", at: "2026-12-02T08:30:00.000Z", colour: yellow, box: { x: 290, y: -180, width: 260, height: 150 }, text: "**Before the pilot with the North crews**\n- [x] Planning day works offline\n- [ ] Photos of the meter before and after\n- [ ] Visits for silent meters\n  - *waits on Atlas spec 004*" }
+  - { note: ftt3cxtf9iywc60zesfb2f2fx, by: "Jonas Weber", at: "2026-12-02T08:30:00.000Z", color: yellow, box: { x: 290, y: -180, width: 260, height: 150 }, text: "**Before the pilot with the North crews**\n- [x] Planning day works offline\n- [ ] Photos of the meter before and after\n- [ ] Visits for silent meters\n  - *waits on Atlas spec 004*" }

@@ -38,7 +38,7 @@ export interface Look {
   pen?: ScribblesPen | undefined;
   dash?: ScribblesDash | undefined;
   size?: number | undefined;
-  colour?: string | undefined;
+  color?: string | undefined;
   fill?: string;
   route?: ScribblesRoute | undefined;
   begin?: ScribblesLineEnd | undefined;
@@ -48,14 +48,14 @@ export interface Look {
   weight?: ScribblesWeight | undefined;
   italic?: boolean;
   align?: ScribblesAlign | undefined;
-  textColour?: string;
+  textColor?: string;
 }
 /* how a text is written */
-export type TextLook = Pick<Look, 'font' | 'textSize' | 'weight' | 'italic' | 'align' | 'colour' | 'fill'>;
+export type TextLook = Pick<Look, 'font' | 'textSize' | 'weight' | 'italic' | 'align' | 'color' | 'fill'>;
 /* what a connection line is drawn with */
 /* a look of which every member is chosen */
 export type Whole<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
-export type LineLook = Pick<Look, 'route' | 'begin' | 'end' | 'dash' | 'size' | 'colour'>;
+export type LineLook = Pick<Look, 'route' | 'begin' | 'end' | 'dash' | 'size' | 'color'>;
 /* what a pen drew: the places it was at on the surface, x, y, x, y and so on, and for a brush how wide it was at
    each, as a part of its size */
 export interface Drawn extends Look {
@@ -76,8 +76,7 @@ export function objectId(objects: ReadonlyArray<{ id: string }>, make: () => str
 }
 
 /* a color a file may hold: one of the palette, or a value */
-const isColor = (colour: string): boolean =>
-  (PALETTE as readonly string[]).includes(colour) || COLOR_VALUE.test(colour);
+const isColor = (color: string): boolean => (PALETTE as readonly string[]).includes(color) || COLOR_VALUE.test(color);
 /* what of a look a file may hold; a key that holds anything else is as if it was not said */
 export function allowed(look: Look): Look {
   const said: Look = {};
@@ -93,8 +92,8 @@ export function allowed(look: Look): Look {
       said.size = size;
     }
   }
-  if (look.colour !== undefined && isColor(look.colour)) {
-    said.colour = look.colour;
+  if (look.color !== undefined && isColor(look.color)) {
+    said.color = look.color;
   }
   if (look.fill !== undefined && (look.fill === NO_FILL || isColor(look.fill))) {
     said.fill = look.fill;
@@ -126,8 +125,8 @@ export function allowed(look: Look): Look {
   if (look.align !== undefined && ALIGNS.includes(look.align)) {
     said.align = look.align;
   }
-  if (look.textColour !== undefined && isColor(look.textColour)) {
-    said.textColour = look.textColour;
+  if (look.textColor !== undefined && isColor(look.textColor)) {
+    said.textColor = look.textColor;
   }
   return said;
 }
@@ -160,8 +159,8 @@ export function strokeOf(
   if (look.size !== undefined && look.size !== DEFAULTS.size) {
     stroke.size = look.size;
   }
-  if (look.colour && look.colour !== DEFAULTS.colour) {
-    stroke.colour = look.colour;
+  if (look.color && look.color !== DEFAULTS.color) {
+    stroke.color = look.color;
   }
   if (widths && stroke.pen === 'brush') {
     stroke.widths = widths;

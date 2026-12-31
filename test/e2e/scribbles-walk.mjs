@@ -38,27 +38,27 @@ const GRID = PENS.flatMap((pen, row) =>
     order: row * DASHES.length + column + 1,
     pen,
     dash,
-    colour: COLORS[(row * DASHES.length + column) % COLORS.length],
+    color: COLORS[(row * DASHES.length + column) % COLORS.length],
     x: 20 + column * 250,
     y: 20 + row * 60,
   })),
 );
 const POINTS = wave(24, 220, 30);
 const WIDTHS = Array.from({ length: 24 }, (_, at) => tenth(0.4 + 1.4 * Math.abs(Math.sin(at / 4))));
-const gridLine = ({ id, order, pen, dash, colour, x, y }) =>
+const gridLine = ({ id, order, pen, dash, color, x, y }) =>
   `  - { id: ${id}, type: stroke, order: ${order}, x: ${x}, y: ${y}, width: 220, height: 30` +
   (pen === 'pen' ? '' : `, pen: ${pen}`) +
   (dash === 'solid' ? '' : `, dash: ${dash}`) +
-  `, size: ${SIZE}, colour: ${colour}, points: [${POINTS.join(', ')}]` +
+  `, size: ${SIZE}, color: ${color}, points: [${POINTS.join(', ')}]` +
   (pen === 'brush' ? `, widths: [${WIDTHS.join(', ')}]` : '') +
   ' }';
 /* and four more: a dot of a pen and of a brush, a stroke that is turned and has a color of its own, and a highlighter
    that lies under everything */
 const MORE = [
-  '  - { id: d000000001, type: stroke, order: 90, x: 40, y: 340, width: 0, height: 0, size: 12, colour: red, points: [0, 0] }',
-  '  - { id: d000000002, type: stroke, order: 91, x: 80, y: 340, width: 0, height: 0, pen: brush, size: 12, colour: blue, points: [0, 0] }',
-  '  - { id: d000000003, type: stroke, order: 92, x: 140, y: 330, width: 100, height: 20, rotation: 30, size: 3, colour: "#ff00aa", points: [0, 0, 50, 20, 100, 0] }',
-  '  - { id: d000000004, type: stroke, order: -1, x: 120, y: 30, width: 300, height: 200, pen: highlighter, size: 6, colour: yellow, points: [0, 0, 300, 200] }',
+  '  - { id: d000000001, type: stroke, order: 90, x: 40, y: 340, width: 0, height: 0, size: 12, color: red, points: [0, 0] }',
+  '  - { id: d000000002, type: stroke, order: 91, x: 80, y: 340, width: 0, height: 0, pen: brush, size: 12, color: blue, points: [0, 0] }',
+  '  - { id: d000000003, type: stroke, order: 92, x: 140, y: 330, width: 100, height: 20, rotation: 30, size: 3, color: "#ff00aa", points: [0, 0, 50, 20, 100, 0] }',
+  '  - { id: d000000004, type: stroke, order: -1, x: 120, y: 30, width: 300, height: 200, pen: highlighter, size: 6, color: yellow, points: [0, 0, 300, 200] }',
 ];
 /* the lines of the objects of the file, in the order a person wrote them in */
 export const HAND_LINES = [...GRID.map(gridLine), ...MORE];
@@ -135,14 +135,14 @@ export async function handWritten(page) {
         placed: said(element, 'transform'),
         line: line && {
           d: said(line, 'd'),
-          colour: said(line, 'stroke'),
+          color: said(line, 'stroke'),
           fill: said(line, 'fill'),
           width: Number(said(line, 'stroke-width')),
           ends: said(line, 'stroke-linecap'),
           dashes: said(line, 'stroke-dasharray'),
           opacity: Number(said(line, 'opacity') ?? 1),
         },
-        outline: outline && { d: said(outline, 'd'), colour: said(outline, 'fill'), line: said(outline, 'stroke') },
+        outline: outline && { d: said(outline, 'd'), color: said(outline, 'fill'), line: said(outline, 'stroke') },
         mask: mask && {
           id: said(mask.parentElement, 'id'),
           used: said(element.querySelector(':scope > g'), 'mask'),
@@ -171,7 +171,7 @@ export async function handWritten(page) {
     const what = `the ${stroke.dash} stroke of the ${stroke.pen}`;
     const look = LOOKS[stroke.pen];
     const width = SIZE * look.times;
-    const colour = `var(--${{ ink: 'fg', grey: 'muted' }[stroke.colour] ?? stroke.colour})`;
+    const color = `var(--${{ ink: 'fg', grey: 'muted' }[stroke.color] ?? stroke.color})`;
     if (!same([is.type, is.pen, is.dash], ['stroke', stroke.pen, stroke.dash])) {
       fail(`${what} says it is ${JSON.stringify([is.type, is.pen, is.dash])}`);
     }
@@ -187,8 +187,8 @@ export async function handWritten(page) {
       if (is.line || !is.outline) {
         fail(`${what} is a line and no filled outline`);
       }
-      if (!same([is.outline.colour, is.outline.line], [colour, 'none'])) {
-        fail(`${what} is filled with ${is.outline.colour} and lined with ${is.outline.line}, where ${colour} fills it`);
+      if (!same([is.outline.color, is.outline.line], [color, 'none'])) {
+        fail(`${what} is filled with ${is.outline.color} and lined with ${is.outline.line}, where ${color} fills it`);
       }
       if (!/^M[-\d. ]+(Q[-\d. ]+)+L[-\d. ]+A[-\d. ]+(Q[-\d. ]+)+L[-\d. ]+A[-\d. ]+Z$/.test(is.outline.d)) {
         fail(`${what} is no closed outline of two sides and two round ends: ${is.outline.d.slice(0, 80)}`);
@@ -211,8 +211,8 @@ export async function handWritten(page) {
     if (!near(line.width, width, 1e-6)) {
       fail(`${what} is ${line.width} wide, where a size of ${SIZE} is ${width}`);
     }
-    const said = [line.colour, line.fill, line.ends, line.dashes, Math.round(line.opacity * 100) / 100];
-    const expected = [colour, 'none', look.ends, dashesOf(stroke.dash, width, look.ends), look.opacity];
+    const said = [line.color, line.fill, line.ends, line.dashes, Math.round(line.opacity * 100) / 100];
+    const expected = [color, 'none', look.ends, dashesOf(stroke.dash, width, look.ends), look.opacity];
     if (!same(said, expected)) {
       fail(`${what} is drawn as ${JSON.stringify(said)}, where ${JSON.stringify(expected)} was expected`);
     }
@@ -227,14 +227,14 @@ export async function handWritten(page) {
     fail(`a brush stroke of one point is no circle of its size: ${JSON.stringify(blot.outline)}`);
   }
   /* a stroke that is turned is turned about the middle of its box, and a color that is no name is drawn as it is */
-  if (!same([turned.placed, turned.line?.colour], ['translate(140 330) rotate(30 50 10)', '#ff00aa'])) {
-    fail(`the turned stroke is placed by ${turned.placed} in ${turned.line?.colour}`);
+  if (!same([turned.placed, turned.line?.color], ['translate(140 330) rotate(30 50 10)', '#ff00aa'])) {
+    fail(`the turned stroke is placed by ${turned.placed} in ${turned.line?.color}`);
   }
   if (!same([under.pen, under.line?.width, under.line?.opacity], ['highlighter', 24, 0.35])) {
     fail(`the highlighter under everything is drawn as ${JSON.stringify(under.line)}`);
   }
   /* the colors are those of the theme that shows: none of them is the color of the surface */
-  const colours = await tool.locator('#sc-surface').evaluate(surface => {
+  const colors = await tool.locator('#sc-surface').evaluate(surface => {
     const ground = getComputedStyle(surface).backgroundColor;
     const used = [...surface.querySelectorAll('#sc-plane [data-el]')].map(element => {
       const part = element.matches('path') ? element : element.querySelector('path[fill]:not([fill="none"])');
@@ -243,9 +243,9 @@ export async function handWritten(page) {
     });
     return { ground, used };
   });
-  const lost = colours.used.filter(([, colour]) => colour === colours.ground || !/^(rgb|color|oklch|#)/.test(colour));
+  const lost = colors.used.filter(([, color]) => color === colors.ground || !/^(rgb|color|oklch|#)/.test(color));
   if (lost.length) {
-    fail(`drawn in the color of the surface (${colours.ground}), or in none: ${JSON.stringify(lost)}`);
+    fail(`drawn in the color of the surface (${colors.ground}), or in none: ${JSON.stringify(lost)}`);
   }
 }
 
@@ -538,7 +538,7 @@ export const strokesOf = page =>
         id: element.dataset.el,
         pen: element.dataset.pen,
         dash: element.dataset.dash,
-        colour: line ? line.getAttribute('stroke') : fill?.getAttribute('fill'),
+        color: line ? line.getAttribute('stroke') : fill?.getAttribute('fill'),
         width: line ? Number(line.getAttribute('stroke-width')) : undefined,
         dashes: line?.getAttribute('stroke-dasharray') ?? null,
         outline: !line,
@@ -747,7 +747,7 @@ export async function ways(page, name) {
   if (
     !same(
       palette,
-      COLORS.map(colour => [colour, String(colour === 'ink')]),
+      COLORS.map(color => [color, String(color === 'ink')]),
     )
   ) {
     fail(`the palette of a pen is ${JSON.stringify(palette)}`);
@@ -756,7 +756,7 @@ export async function ways(page, name) {
   const shown = await field(page, 'Color')
     .locator('.sw')
     .evaluateAll(list => list.map(swatch => getComputedStyle(swatch).backgroundColor));
-  if (new Set(shown).size !== COLORS.length || shown.some(colour => !/^(rgb|color|oklch)/.test(colour))) {
+  if (new Set(shown).size !== COLORS.length || shown.some(color => !/^(rgb|color|oklch)/.test(color))) {
     fail(`the palette shows as ${JSON.stringify(shown)}`);
   }
   /* [ and ] make the pen a size narrower and wider */
@@ -850,7 +850,7 @@ export async function draws(page, { read } = {}) {
     fail(`what followed the pointer still shows: ${await live()}`);
   }
   const [first] = strokes;
-  if (!same([first.pen, first.dash, first.colour, first.width], ['pen', 'solid', 'var(--fg)', 2])) {
+  if (!same([first.pen, first.dash, first.color, first.width], ['pen', 'solid', 'var(--fg)', 2])) {
     fail(`the first stroke is drawn as ${JSON.stringify(first)}`);
   }
   if (first.box.some((edge, at) => Math.abs(edge - following.box[at]) > 3)) {
@@ -970,10 +970,10 @@ export async function draws(page, { read } = {}) {
   await field(page, 'Color').locator('[data-sw="red"]').click();
   await shows('the color that is picked', () => field(page, 'Color').locator('.sw.on').getAttribute('data-sw'), 'red');
   await line('a red stroke', (made, said) => {
-    if (made.colour !== 'var(--red)') {
-      fail(`a red stroke is drawn in ${made.colour}`);
+    if (made.color !== 'var(--red)') {
+      fail(`a red stroke is drawn in ${made.color}`);
     }
-    if (read && !said.includes(', colour: red, ')) {
+    if (read && !said.includes(', color: red, ')) {
       fail(`the line of a red stroke: ${said}`);
     }
   });
@@ -984,10 +984,10 @@ export async function draws(page, { read } = {}) {
     fail('a color by its value picks one of the palette');
   }
   await line('a stroke in a color by its value', (made, said) => {
-    if (made.colour !== '#12ab9f') {
-      fail(`a stroke in #12ab9f is drawn in ${made.colour}`);
+    if (made.color !== '#12ab9f') {
+      fail(`a stroke in #12ab9f is drawn in ${made.color}`);
     }
-    if (read && !said.includes(', colour: "#12ab9f", ')) {
+    if (read && !said.includes(', color: "#12ab9f", ')) {
       fail(`the line of a stroke in a color by value: ${said}`);
     }
   });
@@ -1191,17 +1191,17 @@ export async function draws(page, { read } = {}) {
     'Color',
     () => field(page, 'Color').locator('[data-sw="green"]').click(),
     'another color',
-    is => is?.colour === 'var(--green)',
+    is => is?.color === 'var(--green)',
   );
   if (read) {
     const now = await shows(
       'the line of the stroke that was given another look',
       async () => (await read()).split('\n').find(one => idOf(one) === first.id),
-      one => /, pen: marker, dash: dotted, size: 8, colour: green, points: \[/.test(one ?? ''),
+      one => /, pen: marker, dash: dotted, size: 8, color: green, points: \[/.test(one ?? ''),
       1000,
     );
     /* its place, its box and its points are as they were, and no other line differs */
-    const cut = one => one.replace(/, (pen|dash|size|colour): [^,]+/g, '');
+    const cut = one => one.replace(/, (pen|dash|size|color): [^,]+/g, '');
     if (cut(now) !== cut(lines.find(one => idOf(one) === first.id))) {
       fail(`a look changed more than the look: ${now}`);
     }
@@ -1241,7 +1241,7 @@ export async function draws(page, { read } = {}) {
       .waitFor({ state: 'attached', timeout: 3000 })
       .catch(() => fail(`the history does not say "${what}"`));
   for (const [what, check] of [
-    ['the color', is => is?.colour === 'var(--fg)'],
+    ['the color', is => is?.color === 'var(--fg)'],
     ['the size', is => is?.width === 5],
     ['the stroke type', is => is?.dash === 'solid'],
     ['the pen type', is => is?.pen === 'pen' && is.width === 2],
@@ -1277,7 +1277,7 @@ export async function draws(page, { read } = {}) {
   await said('Redid: Draw stroke');
   await shows('how many objects there are after Redo', () => objectsOf(page), 1);
   const again = await strokesOf(page);
-  if (again[0].id !== first.id || again[0].colour !== 'var(--fg)') {
+  if (again[0].id !== first.id || again[0].color !== 'var(--fg)') {
     fail(`Redo brings back ${JSON.stringify(again[0])}`);
   }
   if (read) {

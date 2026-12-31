@@ -256,7 +256,7 @@ export const viewWith = (handed: { Page: PageView }): Tool => {
             id: component,
             label: component,
             icon: 'puzzle',
-            colour: 'purple',
+            color: 'purple',
           })),
         },
       ],

@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['evalset'],
   label: 'Evaluation set',
   icon: 'beaker',
-  colour: 'orange',
+  color: 'orange',
   stored: '.eval.jsonl',
   tool: 'check',
   word: 'Designer',

@@ -25,9 +25,9 @@ export const WAYS = relationWays(
 export const ARROWS: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
 
 const OFFERS: readonly ToolboxEntry[] = [
-  { id: 'value', label: 'Value', icon: 'target', colour: 'blue' },
-  { id: 'party', label: 'Party', icon: 'user', colour: 'orange' },
-  { id: 'need', label: 'Need of the Situation', icon: 'flag', colour: 'purple' },
+  { id: 'value', label: 'Value', icon: 'target', color: 'blue' },
+  { id: 'party', label: 'Party', icon: 'user', color: 'orange' },
+  { id: 'need', label: 'Need of the Situation', icon: 'flag', color: 'purple' },
 ];
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */

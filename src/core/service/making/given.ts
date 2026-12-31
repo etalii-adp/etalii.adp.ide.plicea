@@ -66,7 +66,7 @@ export interface Given {
   /* its kind, by name */
   kind: string;
   icon?: string;
-  colour?: string;
+  color?: string;
   /* the tools that were added to it, by their types without a version */
   tools?: readonly string[];
   disk?: string;
@@ -84,8 +84,8 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
   if (given.icon) {
     part.icon = given.icon;
   }
-  if (given.colour) {
-    part.colour = given.colour;
+  if (given.color) {
+    part.color = given.color;
   }
   if (!asFolder(kind)) {
     if (given.tools?.length) {

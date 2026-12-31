@@ -27,7 +27,7 @@ const IN_STYLE: Readonly<Partial<Record<LookName | 'mode', readonly string[]>>> 
   bold: ['isBold', 'bold'],
   italic: ['isItalic', 'italic'],
   underline: ['isUnderline', 'underline'],
-  colour: ['forecolor'],
+  color: ['forecolor'],
   fill: ['backcolor'],
   align: ['hTextAlign', 'hAlign'],
   valign: ['vTextAlign', 'vAlign'],
@@ -41,7 +41,7 @@ const IN_ITEM: Readonly<Partial<Record<LookName | 'mode', string>>> = {
   bold: 'bold',
   italic: 'italic',
   underline: 'underline',
-  colour: 'forecolor',
+  color: 'forecolor',
   fill: 'backcolor',
   align: 'align',
   valign: 'valign',
@@ -101,18 +101,18 @@ export function lookOf(root: XmlElement, element: XmlElement): Look {
     bold: flag(of('bold')),
     italic: flag(of('italic')),
     underline: flag(of('underline')),
-    colour: of('colour'),
+    color: of('color'),
     fill: isFilled ? of('fill') : undefined,
     align: of('align'),
     valign: of('valign'),
     format: of('format'),
-    lineColour: pen('lineColor'),
+    lineColor: pen('lineColor'),
     lineWidth: pen('lineWidth')?.replace(/\.0$/, ''),
   };
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined));
 }
 const SIDES = ['left', 'right', 'top', 'bottom'] as const;
-const colour = (said: string | undefined): string | undefined =>
+const color = (said: string | undefined): string | undefined =>
   colorOf(/^0x|^\d+$/.test(said ?? '') ? `#${Number(said).toString(16).padStart(6, '0')}` : said);
 /** What an item, or a cell of a table, looks like in a place of the report. */
 export function dressed(root: XmlElement, element: XmlElement, where: Where): Dressed {
@@ -136,7 +136,7 @@ export function dressed(root: XmlElement, element: XmlElement, where: Where): Dr
     const among = shape ? pens : boxes.flatMap(one => [childOf(one, `${side}Pen`), childOf(one, 'pen')]);
     const said = (name: string): string | undefined => among.flatMap(one => (one && attributeOf(one, name)) ?? [])[0];
     const width = Number(said('lineWidth') ?? (shape ? 1 : 0));
-    return width > 0 ? [width, colour(said('lineColor')) ?? colour(of('colour')) ?? '#000000'] : undefined;
+    return width > 0 ? [width, color(said('lineColor')) ?? color(of('color')) ?? '#000000'] : undefined;
   };
   const padOf = (side: string): number =>
     shape
@@ -147,7 +147,7 @@ export function dressed(root: XmlElement, element: XmlElement, where: Where): Dr
   const valign = (of('valign') ?? '').toLowerCase();
   const isFilled =
     (of('mode') ?? (isItem && lookBy(element, 'fill') !== undefined ? 'Opaque' : '')) || (shape ? 'Opaque' : '');
-  const fill = isFilled === 'Opaque' ? (colour(of('fill')) ?? '#FFFFFF') : undefined;
+  const fill = isFilled === 'Opaque' ? (color(of('fill')) ?? '#FFFFFF') : undefined;
   return {
     ...PLAIN,
     font: of('font') ?? '',
@@ -155,7 +155,7 @@ export function dressed(root: XmlElement, element: XmlElement, where: Where): Dr
     bold: isOn('bold'),
     italic: isOn('italic'),
     underline: isOn('underline'),
-    colour: colour(of('colour')) ?? '#000000',
+    color: color(of('color')) ?? '#000000',
     ...(fill ? { fill } : {}),
     align: align === 'right' || align === 'center' ? align : 'left',
     valign: valign === 'middle' || valign === 'bottom' ? valign : 'top',

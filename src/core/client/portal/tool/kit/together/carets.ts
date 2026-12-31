@@ -88,17 +88,17 @@ export function useCarets({ index, others }: { index: number; others: readonly C
       for (const rect of rects.length > 1 || caret.to > caret.from ? rects : []) {
         const band = document.createElement('span');
         band.className = 'rich-caret-band';
-        band.style.cssText = `left:${rect.left - box.left}px;top:${rect.top - box.top}px;width:${rect.width}px;height:${rect.height}px;background:${one.colour}`;
+        band.style.cssText = `left:${rect.left - box.left}px;top:${rect.top - box.top}px;width:${rect.width}px;height:${rect.height}px;background:${one.color}`;
         at.append(band);
       }
       const bar = document.createElement('span');
       bar.className = 'rich-caret';
       bar.dataset.name = one.name;
-      bar.style.cssText = `left:${first.left - box.left}px;top:${first.top - box.top}px;height:${first.height || 18}px;border-color:${one.colour}`;
+      bar.style.cssText = `left:${first.left - box.left}px;top:${first.top - box.top}px;height:${first.height || 18}px;border-color:${one.color}`;
       const name = document.createElement('span');
       name.className = 'rich-caret-name';
       name.textContent = one.name;
-      name.style.background = one.colour;
+      name.style.background = one.color;
       bar.append(name);
       at.append(bar);
     }

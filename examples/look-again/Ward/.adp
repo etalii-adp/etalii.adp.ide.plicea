@@ -1,9 +1,9 @@
 # Shared settings of this folder. Committed with the project.
 id: 0dixje1c0rqhgm9nl6fg4g6ti
 name: "Ward"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/source-json, adp/code-net-project-structure]
-tools: [adp/code-net-dependencies]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/source-json, adp/code-dotnet-project-structure]
+tools: [adp/code-dotnet-dependencies]
 children:
   - { id: 0bj9fu4cwfflwh06z1pzzecbq, file: AlarmDesk.cs, name: "AlarmDesk", kind: adp/source-csharp@0.0.1 }
   - { id: 01xmxyy1joqerdgk0qhqnbxqq, file: BedsideMonitor.cs, name: "BedsideMonitor", kind: adp/source-csharp@0.0.1 }

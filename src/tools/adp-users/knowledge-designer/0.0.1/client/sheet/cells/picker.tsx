@@ -84,8 +84,8 @@ export const Picker = (props: {
               <span>Create</span>
               <span class="pill c-muted">{query.trim()}</span>
             </>
-          ) : one.line.colour ? (
-            <span class={'pill c-' + one.line.colour}>{one.line.label}</span>
+          ) : one.line.color ? (
+            <span class={'pill c-' + one.line.color}>{one.line.label}</span>
           ) : (
             <>
               {one.line.icon ?? ''}

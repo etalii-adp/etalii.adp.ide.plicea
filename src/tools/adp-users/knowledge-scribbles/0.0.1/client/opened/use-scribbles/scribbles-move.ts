@@ -58,7 +58,7 @@ interface ScribblesMoveGiven {
   ) => Promise<boolean>;
   readonly choose: ((way: string) => void) & ((way: Way) => void);
   readonly sized: (by: 1 | -1) => void;
-  readonly look: Whole<Pick<Look, 'pen' | 'dash' | 'size' | 'colour'>> | null;
+  readonly look: Whole<Pick<Look, 'pen' | 'dash' | 'size' | 'color'>> | null;
 }
 
 /** Moving over a Scribbles canvas, letting go of it, and its keys. */

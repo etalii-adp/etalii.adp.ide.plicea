@@ -194,7 +194,7 @@ export type PropGroup = [title: string, rows: PropRow[]];
 export type Falsy = false | null | undefined | '' | 0;
 export interface PropSheet {
   icon: string;
-  colour?: string | undefined;
+  color?: string | undefined;
   title: string;
   subtitle: string;
   groups: Array<PropGroup | Falsy>;
@@ -265,7 +265,7 @@ export interface ToolboxEntry {
   readonly id: string;
   readonly label: string;
   readonly icon?: string;
-  readonly colour?: string;
+  readonly color?: string;
   readonly square?: boolean;
   readonly drawing?: VNode;
   readonly key?: string | undefined;
@@ -317,7 +317,7 @@ export type Edits = Partial<Record<EditCommand, (() => void) | string>>;
    itself; and the ways to work on it, where it has any. */
 export interface Offer {
   readonly icon: string;
-  readonly colour: string;
+  readonly color: string;
   readonly name: string;
   readonly what: string;
   readonly groups: readonly ToolboxGroup[];

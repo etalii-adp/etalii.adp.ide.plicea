@@ -28,7 +28,7 @@ import { kind as solution } from '../../../code-nodejs-solution/0.0.1/public';
 import { kind as project } from '../../../code-nodejs-project/0.0.1/public';
 
 /* the kind of a TypeScript file of the hierarchy */
-const TYPESCRIPT = 'source-tscript';
+const TYPESCRIPT = 'source-typescript';
 /* a document of the hierarchy as its text: a package.json is read as its text; undefined while it is on its way */
 const textOf = (host: ToolHost, item: Item): string | undefined => {
   const doc = host.hierarchy.doc<unknown>(item);

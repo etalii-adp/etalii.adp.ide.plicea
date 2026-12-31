@@ -14,12 +14,12 @@ export function valuesOf(node: SurfaceNode, label: string): readonly string[] {
 /** What a label's list is edited by in the table's options editor: an operation for each change, and their params. */
 export interface ListOperations {
   rename: string;
-  recolour: string;
+  recolor: string;
   move: string;
   delete: string;
   /** A new member of the list, made from the editor's add row; absent when a member is made by carrying it. */
   add?: string | undefined;
-  params: { name: string; colour: string; after: string };
+  params: { name: string; color: string; after: string };
 }
 
 /** The target an operation on the document itself names, as the definition's `for: "document"` has it. */
@@ -39,7 +39,7 @@ export function listColumn(
     id: label,
     name,
     kind: 'options',
-    options: options.map(option => ({ id: option.id, name: option.name, color: option.colour })),
+    options: options.map(option => ({ id: option.id, name: option.name, color: option.color })),
     width: 0,
     visible: true,
     isTitle: false,
@@ -74,8 +74,8 @@ export function listRaise(
       case 'renameOption':
         onGesture(operations.rename, target, { [params.name]: gesture.values?.[0] ?? '' });
         break;
-      case 'recolourOption':
-        onGesture(operations.recolour, target, { [params.colour]: gesture.settings?.colour ?? '' });
+      case 'recolorOption':
+        onGesture(operations.recolor, target, { [params.color]: gesture.settings?.color ?? '' });
         break;
       case 'moveOption': {
         // A place in the list is the member it goes after, among those that stay where they are.

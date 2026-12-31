@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['netws'],
   label: 'WebSocket client',
   icon: 'plug',
-  colour: 'teal',
+  color: 'teal',
   stored: '.adp',
   tool: 'network-client-websockets',
   word: 'Designer',

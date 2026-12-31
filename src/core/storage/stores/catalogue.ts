@@ -89,7 +89,7 @@ export class CatalogueStore {
         name,
         label: kind.label,
         icon: kind.icon,
-        colour: kind.colour,
+        color: kind.color,
         ...(kind.type ? { type: kind.type } : {}),
         stored: kind.storedInside ? '@' : kind.storedFiles.length ? kind.storedFiles : kind.storedSuffix || undefined,
         tool: (kind.tool || undefined) as ToolName | undefined,
@@ -293,7 +293,7 @@ export class CatalogueStore {
   }
   /* a kind the catalogue does not know still shows, as a plain file */
   kind(name: KindName): KindInfo {
-    return this.kinds[name] ?? { name, label: name, icon: 'file', colour: 'muted' };
+    return this.kinds[name] ?? { name, label: name, icon: 'file', color: 'muted' };
   }
   /* one of the lists the tools offer a choice from, by its name */
   options(name: string): readonly string[] {

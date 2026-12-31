@@ -34,7 +34,7 @@ const SCHEMA = JSON.stringify({
   additionalProperties: false,
 });
 const GOOD = '{\n  "$schema": "./meter.schema.json",\n  "name": "Hall",\n  "phase": "L2"\n}\n';
-const WRONG = '{\n  "$schema": "./meter.schema.json",\n  "name": "Hall",\n  "phase": "L9",\n  "colour": "red"\n}\n';
+const WRONG = '{\n  "$schema": "./meter.schema.json",\n  "name": "Hall",\n  "phase": "L9",\n  "color": "red"\n}\n';
 const BROKEN = '{\n  "name": "Hall"\n  "phase": "L2"\n}\n';
 const SOURCE = 'JSON';
 
@@ -95,7 +95,7 @@ test('a file that is shown is told to Problems as it is typed, held to the schem
     found.map(one => [one.severity, one.line]),
     [4, 5].map(line => ['error', line]),
   );
-  assert.match(found[1]?.message ?? '', /colour/);
+  assert.match(found[1]?.message ?? '', /color/);
   await call('typed', { file: 'shown.json', text: GOOD, version: 2 }, host);
   await until(() => !to.found.get(SOURCE)?.get('shown.json'), 'the findings to go');
   /* a text whose form is broken is told too, whatever it names */

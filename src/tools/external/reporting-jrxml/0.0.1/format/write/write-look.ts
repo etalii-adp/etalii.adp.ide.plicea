@@ -77,7 +77,7 @@ const IN_ITEM: Readonly<Partial<Record<LookName, string>>> = {
   bold: 'bold',
   italic: 'italic',
   underline: 'underline',
-  colour: 'forecolor',
+  color: 'forecolor',
   fill: 'backcolor',
   align: 'align',
   valign: 'valign',
@@ -88,7 +88,7 @@ export function setLook(report: Markup, key: string, look: LookName, asked: stri
   const element = report.find(named(key));
   const kind = kindOf(element) ?? '';
   const value = nonEmpty(asked) ?? null;
-  if (look === 'lineColour' || look === 'lineWidth') {
+  if (look === 'lineColor' || look === 'lineWidth') {
     if (kind === 'table' || kind === 'spiderChart' || kind === 'component') {
       throw new Error('JasperReports draws no line around a table or a radar: put it on a rectangle.');
     }
@@ -99,11 +99,11 @@ export function setLook(report: Markup, key: string, look: LookName, asked: stri
     setSlot(
       report,
       named(key),
-      [path, look === 'lineColour' ? 'lineColor' : 'lineWidth'],
-      value && look === 'lineColour' ? hexOf(value) : value,
+      [path, look === 'lineColor' ? 'lineColor' : 'lineWidth'],
+      value && look === 'lineColor' ? hexOf(value) : value,
     );
     const pen = under(report.find(named(key)), path);
-    if (value && look === 'lineColour' && pen && attributeOf(pen, 'lineWidth') === undefined) {
+    if (value && look === 'lineColor' && pen && attributeOf(pen, 'lineWidth') === undefined) {
       setSlot(report, named(key), [path, 'lineWidth'], '1.0');
     }
     return;
@@ -135,7 +135,7 @@ export function setLook(report: Markup, key: string, look: LookName, asked: stri
     }
     return;
   }
-  const isColor = look === 'colour' || fills;
+  const isColor = look === 'color' || fills;
   setItem(
     report,
     key,

@@ -84,7 +84,7 @@ export abstract class LayoutValues {
       bold: /bold/i.test(weight) || Number(weight) >= 600,
       italic: /italic/i.test(style('FontStyle') ?? ''),
       underline: /underline/i.test(style('TextDecoration') ?? ''),
-      colour: colorOf(style('Color')) ?? '#000000',
+      color: colorOf(style('Color')) ?? '#000000',
       ...(fill ? { fill } : {}),
       align: align === 'right' || align === 'center' ? align : 'left',
       valign: valign === 'middle' || valign === 'bottom' ? valign : 'top',

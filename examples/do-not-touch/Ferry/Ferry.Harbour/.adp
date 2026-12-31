@@ -1,8 +1,8 @@
 # Shared settings of this folder. Committed with the project.
 id: eh7deka6ymyd6cq6r8zr13tjq
 name: "Ferry.Harbour"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/source-json, adp/code-net-project-structure]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/source-json, adp/code-dotnet-project-structure]
 children:
   - { id: ce383grn0vhvvu5cxpyq82hew, file: Berth.cs, name: "Berth", kind: adp/source-csharp@0.0.1 }
   - { id: 9fc6enycq9jsahb7ccqc9d7po, file: BuoyWind.cs, name: "BuoyWind", kind: adp/source-csharp@0.0.1 }

@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['htmldoc'],
   label: 'HTML document',
   icon: 'globe',
-  colour: 'muted',
+  color: 'muted',
   stored: '.html',
   tool: 'document-html',
   word: 'Editor',

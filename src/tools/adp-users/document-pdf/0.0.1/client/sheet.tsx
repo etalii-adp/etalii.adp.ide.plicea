@@ -143,7 +143,7 @@ const Mark = ({
       class={'pd-mark' + (on ? ' on' : '')}
       data-el={passage.id}
       data-item={passage.id}
-      style={placedAt(whole, scale) + (who ? `;outline:2px solid var(--${who.colour})` : '')}
+      style={placedAt(whole, scale) + (who ? `;outline:2px solid var(--${who.color})` : '')}
     >
       {passage.boxes.map((box, at) => (
         <i key={at} style={placedAt({ ...box, x: box.x - left, y: box.y - top }, scale)} />

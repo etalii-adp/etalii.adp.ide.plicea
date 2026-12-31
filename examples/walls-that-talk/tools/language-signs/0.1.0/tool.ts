@@ -13,7 +13,7 @@ export const kind = {
   name: 'language-signs',
   label: 'Sign by Sign',
   icon: 'eye',
-  colour: 'yellow',
+  color: 'yellow',
   stored: '.signs',
   tool: 'language-signs',
   word: 'Designer',

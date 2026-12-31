@@ -297,7 +297,7 @@ await test('a Directory.Packages.props in a folder of files is made one, and is 
     await onDisk(
       clone,
       'documentation/.adp',
-      now => /file: Directory\.Packages\.props, .*kind: adp\/code-net-packages@0\.0\.1/.test(now),
+      now => /file: Directory\.Packages\.props, .*kind: adp\/code-dotnet-packages@0\.0\.1/.test(now),
       'the file has no entry',
     );
     equal(await text(clone, file), kept, 'the file itself');

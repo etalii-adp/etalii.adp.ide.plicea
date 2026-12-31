@@ -118,10 +118,10 @@ function OptionLine(props: OptionLineProps) {
         value={(OPTION_COLORS as readonly string[]).includes(option.color) ? option.color : 'default'}
         onInput={event => {
           raise({
-            kind: 'recolourOption',
+            kind: 'recolorOption',
             columnId: column.id,
             targetId: option.id,
-            settings: { colour: event.currentTarget.value },
+            settings: { color: event.currentTarget.value },
           });
         }}
       >

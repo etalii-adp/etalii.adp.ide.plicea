@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['procedure'],
   label: 'Validation procedure',
   icon: 'clipboard',
-  colour: 'green',
+  color: 'green',
   stored: '.procedure.ded',
   tool: 'check',
   word: 'Designer',

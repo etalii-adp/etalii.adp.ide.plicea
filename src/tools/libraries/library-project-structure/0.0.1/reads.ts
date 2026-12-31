@@ -33,7 +33,7 @@ const element = object((members, at) =>
         : [
             needed(members.text, `${at}.text`, text),
             maybe(members.of, `${at}.of`, text),
-            needed(members.colour, `${at}.colour`, text),
+            needed(members.color, `${at}.color`, text),
             maybe(members.author, `${at}.author`, text),
             maybe(members.addedAt, `${at}.addedAt`, text),
           ]),

@@ -222,12 +222,12 @@ export function proofsOf({
       { x: 5, y: 5, width: 90, height: 20 },
     );
     const { key } = itemOf(format, added);
-    const looked = write.set(added.text, [key], { bold: 'true', colour: '#aa2200', fill: '#ffeecc' });
+    const looked = write.set(added.text, [key], { bold: 'true', color: '#aa2200', fill: '#ffeecc' });
     const pasted = write.pasted(looked.text, section, write.copied(looked.text, looked.keys), { x: 10, y: 30 });
     const copy = itemOf(format, pasted);
     assert.notEqual(copy.key, key);
     assert.equal(copy.text, 'Hello & <b>');
-    assert.equal(copy.look.colour?.toLowerCase(), '#aa2200');
+    assert.equal(copy.look.color?.toLowerCase(), '#aa2200');
     assert.deepEqual([copy.box.x, copy.box.y].map(Math.round), [15, 35]);
     const without = write.remove(pasted.text, [key]);
     assert.equal(format.read(without).items.has(key), false);

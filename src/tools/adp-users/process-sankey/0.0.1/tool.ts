@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['sankey'],
   label: 'Sankey diagram',
   icon: 'sankey',
-  colour: 'teal',
+  color: 'teal',
   stored: '.adp',
   also: ['.skv'],
   tool: 'process-sankey',

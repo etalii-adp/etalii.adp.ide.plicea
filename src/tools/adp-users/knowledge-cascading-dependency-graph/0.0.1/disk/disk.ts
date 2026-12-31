@@ -157,7 +157,7 @@ function noteOf(mapping: Tree, line: number): KeptNote {
   return {
     id: idOf(of('id'), 'Its id'),
     text: of('text').text,
-    colour: textOf(of('colour'), 'Its color'),
+    color: textOf(of('color'), 'Its color'),
     x: numberOf(of('x'), 'Its x'),
     y: numberOf(of('y'), 'Its y'),
     width: numberOf(of('width'), 'Its width'),
@@ -256,8 +256,8 @@ export function readCascading(source: string): CascadingRead {
     if (found.has('icon')) {
       identity.icon = textOf(present(found.get('icon'), "found.get('icon')"), 'Its icon');
     }
-    if (found.has('colour')) {
-      identity.colour = textOf(present(found.get('colour'), "found.get('colour')"), 'Its color');
+    if (found.has('color')) {
+      identity.color = textOf(present(found.get('color'), "found.get('color')"), 'Its color');
     }
     return { identity, graph };
   } catch (error) {

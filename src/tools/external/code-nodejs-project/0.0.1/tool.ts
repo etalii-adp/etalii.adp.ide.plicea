@@ -11,11 +11,11 @@ export const kind = {
   formerly: ['nodeproj'],
   label: 'Node.js project',
   icon: 'package',
-  colour: 'green',
+  color: 'green',
   /* the folder of its package.json, as WebStorm's and Visual Studio Code's views show a package: the package.json is the
      document, and the TypeScript files and folders it holds are under it */
   stored: ['./package.json'],
-  takes: ['source-tscript', 'code-nodejs-project-structure'],
+  takes: ['source-typescript', 'code-nodejs-project-structure'],
   holdsFiles: true,
   holdsGroups: true,
   tool: 'code-nodejs-project',

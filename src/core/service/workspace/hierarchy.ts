@@ -82,35 +82,35 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
 /* The color the icon of an element is drawn in, kept where its icon is: a folder's in its own .adp, a file's in its
    entry, and that of a file that is an .adp of its own in that file. Without one its icon has the color of its kind
    again. */
-export async function setColor(disk: DiskProject, node: Node, colour: string): Promise<Worked<{ message: string }>> {
-  if (colour && !iconColors().includes(colour)) {
-    throw invalid(`An icon cannot be ${colour}. It is one of ${iconColors().join(', ')}.`);
+export async function setColor(disk: DiskProject, node: Node, color: string): Promise<Worked<{ message: string }>> {
+  if (color && !iconColors().includes(color)) {
+    throw invalid(`An icon cannot be ${color}. It is one of ${iconColors().join(', ')}.`);
   }
   const { found, parent } = own(node);
   untouched(disk, ...filesOf(node));
   const label = `Change the color of ${found.name}`;
   if (found.own || !parent) {
     const sheet = await ownSheetOf(disk, node);
-    if (colour) {
-      sheet.settings.colour = colour;
+    if (color) {
+      sheet.settings.color = color;
     } else {
-      delete sheet.settings.colour;
+      delete sheet.settings.color;
     }
     return { label, steps: written(sheet), answer: { message: `Color saved in ${sheet.path}` } };
   }
   if (found.adp) {
     return {
       label,
-      steps: await stamped(disk, node, { colour }),
+      steps: await stamped(disk, node, { color }),
       answer: { message: `Color saved in ${node.path}` },
     };
   }
   const sheet = await sheetOf(disk, parent);
   const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
-  if (colour) {
-    entry.colour = colour;
+  if (color) {
+    entry.color = color;
   } else {
-    delete entry.colour;
+    delete entry.color;
   }
   return { label, steps: written(sheet), answer: { message: `Color saved in ${sheet.path}` } };
 }

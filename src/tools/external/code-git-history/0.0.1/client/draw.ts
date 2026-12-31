@@ -34,7 +34,7 @@ export const TAU = Math.PI * 2;
     for all others. A type keeps the color it was given. */
 export class Types {
   private readonly given = new Map<string, string>();
-  colour(type: string): string {
+  color(type: string): string {
     return this.given.get(type) ?? '--dim';
   }
   /* gives the types of these files a color, those of the most files first, for as long as there are any left */
@@ -82,20 +82,20 @@ export class Colors {
     this.dark = style.colorScheme !== 'light';
   }
   of(name: string): string {
-    let colour = this.read.get(name);
-    if (colour === undefined) {
-      colour = this.style.getPropertyValue(name).trim() || 'gray';
-      this.read.set(name, colour);
+    let color = this.read.get(name);
+    if (color === undefined) {
+      color = this.style.getPropertyValue(name).trim() || 'gray';
+      this.read.set(name, color);
     }
-    return colour;
+    return color;
   }
   person(name: string): string {
-    let colour = this.people.get(name);
-    if (colour === undefined) {
-      colour = colorOfPerson(name, this.dark);
-      this.people.set(name, colour);
+    let color = this.people.get(name);
+    if (color === undefined) {
+      color = colorOfPerson(name, this.dark);
+      this.people.set(name, color);
     }
-    return colour;
+    return color;
   }
 }
 
@@ -105,16 +105,16 @@ const SIZES = [4, 8, 16, 32, 64] as const;
 const discs = new Map<string, HTMLCanvasElement>();
 /* how many are kept: a repository can have thousands of people with a color each */
 const DISCS = 4000;
-function discOf(colour: string, pixels: number): HTMLCanvasElement {
+function discOf(color: string, pixels: number): HTMLCanvasElement {
   const size = SIZES.find(one => one >= pixels) ?? nth(SIZES, SIZES.length - 1);
-  const key = `${colour} ${size}`;
+  const key = `${color} ${size}`;
   let disc = discs.get(key);
   if (!disc) {
     disc = document.createElement('canvas');
     disc.width = disc.height = size;
     const context = disc.getContext('2d');
     if (context) {
-      context.fillStyle = colour;
+      context.fillStyle = color;
       context.beginPath();
       context.arc(size / 2, size / 2, size / 2, 0, TAU);
       context.fill();
@@ -136,7 +136,7 @@ export interface Painting {
   /* how many pixels of the screen one of the page is */
   readonly sharp: number;
   readonly types: Types;
-  readonly colours: Colors;
+  readonly colors: Colors;
   readonly names: boolean;
   readonly picked: Thing | undefined;
   /* what the files are colored by, and the group of them that stands out, where one is pointed at in the legend */
@@ -146,7 +146,7 @@ export interface Painting {
 type Box = Readonly<Record<'left' | 'top' | 'right' | 'bottom', number>>;
 
 /* a line from a folder to the one it is in, bent a little to where that one came from, as a branch grows */
-export function paintLines(context: CanvasRenderingContext2D, { scene, view, colours }: Painting): void {
+export function paintLines(context: CanvasRenderingContext2D, { scene, view, colors }: Painting): void {
   const line = (heated: boolean): void => {
     context.beginPath();
     for (const folder of scene.folders.values()) {
@@ -167,11 +167,11 @@ export function paintLines(context: CanvasRenderingContext2D, { scene, view, col
     context.stroke();
   };
   context.lineWidth = Math.max(1.2, 1 / view.k);
-  context.strokeStyle = colours.of('--ctl');
+  context.strokeStyle = colors.of('--ctl');
   context.globalAlpha = 0.8;
   line(false);
   context.lineWidth = Math.max(1.8, 1.4 / view.k);
-  context.strokeStyle = colours.of('--accent');
+  context.strokeStyle = colors.of('--accent');
   context.globalAlpha = 0.55;
   line(true);
   context.globalAlpha = 1;
@@ -179,22 +179,22 @@ export function paintLines(context: CanvasRenderingContext2D, { scene, view, col
 
 /* the files, color after color; answers those that are large enough for their names */
 export function paintFiles(context: CanvasRenderingContext2D, painting: Painting, box: Box): File[] {
-  const { scene, view, types, colours, by, only } = painting;
+  const { scene, view, types, colors, by, only } = painting;
   const byColor = new Map<string, File[]>();
   const large: File[] = [];
   const put = (file: File): void => {
     const group = groupOf(file, by);
-    const colour =
+    const color =
       only !== undefined && group !== only
         ? ''
         : by === 'person' && group
-          ? colours.person(group)
-          : colours.of(by === 'person' ? '--dim' : types.colour(group));
-    const list = byColor.get(colour);
+          ? colors.person(group)
+          : colors.of(by === 'person' ? '--dim' : types.color(group));
+    const list = byColor.get(color);
     if (list) {
       list.push(file);
     } else {
-      byColor.set(colour, [file]);
+      byColor.set(color, [file]);
     }
     if (file.drawn * view.k > 11) {
       large.push(file);
@@ -212,10 +212,10 @@ export function paintFiles(context: CanvasRenderingContext2D, painting: Painting
   const dot = 0.55 / view.k;
   /* how many pixels of the screen one of the picture is */
   const scale = view.k * painting.sharp;
-  for (const [colour, files] of byColor) {
-    const paint = colour || colours.of('--ctl');
+  for (const [color, files] of byColor) {
+    const paint = color || colors.of('--ctl');
     context.fillStyle = paint;
-    context.globalAlpha = colour ? 1 : 0.35;
+    context.globalAlpha = color ? 1 : 0.35;
     context.beginPath();
     for (const file of files) {
       const { x, y } = file;
@@ -235,7 +235,7 @@ export function paintFiles(context: CanvasRenderingContext2D, painting: Painting
 }
 
 /* a file that changed glows in the color of who changed it, and has a ring of it, for as long as it is news */
-export function paintGlow(context: CanvasRenderingContext2D, { scene, view, colours }: Painting, box: Box): void {
+export function paintGlow(context: CanvasRenderingContext2D, { scene, view, colors }: Painting, box: Box): void {
   const least = 1 / view.k;
   const glow = (file: File): void => {
     if (file.heat <= 0.02 || !file.by) {
@@ -249,7 +249,7 @@ export function paintGlow(context: CanvasRenderingContext2D, { scene, view, colo
       return;
     }
     context.globalAlpha = Math.min(1, file.heat * 1.3) * 0.3;
-    context.fillStyle = colorOfPerson(file.by.name, colours.dark);
+    context.fillStyle = colorOfPerson(file.by.name, colors.dark);
     context.beginPath();
     context.arc(x, y, around, 0, TAU);
     context.fill();
@@ -271,13 +271,13 @@ export function paintGlow(context: CanvasRenderingContext2D, { scene, view, colo
 
 /* what someone does: a beam from them to the file, green where it is made, yellow where it is changed and red where it
    is taken away */
-export function paintStrokes(context: CanvasRenderingContext2D, { scene, view, colours }: Painting): void {
+export function paintStrokes(context: CanvasRenderingContext2D, { scene, view, colors }: Painting): void {
   for (const { by, file, change, left } of scene.strokes) {
     const { x, y } = file;
     const far = Math.hypot(x - by.x, y - by.y) || 1;
     const wide = Math.max(Math.min(file.drawn * 0.6, 5 / view.k), 2 / view.k);
     const [acrossX, acrossY] = [(-(y - by.y) / far) * wide, ((x - by.x) / far) * wide];
-    context.fillStyle = colours.of(CHANGE_COLORS[change]);
+    context.fillStyle = colors.of(CHANGE_COLORS[change]);
     context.globalAlpha = left * 0.38;
     context.beginPath();
     context.moveTo(by.x, by.y);

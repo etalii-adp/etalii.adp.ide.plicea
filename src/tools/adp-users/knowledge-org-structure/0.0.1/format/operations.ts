@@ -27,10 +27,10 @@ export const TYPES: Readonly<Record<UnitKind, { label: string; sort: UnitSort; i
 };
 export const UNIT_TYPES = namesIn(TYPES);
 /* each sort: what it is called, and the color of its units */
-export const SORTS: Readonly<Record<UnitSort, { label: string; colour: string }>> = {
-  structure: { label: 'Structure', colour: 'blue' },
-  people: { label: 'People', colour: 'green' },
-  logical: { label: 'Logical', colour: 'purple' },
+export const SORTS: Readonly<Record<UnitSort, { label: string; color: string }>> = {
+  structure: { label: 'Structure', color: 'blue' },
+  people: { label: 'People', color: 'green' },
+  logical: { label: 'Logical', color: 'purple' },
 };
 /* each type of line: what it is called, and what it says from one unit to the other */
 export const LINE_TYPES: Readonly<Record<LineKind, { label: string; says: string }>> = {
@@ -47,7 +47,7 @@ export const typeOf = (type: string | undefined): UnitKind =>
   type !== undefined && Object.hasOwn(TYPES, type) ? (type as UnitKind) : 'team';
 export const sortOf = (type: string | undefined): UnitSort => TYPES[typeOf(type)].sort;
 /* the color of a unit, that of its sort */
-export const colorOf = (type: string | undefined): string => `var(--${SORTS[sortOf(type)].colour})`;
+export const colorOf = (type: string | undefined): string => `var(--${SORTS[sortOf(type)].color})`;
 /* what the one who leads a unit is called, by its type */
 export const leadWord = (type: string | undefined): string => (typeOf(type) === 'position' ? 'Held by' : 'Led by');
 /* the second line of a unit: a person's role, and otherwise who leads it */

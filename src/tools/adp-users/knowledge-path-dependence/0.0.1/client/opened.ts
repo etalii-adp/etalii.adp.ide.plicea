@@ -34,7 +34,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: RELATION,
         label: 'Draw a path',
         icon: 'route',
-        colour: 'accent',
+        color: 'accent',
         key: 'R',
         hint: 'Drag over the empty graph to begin a path there, from a step to lead another path away from it, and from a door to draw an alternative to what is behind it; let go on a step to lead the path there',
       },
@@ -50,10 +50,10 @@ export const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 };
 
 const OFFERS: readonly ToolboxEntry[] = [
-  { id: 'path', label: 'Initial Path', icon: 'path-dependence', colour: 'accent' },
-  { id: 'alternative', label: 'Alternative Path', icon: 'split', colour: 'purple' },
-  { id: 'step', label: 'Step', icon: 'commit', colour: 'blue' },
-  { id: 'gravity', label: 'Gravity', icon: 'gravity', colour: 'orange' },
+  { id: 'path', label: 'Initial Path', icon: 'path-dependence', color: 'accent' },
+  { id: 'alternative', label: 'Alternative Path', icon: 'split', color: 'purple' },
+  { id: 'step', label: 'Step', icon: 'commit', color: 'blue' },
+  { id: 'gravity', label: 'Gravity', icon: 'gravity', color: 'orange' },
 ];
 
 /** Where the document has a point of the plane, in whole points. */

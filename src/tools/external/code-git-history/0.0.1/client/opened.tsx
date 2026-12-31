@@ -28,7 +28,7 @@ const Legend = ({ of, legend }: { of: HistoryView; legend: LegendOf }): VNode =>
       ))}
     </Dropdown>
     <ul aria-label={of.by === 'person' ? 'Contributors who changed files last' : 'File types'}>
-      {legend.rows.map(({ name, count, colour }) => (
+      {legend.rows.map(({ name, count, color }) => (
         <li
           key={name}
           onPointerEnter={() => {
@@ -38,7 +38,7 @@ const Legend = ({ of, legend }: { of: HistoryView; legend: LegendOf }): VNode =>
             of.only(undefined);
           }}
         >
-          <i class="gh-dot" style={{ background: colour }} />
+          <i class="gh-dot" style={{ background: color }} />
           <span class="gh-group" title={name}>
             {name}
           </span>

@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['link'],
   label: 'Link',
   icon: 'link',
-  colour: 'muted',
+  color: 'muted',
   system: true,
 } as const satisfies ToolKind;
 

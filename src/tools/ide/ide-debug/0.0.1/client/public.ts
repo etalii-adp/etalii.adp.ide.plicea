@@ -106,7 +106,7 @@ export function debuggingAlready(host: ToolHost, item: Item): boolean {
 }
 
 /** Debugs the program of an item in the IDE, under the debugger its tool's service starts (the call debug, given
-    what it takes, as the script of a package); type is the item's tool, as adp/code-net-project, and endings those of
+    what it takes, as the script of a package); type is the item's tool, as adp/code-dotnet-project, and endings those of
     the files breakpoints are set in, as '.cs', wherever they are in the project, since a program runs the code of what
     it uses too, and a breakpoint the debugger finds no code for stays unverified. */
 export async function debugItem(

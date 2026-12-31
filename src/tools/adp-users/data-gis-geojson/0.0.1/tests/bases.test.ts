@@ -86,3 +86,7 @@ test('the row of the Properties offers what the Settings say, every base layer a
   assert.equal(odd.options?.at(-1)?.[0], 'satellite');
   assert.equal(odd.lock, true);
 });
+
+test('the base layer a setting of before 2027 names by its former id is the one it is called now', () => {
+  assert.equal(baseOf('osm-colours', { tiles: '', credit: '' }).id, 'osm-colors');
+});

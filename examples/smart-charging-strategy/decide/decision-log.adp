@@ -3,9 +3,9 @@ name: "Decision log"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: bzgjir9mpn1czju14le76vft0, name: "Title", type: text, title: true }
-  - { id: 5t7ntkyo4sqo8zxh04wvn4eq7, name: "Type", type: selection, options: [{ id: 5ryn3axc2rm9wx6nf9hrlepxc, name: "Decision", colour: blue }, { id: 4mlmbov7dkk2yk7gflxsn6uhf, name: "Insight", colour: green }, { id: 505hr3uf4hbwtnr7fr15wt7th, name: "Question", colour: orange }] }
-  - { id: c7ptm7mohy11a4jyhi2ntyyyo, name: "Status", type: selection, options: [{ id: bgyxrdahgdeuicm83q5su3z2s, name: "Accepted", colour: green }, { id: 4b42gpxpjywbqlc5yettslrav, name: "Proposed", colour: orange }, { id: 6usit0upu1tniccqvfvapoiyb, name: "Open", colour: red }] }
-  - { id: 0q4tzz37qwwu6x7hq1n4j3rze, name: "Owner", type: selection, options: [{ id: cam2k73rkizfrmchunuw8lgk6, name: "Priya Nair", colour: blue }, { id: 3dw6jo9nizaf4jbqdrwuzc639, name: "Jonas Weber", colour: purple }, { id: axqy5vl2p5i4vua8wo7n0wds5, name: "Sam Rivera", colour: teal }] }
+  - { id: 5t7ntkyo4sqo8zxh04wvn4eq7, name: "Type", type: selection, options: [{ id: 5ryn3axc2rm9wx6nf9hrlepxc, name: "Decision", color: blue }, { id: 4mlmbov7dkk2yk7gflxsn6uhf, name: "Insight", color: green }, { id: 505hr3uf4hbwtnr7fr15wt7th, name: "Question", color: orange }] }
+  - { id: c7ptm7mohy11a4jyhi2ntyyyo, name: "Status", type: selection, options: [{ id: bgyxrdahgdeuicm83q5su3z2s, name: "Accepted", color: green }, { id: 4b42gpxpjywbqlc5yettslrav, name: "Proposed", color: orange }, { id: 6usit0upu1tniccqvfvapoiyb, name: "Open", color: red }] }
+  - { id: 0q4tzz37qwwu6x7hq1n4j3rze, name: "Owner", type: selection, options: [{ id: cam2k73rkizfrmchunuw8lgk6, name: "Priya Nair", color: blue }, { id: 3dw6jo9nizaf4jbqdrwuzc639, name: "Jonas Weber", color: purple }, { id: axqy5vl2p5i4vua8wo7n0wds5, name: "Sam Rivera", color: teal }] }
   - { id: 257aed84xwa1itlye6n3ks4h0, name: "Date", type: date }
   - { id: cr8hvlj1wdum3fn316f2ebo7c, name: "About", type: relation, target: project, limit: one }
 views:

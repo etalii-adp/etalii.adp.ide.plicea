@@ -14,8 +14,8 @@ const LINES = 5;
 
 /** Fills what lies within outlines, each closed by itself, with a color as #rrggbb. What several cover is covered once, and
     what is cut out of one goes round the other way. */
-export function fill({ width, height, data }: Pixels, outlines: readonly Outline[], colour: string): void {
-  const paint = [1, 3, 5].map(at => Number.parseInt(colour.slice(at, at + 2), 16));
+export function fill({ width, height, data }: Pixels, outlines: readonly Outline[], color: string): void {
+  const paint = [1, 3, 5].map(at => Number.parseInt(color.slice(at, at + 2), 16));
   /* the edges that go up or down, by the row of pixels they start in */
   const edges: Array<{ top: number; bottom: number; x: number; slope: number; way: 1 | -1 }> = [];
   for (const outline of outlines) {

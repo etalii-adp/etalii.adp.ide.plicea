@@ -46,7 +46,7 @@ export function figureOf(
               y={py.toFixed(1)}
               transform={turn}
               style={[
-                part.colour ? `fill:${part.colour}` : '',
+                part.color ? `fill:${part.color}` : '',
                 part.outline ? `stroke:${part.outline}` : '',
                 `font-size:${part.size ?? 13}px`,
                 `text-anchor:${part.align ?? 'middle'}`,

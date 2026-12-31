@@ -29,8 +29,8 @@ contextBridge.exposeInMainWorld('pliceaApp', {
 });
 
 /* a color as #rrggbb, from what getComputedStyle says (rgb() or rgba()); nothing for a transparent one */
-function hex(colour) {
-  const parts = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(colour ?? '');
+function hex(color) {
+  const parts = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(color ?? '');
   if (!parts || (parts[4] !== undefined && Number(parts[4]) === 0)) {
     return undefined;
   }
@@ -44,7 +44,7 @@ function hex(colour) {
 }
 
 /* the colors behind and of the header, or of the page where it has none */
-function colours() {
+function colors() {
   const header = document.querySelector('.titlebar');
   const from = shows(header) && hex(getComputedStyle(header).backgroundColor) ? header : document.body;
   if (!from) {
@@ -60,12 +60,12 @@ function colours() {
 
 let said = '';
 function sayColors() {
-  const now = colours();
+  const now = colors();
   if (!now || JSON.stringify(now) === said) {
     return;
   }
   said = JSON.stringify(now);
-  ipcRenderer.send('plicea:colours', now);
+  ipcRenderer.send('plicea:colors', now);
 }
 
 /* whether the IDE's header shows: a page with the IDE's layout has it hidden until its view shows (the set-up of the

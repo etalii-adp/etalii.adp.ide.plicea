@@ -3,9 +3,9 @@ name: "Is it true"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: eyb100phmc2p7h780gejje5up, name: "Name", type: text, title: true }
-  - { id: 8matzj6qj5phxvhig5tm9f0np, name: "Who says it", type: selection, options: [{ id: 3bz052b8exszpccm490k3a048, name: "Mila", colour: green }, { id: 4p9ok9hjgsuk9njjyh8rlv5ow, name: "Ruth", colour: orange }, { id: 1mu9fwyi259bdp3791137e47g, name: "Daan", colour: red }, { id: csibanagitnbbk9a6xwj2mnec, name: "Sam", colour: purple }, { id: 4dff7t7924bb0zg7j1m9r6jod, name: "Everyone", colour: gray }, { id: 0jfyfrdfxvj9qfrsd380zqp8q, name: "Nobody", colour: gray }] }
+  - { id: 8matzj6qj5phxvhig5tm9f0np, name: "Who says it", type: selection, options: [{ id: 3bz052b8exszpccm490k3a048, name: "Mila", color: green }, { id: 4p9ok9hjgsuk9njjyh8rlv5ow, name: "Ruth", color: orange }, { id: 1mu9fwyi259bdp3791137e47g, name: "Daan", color: red }, { id: csibanagitnbbk9a6xwj2mnec, name: "Sam", color: purple }, { id: 4dff7t7924bb0zg7j1m9r6jod, name: "Everyone", color: gray }, { id: 0jfyfrdfxvj9qfrsd380zqp8q, name: "Nobody", color: gray }] }
   - { id: 85yvspuu1hmsfcze532zxa43c, name: "The number", type: text }
-  - { id: e9dopa14057t818qv5etj34oa, name: "How we know", type: selection, options: [{ id: 05dx0uck5ki680zjttpe2rfq9, name: "Counted", colour: green }, { id: 24gqn4s7jl6g6sdap6ipn574t, name: "Estimated", colour: blue }, { id: 6uqc30qmt5ozb6p3075k4cq48, name: "Asked in a survey", colour: yellow }] }
+  - { id: e9dopa14057t818qv5etj34oa, name: "How we know", type: selection, options: [{ id: 05dx0uck5ki680zjttpe2rfq9, name: "Counted", color: green }, { id: 24gqn4s7jl6g6sdap6ipn574t, name: "Estimated", color: blue }, { id: 6uqc30qmt5ozb6p3075k4cq48, name: "Asked in a survey", color: yellow }] }
   - { id: cjj6yaz3x5j79yva0orlpe5n6, name: "Source", type: text }
 views:
   - { id: 7xqp9egpta7oa6kpgynfqttoc, name: "All", columns: [{ property: eyb100phmc2p7h780gejje5up, width: 420 }, { property: 8matzj6qj5phxvhig5tm9f0np, width: 170 }, { property: 85yvspuu1hmsfcze532zxa43c, width: 500 }, { property: e9dopa14057t818qv5etj34oa, width: 210 }, { property: cjj6yaz3x5j79yva0orlpe5n6, width: 360 }] }

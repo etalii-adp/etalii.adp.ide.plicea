@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['bookmark'],
   label: 'Website bookmark',
   icon: 'bookmark',
-  colour: 'blue',
+  color: 'blue',
   stored: '.url',
   tool: 'content-bookmark-website',
   word: 'Designer',

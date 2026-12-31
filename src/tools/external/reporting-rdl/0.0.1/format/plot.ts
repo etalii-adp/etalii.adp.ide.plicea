@@ -83,7 +83,7 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
         {
           name: only?.name ?? '',
           kind: said.kind,
-          ...(only?.colour ? { colour: only.colour } : {}),
+          ...(only?.color ? { color: only.color } : {}),
           points: value === undefined ? [] : [{ value }],
         },
       ],
@@ -131,8 +131,8 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
           seen.dates ||= come instanceof Date;
         }
       }
-      const colour = colorSaid[index]?.startsWith('=') ? colorOf(wordsOf(colorSaid[index], here)) : undefined;
-      return Object.keys(point).length ? { ...point, ...(colour ? { colour } : {}) } : undefined;
+      const color = colorSaid[index]?.startsWith('=') ? colorOf(wordsOf(colorSaid[index], here)) : undefined;
+      return Object.keys(point).length ? { ...point, ...(color ? { color } : {}) } : undefined;
     });
   };
   const nameOf = (index: number): string => wordsOf(said.series[index]?.name ?? '', at);
@@ -144,11 +144,11 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
         points: pointsOf(line.index, line),
       }))
     : all.map((_, index) => {
-        const colour = said.series[index]?.colour;
+        const color = said.series[index]?.color;
         return {
           name: nameOf(index),
           kind: kindOf(index),
-          ...(colour ? { colour } : {}),
+          ...(color ? { color } : {}),
           points: pointsOf(index, undefined),
         };
       });

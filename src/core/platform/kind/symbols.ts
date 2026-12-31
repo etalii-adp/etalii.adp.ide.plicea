@@ -18,7 +18,7 @@ export interface IconLibrary {
   readonly general: number;
 }
 export interface GivenSymbols {
-  readonly colours: readonly string[];
+  readonly colors: readonly string[];
   readonly library?: IconLibrary | undefined;
 }
 
@@ -34,6 +34,6 @@ const handed = (): GivenSymbols => {
   return given;
 };
 /* the colors an icon is drawn in, by their names */
-export const iconColors = (): readonly string[] => handed().colours;
+export const iconColors = (): readonly string[] => handed().colors;
 /* the icon set the catalogue offers; none where an entry point handed only the colors */
 export const iconLibrary = (): IconLibrary => handed().library ?? { drawings: {}, count: 0, groups: [], general: 0 };

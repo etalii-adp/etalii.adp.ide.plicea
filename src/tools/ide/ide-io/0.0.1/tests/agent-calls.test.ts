@@ -29,7 +29,7 @@ after(async () => {
 /* a project of two items: a Node.js project and a .NET project */
 const NODES: Record<string, { name: string; type: string }> = {
   package0000000000000000000: { name: 'run', type: 'adp/code-nodejs-project@0.0.1' },
-  project0000000000000000000: { name: 'Atlas.Grid', type: 'adp/code-net-project@0.0.1' },
+  project0000000000000000000: { name: 'Atlas.Grid', type: 'adp/code-dotnet-project@0.0.1' },
 };
 const nodeOf = (id: string): Node | undefined =>
   NODES[id] ? standIn<Node>({ id, path: 'run', found: { name: NODES[id].name } }) : undefined;
@@ -93,7 +93,7 @@ test('the calls of a tool without a kind are functions on the items it was added
     ...disk,
     node: (id: string) => {
       const node = nodeOf(id);
-      const tools = id.startsWith('project') ? ['adp/code-net-analysis-sonar'] : [];
+      const tools = id.startsWith('project') ? ['adp/code-dotnet-analysis-sonar'] : [];
       return node && { ...node, found: { ...node.found, tools } };
     },
   });

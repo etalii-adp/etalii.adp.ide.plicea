@@ -308,7 +308,7 @@ test('the notes of a level show on its item, for the page that changed them and 
   assert.equal(level.notes, undefined);
   const { note } = await one.project.levels.addNote(level, { x: 40, y: 50, width: 220, height: 150 }, 'green', 'Hello');
   assert.deepEqual(
-    [note.x, note.y, note.width, note.height, note.colour, note.text, note.author],
+    [note.x, note.y, note.width, note.height, note.color, note.text, note.author],
     [40, 50, 220, 150, 'green', 'Hello', one.storage.identity.user.name],
   );
   await until(() => there.notes?.[0]?.id === note.id, 'the second page did not hear of the note');
@@ -322,7 +322,7 @@ test('the notes of a level show on its item, for the page that changed them and 
   await until(() => level.notes?.[0]?.text === '**Hello**', 'the first page did not hear of the note');
   /* read each time anew, since what is on the level changes between */
   const noteNow = (): Note => nth(present(level.notes, 'the notes of the level'), 0);
-  assert.deepEqual([noteNow().text, noteNow().x, noteNow().width, noteNow().colour], ['**Hello**', 1, 300, 'green']);
+  assert.deepEqual([noteNow().text, noteNow().x, noteNow().width, noteNow().color], ['**Hello**', 1, 300, 'green']);
   await one.project.levels.removeNote(level, note.id);
   assert.equal(level.notes, undefined);
   await one.project.history.undo();

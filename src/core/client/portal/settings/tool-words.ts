@@ -12,7 +12,7 @@ export interface FoundBy {
   readonly word?: string;
   readonly ending?: string;
   readonly icon?: string;
-  readonly colour?: string;
+  readonly color?: string;
 }
 
 /* what of a row its words are taken from */

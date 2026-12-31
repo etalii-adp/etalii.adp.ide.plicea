@@ -3,7 +3,7 @@ name: "Risks"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 78di5dmm64boc8n26bdvc6ifc, name: "Name", type: text, title: true }
-  - { id: 397cm68aw8rfavh7ajczwcybg, name: "Severity", type: selection, options: [{ id: 0lenyb4im2q0gg5rrz0cqldjd, name: "High", colour: red }, { id: adt5zfm3o409guvppkd0jwju5, name: "Medium", colour: orange }, { id: 8txiqress3ho32zl3hfyo1224, name: "Low" }] }
+  - { id: 397cm68aw8rfavh7ajczwcybg, name: "Severity", type: selection, options: [{ id: 0lenyb4im2q0gg5rrz0cqldjd, name: "High", color: red }, { id: adt5zfm3o409guvppkd0jwju5, name: "Medium", color: orange }, { id: 8txiqress3ho32zl3hfyo1224, name: "Low" }] }
   - { id: d2wsqx2mmjqet32orbn9cafow, name: "Chance in 5", type: number }
   - { id: e594or2c95zlc5c24h54ily61, name: "Threatens", type: relation, target: 6ya0hsyna514n8p8mr5y4ljwy }
   - { id: cxmxly4tgcrkynm72t4tewg5o, name: "About", type: relation, target: 8vdb0e4m7x1wc95d6ic54funu }

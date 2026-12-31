@@ -19,11 +19,11 @@ export const STEP = 240;
 export const NEW_NODE = 'New node';
 
 /* what each state is called, and its color, in the order the Properties offer them */
-export const STATES: Record<DependencyState, { label: string; colour: string }> = {
-  todo: { label: 'To do', colour: 'muted' },
-  doing: { label: 'In progress', colour: 'blue' },
-  blocked: { label: 'Blocked', colour: 'red' },
-  done: { label: 'Done', colour: 'green' },
+export const STATES: Record<DependencyState, { label: string; color: string }> = {
+  todo: { label: 'To do', color: 'muted' },
+  doing: { label: 'In progress', color: 'blue' },
+  blocked: { label: 'Blocked', color: 'red' },
+  done: { label: 'Done', color: 'green' },
 };
 
 /* A new id of a node or a dependency: a ShortGuid, as every id (src/core/platform/ids.ts). */

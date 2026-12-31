@@ -20,7 +20,7 @@ export interface OffersMadeParts {
     formerly?: readonly string[];
     label: string;
     icon: string;
-    colour: string;
+    color: string;
     stored?: string | readonly string[];
     also?: readonly string[];
     tool?: string;

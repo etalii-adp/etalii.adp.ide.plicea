@@ -1,11 +1,11 @@
 # Shared settings of this folder. Committed with the project.
 id: aypj5xd4uo70zyoca0bz0b8wb
 name: "Wheels"
-kind: adp/code-net-solution@0.0.1
-accepts: [adp/code-net-project, adp/code-net-packages]
-tools: [adp/code-net-tests-xunit]
+kind: adp/code-dotnet-solution@0.0.1
+accepts: [adp/code-dotnet-project, adp/code-dotnet-packages]
+tools: [adp/code-dotnet-tests-xunit]
 children:
-  - { id: c2kigegw1eljm3g3ifkwazm6v, file: Directory.Packages.props, name: "Packages", kind: adp/code-net-packages@0.0.1 }
+  - { id: c2kigegw1eljm3g3ifkwazm6v, file: Directory.Packages.props, name: "Packages", kind: adp/code-dotnet-packages@0.0.1 }
   - { id: 0r19xma6ukfi1o87ty1zi0y07, folder: Wheels.Shared }
   - { id: 4ns32l1lcoys8hutnuvq2ux5i, folder: Wheels.Backend }
   - { id: dyvhs9r6cdfdyv3wxmzqb30vf, folder: Wheels.Frontend }

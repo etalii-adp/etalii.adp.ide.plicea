@@ -73,12 +73,12 @@ const UNKNOWN: Form = {
     const lines = source.split('\n');
     const first = lines.findIndex(line => !line.startsWith('#'));
     const identity: DocumentIdentity = { header: lines.slice(0, Math.max(first, 0)), id, name, kind };
-    const [icon, colour] = ['icon', 'colour'].map(key => valueOf(source, key));
+    const [icon, color] = ['icon', 'color'].map(key => valueOf(source, key));
     if (icon) {
       identity.icon = icon;
     }
-    if (colour) {
-      identity.colour = colour;
+    if (color) {
+      identity.color = color;
     }
     return { identity, document: {} };
   },
@@ -139,8 +139,8 @@ export function stampDocument(source: string, now: Omit<DocumentIdentity, 'heade
   if (now.icon) {
     identity.icon = now.icon;
   }
-  if (now.colour) {
-    identity.colour = now.colour;
+  if (now.color) {
+    identity.color = now.color;
   }
   return writeDocument(identity, read.document);
 }

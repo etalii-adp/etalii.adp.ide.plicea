@@ -36,14 +36,14 @@ const does = <T>(kept: NotesKept, ids: readonly string[], { change }: Sheets<T>)
 });
 
 /* the colors of a note, or of several, which may not have the same */
-const colors = (notes: Notes, set: (colour: string) => void, lock: boolean): PropSwatches => {
-  const swatch = notes[0]?.colour ?? '';
+const colors = (notes: Notes, set: (color: string) => void, lock: boolean): PropSwatches => {
+  const swatch = notes[0]?.color ?? '';
   return {
     swatch,
     swatches: NOTE_COLORS.map(name => [name, capital(name), `var(--${name})`] as const),
     set,
     lock,
-    differs: notes.some(note => note.colour !== swatch),
+    differs: notes.some(note => note.color !== swatch),
   };
 };
 
@@ -65,7 +65,7 @@ export function noteSheet<T>(kept: NotesKept, note: Readonly<KeptNote>, sheets: 
     );
   return {
     icon: 'note',
-    colour: note.colour,
+    color: note.color,
     title: 'Note',
     subtitle: `On ${item.name}`,
     groups: [
@@ -78,8 +78,8 @@ export function noteSheet<T>(kept: NotesKept, note: Readonly<KeptNote>, sheets: 
             'Color',
             colors(
               [note],
-              colour => {
-                say({ colour });
+              color => {
+                say({ color });
               },
               locked,
             ),
@@ -126,12 +126,12 @@ export const notesInCommon = <T>(kept: NotesKept, notes: Notes, sheets: Sheets<T
       'Color',
       colors(
         notes,
-        colour => {
+        color => {
           does(
             kept,
             notes.map(note => note.id),
             sheets,
-          ).say({ colour });
+          ).say({ color });
         },
         sheets.locked,
       ),

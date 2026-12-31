@@ -36,7 +36,7 @@ const ProjectRow = ({
       })
     }
   >
-    <span class="av" style={`background:var(--${project.colour})`}>
+    <span class="av" style={`background:var(--${project.color})`}>
       {project.initials}
     </span>
     <span class="pj-t">

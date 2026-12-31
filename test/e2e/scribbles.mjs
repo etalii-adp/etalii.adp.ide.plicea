@@ -63,7 +63,7 @@ function largeFile() {
       index === 39 ? height : tenth(next() * height),
     ]).flat();
     const [x, y] = [tenth(next() * 20000), tenth(next() * 20000)];
-    const look = at % 5 ? '' : 'pen: marker, colour: yellow, ';
+    const look = at % 5 ? '' : 'pen: marker, color: yellow, ';
     lines.push(
       `  - { id: s${String(at).padStart(9, '0')}, type: stroke, order: ${at}, x: ${x}, y: ${y}, width: ${width}, height: ${height}, ${look}points: [${points.join(', ')}] }`,
     );
@@ -208,7 +208,7 @@ await test('a file written by hand: a stroke of every pen and stroke type, a dot
     /* a stroke that is added in a terminal shows, and the strokes that were there are the elements they were */
     await page.locator('#sc-plane [data-el="a000000001"]').evaluate(element => (element.dataset.kept = 'yes'));
     const more =
-      '  - { id: n000000001, type: stroke, order: 99, x: 600, y: 340, width: 80, height: 0, colour: green, points: [0, 0, 80, 0] }';
+      '  - { id: n000000001, type: stroke, order: 99, x: 600, y: 340, width: 80, height: 0, color: green, points: [0, 0, 80, 0] }';
     await put(clone, SKETCH, HAND + more + '\n');
     /* a line that lies flat has a box of no height: it is waited for as an element, and not as one that is seen */
     await page.locator('#sc-plane [data-el="n000000001"]').waitFor({ state: 'attached', timeout: SHOWS });
@@ -569,7 +569,7 @@ await test('primitive: the Toolbox offers the primitives group by group and its 
       clone,
       EMPTY,
       before +
-        '  - { id: k3x9p2aq7m, type: shape, order: 900, x: 300, y: 300, width: 100, height: 50, rotation: 30, primitive: flowchart/terminator, fill: teal, size: 4, dash: dotted, colour: purple }\n',
+        '  - { id: k3x9p2aq7m, type: shape, order: 900, x: 300, y: 300, width: 100, height: 50, rotation: 30, primitive: flowchart/terminator, fill: teal, size: 4, dash: dotted, color: purple }\n',
     );
     const written = page.locator('#sc-plane [data-el="k3x9p2aq7m"]');
     await written.waitFor({ timeout: SHOWS });
@@ -578,7 +578,7 @@ await test('primitive: the Toolbox offers the primitives group by group and its 
         type: shape.dataset.type,
         primitive: shape.dataset.primitive,
         placed: shape.getAttribute('transform'),
-        colour: shape.getAttribute('stroke'),
+        color: shape.getAttribute('stroke'),
         size: shape.getAttribute('stroke-width'),
         dash: shape.dataset.dash,
         forms: [...shape.children].map(form => [form.tagName, form.getAttribute('fill'), form.getAttribute('rx')]),
@@ -587,7 +587,7 @@ await test('primitive: the Toolbox offers the primitives group by group and its 
         type: 'shape',
         primitive: 'flowchart/terminator',
         placed: 'translate(300 300) rotate(30 50 25)',
-        colour: 'var(--purple)',
+        color: 'var(--purple)',
         size: '4',
         dash: 'dotted',
         forms: [['rect', 'var(--teal)', '25']],
@@ -619,7 +619,7 @@ await test('line: a line that is drawn between two shapes is one added line of t
       clone,
       EMPTY,
       before +
-        `  - { id: k3x9p2aq7m, type: line, order: 900, route: rounded, from: { object: ${shape}, anchor: left, x: 1, y: 2 }, to: { x: 20, y: 380 }, begin: bar, end: open-arrow, size: 3, dash: dash-dot, colour: purple }\n`,
+        `  - { id: k3x9p2aq7m, type: line, order: 900, route: rounded, from: { object: ${shape}, anchor: left, x: 1, y: 2 }, to: { x: 20, y: 380 }, begin: bar, end: open-arrow, size: 3, dash: dash-dot, color: purple }\n`,
     );
     const written = page.locator('#sc-plane [data-el="k3x9p2aq7m"]');
     await written.waitFor({ timeout: SHOWS });
@@ -630,7 +630,7 @@ await test('line: a line that is drawn between two shapes is one added line of t
         begin: line.dataset.begin,
         end: line.dataset.end,
         dash: line.dataset.dash,
-        colour: line.getAttribute('stroke'),
+        color: line.getAttribute('stroke'),
         size: line.getAttribute('stroke-width'),
         parts: [...line.children].map(part => [part.dataset.part, part.getAttribute('transform')?.split(' rotate')[0]]),
       })),
@@ -640,7 +640,7 @@ await test('line: a line that is drawn between two shapes is one added line of t
         begin: 'bar',
         end: 'open-arrow',
         dash: 'dash-dot',
-        colour: 'var(--purple)',
+        color: 'var(--purple)',
         size: '3',
         parts: [
           ['route', undefined],
@@ -703,7 +703,7 @@ await test('text: a label and a memo that are typed are one added line of the fi
     /* a label and a memo somebody writes into the file are drawn as the file says, which stays as it was written */
     const byHand =
       before +
-      '  - { id: k3x9p2aq7m, type: text, order: 900, x: 40, y: 320, text: "every 15 minutes", font: mono, weight: bold, colour: purple }\n' +
+      '  - { id: k3x9p2aq7m, type: text, order: 900, x: 40, y: 320, text: "every 15 minutes", font: mono, weight: bold, color: purple }\n' +
       '  - { id: m7qa2p9x3k, type: text, order: 901, x: 60, y: 150, width: 120, height: 60, rotation: 10, form: memo, fill: none, text: "ask\\nthe grid", align: centre }\n';
     await put(clone, EMPTY, byHand);
     const label = page.locator('#sc-plane [data-el="k3x9p2aq7m"]');

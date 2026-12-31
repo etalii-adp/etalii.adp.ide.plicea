@@ -91,7 +91,7 @@
             "minimum": 0.5,
             "maximum": 64
           },
-          "colour": {
+          "color": {
             "description": "The color of its line, by its name.",
             "type": "string",
             "pattern": "^(ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
@@ -290,7 +290,7 @@
               "right"
             ]
           },
-          "textColour": {
+          "textColor": {
             "description": "The color a text is written in, by its name.",
             "type": "string",
             "pattern": "^(ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
@@ -312,7 +312,7 @@
           "align": [
             "text"
           ],
-          "textColour": [
+          "textColor": [
             "text"
           ]
         },
@@ -349,7 +349,7 @@
                   "pen",
                   "dash",
                   "size",
-                  "colour",
+                  "color",
                   "points",
                   "widths"
                 ]
@@ -406,14 +406,14 @@
                   "fill",
                   "size",
                   "dash",
-                  "colour",
+                  "color",
                   "text",
                   "font",
                   "textSize",
                   "weight",
                   "italic",
                   "align",
-                  "textColour"
+                  "textColor"
                 ]
               }
             }
@@ -447,14 +447,14 @@
                   "bend",
                   "size",
                   "dash",
-                  "colour",
+                  "color",
                   "text",
                   "font",
                   "textSize",
                   "weight",
                   "italic",
                   "align",
-                  "textColour"
+                  "textColor"
                 ]
               }
             }
@@ -494,7 +494,7 @@
                   "weight",
                   "italic",
                   "align",
-                  "colour"
+                  "color"
                 ]
               },
               "if": {

@@ -7,7 +7,7 @@ const note: Check = objectOf(
   {
     id: text,
     text,
-    colour: oneOf(...NOTE_COLORS),
+    color: oneOf(...NOTE_COLORS),
     x: number,
     y: number,
     width: wholeFrom(NOTE_SIZE.least.width, NOTE_SIZE.most),
@@ -18,7 +18,7 @@ const note: Check = objectOf(
       /^-?\d{4,}-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z?)?)?$/,
     ),
   },
-  ['id', 'text', 'colour', 'x', 'y', 'width', 'height'],
+  ['id', 'text', 'color', 'x', 'y', 'width', 'height'],
 );
 
 /** What is wrong with the notes a document holds, which it may leave out. */

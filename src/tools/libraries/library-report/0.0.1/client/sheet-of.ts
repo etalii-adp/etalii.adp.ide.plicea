@@ -55,7 +55,7 @@ export function sheetOf(
   const at = holder?.table ? columnOf(holder, item) : undefined;
   return {
     icon: ICONS[item.kind],
-    colour: 'blue',
+    color: 'blue',
     title: item.name,
     subtitle: item.fixed ? `${item.what} in a table` : item.what,
     groups: [

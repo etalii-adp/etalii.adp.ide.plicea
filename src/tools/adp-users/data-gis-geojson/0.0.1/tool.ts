@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['geodata', 'data-geojson'],
   label: 'GeoJSON data',
   icon: 'pin',
-  colour: 'teal',
+  color: 'teal',
   stored: '.geojson',
   tool: 'data-gis-geojson',
   word: 'Designer',

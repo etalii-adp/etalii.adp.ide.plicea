@@ -36,8 +36,8 @@ export const COLORS = {
 } as const;
 export type ColorName = keyof typeof COLORS;
 export const COLOR_NAMES = namesIn(COLORS);
-export const isColor = (colour: string): boolean => /^#[0-9a-f]{6}$/i.test(colour);
-export const colorNamed = (colour: string): string => COLOR_NAMES.find(name => COLORS[name] === colour) ?? colour;
+export const isColor = (color: string): boolean => /^#[0-9a-f]{6}$/i.test(color);
+export const colorNamed = (color: string): string => COLOR_NAMES.find(name => COLORS[name] === color) ?? color;
 
 /* a number as the file keeps it, to a tenth of a pixel or a degree */
 const tenth = (value: number): number => Math.round(value * 10) / 10 || 0;
@@ -152,7 +152,7 @@ function tidy(mark: Omit<Mark, 'id'>): Omit<Mark, 'id'> {
     width: tenth(mark.width),
     height: tenth(mark.height),
     ...(angle ? { angle } : {}),
-    colour: mark.colour,
+    color: mark.color,
     ...(mark.line === undefined ? {} : { line: tenth(mark.line) }),
     ...(mark.filled ? { filled: true } : {}),
     ...(mark.text === undefined ? {} : { text: mark.text }),

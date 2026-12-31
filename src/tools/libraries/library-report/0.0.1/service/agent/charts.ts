@@ -85,7 +85,7 @@ export class ReportCharts extends ReportSaying {
         ...(this.format.measures.length
           ? { measure: { type: 'string', enum: this.format.measures.map(one => one.id) } as const }
           : {}),
-        colour: { type: 'string', maxLength: 40, description: 'As #rrggbb; its own in turn where not given.' },
+        color: { type: 'string', maxLength: 40, description: 'As #rrggbb; its own in turn where not given.' },
       },
     },
   };
@@ -105,7 +105,7 @@ export class ReportCharts extends ReportSaying {
     max: text('Where its scale ends, a number or an expression; empty to work it out.', 400),
     format: text('How its values are written, as #,##0.0 or N1.', 100),
     labels: { type: 'boolean', description: 'Whether each value is written beside its mark.' },
-    colours: {
+    colors: {
       type: 'array',
       maxItems: 24,
       items: { type: 'string', maxLength: 40 },
@@ -119,7 +119,7 @@ export class ReportCharts extends ReportSaying {
         properties: {
           from: { type: 'number' },
           to: { type: 'number' },
-          colour: { type: 'string', maxLength: 40 },
+          color: { type: 'string', maxLength: 40 },
           label: { type: 'string', maxLength: 200 },
         },
         required: ['from', 'to'],
@@ -168,18 +168,18 @@ export class ReportCharts extends ReportSaying {
           ),
         ] as const;
       });
-      const colour = textArg(one, 'colour', true);
+      const color = textArg(one, 'color', true);
       return {
         name: textArg(one, 'name', true) || textArg(one, slots[0] ?? 'value', true),
         values: Object.fromEntries(values),
-        ...(colour ? { colour: this.colorArg(colour) } : {}),
+        ...(color ? { color: this.colorArg(color) } : {}),
       };
     });
 
   readonly chartArgs = (args: Args, data: DataSet | undefined, kind: ChartKind): Partial<ChartSaid> => {
     const across = saidArg(args, 'category');
     const split = saidArg(args, 'split_by');
-    const colours = args.colours === undefined || args.colours === null ? undefined : textsArg(args, 'colours');
+    const colors = args.colors === undefined || args.colors === null ? undefined : textsArg(args, 'colors');
     const takes = this.format.takes(kind);
     if (split && !takes.group) {
       throw new Error(`A ${kind} chart cannot be split into series.`);
@@ -196,11 +196,11 @@ export class ReportCharts extends ReportSaying {
       max: saidArg(args, 'max'),
       format: saidArg(args, 'format'),
       labels: flagArg(args, 'labels'),
-      palette: colours?.map(this.colorArg),
+      palette: colors?.map(this.colorArg),
       ranges: entriesArg(args, 'ranges')?.map(one => ({
         from: numberArg(one, 'from') ?? 0,
         to: numberArg(one, 'to') ?? 0,
-        ...(textArg(one, 'colour', true) ? { colour: this.colorArg(textArg(one, 'colour')) } : {}),
+        ...(textArg(one, 'color', true) ? { color: this.colorArg(textArg(one, 'color')) } : {}),
         ...(textArg(one, 'label', true) ? { label: textArg(one, 'label') } : {}),
       })),
       kind: undefined,

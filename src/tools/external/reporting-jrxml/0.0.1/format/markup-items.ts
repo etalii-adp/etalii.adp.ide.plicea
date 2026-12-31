@@ -27,7 +27,7 @@ export interface TextLook {
   readonly bold?: boolean;
   readonly align?: string;
   readonly valign?: string;
-  readonly colour?: string;
+  readonly color?: string;
   readonly pattern?: string;
 }
 const SIDES: Readonly<Record<string, string>> = {
@@ -59,7 +59,7 @@ export function textMarkup(form: Form, words: string, place: Attributes, look: T
         bold: look.bold ? 'true' : undefined,
         hTextAlign: align,
         vTextAlign: valign,
-        forecolor: look.colour,
+        forecolor: look.color,
       },
       tag(worked ? 'expression' : 'text', {}, said),
     );
@@ -68,7 +68,7 @@ export function textMarkup(form: Form, words: string, place: Attributes, look: T
   return tag(
     worked ? 'textField' : 'staticText',
     { ...field, ...(worked ? { isBlankWhenNull: 'true' } : {}) },
-    tag('reportElement', { ...place, forecolor: look.colour }),
+    tag('reportElement', { ...place, forecolor: look.color }),
     Boolean(align || valign || look.size || look.bold) &&
       tag(
         'textElement',

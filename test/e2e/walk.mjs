@@ -510,7 +510,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
     await typed('daily');
     await page.keyboard.press('Escape');
   });
-  await step('notes: colour', () => page.locator('#doc .note.on [data-colour="teal"]').click());
+  await step('notes: color', () => page.locator('#doc .note.on [data-color="teal"]').click());
   await step('notes: move', async () => {
     const b = await page.locator('#doc .note.on .nf').boundingBox();
     await page.mouse.move(b.x + 30, b.y + 5);

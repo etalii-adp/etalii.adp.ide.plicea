@@ -36,16 +36,15 @@ export const COLORS = Object.keys(PALETTE);
 export const DEFAULT_COLOR = 'grey';
 export const FLOW_COLORS: readonly FlowColor[] = ['target', 'source'];
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
-export const isHex = (colour: string): boolean => HEX.test(colour);
+export const isHex = (color: string): boolean => HEX.test(color);
 /* whether a color is one this diagram draws: a word of the palette, #rgb or #rrggbb, or none */
-export const isColor = (colour: string | undefined): boolean =>
-  !colour || Object.hasOwn(PALETTE, colour) || isHex(colour);
+export const isColor = (color: string | undefined): boolean => !color || Object.hasOwn(PALETTE, color) || isHex(color);
 /* the color a style draws a word or a hex in; the fallback's where it is no color this diagram knows */
-export const paintOf = (colour: string | undefined, fallback = DEFAULT_COLOR): string =>
-  colour && Object.hasOwn(PALETTE, colour)
-    ? present(PALETTE[colour], 'PALETTE[colour]')
-    : colour && isHex(colour)
-      ? colour.toLowerCase()
+export const paintOf = (color: string | undefined, fallback = DEFAULT_COLOR): string =>
+  color && Object.hasOwn(PALETTE, color)
+    ? present(PALETTE[color], 'PALETTE[color]')
+    : color && isHex(color)
+      ? color.toLowerCase()
       : (PALETTE[fallback] ?? (isHex(fallback) ? fallback : present(PALETTE[DEFAULT_COLOR], 'PALETTE[DEFAULT_COLOR]')));
 /* whose color the flows of a diagram take that state none */
 export const flowColorOf = (doc: Read): FlowColor => (doc['flow-color'] === 'source' ? 'source' : 'target');

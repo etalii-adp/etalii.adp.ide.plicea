@@ -12,7 +12,7 @@ export const kind = {
   formerly: ['nodesln'],
   label: 'Node.js solution',
   icon: 'layers',
-  colour: 'green',
+  color: 'green',
   /* the one name its file has */
   stored: 'package.json',
   tool: 'code-nodejs-solution',

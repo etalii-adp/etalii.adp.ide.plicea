@@ -78,8 +78,8 @@ export abstract class ProjectListing extends ProjectRoots {
     if (settings.icon) {
       found.icon = settings.icon;
     }
-    if (settings.colour) {
-      found.colour = settings.colour;
+    if (settings.color) {
+      found.color = settings.color;
     }
     return { id: settings.id, path: '', found };
   }

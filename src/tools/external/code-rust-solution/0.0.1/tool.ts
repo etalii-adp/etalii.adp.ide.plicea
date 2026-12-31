@@ -12,7 +12,7 @@ export const kind = {
   formerly: ['rustsln'],
   label: 'Rust solution',
   icon: 'layers',
-  colour: 'red',
+  color: 'red',
   /* the one name its file has */
   stored: 'Cargo.toml',
   tool: 'code-rust-solution',

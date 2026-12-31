@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['platformservice'],
   label: 'Platform service',
   icon: 'cloud',
-  colour: 'red',
+  color: 'red',
   stored: '.service.yaml',
   tool: 'form',
   word: 'Designer',

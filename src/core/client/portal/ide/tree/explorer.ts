@@ -183,13 +183,13 @@ export function iconPick(item: Item, atX: number, atY: number): void {
       current: nonEmpty(item.icon) ?? kind.icon,
       none: `Use the default for ${inSentence(item.kind)}`,
       choose: icon => void act(openedProject().solution.setIcon(item, icon)),
-      colours: {
+      colors: {
         current: iconColor(item),
-        usual: kind.colour,
+        usual: kind.color,
         of: inSentence(item.kind),
         choose: chosen => {
           if (chosen !== iconColor(item)) {
-            void act(openedProject().solution.setColor(item, chosen === kind.colour ? '' : chosen));
+            void act(openedProject().solution.setColor(item, chosen === kind.color ? '' : chosen));
           }
         },
       },

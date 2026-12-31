@@ -2,7 +2,7 @@
    a quiet grid, its amounts from a baseline, a legend where there is more than one series, and what each mark says when
    the pointer is on it. Every kind (kinds.ts) is drawn from the same data (data.ts), in points, so that a chart is the
    same on a page, in the designer and on a card. */
-import { type ChartData, type ChartPoint, colourAt } from './data';
+import { type ChartData, type ChartPoint, colorAt } from './data';
 import {
   type At,
   type Box,
@@ -30,7 +30,7 @@ import { overCategories } from './draw-categories';
 /* ---- a radar, and one value on a dial ----------------------------------------------------------------------------------- */
 
 function asRadar(data: ChartData, width: number, height: number): Shape[] {
-  const names = data.series.map((one, at) => [one.name, one.colour ?? colourAt(data, at)] as const);
+  const names = data.series.map((one, at) => [one.name, one.color ?? colorAt(data, at)] as const);
   const { shapes, box } = framed(data, width, height, data.series.length > 1 ? names : []);
   const values = data.series.flatMap(one => one.points.flatMap(point => numbersOf(one, point)));
   const count = data.categories.length;
@@ -78,14 +78,14 @@ function asRadar(data: ChartData, width: number, height: number): Shape[] {
     );
   });
   data.series.forEach((one, index) => {
-    const colour = one.colour ?? colourAt(data, index);
+    const color = one.color ?? colorAt(data, index);
     shapes.push(
       path(
         web(at => partOf(one.points[at]?.value ?? scale.from)),
         {
-          fill: colour,
+          fill: color,
           'fill-opacity': 0.12,
-          stroke: colour,
+          stroke: color,
           'stroke-width': 1.6,
           'stroke-linejoin': 'round',
         },
@@ -96,7 +96,7 @@ function asRadar(data: ChartData, width: number, height: number): Shape[] {
         const place = on(at, partOf(point.value));
         shapes.push({
           tag: 'circle',
-          at: { cx: n(place.x), cy: n(place.y), r: 2.6, fill: colour, stroke: PAPER, 'stroke-width': 1.2 },
+          at: { cx: n(place.x), cy: n(place.y), r: 2.6, fill: color, stroke: PAPER, 'stroke-width': 1.2 },
           tip: `${data.categories[at] ?? ''}\n${data.series.length > 1 ? `${one.name}\n` : ''}${amount(data, point.value)}`,
         });
       }
@@ -111,7 +111,7 @@ function asDial(data: ChartData, width: number, height: number): Shape[] {
   if (value === undefined) {
     return [...shapes, ...nothing(box, data.message ?? 'There is no value to show.')];
   }
-  const colour = data.series[0]?.colour ?? colourAt(data, 0);
+  const color = data.series[0]?.color ?? colorAt(data, 0);
   const scale = scaleOf([value], {
     zero: true,
     ...(data.min === undefined ? {} : { min: data.min }),
@@ -143,10 +143,10 @@ function asDial(data: ChartData, width: number, height: number): Shape[] {
     shapes.push(rect(piece(0, 1, thick, 0), '#eef0f4'));
     for (const range of data.ranges ?? []) {
       shapes.push(
-        rect(piece(partOf(range.from), partOf(range.to), thick, 0), range.colour ?? GRID, { 'fill-opacity': 0.35 }),
+        rect(piece(partOf(range.from), partOf(range.to), thick, 0), range.color ?? GRID, { 'fill-opacity': 0.35 }),
       );
     }
-    shapes.push(rect(piece(0, partOf(value), thick * 0.5, thick * 0.25), colour, {}, tip));
+    shapes.push(rect(piece(0, partOf(value), thick * 0.5, thick * 0.25), color, {}, tip));
     for (const tick of scale.ticks.filter(one => one >= low && one <= high)) {
       const along = partOf(tick) * long;
       shapes.push(
@@ -159,8 +159,8 @@ function asDial(data: ChartData, width: number, height: number): Shape[] {
     }
     shapes.push(
       tall
-        ? text(box.x + box.width / 2, box.y + box.height, said, { size: 10, colour: INK, anchor: 'middle', bold: true })
-        : text(at.x, at.y - 6, said, { size: 12, colour: INK, bold: true }),
+        ? text(box.x + box.width / 2, box.y + box.height, said, { size: 10, color: INK, anchor: 'middle', bold: true })
+        : text(at.x, at.y - 6, said, { size: 12, color: INK, bold: true }),
     );
     return shapes;
   }
@@ -181,20 +181,20 @@ function asDial(data: ChartData, width: number, height: number): Shape[] {
       shapes.push(
         path(
           ringPart(middle, turnOf(from), turnOf(to), inner - 1.5, inner - 5),
-          { fill: range.colour ?? GRID, stroke: PAPER, 'stroke-width': 0.75 },
+          { fill: range.color ?? GRID, stroke: PAPER, 'stroke-width': 0.75 },
           `${range.label ?? 'Range'}\n${amount(data, range.from)} to ${amount(data, range.to)}`,
         ),
       );
     }
   }
   if (partOf(value) > 0) {
-    shapes.push(path(ringPart(middle, turnOf(0), turnOf(partOf(value)), outer, inner), { fill: colour }, tip));
+    shapes.push(path(ringPart(middle, turnOf(0), turnOf(partOf(value)), outer, inner), { fill: color }, tip));
   }
   const size = Math.min(22, (inner * 1.35) / Math.max(1, textWidth(said, 1, true)));
   shapes.push({
     ...text(middle.x, middle.y + (half ? 0 : size * 0.3), said, {
       size: n(size),
-      colour: INK,
+      color: INK,
       anchor: 'middle',
       bold: true,
     }),

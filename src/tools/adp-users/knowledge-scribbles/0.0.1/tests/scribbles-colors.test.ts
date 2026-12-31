@@ -68,9 +68,9 @@ function apart(a: string, b: string): number {
   return (more + 0.05) / (less + 0.05);
 }
 /* the token a color of the palette is drawn in */
-function tokenOf(colour: string): string {
-  const token = /^var\(--([a-z-]+)\)$/.exec(colorOf(colour));
-  assert.ok(token, `${colour} is drawn as ${colorOf(colour)}, which is not a token`);
+function tokenOf(color: string): string {
+  const token = /^var\(--([a-z-]+)\)$/.exec(colorOf(color));
+  assert.ok(token, `${color} is drawn as ${colorOf(color)}, which is not a token`);
   return nth(token, 1);
 }
 
@@ -92,11 +92,11 @@ test('every color of the palette is a token of its own that both themes have a v
 test('no color of the palette is the color of the surface in either theme, and each stands out from it', () => {
   for (const [theme, has] of THEMES) {
     const surface = present(has.get(SURFACE), 'has.get(SURFACE)');
-    for (const colour of PALETTE) {
-      const value = present(has.get(tokenOf(colour)), 'has.get(tokenOf(colour))');
-      assert.notDeepEqual(parts(value), parts(surface), `${colour} is the color of the surface in the ${theme} theme`);
+    for (const color of PALETTE) {
+      const value = present(has.get(tokenOf(color)), 'has.get(tokenOf(color))');
+      assert.notDeepEqual(parts(value), parts(surface), `${color} is the color of the surface in the ${theme} theme`);
       const stands = apart(value, surface);
-      assert.ok(stands >= LEAST, `${colour} (${value}) stands ${stands.toFixed(2)} from the ${theme} surface`);
+      assert.ok(stands >= LEAST, `${color} (${value}) stands ${stands.toFixed(2)} from the ${theme} surface`);
     }
   }
 });

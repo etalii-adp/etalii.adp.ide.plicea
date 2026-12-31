@@ -5,6 +5,6 @@ import { ICON_COLORS } from '../../../tools/ide/ide-symbols/0.0.1/colors';
 import { provideSymbols } from '../../platform/kind/symbols';
 
 provideSymbols({
-  colours: ICON_COLORS,
+  colors: ICON_COLORS,
   library: { drawings: libraryIcons, count: ICON_COUNT, groups: ICONSET, general: GENERAL.length },
 });

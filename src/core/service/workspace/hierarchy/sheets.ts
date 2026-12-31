@@ -76,8 +76,8 @@ export function entryFor(node: Node, disk = node.found.disk): Entry {
   if (found.icon) {
     entry.icon = found.icon;
   }
-  if (found.colour) {
-    entry.colour = found.colour;
+  if (found.color) {
+    entry.color = found.color;
   }
   if (found.tools?.length) {
     entry.tools = [...found.tools];
@@ -126,7 +126,7 @@ async function sheetAt(disk: DiskProject, node: Node, path: string, leaving?: No
 export async function stamped(
   disk: DiskProject,
   node: Node,
-  now: { name?: string; icon?: string; colour?: string },
+  now: { name?: string; icon?: string; color?: string },
   at = node.path,
 ): Promise<Step[]> {
   const bytes = await bytesAt(disk, node.path);
@@ -143,13 +143,13 @@ export async function stamped(
   }
   const { identity } = read;
   const icon = 'icon' in now ? now.icon : identity.icon;
-  const colour = 'colour' in now ? now.colour : identity.colour;
+  const color = 'color' in now ? now.color : identity.color;
   const written = stampDocument(kept.text, {
     id: identity.id,
     name: now.name ?? identity.name,
     kind: identity.kind,
     icon,
-    colour,
+    color,
   });
   if (written === kept.text) {
     return [];

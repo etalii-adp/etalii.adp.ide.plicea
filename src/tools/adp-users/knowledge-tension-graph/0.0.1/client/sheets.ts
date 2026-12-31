@@ -83,7 +83,7 @@ function valueSheet(doc: Graph, at: number, element: string, given: Given): Prop
   const placeIn = (d: TensionDocument, id: string): number => d.values.findIndex(one => one.id === id);
   return {
     icon: 'target',
-    colour: 'blue',
+    color: 'blue',
     title: value.name,
     subtitle: follows ? 'Value, follows from others' : value.decided ? 'Value, decided' : 'Value',
     groups: [
@@ -164,7 +164,7 @@ function partySheet(doc: Graph, at: number, element: string, given: Given): Prop
   const wished = doc.wishes.filter(wish => wish.party === party.id).map(wish => wish.value);
   return {
     icon: party.need ? 'flag' : 'user',
-    colour: colorOfParty(at),
+    color: colorOfParty(at),
     title: party.name,
     subtitle: `${party.need ? 'Need of the situation' : 'Party'}, ${MOODS[mood].toLowerCase()}`,
     groups: [
@@ -239,7 +239,7 @@ function wishSheet(doc: Graph, at: number, element: string, given: Given): PropS
     slid(wish[what], least, most, 1, to => void change(d => void setWish(d, at, { [what]: to })), locked);
   return {
     icon: 'target',
-    colour: colorOfParty(doc.parties.findIndex(one => one.id === wish.party)),
+    color: colorOfParty(doc.parties.findIndex(one => one.id === wish.party)),
     title: `${partyNamed(doc, wish.party)}: ${valueNamed(doc, wish.value)}`,
     subtitle: 'Wish',
     groups: [
@@ -278,7 +278,7 @@ function influenceSheet(doc: Graph, at: number, element: string, given: Given): 
   const { change, locked, item } = given;
   return {
     icon: 'relation',
-    colour: 'blue',
+    color: 'blue',
     title: `${valueNamed(doc, one.from)} → ${valueNamed(doc, one.to)}`,
     subtitle: 'Influence',
     groups: [

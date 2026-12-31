@@ -117,7 +117,7 @@ test('every document of the example is kept and read back as what its tool read'
 test('a document that is an .adp of its own is its file as it is, of every kind that is kept that way: no tool of one is read as JSON', () => {
   const own = catalogue().kinds.filter(kind => isOwnAdp(kind) && kind.tool);
   assert.deepEqual(own.map(kind => kind.name).sort(), [
-    'code-net-project-structure',
+    'code-dotnet-project-structure',
     'code-nodejs-project-structure',
     'code-rust-project-structure',
     'document-pdf',
@@ -127,6 +127,7 @@ test('a document that is an .adp of its own is its file as it is, of every kind 
     'knowledge-path-dependence',
     'knowledge-scribbles',
     'knowledge-sdg-evaluation',
+    'knowledge-tension-graph',
     'knowledge-values-compass',
     'network-client-grpc',
     'network-client-rest',

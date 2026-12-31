@@ -92,7 +92,7 @@ export function Line({
         (chosen.has(row.id) ? ' sel' : '') +
         (other ? ' co-picked' : '')
       }
-      style={other ? `--av:var(--${other.colour})` : undefined}
+      style={other ? `--av:var(--${other.color})` : undefined}
       data-picked-by={other?.id}
       data-el={`r.${row.id}`}
       data-key={row.id}

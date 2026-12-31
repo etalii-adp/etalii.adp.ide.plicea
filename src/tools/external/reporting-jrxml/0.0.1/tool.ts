@@ -10,7 +10,7 @@ export const kind = {
   formerly: ['jrxml-report'],
   label: 'JRXML report',
   icon: 'chart',
-  colour: 'blue',
+  color: 'blue',
   stored: '.jrxml',
   tool: 'reporting-jrxml',
   word: 'Designer',

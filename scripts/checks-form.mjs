@@ -37,13 +37,15 @@ const FORM_GOES_BY = new Set([
   'src/core/platform/ids',
   /* the one order names are kept in where they are written */
   'src/core/platform/texts/order',
+  /* the keys of a file that were spelled another way before, read as they are spelled now */
+  'src/core/platform/texts/former-keys',
   /* the notes of a diagram, which its file holds */
   'src/core/platform/notes/notes',
   'src/core/platform/notes/notes-as-lines',
   ...PLAIN_HELPERS,
   /* how a failure that is of no use to anybody is written down (ADP-RUNTIME-006) */
   'src/core/log',
-  SYMBOLS + 'colours',
+  SYMBOLS + 'colors',
   'src/core/platform/kind/symbols',
 ]);
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */

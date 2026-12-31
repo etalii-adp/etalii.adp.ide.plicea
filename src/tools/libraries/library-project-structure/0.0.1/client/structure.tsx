@@ -241,7 +241,7 @@ export const Structure = (
               })}
             </svg>
             {doc.elements.map(one => (one.is === 'note' ? '' : drawn(one)))}
-            <StickyNotes notes={notes} of={s.notes} colours={NOTE_COLORS} />
+            <StickyNotes notes={notes} of={s.notes} colors={NOTE_COLORS} />
             {/* a note is drawn as on every canvas, and its anchors over it */}
             {notes.map(({ note, x, y, width, height }) => (
               <div

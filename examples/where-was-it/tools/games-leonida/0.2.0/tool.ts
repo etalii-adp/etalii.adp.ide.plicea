@@ -14,7 +14,7 @@ export const kind = {
   called: 'games-leonida',
   label: 'Leonida Scout',
   icon: 'compass',
-  colour: 'purple',
+  color: 'purple',
   stored: '.leonida',
   tool: 'gamesleonida',
   word: 'Designer',

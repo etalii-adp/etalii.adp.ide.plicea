@@ -416,7 +416,7 @@ test('each account has its own list of projects: a folder in a clone, with its r
     ['Charging', 'Shop'],
   );
   assert.equal(listed.lastOpenedId, charging.id);
-  assert.notEqual(nth(listed.projects, 0).colour, nth(listed.projects, 1).colour);
+  assert.notEqual(nth(listed.projects, 0).color, nth(listed.projects, 1).color);
 
   /* the other window of the account is told the list, and another account neither hears of it nor has it */
   await soon();

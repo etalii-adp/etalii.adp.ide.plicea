@@ -154,8 +154,8 @@ export const WAYS: readonly ToolboxGroup[] = [
     title: 'Tools',
     two: true,
     entries: [
-      { id: SELECT, label: 'Select', icon: 'cursor', colour: 'muted', key: 'V', hint: SELECT_HINT },
-      { id: ERASE, label: 'Erase', icon: 'x', colour: 'red', key: 'E', hint: ERASE_HINT },
+      { id: SELECT, label: 'Select', icon: 'cursor', color: 'muted', key: 'V', hint: SELECT_HINT },
+      { id: ERASE, label: 'Erase', icon: 'x', color: 'red', key: 'E', hint: ERASE_HINT },
     ],
   },
 ];
@@ -164,10 +164,10 @@ export const WAYS: readonly ToolboxGroup[] = [
 export type Entry = Omit<ToolboxEntry, 'drawing'> & { look: Look };
 /* what an entry's drawing shows: a symbol in its color, a bond, a ring, or a word */
 export type Look =
-  | { symbol: string; colour: string }
+  | { symbol: string; color: string }
   | { bond: BondOrder; stereo?: 'W' | 'H' }
   | { ring: number; aromatic: boolean }
-  | { word: string; colour: string };
+  | { word: string; color: string };
 
 /** The groups of the Toolbox, each entry with what its drawing shows. */
 export function entryGroups(
@@ -182,7 +182,7 @@ export function entryGroups(
         key: element.key ? element.key.toUpperCase() : undefined,
         hint: `Click the plane to put ${element.name.toLowerCase()} there, click an atom to make it ${element.name.toLowerCase()} (again: to bond one to it), or drag from an atom to bond one to it`,
         draws: 'place' as const,
-        look: { symbol: element.symbol, colour: colorOf(element.symbol) },
+        look: { symbol: element.symbol, color: colorOf(element.symbol) },
       })),
     },
     {
@@ -216,7 +216,7 @@ export function entryGroups(
         label: group.label,
         hint: 'Click an atom to bond the group to it, or click the plane to put it down alone',
         draws: 'place' as const,
-        look: { word: group.label.replace(/ \(.*\)$/, '').slice(0, 3), colour: 'var(--teal)' },
+        look: { word: group.label.replace(/ \(.*\)$/, '').slice(0, 3), color: 'var(--teal)' },
       })),
     },
     {
@@ -227,7 +227,7 @@ export function entryGroups(
         label: molecule.label,
         hint: 'Click the plane to put the molecule there',
         draws: 'place' as const,
-        look: { word: molecule.label.slice(0, 3), colour: 'var(--blue)' },
+        look: { word: molecule.label.slice(0, 3), color: 'var(--blue)' },
       })),
     },
     {
@@ -239,7 +239,7 @@ export function entryGroups(
         key: charge.key,
         hint: `Click an atom to ${charge.by > 0 ? 'raise' : 'lower'} its charge by one`,
         draws: 'place' as const,
-        look: { word: charge.by > 0 ? '⊕' : '⊖', colour: charge.by > 0 ? 'var(--blue)' : 'var(--red)' },
+        look: { word: charge.by > 0 ? '⊕' : '⊖', color: charge.by > 0 ? 'var(--blue)' : 'var(--red)' },
       })),
     },
   ];

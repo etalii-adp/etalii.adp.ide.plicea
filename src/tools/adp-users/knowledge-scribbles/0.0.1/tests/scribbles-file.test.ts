@@ -19,9 +19,9 @@ const HEAD = `id: ${ID}\nname: "Platform sketch"\nkind: ${KIND}\n`;
 
 /* the example of the contract: an object of every type */
 const SHAPE = `  - { id: k3x9p2aq7m, type: shape, order: 1, x: 80, y: 60, width: 160, height: 80, primitive: basic/rounded-rectangle, fill: blue, text: "Ingest" }`;
-const DATABASE = `  - { id: 8hd2nq0c5t, type: shape, order: 2, x: 360, y: 52, width: 96, height: 112, primitive: flowchart/database, size: 3, dash: dashed, colour: teal }`;
-const LINE = `  - { id: w4r7j1zb9e, type: line, order: 3, route: rounded, from: { object: k3x9p2aq7m, anchor: right, x: 240, y: 100 }, to: { object: 8hd2nq0c5t, anchor: left, x: 360, y: 108 }, begin: dot, end: arrow, colour: green }`;
-const STROKE = `  - { id: p0f6y3ua2s, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, colour: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }`;
+const DATABASE = `  - { id: 8hd2nq0c5t, type: shape, order: 2, x: 360, y: 52, width: 96, height: 112, primitive: flowchart/database, size: 3, dash: dashed, color: teal }`;
+const LINE = `  - { id: w4r7j1zb9e, type: line, order: 3, route: rounded, from: { object: k3x9p2aq7m, anchor: right, x: 240, y: 100 }, to: { object: 8hd2nq0c5t, anchor: left, x: 360, y: 108 }, begin: dot, end: arrow, color: green }`;
+const STROKE = `  - { id: p0f6y3ua2s, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, color: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }`;
 const LABEL = `  - { id: c5m8v1xk4g, type: text, order: 5, x: 300, y: 190, text: "every 15 minutes", font: hand, textSize: 20 }`;
 const EXAMPLE = HEAD + ['objects:', SHAPE, DATABASE, LINE, STROKE, LABEL].join('\n') + '\n';
 
@@ -29,10 +29,10 @@ const EXAMPLE = HEAD + ['objects:', SHAPE, DATABASE, LINE, STROKE, LABEL].join('
 const FULL =
   HEAD +
   `objects:
-  - { id: a000000001, type: stroke, order: -2, x: -10.5, y: 20, width: 30, height: 12.4, rotation: -45, pen: brush, dash: dash-dot, size: 6, colour: "#12ab9f", points: [0, 0, 15.2, 12.4, 30, 3], widths: [0.2, 1.4, 2] }
-  - { id: a000000002, type: shape, order: 7, x: 0, y: 0, width: 100, height: 60, rotation: 180, primitive: people/meter, fill: "#ffffff", size: 0.5, dash: dotted, colour: pink, text: "Meter\\n17", font: mono, textSize: 12, weight: bold, italic: true, align: left, textColour: brown }
-  - { id: a000000003, type: line, order: 8, route: curve, from: { x: 10, y: 10 }, to: { object: a000000002, anchor: top, x: 50, y: 0 }, begin: open-arrow, end: diamond, bend: [12.5, -40], size: 4, dash: dashed, colour: lime, text: "reads", font: serif, textSize: 14, weight: light, align: right, textColour: grey }
-  - { id: a000000004, type: text, order: 9, x: 5, y: 80, width: 200, height: 90, rotation: 15, form: memo, fill: yellow, text: "A: b, c #d", font: rounded, textSize: 24, weight: semibold, italic: true, align: centre, colour: purple }
+  - { id: a000000001, type: stroke, order: -2, x: -10.5, y: 20, width: 30, height: 12.4, rotation: -45, pen: brush, dash: dash-dot, size: 6, color: "#12ab9f", points: [0, 0, 15.2, 12.4, 30, 3], widths: [0.2, 1.4, 2] }
+  - { id: a000000002, type: shape, order: 7, x: 0, y: 0, width: 100, height: 60, rotation: 180, primitive: people/meter, fill: "#ffffff", size: 0.5, dash: dotted, color: pink, text: "Meter\\n17", font: mono, textSize: 12, weight: bold, italic: true, align: left, textColor: brown }
+  - { id: a000000003, type: line, order: 8, route: curve, from: { x: 10, y: 10 }, to: { object: a000000002, anchor: top, x: 50, y: 0 }, begin: open-arrow, end: diamond, bend: [12.5, -40], size: 4, dash: dashed, color: lime, text: "reads", font: serif, textSize: 14, weight: light, align: right, textColor: grey }
+  - { id: a000000004, type: text, order: 9, x: 5, y: 80, width: 200, height: 90, rotation: 15, form: memo, fill: yellow, text: "A: b, c #d", font: rounded, textSize: 24, weight: semibold, italic: true, align: centre, color: purple }
 `;
 
 const read = (source: string): { identity: DocumentIdentity; drawing: ScribblesDocument } => {
@@ -88,7 +88,7 @@ test('every key of every type is read and written back byte for byte', () => {
     pen: 'brush',
     dash: 'dash-dot',
     size: 6,
-    colour: '#12ab9f',
+    color: '#12ab9f',
     points: [0, 0, 15.2, 12.4, 30, 3],
     widths: [0.2, 1.4, 2],
   });
@@ -113,7 +113,7 @@ test('a document without objects is its identity lines alone, with the comment b
 test('a key at its default is read and is not written; a number is written in its shortest form, to a tenth', () => {
   const said =
     HEAD +
-    `objects:\n  - { id: a000000001, type: stroke, order: 1, x: 1.0, y: 2.04, width: 10.26, height: 0, rotation: 0, pen: pen, dash: solid, size: 2, colour: ink, points: [0, 0, 10.26, -0.0] }\n`;
+    `objects:\n  - { id: a000000001, type: stroke, order: 1, x: 1.0, y: 2.04, width: 10.26, height: 0, rotation: 0, pen: pen, dash: solid, size: 2, color: ink, points: [0, 0, 10.26, -0.0] }\n`;
   assert.equal(
     again(said),
     HEAD +
@@ -121,7 +121,7 @@ test('a key at its default is read and is not written; a number is written in it
   );
   const label =
     HEAD +
-    `objects:\n  - { id: a000000002, type: text, order: 1, x: 0, y: 0, form: label, text: "a", font: sans, textSize: 16, weight: normal, italic: false, align: left, colour: ink }\n`;
+    `objects:\n  - { id: a000000002, type: text, order: 1, x: 0, y: 0, form: label, text: "a", font: sans, textSize: 16, weight: normal, italic: false, align: left, color: ink }\n`;
   assert.equal(again(label), HEAD + `objects:\n  - { id: a000000002, type: text, order: 1, x: 0, y: 0, text: "a" }\n`);
 });
 
@@ -140,7 +140,7 @@ test('an object that is handed over with its defaults said writes none of them, 
       pen: 'pen',
       dash: 'solid',
       size: 2,
-      colour: 'ink',
+      color: 'ink',
       points: [0, 0, 4, 0],
     },
     {
@@ -155,13 +155,13 @@ test('an object that is handed over with its defaults said writes none of them, 
       fill: 'none',
       size: 2,
       dash: 'solid',
-      colour: 'ink',
+      color: 'ink',
       text: 'a',
       font: 'sans',
       textSize: 16,
       weight: 'normal',
       align: 'centre',
-      textColour: 'ink',
+      textColor: 'ink',
     },
     {
       id: 'a000000003',
@@ -174,7 +174,7 @@ test('an object that is handed over with its defaults said writes none of them, 
       end: 'none',
       size: 2,
       dash: 'solid',
-      colour: 'ink',
+      color: 'ink',
     },
     {
       id: 'a000000004',
@@ -188,7 +188,7 @@ test('an object that is handed over with its defaults said writes none of them, 
       textSize: 16,
       weight: 'normal',
       align: 'left',
-      colour: 'ink',
+      color: 'ink',
     },
   ];
   assert.equal(
@@ -251,8 +251,8 @@ const REFUSED: Array<[name: string, source: string, says: RegExp, by?: 'the read
     one(stroke.replace('points', 'size: 65, points')),
     /size is 65, and is at least 0.5 and at most 64/,
   ],
-  ['a color that is none', one(stroke.replace('points', 'colour: mauve, points')), /colour is "mauve"/],
-  ['a color value in capitals', one(stroke.replace('points', 'colour: "#AABBCC", points')), /colour is "#AABBCC"/],
+  ['a color that is none', one(stroke.replace('points', 'color: mauve, points')), /color is "mauve"/],
+  ['a color value in capitals', one(stroke.replace('points', 'color: "#AABBCC", points')), /color is "#AABBCC"/],
   ['a number where a text belongs', one(SHAPE.replace('"Ingest"', '12')), /text is not a text/],
   [
     'a stream that is no list of numbers',
@@ -373,7 +373,7 @@ test('a file in another layout of YAML is read, and is written in the one form',
     width: 131.5
     height: 9.2
     pen: marker
-    colour: yellow
+    color: yellow
     points:
       - 0
       - 4.1

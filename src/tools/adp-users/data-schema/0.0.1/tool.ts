@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['schema'],
   label: 'Schema',
   icon: 'braces',
-  colour: 'yellow',
+  color: 'yellow',
   stored: '.schema.json',
   tool: 'data-schema',
   word: 'Designer',

@@ -10,7 +10,7 @@ export const viewWith = ({ View }: { View: (shown: Shown<ToolDocument>) => VNode
       View,
       empty: emptyDocument,
       offers: [
-        { title: 'Switching plan', entries: [{ id: 'step', label: 'Step', icon: 'checklist', colour: 'orange' }] },
+        { title: 'Switching plan', entries: [{ id: 'step', label: 'Step', icon: 'checklist', color: 'orange' }] },
       ],
       /* what the Toolbox adds; the id it answers is the step that is chosen then */
       add: doc => addStep(doc, 'New step').id,

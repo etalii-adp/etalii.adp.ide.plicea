@@ -284,18 +284,18 @@ export const storyAdapter: Adapter<Read> = {
   offers: [
     {
       title: 'Storyline',
-      entries: [{ id: 'shot', label: 'Shot', icon: 'motion', colour: 'blue' }],
+      entries: [{ id: 'shot', label: 'Shot', icon: 'motion', color: 'blue' }],
     },
     {
       title: 'Interactions',
       entries: [
-        { id: 'go', label: 'Click goes to a shot', icon: 'target', colour: 'purple' },
-        { id: 'say', label: 'Click says a text', icon: 'target', colour: 'purple' },
+        { id: 'go', label: 'Click goes to a shot', icon: 'target', color: 'purple' },
+        { id: 'say', label: 'Click says a text', icon: 'target', color: 'purple' },
       ],
     },
     {
       title: 'Effects',
-      entries: EFFECTS.map(kind => ({ id: kind, label: EFFECT_LABELS[kind], icon: 'sparkle', colour: 'amber' })),
+      entries: EFFECTS.map(kind => ({ id: kind, label: EFFECT_LABELS[kind], icon: 'sparkle', color: 'amber' })),
     },
   ],
   add,

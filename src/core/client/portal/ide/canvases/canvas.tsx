@@ -114,7 +114,7 @@ export const Canvas = ({
   relating,
   chosen,
   notes,
-  colours,
+  colors,
   noteOn,
   animated,
   together,
@@ -131,7 +131,7 @@ export const Canvas = ({
   /* the items whose cards are selected, by their ids */
   chosen: ReadonlySet<string>;
   notes: readonly NoteView[];
-  colours: readonly string[];
+  colors: readonly string[];
   noteOn: NoteActions;
   animated: boolean;
   /* who takes part where the level is shared with others, and null where it is not */
@@ -218,7 +218,7 @@ export const Canvas = ({
           : ''}
         {/* the notes lie over the cards, as a note that is stuck on something does */}
         {notes.map(note => (
-          <NoteCard key={note.note.id} view={note} colours={colours} on={noteOn} />
+          <NoteCard key={note.note.id} view={note} colors={colors} on={noteOn} />
         ))}
       </div>
       {items.length || notes.length ? (

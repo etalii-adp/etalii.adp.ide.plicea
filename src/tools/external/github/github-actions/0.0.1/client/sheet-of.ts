@@ -145,7 +145,7 @@ export function sheetOf(
       field(value, (text, to) => setWorkflow(text, name, to), hint);
     return {
       icon: 'flow',
-      colour: 'blue',
+      color: 'blue',
       title: workflow.name || item.name,
       subtitle: `Workflow · ${counted(workflow.jobs.length, 'job')}`,
       groups: [
@@ -185,7 +185,7 @@ export function sheetOf(
     const known = eventOf(part.event);
     return {
       icon: iconOfEvent(part.event),
-      colour: 'yellow',
+      color: 'yellow',
       title: eventLabel(part.event),
       subtitle: `Starts the workflow · ${part.event}`,
       groups: [
@@ -220,7 +220,7 @@ export function sheetOf(
       (job &&
         need && {
           icon: 'relation',
-          colour: 'blue',
+          color: 'blue',
           title: `${job.title} waits for ${need.title}`,
           subtitle: 'Relation',
           groups: [
@@ -259,7 +259,7 @@ export function sheetOf(
     };
     return {
       icon: job.uses ? 'external' : 'server',
-      colour: 'blue',
+      color: 'blue',
       title: job.title,
       subtitle: `Job · ${underJob(job)}`,
       groups: [
@@ -297,7 +297,7 @@ export function sheetOf(
     field(value, (text, to) => setStep(text, job.id, step.at, name, to), hint, long);
   return {
     icon: iconOfStep(step),
-    colour: 'teal',
+    color: 'teal',
     title: step.title,
     subtitle: `Step ${step.at + 1} of ${job.title}`,
     groups: [

@@ -51,8 +51,8 @@ export function bmpPixels(bytes: Uint8Array): Pixels {
       const to = (y * width + x) * 4;
       if (bits <= 8) {
         const byte = nth(bytes, from + ((x * bits) >> 3));
-        const colour = table + ((byte >> (8 - bits - ((x * bits) & 7))) & (2 ** bits - 1)) * entry;
-        made.data.set([nth(bytes, colour + 2), nth(bytes, colour + 1), nth(bytes, colour), 255], to);
+        const color = table + ((byte >> (8 - bits - ((x * bits) & 7))) & (2 ** bits - 1)) * entry;
+        made.data.set([nth(bytes, color + 2), nth(bytes, color + 1), nth(bytes, color), 255], to);
       } else if (bits === 24) {
         const at = from + x * 3;
         made.data.set([nth(bytes, at + 2), nth(bytes, at + 1), nth(bytes, at), 255], to);

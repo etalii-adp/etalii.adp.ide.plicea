@@ -4,7 +4,7 @@
 import type { AddedWay, ToolClient } from '../../../../../core/client/contract/statement';
 import { kind as area } from '../../../../adp-users/structure-area/0.0.1/public';
 import { kind as group } from '../../../../adp-users/structure-group/0.0.1/public';
-import { kind as file } from '../../../../adp-users/source-tscript/0.0.1/public';
+import { kind as file } from '../../../../adp-users/source-typescript/0.0.1/public';
 import { kind as project } from '../../../code-nodejs-project/0.0.1/public';
 import { kind as solution } from '../../../code-nodejs-solution/0.0.1/public';
 import { view } from './view';

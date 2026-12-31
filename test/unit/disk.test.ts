@@ -37,7 +37,7 @@ const NOTE_ONE: NoteLine = {
   note: N,
   by: 'A person',
   at: '2026-12-01T20:00:00Z',
-  colour: 'yellow',
+  color: 'yellow',
   box: { x: 40, y: 20, width: 240, height: 120 },
   text: '# A note\n\nWith **two** paragraphs:\n  - and a list',
 };
@@ -45,7 +45,7 @@ const NOTE_TWO: NoteLine = {
   note: A,
   by: 'B',
   at: '2026-12-01T20:00:00+01:00',
-  colour: 'blue',
+  color: 'blue',
   box: { x: 0, y: 0, width: 120, height: 72 },
   text: ' starts with a space\n',
 };
@@ -55,14 +55,14 @@ const full: Settings = {
   name: 'Data: in & out',
   kind: 'adp/structure-area@0.0.1',
   icon: 'database',
-  colour: 'orange',
+  color: 'orange',
   view: 'files',
   showAllFiles: true,
   accepts: ['adp/data-pipeline', 'adp/data-query-sql'],
   children: [
     { id: A, folder: 'meter-readings' },
     { id: B, file: 'outage-report.sql', name: 'Outage report', kind: 'adp/data-query-sql@0.0.1' },
-    { id: N, file: 'Read me.md', name: 'Read "me"', kind: 'adp/document-markdown@0.0.1', icon: 'book', colour: 'red' },
+    { id: N, file: 'Read me.md', name: 'Read "me"', kind: 'adp/document-markdown@0.0.1', icon: 'book', color: 'red' },
   ],
   canvas: [{ place: A, x: 0, y: 0 }, { place: B, x: 300, y: 12.5 }, { from: A, to: B }, NOTE_ONE, NOTE_TWO],
 };
@@ -76,8 +76,8 @@ const errorOf = (text: string): string => {
   assert.ok('error' in read, 'the file was read');
   return read.error;
 };
-const NOTE_ONE_LINE = `  - { note: ${N}, by: "A person", at: "2026-12-01T20:00:00Z", colour: yellow, box: { x: 40, y: 20, width: 240, height: 120 }, text: "# A note\\n\\nWith **two** paragraphs:\\n  - and a list" }`;
-const NOTE_TWO_LINE = `  - { note: ${A}, by: "B", at: "2026-12-01T20:00:00+01:00", colour: blue, box: { x: 0, y: 0, width: 120, height: 72 }, text: " starts with a space\\n" }`;
+const NOTE_ONE_LINE = `  - { note: ${N}, by: "A person", at: "2026-12-01T20:00:00Z", color: yellow, box: { x: 40, y: 20, width: 240, height: 120 }, text: "# A note\\n\\nWith **two** paragraphs:\\n  - and a list" }`;
+const NOTE_TWO_LINE = `  - { note: ${A}, by: "B", at: "2026-12-01T20:00:00+01:00", color: blue, box: { x: 0, y: 0, width: 120, height: 72 }, text: " starts with a space\\n" }`;
 
 test('an .adp is written with its keys in their order, and everything it lists on one line', () => {
   assert.equal(
@@ -88,14 +88,14 @@ test('an .adp is written with its keys in their order, and everything it lists o
       'name: "Data: in & out"',
       'kind: adp/structure-area@0.0.1',
       'icon: database',
-      'colour: orange',
+      'color: orange',
       'view: files',
       'showAllFiles: true',
       'accepts: [adp/data-pipeline, adp/data-query-sql]',
       'children:',
       `  - { id: ${A}, folder: meter-readings }`,
       `  - { id: ${B}, file: outage-report.sql, name: "Outage report", kind: adp/data-query-sql@0.0.1 }`,
-      `  - { id: ${N}, file: "Read me.md", name: "Read \\"me\\"", kind: adp/document-markdown@0.0.1, icon: book, colour: red }`,
+      `  - { id: ${N}, file: "Read me.md", name: "Read \\"me\\"", kind: adp/document-markdown@0.0.1, icon: book, color: red }`,
       'canvas:',
       `  - { place: ${A}, x: 0, y: 0 }`,
       `  - { place: ${B}, x: 300, y: 12.5 }`,
@@ -114,7 +114,7 @@ test('an .adp that is read is what was written, and written again it is the same
 });
 
 test('an element shown as a note is a note line with of and no text, read and written as the same text', () => {
-  const shown = `  - { note: ${C}, of: ${N}, by: "A person", at: "2026-12-16T14:00:00Z", colour: blue, box: { x: 40, y: 220, width: 320, height: 240 } }`;
+  const shown = `  - { note: ${C}, of: ${N}, by: "A person", at: "2026-12-16T14:00:00Z", color: blue, box: { x: 40, y: 220, width: 320, height: 240 } }`;
   const text = writeSettings(full).replace(NOTE_TWO_LINE, NOTE_TWO_LINE + '\n' + shown);
   const read = settingsOf(text);
   const note = present(
@@ -271,7 +271,7 @@ test('anything else twice is an error, and so is what the form does not know', (
   );
   assert.match(errorOf(text.replace('view: files', 'view: tree')), /neither logical nor files/);
   assert.match(errorOf(text.replace('x: 300', 'x: far')), /not a number/);
-  assert.match(errorOf(text + '  - { colour: red }\n'), /neither an element nor something on the canvas/);
+  assert.match(errorOf(text + '  - { color: red }\n'), /neither an element nor something on the canvas/);
   assert.match(errorOf(text + '  - just a word\n'), /not a set of keys/);
   assert.match(
     errorOf(text.replace(`from: ${A}, to: ${B}`, `from: ${A}, to: ${B}, by: "X"`)),
@@ -343,63 +343,61 @@ test('a .user.adp holds what a person set, and nothing when nothing was set', ()
 test('the color of an icon is kept beside the icon, is one of the eight an icon is drawn in, and is with the name and the kind of what it is of', () => {
   const text = writeSettings(full);
   const read = settingsOf(text);
-  assert.equal(read.colour, 'orange');
-  assert.equal(nth(read.children, 2).colour, 'red');
+  assert.equal(read.color, 'orange');
+  assert.equal(nth(read.children, 2).color, 'red');
   /* without an icon of its own an element can still have a color of its own, and without a color it has no line */
   const { icon: _icon, ...plain } = full;
-  assert.match(writeSettings(plain), /\nkind: adp\/structure-area@0\.0\.1\ncolour: orange\nview: files\n/);
-  const { colour: _color, ...grey } = full;
+  assert.match(writeSettings(plain), /\nkind: adp\/structure-area@0\.0\.1\ncolor: orange\nview: files\n/);
+  const { color: _color, ...grey } = full;
   assert.match(writeSettings(grey), /\nicon: database\nview: files\n/);
   assert.match(
     writeSettings({
       ...full,
-      children: [{ id: N, file: 'a.md', name: 'A', kind: 'adp/document-markdown@0.0.1', colour: 'teal' }],
+      children: [{ id: N, file: 'a.md', name: 'A', kind: 'adp/document-markdown@0.0.1', color: 'teal' }],
     }),
-    /\n {2}- \{ id: \w+, file: a\.md, name: "A", kind: adp\/document-markdown@0\.0\.1, colour: teal \}\n/,
+    /\n {2}- \{ id: \w+, file: a\.md, name: "A", kind: adp\/document-markdown@0\.0\.1, color: teal \}\n/,
   );
   assert.match(
-    errorOf(text.replace('colour: orange', 'colour: pink')),
-    /colour is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\./,
+    errorOf(text.replace('color: orange', 'color: pink')),
+    /color is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\./,
   );
-  assert.match(errorOf(text.replace('colour: red }', 'colour: pink }')), /colour is "pink", and is one of blue, /);
+  assert.match(errorOf(text.replace('color: red }', 'color: pink }')), /color is "pink", and is one of blue, /);
   assert.match(
-    errorOf(text.replace('folder: meter-readings }', 'folder: meter-readings, colour: teal }')),
+    errorOf(text.replace('folder: meter-readings }', 'folder: meter-readings, color: teal }')),
     /is a folder: its name, kind, icon, color and tools are in the folder's own \.adp\./,
   );
   assert.match(
-    errorOf(
-      text.replace(/\{ id: (\w+), file: outage-report\.sql,[^}]*\}/, '{ id: $1, file: risks.adp, colour: teal }'),
-    ),
+    errorOf(text.replace(/\{ id: (\w+), file: outage-report\.sql,[^}]*\}/, '{ id: $1, file: risks.adp, color: teal }')),
     /is an \.adp of its own: its color is in that file\./,
   );
 });
 
 test("the tools added to an element are kept after its color, a file's in its entry and a folder's in its own .adp, each once, and a name that is no tool is refused", () => {
-  const file = { id: N, file: 'a.csproj', name: 'A', kind: 'adp/code-net-project@0.0.1', colour: 'teal' as const };
+  const file = { id: N, file: 'a.csproj', name: 'A', kind: 'adp/code-dotnet-project@0.0.1', color: 'teal' as const };
   const text = writeSettings({
     ...full,
-    tools: ['adp/code-net-tests-xunit'],
-    children: [{ ...file, tools: ['adp/code-net-tests-xunit'] }],
+    tools: ['adp/code-dotnet-tests-xunit'],
+    children: [{ ...file, tools: ['adp/code-dotnet-tests-xunit'] }],
   });
-  assert.match(text, /\ntools: \[adp\/code-net-tests-xunit\]\n/);
+  assert.match(text, /\ntools: \[adp\/code-dotnet-tests-xunit\]\n/);
   assert.match(
     text,
-    /\n {2}- \{ id: \w+, file: a\.csproj, name: "A", kind: adp\/code-net-project@0\.0\.1, colour: teal, tools: \[adp\/code-net-tests-xunit\] \}\n/,
+    /\n {2}- \{ id: \w+, file: a\.csproj, name: "A", kind: adp\/code-dotnet-project@0\.0\.1, color: teal, tools: \[adp\/code-dotnet-tests-xunit\] \}\n/,
   );
   const read = settingsOf(text);
-  assert.deepEqual(read.tools, ['adp/code-net-tests-xunit']);
-  assert.deepEqual(nth(read.children, 0).tools, ['adp/code-net-tests-xunit']);
+  assert.deepEqual(read.tools, ['adp/code-dotnet-tests-xunit']);
+  assert.deepEqual(nth(read.children, 0).tools, ['adp/code-dotnet-tests-xunit']);
   assert.equal(writeSettings(read), text);
   assert.deepEqual(
     settingsOf(
       text.replace(
-        '\ntools: [adp/code-net-tests-xunit]',
-        '\ntools: [adp/code-net-tests-xunit, adp/code-net-tests-xunit]',
+        '\ntools: [adp/code-dotnet-tests-xunit]',
+        '\ntools: [adp/code-dotnet-tests-xunit, adp/code-dotnet-tests-xunit]',
       ),
     ).tools,
-    ['adp/code-net-tests-xunit'],
+    ['adp/code-dotnet-tests-xunit'],
   );
-  assert.match(errorOf(text.replace('\ntools: [adp/code-net-tests-xunit]', '\ntools: [Tests]')), /Tests/);
+  assert.match(errorOf(text.replace('\ntools: [adp/code-dotnet-tests-xunit]', '\ntools: [Tests]')), /Tests/);
 });
 
 test('what is read is handed on as a plain value for the schema of its kind', () => {
@@ -410,7 +408,7 @@ test('what is read is handed on as a plain value for the schema of its kind', ()
     'name',
     'kind',
     'icon',
-    'colour',
+    'color',
     'view',
     'showAllFiles',
     'accepts',
@@ -542,8 +540,8 @@ test('what a merge that keeps both sides leaves of the sections of a web page is
 test('a line of a section that says what the form does not know is an error that names the line', () => {
   const text = writeSettings(page);
   assert.match(
-    errorOf(text.replace('type: nav, ', 'type: nav, colour: red, ')),
-    /^Line 8 has the key "colour", which its form does not know\.$/,
+    errorOf(text.replace('type: nav, ', 'type: nav, color: red, ')),
+    /^Line 8 has the key "color", which its form does not know\.$/,
   );
   assert.match(
     errorOf(text.replace('type: nav', 'type: banner')),
@@ -623,13 +621,13 @@ const level = group(C, 'Data', [
     name: 'Outage report',
     kind: 'adp/data-query-sql@0.0.1',
     icon: 'chart',
-    colour: 'red',
+    color: 'red',
   },
 ]);
 const listing: Listed[] = [
   { name: '.adp', folder: false },
   { name: '.user.adp', folder: false },
-  { name: 'meter-readings', folder: true, own: readOf({ ...group(A, 'Meter readings'), colour: 'teal' }) },
+  { name: 'meter-readings', folder: true, own: readOf({ ...group(A, 'Meter readings'), color: 'teal' }) },
   { name: 'outage-report.sql', folder: false },
   { name: 'zeta', folder: true, own: readOf(group(D, 'Zeta')) },
   { name: 'assets', folder: true },
@@ -642,7 +640,7 @@ test('a level is what its .adp enters, then the folders and the files nobody ent
   const read = readLevel('data', level, listing, CATALOGUE);
   assert.deepEqual(read.errors, []);
   assert.deepEqual(
-    read.items.map(item => [item.name, item.kind, item.disk, item.folder, item.entered, item.icon, item.colour]),
+    read.items.map(item => [item.name, item.kind, item.disk, item.folder, item.entered, item.icon, item.color]),
     [
       ['Meter readings', 'adp/structure-group@0.0.1', 'meter-readings', true, true, undefined, 'teal'],
       ['Outage report', 'adp/data-query-sql@0.0.1', 'outage-report.sql', false, true, 'chart', 'red'],
@@ -806,9 +804,9 @@ test('what is wrong between an .adp and its folder is an error with the files it
 
 /* a test note as the text of its own .adp file (test/support/tools/) */
 const TABLE = 'adp/test-note@0.0.1';
-const tableText = (id: string, name: string, kind = TABLE, icon?: string, colour?: string): string =>
+const tableText = (id: string, name: string, kind = TABLE, icon?: string, color?: string): string =>
   writeTestNote(
-    { header: [], id, name, kind, ...(icon ? { icon } : {}), ...(colour ? { colour } : {}) },
+    { header: [], id, name, kind, ...(icon ? { icon } : {}), ...(color ? { color } : {}) },
     { objects: [{ id: 'n1', text: 'One' }] },
   );
 const tableFile = (name: string, text: string): Listed => ({ name, folder: false, document: readTestNote(text) });
@@ -845,7 +843,7 @@ test('a document that is an .adp of its own is entered by its id and its file, a
       item.entered,
       item.icon,
       item.adp,
-      item.colour,
+      item.color,
     ]),
     [
       [A, 'Risks: open & closed', TABLE, 'risks.adp', false, true, 'shield', true, 'purple'],
@@ -1267,9 +1265,9 @@ test('a project whose files are wrong is read as far as it goes, with what is wr
 test('a level takes what its .adp says, or what its kind names, or what any folder takes', () => {
   const said = { ...group(A, 'Data'), accepts: ['adp/data-pipeline', 'adp/data-query-sql@0.0.1'] };
   assert.deepEqual(takenBy(said, CATALOGUE, TAKEN), ['adp/data-pipeline', 'adp/data-query-sql']);
-  assert.deepEqual(takenBy(settingsFor(A, 'Map', kindNamed('component-tscript').type), CATALOGUE, TAKEN), [
+  assert.deepEqual(takenBy(settingsFor(A, 'Map', kindNamed('component-typescript').type), CATALOGUE, TAKEN), [
     'adp/structure-group',
-    'adp/source-tscript',
+    'adp/source-typescript',
   ]);
   /* a kind that is kept as the files of a folder and names nothing takes nothing */
   assert.deepEqual(takenBy(settingsFor(A, 'Flow', 'adp/data-pipeline@0.0.1'), CATALOGUE, TAKEN), []);
@@ -1277,7 +1275,7 @@ test('a level takes what its .adp says, or what its kind names, or what any fold
   assert.equal(takenBy(group(A, 'Data'), CATALOGUE), undefined);
 
   /* the files beside the elements that would read as an element, and are therefore entered as plain files */
-  const component = settingsFor(A, 'Map', kindNamed('component-tscript').type);
+  const component = settingsFor(A, 'Map', kindNamed('component-typescript').type);
   assert.deepEqual(
     plainFiles(['README.md', 'setup.ts', 'picture.png', 'vite.config.ts'], component, CATALOGUE, TAKEN),
     ['setup.ts', 'vite.config.ts'],
@@ -1379,11 +1377,11 @@ test("a user's .adp keeps the account and the settings one line each, after the 
     ['account: { email: "priya.nair@example.org", state: locked, created: "2026-11-30T16:05:00Z" }'],
   );
   /* with an icon and a color the two stand after them; settings that say nothing are no line */
-  const drawn = writeSettings({ ...read.settings, icon: 'user', colour: 'teal', settings: {} });
+  const drawn = writeSettings({ ...read.settings, icon: 'user', color: 'teal', settings: {} });
   assert.deepEqual(drawn.split('\n').slice(2, 6), [
     'kind: adp/admin-user@0.0.1',
     'icon: user',
-    'colour: teal',
+    'color: teal',
     'account: { email: "priya.nair@example.org", state: active, created: "2026-11-30T16:05:00Z" }',
   ]);
   assert.ok(!drawn.includes('settings:'));

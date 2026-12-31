@@ -43,7 +43,7 @@ export const viewWith = ({
         all: doc => doc.trends.map((_, at) => String(at)),
         remove: removeTrends,
       },
-      offers: [{ title: 'Trends', entries: [{ id: 'trend', label: 'Trend', icon: 'hypecycle', colour: 'orange' }] }],
+      offers: [{ title: 'Trends', entries: [{ id: 'trend', label: 'Trend', icon: 'hypecycle', color: 'orange' }] }],
       add: (doc, { at }) => {
         const along = at ? alongAt(at.x) : PEAK;
         return String(addTrend(doc, { name: 'New trend', at: along, plateau: '5 to 10 years' }));

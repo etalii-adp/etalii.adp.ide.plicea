@@ -170,10 +170,10 @@ test('the agent changes the lists and the stored filters, in the registration an
   const lists = () => act('read_lists', {});
   assert.equal(agent.beside?.('web-shop.md'), 'web-shop.adp');
 
-  act('add_list_member', { list: 'state', name: 'deferred', colour: 'orange' });
+  act('add_list_member', { list: 'state', name: 'deferred', color: 'orange' });
   assert.equal(document, WEB_SHOP, 'the document itself stays');
   assert.match(lists(), /states: .*deferred \(orange\)/);
-  act('change_list_member', { list: 'state', name: 'deferred', first: true, colour: 'red' });
+  act('change_list_member', { list: 'state', name: 'deferred', first: true, color: 'red' });
   assert.match(lists(), /states: deferred \(red\)/);
 
   assert.match(document, /#customer/);
@@ -191,7 +191,7 @@ test('the agent changes the lists and the stored filters, in the registration an
   assert.doesNotMatch(lists(), /Compliance/);
 
   assert.throws(() => act('remove_filter', { name: 'Compliance' }), /No filter is stored as Compliance/);
-  assert.throws(() => act('change_list_member', { list: 'tag', name: 'nothing', colour: 'red' }), /No tag is called/);
+  assert.throws(() => act('change_list_member', { list: 'tag', name: 'nothing', color: 'red' }), /No tag is called/);
   assert.throws(() => act('change_list_member', { list: 'state', name: 'deferred' }), /Say what to change/);
   beside = 'other/tool\n';
   assert.throws(() => act('store_filter', { name: 'a', query: 'b' }), /is not read/);

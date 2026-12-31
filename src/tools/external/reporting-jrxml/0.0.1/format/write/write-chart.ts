@@ -164,7 +164,7 @@ export function chart(text: string, key: string, change: Partial<ChartSaid>): st
   if (own === 'gantt' && [change.min, change.max].some(one => one && !Number.isNaN(Number(one)))) {
     throw new Error('The scale of a plan is one of dates: a number is no end of it.');
   }
-  if (isRadar && own === 'radar' && (change.palette?.length || change.series?.some(one => one.colour))) {
+  if (isRadar && own === 'radar' && (change.palette?.length || change.series?.some(one => one.color))) {
     throw new Error('JasperReports gives a radar colors of its own.');
   }
   if (isRadar && own === 'radar') {
@@ -233,7 +233,7 @@ export function chart(text: string, key: string, change: Partial<ChartSaid>): st
     const data: Find = root => under(elementNamed(root, key), paths.data);
     if (has('kind')) {
       const [, orientation] = typeFor(next.kind);
-      setSlot(report, find, [paths.colours, 'orientation'], orientation ?? null);
+      setSlot(report, find, [paths.colors, 'orientation'], orientation ?? null);
     }
     if (has('series') || has('group') || has('category')) {
       const dataIs = dataForm(type, form);
@@ -257,8 +257,8 @@ export function chart(text: string, key: string, change: Partial<ChartSaid>): st
         report.setAttribute(data, 'timePeriod', periodOf(text, next));
       }
     }
-    if (!isDial(type) && (has('palette') || next.series.some((one, at) => one.colour !== now.series[at]?.colour))) {
-      anew(report, report.reach(find, paths.colours), ['seriesColor'], seriesColors(form, next));
+    if (!isDial(type) && (has('palette') || next.series.some((one, at) => one.color !== now.series[at]?.color))) {
+      anew(report, report.reach(find, paths.colors), ['seriesColor'], seriesColors(form, next));
     } else if (isDial(type) && has('ranges')) {
       anew(
         report,
@@ -267,8 +267,8 @@ export function chart(text: string, key: string, change: Partial<ChartSaid>): st
         rangesMarkup(form, next),
       );
     }
-    if (type === 'thermometer' && next.series[0]?.colour) {
-      setSlot(report, find, [paths.plot, 'mercuryColor'], hexOf(next.series[0].colour));
+    if (type === 'thermometer' && next.series[0]?.color) {
+      setSlot(report, find, [paths.plot, 'mercuryColor'], hexOf(next.series[0].color));
     }
     titled(report, key, next, has);
   }

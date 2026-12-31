@@ -8,9 +8,9 @@ export const newExampleFile = (): KnowledgeGraphDocument =>
   withShortGuids<KnowledgeGraphDocument>(
     {
       types: [
-        { name: 'Person', colour: 'blue', properties: ['role'] },
-        { name: 'Team', colour: 'green', properties: [] },
-        { name: 'Topic', colour: 'orange', properties: [] },
+        { name: 'Person', color: 'blue', properties: ['role'] },
+        { name: 'Team', color: 'green', properties: [] },
+        { name: 'Topic', color: 'orange', properties: [] },
       ],
       relations: [
         { name: 'memberOf', from: 'Person', to: 'Team' },

@@ -18,6 +18,7 @@ import { BASE_IDS } from '../../../../../libraries/library-geo/0.0.1/public';
 import { loaded, parse, ready } from '../../format/filter';
 import { meta } from './meta';
 import { present } from '../../../../../../core/platform/present';
+import { spelledNow } from '../../../../../../core/platform/texts/former-keys';
 
 type Doc = MapDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -56,7 +57,7 @@ export function describe(doc: Doc): string {
   for (const layer of doc.layers) {
     const said = [
       layer.data ? `shows the data of item ${layer.data}` : 'shows no data yet',
-      `color ${layer.colour}`,
+      `color ${layer.color}`,
       layer.labels ? 'with names' : '',
       layer.filled ? 'areas filled' : '',
       layer.hidden ? 'hidden' : '',
@@ -82,7 +83,7 @@ const SETS = {
     type: 'string',
     description: 'The id of the GeoJSON data or NATO Vector Graphics data item it shows, as list_items gives it.',
   },
-  colour: { type: 'string', description: 'Its color.', enum: LAYER_COLORS },
+  color: { type: 'string', description: 'Its color.', enum: LAYER_COLORS },
   labels: { type: 'boolean', description: 'Whether its features show their names.' },
   filled: {
     type: 'boolean',
@@ -101,9 +102,9 @@ function setOn(layer: MapLayer, args: Args): void {
   if (data) {
     layer.data = data;
   }
-  const colour = textArg(args, 'colour', true);
-  if (colour) {
-    layer.colour = colour;
+  const color = textArg(args, 'color', true);
+  if (color) {
+    layer.color = color;
   }
   const labels = flag(args, 'labels');
   if (labels !== undefined) {
@@ -151,7 +152,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const layer: MapLayer = {
         id: newLayerId(),
         name,
-        colour: present(
+        color: present(
           LAYER_COLORS[doc.layers.length % LAYER_COLORS.length],
           'LAYER_COLORS[doc.layers.length % LAYER_COLORS.length]',
         ),
@@ -271,7 +272,7 @@ export const agent: AgentForm<Doc> = {
   about:
     'A map view draws layers over a base map; each layer shows the features of a GeoJSON data item of the project, in a color, kept to what its filter says. To show something on a map, find or add the GeoJSON data first (list_items, add_item with kind geodata), fill it with its own functions, then add a layer that shows it.',
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { layers: [] };
+    const doc: unknown = source.trim() ? spelledNow(JSON.parse(source)) : { layers: [] };
     if (!isDocument(doc)) {
       throw new Error('A map view has layers.');
     }

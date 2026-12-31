@@ -3,7 +3,7 @@ name: "Risks in the field"
 kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: 99gexe0arf0dc4bowet0g1zei, name: "Name", type: text, title: true }
-  - { id: 7rilmhkkahh16xx7hxas2ny30, name: "Severity", type: selection, options: [{ id: 0ba4h2fgft85z819p28zmqhsy, name: "High", colour: red }, { id: emjnpod47cvwe68a7g3imfuc8, name: "Medium", colour: orange }, { id: 7pxwl17ibl63q2paw14oszyfk, name: "Low" }] }
+  - { id: 7rilmhkkahh16xx7hxas2ny30, name: "Severity", type: selection, options: [{ id: 0ba4h2fgft85z819p28zmqhsy, name: "High", color: red }, { id: emjnpod47cvwe68a7g3imfuc8, name: "Medium", color: orange }, { id: 7pxwl17ibl63q2paw14oszyfk, name: "Low" }] }
   - { id: ec4sdnz7yx1fdl3gl5aj0biz7, name: "Chance in 5", type: number }
   - { id: 3835l62da825n2a56egxrdtka, name: "During", type: relation, target: y1k38w6ql22x1et8to2hahpmf }
   - { id: ejubjz9yho6pvjd8bqy2buiar, name: "Owner", type: relation, target: 9dctclyv5dh2ehsimj2nh393n }

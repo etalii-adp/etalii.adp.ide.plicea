@@ -1,4 +1,4 @@
-"""The charts, drawn as SVG on the server: colours are classes of `studio.css`, so that a chart follows the theme."""
+"""The charts, drawn as SVG on the server: colors are classes of `studio.css`, so that a chart follows the theme."""
 
 import json
 import math

@@ -52,8 +52,8 @@ export const viewWith = ({
         {
           title: 'Value chain',
           entries: [
-            { id: 'component', label: 'Component', icon: 'wardley', colour: 'green' },
-            { id: 'user', label: 'User', icon: 'user', colour: 'blue' },
+            { id: 'component', label: 'Component', icon: 'wardley', color: 'green' },
+            { id: 'user', label: 'User', icon: 'user', color: 'blue' },
           ],
         },
       ],

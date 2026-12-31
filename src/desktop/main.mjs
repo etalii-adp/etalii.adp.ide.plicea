@@ -231,13 +231,13 @@ function createWindow() {
 }
 
 /* the window buttons take the colors of the header under them, in either theme (preload.cjs says them) */
-ipcMain.on('plicea:colours', (event, colours) => {
+ipcMain.on('plicea:colors', (event, colors) => {
   const owner = BrowserWindow.fromWebContents(event.sender);
   const hex = /^#[0-9a-f]{6}$/i;
-  if (!OVERLAY || !owner || !hex.test(colours?.color) || !hex.test(colours?.symbolColor)) {
+  if (!OVERLAY || !owner || !hex.test(colors?.color) || !hex.test(colors?.symbolColor)) {
     return;
   }
-  owner.setTitleBarOverlay({ color: colours.color, symbolColor: colours.symbolColor, height: OVERLAY_HEIGHT });
+  owner.setTitleBarOverlay({ color: colors.color, symbolColor: colors.symbolColor, height: OVERLAY_HEIGHT });
 });
 /* the commands of the app that the menus of the page ask for (src/core/client/portal/ide/app/app.ts), by their names */
 const COMMANDS = {

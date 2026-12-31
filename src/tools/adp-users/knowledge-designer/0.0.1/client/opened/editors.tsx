@@ -216,9 +216,7 @@ export const Sorts = (props: Of): VNode => {
 /* what a group is called: an option as its tag, the rows without a value by what they have none of */
 export const GroupLabel = ({ group, by }: { group: TableGroup; by: Property | undefined }): VNode =>
   group.tag ? (
-    <span class={'pill c-' + (group.colour && COLORS.includes(group.colour) ? group.colour : 'muted')}>
-      {group.label}
-    </span>
+    <span class={'pill c-' + (group.color && COLORS.includes(group.color) ? group.color : 'muted')}>{group.label}</span>
   ) : group.key === NO_VALUE && !group.label ? (
     <span class="km-none">No {by?.name ?? 'value'}</span>
   ) : (

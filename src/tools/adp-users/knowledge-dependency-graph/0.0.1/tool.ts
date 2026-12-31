@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['depgraph'],
   label: 'Dependency graph',
   icon: 'depgraph',
-  colour: 'teal',
+  color: 'teal',
   stored: '.dgr',
   tool: 'knowledge-dependency-graph',
   word: 'Diagram',

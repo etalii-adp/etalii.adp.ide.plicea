@@ -19,7 +19,7 @@ export const kind = {
   formerly: ['ruststructure'],
   label: 'Rust project structure',
   icon: 'canvas',
-  colour: 'purple',
+  color: 'purple',
   stored: '.structure.adp',
   tool: 'code-rust-project-structure',
   word: 'Diagram',

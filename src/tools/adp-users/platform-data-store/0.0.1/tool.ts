@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['datastore'],
   label: 'Data store',
   icon: 'database',
-  colour: 'yellow',
+  color: 'yellow',
   stored: '.store.yaml',
   tool: 'form',
   word: 'Designer',

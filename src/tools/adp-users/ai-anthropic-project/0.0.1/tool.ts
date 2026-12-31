@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['claudeproject'],
   label: 'Claude project viewer',
   icon: 'chat',
-  colour: 'orange',
+  color: 'orange',
   stored: '.claude-project.yaml',
   tool: 'ai-anthropic-project',
   word: 'Designer',

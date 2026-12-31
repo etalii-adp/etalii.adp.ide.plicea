@@ -191,7 +191,7 @@ export const STYLE_PROPERTY: Readonly<Partial<Record<LookName, string>>> = {
   bold: 'net.sf.jasperreports.style.isBold',
   italic: 'net.sf.jasperreports.style.isItalic',
   underline: 'net.sf.jasperreports.style.isUnderline',
-  colour: 'net.sf.jasperreports.style.forecolor',
+  color: 'net.sf.jasperreports.style.forecolor',
   fill: 'net.sf.jasperreports.style.backcolor',
   align: 'net.sf.jasperreports.style.hTextAlign',
   valign: 'net.sf.jasperreports.style.vTextAlign',

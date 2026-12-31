@@ -164,10 +164,10 @@ export const Git = ({
           <>
             <svg width={graph.width} height={graph.height}>
               {graph.lines.map(line => (
-                <path d={line.d} style={`fill:none;stroke:${line.colour};stroke-width:1.6`} />
+                <path d={line.d} style={`fill:none;stroke:${line.color};stroke-width:1.6`} />
               ))}
               {graph.dots.map(dot => (
-                <circle cx={dot.x} cy={dot.y} r="4" style={`fill:${dot.colour};stroke:var(--bg);stroke-width:1.5`} />
+                <circle cx={dot.x} cy={dot.y} r="4" style={`fill:${dot.color};stroke:var(--bg);stroke-width:1.5`} />
               ))}
             </svg>
             {rows.map(({ at, commit, when, labels, selected, root }) => (
@@ -186,7 +186,7 @@ export const Git = ({
                 {root ? (
                   <span
                     class={'g-root' + (root.named ? ' named' : '')}
-                    style={`--of:${root.colour};--letters:${root.letters}`}
+                    style={`--of:${root.color};--letters:${root.letters}`}
                     title={root.named ? 'Hide the names of the repositories' : root.name}
                     data-root={root.name}
                     onClick={event => {
@@ -207,7 +207,7 @@ export const Git = ({
                   ''
                 )}
                 {labels.map(label => (
-                  <span class={'lbl c-' + label.colour}>{`${label.head ? 'HEAD → ' : ''}${label.name}`}</span>
+                  <span class={'lbl c-' + label.color}>{`${label.head ? 'HEAD → ' : ''}${label.name}`}</span>
                 ))}
                 <span class="msg">{commit.message}</span>
                 {/* a star says that somebody else committed it */}

@@ -23,13 +23,13 @@ const layer = objectOf(
     id: textLike('a layer id: 1 to 62 letters, digits, _ or -', LAYER_ID),
     name: text,
     data: text,
-    colour: oneOf(...LAYER_COLORS),
+    color: oneOf(...LAYER_COLORS),
     hidden: flag,
     labels: flag,
     filled: flag,
     filter: text,
   },
-  ['name', 'colour'],
+  ['name', 'color'],
 );
 const form = objectOf({ layers: listOf(layer), zoom: number, shows: oneOf('map', 'table'), base: text }, ['layers']);
 

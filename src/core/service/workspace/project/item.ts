@@ -54,11 +54,11 @@ function linkOf(node: Node, link: KeptLink): NonNullable<ItemInit['link']> {
 
 /* A link shows as the element it leads to: of its kind, taking what it takes. Its id and its name are its own, and its
    icon and the color of that where one was chosen for it. */
-function shownBy({ found, linked }: Node): { icon: string; colour: string; accepts: readonly string[] } {
+function shownBy({ found, linked }: Node): { icon: string; color: string; accepts: readonly string[] } {
   const led = linked?.settings;
   return {
     icon: found.icon ?? led?.icon ?? '',
-    colour: found.colour ?? led?.colour ?? '',
+    color: found.color ?? led?.color ?? '',
     accepts: (led ?? found.own)?.accepts ?? [],
   };
 }
@@ -66,7 +66,7 @@ function shownBy({ found, linked }: Node): { icon: string; colour: string; accep
 /** An element as the contract has an item, with the ids of its children; held is its level, where it has one. */
 export function itemOf(node: Node, held: Held | undefined, known: Known): ItemInit {
   const { found } = node;
-  const { icon, colour, accepts } = shownBy(node);
+  const { icon, color, accepts } = shownBy(node);
   const children = held?.children ?? [];
   const stored = known.kind?.storedFiles ?? [];
   const item: ItemInit = {
@@ -78,7 +78,7 @@ export function itemOf(node: Node, held: Held | undefined, known: Known): ItemIn
     children: children.map(child => child.id),
     childCount: children.length,
     icon,
-    colour,
+    color,
     /* the keys its kind lets its entry carry, as the version of NVG a NATO Vector Graphics file is read as */
     ...(found.keys ? { entryKeys: { ...found.keys } } : {}),
     tools: toolsAdded(node),
@@ -126,7 +126,7 @@ export function levelOf({ id, held }: Node): LevelInit | undefined {
       id: note.note,
       of: note.of ?? '',
       box: note.box,
-      colour: note.colour,
+      color: note.color,
       text: note.text,
       author: note.by,
       addedAt: note.at,

@@ -13,7 +13,7 @@ export interface SceneClips {
   readonly keyed: SceneLooks['keyed'];
   readonly seek: (seconds: number) => void;
   readonly shared: Presence | null;
-  readonly others: Map<string, Array<{ name: string; colour: string }>>;
+  readonly others: Map<string, Array<{ name: string; color: string }>>;
 }
 
 /** The animations of a scene: the moment that shows, its keys and playing them. */
@@ -64,10 +64,10 @@ export function useSceneClips<P>(
     };
   }, [timed.playing, timed.clip]);
   const shared = host.collaboration.presence(item);
-  const others = new Map<string, Array<{ name: string; colour: string }>>();
+  const others = new Map<string, Array<{ name: string; color: string }>>();
   for (const who of shared?.others ?? []) {
     for (const key of who.selection) {
-      others.set(key, [...(others.get(key) ?? []), { name: who.name, colour: who.colour }]);
+      others.set(key, [...(others.get(key) ?? []), { name: who.name, color: who.color }]);
     }
   }
   const section = sections.find(one => one.id === chosen) ?? sections[0];

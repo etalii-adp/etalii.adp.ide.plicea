@@ -29,7 +29,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: SENTENCE,
         label: 'Sentence',
         icon: 'text',
-        colour: 'amber',
+        color: 'amber',
         key: 'S',
         hint: 'Click a sentence to mark it, so that it can be linked',
       },
@@ -37,7 +37,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: PARAGRAPH,
         label: 'Paragraph',
         icon: 'note',
-        colour: 'amber',
+        color: 'amber',
         key: 'P',
         hint: 'Click a paragraph to mark it, so that it can be linked',
       },
@@ -71,7 +71,7 @@ export const viewWith = ({ PdfView }: { PdfView: (props: PdfShown) => VNode }): 
         }
         return {
           icon: 'quote',
-          colour: 'amber',
+          color: 'amber',
           title: passage.name,
           subtitle: KIND_LABELS[passage.kind],
           groups: [

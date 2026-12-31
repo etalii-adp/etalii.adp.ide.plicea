@@ -1,8 +1,8 @@
 # Shared settings of this folder. Committed with the project.
 id: 5fltmshrixwg6c3lgse269nbp
 name: "Ferry.Tests"
-kind: adp/code-net-project@0.0.1
-accepts: [adp/source-csharp, adp/source-json, adp/code-net-project-structure]
+kind: adp/code-dotnet-project@0.0.1
+accepts: [adp/source-csharp, adp/source-json, adp/code-dotnet-project-structure]
 children:
   - { id: 5tagf7equi4do9kvfuy6vjggr, file: FareTests.cs, name: "FareTests", kind: adp/source-csharp@0.0.1 }
   - { id: 5zw995xrez7b65rek8ts0rnva, file: FixedLine.cs, name: "FixedLine", kind: adp/source-csharp@0.0.1 }

@@ -132,7 +132,7 @@ export function itemSheet(sheet: Sheet, part: ItemPlace, sheets: Sheets<OmtBox>)
   ]);
   return {
     icon: 'sigma',
-    colour: 'indigo',
+    color: 'indigo',
     title: itemSaid(item),
     subtitle: `In ${popcornOf(stepMeaning(found.step, notations).om) ?? 'a step'}`,
     groups,

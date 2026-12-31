@@ -249,7 +249,7 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     );
     /* and so has every other tool without a kind, as the xUnit tests and the libraries (Peter, 2026-12-21) */
     equal(
-      await page.locator('[id="st-toolVersions.code-net-tests-xunit"] option').allInnerTexts(),
+      await page.locator('[id="st-toolVersions.code-dotnet-tests-xunit"] option').allInnerTexts(),
       ['Latest (0.0.1)', 'Latest preview (0.0.1)', '0.0.1 · comes with Plicea'],
       'the versions of the xUnit tests',
     );
@@ -282,21 +282,21 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     if (!(await tip.innerText()).includes('.NET xUnit tests')) {
       throw new Error(`the .NET library says ${await tip.innerText()}`);
     }
-    await page.locator('[id="st-tools.code-net-tests-xunit"]').uncheck();
+    await page.locator('[id="st-tools.code-dotnet-tests-xunit"]').uncheck();
     await page.waitForFunction(
       () =>
         ![...document.querySelectorAll('.st-row[data-key="tools.library-dotnet"] .st-tip')].some(one =>
           one.textContent.includes('.NET xUnit tests'),
         ),
     );
-    await page.locator('[id="st-tools.code-net-tests-xunit"]').check();
+    await page.locator('[id="st-tools.code-dotnet-tests-xunit"]').check();
     await ok(page);
     /* the solution shows the Tests the xUnit tool adds to it */
     await expand(page, 'Applications');
     await row(page, 'Grid Loss Explorer').click();
     await page.locator('#dm button[data-dm="tests"]').click();
     await page.locator('#tabs .tab.on', { hasText: 'Grid Loss Explorer' }).waitFor();
-    await rm(join(own, 'code-net-tests-xunit@0.0.1'), { recursive: true });
+    await rm(join(own, 'code-dotnet-tests-xunit@0.0.1'), { recursive: true });
     await settingsOpen(page);
     /* Reload says that it works while it does: the waiting splash over the window, and the wait cursor */
     const reload = page.locator('[id="st-toolLocations.reload"]');
@@ -311,7 +311,7 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await page.waitForFunction(() => globalThis.reloadSaidBusy === true, null, { timeout: 15000 });
     await page.locator('[id="st-toolLocations.reload"]:not([aria-busy="true"])').waitFor({ timeout: 30000 });
     /* the open dialog follows: its row goes without the dialog being opened again (Peter, 2026-12-21) */
-    await page.locator('[id="st-tools.code-net-tests-xunit"]').waitFor({ state: 'detached', timeout: 15000 });
+    await page.locator('[id="st-tools.code-dotnet-tests-xunit"]').waitFor({ state: 'detached', timeout: 15000 });
     await ok(page);
     /* the solution that showed its Tests was closed first, and opens without them */
     await page.locator('#tabs .tab', { hasText: 'Grid Loss Explorer' }).waitFor({ state: 'detached', timeout: 15000 });
@@ -322,7 +322,7 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     }
     /* and Tools no longer lists it */
     await settingsOpen(page);
-    await page.locator('[id="st-tools.code-net-tests-xunit"]').waitFor({ state: 'detached' });
+    await page.locator('[id="st-tools.code-dotnet-tests-xunit"]').waitFor({ state: 'detached' });
     await ok(page);
   } finally {
     await program.stop();
@@ -358,20 +358,20 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
     };
     /* the tools that debug, with those that cannot run without them */
     const NEEDING = [
-      'code-net-project-structure',
+      'code-dotnet-project-structure',
       'code-nodejs-project-structure',
-      'code-net-packages',
-      'code-net-analysis-sonar',
-      'code-net-tests-xunit',
+      'code-dotnet-packages',
+      'code-dotnet-analysis-sonar',
+      'code-dotnet-tests-xunit',
       'code-nodejs-tests',
       'code-python-tests',
-      'code-net-dependencies',
+      'code-dotnet-dependencies',
       'code-nodejs-dependencies',
       'code-python-dependencies',
     ];
     const DEBUGS = [
-      'code-net-solution',
-      'code-net-project',
+      'code-dotnet-solution',
+      'code-dotnet-project',
       'code-nodejs-solution',
       'code-nodejs-project',
       'code-python-solution',

@@ -58,7 +58,7 @@ export abstract class PlayerControls {
   protected wide = 0;
   protected high = 0;
   protected placed = false;
-  protected colours: Colors | undefined;
+  protected colors: Colors | undefined;
   protected colorsAt = 0;
   private told = 0;
   /* until when the picture is drawn while nothing plays: what stands still is not drawn sixty times a second */
@@ -172,7 +172,7 @@ export abstract class PlayerControls {
     this.tell();
   }
   get dark(): boolean {
-    return !!this.colours?.dark;
+    return !!this.colors?.dark;
   }
   /* reads who changed the files last, back from where the history was taken up, until it is known of each of them */
   protected async learn(): Promise<void> {

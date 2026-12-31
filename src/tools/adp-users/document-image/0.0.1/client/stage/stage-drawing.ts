@@ -216,7 +216,7 @@ export abstract class StageDrawing extends StageView {
       height,
       text: '',
       size,
-      colour: scene.colour,
+      color: scene.color,
     }) as Fabric.Textbox;
     this.quiet = true;
     this.canvas.add(text);
@@ -266,7 +266,7 @@ export abstract class StageDrawing extends StageView {
           kind: 'text',
           ...now,
           size: text.fontSize,
-          colour: typeof text.fill === 'string' ? text.fill : '',
+          color: typeof text.fill === 'string' ? text.fill : '',
         });
       }
       return;

@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['knowledgetable'],
   label: 'Knowledge table',
   icon: 'sheet',
-  colour: 'yellow',
+  color: 'yellow',
   stored: '.adp',
   tool: 'knowledge-designer',
   word: 'Designer',

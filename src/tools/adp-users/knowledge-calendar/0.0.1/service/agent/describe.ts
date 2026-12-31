@@ -40,11 +40,11 @@ export function timeSaid({ start, end, entire }: Occurrence): string {
 
 /* a line on an entry: its description is as long as it is said to be at most */
 export function entrySaid(entry: CalendarEntry, most = 200): string {
-  const { id, title, skips, colour, icon, tags, link, text } = entry;
+  const { id, title, skips, color, icon, tags, link, text } = entry;
   const more = [
     skips?.length ? `skips ${skips.join(', ')}` : '',
     tags?.length ? `tags ${tags.join(', ')}` : '',
-    colour ? `color ${colour}` : '',
+    color ? `color ${color}` : '',
     icon ? `icon ${icon}` : '',
     link ? `leads to ${link}` : '',
     text ? `description: ${text.length > most ? `${text.slice(0, most)}…` : text}` : '',

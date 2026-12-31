@@ -47,13 +47,13 @@ export function findingsOf(doc: Calendar): Finding[] {
         readDay(day) === undefined ? `skips "${day}", which is no day (2027-01-04)` : undefined,
       ),
     ].flatMap(said => (said ? [{ severity: 'error', said } as const] : []));
-    const colour = entry.colour;
+    const color = entry.color;
     const odd =
-      colour && !isColor(colour)
+      color && !isColor(color)
         ? [
             {
               severity: 'warning',
-              said: `has the color "${colour}", which is none of ${COLORS.join(', ')}`,
+              said: `has the color "${color}", which is none of ${COLORS.join(', ')}`,
             } as const,
           ]
         : [];

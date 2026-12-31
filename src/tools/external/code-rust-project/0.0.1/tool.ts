@@ -11,7 +11,7 @@ export const kind = {
   formerly: ['rustproj'],
   label: 'Rust project',
   icon: 'package',
-  colour: 'red',
+  color: 'red',
   /* the folder of its Cargo.toml, as RustRover's project view shows a crate: the Cargo.toml is the document, and the Rust
      files and folders it holds are under it */
   stored: ['./Cargo.toml'],

@@ -9,7 +9,7 @@ export const kind = {
   formerly: ['netudp'],
   label: 'UDP client',
   icon: 'chip',
-  colour: 'green',
+  color: 'green',
   stored: '.adp',
   tool: 'network-client-udp',
   word: 'Designer',

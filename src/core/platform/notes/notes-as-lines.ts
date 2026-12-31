@@ -2,7 +2,7 @@
 import type { KeptNote } from './notes';
 
 /** The keys of a note, in the order they are written. */
-export const NOTE_KEYS = ['id', 'text', 'colour', 'x', 'y', 'width', 'height', 'author', 'addedAt'] as const;
+export const NOTE_KEYS = ['id', 'text', 'color', 'x', 'y', 'width', 'height', 'author', 'addedAt'] as const;
 
 /* a word that reads as a text without quotes: none that begins as a number does, or that YAML reads otherwise */
 const said = (value: string | number): string =>

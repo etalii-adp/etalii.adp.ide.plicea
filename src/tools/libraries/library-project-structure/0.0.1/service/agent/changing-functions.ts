@@ -47,7 +47,7 @@ export const changingFunctions = (language: StructureLanguage): ReadonlyArray<Ag
       as_source: { type: 'boolean', description: 'true shows a type as the UML box of what its source says it is.' },
       label: { type: 'string', description: 'What a shape or a pattern says.' },
       text: { type: 'string', description: 'The text of a note, in Markdown.' },
-      colour: COLOR,
+      color: COLOR,
       x: X,
       y: Y,
       width: { type: 'number', description: 'How wide it is.' },
@@ -88,17 +88,17 @@ export const changingFunctions = (language: StructureLanguage): ReadonlyArray<Ag
         relabel(doc, one.id, label);
         said.push(`it says ${JSON.stringify(one.label)}`);
       }
-      const colour = colorArg(args);
+      const color = colorArg(args);
       const text = args.text;
-      if (colour !== undefined || (text !== undefined && text !== null)) {
+      if (color !== undefined || (text !== undefined && text !== null)) {
         if (one.is !== 'note' || (text !== undefined && text !== null && typeof text !== 'string')) {
           throw new Error(one.is === 'note' ? 'text is a text.' : 'Only a note has a text and a color.');
         }
         if (typeof text === 'string' && one.of) {
           throw new Error(`The note shows the document ${one.of}: change that document.`);
         }
-        changeNote(doc, one.id, { ...(typeof text === 'string' ? { text } : {}), ...(colour ? { colour } : {}) });
-        said.push(typeof text === 'string' ? 'its text is another' : `it is ${colour}`);
+        changeNote(doc, one.id, { ...(typeof text === 'string' ? { text } : {}), ...(color ? { color } : {}) });
+        said.push(typeof text === 'string' ? 'its text is another' : `it is ${color}`);
       }
       const [x, y] = [numberArg(args, 'x'), numberArg(args, 'y')];
       if (x !== undefined || y !== undefined) {

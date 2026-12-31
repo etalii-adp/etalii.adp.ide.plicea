@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['gltf-model'],
   label: 'glTF model',
   icon: 'cube',
-  colour: 'green',
+  color: 'green',
   stored: '.gltf',
   tool: 'scene-gltf',
   word: 'Designer',

@@ -15,9 +15,9 @@ test('eleven participants share no figure and no color as long as there are enou
   for (let i = 0; i < 40; i++) {
     taken.push(avatars.next(taken));
   }
-  assert.equal(new Set(taken.slice(0, 12).map(a => a.colour)).size, 12);
+  assert.equal(new Set(taken.slice(0, 12).map(a => a.color)).size, 12);
   assert.equal(new Set(taken.slice(0, 12).map(a => a.figure)).size, 12);
-  assert.equal(new Set(taken.map(a => `${a.figure}/${a.colour}`)).size, 40);
+  assert.equal(new Set(taken.map(a => `${a.figure}/${a.color}`)).size, 40);
 });
 
 test('two collaborations draw their avatars in another order', () => {

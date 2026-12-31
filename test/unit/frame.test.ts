@@ -88,7 +88,7 @@ test('the light theme is written once, and repeated for a browser that prefers l
       "    color-scheme: light;\n  }\n}\n:root[data-theme='light'] {\n  --bg: #fff;\n  color-scheme: light;\n}\n",
   );
   assert.throws(() => light(":root[data-theme='light'] {\n  --bg: #fff;\n}\n"), /where it is repeated/);
-  const colours = await readFile('src/core/client/portal/css/tokens.css', 'utf8');
-  assert.equal(colours.match(/--bg:/g)?.length, 2, 'the colors are written for dark and for light, once each');
-  assert.equal(light(colours).match(/--bg:/g)?.length, 3);
+  const colors = await readFile('src/core/client/portal/css/tokens.css', 'utf8');
+  assert.equal(colors.match(/--bg:/g)?.length, 2, 'the colors are written for dark and for light, once each');
+  assert.equal(light(colors).match(/--bg:/g)?.length, 3);
 });

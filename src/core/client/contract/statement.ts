@@ -32,7 +32,7 @@ export interface AddedWay {
   /* whether a guest of a collaboration sees it as well, where it shows only on the items its tool was added to: it asks
      its service only for what guests may look at (ToolCall.looked) */
   readonly guests?: boolean;
-  /* the type of the tool that adds it, as adp/code-net-tests-xunit: written by the page as the tool comes, never by the
+  /* the type of the tool that adds it, as adp/code-dotnet-tests-xunit: written by the page as the tool comes, never by the
      tool */
   readonly tool?: string;
 }

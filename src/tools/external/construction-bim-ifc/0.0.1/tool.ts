@@ -8,7 +8,7 @@ export const kind = {
   formerly: ['bim-model'],
   label: 'BIM model',
   icon: 'home',
-  colour: 'amber',
+  color: 'amber',
   stored: '.ifc',
   /* the other form an IFC file has */
   also: ['.ifcxml', '.ifcXML'],

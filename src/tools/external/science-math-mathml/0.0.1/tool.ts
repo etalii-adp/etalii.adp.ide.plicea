@@ -11,7 +11,7 @@ export const kind = {
   formerly: ['mathml'],
   label: 'MathML math notation designer',
   icon: 'sigma',
-  colour: 'indigo',
+  color: 'indigo',
   stored: '.mml',
   tool: 'science-math-mathml',
   word: 'Designer',

@@ -28,7 +28,7 @@ const sdk = (() => {
 const skip =
   !sdk || !debuggerPath || !existsSync(debuggerPath) ? 'needs the .NET SDK and netcoredbg (NETCOREDBG)' : false;
 
-const tool = { kind: { name: 'code-net-project' }, io: { commands: ['dotnet', 'netcoredbg'] } };
+const tool = { kind: { name: 'code-dotnet-project' }, io: { commands: ['dotnet', 'netcoredbg'] } };
 const PROGRAM = [
   'var start = 2;',
   'var result = Twice(start);',

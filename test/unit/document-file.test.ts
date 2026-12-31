@@ -9,7 +9,7 @@ const ID = '5v0e2a6k1m9q3s7u4w8y0b2d4';
 const KIND = 'adp/knowledge-scribbles@0.0.1';
 const TABLE_KIND = 'adp/knowledge-designer@0.0.1';
 const HEAD = `id: ${ID}\nname: "Platform sketch"\nkind: ${KIND}\n`;
-const STROKE = `  - { id: p0f6y3ua2s, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, colour: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }`;
+const STROKE = `  - { id: p0f6y3ua2s, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, color: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }`;
 const EXAMPLE = `${HEAD}objects:\n${STROKE}\n`;
 const TABLE = `id: ${ID}\nname: "Risks"\nkind: ${TABLE_KIND}\nproperties:\n  - { id: name, name: "Name", type: text, title: true }\nviews:\n  - { id: all, name: "All" }\n`;
 const linesOf = (source: string): string[] => source.split('\n');
@@ -33,13 +33,13 @@ test('a document that is an .adp is read, stamped and started by the kind its fi
     'a kind between quotes is the same kind',
   );
 
-  const stamped = stampDocument(EXAMPLE, { id: 'other', name: 'Sketch', kind: KIND, icon: 'pen', colour: 'red' });
+  const stamped = stampDocument(EXAMPLE, { id: 'other', name: 'Sketch', kind: KIND, icon: 'pen', color: 'red' });
   assert.deepEqual(linesOf(stamped).slice(0, 5), [
     'id: other',
     'name: "Sketch"',
     `kind: ${KIND}`,
     'icon: pen',
-    'colour: red',
+    'color: red',
   ]);
   assert.equal(stampDocument(stamped, { id: ID, name: 'Platform sketch', kind: KIND }), EXAMPLE);
   assert.equal(
@@ -68,7 +68,7 @@ test('what identifies a document is kept the same way by every kind: the comment
       kind,
     });
     assert.equal(writeDocument(read.identity, read.document), commented, `${name} is written as it was read`);
-    const stamped = stampDocument(commented, { id: ID, name: 'Renamed', kind, icon: 'star', colour: 'teal' });
+    const stamped = stampDocument(commented, { id: ID, name: 'Renamed', kind, icon: 'star', color: 'teal' });
     assert.deepEqual(linesOf(stamped).slice(0, 7), [
       '# drawn at the workshop',
       '# of 3 December',
@@ -76,7 +76,7 @@ test('what identifies a document is kept the same way by every kind: the comment
       'name: "Renamed"',
       `kind: ${kind}`,
       'icon: star',
-      'colour: teal',
+      'color: teal',
     ]);
     assert.deepEqual(
       linesOf(stamped).slice(7),

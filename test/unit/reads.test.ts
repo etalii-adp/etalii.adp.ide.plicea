@@ -11,6 +11,7 @@ import { textFormOf, type AdpDocument } from '../../src/core/loader/documents';
 import type { ToolKind } from '../../src/core/platform/kind';
 import { having, without, type Change } from '../support/changes';
 import { present } from '../../src/core/platform/present';
+import { spelledNow } from '../../src/core/platform/texts/former-keys';
 
 /* the user portal's tools: their kinds, what keeps each from reading a document and what a new item starts with */
 const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();
@@ -48,7 +49,7 @@ const filesOf = (kind: ToolKind, files: readonly string[]): string[] =>
 /* the document of a real file of a kind, and the text its tool writes over it: YAML, or JSON where the kind has no form
    of its own */
 const formOf = (kind: ToolKind) => textFormOf(`adp/${kind.name}@0.0.1`);
-const readFrom = (kind: ToolKind, text: string): unknown => formOf(kind)?.read(text) ?? JSON.parse(text);
+const readFrom = (kind: ToolKind, text: string): unknown => formOf(kind)?.read(text) ?? spelledNow(JSON.parse(text));
 const laidOut = (kind: ToolKind, document: unknown, was: string): string =>
   formOf(kind)?.write(document as AdpDocument, was) ?? JSON.stringify(document, null, 2) + '\n';
 
@@ -82,6 +83,30 @@ test('every file of the examples that such a tool reads is read by it, and is la
      two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the tool that is made with the Tool builder, the story of a scene, the two project structures of the Atlas Grid and those of its outages and its meters, the five of its service checks, the nine of
      the Field Service App, the Tension graph, the calendar, the Values compass, the Path dependency graph, the SDG evaluation, the Wardley maps, technology radars, hype cycle graphs, graph views and graph queries, and the ninety-five of the projects of the videos */
   assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 159);
+});
+
+/* a text as a file of before 2027 has it: the keys of a color spelled the British way (src/core/disk/pairs-of.ts) */
+const before2027 = (text: string): string =>
+  text.replace(
+    /(?<![\w-])(color|colors|textColor|noteColor|lineColor|nodeColor|base_color|flow_color|line_color|text_color)(?="?:)/g,
+    key => key.replace('color', 'colour').replace('Color', 'Colour'),
+  );
+
+test('a file of before 2027, which spells the keys of a color the British way, is read as the document it is now', () => {
+  const files = filesUnder('examples');
+  let read = 0;
+  for (const kind of REAL) {
+    for (const file of filesOf(kind, files)) {
+      const text = readFileSync(file, 'utf8');
+      const before = before2027(text);
+      if (before === text) {
+        continue;
+      }
+      read++;
+      assert.deepEqual(readFrom(kind, before), readFrom(kind, text), `${file} with its keys as they were`);
+    }
+  }
+  assert.ok(read > 20, `only ${read} files of the examples hold a color`);
 });
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {
@@ -137,7 +162,7 @@ test('a mind map is a central topic with a text, and branches that are nodes', (
       [without('root.text'), 'root.text is missing'],
       [having('root.note', 3), 'root.note is not a text'],
       [having('root.link', {}), 'root.link is not a text'],
-      [having('root.colour', 3), 'root.colour is not a text'],
+      [having('root.color', 3), 'root.color is not a text'],
       [having('root.folded', 'yes'), 'root.folded is not true or false'],
       [having('root.children', {}), 'root.children is not a list'],
       [having('root.children[1]', 'Two'), 'root.children[1] is not an object'],
@@ -246,7 +271,7 @@ test('a causal loop diagram is variables, the links between them and loops', () 
 
 test('a map view is layers with a name and a color', () => {
   const right = {
-    layers: [{ name: 'Feeders', colour: 'orange', data: 'an id', filter: 'load >= 80', hidden: false, labels: true }],
+    layers: [{ name: 'Feeders', color: 'orange', data: 'an id', filter: 'load >= 80', hidden: false, labels: true }],
     at: [5.1, 52.1],
     zoom: 11,
     shows: 'map',
@@ -256,7 +281,7 @@ test('a map view is layers with a name and a color', () => {
     [having('layers', {}), 'layers is not a list'],
     [having('layers[0]', 'Feeders'), 'layers[0] is not an object'],
     [without('layers[0].name'), 'layers[0].name is missing'],
-    [without('layers[0].colour'), 'layers[0].colour is missing'],
+    [without('layers[0].color'), 'layers[0].color is missing'],
     [having('layers[0].data', 7), 'layers[0].data is not a text'],
     [having('layers[0].filter', []), 'layers[0].filter is not a text'],
     [having('layers[0].hidden', 'no'), 'layers[0].hidden is not true or false'],

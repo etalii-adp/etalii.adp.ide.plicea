@@ -90,7 +90,7 @@ export const viewWith = ({
 }: {
   NvgData: (
     props: Shown<NvgBox> & {
-      colour: string;
+      color: string;
       base: BaseLayer;
       chooseBase: (x: number, y: number) => void;
       together?: MapTogether;
@@ -108,7 +108,7 @@ export const viewWith = ({
       View: (shown: Shown<NvgBox>): VNode =>
         h(NvgData, {
           ...shown,
-          colour: host.hierarchy.kind(shown.item.kind).colour,
+          color: host.hierarchy.kind(shown.item.kind).color,
           base: baseFor(host, shown.item.entryKeys?.base),
           /* the menu beside the zoom chooses the base layer as GeoJSON data's does, kept in the entry */
           chooseBase: (x: number, y: number) => {
@@ -198,7 +198,7 @@ export type DrawnNvgData =
       pick: (element: string) => void;
       choose: ((way: string) => void) | undefined;
       up: (() => void) | undefined;
-      colour: string;
+      color: string;
       base: BaseLayer;
       chooseBase: (x: number, y: number) => void;
       together: MapTogether | undefined;
@@ -223,7 +223,7 @@ export function useNvgData({
   way,
   choose,
   up,
-  colour,
+  color,
   base,
   chooseBase,
   together,
@@ -231,7 +231,7 @@ export function useNvgData({
   add,
   showMap,
 }: Shown<NvgBox> & {
-  colour: string;
+  color: string;
   base: BaseLayer;
   chooseBase: (x: number, y: number) => void;
   together?: MapTogether;
@@ -358,7 +358,7 @@ export function useNvgData({
     pick,
     choose,
     up,
-    colour,
+    color,
     base,
     chooseBase,
     together,

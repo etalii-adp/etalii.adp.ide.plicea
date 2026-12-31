@@ -46,11 +46,11 @@ const SCENE = [
 test('a glTF material is given a picture, and the image and the texture of a file are used again', () => {
   const json = gltfOf(triangleGltf());
   const images = json.images?.length ?? 0;
-  assert.equal(pictureOf(json, 'materials/0', 'colour'), '');
-  assert.deepEqual(setPicture(json, 'materials/0', 'colour', 'textures/steel.png'), ['materials/0']);
+  assert.equal(pictureOf(json, 'materials/0', 'color'), '');
+  assert.deepEqual(setPicture(json, 'materials/0', 'color', 'textures/steel.png'), ['materials/0']);
   assert.equal(json.images?.length, images + 1);
   assert.equal(json.images[images]?.uri, 'textures/steel.png');
-  assert.equal(pictureOf(json, 'materials/0', 'colour'), `images/${images}`);
+  assert.equal(pictureOf(json, 'materials/0', 'color'), `images/${images}`);
   const texture = present(json.materials?.[0]?.pbrMetallicRoughness?.baseColorTexture?.index, 'texture');
   assert.equal(json.textures?.[texture]?.source, images);
   /* the same file for its glow: no second image, no second texture */
@@ -63,15 +63,12 @@ test('a glTF material is given a picture, and the image and the texture of a fil
     assetFindings(json, false).filter(one => one.severity === 'error' && !/not there|is not among/.test(one.message)),
     [],
   );
-  setPicture(json, 'materials/0', 'colour', null);
-  assert.equal(pictureOf(json, 'materials/0', 'colour'), '');
+  setPicture(json, 'materials/0', 'color', null);
+  assert.equal(pictureOf(json, 'materials/0', 'color'), '');
   assert.equal(json.materials[0].pbrMetallicRoughness?.baseColorTexture, undefined);
-  assert.throws(
-    () => setPicture(json, 'materials/0', 'colour', '../steel.png'),
-    /beside the model or under its folder/,
-  );
-  assert.throws(() => setPicture(json, 'materials/0', 'colour', 'steel.ktx2'), /PNG or a JPEG/);
-  assert.throws(() => setPicture(json, 'materials/9', 'colour', 'steel.png'), /no material/);
+  assert.throws(() => setPicture(json, 'materials/0', 'color', '../steel.png'), /beside the model or under its folder/);
+  assert.throws(() => setPicture(json, 'materials/0', 'color', 'steel.ktx2'), /PNG or a JPEG/);
+  assert.throws(() => setPicture(json, 'materials/9', 'color', 'steel.png'), /no material/);
 });
 
 test('a USD material reads its color from a picture, through a shader that reads the texture coordinates', () => {
@@ -131,12 +128,12 @@ test('the agent gives a material of a scene and of a model a picture', () => {
   const agent = gltfAgent(false);
   const model = run(agent, triangleGltf(), 'set_picture', {
     material: 'materials/0',
-    picture: 'colour',
+    picture: 'color',
     file: 'steel.png',
   });
-  assert.notEqual(pictureOf(gltfOf(model), 'materials/0', 'colour'), '');
+  assert.notEqual(pictureOf(gltfOf(model), 'materials/0', 'color'), '');
   assert.throws(
     () => run(agent, triangleGltf(), 'set_picture', { material: 'materials/0', picture: 'shine', file: 'steel.png' }),
-    /picture is one of colour, roughness, bumps, shadows, glow/,
+    /picture is one of color, roughness, bumps, shadows, glow/,
   );
 });

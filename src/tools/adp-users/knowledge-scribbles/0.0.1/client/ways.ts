@@ -36,16 +36,16 @@ export const WAYS: readonly ToolboxGroup[] = [
       selectEntry(
         'Click an object to select it, drag it to move it, and drag over the empty drawing to select with a frame',
       ),
-      { id: 'pen', label: 'Pen', icon: 'pen', colour: 'orange', key: 'P' },
-      { id: 'pencil', label: 'Pencil', icon: 'pencil', colour: 'orange' },
-      { id: 'brush', label: 'Brush', icon: 'brush', colour: 'orange' },
-      { id: 'marker', label: 'Marker', icon: 'marker', colour: 'orange' },
-      { id: 'highlighter', label: 'Highlighter', icon: 'highlighter', colour: 'orange' },
+      { id: 'pen', label: 'Pen', icon: 'pen', color: 'orange', key: 'P' },
+      { id: 'pencil', label: 'Pencil', icon: 'pencil', color: 'orange' },
+      { id: 'brush', label: 'Brush', icon: 'brush', color: 'orange' },
+      { id: 'marker', label: 'Marker', icon: 'marker', color: 'orange' },
+      { id: 'highlighter', label: 'Highlighter', icon: 'highlighter', color: 'orange' },
       {
         id: STROKE_ERASER,
         label: 'Stroke eraser',
         icon: 'eraser',
-        colour: 'pink',
+        color: 'pink',
         key: 'E',
         hint: 'Drag over strokes to take out each one it touches, as a whole',
       },
@@ -53,7 +53,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: AREA_ERASER,
         label: 'Area eraser',
         icon: 'eraser-area',
-        colour: 'pink',
+        color: 'pink',
         hint: 'Drag over strokes to rub out what is under the circle; [ and ] make the circle smaller and larger',
       },
     ],
@@ -65,13 +65,13 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: lineWay('straight'),
         label: 'Line',
         icon: 'line-straight',
-        colour: 'blue',
+        color: 'blue',
         key: 'L',
         hint: 'Drag from one shape to another to connect them: an end that is let go on a shape stays on its nearest anchor point, and one that is let go beside every shape is loose',
       },
-      { id: lineWay('curve'), label: 'Curved line', icon: 'line-curve', colour: 'blue' },
-      { id: lineWay('angled'), label: 'Angled line', icon: 'line-angled', colour: 'blue' },
-      { id: lineWay('rounded'), label: 'Rounded line', icon: 'line-rounded', colour: 'blue' },
+      { id: lineWay('curve'), label: 'Curved line', icon: 'line-curve', color: 'blue' },
+      { id: lineWay('angled'), label: 'Angled line', icon: 'line-angled', color: 'blue' },
+      { id: lineWay('rounded'), label: 'Rounded line', icon: 'line-rounded', color: 'blue' },
     ],
   },
   {
@@ -81,7 +81,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: LABEL,
         label: 'Label',
         icon: 'text-label',
-        colour: 'green',
+        color: 'green',
         key: 'T',
         hint: 'Click the surface and type: Enter starts a new line, and Escape or a click elsewhere ends the text. A double click on a text, a shape or a line types into it',
       },
@@ -89,7 +89,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: MEMO,
         label: 'Memo',
         icon: 'text-memo',
-        colour: 'green',
+        color: 'green',
         hint: 'Drag a box and type: what is typed wraps inside the box',
       },
     ],
@@ -110,7 +110,7 @@ export const wayName = (way: Way): string => wayOf(way)?.label ?? way;
 export const wayIcon = (way: Way): string => wayOf(way)?.icon ?? '';
 
 /* how a pen draws next: everything of a look but which pen, and but a fill, which a line has none of */
-type Drawing = Whole<Pick<Look, 'dash' | 'size' | 'colour'>>;
+type Drawing = Whole<Pick<Look, 'dash' | 'size' | 'color'>>;
 /* how a connection line is drawn next: everything of its look but its route, which is the way that is chosen */
 type Joining = Whole<Omit<LineLook, 'route'>>;
 /* how a text is written next: a label and a memo alike, and the background of a memo, which a label has none of */
@@ -128,15 +128,15 @@ export interface Chosen {
 export const unchosen = (): Chosen => ({
   way: 'pen',
   looks: {
-    pen: { dash: 'solid', size: 2, colour: 'ink' },
-    pencil: { dash: 'solid', size: 2, colour: 'ink' },
-    brush: { dash: 'solid', size: 4, colour: 'ink' },
-    marker: { dash: 'solid', size: 4, colour: 'blue' },
-    highlighter: { dash: 'solid', size: 6, colour: 'yellow' },
+    pen: { dash: 'solid', size: 2, color: 'ink' },
+    pencil: { dash: 'solid', size: 2, color: 'ink' },
+    brush: { dash: 'solid', size: 4, color: 'ink' },
+    marker: { dash: 'solid', size: 4, color: 'blue' },
+    highlighter: { dash: 'solid', size: 6, color: 'yellow' },
   },
-  line: { begin: 'none', end: 'arrow', dash: 'solid', size: 2, colour: 'ink' },
+  line: { begin: 'none', end: 'arrow', dash: 'solid', size: 2, color: 'ink' },
   eraser: 24,
-  text: { font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left', colour: 'ink', fill: 'yellow' },
+  text: { font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left', color: 'ink', fill: 'yellow' },
 });
 /* what this window has chosen */
 export const chosen = unchosen();
@@ -150,20 +150,20 @@ export function chooseWay(of: Chosen, way: string): boolean {
   return true;
 }
 /* how a pen draws: which pen, and the look of its line */
-export type PenLook = Whole<Pick<Look, 'pen' | 'dash' | 'size' | 'colour'>>;
+export type PenLook = Whole<Pick<Look, 'pen' | 'dash' | 'size' | 'color'>>;
 export const lookOf = (of: Chosen, pen: ScribblesPen): PenLook => ({ pen, ...of.looks[pen] });
 /* A pen draws otherwise from here on: only what is said changes, and only to what a file may hold. Answers whether it
    draws otherwise than it did. */
 export function setLookOf(of: Chosen, pen: ScribblesPen, look: Omit<Look, 'pen'>): boolean {
-  const { dash, size, colour } = allowed(look);
+  const { dash, size, color } = allowed(look);
   const to: Partial<Drawing> = {
     ...(dash !== undefined ? { dash } : {}),
     ...(size !== undefined ? { size } : {}),
-    ...(colour !== undefined ? { colour } : {}),
+    ...(color !== undefined ? { color } : {}),
   };
   const was = of.looks[pen];
   const is = { ...was, ...to };
-  if (is.dash === was.dash && is.size === was.size && is.colour === was.colour) {
+  if (is.dash === was.dash && is.size === was.size && is.color === was.color) {
     return false;
   }
   of.looks[pen] = is;
@@ -174,14 +174,14 @@ export const lineLookOf = (of: Chosen, way: LineWay): Whole<LineLook> => ({ rout
 /* A line is drawn otherwise from here on: only what is said changes, and only to what a file may hold. Its route is
    the way that is chosen, and is not changed here. Answers whether it is drawn otherwise than it was. */
 export function setLineLookOf(of: Chosen, look: Omit<LineLook, 'route'>): boolean {
-  const { begin, end, dash, size, colour } = allowed(look);
+  const { begin, end, dash, size, color } = allowed(look);
   const was = of.line;
   const is: Joining = {
     begin: begin ?? was.begin,
     end: end ?? was.end,
     dash: dash ?? was.dash,
     size: size ?? was.size,
-    colour: colour ?? was.colour,
+    color: color ?? was.color,
   };
   if (namesIn(is).every(key => is[key] === was[key])) {
     return false;
@@ -217,7 +217,7 @@ export function textLookOf(of: Chosen, way: TextWay): TextLook {
 /* A text is written otherwise from here on, a label and a memo alike: only what is said changes, and only to what a
    file may hold. Answers whether it is written otherwise than it was. */
 export function setTextLookOf(of: Chosen, look: TextLook): boolean {
-  const { font, textSize, weight, italic, align, colour, fill } = allowed(look);
+  const { font, textSize, weight, italic, align, color, fill } = allowed(look);
   const was = of.text;
   const is: Writing = {
     font: font ?? was.font,
@@ -225,7 +225,7 @@ export function setTextLookOf(of: Chosen, look: TextLook): boolean {
     weight: weight ?? was.weight,
     italic: italic ?? was.italic,
     align: align ?? was.align,
-    colour: colour ?? was.colour,
+    color: color ?? was.color,
     fill: fill ?? was.fill,
   };
   if (namesIn(is).every(key => is[key] === was[key])) {

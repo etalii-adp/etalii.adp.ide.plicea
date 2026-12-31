@@ -3,56 +3,56 @@
     {
       "id": "dfnkjdvbzj9f32xvxkj00v8n3",
       "name": "Neighbours",
-      "colour": "yellow",
+      "color": "yellow",
       "data": "aaqpkypq1mpono9utdrunhy64",
       "labels": true
     },
     {
       "id": "3xdeln5yyx3u4yfj36ksfrs6z",
       "name": "Places to protect",
-      "colour": "orange",
+      "color": "orange",
       "data": "1uzwcir3qsctfedec2pw8rrlb",
       "labels": true
     },
     {
       "id": "77fatizkps8iioebyt1li0ky5",
       "name": "By December 2026",
-      "colour": "teal",
+      "color": "teal",
       "data": "2xqja2569js11z43n6iv3h8na",
       "filter": "joined <= 202612"
     },
     {
       "id": "9teer04fztqg4a7hjywtncino",
       "name": "By June 2026",
-      "colour": "teal",
+      "color": "teal",
       "data": "2xqja2569js11z43n6iv3h8na",
       "filter": "joined <= 202606"
     },
     {
       "id": "6gdy5711fl0d2l2v29nu0qfqp",
       "name": "By December 2025",
-      "colour": "teal",
+      "color": "teal",
       "data": "2xqja2569js11z43n6iv3h8na",
       "filter": "joined <= 202512"
     },
     {
       "id": "df70her6ued9lsnpgvx5iv2ld",
       "name": "By June 2025",
-      "colour": "teal",
+      "color": "teal",
       "data": "2xqja2569js11z43n6iv3h8na",
       "filter": "joined <= 202506"
     },
     {
       "id": "7mkptmdgd8zi3gk6aky3ern7z",
       "name": "By December 2024",
-      "colour": "teal",
+      "color": "teal",
       "data": "2xqja2569js11z43n6iv3h8na",
       "filter": "joined <= 202412"
     },
     {
       "id": "1rkt6q166gx36ez0dnkvul6bo",
       "name": "By June 2024",
-      "colour": "teal",
+      "color": "teal",
       "data": "2xqja2569js11z43n6iv3h8na",
       "filter": "joined <= 202406"
     }

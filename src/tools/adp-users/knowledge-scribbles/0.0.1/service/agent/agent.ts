@@ -49,9 +49,9 @@ const middleOf = (object: ScribblesObject): { x: number; y: number } =>
 function lookOf(args: Args): Look {
   const look: Look = {};
   const word = (name: string): string | undefined => textArg(args, name, true) || undefined;
-  const colour = word('colour');
-  if (colour) {
-    look.colour = colour;
+  const color = word('color');
+  if (color) {
+    look.color = color;
   }
   const fill = word('fill');
   if (fill) {
@@ -96,9 +96,9 @@ function lookOf(args: Args): Look {
   if (typeof args.italic === 'boolean') {
     look.italic = args.italic;
   }
-  const textColour = word('text_colour');
-  if (textColour) {
-    look.textColour = textColour;
+  const textColor = word('text_color');
+  if (textColor) {
+    look.textColor = textColor;
   }
   return look;
 }
@@ -112,7 +112,7 @@ const FILL = {
   description: `What it is filled with: a color as color takes, or "${NO_FILL}".`,
 } as const;
 const LOOK = {
-  colour: COLOR,
+  color: COLOR,
   fill: FILL,
   size: {
     type: 'number',
@@ -133,7 +133,7 @@ const LETTERS = {
   weight: { type: 'string', description: 'How heavy its letters are.', enum: WEIGHTS },
   italic: { type: 'boolean', description: 'Whether its letters are italic.' },
   align: { type: 'string', description: 'Where the lines of its text stand.', enum: ALIGNS },
-  text_colour: { type: 'string', description: 'The color of the text of a shape or a line, as color takes it.' },
+  text_color: { type: 'string', description: 'The color of the text of a shape or a line, as color takes it.' },
 } as const;
 const LINE_LOOK = {
   route: { type: 'string', description: 'How a line goes from end to end.', enum: ROUTES },
@@ -199,7 +199,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       memo: { type: 'boolean', description: 'true for a memo in a box; a label where none.' },
       width: { type: 'number', description: 'How wide a memo is; 200 where none.' },
       height: { type: 'number', description: 'How high a memo is; 120 where none.' },
-      colour: COLOR,
+      color: COLOR,
       fill: FILL,
       text_size: LOOK.text_size,
     },
@@ -241,7 +241,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       to: { type: 'string', description: 'The id of the shape it goes to.' },
       text: { type: 'string', description: 'What it says along it.' },
       ...LINE_LOOK,
-      colour: COLOR,
+      color: COLOR,
       size: LOOK.size,
       dash: LOOK.dash,
     },

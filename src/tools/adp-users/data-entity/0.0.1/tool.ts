@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['entity'],
   label: 'Entity type',
   icon: 'shapes',
-  colour: 'purple',
+  color: 'purple',
   stored: '@',
   tool: 'data-entity',
   word: 'Designer',

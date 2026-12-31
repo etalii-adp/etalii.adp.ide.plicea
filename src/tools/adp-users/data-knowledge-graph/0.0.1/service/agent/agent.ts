@@ -51,7 +51,7 @@ export function describe(doc: Doc): string {
     `Node types (${doc.types.length}):`,
     ...doc.types.map(
       one =>
-        `- ${one.name} (${one.colour}), ${many(doc.nodes.filter(node => node.type === one.name).length, 'node')}; properties: ${one.properties.join(', ') || 'none'}${one.link ? `; defined by item ${one.link}` : ''}`,
+        `- ${one.name} (${one.color}), ${many(doc.nodes.filter(node => node.type === one.name).length, 'node')}; properties: ${one.properties.join(', ') || 'none'}${one.link ? `; defined by item ${one.link}` : ''}`,
     ),
     `Relation types (${doc.relations.length}):`,
     ...doc.relations.map(
@@ -84,7 +84,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     'Adds a node type.',
     {
       name: { type: 'string', description: 'Its name, which no other type has.' },
-      colour: COLOR,
+      color: COLOR,
       properties: PROPERTIES,
       link: LINK,
     },
@@ -96,7 +96,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const link = textArg(args, 'link', true);
       doc.types.push({
         name,
-        colour: textArg(args, 'colour', true) || nth(COLORS, doc.types.length % COLORS.length),
+        color: textArg(args, 'color', true) || nth(COLORS, doc.types.length % COLORS.length),
         properties: [...new Set(textsArg(args, 'properties').filter(Boolean))],
         ...(link ? { link } : {}),
       });
@@ -109,7 +109,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     {
       type: TYPE,
       name: { type: 'string', description: 'What it is called from now on.' },
-      colour: COLOR,
+      color: COLOR,
       properties: { ...PROPERTIES, description: 'All of its properties from now on.' },
       link: LINK,
     },
@@ -123,7 +123,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         free(doc.types, name, 'node type');
         renameType(doc, at, name);
       }
-      type.colour = textArg(args, 'colour', true) || type.colour;
+      type.color = textArg(args, 'color', true) || type.color;
       if (args.properties !== undefined) {
         type.properties = [...new Set(textsArg(args, 'properties').filter(Boolean))];
       }

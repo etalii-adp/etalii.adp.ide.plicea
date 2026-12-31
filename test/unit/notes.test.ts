@@ -47,7 +47,7 @@ test('a note is added, changed within its sizes and taken away, and the notes gi
     {
       id,
       text: 'Hello',
-      colour: NOTE_COLORS[0],
+      color: NOTE_COLORS[0],
       x: 120,
       y: -201,
       ...NOTE_SIZE.fresh,
@@ -55,9 +55,9 @@ test('a note is added, changed within its sizes and taken away, and the notes gi
       addedAt: at.toISOString(),
     },
   ]);
-  const [note] = withNoteChanged(notes, id, { text: 'One\r\nTwo', colour: 'blue', width: 5, height: 5000 });
+  const [note] = withNoteChanged(notes, id, { text: 'One\r\nTwo', color: 'blue', width: 5, height: 5000 });
   assert.deepEqual(
-    [note?.text, note?.colour, note?.width, note?.height],
+    [note?.text, note?.color, note?.width, note?.height],
     ['One\nTwo', 'blue', NOTE_SIZE.least.width, NOTE_SIZE.most],
   );
   assert.equal(nth(notes, 0).text, 'Hello');
@@ -95,7 +95,7 @@ test('a note is one line of YAML, whatever its text holds', () => {
   const { notes } = withNoteAdded([], { x: 1, y: -2 }, { text: 'a: "b"\n- c # d', author: 'P: Q', addedAt: at });
   const line = noteLine(nth(notes, 0));
   assert.equal(line.includes('\n'), false);
-  assert.match(line, /^ {2}- \{ id: .*, text: "a: \\"b\\"\\n- c # d", colour: yellow, x: 1, y: -2, .*\}$/);
+  assert.match(line, /^ {2}- \{ id: .*, text: "a: \\"b\\"\\n- c # d", color: yellow, x: 1, y: -2, .*\}$/);
 });
 
 test('the problems say what is wrong with a note', () => {
@@ -103,8 +103,8 @@ test('the problems say what is wrong with a note', () => {
   const note = nth(notes, 0);
   assert.deepEqual(notesFound(undefined), []);
   assert.deepEqual(notesFound(notes), []);
-  const found = notesFound([{ ...note, colour: 'pink', width: 5 }, note]).join('\n');
-  assert.match(found, /notes\[0\]\.colour/);
+  const found = notesFound([{ ...note, color: 'pink', width: 5 }, note]).join('\n');
+  assert.match(found, /notes\[0\]\.color/);
   assert.match(found, /notes\[0\]\.width/);
   assert.match(found, new RegExp(note.id), 'an id that two carry');
 });
@@ -179,7 +179,7 @@ test('every diagram that has notes keeps them in its file, reads them, finds not
     const before = typeof started === 'string' ? started : agent.write(agent.read(textOf(type, started)));
     const added = run('add_note', agent.read(before), {
       text: 'One\n**two** -- "three"',
-      colour: 'blue',
+      color: 'blue',
       x: 5,
       y: -300,
     });

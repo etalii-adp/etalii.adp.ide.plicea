@@ -103,14 +103,14 @@ const hasValue = (cell: Partial<TableCell>): boolean =>
   });
 
 function optionOf(node: Node, what: string): TableOption {
-  const found = once(pairsOf(node, what), what, ['id', 'name', 'colour']);
+  const found = once(pairsOf(node, what), what, ['id', 'name', 'color']);
   const option: TableOption = {
     id: text(found.get('id'), `${what}, id`),
     name: text(found.get('name'), `${what}, name`),
   };
-  const colour = found.has('colour') ? oneOf(found.get('colour'), `${what}, colour`, COLORS) : 'default';
-  if (colour !== 'default') {
-    option.colour = colour;
+  const color = found.has('color') ? oneOf(found.get('color'), `${what}, color`, COLORS) : 'default';
+  if (color !== 'default') {
+    option.color = color;
   }
   return option;
 }

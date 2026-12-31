@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['theme'],
   label: 'Theme',
   icon: 'palette',
-  colour: 'teal',
+  color: 'teal',
   stored: '.theme.json',
   tool: 'form',
   word: 'Designer',
@@ -26,7 +26,7 @@ export const needs = [
 export const discovery = {
   purpose: 'app',
   about: 'Choose the colors, fonts and sizes of a web application.',
-  keywords: ['web', 'design system', 'colours', 'fonts', 'tokens', 'style', 'branding'],
+  keywords: ['web', 'design system', 'colors', 'fonts', 'tokens', 'style', 'branding'],
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

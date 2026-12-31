@@ -176,7 +176,7 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
       'Canvas',
       'the canvas',
       [
-        { title: 'Canvas', entries: [{ id: 'note', label: 'Note', icon: 'note', colour: 'yellow' }] },
+        { title: 'Canvas', entries: [{ id: 'note', label: 'Note', icon: 'note', color: 'yellow' }] },
         { title: 'Items', entries: toolboxPart().kindEntries(addable(acceptsOf(level))) },
       ],
       (entry, at) => (entry === 'note' ? addNote(at) : addToCanvas(toolboxPart().kindOf(entry), at)),

@@ -5,7 +5,7 @@ export const kind = {
   name: 'admin-workspace',
   label: 'Workspace',
   icon: 'folder',
-  colour: 'muted',
+  color: 'muted',
   takes: ['admin-repository'],
   system: true,
 } as const satisfies ToolKind;

@@ -13,7 +13,7 @@ keywords:
   - operator
   - substation
 icon: "checklist"
-colour: "orange"
+color: "orange"
 applies:
   to: file
   file: ".switching-plan.yaml"

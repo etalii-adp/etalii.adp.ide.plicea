@@ -5,7 +5,7 @@ export const kind = {
   name: 'knowledge-values-compass',
   label: 'Values compass',
   icon: 'compass',
-  colour: 'purple',
+  color: 'purple',
   stored: '.adp',
   tool: 'knowledge-values-compass',
   word: 'Diagram',

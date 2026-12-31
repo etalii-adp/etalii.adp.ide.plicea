@@ -69,7 +69,7 @@ export const acceptsOf = (level: { accepts?: readonly KindName[] | undefined }):
   level.accepts ?? pageStorage().catalogue.defaultAccepts;
 /* the color the icon of an item is drawn in: the one that was chosen for it, or else the one of its kind. A file of
    the File System view is of no kind. */
-export const iconColor = (item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string =>
-  item.pseudo ? 'muted' : (nonEmpty(item.colour) ?? present(KINDS[item.kind], 'KINDS[item.kind]').colour);
+export const iconColor = (item: Pick<Item, 'kind' | 'color' | 'pseudo'>): string =>
+  item.pseudo ? 'muted' : (nonEmpty(item.color) ?? present(KINDS[item.kind], 'KINDS[item.kind]').color);
 /* a kind's label as it reads inside a sentence */
 export const inSentence = (kind: KindName): string => sentence(present(KINDS[kind], 'KINDS[kind]').label);

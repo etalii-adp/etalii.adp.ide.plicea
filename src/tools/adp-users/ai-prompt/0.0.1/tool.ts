@@ -6,7 +6,7 @@ export const kind = {
   formerly: ['prompt'],
   label: 'Prompt',
   icon: 'chat',
-  colour: 'orange',
+  color: 'orange',
   stored: '.prompt.md',
   tool: 'code',
   word: 'Editor',

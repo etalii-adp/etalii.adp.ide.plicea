@@ -16,7 +16,7 @@ export const PHASES: Array<[name: string, to: number]> = [
 export const phaseOf = (at: number): string => (PHASES.find(phase => at <= phase[1]) ?? nth(PHASES, 4))[0];
 
 /* the color of each time to the plateau */
-export const PLATEAUS: Array<[plateau: Plateau, colour: string]> = [
+export const PLATEAUS: Array<[plateau: Plateau, color: string]> = [
   ['under 2 years', 'green'],
   ['2 to 5 years', 'blue'],
   ['5 to 10 years', 'yellow'],

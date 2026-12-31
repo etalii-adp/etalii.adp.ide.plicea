@@ -37,7 +37,7 @@ export const Repository = (props: {
             ) : LOGOS[one.id] ? (
               <svg class="i rs-logo" viewBox={present(LOGOS[one.id], 'LOGOS[one.id]').viewBox} aria-hidden="true">
                 <path
-                  fill={present(LOGOS[one.id], 'LOGOS[one.id]').colour}
+                  fill={present(LOGOS[one.id], 'LOGOS[one.id]').color}
                   d={present(LOGOS[one.id], 'LOGOS[one.id]').path}
                 />
               </svg>

@@ -108,8 +108,8 @@ export const viewWith = ({
         {
           title: 'Timeline',
           entries: [
-            { id: 'element', label: 'Element', icon: 'timeline', colour: 'blue' },
-            { id: 'moment', label: 'Moment', icon: 'flag', colour: 'orange' },
+            { id: 'element', label: 'Element', icon: 'timeline', color: 'blue' },
+            { id: 'moment', label: 'Moment', icon: 'flag', color: 'orange' },
           ],
         },
       ],

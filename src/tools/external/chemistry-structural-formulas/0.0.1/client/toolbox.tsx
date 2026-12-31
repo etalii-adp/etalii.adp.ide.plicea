@@ -9,7 +9,7 @@ import { entryGroups, ringPoints, type Look } from './toolbox';
 const Drawn = ({ look }: { look: Look }): VNode => (
   <svg class="cml-entry" width="18" height="18" viewBox="0 0 18 18">
     {'symbol' in look ? (
-      <text x="9" y="13" text-anchor="middle" style={`fill:${look.colour}`}>
+      <text x="9" y="13" text-anchor="middle" style={`fill:${look.color}`}>
         {look.symbol}
       </text>
     ) : 'bond' in look ? (
@@ -30,7 +30,7 @@ const Drawn = ({ look }: { look: Look }): VNode => (
         {look.aromatic ? <circle cx="9" cy="9" r="3.800" /> : null}
       </>
     ) : (
-      <text class="cml-word" x="9" y="12.500" text-anchor="middle" style={`fill:${look.colour}`}>
+      <text class="cml-word" x="9" y="12.500" text-anchor="middle" style={`fill:${look.color}`}>
         {look.word}
       </text>
     )}

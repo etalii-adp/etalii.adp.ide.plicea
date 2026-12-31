@@ -62,11 +62,11 @@ test('a folder with the file of a project is that project, and a file is what it
     { 'one/App.slnx': 'sln', 'one/App/App.csproj': 'proj', 'one/App/Program.cs': 'code', 'one/notes/Dockerfile': 'x' },
     { from: 'one', name: 'One', folder: 'One', tools: { App: ['adp/some-tool'] } },
   );
-  assert.deepEqual([made.name, made.kind, made.file, made.text], ['One', 'code-net-solution', 'One', 'sln']);
+  assert.deepEqual([made.name, made.kind, made.file, made.text], ['One', 'code-dotnet-solution', 'One', 'sln']);
   const children = present(made.children, 'its children');
   const app = nth(children, 0);
   const notes = nth(children, 1);
-  assert.deepEqual([app.kind, app.text, app.tools], ['code-net-project', 'proj', ['adp/some-tool']]);
+  assert.deepEqual([app.kind, app.text, app.tools], ['code-dotnet-project', 'proj', ['adp/some-tool']]);
   assert.deepEqual(
     app.children?.map(child => [child.name, child.kind, child.text]),
     [['Program.cs', 'source-csharp', 'code']],

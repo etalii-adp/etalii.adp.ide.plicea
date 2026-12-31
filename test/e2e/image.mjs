@@ -71,7 +71,7 @@ const way = async (page, key) => {
   await page.keyboard.press(key);
 };
 /* the color of the picture as it shows at a share of it */
-const colourAt = async (page, across, down) => {
+const colorAt = async (page, across, down) => {
   const { x, y, width, height } = await paper(page);
   const png = await page.screenshot({
     clip: { x: Math.round(x + across * width), y: Math.round(y + down * height), width: 1, height: 1 },
@@ -113,14 +113,14 @@ await test('a rectangle is drawn, filled, moved with the pointer and the keys, a
   await drag(page, [0.4, 0.1], [0.5, 0.3]);
   await subject(page, 'Rectangle');
   await page.locator('[data-panel="properties"] input[type=checkbox]').first().click();
-  await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'the rectangle is not filled');
+  await until(page, async () => near(await colorAt(page, 0.43, 0.22), RED), 'the rectangle is not filled');
   await drag(page, [0.42, 0.2], [0.22, 0.2]);
-  await until(page, async () => near(await colourAt(page, 0.23, 0.22), RED), 'the rectangle did not move');
-  assert(!near(await colourAt(page, 0.46, 0.22), RED), 'the rectangle is still where it was');
+  await until(page, async () => near(await colorAt(page, 0.23, 0.22), RED), 'the rectangle did not move');
+  assert(!near(await colorAt(page, 0.46, 0.22), RED), 'the rectangle is still where it was');
   await page.keyboard.press(`${KEYS.mod}+z`);
-  await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'Undo did not take the move back');
+  await until(page, async () => near(await colorAt(page, 0.43, 0.22), RED), 'Undo did not take the move back');
   await page.keyboard.press('Delete');
-  await until(page, async () => !near(await colourAt(page, 0.43, 0.22), RED), 'the rectangle is still there');
+  await until(page, async () => !near(await colorAt(page, 0.43, 0.22), RED), 'the rectangle is still there');
 });
 
 await test('what is drawn is in the picture file, and there once the page is opened again', async page => {
@@ -129,16 +129,16 @@ await test('what is drawn is in the picture file, and there once the page is ope
   await drag(page, [0.4, 0.1], [0.5, 0.3]);
   await subject(page, 'Rectangle');
   await page.locator('[data-panel="properties"] input[type=checkbox]').first().click();
-  await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'the rectangle is not filled');
+  await until(page, async () => near(await colorAt(page, 0.43, 0.22), RED), 'the rectangle is not filled');
   await allKept(page);
   await page.reload();
   await pageDrawn(page);
   await ready(page);
-  await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'the picture file is as it was');
+  await until(page, async () => near(await colorAt(page, 0.43, 0.22), RED), 'the picture file is as it was');
   /* it is part of the picture now, as in every picture file */
   await drag(page, [0.42, 0.2], [0.22, 0.2]);
   await page.waitForTimeout(300);
-  assert(near(await colourAt(page, 0.43, 0.22), RED), 'what is in the file is still an object of its own');
+  assert(near(await colorAt(page, 0.43, 0.22), RED), 'what is in the file is still an object of its own');
 });
 
 await test('a text is typed on the picture, and typed in again', async page => {
@@ -180,7 +180,7 @@ const MOVING = Buffer.from(
 
 await test('it is saved as a file of each format, which is shown as it was saved', async page => {
   await open(page);
-  const there = await colourAt(page, 0.02, 0.4);
+  const there = await colorAt(page, 0.02, 0.4);
   for (const [format, name] of [
     ['PNG', 'Substation inspection.png'],
     ['JPEG', 'Substation inspection.jpg'],
@@ -200,7 +200,7 @@ await test('it is saved as a file of each format, which is shown as it was saved
     await page.waitForTimeout(400);
     await ready(page);
     await says(page, '1200 × 700');
-    await until(page, async () => near(await colourAt(page, 0.02, 0.4), there), 'it is not as it was saved');
+    await until(page, async () => near(await colorAt(page, 0.02, 0.4), there), 'it is not as it was saved');
     formats.push(/a (\w+) file/.exec(await page.locator('.im-says').getAttribute('title'))?.[1]);
   }
   assert(formats.sort().join() === 'BMP,GIF,JPEG,PNG', `the files are ${formats.join()}`);
@@ -211,7 +211,7 @@ await test('another picture takes the place of a new one, in the format of its f
   await says(page, '1280 × 800');
   await replace(page, { name: 'moving.gif', mimeType: 'image/gif', buffer: MOVING });
   await says(page, '8 × 8');
-  await until(page, async () => near(await colourAt(page, 0.5, 0.5), [255, 0, 0]), 'the picture is not shown');
+  await until(page, async () => near(await colorAt(page, 0.5, 0.5), [255, 0, 0]), 'the picture is not shown');
   assert((await page.locator('.im-says').getAttribute('title')).includes('PNG'), 'the file is no PNG file any more');
   /* it is one still picture there, which is worked with as any other */
   await page.getByTitle('Turn right').click();
@@ -249,7 +249,7 @@ await test('a guest sees the picture, and what the guest draws on it reaches the
   await drag(guest, [0.1, 0.5], [0.2, 0.7]);
   await subject(guest, 'Rectangle');
   await page.bringToFront();
-  await until(page, async () => near(await colourAt(page, 0.1, 0.6), RED), 'the host does not see what the guest drew');
+  await until(page, async () => near(await colorAt(page, 0.1, 0.6), RED), 'the host does not see what the guest drew');
   assert(!errors.length, errors.join('\n'));
 });
 

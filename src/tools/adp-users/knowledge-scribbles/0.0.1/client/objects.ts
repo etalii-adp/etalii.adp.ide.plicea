@@ -102,7 +102,7 @@ export const memoBack = (fill: string | undefined): string | undefined => {
    so the line is as wide at every size. Nothing for a shape of a primitive the tool has not, which is not handed to it
    (reads.ts). */
 export interface ShapeLook {
-  colour: string;
+  color: string;
   width: number;
   dashes: string | undefined;
   forms: Array<{ form: Stretched; fill: string }>;
@@ -111,8 +111,8 @@ export interface ShapeLook {
 export const NONE = 'none';
 
 /* what a form is filled with: the fill of its shape, which can be none, the color of its line, or nothing */
-export const filled = (form: DeepReadonly<Form>, fill: string, colour: string): string =>
-  form.is === 'line' || form.paint === 'none' ? NONE : form.paint === 'line' ? colour : fill;
+export const filled = (form: DeepReadonly<Form>, fill: string, color: string): string =>
+  form.is === 'line' || form.paint === 'none' ? NONE : form.paint === 'line' ? color : fill;
 
 /* How a shape of a scribble is drawn: its outline, size and colors, or nothing where it is of no known primitive. */
 export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | undefined {
@@ -121,15 +121,15 @@ export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | unde
     return undefined;
   }
   const width = shape.size ?? DEFAULTS.size;
-  const colour = colorOf(shape.colour);
+  const color = colorOf(shape.color);
   const fill = (shape.fill ?? DEFAULTS.fill) === NO_FILL ? NONE : colorOf(shape.fill);
   return {
-    colour,
+    color,
     width,
     dashes: dashesOf(shape.dash ?? DEFAULTS.dash, width, 'round'),
     forms: primitive.forms.map(form => ({
       form: stretched(form, shape.width, shape.height),
-      fill: filled(form, fill, colour),
+      fill: filled(form, fill, color),
     })),
   };
 }
@@ -141,7 +141,7 @@ export const SKETCH = [22, 16] as const;
    pattern, the path of its route from where its ends are now, the middle of that route, and what is drawn at its
    begin and at its end, each a path that is put where the end is and turned the way the line points there. */
 export interface LineLook {
-  colour: string;
+  color: string;
   width: number;
   dashes: string | undefined;
   d: string;
@@ -151,7 +151,7 @@ export interface LineLook {
 
 /* How a line of a scribble is drawn: its route among the other objects, its color, width and marks at its ends. */
 export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineLook {
-  const colour = colorOf(line.colour);
+  const color = colorOf(line.color);
   const width = line.size ?? DEFAULTS.size;
   const route = routeOf(line, among);
   const marks: LineLook['marks'] = [];
@@ -161,7 +161,7 @@ export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineL
       marks.push({
         at,
         d: of.d,
-        fill: of.filled ? colour : NONE,
+        fill: of.filled ? color : NONE,
         placed: `translate(${said(tip.x)} ${said(tip.y)}) rotate(${said(tip.angle)})`,
       });
     }
@@ -169,7 +169,7 @@ export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineL
   mark('begin', line.begin ?? DEFAULTS.end, route.begin);
   mark('end', line.end ?? DEFAULTS.end, route.end);
   return {
-    colour,
+    color,
     width,
     dashes: dashesOf(line.dash ?? DEFAULTS.dash, width, 'round'),
     d: route.d,
@@ -223,20 +223,20 @@ export function useTyping({
 /* what Words shows and what its events do, worked out before it is drawn */
 export function useWords({
   words,
-  colour,
+  color,
   align,
   wraps,
   back,
   typed,
 }: {
   words: DeepReadonly<ScribblesWords>;
-  colour: string | undefined;
+  color: string | undefined;
   align: ScribblesAlign;
   wraps: boolean;
   back?: string | undefined;
   typed?: Typed | undefined;
 }): { written: Written; words: DeepReadonly<ScribblesWords>; wraps: boolean; typed: Typed | undefined } {
-  const written = writtenAs(words, colour, align, back);
+  const written = writtenAs(words, color, align, back);
   return { written, words, wraps, typed };
 }
 
@@ -296,7 +296,7 @@ export interface DrawnStroke {
   width: number;
   dash: ScribblesDash;
   dashes: string | undefined;
-  colour: string;
+  color: string;
   marks: { 'data-el': string; 'data-type': string; 'data-pen': ScribblesPen; 'data-dash': ScribblesDash };
 }
 
@@ -307,9 +307,9 @@ export function useStroke({ stroke }: { stroke: DeepReadonly<ScribblesStroke> })
   const width = (stroke.size ?? DEFAULTS.size) * look.times;
   const dash = stroke.dash ?? DEFAULTS.dash;
   const dashes = dashesOf(dash, width, look.ends);
-  const colour = colorOf(stroke.colour);
+  const color = colorOf(stroke.color);
   const marks = { 'data-el': stroke.id, 'data-type': 'stroke', 'data-pen': pen, 'data-dash': dash };
-  return { stroke, look, width, dash, dashes, colour, marks };
+  return { stroke, look, width, dash, dashes, color, marks };
 }
 
 /* what Shape shows and what its events do, worked out before it is drawn */

@@ -62,7 +62,7 @@ export function sheetOf(note: Note, level: Item): PropSheet {
   const from = lockOf(level);
   return {
     icon: 'note',
-    colour: note.colour,
+    color: note.color,
     title: item ? item.name : 'Note',
     subtitle: item ? `Shown as a note on ${level.name}` : 'On ' + level.name,
     groups: [
@@ -71,7 +71,7 @@ export function sheetOf(note: Note, level: Item): PropSheet {
         [
           [item ? 'Shown so by' : 'Added by', note.author],
           [item ? 'Shown so' : 'Added', inFull(note.addedAt)],
-          ['Color', capital(note.colour)],
+          ['Color', capital(note.color)],
           ['On canvas', level.name],
         ],
       ],

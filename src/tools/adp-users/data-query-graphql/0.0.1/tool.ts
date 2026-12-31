@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['graphqlquery'],
   label: 'GraphQL query',
   icon: 'code',
-  colour: 'red',
+  color: 'red',
   stored: '.graphql',
   also: ['.graphqls'],
   tool: 'code',

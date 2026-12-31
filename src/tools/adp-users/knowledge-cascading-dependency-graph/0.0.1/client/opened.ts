@@ -100,7 +100,7 @@ export const viewWith = ({
       offers: [
         {
           title: 'Cascading dependency graph',
-          entries: [{ id: 'element', label: 'Element', icon: 'cascade', colour: 'red' }],
+          entries: [{ id: 'element', label: 'Element', icon: 'cascade', color: 'red' }],
         },
       ],
       ways: WAYS,
@@ -184,7 +184,7 @@ export const viewWith = ({
         const going = attached(doc, at).length;
         return {
           icon: 'cascade',
-          colour: STATES[worked.state].colour,
+          color: STATES[worked.state].color,
           title: node.name,
           subtitle: `${STATES[worked.state].label}${node.critical ? ', critical' : ''}`,
           groups: [
@@ -325,6 +325,6 @@ export const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [0, 1],
 };
 
-export const colorOf = (state: CascadingState): string => `var(--${STATES[state].colour})`;
+export const colorOf = (state: CascadingState): string => `var(--${STATES[state].color})`;
 
 export const GREEN: Cascaded = { state: 'green', inputs: 0, red: 0 };

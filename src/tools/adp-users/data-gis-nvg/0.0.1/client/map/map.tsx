@@ -18,7 +18,7 @@ export const NvgMap = (props: {
   document: NvgDocument;
   /* how large its symbols are drawn, in pixels (layers.ts, sizeSymbols): drawn again when it changes */
   size: number;
-  colour: string;
+  color: string;
   base: BaseLayer;
   /* opens the menu of the base layers beside the zoom, at a point of the page */
   chooseBase?: (x: number, y: number) => void;
@@ -45,7 +45,7 @@ export const NvgMap = (props: {
     zoomTo,
     features,
     looked,
-    colour,
+    color,
     base,
     chooseBase,
     picked,
@@ -91,7 +91,7 @@ export const NvgMap = (props: {
           layers={[
             {
               key: 'n',
-              colour,
+              color,
               labels,
               features,
               faded: looked ? new Set(features.filter(one => !says(one, looked)).map(one => one.id)) : undefined,

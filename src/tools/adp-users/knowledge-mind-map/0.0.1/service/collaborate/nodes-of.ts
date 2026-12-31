@@ -88,7 +88,7 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
       text: node.text,
       ...(node.note !== undefined ? { note: node.note } : {}),
       ...(node.link !== undefined ? { link: node.link } : {}),
-      ...(node.colour !== undefined ? { colour: node.colour } : {}),
+      ...(node.color !== undefined ? { color: node.color } : {}),
       ...(node.folded ? { folded: true as const } : {}),
       ...(node.mode !== undefined ? { mode: node.mode } : {}),
     });

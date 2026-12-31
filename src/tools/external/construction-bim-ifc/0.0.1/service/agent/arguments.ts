@@ -85,7 +85,7 @@ export function kindArg(args: Args): KindName {
 }
 /** The color the agent gave, and how clear it is, where it gave one. */
 export function lookArg(args: Args): Look | undefined {
-  const said = textArg(args, 'colour', true);
+  const said = textArg(args, 'color', true);
   if (!said) {
     return undefined;
   }

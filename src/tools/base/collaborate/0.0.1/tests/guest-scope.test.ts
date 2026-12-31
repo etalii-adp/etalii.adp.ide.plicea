@@ -175,7 +175,7 @@ test('the canvas of a level is the host’s; a card the guest moves, an arrow an
   const added = await project.levels.addNote(level, { x: 10, y: 10, width: 160, height: 90 }, 'yellow', 'Check this');
   assert.equal(present(changes.at(-1), 'changes.at(-1)').label, 'Add a note');
   assert.deepEqual(
-    last().notes.map(note => [note.id, note.text, note.colour]),
+    last().notes.map(note => [note.id, note.text, note.color]),
     [[added.note.id, 'Check this', 'yellow']],
   );
   await project.levels.setFlow(level, [SKETCH, NOTES], null);

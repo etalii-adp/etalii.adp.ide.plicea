@@ -5,7 +5,7 @@ export type GraphValue = string | number | boolean;
 export type GraphLayout = 'layers' | 'rings' | 'web';
 export interface GraphNodeKind {
   name: string;
-  colour: string;
+  color: string;
   /* what a node of the type says of itself, beside its name */
   properties: string[];
   /* the item that defines the type, such as an ontology model */

@@ -1,6 +1,6 @@
 id: 8mc48xwqrs4nv7azyeai1lhlc
 name: "Shared contract"
-kind: adp/code-net-project-structure@0.0.1
+kind: adp/code-dotnet-project-structure@0.0.1
 elements:
   - { id: 4zld8o65ur7kgvpmmnfeju5y5, x: -439, y: 3, is: type, type: Wheels.Shared.IWheels, form: interface, file: IWheels.cs, width: 200, height: 94 }
   - { id: dxk4z31z1wlzx9bywtcahlav9, x: 26, y: -236, is: type, type: Wheels.Shared.Bike, form: record, file: Bike.cs, width: 200, height: 128 }

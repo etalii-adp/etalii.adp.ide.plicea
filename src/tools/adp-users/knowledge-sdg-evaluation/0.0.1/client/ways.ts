@@ -12,10 +12,10 @@ export const whoOf = ({ host, item }: Pick<Sheets<unknown>, 'host' | 'item'>): s
 export const NO_CONNECTION = 'none';
 export const TENSION = 'tension';
 /** The icon and the color of what a passage does, the same in every view, the Toolbox and the Properties. */
-export const SIGNS: Readonly<Record<Direction, { readonly icon: string; readonly colour: string }>> = {
-  for: { icon: 'up', colour: 'green' },
-  against: { icon: 'down', colour: 'red' },
-  named: { icon: 'quote', colour: 'muted' },
+export const SIGNS: Readonly<Record<Direction, { readonly icon: string; readonly color: string }>> = {
+  for: { icon: 'up', color: 'green' },
+  against: { icon: 'down', color: 'red' },
+  named: { icon: 'quote', color: 'muted' },
 };
 
 export const WAYS: readonly ToolboxGroup[] = [
@@ -60,7 +60,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: NO_CONNECTION,
         label: 'No Connection',
         icon: 'x',
-        colour: 'muted',
+        color: 'muted',
         key: 'C',
         hint: 'Click the targets the document has nothing to do with, so that they are told apart from those nobody weighed yet',
       },
@@ -68,7 +68,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         id: TENSION,
         label: 'Tension or Help',
         icon: 'relation',
-        colour: 'purple',
+        color: 'purple',
         key: 'T',
         hint: 'In the Ring, drag from one target to another to say how they work on each other in this document',
       },

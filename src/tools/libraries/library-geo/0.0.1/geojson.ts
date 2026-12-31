@@ -52,7 +52,7 @@ export type FigurePart =
       readonly kind: 'text';
       readonly at: Position;
       readonly text: string;
-      readonly colour?: string | undefined;
+      readonly color?: string | undefined;
       readonly size?: number | undefined;
       /* where the text stands to its place: begins, is centered on or ends at it (middle where not said) */
       readonly align?: 'start' | 'middle' | 'end';

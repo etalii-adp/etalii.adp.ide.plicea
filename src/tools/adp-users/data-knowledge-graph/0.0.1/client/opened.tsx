@@ -28,13 +28,13 @@ const Kept = ({
   keep,
 }: {
   all: string;
-  list: ReadonlyArray<{ name: string; colour?: string }>;
+  list: ReadonlyArray<{ name: string; color?: string }>;
   to: string;
   keep: (to: string) => void;
 }): VNode => (
   <div class="tb km-views kg-kinds">
     <TabStrip label={all} inline>
-      {[{ name: '', colour: undefined }, ...list].map(one => (
+      {[{ name: '', color: undefined }, ...list].map(one => (
         <Tab
           key={one.name}
           on={one.name === to}
@@ -43,7 +43,7 @@ const Kept = ({
             keep(one.name);
           }}
         >
-          {one.colour ? <span class={'sq c-' + one.colour}></span> : ''}
+          {one.color ? <span class={'sq c-' + one.color}></span> : ''}
           {one.name || all}
         </Tab>
       ))}
@@ -194,7 +194,7 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
               {doc.types.map((one, i) => (
                 <tr key={i} {...row(`t.${i}`)}>
                   <td class="ttl">
-                    <span class={'sq c-' + one.colour}></span>
+                    <span class={'sq c-' + one.color}></span>
                     {one.name}
                   </td>
                   <td>

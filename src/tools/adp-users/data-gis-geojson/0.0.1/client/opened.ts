@@ -59,7 +59,7 @@ export const view: Tool = toolBy(host =>
       h(GeoData, {
         ...shown,
         host,
-        colour: host.hierarchy.kind(shown.item.kind).colour,
+        color: host.hierarchy.kind(shown.item.kind).color,
         together: togetherOf(host, shown.item),
         menu: menuOf(host, shown.item),
         showMap: () => {

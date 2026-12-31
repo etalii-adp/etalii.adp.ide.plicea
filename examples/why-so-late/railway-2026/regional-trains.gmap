@@ -3,7 +3,7 @@
     {
       "id": "8uasxqz5azh1ic9c3nufvzsis",
       "name": "Over 29 %",
-      "colour": "red",
+      "color": "red",
       "data": "0yd2wytq3v1jv31jylle17dz5",
       "filled": true,
       "filter": "band = 5"
@@ -11,7 +11,7 @@
     {
       "id": "1hkjv6ik0s2v6tu9wqp6wxarw",
       "name": "22 to 29 %",
-      "colour": "orange",
+      "color": "orange",
       "data": "0yd2wytq3v1jv31jylle17dz5",
       "filled": true,
       "filter": "band = 4"
@@ -19,7 +19,7 @@
     {
       "id": "crcdk9v9or4h449f3mimolidi",
       "name": "16 to 22 %",
-      "colour": "yellow",
+      "color": "yellow",
       "data": "0yd2wytq3v1jv31jylle17dz5",
       "filled": true,
       "filter": "band = 3"
@@ -27,7 +27,7 @@
     {
       "id": "e3w3i8yyqit9yo9rv8a5leho6",
       "name": "10 to 16 %",
-      "colour": "green",
+      "color": "green",
       "data": "0yd2wytq3v1jv31jylle17dz5",
       "filled": true,
       "filter": "band = 2"
@@ -35,7 +35,7 @@
     {
       "id": "2l6na0h4m28t983c5bhzjl04y",
       "name": "Under 10 %",
-      "colour": "teal",
+      "color": "teal",
       "data": "0yd2wytq3v1jv31jylle17dz5",
       "filled": true,
       "filter": "band = 1"

@@ -6,7 +6,7 @@
       {
         "id": "6d8y045c24pk8hvj8qpooovh2",
         "text": "Mia",
-        "colour": "purple",
+        "color": "purple",
         "children": [
           {
             "id": "0mm0z3wus0xyx81vja2nch1zj",
@@ -25,7 +25,7 @@
       {
         "id": "798sch7zaouucooh27npel05b",
         "text": "Ruth, her mother",
-        "colour": "teal",
+        "color": "teal",
         "children": [
           {
             "id": "6dfkzml44sf3bn0l4zuxahkxl",
@@ -48,7 +48,7 @@
       {
         "id": "dab4tcm2dycq7p1hlkyquug1j",
         "text": "The rules",
-        "colour": "blue",
+        "color": "blue",
         "children": [
           {
             "id": "1uu596o5uozq8zgq5g0p7wgzz",

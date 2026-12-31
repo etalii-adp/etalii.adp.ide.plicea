@@ -12,7 +12,7 @@ export const reachOf = (given: PageReach): void => void (reach = given);
 
 const iconOf = (document: LinkableDocument) => {
   const kind = reach?.kinds.of[document.kind];
-  return kind ? ico(kind.icon, 'c-' + kind.colour) : undefined;
+  return kind ? ico(kind.icon, 'c-' + kind.color) : undefined;
 };
 
 /* what the page reaches, where the tool was given it */

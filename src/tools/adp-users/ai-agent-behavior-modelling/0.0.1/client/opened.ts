@@ -30,10 +30,10 @@ import { namesIn } from '../../../../../core/platform/fields';
 export const MARGIN = 40;
 
 /* what a family of node is called, and the color it is drawn in, as the standalone IDE colors it */
-export const FAMILIES: Readonly<Record<Family, { label: string; colour: string }>> = {
-  composite: { label: 'Composites', colour: 'green' },
-  decorator: { label: 'Wrappers', colour: 'yellow' },
-  leaf: { label: 'Leaves', colour: 'blue' },
+export const FAMILIES: Readonly<Record<Family, { label: string; color: string }>> = {
+  composite: { label: 'Composites', color: 'green' },
+  decorator: { label: 'Wrappers', color: 'yellow' },
+  leaf: { label: 'Leaves', color: 'blue' },
 };
 const FAMILY_COLORS: Partial<Record<string, string>> = { composite: 'green', decorator: 'yellow' };
 /* the color a node is filled with: composites green, wrappers yellow, a Check blue, a Do gray, an Ask the user and a
@@ -53,7 +53,7 @@ export const OFFERS: readonly ToolboxGroup[] = namesIn(FAMILIES).map(family => (
     id: one.id,
     label: one.menu,
     icon: one.icon,
-    colour: colorOf(one.id),
+    color: colorOf(one.id),
   })),
 }));
 

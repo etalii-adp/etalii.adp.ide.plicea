@@ -63,7 +63,7 @@ export const SettingRowShown = (props: {
         ) : (
           ''
         )}
-        {row.foundBy ? <span class="st-icon">{ico(row.foundBy.icon ?? 'puzzle', row.foundBy.colour)}</span> : ''}
+        {row.foundBy ? <span class="st-icon">{ico(row.foundBy.icon ?? 'puzzle', row.foundBy.color)}</span> : ''}
         <label htmlFor={'st-' + row.key} title={row.tip}>
           {row.label}
         </label>

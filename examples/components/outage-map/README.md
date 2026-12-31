@@ -20,9 +20,9 @@ The map of the open outages, as a component for the pages of the portal. It draw
 
 Without a source the map draws its regions and says that it has no data.
 
-## Colours
+## Colors
 
-The map takes the colours of the page it is on (`--ds-surface`, `--ds-danger` and the like) and has its own where the page names none.
+The map takes the colors of the page it is on (`--ds-surface`, `--ds-danger` and the like) and has its own where the page names none.
 
 ## Scripts
 

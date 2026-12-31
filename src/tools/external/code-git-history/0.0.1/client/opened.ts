@@ -48,7 +48,7 @@ export interface Row {
   readonly name: string;
   readonly count: number;
   /* its color, as a style says it */
-  readonly colour: string;
+  readonly color: string;
 }
 /** The legend: its rows, and how many files are of none of them, for one reason or another. */
 export interface Legend {
@@ -110,11 +110,11 @@ export function legendOf(player: Player): Legend {
   const unknown = by === 'person' ? (counts.get('') ?? 0) : 0;
   const rows = [...counts]
     /* a type without a color of its own is one of the others, and so is a file nobody is known of */
-    .filter(([group]) => (by === 'person' ? group : types.colour(group) !== '--dim'))
+    .filter(([group]) => (by === 'person' ? group : types.color(group) !== '--dim'))
     .map(([name, count]) => ({
       name,
       count,
-      colour: by === 'person' ? colorOfPerson(name, dark) : `var(${types.colour(name)})`,
+      color: by === 'person' ? colorOfPerson(name, dark) : `var(${types.color(name)})`,
     }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
     .slice(0, LISTED);

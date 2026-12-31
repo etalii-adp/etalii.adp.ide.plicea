@@ -7,8 +7,8 @@ import { present } from '../../../../../core/platform/present';
 
 const DOC: MapDocument = {
   layers: [
-    { id: 'roads', name: 'Roads', colour: 'blue' },
-    { name: 'Substations', colour: 'green' },
+    { id: 'roads', name: 'Roads', color: 'blue' },
+    { name: 'Substations', color: 'green' },
   ],
 };
 

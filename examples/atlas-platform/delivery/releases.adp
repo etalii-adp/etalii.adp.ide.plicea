@@ -4,7 +4,7 @@ kind: adp/knowledge-designer@0.0.1
 properties:
   - { id: b9tdz585ueiuvicjq231nzp7u, name: "Release", type: text, title: true }
   - { id: 9ko3wd6c4snzj345osn3vp5n2, name: "Date", type: date }
-  - { id: 17c8y0ozpcsdmdlz2fgvkif0c, name: "State", type: selection, options: [{ id: 1xpcpjsxttxsj21mgvvi42s7s, name: "Released", colour: green }, { id: 6lxinja8ykec67sxru2eubqda, name: "In progress", colour: blue }, { id: 9tnbtn7tbefqxy0vpe6ko1zc2, name: "Planned" }] }
+  - { id: 17c8y0ozpcsdmdlz2fgvkif0c, name: "State", type: selection, options: [{ id: 1xpcpjsxttxsj21mgvvi42s7s, name: "Released", color: green }, { id: 6lxinja8ykec67sxru2eubqda, name: "In progress", color: blue }, { id: 9tnbtn7tbefqxy0vpe6ko1zc2, name: "Planned" }] }
   - { id: eoxxsz8jk41kgbi7ekostjtuf, name: "Brings", type: text }
   - { id: abmh4horke1frya4ta9ld8p3a, name: "Comes after", type: relation }
   - { id: 4r9wjm4vc5g76kze2iw5wx1og, name: "Checked with", type: relation, target: project, limit: one }

@@ -5564,17 +5564,17 @@ await test('notes: a note is selected, colored, moved and resized with the point
   );
   /* its color */
   assert(
-    (await page.locator('#doc .nbar [data-colour]').count()) === 7 &&
-      (await page.locator('#doc .nbar [data-colour="yellow"]').getAttribute('aria-pressed')) === 'true',
+    (await page.locator('#doc .nbar [data-color]').count()) === 7 &&
+      (await page.locator('#doc .nbar [data-color="yellow"]').getAttribute('aria-pressed')) === 'true',
     'the bar does not offer the colors of a note with the one it has',
   );
   const paper = () => note.evaluate(e => getComputedStyle(e).backgroundColor);
   const yellow = await paper();
-  await page.locator('#doc .nbar [data-colour="green"]').click();
+  await page.locator('#doc .nbar [data-color="green"]').click();
   await page.waitForFunction(() => document.querySelector('#doc .note').classList.contains('n-green'));
   assert(
     (await paper()) !== yellow &&
-      (await page.locator('#doc .nbar [data-colour="green"]').getAttribute('aria-pressed')) === 'true' &&
+      (await page.locator('#doc .nbar [data-color="green"]').getAttribute('aria-pressed')) === 'true' &&
       (await note.evaluate(e => e.classList.contains('on'))),
     'the note does not show in the color that was chosen, still selected',
   );
@@ -5911,7 +5911,7 @@ const SHOWN_ATTRIBUTES = new Set(
   ).split(' '),
 );
 
-await test('icon colours: the icon picker offers the eight colors an icon is drawn in with the one of the item marked, a color that is chosen shows wherever the icon of the item is drawn and is kept where its icon is kept, the color of the kind is no color of its own, and Undo takes a color back', async (context, errors) => {
+await test('icon colors: the icon picker offers the eight colors an icon is drawn in with the one of the item marked, a color that is chosen shows wherever the icon of the item is drawn and is kept where its icon is kept, the color of the kind is no color of its own, and Undo takes a color back', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
@@ -5934,8 +5934,8 @@ await test('icon colours: the icon picker offers the eight colors an icon is dra
   };
   const offered = () =>
     page
-      .locator('.ipick [data-colour]')
-      .evaluateAll(list => list.map(one => one.dataset.colour + (one.classList.contains('on') ? '*' : '')).join());
+      .locator('.ipick [data-color]')
+      .evaluateAll(list => list.map(one => one.dataset.color + (one.classList.contains('on') ? '*' : '')).join());
   /* the .adp of the level, which is where an item that is one file has its name, kind, icon and color */
   const kept = async () => {
     /* what is kept, once the storage wrote it */
@@ -5963,14 +5963,14 @@ await test('icon colours: the icon picker offers the eight colors an icon is dra
     `the icon picker of an item of ${ofKind} offers the colors ${first}`,
   );
   const other = ofKind === 'c-orange' ? 'teal' : 'orange';
-  await page.locator(`.ipick [data-colour="${other}"]`).click();
+  await page.locator(`.ipick [data-color="${other}"]`).click();
   await page.waitForFunction(() => !document.querySelector('.ipick'));
   await page.waitForFunction(
-    ([name, colour]) =>
+    ([name, color]) =>
       [...document.querySelectorAll('#tree .row')]
         .find(one => one.querySelector('.nm')?.textContent === name)
         ?.querySelector(':scope > svg.i')
-        ?.classList.contains('c-' + colour),
+        ?.classList.contains('c-' + color),
     ['Load test', other],
   );
   /* wherever its icon is drawn: its tab, the Properties, the row of the level's table and its card on the canvas */
@@ -6000,7 +6000,7 @@ await test('icon colours: the icon picker offers the eight colors an icon is dra
   /* and it is kept beside its name in the .adp of its level, and marked in the picker */
   const withColor = await kept();
   assert(
-    new RegExp(`name: "Load test", kind: [^ ]+, colour: ${other} }`).test(withColor),
+    new RegExp(`name: "Load test", kind: [^ ]+, color: ${other} }`).test(withColor),
     `the color of an icon is not in the .adp of its level: ${withColor}`,
   );
   await picker('Load test');
@@ -6014,36 +6014,36 @@ await test('icon colours: the icon picker offers the eight colors an icon is dra
     `the color that was chosen is not the one marked: ${second}`,
   );
   /* the color of its kind is no color of its own: nothing is kept of it */
-  await page.locator(`.ipick [data-colour="${ofKind.slice(2)}"]`).click();
+  await page.locator(`.ipick [data-color="${ofKind.slice(2)}"]`).click();
   await page.waitForFunction(() => !document.querySelector('.ipick'));
   await page.waitForFunction(
-    ([name, colour]) =>
+    ([name, color]) =>
       [...document.querySelectorAll('#tree .row')]
         .find(one => one.querySelector('.nm')?.textContent === name)
         ?.querySelector(':scope > svg.i')
-        ?.classList.contains(colour),
+        ?.classList.contains(color),
     ['Load test', ofKind],
   );
   const without = await kept();
-  assert(!/colour:/.test(without), `the color of the kind is kept as a color of its own: ${without}`);
+  assert(!/color:/.test(without), `the color of the kind is kept as a color of its own: ${without}`);
   /* Undo takes that back, as it does every change */
   await row(page, 'Load test').click();
   await page.keyboard.press('Control+z');
   await page.waitForFunction(
-    ([name, colour]) =>
+    ([name, color]) =>
       [...document.querySelectorAll('#tree .row')]
         .find(one => one.querySelector('.nm')?.textContent === name)
         ?.querySelector(':scope > svg.i')
-        ?.classList.contains('c-' + colour),
+        ?.classList.contains('c-' + color),
     ['Load test', other],
   );
   /* a level keeps the color of its icon in its own .adp, under its icon */
   await picker('Validation procedures');
-  await page.locator('.ipick [data-colour="purple"]').click();
+  await page.locator('.ipick [data-color="purple"]').click();
   await page.waitForFunction(() => !document.querySelector('.ipick'));
   const ofLevel = await kept();
   assert(
-    /^colour: purple$/m.test(ofLevel) && (await inTree('Validation procedures')) === 'c-purple',
+    /^color: purple$/m.test(ofLevel) && (await inTree('Validation procedures')) === 'c-purple',
     `the color of a level is not in its .adp: ${await inTree('Validation procedures')} ${ofLevel}`,
   );
   /* an item whose icon was chosen keeps it, in the color that is chosen for it */
@@ -6053,7 +6053,7 @@ await test('icon colours: the icon picker offers the eight colors an icon is dra
   await page.waitForFunction(() => !document.querySelector('.ipick'));
   const both = await kept();
   assert(
-    new RegExp(`name: "Load test", kind: [^ ]+, icon: [a-z-]+, colour: ${other} }`).test(both) &&
+    new RegExp(`name: "Load test", kind: [^ ]+, icon: [a-z-]+, color: ${other} }`).test(both) &&
       (await inTree('Load test')) === 'c-' + other,
     `an icon and its color are not kept together: ${await inTree('Load test')} ${both}`,
   );
@@ -9363,7 +9363,7 @@ await test('maps: the buttons that zoom, the one that chooses the base layer and
       }),
     );
   for (const [label, id] of [
-    ['OpenStreetMap, own colors', 'osm-colours'],
+    ['OpenStreetMap, own colors', 'osm-colors'],
     ['OpenTopoMap', 'topo'],
     ['Humanitarian (OSM France)', 'humanitarian'],
     ['No base layer', 'none'],

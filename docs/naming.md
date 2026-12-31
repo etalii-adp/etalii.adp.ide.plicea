@@ -9,7 +9,7 @@ Plicea's own names and text are spelled the way of the United States: color, cen
 Three sorts of names keep another spelling:
 
 - **A name that is another's.** A name of a format or a platform is written as its maker writes it: `IfcColourRgb` of the IFC schema, `cancelled` of GitHub Actions.
-- **A name that people's files hold.** The key `colour` of an `.adp` file, the value `grey` of a Scribbles document and the arguments of the agent's functions were written before this rule. They keep their spelling until what reads them reads both spellings.
+- **A name that people's files hold.** The keys of a color are written `color`, `textColor`, `noteColor` and so on. A file of before 2027 spells them `colour`: every reader still reads that spelling (`src/core/platform/texts/former-keys.ts`), and the file gets the spelling of now when it is next written. A value that people's files hold, such as `grey` and `centre` of a Scribbles document, was written before this rule and keeps its spelling until what reads it reads both.
 - **A word both write the same.** "Catalogue" is the word of ADP's glossary, and a "storey" of a building is not a "story".
 
 `scripts/checks-spelling.mjs`, which `scripts/checks.mjs` runs with every build, refuses a British form in the files of `src/` that are Plicea's own. The names that keep their spelling are listed in `scripts/checks.spelling.json`, each group with why; a name is added there only when it is one of the three sorts above.
@@ -58,6 +58,14 @@ A function a tool offers the agent is named in words with `_` between them: a ve
 Another word for one of them is not used: not `update_`, `edit_` or `modify_` for `change_`, not `get_`, `show_` or `fetch_` for `read_`, not `search_` for `find_`, not `create_`, `new_` or `insert_` for `add_`, not `delete_` for `remove_`, not `copy_` for `duplicate_`. A tool has verbs of its own for what only it does, as `crop_image` and `merge_cells`.
 
 `test/unit/agent-meta.test.ts` refuses another word for a shared verb, and a function whose verb says another effect than the function tells the agent it has.
+
+## Ids of a tool
+
+A tool's id is the name of its folder: its family, then what it is (`code-dotnet-solution`, `knowledge-mind-map`). A technology has one word in every id: `typescript` (never `tscript` or `ts`), `nodejs`, `dotnet` (never `net`), `rust`, `python`. `csharp` is the language C# alone, as in `source-csharp`; what is about .NET says `dotnet`. The family `ide-` is for the system tools under `src/tools/ide/` alone.
+
+A tool whose id changes names the id it had in `formerly` of its `tool.ts`, so that a file and a setting that say the former id are read as its own. A family may have one tool: it is the field the tool is for, as `arts-` and `construction-`.
+
+`scripts/checks-folders.mjs` refuses a tool whose id says `tscript`, `ts`, `net` or `js` for a technology, and an `ide-` outside `src/tools/ide/`.
 
 ## Plicea's own name
 

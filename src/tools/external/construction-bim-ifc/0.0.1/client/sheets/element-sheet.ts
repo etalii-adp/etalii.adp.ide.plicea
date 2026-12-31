@@ -61,7 +61,7 @@ export function elementSheet(making: Making, entity: Entity, one: Element): Prop
   const moves = one.host === undefined;
   return {
     icon: 'cube',
-    colour: 'amber',
+    color: 'amber',
     title: one.name || typeWords(one.type),
     subtitle: typeWords(one.type),
     groups: [
@@ -82,7 +82,7 @@ export function elementSheet(making: Making, entity: Entity, one: Element): Prop
             look,
             to => {
               does(making, edit => {
-                edit.colour(one.id, to);
+                edit.color(one.id, to);
               });
             },
             'As its material',

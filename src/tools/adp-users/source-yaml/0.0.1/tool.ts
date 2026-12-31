@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['yamlfile'],
   label: 'YAML file',
   icon: 'filecode',
-  colour: 'orange',
+  color: 'orange',
   stored: '.yaml',
   also: ['.yml'],
   tool: 'code',

@@ -18,9 +18,9 @@ export type Read = DeepReadonly<SankeyDocument>;
 type Swatch = PropSwatches['swatches'][number];
 
 /* a color of a node or a flow: none, a word of the palette, or #rrggbb */
-export function setColor(one: { color?: string }, colour: string): void {
-  if (colour) {
-    one.color = colour;
+export function setColor(one: { color?: string }, color: string): void {
+  if (color) {
+    one.color = color;
   } else {
     delete one.color;
   }
@@ -44,16 +44,16 @@ export const swatchesOf = (none: string): Swatch[] => [
 ];
 /* the rows of a color: a word of the palette to pick, and a color of its own to type, both kept in color */
 export function colorRows(
-  colour: string | undefined,
-  set: (colour: string) => unknown,
+  color: string | undefined,
+  set: (color: string) => unknown,
   locked: boolean,
   none: string,
 ): PropRow[] {
-  const custom = colour && isHex(colour) ? colour : '';
+  const custom = color && isHex(color) ? color : '';
   return [
     [
       'Color',
-      { swatch: custom ? '' : (colour ?? ''), swatches: swatchesOf(none), set: one => void set(one), lock: locked },
+      { swatch: custom ? '' : (color ?? ''), swatches: swatchesOf(none), set: one => void set(one), lock: locked },
     ],
     [
       'Custom color',

@@ -41,7 +41,7 @@ test('the agent reads the project and changes its fields, dependencies and progr
   const named = run(newEmptyFile('grid'), 'set_project_field', { field: 'description', value: 'The grid' });
   assert.equal(readPyproject(named).fields?.description, 'The grid');
   assert.throws(() => run(named, 'set_project_field', { field: 'name', value: '' }));
-  assert.throws(() => run(named, 'set_project_field', { field: 'colour', value: 'blue' }));
+  assert.throws(() => run(named, 'set_project_field', { field: 'color', value: 'blue' }));
   const depends = run(named, 'set_dependency', { package: 'httpx', versions: '>=0.28', extras: ['http2'] });
   const local = run(depends, 'set_dependency', { package: 'atlas-readings', source: 'path', from: '../readings' });
   assert.deepEqual(

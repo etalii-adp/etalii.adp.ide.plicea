@@ -7,7 +7,7 @@ about: "Shows a cube in 3D, scrambles it and solves it step by step, and explain
 purpose: "think"
 keywords: []
 icon: "cube"
-colour: "orange"
+color: "orange"
 applies:
   to: file
   file: ".rubics"

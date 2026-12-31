@@ -123,7 +123,7 @@ export abstract class SheetText {
   set(keys: readonly string[], change: ItemChange): void {
     this.run((text, named) => this.format.write.set(text, named.all(keys), change).text);
   }
-  colour(label: string, keys: readonly string[], name: 'colour' | 'fill' | 'lineColour'): PropRow[] {
+  color(label: string, keys: readonly string[], name: 'color' | 'fill' | 'lineColor'): PropRow[] {
     const now = this.look(keys, name);
     return colorRows(label, now.value, now.differs, this.locked, value => {
       if (value && !colorOf(value) && this.format.expressions.plain(value) !== undefined) {
@@ -189,7 +189,7 @@ export abstract class SheetText {
         this.tick('Bold', keys, 'bold'),
         this.tick('Italic', keys, 'italic'),
         this.tick('Underline', keys, 'underline'),
-        ...this.colour('Color', keys, 'colour'),
+        ...this.color('Color', keys, 'color'),
         chosen('Alignment', 'align', SIDES(of('align').value)),
         chosen('Upright', 'valign', UPRIGHT(of('valign').value)),
         chosen('Written as', 'format', FORMATS),
@@ -202,8 +202,8 @@ export abstract class SheetText {
     return [
       fills ? 'Fill and line' : 'Line',
       [
-        ...(fills ? this.colour('Fill', keys, 'fill') : []),
-        ...this.colour('Line', keys, 'lineColour'),
+        ...(fills ? this.color('Fill', keys, 'fill') : []),
+        ...this.color('Line', keys, 'lineColor'),
         [
           'Line width',
           {
@@ -282,7 +282,7 @@ export abstract class SheetText {
         'Bands',
         {
           ...typed(
-            chart.ranges.map(one => `${one.from}-${one.to} ${one.colour ?? ''}`.trim()).join(', '),
+            chart.ranges.map(one => `${one.from}-${one.to} ${one.color ?? ''}`.trim()).join(', '),
             value => {
               set({ ranges: bandsIn(value) });
             },

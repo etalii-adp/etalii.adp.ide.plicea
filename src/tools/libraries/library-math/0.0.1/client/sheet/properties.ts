@@ -108,7 +108,7 @@ function cardSheet({ form, sheet, run, locked }: Selected, card: Card): PropShee
     );
   return {
     icon: 'sigma',
-    colour: 'indigo',
+    color: 'indigo',
     title: labelsOf(sheet).get(card.id) ?? 'Card',
     subtitle: `${card.steps.length} step${card.steps.length === 1 ? '' : 's'}`,
     groups: [
@@ -128,7 +128,7 @@ function stepSheet({ form, sheet, run, locked }: Selected, step: Step, card: Car
   const { rows, textOf, untitled } = form.properties;
   return {
     icon: 'sigma',
-    colour: 'indigo',
+    color: 'indigo',
     title: textOf(step) ?? untitled,
     subtitle: `Step ${at + 1} of ${labelsOf(sheet).get(card.id) ?? 'a card'}`,
     groups: [['Step', rows(step, run, locked)]],
@@ -151,7 +151,7 @@ function frameSheet({ sheet, run, locked }: Selected, frame: Frame): PropSheet {
     );
   return {
     icon: 'sigma',
-    colour: 'indigo',
+    color: 'indigo',
     title: frame.title || 'Frame',
     subtitle: `Frame of ${sheet.cards.filter(one => one.frame === frame.id).length} cards`,
     groups: [

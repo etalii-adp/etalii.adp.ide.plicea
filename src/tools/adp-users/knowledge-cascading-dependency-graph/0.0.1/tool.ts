@@ -7,7 +7,7 @@ export const kind = {
   formerly: ['cascade'],
   label: 'Cascading dependency graph',
   icon: 'cascade',
-  colour: 'red',
+  color: 'red',
   stored: '.adp',
   tool: 'knowledge-cascading-dependency-graph',
   word: 'Diagram',

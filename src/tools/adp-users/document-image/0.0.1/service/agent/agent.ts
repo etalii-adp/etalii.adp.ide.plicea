@@ -108,15 +108,15 @@ const COLOR = {
   description: `One of ${COLOR_NAMES.join(', ')}, or a color as #rrggbb; red where not given.`,
 } as const;
 function colorArg(args: Args): string | undefined {
-  const named = textArg(args, 'colour', true).toLowerCase();
+  const named = textArg(args, 'color', true).toLowerCase();
   if (!named) {
     return undefined;
   }
-  const colour = (COLOR_NAMES as readonly string[]).includes(named) ? COLORS[named as ColorName] : named;
-  if (!isColor(colour)) {
+  const color = (COLOR_NAMES as readonly string[]).includes(named) ? COLORS[named as ColorName] : named;
+  if (!isColor(color)) {
     throw new Error(`"${named}" is no color: give one of ${COLOR_NAMES.join(', ')}, or one as #rrggbb`);
   }
-  return colour;
+  return color;
 }
 const need = (args: Args, name: string, what: string): number => {
   const value = numberArg(args, name);
@@ -131,13 +131,13 @@ const place = { type: 'number', minimum: -LARGEST, maximum: LARGEST } as const;
 const length = { type: 'number', minimum: 1, maximum: LARGEST } as const;
 
 /* the outlines of something to draw, from what the agent gave of it, and its color */
-function drawnOf(entry: Args, size: Size): { outlines: Outline[]; colour: string } {
+function drawnOf(entry: Args, size: Size): { outlines: Outline[]; color: string } {
   const kind = MARK_KINDS.find(one => one === entry.kind);
   if (!kind) {
     throw new Error(`kind is one of ${MARK_KINDS.join(', ')}`);
   }
   const what = `a drawing of kind ${kind}`;
-  const colour = colorArg(entry) ?? COLORS.red;
+  const color = colorArg(entry) ?? COLORS.red;
   const line = numberArg(entry, 'line') ?? lineFor(size);
   if (kind === 'pen') {
     const points = entry.points;
@@ -145,7 +145,7 @@ function drawnOf(entry: Args, size: Size): { outlines: Outline[]; colour: string
       throw new Error(`${what} needs points, two at least`);
     }
     return {
-      colour,
+      color,
       outlines: stroke(
         (points as Array<{ x: number; y: number }>).map(({ x, y }): Place => [x, y]),
         line,
@@ -165,7 +165,7 @@ function drawnOf(entry: Args, size: Size): { outlines: Outline[]; colour: string
       to[0] - across * head - down * head * ARROW_SPREAD * side,
       to[1] - down * head + across * head * ARROW_SPREAD * side,
     ];
-    return { colour, outlines: [...stroke([[x, y], to], line), ...stroke([barb(1), to, barb(-1)], line)] };
+    return { color, outlines: [...stroke([[x, y], to], line), ...stroke([barb(1), to, barb(-1)], line)] };
   }
   if (kind === 'text') {
     const text = textArg(entry, 'text');
@@ -175,7 +175,7 @@ function drawnOf(entry: Args, size: Size): { outlines: Outline[]; colour: string
     }
     const letters = numberArg(entry, 'size') ?? lettersFor(size);
     return {
-      colour,
+      color,
       outlines: textLines(text, letters, numberArg(entry, 'width')).flatMap((said, at) =>
         textOutlines(said, x, y + at * letters * LINE_HEIGHT, letters),
       ),
@@ -191,7 +191,7 @@ function drawnOf(entry: Args, size: Size): { outlines: Outline[]; colour: string
           [x + width, y + height],
           [x, y + height],
         ];
-  return { colour, outlines: [...stroke(outline, line, true), ...(entry.filled === true ? [outline] : [])] };
+  return { color, outlines: [...stroke(outline, line, true), ...(entry.filled === true ? [outline] : [])] };
 }
 
 const ONCE =
@@ -318,7 +318,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
             },
             text: { type: 'string', minLength: 1, maxLength: 5000, description: 'What a text says.' },
             size: { type: 'number', minimum: 4, maximum: 5000, description: 'How high the letters of a text are.' },
-            colour: COLOR,
+            color: COLOR,
             line: { type: 'number', minimum: 0.5, maximum: 1000, description: 'How thick its line is.' },
             filled: {
               type: 'boolean',
@@ -332,8 +332,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['drawings'],
     (picture, args) => {
       const { taken, refused } = importEach(args, 'drawings', entry => {
-        const { outlines, colour } = drawnOf(entry, picture);
-        fill(picture, outlines, colour);
+        const { outlines, color } = drawnOf(entry, picture);
+        fill(picture, outlines, color);
       });
       return {
         picture,

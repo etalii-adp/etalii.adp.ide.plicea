@@ -20,10 +20,10 @@ const STARTERS = userTools().starters;
 const MAP = 'data-analysis/maps/loaded-transformers.gmap';
 const DATA = 'data-analysis/map-data/transformers.geojson';
 const atlas = () => opened('atlas-platform');
-const colours = (project: ProjectStorage, map: Item): string | undefined =>
+const colors = (project: ProjectStorage, map: Item): string | undefined =>
   project.content
     .doc<MapDocument>(map)
-    ?.layers.map(layer => layer.colour)
+    ?.layers.map(layer => layer.color)
     .join();
 
 test('a map view and its GeoJSON data are served with their own tools on real files and read as those read them, and the rest opens as text', async () => {
@@ -63,22 +63,22 @@ test('what a tool writes one right after the other lands each on the one before,
   const was = await onDisk(MAP);
   const shown = await doc<MapDocument>(map);
   /* three changes, none of which waits for the file to be read again */
-  for (const colour of ['green', 'blue', 'orange']) {
-    present(shown.layers[1], 'shown.layers[1]').colour = colour;
+  for (const color of ['green', 'blue', 'orange']) {
+    present(shown.layers[1], 'shown.layers[1]').color = color;
     await project.content.write(map, structuredClone(shown));
-    assert.equal(colours(project, map), `red,${colour},orange,purple`, 'what is held right after it was written');
+    assert.equal(colors(project, map), `red,${color},orange,purple`, 'what is held right after it was written');
   }
-  assert.deepEqual(changed(MAP), ['-      "colour": "muted",', '+      "colour": "orange",']);
+  assert.deepEqual(changed(MAP), ['-      "color": "muted",', '+      "color": "orange",']);
   assert.deepEqual(clone.git('status', '--porcelain').split('\n').filter(Boolean), [` M ${MAP}`]);
   /* what is held once the file was read again is what the file holds */
   await until('The document as the file has it', async () => project.content.text(map) === (await onDisk(MAP)));
-  assert.equal(colours(project, map), 'red,orange,orange,purple');
+  assert.equal(colors(project, map), 'red,orange,orange,purple');
   /* each was a command of its own: three times Undo is the file as it was */
   for (let times = 0; times < 3; times++) {
     await project.history.undo();
   }
   assert.equal(await onDisk(MAP), was);
-  await until('The document as it was', () => colours(project, map) === 'red,muted,orange,purple');
+  await until('The document as it was', () => colors(project, map) === 'red,muted,orange,purple');
 });
 
 test('a document that changes again while it is read again goes on showing, and ends as what the file holds', async () => {
@@ -94,14 +94,14 @@ test('a document that changes again while it is read again goes on showing, and 
   });
   /* the first change is read by the program, and its answer is on its way when the second change is told */
   backend.hold();
-  await typed(MAP, was.replace('"colour": "muted"', '"colour": "green"'));
+  await typed(MAP, was.replace('"color": "muted"', '"color": "green"'));
   await until('The reading of the first change', () => backend.held() === 1);
-  await typed(MAP, was.replace('"colour": "muted"', '"colour": "blue"'));
-  assert.equal(colours(project, map), 'red,muted,orange,purple', 'what shows while the file is read again');
+  await typed(MAP, was.replace('"color": "muted"', '"color": "blue"'));
+  assert.equal(colors(project, map), 'red,muted,orange,purple', 'what shows while the file is read again');
   backend.release();
-  await until('The second change', () => colours(project, map) === 'red,blue,orange,purple');
+  await until('The second change', () => colors(project, map) === 'red,blue,orange,purple');
   await soon(50);
-  assert.equal(colours(project, map), 'red,blue,orange,purple');
+  assert.equal(colors(project, map), 'red,blue,orange,purple');
   assert.equal(project.content.text(map), await onDisk(MAP));
   assert.deepEqual(gone, [], 'when the document was gone');
 });
@@ -142,7 +142,7 @@ test('a file its tool cannot read is an error that names it, shows as no documen
   await project.content.save(map, was, file.version, { owner: level, path: 'loaded-transformers.gmap' });
   assert.equal(await onDisk(MAP), was);
   await until('The error to be gone', () => errors().length === 0);
-  await until('The document again', () => colours(project, map) === 'red,muted,orange,purple');
+  await until('The document again', () => colors(project, map) === 'red,muted,orange,purple');
 
   /* nor does the tool write over the two sides of a conflict, which a person resolves in the text */
   const sides = was.replace('{\n', '{\n<<<<<<< HEAD\n=======\n>>>>>>> theirs\n');
@@ -161,7 +161,7 @@ test('a file its tool cannot read is an error that names it, shows as no documen
 
 test('a file that is empty, that is not JSON, and that is JSON its tool does not read is each an error in its own words, for a map view and its GeoJSON data', async () => {
   for (const [example, path, wrong, fault] of [
-    ['atlas-platform', MAP, '{ "layers": [{ "name": "One" }] }', 'layers[0].colour is missing'],
+    ['atlas-platform', MAP, '{ "layers": [{ "name": "One" }] }', 'layers[0].color is missing'],
     ['atlas-platform', DATA, '{ "type": "FeatureCollection" }', 'features is missing'],
   ] as const) {
     const { project, item, doc, onDisk, typed } = await opened(example);
@@ -305,18 +305,18 @@ test('two windows hold one map open: what one changes shows in the other, and a 
   const mine = await doc<MapDocument>(map);
   await other.doc<MapDocument>(theirs);
   /* what the first window changes shows in the second, which did nothing for it */
-  present(mine.layers[1], 'mine.layers[1]').colour = 'green';
+  present(mine.layers[1], 'mine.layers[1]').color = 'green';
   await project.content.write(map, structuredClone(mine));
-  await until('The change in the second window', () => colours(other.project, theirs) === 'red,green,orange,purple');
+  await until('The change in the second window', () => colors(other.project, theirs) === 'red,green,orange,purple');
   assert.equal(other.project.content.text(theirs), await onDisk(MAP));
   /* The second window has not read the next change of the first yet when it changes the map itself: its change is
      made on the map as it was before. */
   other.backend.hold();
-  present(mine.layers[1], 'mine.layers[1]').colour = 'blue';
+  present(mine.layers[1], 'mine.layers[1]').color = 'blue';
   await project.content.write(map, structuredClone(mine));
   await until('The reading in the second window', () => other.backend.held() === 1);
   const stale = structuredClone(other.project.content.doc<MapDocument>(theirs)) as Writable<MapDocument>;
-  assert.equal(present(stale.layers[1], 'stale.layers[1]').colour, 'green');
+  assert.equal(present(stale.layers[1], 'stale.layers[1]').color, 'green');
   present(stale.layers[2], 'stale.layers[2]').name = 'Cables';
   const no = await refused(other.project.content.write(theirs, stale));
   assert.deepEqual(
@@ -324,19 +324,19 @@ test('two windows hold one map open: what one changes shows in the other, and a 
     ['conflict', `${MAP} changed on disk since it was opened here. Nothing was written.`],
   );
   /* nothing of the first window's change is written over, and the second window reads the map again */
-  assert.deepEqual(changed(MAP), ['-      "colour": "muted",', '+      "colour": "blue",']);
+  assert.deepEqual(changed(MAP), ['-      "color": "muted",', '+      "color": "blue",']);
   other.backend.release();
   await until(
     'The map as it is, in the second window',
-    () => colours(other.project, theirs) === 'red,blue,orange,purple',
+    () => colors(other.project, theirs) === 'red,blue,orange,purple',
   );
   /* the change that was refused is made on the map as it is, and both are in the file */
   const now = await other.doc<MapDocument>(theirs);
   present(now.layers[2], 'now.layers[2]').name = 'Cables';
   await other.project.content.write(theirs, now);
   assert.deepEqual(changed(MAP), [
-    '-      "colour": "muted",',
-    '+      "colour": "blue",',
+    '-      "color": "muted",',
+    '+      "color": "blue",',
     '-      "name": "Feeders",',
     '+      "name": "Cables",',
   ]);
@@ -344,7 +344,7 @@ test('two windows hold one map open: what one changes shows in the other, and a 
     'The name in the first window',
     () => project.content.doc<MapDocument>(map)?.layers[2]?.name === 'Cables',
   );
-  assert.equal(colours(project, map), 'red,blue,orange,purple');
+  assert.equal(colors(project, map), 'red,blue,orange,purple');
 });
 
 test('a layer whose data cannot be read, and one whose data is deleted, leave the map as it is and no error: the error is the file of the data', async () => {
@@ -372,9 +372,9 @@ test('a layer whose data cannot be read, and one whose data is deleted, leave th
   /* the map is read as before, is no error, and can be changed: it names data that has nothing to draw */
   assert.deepEqual(errors(MAP), []);
   assert.deepEqual(await doc<MapDocument>(map), shown);
-  present(shown.layers[1], 'shown.layers[1]').colour = 'green';
+  present(shown.layers[1], 'shown.layers[1]').color = 'green';
   await project.content.write(map, structuredClone(shown));
-  assert.equal(colours(project, map), 'red,green,orange,purple');
+  assert.equal(colors(project, map), 'red,green,orange,purple');
   await project.history.undo();
   assert.equal(await onDisk(MAP), was);
   /* a file an error touches is not deleted here, as spec 096 holds for every file: it is repaired first */
@@ -409,7 +409,7 @@ test('a map whose file is read-only on disk is read and shows, is no error, and 
     [],
   );
   /* what its tool writes is refused, with the reason, and nothing is written */
-  present(shown.layers[1], 'shown.layers[1]').colour = 'green';
+  present(shown.layers[1], 'shown.layers[1]').color = 'green';
   const no = await refused(project.content.write(map, structuredClone(shown)));
   assert.deepEqual([no.code, no.message], ['read-only', `${MAP} is read-only on disk. Nothing was written.`]);
   assert.equal(await onDisk(MAP), was);

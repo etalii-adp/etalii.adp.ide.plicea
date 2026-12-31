@@ -120,11 +120,11 @@ test('a tactical graphic is drawn in the color of its affiliation, an obstacle a
     W: '#FFFF80',
     G: '#FFFF80',
   };
-  for (const [identity, colour] of Object.entries(expected)) {
+  for (const [identity, color] of Object.entries(expected)) {
     /* a boundary, an assembly area, and a mined area, its mines too */
-    assert.equal(await colorsOf('app6b', `G${identity}GPGLB--------`), colour, `boundary ${identity}`);
-    assert.equal(await colorsOf('app6b', `G${identity}GPGAA--------`), colour, `assembly area ${identity}`);
-    assert.equal(await colorsOf('app6b', `G${identity}MPOFA--------`), colour, `mined area ${identity}`);
+    assert.equal(await colorsOf('app6b', `G${identity}GPGLB--------`), color, `boundary ${identity}`);
+    assert.equal(await colorsOf('app6b', `G${identity}GPGAA--------`), color, `assembly area ${identity}`);
+    assert.equal(await colorsOf('app6b', `G${identity}MPOFA--------`), color, `mined area ${identity}`);
   }
   const mines = (await graphicFigure('app6b', 'GHMPOFA--------', places, {}, scaleAt(14, 52))).find(
     part => part.kind === 'image',

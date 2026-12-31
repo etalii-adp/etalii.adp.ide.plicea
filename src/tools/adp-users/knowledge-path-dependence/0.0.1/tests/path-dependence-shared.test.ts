@@ -42,7 +42,7 @@ test('a line that is no object of the graph is refused', () => {
     return lineOfPath(found);
   };
   for (const wrong of [
-    line('s').replace('"name"', '"colour"'),
+    line('s').replace('"name"', '"color"'),
     line('s').replace(/"x":-?\d+/, '"x":"0"'),
     line('w').replace('"taken"', '"won"'),
     line('w').replace(/"pull":\d+/, '"pull":101'),

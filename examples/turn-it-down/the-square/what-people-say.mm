@@ -6,7 +6,7 @@
       {
         "id": "88jlgkpjms1r5on3jjwj7sqsb",
         "text": "Luca, the bar",
-        "colour": "orange",
+        "color": "orange",
         "children": [
           {
             "id": "0ta0r76fgc0snb1xepmjcrr69",
@@ -25,7 +25,7 @@
       {
         "id": "09451ag60gg2d2eb5w0l49q2q",
         "text": "Noor, with the baby",
-        "colour": "teal",
+        "color": "teal",
         "children": [
           {
             "id": "1fwcc3bl55xuh4fi8b3yx3lly",
@@ -44,7 +44,7 @@
       {
         "id": "92g9kzoqdd4hjul9fjlwjiz64",
         "text": "The students",
-        "colour": "purple",
+        "color": "purple",
         "children": [
           {
             "id": "79smejhgc0iaews6u53fok1uw",
@@ -59,7 +59,7 @@
       {
         "id": "65qlf3a6c7safv5aif3qx9mvh",
         "text": "The ambulance",
-        "colour": "red",
+        "color": "red",
         "children": [
           {
             "id": "0hogxzloeb88vyfq7655b8y0z",
@@ -70,7 +70,7 @@
       {
         "id": "d07goyiyfjvgu1natuv293zgj",
         "text": "The city",
-        "colour": "blue",
+        "color": "blue",
         "children": [
           {
             "id": "9imdw57pwwfmjw5an1ckb44o1",

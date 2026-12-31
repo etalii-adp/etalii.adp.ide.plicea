@@ -606,8 +606,8 @@ export async function columnsOfRisks(page, { read }) {
         name: 'Severity 2',
         type: 'selection',
         options: [
-          { id: RISKS.high, name: 'High', colour: 'red' },
-          { id: RISKS.medium, name: 'Medium', colour: 'orange' },
+          { id: RISKS.high, name: 'High', color: 'red' },
+          { id: RISKS.medium, name: 'Medium', color: 'orange' },
           { id: RISKS.low, name: 'Low' },
         ],
       },
@@ -648,7 +648,7 @@ export async function columnsOfRisks(page, { read }) {
     'Minor',
   );
   /* another color, of the eight the concept has */
-  await option(RISKS.high).locator('[data-colour]').click();
+  await option(RISKS.high).locator('[data-color]').click();
   await shows('the colors an option is given', menuLines, [
     'Default',
     'Orange',
@@ -663,7 +663,7 @@ export async function columnsOfRisks(page, { read }) {
   gestures++;
   await leaves('An option that is given another color', table => [
     optionsOf(table)[0],
-    { id: RISKS.high, name: 'High', colour: 'purple' },
+    { id: RISKS.high, name: 'High', color: 'purple' },
   ]);
   await shows(
     'the tag of an option in its color',
@@ -675,7 +675,7 @@ export async function columnsOfRisks(page, { read }) {
     ],
     [true, true],
   );
-  await option(RISKS.medium).locator('[data-colour]').click();
+  await option(RISKS.medium).locator('[data-color]').click();
   await choose('Default');
   gestures++;
   await leaves('An option that is given the plain color', table => [
@@ -704,7 +704,7 @@ export async function columnsOfRisks(page, { read }) {
   if (!/^[0-9a-z]{25}$/.test(critical ?? '')) {
     fail(`A new option has the id ${critical}, where a ShortGuid was expected.`);
   }
-  await leaves('A new option', table => [optionsOf(table)[3], { id: critical, name: 'Critical', colour: 'purple' }]);
+  await leaves('A new option', table => [optionsOf(table)[3], { id: critical, name: 'Critical', color: 'purple' }]);
   /* an option no row uses is deleted at once, and one that rows use after a question; the rows lose the value */
   await option(critical).locator('[data-drop]').click();
   gestures++;

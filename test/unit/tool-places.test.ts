@@ -44,7 +44,7 @@ test('a tool that cannot run without one that does not run at a place does not r
 
 test('a guest of a collaboration has the tools that show what its host answers, and none that answers only its own user', () => {
   const off = notLookedAt('web', USER_STATEMENTS.named ?? {}, GIVEN.user);
-  for (const tool of ['code-net-analysis-sonar', 'code-git-history']) {
+  for (const tool of ['code-dotnet-analysis-sonar', 'code-git-history']) {
     assert.ok(GIVEN.user.added?.[`adp/${tool}`], tool);
     assert.equal(off.has(tool), false, tool);
   }
@@ -55,8 +55,8 @@ test('a guest of a collaboration has the tools that show what its host answers, 
   }
   assert.ok(off.has('ai-anthropic-project'), 'one the online version lacks is still off');
   const guest = givenHere(GIVEN, USER_STATEMENTS, 'web', true);
-  assert.ok(guest.user.added?.['adp/code-net-analysis-sonar']);
-  assert.equal(givenHere(GIVEN, USER_STATEMENTS, 'web').user.added?.['adp/code-net-analysis-sonar'], undefined);
+  assert.ok(guest.user.added?.['adp/code-dotnet-analysis-sonar']);
+  assert.equal(givenHere(GIVEN, USER_STATEMENTS, 'web').user.added?.['adp/code-dotnet-analysis-sonar'], undefined);
 });
 
 test('in the online version the tools that run on a computer alone are off, and in the program none is', () => {
@@ -64,12 +64,12 @@ test('in the online version the tools that run on a computer alone are off, and 
   const web = givenHere(GIVEN, USER_STATEMENTS, 'web');
   assert.deepEqual([...(web.notHere ?? [])].sort(), [
     'ai-anthropic-project',
-    'code-net-analysis-sonar',
+    'code-dotnet-analysis-sonar',
     'data-gis-osm-overpass',
     'language-csharp',
     'language-python',
     'language-rust',
-    'language-tscript',
+    'language-typescript',
   ]);
   assert.deepEqual(web.places?.['data-gis-osm-overpass'], ['local']);
   assert.deepEqual(web.places['knowledge-mind-map'], ['web', 'local']);

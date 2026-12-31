@@ -13,7 +13,7 @@ const Layer = ({ held, origin, wide }: { held: HeldNotes; origin: Point; wide: n
   return (
     <>
       <span ref={at} hidden />
-      <StickyNotes notes={drawn} of={of} colours={NOTE_COLORS} />
+      <StickyNotes notes={drawn} of={of} colors={NOTE_COLORS} />
     </>
   );
 };

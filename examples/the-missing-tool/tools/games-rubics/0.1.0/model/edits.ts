@@ -93,9 +93,9 @@ export function copyFrom(doc: ToolDocument, cube: Cube): void {
   Object.assign(doc, emptyDocument(), { start: cube.join('') === SOLVED.join('') ? 'solved' : netOf(cube) });
 }
 /** Gives one sticker another color, on the cube as it is now. */
-export function paint(doc: ToolDocument, sticker: number, colour: string): void {
+export function paint(doc: ToolDocument, sticker: number, color: string): void {
   const cube = [...cubeNow(doc)];
-  cube[sticker] = colour;
+  cube[sticker] = color;
   copyFrom(doc, cube);
 }
 export const solvedNow = (doc: Partial<ToolDocument>): boolean => isSolved(cubeNow(doc));

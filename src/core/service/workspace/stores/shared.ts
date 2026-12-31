@@ -26,7 +26,7 @@ import type { ProjectSchema } from '../../../storage/gen/adp/storage/v1/projects
 export interface Listed {
   id: string;
   name: string;
-  colour: string;
+  color: string;
   /* the folder of the clone, and the project's root folder in it, with / between its folders */
   repository: string;
   root: string;

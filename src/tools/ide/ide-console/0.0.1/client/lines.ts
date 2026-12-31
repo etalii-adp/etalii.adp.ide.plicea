@@ -18,23 +18,23 @@ export interface Piece {
 
 const COLORS = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
 /* the style after the codes of one escape */
-function styled(codes: string, now: { colour: string; bold: boolean }): { colour: string; bold: boolean } {
+function styled(codes: string, now: { color: string; bold: boolean }): { color: string; bold: boolean } {
   let next = now;
   const all = (codes || '0').split(';').map(Number);
   for (let at = 0; at < all.length; at++) {
     const code = all[at] ?? 0;
     if (code === 0) {
-      next = { colour: '', bold: false };
+      next = { color: '', bold: false };
     } else if (code === 1) {
       next = { ...next, bold: true };
     } else if (code === 22) {
       next = { ...next, bold: false };
     } else if (code === 39) {
-      next = { ...next, colour: '' };
+      next = { ...next, color: '' };
     } else if (code >= 30 && code <= 37) {
-      next = { ...next, colour: COLORS[code - 30] ?? '' };
+      next = { ...next, color: COLORS[code - 30] ?? '' };
     } else if (code >= 90 && code <= 97) {
-      next = { ...next, colour: COLORS[code - 90] ?? '' };
+      next = { ...next, color: COLORS[code - 90] ?? '' };
     } else if (code === 38 || code === 48) {
       /* a color of a palette or by its parts is left as the text's: 5;n or 2;r;g;b follow */
       at += all[at + 1] === 5 ? 2 : 4;
@@ -125,10 +125,10 @@ export function piecesOf(line: string): Piece[] {
   const whole = line.replace(/(?<!\r)\r+$/, '');
   const text = whole.slice(whole.lastIndexOf('\r') + 1);
   const pieces: Piece[] = [];
-  let now = { colour: '', bold: false };
+  let now = { color: '', bold: false };
   let from = 0;
   const styleOf = (): string | undefined =>
-    [now.colour && `con-${now.colour}`, now.bold && 'con-bold'].filter(Boolean).join(' ') || undefined;
+    [now.color && `con-${now.color}`, now.bold && 'con-bold'].filter(Boolean).join(' ') || undefined;
   for (const found of text.matchAll(ESCAPE)) {
     pieces.push(...linked(text.slice(from, found.index), styleOf()));
     if (found[1] !== undefined) {

@@ -42,7 +42,7 @@ export const position = (args: Args): number | undefined => {
 };
 /* a color a node can have: one of the palette, or a value as #rrggbb; '' takes the node's own color away */
 export const colorOf = (args: Args): string | undefined => {
-  const value = args.colour;
+  const value = args.color;
   if (value === undefined || value === null) {
     return undefined;
   }
@@ -128,7 +128,7 @@ export function describe(doc: Doc): string {
     const depth = path.split('.').length - 2;
     const bits = [
       node.id ? `id ${node.id}` : '',
-      node.colour ? `color ${node.colour}` : '',
+      node.color ? `color ${node.color}` : '',
       node.folded ? 'folded' : '',
       node.mode ? `text mode ${node.mode}` : '',
       node.note ? `note: ${JSON.stringify(node.note)}` : '',

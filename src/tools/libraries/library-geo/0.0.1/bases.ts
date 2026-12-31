@@ -34,7 +34,7 @@ export const BASES: readonly BaseLayer[] = [
     most: ZOOM.most,
   },
   {
-    id: 'osm-colours',
+    id: 'osm-colors',
     label: 'OpenStreetMap, own colors',
     tile: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
     credit: OSM_CREDIT,
@@ -79,6 +79,9 @@ export function ownTiles(address: string): BaseLayer['tile'] | undefined {
   return (z, x, y) => said.replaceAll('{z}', String(z)).replaceAll('{x}', String(x)).replaceAll('{y}', String(y));
 }
 
+/* what a base layer was called in the settings of before 2027 */
+const FORMER_BASES: Readonly<Record<string, string>> = { 'osm-colours': 'osm-colors' };
+
 /* The base layer that is chosen: one of the list, or the tiles of a person's own where those are chosen and their
    address can be used; else the one that shows where nothing is chosen. */
 export function baseOf(chosen: string | undefined, own: { tiles: string; credit: string }): BaseLayer {
@@ -95,7 +98,7 @@ export function baseOf(chosen: string | undefined, own: { tiles: string; credit:
       };
     }
   }
-  return BASES.find(base => base.id === chosen) ?? nth(BASES, 0);
+  return BASES.find(base => base.id === (FORMER_BASES[chosen ?? ''] ?? chosen)) ?? nth(BASES, 0);
 }
 
 /* the settings of maps, which GeoJSON data has and a map view reads (Settings, page Maps) */

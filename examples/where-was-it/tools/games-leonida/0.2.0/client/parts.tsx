@@ -10,7 +10,7 @@ import { heightAt } from '../model/ground';
 import { kindOf, SURE } from '../model/kinds';
 import { kmSaid } from '../model/shapes';
 import { travelBy } from '../model/travel';
-import { KIND_COLOURS, ROUTE_COLOURS } from './colours';
+import { KIND_COLORS, ROUTE_COLORS } from './colors';
 import { pic } from './pictures.tsx';
 import { ASK_HELP as HELP, type Mapped, useHints, whereSaid } from './use-map';
 
@@ -167,7 +167,7 @@ export const Lists = ({ map }: { map: Mapped }): VNode => {
                     map.go(place.id);
                   }}
                 >
-                  <span class="games-leonida-dot" style={{ color: KIND_COLOURS[kind.colour] }}>
+                  <span class="games-leonida-dot" style={{ color: KIND_COLORS[kind.color] }}>
                     {pic(kind.icon)}
                   </span>
                   <span class="games-leonida-what">
@@ -225,7 +225,7 @@ export const Lists = ({ map }: { map: Mapped }): VNode => {
                     map.go(route.id);
                   }}
                 >
-                  <span class="games-leonida-dot" style={{ color: ROUTE_COLOURS[route.by] }}>
+                  <span class="games-leonida-dot" style={{ color: ROUTE_COLORS[route.by] }}>
                     {pic(by.icon)}
                   </span>
                   <span class="games-leonida-what">
@@ -282,7 +282,7 @@ export const Profile = ({ map }: { map: Mapped }): VNode | null => {
   const x = (km: number): number => EDGE + (km / Math.max(0.001, trip.km)) * (WIDE - EDGE * 2);
   const y = (meters: number): number => HIGH - 22 - (meters / top) * (HIGH - 44);
   const line = trip.far.map((km, at) => `${x(km).toFixed(1)},${y(nth(trip.high, at)).toFixed(1)}`).join(' ');
-  const colour = ROUTE_COLOURS[map.route.by] ?? 'currentColor';
+  const color = ROUTE_COLORS[map.route.by] ?? 'currentColor';
   const highest = trip.high.indexOf(Math.max(...trip.high));
   const move = (event: MouseEvent): void => {
     const box = (event.currentTarget as SVGElement).getBoundingClientRect();
@@ -293,7 +293,7 @@ export const Profile = ({ map }: { map: Mapped }): VNode | null => {
   return (
     <div class="games-leonida-profile">
       <div class="games-leonida-trip">
-        <span style={{ color: colour }}>{pic(travelBy(map.route.by).icon)}</span>
+        <span style={{ color: color }}>{pic(travelBy(map.route.by).icon)}</span>
         <b>{map.route.name}</b>
         <span>{kmSaid(trip.km)}</span>
         <span>about {Math.max(1, Math.round(trip.minutes))} min</span>
@@ -325,8 +325,8 @@ export const Profile = ({ map }: { map: Mapped }): VNode | null => {
           map.point(undefined);
         }}
       >
-        <polygon points={`${x(0)},${HIGH - 22} ${line} ${x(trip.km)},${HIGH - 22}`} fill={colour} fill-opacity="0.22" />
-        <polyline points={line} fill="none" stroke={colour} stroke-width="2.5" vector-effect="non-scaling-stroke" />
+        <polygon points={`${x(0)},${HIGH - 22} ${line} ${x(trip.km)},${HIGH - 22}`} fill={color} fill-opacity="0.22" />
+        <polyline points={line} fill="none" stroke={color} stroke-width="2.5" vector-effect="non-scaling-stroke" />
         <line
           x1={EDGE}
           x2={WIDE - EDGE}
