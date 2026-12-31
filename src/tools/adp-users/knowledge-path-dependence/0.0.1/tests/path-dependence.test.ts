@@ -27,7 +27,7 @@ import { differs, startsOf, worked } from '../format/route';
 import { nth, present } from '../../../../../core/platform/present';
 
 const ATLAS = 'examples/atlas-platform/documentation/how-keyboards-got-their-keys.adp';
-const atlas = (): PathDocument => form.text.read(readFileSync(ATLAS, 'utf8'));
+const atlas = (): PathDocument => form.text.read(readFileSync(ATLAS, 'utf8')) as PathDocument;
 const endOf = (doc: PathDocument): string => stepNamed(doc, [...worked(doc).mainSteps].at(-1) ?? '');
 const to = (doc: PathDocument, name: string): PathWay =>
   present(
