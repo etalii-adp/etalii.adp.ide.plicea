@@ -275,7 +275,7 @@ examples:
     field: think
     folder: why-still-meat
     about: Food from plants got cheaper, and hardly anybody switched. What would it take to let go of meat?
-    icon: globe
+    icon: leaf
     parts: [ Map, Notebook, Path dependency graph, Mind map, Causal loops, Timeline, Knowledge table ]
     summary: Knowledge · 1 area, 8 items
     branch: main
