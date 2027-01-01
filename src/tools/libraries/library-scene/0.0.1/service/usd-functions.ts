@@ -16,6 +16,7 @@ import {
   usdWrong,
   withApis,
 } from './describe-usd';
+import { metaOf } from '../usd/read';
 import { readUsd } from '../usd/read-usd';
 import { PRIM_TYPES, UP_AXES } from '../usd/schema';
 import {
@@ -329,7 +330,7 @@ export const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
     'Sets what the stage says of itself; what is not given stays as it is.',
     {
       up_axis: { type: 'string', enum: [...UP_AXES], description: 'Which axis points up.' },
-      meters_per_unit: { type: 'number', minimum: 0, description: 'How many meters a unit of the scene is.' },
+      meters_per_unit: { type: 'number', minimum: 0, description: 'How many meters a unit of the scene is: above 0.' },
       default_prim: {
         type: 'string',
         maxLength: 100,
@@ -337,10 +338,21 @@ export const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
       },
       start_time: { type: 'number', description: 'The first time code.' },
       end_time: { type: 'number', description: 'The last time code.' },
-      time_codes_per_second: { type: 'number', minimum: 0, description: 'How many time codes a second takes.' },
+      time_codes_per_second: {
+        type: 'number',
+        minimum: 0,
+        description: 'How many time codes a second takes: above 0.',
+      },
     },
     [],
     (doc, args) => {
+      const stage = readUsd(doc).metadata;
+      const [start, end] = (['start_time', 'end_time'] as const).map(
+        (name, at) => numberArg(args, name) ?? metaOf(stage, at ? 'endTimeCode' : 'startTimeCode')?.value,
+      );
+      if (typeof start === 'number' && typeof end === 'number' && end < start) {
+        throw new Error(`The stage would end at ${end}, before it starts at ${start}: give both where both change.`);
+      }
       let text = doc;
       const set = (name: string, value: string | undefined): void => {
         if (value !== undefined) {

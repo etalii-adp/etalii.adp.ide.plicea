@@ -206,6 +206,17 @@ export function servesFile(serves: readonly string[] | undefined, address: unkno
   return serves.some(ending => name.endsWith(ending.toLowerCase()));
 }
 
+/* Whether the name of a file, by its address, is one a kind of item keeps its documents under that says more than the
+   last ending of the name: a longer ending, as .procedure.ded, or a whole name, as component.ded. */
+export function hasOwnName(address: string, kinds: ReadonlyArray<Pick<ToolKind, 'stored'>>): boolean {
+  const name = address.slice(address.lastIndexOf('/') + 1);
+  return kinds.some(({ stored }) =>
+    typeof stored === 'string'
+      ? stored.lastIndexOf('.') > 0 && name.endsWith(stored)
+      : !!stored?.some(file => file.replace(/^\.\//, '') === name),
+  );
+}
+
 /* The repository a person can add a tool to, in place of a kind: the project, or a link to another repository. */
 export const REPOSITORY = 'git:repository';
 

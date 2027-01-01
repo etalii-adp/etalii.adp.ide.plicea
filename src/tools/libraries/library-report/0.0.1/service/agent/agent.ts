@@ -22,6 +22,7 @@ export function reportAgent(format: ReportFormat, name: string, about: string): 
     about: `${about} Read it with read_report first; it lists each item by its key, its data and its sections. Everything is measured in points, 72 to an inch. A report shows data: put the rows in it with add_data, then show them with add_chart and add_table, and say what they mean with add_text. The answer of add_chart and set_chart says what the chart shows, so look whether that is what was asked. ${agent.expressions.about}`,
     read: source => source,
     write: doc => doc,
+    unread: doc => format.read(doc).fault?.message,
     describe: doc => agent.describe(doc),
     functions: withMeta([...chartFunctions(agent), ...itemFunctions(agent), ...dataFunctions(agent)], meta),
   };

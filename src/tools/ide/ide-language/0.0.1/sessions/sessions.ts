@@ -61,7 +61,7 @@ export interface Diagnostic {
 /* what a session keeps of the host of the call that started it: what outlives the call */
 type Kept = Pick<
   ToolServiceHost,
-  'push' | 'found' | 'forgets' | 'follows' | 'io' | 'setting' | 'offered' | 'worker' | 'settingsSchemas'
+  'push' | 'found' | 'forgets' | 'follows' | 'io' | 'setting' | 'offered' | 'worker' | 'settingsSchemas' | 'ownName'
 >;
 
 export interface Session {

@@ -5,7 +5,7 @@ import { Refused } from '../../../storage/backend';
 import { allTools, userTools } from '../../../loader/set';
 import { ToolChangesSchema } from '../../../storage/gen/adp/storage/v1/tools_pb';
 import { stated } from '../../../platform/fields';
-import type { ToolKind } from '../../../platform/kind';
+import { hasOwnName, type ToolKind } from '../../../platform/kind';
 import { keptNameRefused } from '../../../platform/service/tool-call';
 import type { ToolLoading, ToolServiceHost, ToolTrust } from '../../../platform/service/tool-service';
 import type { Call } from '../../calls/core';
@@ -216,6 +216,7 @@ export async function toolServiceHost(
           },
         }),
     worker: workersFor(kind.name, project.disk.id),
+    ownName: address => hasOwnName(address, userTools().kinds),
     settingsSchemas: () => allTools().flatMap(set => set.settingsSchemas ?? []),
     text: async address => {
       if (!address || address.startsWith('/') || address.split('/').includes('..')) {

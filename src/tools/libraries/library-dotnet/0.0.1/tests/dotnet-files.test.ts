@@ -335,3 +335,17 @@ test('a build that writes a very long line is read at once', () => {
   assert.deepEqual(diagnosticsOf(`a: ${' '.repeat(200_000)}x`), []);
   assert.ok(performance.now() - started < 1000);
 });
+
+test('a solution folder that is made for a project takes any name', () => {
+  for (const name of ['R&D "new" <x>', 'Ünïcode']) {
+    const added = addProject(SOLUTION, 'src/Lab/Lab.csproj', name);
+    const read = readSlnx(added);
+    assert.equal(read.document.fault, undefined, added);
+    assert.ok(
+      read.folders.some(folder => folder.name === `/${name}/`),
+      added,
+    );
+    const moved = readSlnx(moveProject(SOLUTION, 'src/Atlas.Grid/Atlas.Grid.csproj', name));
+    assert.ok(moved.folders.some(folder => folder.name === `/${name}/`));
+  }
+});

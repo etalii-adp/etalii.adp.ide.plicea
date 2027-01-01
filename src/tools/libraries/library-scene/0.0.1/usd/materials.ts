@@ -18,7 +18,8 @@ import {
   wholeLines,
 } from './prims';
 import { parentPath, readUsd } from './read-usd';
-import { type UsdLayer, type UsdPrim, propertyOf } from './read';
+import { type UsdLayer, type UsdPrim, isPropertyName, propertyOf } from './read';
+import { isValueType } from './schema';
 
 /** Puts a prim under another prim, or at the top of the layer where that is ''. */
 export function movePrim(text: string, path: string, parent: string): Edited {
@@ -81,6 +82,16 @@ export function setProperty(
 ): Edited {
   const layer = readable(text);
   const prim = primAt(layer, path);
+  if (!isPropertyName(name)) {
+    throw new Error(
+      `"${name}" is no name of a property: letters, digits and _, not starting with a digit, with : between its parts.`,
+    );
+  }
+  if (!isValueType(type)) {
+    throw new Error(
+      `"${type}" is no type USD knows: double, float, int, token, string, asset, color3f, point3f[], rel…`,
+    );
+  }
   const has = propertyOf(prim, name);
   const done = { paths: [path] };
   if (has?.written === 'value' || (has && type === 'rel')) {

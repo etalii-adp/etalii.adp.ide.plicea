@@ -5,7 +5,7 @@
 import type { ToolService } from '../../../../../core/platform/service/statement';
 import { languageCalls, languageDisposed, type LanguageSaid } from '../../../../ide/ide-language/0.0.1/public';
 import { DATA_LANGUAGES, type DataAsked } from '../../../../libraries/library-language-data/0.0.1/public';
-import { heldTo, schemaNamed } from '../held';
+import { heldTo, saysItsLanguage, schemaNamed } from '../held';
 import { named } from '../tool';
 
 const OWN = 'language-adp-specifications';
@@ -20,7 +20,8 @@ export const said: LanguageSaid = {
     offers: ['describe', 'complete'],
     asked: async (what, file, position, host): Promise<DataAsked | undefined> => {
       const { worker } = host;
-      if (!worker) {
+      /* what another tool keeps under a name of its own, as plan.procedure.ded, is that tool's to read */
+      if (!worker || (host.ownName?.(file.address) && !saysItsLanguage(file.text))) {
         return undefined;
       }
       schemas ??= worker.ask<readonly object[]>(OWN, { do: 'schemas' });

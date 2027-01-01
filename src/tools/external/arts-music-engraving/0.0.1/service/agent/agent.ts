@@ -10,6 +10,7 @@ import type { AgentForm } from '../../../../../../core/platform/service/agent';
 import { type Doc, describe } from './describe';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { functions } from './functions';
+import { readLily } from '../../format/reading/syntax';
 import { meta } from './meta';
 
 export const agent: AgentForm<Doc> = {
@@ -18,6 +19,7 @@ export const agent: AgentForm<Doc> = {
     'A score is music written in LilyPond, which the designer engraves as sheet music. Read it with read_score first. Write whole parts, verses and choruses with write_music (or add_part for a new instrument) as LilyPond in absolute pitches, a few bars to a whole part per call; read_music gives a part back in the same form. For one note, read_bars names it by its bar and its number in that bar, which set_note, add_mark and the others take. Staves are named by their number from 1. Pitches are steps with octaves in scientific pitch (C4 is middle C). Music a score includes from another file is changed on the item of that file.',
   read: source => source,
   write: doc => doc,
+  unread: doc => readLily(doc).fault?.message,
   describe,
   functions: withMeta(functions, meta),
 };

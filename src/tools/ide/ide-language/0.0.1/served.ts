@@ -73,10 +73,10 @@ export interface LanguageFixing {
 
 /** What a language tool is handed to say what the worker is asked of a file: its own settings, the schemas of the
     settings of the tools the project runs, the text of a file of the project, ide-io's faces with what the program
-    offers where it runs, the workers of the tool and of those it needs, for what it loads only when asked, and what a
-    folder of the project holds. */
+    offers where it runs, the workers of the tool and of those it needs, for what it loads only when asked, what a
+    folder of the project holds, and whether a file has the name another tool keeps its documents under. */
 export type LanguageAsking = Pick<ToolServiceHost, 'setting' | 'settingsSchemas' | 'text'> &
-  Partial<Pick<ToolServiceHost, 'io' | 'offered' | 'worker' | 'names'>>;
+  Partial<Pick<ToolServiceHost, 'io' | 'offered' | 'worker' | 'names' | 'ownName'>>;
 
 /** A place in a text as the protocol counts it: lines and characters from 0. */
 export interface LanguagePosition {

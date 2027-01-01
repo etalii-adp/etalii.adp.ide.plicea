@@ -47,8 +47,8 @@ const colors = (notes: Notes, set: (color: string) => void, lock: boolean): Prop
   };
 };
 
-/** What the Properties show of a note; wide is how far one x is across the plane. */
-export function noteSheet<T>(kept: NotesKept, note: Readonly<KeptNote>, sheets: Sheets<T>, wide: number): PropSheet {
+/** What the Properties show of a note; timed says that its x is a time. */
+export function noteSheet<T>(kept: NotesKept, note: Readonly<KeptNote>, sheets: Sheets<T>, timed: boolean): PropSheet {
   const { locked, item } = sheets;
   const { say, remove } = does(kept, [note.id], sheets);
   const added = note.addedAt ? new Date(note.addedAt) : undefined;
@@ -107,7 +107,7 @@ export function noteSheet<T>(kept: NotesKept, note: Readonly<KeptNote>, sheets: 
         'Layout',
         [
           /* where an x is no point of the plane but a time, a note is dragged to it */
-          ...(wide === 1 ? ([['X', measure('x')]] as PropRow[]) : []),
+          ...(timed ? [] : ([['X', measure('x')]] as PropRow[])),
           ['Y', measure('y')],
           ['Width', measure('width')],
           ['Height', measure('height')],

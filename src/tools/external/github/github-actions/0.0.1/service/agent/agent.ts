@@ -362,6 +362,7 @@ export const agent: AgentForm<string> = {
     'A GitHub Actions workflow is GitHub’s own .yml file of .github/workflows, shown on a canvas: the events that start it, its jobs, and the steps of each job. Jobs run at the same time unless one waits for another (needs). A job is named by its id, the key it has under jobs, and a step by its place in its job, counted from 1, which changes when steps before it are added, moved or taken away. Each function changes only its own lines, so comments and formatting stay. Pin every action to a version (actions/checkout@v7), keep secrets in ${{ secrets.NAME }} and never in the file, and give the workflow no more permissions than it needs. The Problems the workflow reads with say what GitHub would refuse.',
   read: text => text,
   write: text => text,
+  unread: doc => readWorkflow(doc).broken,
   describe,
   functions: withMeta(functions, meta),
 };

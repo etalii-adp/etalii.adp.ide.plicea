@@ -213,8 +213,18 @@ export class Cursor {
   next(): Node | undefined {
     return this.nodes[this.index++];
   }
-  get done(): boolean {
-    return this.index >= this.nodes.length;
+  /* The nodes one after another, each as the next one to be read: a round reads as many as it takes. A round that
+     reads none has its node passed over, and said to `passed`, so that no text, whatever is written in it, keeps a
+     reader at the same place for ever. Every loop over a cursor is one over this. */
+  *rounds(passed?: (node: Node) => void): Generator<Node, void, undefined> {
+    for (let node = this.peek(); node; node = this.peek()) {
+      const before = this.index;
+      yield node;
+      if (this.index <= before) {
+        this.index = before + 1;
+        passed?.(node);
+      }
+    }
   }
   /* the nodes of an included file, read next */
   splice(nodes: Node[]): void {

@@ -13,6 +13,7 @@ import { readKept } from '../../system';
 import { join } from 'node:path';
 import type { AgentTool, AgentToolAnswer } from '../function';
 import { asText } from '../../../../platform/texts/as-text';
+import { stillRead } from './still-read';
 import { documentFunctionFaults, schemaFaults } from '../schemas';
 import { bytesBeside, filesBeside } from '../../stores/content';
 import { workersFor } from '../../tools/tool-workers';
@@ -228,7 +229,8 @@ export async function agentTools(
               ...(prepared !== undefined ? { prepared } : {}),
             });
             return {
-              text: done.document === undefined ? undefined : form.write(done.document, text),
+              text:
+                done.document === undefined ? undefined : stillRead(form, kind, text, form.write(done.document, text)),
               beside: done.beside,
               label: done.label && `Agent: ${done.label}`,
               answer: {

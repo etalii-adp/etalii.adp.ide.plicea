@@ -25,6 +25,10 @@ export const agent: AgentForm<Doc> = {
     'A Node.js project is the package.json of a package: its name, version and description, its scripts (build, test, start) and its dependencies. Read it first; change it with set_package_field, set_script, remove_script, set_dependency and remove_dependency. The solution whose workspaces hold it is changed by the functions of the Node.js solution. The file stays as npm writes it but for what is changed.',
   read: source => source,
   write: doc => doc,
+  unread: doc => {
+    const { read, findings } = readPackageJson(doc);
+    return read ? undefined : findings[0]?.message;
+  },
   describe,
   functions: withMeta(packageFunctions, meta),
 };

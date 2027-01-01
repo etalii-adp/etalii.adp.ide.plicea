@@ -116,7 +116,6 @@ export const viewWith = ({ PathGraph }: { PathGraph: (props: PathShown) => VNode
       View: given => PathGraph({ ...given, together: togetherOf(host, given.item) }),
       empty: newEmptyFile,
       notes: true,
-      notesIn: 'diagram',
       follow: followElements,
       offers: [{ title: 'Path dependency graph', entries: OFFERS }],
       ways: WAYS,

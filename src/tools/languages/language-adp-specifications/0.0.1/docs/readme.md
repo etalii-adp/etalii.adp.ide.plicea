@@ -19,6 +19,7 @@ The languages themselves are described at [akmeon.net](https://akmeon.net/).
 ## What it does
 
 - A file is held to the JSON Schema its language publishes. What does not fit is underlined in the text and listed in **Problems** while you type, with the file and the line, and found by "ADP languages". Rest the pointer on what is underlined to read what is wrong.
+- A file another tool keeps under a name of its own, such as `plan.procedure.ded` of a validation procedure, is left to that tool, unless the file says itself that it is of one of these languages.
 - Rest the pointer on a key, or press Ctrl+Q, to read what its language says it is for.
 - The keys a place may hold, and the values a key takes, are offered while you type and with Ctrl+Space; Enter or Tab puts the chosen one in.
 - A file may name its schema in `$schema`, at the address its language publishes it; it is held to the schema Plicea carries either way, so nothing is asked of the internet.

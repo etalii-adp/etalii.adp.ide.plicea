@@ -11,6 +11,7 @@ import { ETALII_ADP, fromEtaliiAdp } from '../../../../../../test/unit/etalii-ad
 import type { LanguageOffer, LanguagePosition } from '../../../../ide/ide-language/0.0.1/public';
 import type { DataDescribed, DataFinding, DataOffered } from '../../../../libraries/library-language-data/0.0.1/public';
 import { work as data } from '../../../../libraries/library-language-data/0.0.1/worker/worker';
+import { hasOwnName } from '../../../../../core/platform/kind';
 import { HELD, heldAs, heldTo, prepared, schemaNamed } from '../held';
 import { said } from '../service/service';
 import { named } from '../tool';
@@ -25,11 +26,18 @@ async function ask<R>(
   position?: LanguagePosition,
 ): Promise<R | undefined> {
   const request = await said.builtIn?.asked(what, { address, text, uri: `file:///${address}` }, position, {
+    ownName: one => hasOwnName(one, KEPT),
     setting: () => Promise.resolve(undefined),
     worker: { ask: async <A>(_tool: string, asked: unknown) => (await work.run(asked)) as A },
   });
   return request === undefined ? undefined : ((await data.run(request)) as R);
 }
+/* the names other tools keep their documents under */
+const KEPT = [
+  { stored: '.procedure.ded' },
+  { stored: ['component.ded', 'component.tsx'] },
+  { stored: '.ded' },
+] as const;
 const findingsOf = (address: string, text: string): Promise<DataFinding[] | undefined> =>
   ask<DataFinding[]>('check', address, text);
 
@@ -177,4 +185,12 @@ test('a key is described by what its language says of it, and the keys of a plac
   const labels = offered.map(one => one.label);
   assert.ok(labels.length > 3, JSON.stringify(labels));
   assert.ok(!labels.includes('language'), 'a key that is there is not offered again');
+});
+
+test('a file another tool keeps under a name of its own is held to a language only where it says that it is of it', async () => {
+  const theirs = '{ "rows": [["Open the day", "Passed", ""]], "lastRun": "" }';
+  assert.equal(await findingsOf('quality/plan.procedure.ded', theirs), undefined);
+  assert.equal(await findingsOf('header/component.ded', '{ "sections": [] }'), undefined);
+  assert.ok((await findingsOf('quality/plan.ded', theirs))?.length, 'a name of no other tool is held');
+  assert.ok((await findingsOf('quality/plan.procedure.ded', '{ "ded": "0.1" }'))?.length, 'it says it is of DED');
 });

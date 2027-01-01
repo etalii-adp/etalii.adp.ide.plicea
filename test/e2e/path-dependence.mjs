@@ -6,7 +6,7 @@
    node test/e2e/path-dependence.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -94,7 +94,7 @@ const [host, ana] = [await pageOf(), await pageOf()];
 
 await test('the example opens as a graph whose main path is the one that was taken', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'Documentation');
   await row(host, 'How keyboards got their keys').dblclick();
   await named(host, 'Dvorak').waitFor();
@@ -163,8 +163,25 @@ await test('the Visualization draws the same graph as one thing that grows, and 
   await undo(host);
   await countIs(host, '.pdg-step', STEPS, 'steps after undo');
   await host.keyboard.press('v');
+  /* a note is where the same note is in the Diagram: as far from a step, in the measure of each */
+  await host.locator('#place-right-top').getByText('Note', { exact: true }).last().dblclick();
+  const note = host.locator('#doc .nheld .note');
+  await note.waitFor();
+  const held = await middle(note);
+  const placeOf = name =>
+    host.locator('.props, #panels, #place-right-bottom').getByLabel(name, { exact: true }).first().inputValue();
+  const place = async () => [await placeOf('X'), await placeOf('Y')].join();
+  const added = await place();
+  await drag(host, { x: held.x, y: held.y + 20 }, { x: held.x + 50, y: held.y - 20 });
+  await until(async () => (await place()) !== added, 'a drag does not move the note');
+  const was = await place();
   await shows('Diagram');
   await host.locator('#doc .pdg:not(.flow)').waitFor();
+  await note.waitFor();
+  await note.click();
+  same(await place(), was, 'the place of the note in the Diagram');
+  await host.keyboard.press('Delete');
+  await countIs(host, '.nheld .note', 0, 'notes after Delete');
   await host.getByRole('button', { name: 'Fit', exact: true }).click();
 });
 

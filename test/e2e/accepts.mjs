@@ -135,6 +135,20 @@ await test('Search of New finds a tool by its name and by what it is for, and En
   assert(!(await popup.count()), 'the popup stays open');
 });
 
+await test('Search of New finds a tool the level does not accept yet, apart, and choosing it has the level accept it', async page => {
+  await row(page, 'Documentation').click({ button: 'right' });
+  await chooseNew(page, 'Search');
+  await page.locator('#ap-q').fill('validation procedure');
+  const apart = page.locator('.apick section', { hasText: 'Added to Accepted Tools when chosen' });
+  await apart.locator('.ap-kind', { hasText: /^Validation procedure$/ }).click();
+  await typed(page, 'Found from afar');
+  await page.keyboard.press('Enter');
+  await row(page, 'Found from afar').waitFor();
+  const popup = await popupOf(page, 'Documentation');
+  assert(await box(popup, 'Validation procedure').isChecked(), 'Documentation does not accept it now');
+  await page.keyboard.press('Escape');
+});
+
 await test('unchecking a kind a level holds items of says that they stay', async page => {
   const popup = await popupOf(page, 'Pipelines');
   const pipeline = box(popup, 'Data pipeline');
