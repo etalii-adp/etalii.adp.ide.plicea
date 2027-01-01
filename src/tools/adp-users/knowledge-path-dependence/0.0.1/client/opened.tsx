@@ -4,6 +4,9 @@
    dashed where it opens a little, dotted where it stays shut. A step no open door leads to steps back. What holds the
    path is a chip, tied to the step it does so from.
 
+   As its Visualization (flow/flow.tsx) the same graph is drawn as one thing that grows: the same steps, doors and
+   gestures, with names beside them and no boxes.
+
    So whoever changes a value sees at once where the main path would go, and where that differs from what happened there
    is a dot at the door.
 
@@ -26,9 +29,12 @@ import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { DOORS, mainSaid } from '../format/words';
 import { type Drawing, doorSaid, holdSaid, lookOf, stepSaid } from './drawing';
 import { gesturesOf } from './handling/gestures';
+import { FlowWays } from './flow/flow.tsx';
+import { kinshipsOf } from './flow/glow';
 import { LegendOf } from './legend.tsx';
-import { type PathShown, viewWith } from './opened';
-import { drawnOf, usePathState } from './use-path';
+import { FLOW, type PathShown, viewWith } from './opened';
+import { drawnOf } from './drawn';
+import { usePathState } from './use-path';
 
 /* the ways: the halo of the main path under everything, then each line, up to its door and from there on */
 const Ways = ({ of }: { of: Drawing }): VNode => {
@@ -143,6 +149,7 @@ const Box = ({
   title,
   before,
   after,
+  kin = 100,
 }: {
   of: Drawing;
   element: string;
@@ -151,10 +158,19 @@ const Box = ({
   title: string;
   before?: VNode | '';
   after?: VNode | '';
+  /* how much of the color of the main path it has in the Visualization, in percent */
+  kin?: number | undefined;
 }): VNode | null => {
-  const { shown, state, gestures } = of;
+  const { shown, state, drawn, gestures } = of;
   const box = gestures.boxOf(one.id);
   const finding = state.findingOf.get(element);
+  const side = drawn.flow?.labels.get(one.id);
+  const said = (
+    <>
+      <NameOf of={of} element={element} id={one.id} name={one.name} />
+      {after}
+    </>
+  );
   return box ? (
     <div
       class={`kx ${look}${finding ? ' wrong' : ''}`}
@@ -162,7 +178,7 @@ const Box = ({
       data-move={element}
       data-element={element}
       data-item={one.id}
-      style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${box.width}px;height:${box.height}px`}
+      style={`left:${box.x.toFixed(1)}px;top:${box.y.toFixed(1)}px;width:${box.width}px;height:${box.height}px;--kin:${kin}%`}
       onPointerDown={event => {
         gestures.press(event, element);
       }}
@@ -177,8 +193,7 @@ const Box = ({
         }}
       >
         {before}
-        <NameOf of={of} element={element} id={one.id} name={one.name} />
-        {after}
+        {side ? <span class={`pdg-label ${side}`}>{said}</span> : said}
       </div>
       {shown.locked ? (
         ''
@@ -206,10 +221,11 @@ export const PathGraph = (shown: PathShown): VNode => {
   if (!doc) {
     return <div class="tool" />;
   }
-  const drawn = drawnOf(doc);
+  const drawn = drawnOf(doc, shown.shows === FLOW);
   const gestures = gesturesOf(shown, state, drawn);
   const of: Drawing = { shown, state, drawn, gestures };
-  const { laid, result } = drawn;
+  const { laid, flow, result } = drawn;
+  const kin = kinshipsOf(drawn);
   return (
     <div
       class="tool"
@@ -258,13 +274,13 @@ export const PathGraph = (shown: PathShown): VNode => {
           }}
         >
           <div
-            class={`dg pdg${state.relating ? ' relating' : ''}`}
+            class={`dg pdg${flow ? ' flow' : ''}${state.relating ? ' relating' : ''}`}
             ref={state.plane}
             style={`width:${laid.width.toFixed(0)}px;height:${laid.height.toFixed(0)}px`}
             onPointerMove={state.pointed}
             onPointerLeave={state.away}
           >
-            <Ways of={of} />
+            {flow ? <FlowWays of={of} flow={flow} /> : <Ways of={of} />}
             {doc.steps.map((step, i) => (
               <Box
                 key={step.id}
@@ -274,6 +290,7 @@ export const PathGraph = (shown: PathShown): VNode => {
                 look={`pdg-step${result.mainSteps.has(step.id) ? ' main' : ''}${result.reached.has(step.id) ? '' : ' away'}`}
                 title={stepSaid(of, step)}
                 before={step.icon ? ico(step.icon) : ''}
+                kin={kin.get(step.id)}
                 after={step.when ? <small>{step.when}</small> : ''}
               />
             ))}
@@ -299,11 +316,11 @@ export const PathGraph = (shown: PathShown): VNode => {
               </p>
             )}
             {refused ? <div class="pdg-refused">{refused}</div> : ''}
-            <Notes origin={laid.moved} />
+            <Notes origin={laid.moved} wide={laid.scale.x} tall={laid.scale.y} />
             <Others shared={shared} boxOf={gestures.boxOf} />
           </div>
         </Surface>
-        <LegendOf state={state} />
+        <LegendOf state={state} flowing={!!flow} />
         {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
       </div>
     </div>

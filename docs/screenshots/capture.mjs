@@ -433,9 +433,21 @@ const IMAGES = [
     tools: ['knowledge-path-dependence'],
     example: 'Atlas Platform',
     path: ['Documentation', 'How keyboards got their keys'],
-    ready: '#doc .pdg-door',
+    view: 'diagram',
+    ready: '#doc .pdg:not(.flow) .pdg-door',
     act: async page => {
       await page.locator('#doc .pdg-door[title*="→ Dvorak"]').click();
+    },
+  },
+  {
+    file: 'path-dependency-visualization.png',
+    tools: ['knowledge-path-dependence'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'How keyboards got their keys'],
+    view: 'visualization',
+    ready: '#doc .pdg.flow',
+    act: async page => {
+      await page.getByRole('button', { name: 'Fit', exact: true }).click();
     },
   },
   {

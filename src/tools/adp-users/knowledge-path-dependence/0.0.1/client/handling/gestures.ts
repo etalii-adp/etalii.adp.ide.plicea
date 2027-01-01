@@ -33,7 +33,8 @@ import type { PathDocument } from '../../document';
 import { DOOR, across, middleOf } from '../layout';
 import { ARROWS, type PathShown, WAYS } from '../opened';
 import { followElements } from '../follow';
-import type { PathDrawn, PathState } from '../use-path';
+import type { PathDrawn } from '../drawn';
+import type { PathState } from '../use-path';
 import { menus } from './menus';
 
 /** What the drawing takes from here. */
@@ -92,11 +93,8 @@ export function gesturesOf(shown: PathShown, state: PathState, drawn: PathDrawn)
   });
   const placeUnder = (x: number, y: number): Point => {
     const on = plane.current ? onPlane(plane.current, { x, y }) : { x: 0, y: 0 };
-    const { moved } = drawnNow.current?.laid ?? laid;
-    return {
-      x: Math.round(on.x - moved.x - STEP_BOX.width / 2),
-      y: Math.round(on.y - moved.y - STEP_BOX.height / 2),
-    };
+    const place = (drawnNow.current?.laid ?? laid).inDocument(on);
+    return { x: Math.round(place.x - STEP_BOX.width / 2), y: Math.round(place.y - STEP_BOX.height / 2) };
   };
   /* Follows a line that is drawn from a point to the pointer; done is told what it was let go on, if anything. */
   const draw = (

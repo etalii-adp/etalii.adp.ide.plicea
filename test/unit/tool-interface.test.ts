@@ -216,7 +216,6 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.setView': 'keeps how a plane was left, for any tool with a plane',
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
   'links.link': 'links items of several documents as one command, for any tool that makes an item as one that exists',
-  'shell.shownAs': 'the way an item shows now, which any tool that draws a document itself reads',
   'problems.checked': 'how far the check of the files of an item is, for any tool that has one (FolderChecks)',
   'problems.onChecked': 'tells of a change of that, for any tool that shows it',
   'problems.show': 'opens the Problems, for any tool that says how many it found',

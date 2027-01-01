@@ -6,7 +6,7 @@
    node test/e2e/path-dependence.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -94,10 +94,19 @@ const [host, ana] = [await pageOf(), await pageOf()];
 
 await test('the example opens as a graph whose main path is the one that was taken', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'Documentation');
   await row(host, 'How keyboards got their keys').dblclick();
   await named(host, 'Dvorak').waitFor();
+  /* it opens in the last of its ways, the Visualization; the tests after this one are on the Diagram, but for its own */
+  same(
+    (await host.locator('#dm [data-dm]').evaluateAll(all => all.map(one => one.dataset.dm))).join(),
+    'text,diagram,visualization',
+    'the ways it shows',
+  );
+  same(await count(host, '.pdg.flow'), 1, 'graphs shown as a visualization');
+  await host.getByRole('button', { name: 'Diagram', exact: true }).click();
+  await host.locator('#doc .pdg:not(.flow)').waitFor();
   same(await count(host, '.pdg-step'), STEPS, 'steps');
   same(await count(host, '.pdg-door'), WAYS, 'doors');
   same(await count(host, '.pdg-door.main'), 7, 'doors of the main path');
@@ -117,6 +126,63 @@ await test('a value that is changed in the Properties leads the main path elsewh
   await mainIs(host, 'The layout follows the person', true, 'redo does not lead it there again');
   await undo(host);
   await mainIs(host, 'Lessons go on as before', true, 'undo does not lead it back');
+});
+
+await test('the Visualization draws the same graph as one thing that grows, and everything is edited in it too', async () => {
+  const shows = name => host.getByRole('button', { name, exact: true }).click();
+  await shows('Visualization');
+  await host.locator('#doc .pdg.flow').waitFor();
+  await host.getByRole('button', { name: 'Fit', exact: true }).click();
+  same(await count(host, '.pdg-step'), STEPS, 'steps');
+  same(await count(host, '.pdg-door'), WAYS, 'doors');
+  const fill = await host
+    .locator('#doc .pdg-branch.opens .pdg-grown')
+    .first()
+    .evaluate(one => getComputedStyle(one).fill);
+  same(fill.startsWith('url('), true, 'a branch is drawn in its colors');
+  /* a value leads the main path elsewhere here as well */
+  await door(host, 'The layout follows the person').click();
+  await host.locator('input[type=range]').nth(1).fill('20');
+  await mainIs(host, 'The layout follows the person', true, 'the main path does not turn in the Visualization');
+  await host.locator('#doc .surf').focus();
+  await undo(host);
+  await mainIs(host, 'Lessons go on as before', true, 'undo does not lead it back');
+  /* a step that is dragged stays under the pointer */
+  const from = await middle(named(host, 'Dvorak'));
+  await drag(host, from, { x: from.x + 40, y: from.y + 30 });
+  const to = await middle(named(host, 'Dvorak'));
+  same(Math.abs(to.x - from.x - 40) < 3 && Math.abs(to.y - from.y - 30) < 3, true, 'the step is where it was let go');
+  await undo(host);
+  /* a path is drawn from a step */
+  await host.keyboard.press('r');
+  const start = await middle(named(host, 'Colemak'));
+  await drag(host, start, { x: start.x + 20, y: start.y + 90 });
+  await countIs(host, '.pdg-step', STEPS + 1, 'steps once a path was drawn');
+  await host.keyboard.press('Escape');
+  await host.locator('#doc .surf').focus();
+  await undo(host);
+  await countIs(host, '.pdg-step', STEPS, 'steps after undo');
+  await host.keyboard.press('v');
+  /* a note is where the same note is in the Diagram: as far from a step, in the measure of each */
+  await host.locator('#place-right-top').getByText('Note', { exact: true }).last().dblclick();
+  const note = host.locator('#doc .nheld .note');
+  await note.waitFor();
+  const held = await middle(note);
+  const placeOf = name =>
+    host.locator('.props, #panels, #place-right-bottom').getByLabel(name, { exact: true }).first().inputValue();
+  const place = async () => [await placeOf('X'), await placeOf('Y')].join();
+  const added = await place();
+  await drag(host, { x: held.x, y: held.y + 20 }, { x: held.x + 50, y: held.y - 20 });
+  await until(async () => (await place()) !== added, 'a drag does not move the note');
+  const was = await place();
+  await shows('Diagram');
+  await host.locator('#doc .pdg:not(.flow)').waitFor();
+  await note.waitFor();
+  await note.click();
+  same(await place(), was, 'the place of the note in the Diagram');
+  await host.keyboard.press('Delete');
+  await countIs(host, '.nheld .note', 0, 'notes after Delete');
+  await host.getByRole('button', { name: 'Fit', exact: true }).click();
 });
 
 await test('every answer to what happened has a door of its own, and one the values do not explain has a dot', async () => {

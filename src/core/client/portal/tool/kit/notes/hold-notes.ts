@@ -100,7 +100,7 @@ export function useHolding({ item, host, doc, selected, surface = item.id, ...gi
             by: (now, dx, dy) => {
               const note = noteAt(kept, now, element);
               if (note) {
-                const to = { x: note.x + dx / plane().wide, y: note.y + dy };
+                const to = { x: note.x + dx / plane().wide, y: note.y + dy / plane().tall };
                 kept.set(now, withNoteChanged(kept.of(now), id, to));
               }
             },

@@ -5,9 +5,9 @@ import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { DOORS } from '../format/words';
 import { namesIn } from '../../../../../core/platform/fields';
 import type { PathState } from './use-path';
-import { LINES, resizing } from './legend';
+import { FLOW_LINES, LINES, resizing } from './legend';
 
-export const LegendOf = ({ state }: { state: PathState }): VNode => {
+export const LegendOf = ({ state, flowing }: { state: PathState; flowing: boolean }): VNode => {
   const { legend, setLegend } = state;
   if (!legend.open) {
     return (
@@ -41,8 +41,8 @@ export const LegendOf = ({ state }: { state: PathState }): VNode => {
           {ico('minus')}
         </button>
       </header>
-      <div class="pdg-says">
-        {LINES.map(([look, says]) => (
+      <div class={`pdg-says${flowing ? ' flow' : ''}`}>
+        {(flowing ? FLOW_LINES : LINES).map(([look, says]) => (
           <p key={look}>
             <svg class={`pdg-way ${look}`} viewBox="0 0 34 12" aria-hidden="true">
               <path class="pdg-before" d="M1 6h10" />

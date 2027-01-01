@@ -45,24 +45,27 @@ export interface HeldNotes {
   /* the entries of the menu of the canvas: Add Note, where it was opened */
   readonly entries: () => MenuEntry[];
 }
-/** Where the notes of a document are counted from on its plane, how far one x is across it (1 nearly everywhere; on a
-    timeline a stretch of time, which is drawn wider and narrower), and how high the plane is. */
+/** Where the notes of a document are counted from on its plane, how far one x is across it and one y down it (1
+    nearly everywhere; not where a tool draws the same places closer together or further apart), whether an x is no
+    place but a time, as on a timeline, and how high the plane is. */
 export interface NotesPlane {
   readonly origin: Point;
   readonly wide: number;
+  readonly tall: number;
+  readonly timed: boolean;
   readonly high: number;
 }
 /** A plane that was not drawn yet. */
-export const NOWHERE: NotesPlane = { origin: { x: 0, y: 0 }, wide: 1, high: 0 };
+export const NOWHERE: NotesPlane = { origin: { x: 0, y: 0 }, wide: 1, tall: 1, timed: false, high: 0 };
 /** Where a place of a note is on the plane. */
-export const toPlane = ({ origin, wide }: NotesPlane, at: Point): Point => ({
+export const toPlane = ({ origin, wide, tall }: NotesPlane, at: Point): Point => ({
   x: origin.x + at.x * wide,
-  y: origin.y + at.y,
+  y: origin.y + at.y * tall,
 });
 /** What place of a note a point of the plane is. */
-export const fromPlane = ({ origin, wide }: NotesPlane, at: Point): Point => ({
+export const fromPlane = ({ origin, wide, tall }: NotesPlane, at: Point): Point => ({
   x: (at.x - origin.x) / wide,
-  y: at.y - origin.y,
+  y: (at.y - origin.y) / tall,
 });
 
 export const NotesHere = createContext<HeldNotes | null>(null);

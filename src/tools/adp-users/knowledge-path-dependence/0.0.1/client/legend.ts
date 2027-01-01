@@ -10,6 +10,14 @@ export const LINES: ReadonlyArray<readonly [look: string, says: string]> = [
   ['ajar', 'It opens a little'],
   ['shut', 'It stays shut: the gravity is too strong'],
 ];
+/** The same lines as the Visualization draws them. */
+export const FLOW_LINES: typeof LINES = [
+  ['main', 'The main path. The wider its glow, the stronger the gravity'],
+  ['opens', 'A branch that opens, in the color of the main path where it is close to it'],
+  ['ajar', 'A branch that departs far from it, drawn as far as its pull carries it'],
+  ['shut', 'Dotted: where it would have led'],
+  ['untried', 'Pale: nobody tried it'],
+];
 /* the least it can be made */
 const LEAST = { width: 200, height: 110 } as const;
 

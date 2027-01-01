@@ -1,28 +1,15 @@
 /* What the page of a path dependency graph keeps and works out before it is drawn: what every diagram does (useDiagram),
    the legend, and what the values come to. */
-import {
-  type DeepReadonly,
-  type Diagram,
-  type MenuEntry,
-  type Point,
-  useDiagram,
-} from '../../../../../core/client/portal/tool/kit';
+import { type Diagram, type MenuEntry, type Point, useDiagram } from '../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { PathDocument } from '../document';
 import { addPath, addStep, idOfElement, moveBy, placeOf } from '../format/operations';
 import { type Finding, findingsOf } from '../format/findings';
 import { arrange } from '../format/places';
-import { type Worked, worked } from '../format/route';
-import { type Laid, laidOut } from './layout';
+import type { PathDrawn } from './drawn';
 import type { PathShown } from './opened';
 
-/** What is drawn of a graph at this moment. */
-export interface PathDrawn {
-  readonly doc: DeepReadonly<PathDocument>;
-  readonly laid: Laid;
-  readonly result: Worked;
-}
 /** How large the legend is, and whether it is open. */
 export interface Legend {
   readonly open: boolean;
@@ -50,7 +37,8 @@ export function usePathState(shown: PathShown): PathState {
         ? undefined
         : {
             by: (doc, dx, dy) => {
-              moveBy(doc, element, dx, dy);
+              const scale = drawnNow.current?.laid.scale ?? { x: 1, y: 1 };
+              moveBy(doc, element, dx / scale.x, dy / scale.y);
             },
           },
     idOf: idOfElement,
@@ -85,10 +73,3 @@ export function usePathState(shown: PathShown): PathState {
     ],
   };
 }
-
-/** Works out what is drawn of a graph as it is at this moment. */
-export const drawnOf = (doc: DeepReadonly<PathDocument>): PathDrawn => ({
-  doc,
-  laid: laidOut(doc),
-  result: worked(doc),
-});

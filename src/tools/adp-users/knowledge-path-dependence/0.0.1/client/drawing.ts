@@ -6,7 +6,8 @@ import { differs } from '../format/route';
 import { DOORS, VERDICTS } from '../format/words';
 import type { PathGestures } from './handling/gestures';
 import type { PathShown } from './opened';
-import type { PathDrawn, PathState } from './use-path';
+import type { PathDrawn } from './drawn';
+import type { PathState } from './use-path';
 
 export interface Drawing {
   readonly shown: PathShown;

@@ -72,6 +72,7 @@ export type DocMode =
   | 'document'
   | 'ring'
   | 'visualize'
+  | 'visualization'
   | 'tests'
   | 'analysis'
   | 'structure'
