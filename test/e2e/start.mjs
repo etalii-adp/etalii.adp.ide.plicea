@@ -267,6 +267,8 @@ await test('started on a repository that holds no project the projects are liste
     assert(!existsSync(join(own, 'design', '.git')), 'The new project is a repository of its own in the repository.');
     equal(git('status', '--porcelain').trim(), '?? design/', 'what git says changed in the repository');
     await page.locator('#w-branch', { hasText: 'main' }).waitFor();
+    /* as above: the page still loads parts as it needs them */
+    await page.close();
     await program.stop();
 
     /* the one folder below that holds a project is what the program opens from now on */
@@ -275,6 +277,7 @@ await test('started on a repository that holds no project the projects are liste
     const again = await arrive(await another(), errors, program);
     await signIn(again, dana);
     await opened(again, 'Harbour Design');
+    await again.close();
   } finally {
     await program.stop();
   }
