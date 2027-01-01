@@ -263,3 +263,11 @@ examples:
     parts: [ Mind map, Knowledge table, Timeline, Notes ]
     summary: Knowledge · 1 area, 3 items
     branch: main
+  - id: can-we-still-code
+    field: think
+    folder: can-we-still-code
+    about: Nobody chose QWERTY, and nobody left it. Is that how AI holds on to software?
+    icon: trend
+    parts: [ Path dependency graph, Knowledge table, Sources, Notes ]
+    summary: Knowledge · 1 area, 3 items
+    branch: main
