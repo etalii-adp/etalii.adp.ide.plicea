@@ -2,6 +2,7 @@
 import { type Dispatch, type StateUpdater, useEffect, useRef, useState } from 'preact/hooks';
 import { type Deleted, type NotebookShown, landingIn } from '../opened';
 import { type Read, cellKey, readOf } from '../shared';
+import { type TypedSource, useTypedSource } from './typed-source';
 import { useSession } from '../running/run-cells';
 import { type Change, type Item, type ToolHost, idsOf } from '../../../../../../core/client/portal/tool/kit';
 import type { NotebookBox } from '../../document';
@@ -10,7 +11,7 @@ import type { Session } from '../running/running';
 import type { Finding } from '../../format/validate';
 
 /** What the other parts of the page take from here. */
-export interface NotebookState {
+export interface NotebookState extends TypedSource {
   readonly doc: { readonly text: string } | null;
   readonly read: Read | null;
   readonly locked: boolean;
@@ -19,9 +20,6 @@ export interface NotebookState {
   readonly picked: string;
   readonly host: ToolHost;
   readonly item: Item;
-  readonly timer: RefObject<ReturnType<typeof setTimeout> | undefined>;
-  readonly draft: { key: string; text: string } | null;
-  readonly setDraft: Dispatch<StateUpdater<{ key: string; text: string } | null>>;
   readonly pick: (element: string) => void;
   readonly edit: Dispatch<StateUpdater<string | null>>;
   readonly column: RefObject<HTMLDivElement | null>;
@@ -38,10 +36,8 @@ export interface NotebookState {
 /** What the page of a notebook keeps: the cell that is typed in, its draft, and its session. */
 export function useNotebookState(shown: NotebookShown): NotebookState {
   const { host, item, doc, picked, pick, locked, change, up } = shown;
-  /* the cell typed in (edit mode), and what is typed in it that is not written yet */
+  /* the cell typed in (edit mode) */
   const [editing, edit] = useState<string | null>(null);
-  const [draft, setDraft] = useState<{ key: string; text: string } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const deleted = useRef<Deleted[]>([]);
   const chord = useRef({ at: 0, keys: '' });
   const column = useRef<HTMLDivElement>(null);
@@ -77,6 +73,7 @@ export function useNotebookState(shown: NotebookShown): NotebookState {
     };
   }, []);
   const read = doc ? readOf(doc.text) : null;
+  const typed = useTypedSource(read, editing, column);
   const session = useSession(shown, read?.notebook);
   /* what is wrong is listed in the Problems while the notebook shows; picking one there chooses its cell */
   const findings = read?.findings ?? [];
@@ -115,12 +112,6 @@ export function useNotebookState(shown: NotebookShown): NotebookState {
     const element = column.current?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(first)}"]`);
     element?.scrollIntoView({ block: 'nearest' });
   }, [first]);
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current);
-    },
-    [],
-  );
   return {
     doc,
     read,
@@ -130,9 +121,7 @@ export function useNotebookState(shown: NotebookShown): NotebookState {
     picked,
     host,
     item,
-    timer,
-    draft,
-    setDraft,
+    ...typed,
     pick,
     edit,
     column,
