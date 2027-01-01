@@ -433,7 +433,8 @@ const IMAGES = [
     tools: ['knowledge-path-dependence'],
     example: 'Atlas Platform',
     path: ['Documentation', 'How keyboards got their keys'],
-    ready: '#doc .pdg-door',
+    view: 'diagram',
+    ready: '#doc .pdg:not(.flow) .pdg-door',
     act: async page => {
       await page.locator('#doc .pdg-door[title*="→ Dvorak"]').click();
     },

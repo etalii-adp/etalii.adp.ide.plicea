@@ -98,6 +98,15 @@ await test('the example opens as a graph whose main path is the one that was tak
   await expand(host, 'Documentation');
   await row(host, 'How keyboards got their keys').dblclick();
   await named(host, 'Dvorak').waitFor();
+  /* it opens in the last of its ways, the Visualization; the tests after this one are on the Diagram, but for its own */
+  same(
+    (await host.locator('#dm [data-dm]').evaluateAll(all => all.map(one => one.dataset.dm))).join(),
+    'text,diagram,visualization',
+    'the ways it shows',
+  );
+  same(await count(host, '.pdg.flow'), 1, 'graphs shown as a visualization');
+  await host.getByRole('button', { name: 'Diagram', exact: true }).click();
+  await host.locator('#doc .pdg:not(.flow)').waitFor();
   same(await count(host, '.pdg-step'), STEPS, 'steps');
   same(await count(host, '.pdg-door'), WAYS, 'doors');
   same(await count(host, '.pdg-door.main'), 7, 'doors of the main path');
