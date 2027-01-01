@@ -83,7 +83,7 @@ export class GuestBackend extends GuestWire {
   static open(welcomed: Welcomed, port: GuestPort, server: GuestServer): GuestBackend {
     const backend = new GuestBackend(welcomed, port, server);
     backend.project
-      .write(backend.documentId, welcomed.form.pageText(welcomed.identity, welcomed.drawing))
+      .show(backend.documentId, welcomed.form.pageText(welcomed.identity, welcomed.drawing))
       .catch(ignored('backends/guest'));
     return backend;
   }
@@ -145,12 +145,13 @@ export class GuestBackend extends GuestWire {
       const before = this.project.textBefore(this.documentId, nth(documents, 0).baseVersion);
       const from = before === undefined ? undefined : this.welcomed.form.pageDoc(before);
       /* written here as a write for the collaboration, no step of a history: the steps are the host's */
-      const answer = await this.project.write(this.documentId, nth(documents, 0).text ?? '', options);
-      this.port.changed(
-        read.doc,
-        (several && asked.label) || 'Change',
-        from === undefined || 'error' in from ? undefined : from.doc,
-      );
+      const answer = await this.project.write(this.documentId, nth(documents, 0).text ?? '', options, () => {
+        this.port.changed(
+          read.doc,
+          (several && asked.label) || 'Change',
+          from === undefined || 'error' in from ? undefined : from.doc,
+        );
+      });
       return create(
         method.output,
         knownAs<MessageInitShape<O> & object>(several ? { versions: [answer.version] } : answer),
@@ -174,10 +175,7 @@ export class GuestBackend extends GuestWire {
   /* the drawing as the host has it now, with what this guest changed and the host did not carry out yet */
   shown(drawing: Shared): void {
     const text = this.welcomed.form.pageText(this.welcomed.identity, drawing);
-    if (this.project.text(this.documentId) === text) {
-      return;
-    }
-    this.project.write(this.documentId, text).catch(ignored('backends/guest'));
+    this.project.show(this.documentId, text).catch(ignored('backends/guest'));
   }
 
   /* the labels of this guest's own Undo and Redo, as the host says them */
