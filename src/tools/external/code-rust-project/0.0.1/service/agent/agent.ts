@@ -97,6 +97,10 @@ export const agent: AgentForm<Doc> = {
     'A Rust project is the Cargo.toml of a crate: its name, version and edition, its dependencies (to run, to test, to build) and its features. Read it first; change it with set_package_field, take_from_workspace, set_dependency, remove_dependency, set_feature and remove_feature. The solution whose members hold it is changed by the functions of the Rust solution. The file stays as it is written but for what is changed.',
   read: source => source,
   write: doc => doc,
+  unread: doc => {
+    const { read, findings } = readCargoToml(doc);
+    return read ? undefined : findings[0]?.message;
+  },
   describe,
   functions: withMeta(functions, meta),
 };

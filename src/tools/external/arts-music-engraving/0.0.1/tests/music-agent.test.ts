@@ -363,3 +363,31 @@ test('a short band song is written from a new score in seven calls, well within 
   assert.match(doc, /\} \\addlyrics \{ Lights[^}]*\}\n\s*\\new Staff/);
   assert.doesNotMatch(doc, />>\s*\\addlyrics|\|\s*\|/);
 });
+
+test('a field of the header is replaced whole, whatever its value is', () => {
+  const markup = String.raw`\version "2.24.0"
+\header {
+  % \header { title = "No" }
+  title = "Song"
+  copyright = \markup { \column { \line { "a }" \bold { b } } } \override #'(x . 1) { c } }
+  "opus" = -3.5\mm  tagline = ##f
+}
+{ c'4 }
+`;
+  const set = (field: string, value: string) => run(markup, 'set_header', { field, value }).document ?? '';
+  assert.equal(
+    set('copyright', 'Free'),
+    markup.replace(/copyright = .*/, 'copyright = "Free"'),
+    'a markup with groups in groups',
+  );
+  assert.equal(set('copyright', ''), markup.replace(/\n {2}copyright = .*/, ''));
+  assert.equal(set('opus', 'Op. 1'), markup.replace(/"opus" = -3.5\\mm/, 'opus = "Op. 1"'));
+  assert.equal(set('title', 'Air'), markup.replace('title = "Song"', 'title = "Air"'), 'not the one in a comment');
+});
+
+test('a syllable with a figure in it is a syllable, and no length', () => {
+  const sung = run(SCORE, 'set_lyrics', { staff: 1, verse: 1, words: '5 gold rings now' }).document ?? '';
+  assert.match(sung, /\\addlyrics \{ "5" gold rings now \}/);
+  const again = run(sung, 'set_lyrics', { staff: 1, verse: 1, words: '4 call -- ing birds' }).document ?? '';
+  assert.match(again, /\{ "4" call -- ing birds \}/);
+});

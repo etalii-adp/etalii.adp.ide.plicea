@@ -34,6 +34,10 @@ export const agent: AgentForm<Doc> = {
     'A Python project is a pyproject.toml and the folder it is in: its name, version and the versions of Python it runs on, the packages it depends on (to run, by an extra, or by a group as group:dev), and the programs it installs. Read it first; change it with set_project_field, set_dependency, move_dependency, remove_dependency, set_program and remove_program. The solution whose members hold it is changed by the functions of the Python solution. The file stays as it is written but for what is changed.',
   read: source => source,
   write: doc => doc,
+  unread: doc => {
+    const { read, findings } = readPyproject(doc);
+    return read ? undefined : findings[0]?.message;
+  },
   describe,
   functions: withMeta(functions, meta),
 };

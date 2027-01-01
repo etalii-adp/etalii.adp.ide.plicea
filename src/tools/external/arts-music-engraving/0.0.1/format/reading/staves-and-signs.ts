@@ -32,6 +32,15 @@ export function verseText(texts: Texts, lyrics: Lyrics): string {
   return (texts.get(first.from.file) ?? '').slice(first.from.start, last.from.end).replace(/\s+/g, ' ').trim();
 }
 
+/* a verse as it is written: a syllable with a figure in it, as the 5 of "5 gold rings", stands in quotes, since
+   LilyPond reads a figure between lyrics as how long a syllable lasts; so does one that is a sign of its own */
+const lyricsWritten = (words: string): string =>
+  words
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(one => (/\d/.test(one) || ['=', '<<', '>>'].includes(one) ? `"${one}"` : one))
+    .join(' ');
+
 /* The words of a verse of the staff a note is on (etalii.adp spec 120, User Story 4, T043), written as LilyPond's
    lyrics are: syllables apart, -- between the syllables of a word, __ where one is held, _ for a note that has none;
    each is sung to the next note of the voice the verse follows. A verse that is there is written anew where its
@@ -43,8 +52,8 @@ export function setLyrics(texts: Texts, from: string, verse: number, words: stri
   if (!staff) {
     return nothing('on a staff');
   }
-  const said = words.replace(/\s+/g, ' ').trim();
-  if (/[{}\\%#"]/.test(said)) {
+  const said = lyricsWritten(words);
+  if (/[{}\\%#"]/.test(words)) {
     return { refused: 'Lyrics are words here, with -- between syllables, __ and _; no { }, \\, %, # or ".' };
   }
   const verses = staff.lyrics.filter(one => one.syllables.length);

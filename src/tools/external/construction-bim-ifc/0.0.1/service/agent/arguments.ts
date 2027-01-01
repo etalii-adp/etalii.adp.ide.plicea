@@ -133,6 +133,11 @@ export function changed(text: string, label: string, does: (edit: Edit) => unkno
   const ids = typeof made === 'string' ? [made] : Array.isArray(made) ? made.map(one => String(one)) : [];
   const before = new Set(findingsOf(text).map(one => one.message));
   const wrong = findingsOf(document).filter(one => !before.has(one.message));
+  /* an error is a line that is no IFC, as one that leads to something of another kind than it has to */
+  const broken = wrong.filter(one => one.severity === 'error').slice(0, MOST_WRONG);
+  if (broken.length) {
+    throw new Error(`Nothing was changed: the model would be wrong. ${broken.map(one => one.message).join('; ')}.`);
+  }
   const said = ids.length
     ? `Made ${ids.map(id => `${id} (${nameOf(model, model.get(id))})`).join(', ')}.`
     : document === text

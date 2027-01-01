@@ -1,6 +1,7 @@
 /* Edits of the prims of a USD layer: adding, renaming, removing and what is said of them. */
 import { type Span, type UsdLayer, type UsdMeta, type UsdPrim, isPrimName, metaOf } from './read';
 import { parentPath, readUsd } from './read-usd';
+import { UP_AXES } from './schema';
 
 export interface Edited {
   readonly text: string;
@@ -167,6 +168,11 @@ export function removePrims(text: string, paths: readonly string[]): Edited {
   for (const span of spans) {
     now = splice(now, span, '');
   }
+  /* the prim another file shows of this one is no longer there to be shown */
+  const standing = metaOf(layer.metadata, 'defaultPrim')?.value;
+  if (typeof standing === 'string' && paths.includes(`/${standing}`)) {
+    now = setLayerMeta(now, 'defaultPrim', null).text;
+  }
   return { text: now, paths: [] };
 }
 
@@ -263,9 +269,30 @@ export function metaSet(
   }
   return `${text.slice(0, after)} (${nl}${line}${nl}${indent})${text.slice(after)}`;
 }
-/** Sets a piece of metadata of the layer, as upAxis or defaultPrim, or takes it away where the value is null. */
+/* what the stage cannot say of itself, by what it says; nothing for what is not held to anything */
+function stageRefused(layer: UsdLayer, name: string, value: string): string | undefined {
+  switch (name) {
+    case 'metersPerUnit':
+    case 'timeCodesPerSecond':
+      return Number(value) > 0 ? undefined : `${name} is a number above 0, not ${value}.`;
+    case 'upAxis':
+      return UP_AXES.some(axis => value === textSaid(axis)) ? undefined : `upAxis is ${UP_AXES.join(' or ')}.`;
+    case 'defaultPrim':
+      return layer.prims.some(prim => value === textSaid(prim.name))
+        ? undefined
+        : `The scene has no prim ${value} at its top: ${layer.prims.map(prim => prim.name).join(', ') || 'none is there'}.`;
+    default:
+      return undefined;
+  }
+}
+/** Sets a piece of metadata of the layer, as upAxis or defaultPrim, or takes it away where the value is null. What the
+    stage cannot be, as one of 0 meters a unit, is refused. */
 export function setLayerMeta(text: string, name: string, value: string | null): Edited {
   const layer = readable(text);
+  const refused = value === null ? undefined : stageRefused(layer, name, value);
+  if (refused) {
+    throw new Error(refused);
+  }
   const nl = newline(text);
   if (!layer.metaSpan && value !== null) {
     const header = /^#usda[^\n]*/.exec(text);

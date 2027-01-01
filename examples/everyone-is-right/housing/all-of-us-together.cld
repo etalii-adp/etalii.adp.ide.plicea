@@ -21,7 +21,7 @@ links:
 loops:
   - { id: 9fxixyot8c7czrzxgxbo7jeej, name: "Mila waits", type: R, x: 369, y: 308, members: [9pkmujc858k34bgyi32w2p4y3, d8h1etw945bi5ffkhiykuyhkw, 3p0831wkvktczxj6zkognobv6] }
   - { id: 8ubx74f4t8f13hvtssk0nc5c8, name: "Daan builds, and stops", type: B, x: 893, y: 265, members: [9pkmujc858k34bgyi32w2p4y3, 1b4esbfx7uhsaqy0poe4pohp6, 61nxtg26t4uzb45dutx5x23jk] }
-  - { id: 64hf4ho1aofxygwoxzyn6agmk, name: "The land gets dearer", type: B, x: 873, y: 320, members: [9pkmujc858k34bgyi32w2p4y3, 1hv9qu0oh1a19f52ryfc3p05c, 1b4esbfx7uhsaqy0poe4pohp6, 61nxtg26t4uzb45dutx5x23jk] }
+  - { id: 64hf4ho1aofxygwoxzyn6agmk, name: "The land gets dearer", type: R, x: 873, y: 320, members: [9pkmujc858k34bgyi32w2p4y3, 1hv9qu0oh1a19f52ryfc3p05c, 1b4esbfx7uhsaqy0poe4pohp6, 61nxtg26t4uzb45dutx5x23jk] }
 scenarios:
   - { id: 0ygudns919rfu3u9h83vrkq5c, name: "A subsidy", variables: [{ id: 5csyz09jldjxxf8foc072k9yo, added: true, name: Subsidy, x: 1190, y: 560 }], links: [{ from: 5csyz09jldjxxf8foc072k9yo, to: 1b4esbfx7uhsaqy0poe4pohp6, added: true, sign: "+" }, { from: 5csyz09jldjxxf8foc072k9yo, to: 1hv9qu0oh1a19f52ryfc3p05c, added: true, sign: "+" }], values: [{ variable: 5csyz09jldjxxf8foc072k9yo, pressure: 1 }] }
   - { id: 8yljn7lpiz5t82hfjsq5t0lbv, name: "A price cap", variables: [{ id: 2zmeavxo843g6yh278fxmcs6w, added: true, name: "Price cap", x: 560, y: 60 }], links: [{ from: 2zmeavxo843g6yh278fxmcs6w, to: 9pkmujc858k34bgyi32w2p4y3, added: true, sign: "-" }], values: [{ variable: 2zmeavxo843g6yh278fxmcs6w, pressure: 1 }] }

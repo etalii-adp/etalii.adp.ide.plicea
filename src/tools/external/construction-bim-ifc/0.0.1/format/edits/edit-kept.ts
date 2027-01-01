@@ -204,10 +204,10 @@ export abstract class EditKept extends EditShapes {
     if (set === FORMULAS || set === PARAMETERS) {
       throw new Error(`${set} is kept by its own functions: set a measure or a parameter instead.`);
     }
-    setProperty(this.model, this.entity(id), set.trim(), name.trim(), value);
+    setProperty(this.model, this.object(id), set.trim(), name.trim(), value);
   }
   removeProperty(id: string, set: string, name: string): void {
-    if (!removeProperty(this.model, this.entity(id), set, name)) {
+    if (!removeProperty(this.model, this.object(id), set, name)) {
       throw new Error(`There is no property ${name} in a set ${set} of ${id}.`);
     }
   }
@@ -235,7 +235,7 @@ export abstract class EditKept extends EditShapes {
   assignMaterial(ids: readonly string[], material: string | undefined): void {
     const to = material === undefined ? undefined : this.material(material);
     for (const id of ids) {
-      const entity = this.entity(id);
+      const entity = this.object(id);
       for (const relation of this.model.usersOf(id, 'IfcRelAssociatesMaterial')) {
         this.leave(relation, 'RelatedObjects', entity);
       }

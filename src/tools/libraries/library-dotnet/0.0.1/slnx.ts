@@ -16,7 +16,7 @@ import {
   readXml,
 } from '../../library-xml/0.0.1/public';
 import { present } from '../../../../core/platform/present';
-import { emptyTag, withAttribute, withChild, withoutAttribute, withoutElement } from './edit';
+import { emptyTag, tagAround, withAttribute, withChild, withoutAttribute, withoutElement } from './edit';
 
 /** A project of a solution: the path of its project file as the solution names it, with / between folders whatever
     the file writes, its solution folder ("" for the top), and what else it says of it. */
@@ -260,7 +260,7 @@ export function addProject(text: string, path: string, folder = ''): string {
   return withChild(
     text,
     present(solution.document.root, 'solution.document.root'),
-    `<Folder Name="${name}">\n  ${markup}\n</Folder>`,
+    tagAround('Folder', { Name: name }, markup),
   );
 }
 

@@ -70,8 +70,8 @@ export abstract class ValueReader extends LyricsReader {
   protected withBlock(block: Tree, file: string): ContextWith {
     const given: ContextWith = {};
     const cursor = new Cursor(kids(block).slice(1, -1), file);
-    while (!cursor.done) {
-      const node = present(cursor.next(), 'cursor.next()');
+    for (const node of cursor.rounds()) {
+      cursor.next();
       if (isToken(node, 'WORD') && isToken(cursor.peek(), 'SIGN', '=')) {
         cursor.next();
         const value = this.value(cursor);
@@ -156,9 +156,10 @@ export abstract class ValueReader extends LyricsReader {
   /* the music of a sequence, with what between its expressions is read past and what is wrong said */
   sequence(cursor: Cursor): Music[] {
     const items: Music[] = [];
-    while (!cursor.done) {
-      const node = present(cursor.peek(), 'cursor.peek()');
-      const before = cursor.index;
+    const unread = (node: Node) => {
+      this.problem(`"${isToken(node) ? node.value : node.data}" is not read here.`, fromOf(node, cursor.file));
+    };
+    for (const node of cursor.rounds(unread)) {
       /* a bar check and a mark of a note's length written alone */
       if (isToken(node, 'SIGN', '|')) {
         cursor.next();
@@ -200,11 +201,6 @@ export abstract class ValueReader extends LyricsReader {
       const music = this.music(cursor);
       if (music) {
         items.push(music);
-      }
-      if (cursor.index === before) {
-        cursor.next();
-        const value = isToken(node) ? node.value : node.data;
-        this.problem(`"${value}" is not read here.`, fromOf(node, cursor.file));
       }
     }
     return items;
