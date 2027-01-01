@@ -43,7 +43,7 @@ const MADE = 'plicea:';
 /* Plicea's own sources as texts (scripts/plicea-sources.mjs): no set of tools, and what the Tool builder's worker reads */
 const SOURCES = 'plicea:sources';
 export const GIVES_TOOLS =
-  /^src\/core\/(service\/workspace\/tools|client\/worker|client\/portal|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools\/tools-packaged\.ts$|^src\/core\/client\/portal\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
+  /^src\/core\/(service\/workspace\/tools|service\/workspace\/checks\/worker|client\/worker|client\/portal|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools\/tools-packaged\.ts$|^src\/core\/client\/portal\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* whether the statement an import is in takes types alone */
 const typesOnly = (text, at) => {
   const before = '\n' + text.slice(0, at);

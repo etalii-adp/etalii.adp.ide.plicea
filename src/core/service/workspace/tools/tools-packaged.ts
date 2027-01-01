@@ -5,11 +5,11 @@
    with the services of the storage contract the tools answer. tools-given.ts gives the bundled sets, which the unit
    tests run with. */
 import '../../catalogue/icons-given';
-import { provideTools, type GivenTools } from '../../../loader/set';
+import { provideTools, type CheckingApart, type GivenTools } from '../../../loader/set';
 import { MODULES } from 'plicea:lent/service';
 import { MODULES as SERVING } from 'plicea:lent/serve';
 import { givenHere, lendModules } from '../../../loader/loaded';
-import { setWithLoaded, type Statements } from '../../../loader/tool-sets';
+import { codeOf, setWithLoaded, type Statements } from '../../../loader/tool-sets';
 import { loadedOfSent, type ToolSent } from '../../../loader/sent';
 import { packagedSet, type PackageModule } from '../../../loader/packaged';
 import { provideStores } from '../store-host';
@@ -25,7 +25,7 @@ export { PACKAGES } from '../../../loader/packaged';
 export async function packagedTools(
   module: PackageModule,
   place: ToolPlace,
-  forGuest = false,
+  { forGuest = false, checking }: { readonly forGuest?: boolean; readonly checking?: CheckingApart } = {},
 ): Promise<{ tools: GivenTools; statements: Statements }> {
   const { sets, statements, readers, serves } = await packagedSet<StoreHost>(module, {
     serving: true,
@@ -34,7 +34,7 @@ export async function packagedTools(
       log.error('tools', words);
     },
   });
-  const tools = givenHere({ ...sets, readers }, statements, place, forGuest);
+  const tools = { ...givenHere({ ...sets, readers }, statements, place, forGuest), ...(checking ? { checking } : {}) };
   provideTools(tools);
   provideStores(serves);
   return { tools, statements };
@@ -45,7 +45,8 @@ export async function withSent(
   { tools, statements }: { tools: GivenTools; statements: Statements },
   sent: readonly ToolSent[],
 ): Promise<void> {
-  provideTools({ ...tools, user: setWithLoaded(tools.user, statements, await loadedOfSent(sent)) });
+  const loaded = await loadedOfSent(sent);
+  provideTools({ ...tools, loaded: codeOf(loaded), user: setWithLoaded(tools.user, statements, loaded) });
 }
 
 /* what the service side of a package and the services of the storage it answers ask of Plicea's own

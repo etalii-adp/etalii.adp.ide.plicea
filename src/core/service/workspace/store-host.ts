@@ -40,10 +40,11 @@ function itemsFormOf(opened: Opened, node: Node): ItemsForm<unknown> | undefined
 function linksHost(workspace: Workspace): StoreLinks {
   const node = (link: StoreNode): Node => link as Node;
   return {
+    /* a document its tool cannot read, or whose check was stopped, is not read for its items either */
     holders: opened =>
       own(opened)
         .disk.all()
-        .filter(one => itemsFormOf(own(opened), one)),
+        .filter(one => !one.wrong && itemsFormOf(own(opened), one)),
     elements: opened =>
       own(opened)
         .disk.all()

@@ -71,7 +71,7 @@ const SMALL = new Set(
 export function exampleAgent(words: AgentWords): AgentPart {
   return (workspace: Workspace): Answerer => {
     const itemsOf = async (project: Opened): Promise<Item[]> => {
-      await project.disk.whole();
+      await project.disk.levelsRead();
       return project.disk.items(project.disk.all());
     };
 

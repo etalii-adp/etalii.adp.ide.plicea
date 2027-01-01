@@ -205,7 +205,7 @@ export async function firstWindow(workspace: Workspace, accountId: string): Prom
     connection: { account: account.id },
   });
   const { disk } = await workspace.opened.of(call, projectId);
-  await disk.whole();
+  await disk.levelsRead();
   const ids = new Map<string, string>();
   for (const item of await disk.items(disk.all())) {
     if (item.name && item.id && !ids.has(item.name)) {

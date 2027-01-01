@@ -1,13 +1,6 @@
 /* What a check of an element reads of the files beside it (etalii.adp spec 120), and which elements read which. */
+import type { BesideReader } from '../checks/check-job';
 import * as text from '../files/text';
-
-/** The files beside an element, by their paths from the folder the element's file is in: as text (beside) or as their
-    bytes (besideBytes), or undefined where one is not there, is no text where text is asked for, or would lie outside
-    the project. */
-export interface BesideReader {
-  beside: (path: string) => Promise<string | undefined>;
-  besideBytes: (path: string) => Promise<Uint8Array | undefined>;
-}
 
 /* a path from a folder of the project as one from its root; undefined where it leads out of it, or is the root itself */
 function resolved(folder: string, relative: string): string | undefined {

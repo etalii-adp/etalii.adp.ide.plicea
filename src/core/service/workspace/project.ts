@@ -27,6 +27,12 @@ import { takenBy } from '../../disk/project';
 import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
 import '../catalogue/entry-keys';
 import { ProjectReading } from './project/project-reading';
+import { checksApart } from './checks/ask-check';
+import { heldFor } from './project/file-checks';
+import { ignored } from '../../log';
+
+/* how long the page that opens a project waits for the checks of its files */
+const SHOWN_MS = 300;
 
 /* whether what a link shows is not what it leads to now: one that reads the same commit is read anew all the same where
    the repository has other branches now */
@@ -112,6 +118,7 @@ export class DiskProject extends ProjectReading {
     }
     return (this.scanned ??= this.levelsRead()
       .then(() => this.deepFiles(this.root))
+      .then(() => this.checks.settled())
       .then(() => {
         this.known = this.wrong();
       }));
@@ -123,6 +130,17 @@ export class DiskProject extends ProjectReading {
     await this.levelsRead();
     if (!this.large()) {
       await this.whole();
+    }
+  }
+  /* What the page that opens it waits for: as `ready`, but where the files are checked beside the service for no longer
+     than a moment. What is wrong in those that were not checked by then is told once they were. */
+  async shown(): Promise<void> {
+    const ready = this.ready();
+    if (!checksApart()) {
+      return ready;
+    }
+    if (await heldFor(ready, SHOWN_MS)) {
+      ready.then(() => this.toldLater?.()).catch(ignored('workspace/project'));
     }
   }
   /* ---- what is read ---------------------------------------------------------------------------------------------- */
@@ -250,6 +268,7 @@ export class DiskProject extends ProjectReading {
       } else if (this.levelsOnce) {
         this.lacked();
       }
+      await this.checks.settled();
       const wrong = this.wrong();
       differences.errors = wrong !== this.known;
       this.known = wrong;

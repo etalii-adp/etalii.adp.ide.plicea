@@ -159,8 +159,8 @@ export function serveProjectMaking(
       kept.lastOpenedId = listed.id;
       await keep(account, kept);
     }
-    /* the errors that are known when it opens: all of them, unless the project is large */
-    await opened.disk.ready();
+    /* the errors that are known when it opens: all of them, unless the project is large or a check takes long */
+    await opened.disk.shown();
     return {
       project: { ...(await projectOf(listed, await placeOf(account))), errors: opened.disk.errors().length },
     };

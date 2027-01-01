@@ -196,7 +196,7 @@ export function serveStatus(workspace: Workspace): void {
       const project = await opened(request, call);
       const { disk, revisions } = project;
       /* of a large project this is what its levels say; what its files say follows when they were looked at */
-      await disk.ready();
+      await disk.shown();
       project.checks.want();
       /* Which files are in conflict is git's to say, which takes a second or more where the project was just opened: a
          page that opens it is told what else is wrong, and of the conflicts, where there are any, once git said so. */

@@ -14,7 +14,7 @@ export const toolsGiven = packagedTools(
   path => repeated(() => import(/* @vite-ignore */ new URL(`../${PACKAGES}/${path}`, self.location.href).href)),
   'web',
   /* the worker of a guest's page, which names its person (src/core/client/worker/main.ts) */
-  given.get('start') === 'nothing' && given.has('person'),
+  { forGuest: given.get('start') === 'nothing' && given.has('person'), checking: { worker: 'checks.js' } },
 );
 
 /* Takes in the tools of the host of a collaboration that its guest agreed to run (client/collaborate/tools-sent.ts), in

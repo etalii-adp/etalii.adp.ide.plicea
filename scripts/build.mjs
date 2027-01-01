@@ -258,15 +258,12 @@ const result = await build({
 /* The worker of the online version on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
    of Node answered by src/core/client/worker/shims/. A page starts it by its address and imports nothing of it. */
 const shims = `${src}/worker/shims`;
-const worker = await build({
-  ...shared,
-  entryPoints: [`${src}/worker/main.ts`],
-  format: 'esm',
+/* how code that asks Node's modules is made to run in a worker of a browser */
+const inWorker = {
   platform: 'browser',
   /* a worker has no document: a package that has code of its own for one is taken as that (micromark's names of characters) */
   conditions: ['worker', 'module'],
   inject: [`${shims}/process.ts`],
-  define: versioned,
   alias: {
     'node:path': `./${shims}/path.ts`,
     'node:fs/promises': `./${shims}/fs-promises.ts`,
@@ -278,6 +275,13 @@ const worker = await build({
     'node:net': `./${shims}/net.ts`,
     'node:http': `./${shims}/http.ts`,
   },
+};
+const worker = await build({
+  ...shared,
+  entryPoints: [`${src}/worker/main.ts`],
+  format: 'esm',
+  ...inWorker,
+  define: versioned,
 });
 
 /* What the published online version carries of the examples: nothing (FR-002). The backends that start from them are left
@@ -491,12 +495,32 @@ const { tools: packaged } = await writeToolIndex(process.cwd(), PACKAGES, {
   metafiles: packagedMetafiles,
 });
 console.log(`The tools as packages: ${packaged.length} in ${PACKAGES}`);
+/* The worker that checks the files of projects beside the service (src/core/service/workspace/checks/worker/check-worker.ts), beside the
+   packages it loads: as one script for a page, which starts it by its address, with Node's modules replaced as the online
+   version's worker has them, and as one for the program, which runs its text in a thread. Neither is a module. */
+const checksOf = (name, options) =>
+  build({
+    ...shared,
+    entryPoints: ['src/core/service/workspace/checks/worker/check-worker.ts'],
+    outbase: undefined,
+    outdir: undefined,
+    outfile: `${PACKAGES}/${name}`,
+    define: versioned,
+    ...options,
+  });
+const checks = [
+  await checksOf('checks.js', { ...inWorker, format: 'iife' }),
+  await checksOf('checks-program.js', { format: 'cjs', platform: 'node', sourcemap: false }),
+];
 
 /* The open-source software Plicea is made of, as the page docs/open-source/ lists it (open-source.mjs): the packages that
    what is delivered has code of, of the pages that are kept, the worker, the program and the packages of its tools */
 const lists = await openSource([
   ...new Set([
-    ...bundledFolders([boot.metafile, result.metafile, worker.metafile, programAlone.metafile], existsSync),
+    ...bundledFolders(
+      [boot, result, worker, programAlone, ...checks].map(one => one.metafile),
+      existsSync,
+    ),
     /* a package is written beside the others before it is moved to its place, so its outputs are all kept */
     ...bundledFolders(packagedMetafiles),
   ]),

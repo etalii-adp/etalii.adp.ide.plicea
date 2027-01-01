@@ -9,6 +9,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import type { Socket } from '../core/service/backends/wire/socket';
 import { ON_THIS_COMPUTER, type Deployment } from '../core/service/workspace/deployment';
 import { asked } from '../core/service/calls/activity';
+import { PACKAGES } from '../core/loader/packaged';
 import { present } from '../core/platform/present';
 
 /* a file of the built pages: what it is, and its bytes; status where it is answered as something other than found, as
@@ -91,9 +92,9 @@ const HEADERS = {
   'Cache-Control': 'no-store',
 };
 
-/* The shared view of a collaboration and the worker of its page: a tool that a guest agreed to run is run from its text,
+/* The shared view of a collaboration, the worker of its page and the one that checks files for it: a tool that a guest agreed to run is run from its text,
    which the host sent (src/core/loader/sent.ts), at an address of the browser's own (blob:). No other page may. */
-const GUEST = ['collaborate/index.html', 'worker/main.js'];
+const GUEST = ['collaborate/index.html', 'worker/main.js', `${PACKAGES}/checks.js`];
 export const GUEST_POLICY = CONTENT_SECURITY_POLICY.replace("script-src 'self'", "script-src 'self' blob:");
 
 const hostsOf = (port: number): string[] => NAMES.map(name => `${name}:${port}`);
