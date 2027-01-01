@@ -150,6 +150,9 @@ await test('a diagram of steps is drawn, joined, moved and renamed', async given
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 6 });
   await page.mouse.up();
   await kept(PIPELINE, held => held.edges.at(-1).join() === `0,${added}`, 'the arrow that was drawn');
+  /* the file has the arrow a moment before the page draws it and selects it, and a step that is clicked in between would
+     not stay selected */
+  await page.locator('.pg-head b', { hasText: '→ Count the rows' }).waitFor();
   await shot(page, 'flow-changed');
   await steps.nth(added).click();
   await page.keyboard.press('Delete');
