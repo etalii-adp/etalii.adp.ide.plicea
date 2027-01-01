@@ -27,6 +27,7 @@ export {
   WHY_LATE,
   NEW_YEAR,
   STILL_CODE,
+  STILL_MEAT,
   everyPart,
   examples,
   FIELD_SERVICE,

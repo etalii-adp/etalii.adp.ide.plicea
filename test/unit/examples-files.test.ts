@@ -53,6 +53,7 @@ import {
   WHY_LATE,
   NEW_YEAR,
   STILL_CODE,
+  STILL_MEAT,
   typeOf,
   under,
 } from '../support/examples';
@@ -104,6 +105,7 @@ test('every example is a project that reads without an error, with the files a r
       WHY_LATE,
       NEW_YEAR,
       STILL_CODE,
+      STILL_MEAT,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

@@ -21,6 +21,7 @@ import {
   WHY_LATE,
   NEW_YEAR,
   STILL_CODE,
+  STILL_MEAT,
   everyPart,
   examples,
   FIELD_SERVICE,
@@ -92,6 +93,7 @@ test('the examples hold their forty-four knowledge tables, each an element of it
     [WHY_LATE, 'railway-2026/still-open.adp', 'Still open'],
     [NEW_YEAR, 'around-the-world/every-new-year.adp', 'Every new year'],
     [STILL_CODE, 'the-paths-we-took/what-we-know.adp', 'What we know, and from where'],
+    [STILL_MEAT, 'on-the-plate/what-we-know.adp', 'What we know, and from where'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)
