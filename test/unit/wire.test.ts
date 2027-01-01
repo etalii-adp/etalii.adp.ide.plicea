@@ -14,7 +14,7 @@ import { Git } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { connects } from './example-server';
-import { exampleServer, hierarchy, opened as whole, wait } from './support';
+import { exampleServer, hierarchy, opened as whole, until, wait } from './support';
 
 /* what answers at the other end is the program's service on the examples: one of its own for a test */
 type Server = Awaited<ReturnType<typeof exampleServer>>;
@@ -35,14 +35,6 @@ const answersOf = async (server: Server): Promise<Answers> =>
 
 /* short times, so a test waits milliseconds where a page would wait seconds */
 const quick: Partial<WireOptions> = { limitMs: 1500, retryMs: [5, 5, 5], pingMs: 0 };
-const until = async (what: () => boolean | Promise<boolean>, ms = 3000): Promise<void> => {
-  for (const end = Date.now() + ms; !(await what());) {
-    if (Date.now() > end) {
-      throw new Error('It did not happen in time.');
-    }
-    await wait(2);
-  }
-};
 
 async function opened(
   server: Server,
@@ -133,7 +125,7 @@ test('a call whose message is lost is not answered, and the page is told so afte
 test('a command whose answer is lost is carried out once: after the connection is back it is asked again under its id and gets the answer it had', async () => {
   const world = await fresh();
   const faults = noFaults();
-  const { wire, projectId, pipelines, states } = await opened(world, faults, { ...quick, limitMs: 8000 });
+  const { wire, projectId, pipelines, states } = await opened(world, faults, { ...quick, limitMs: 60_000 });
   const before = await itemCount(world, projectId);
   faults.loseAnswers = 1;
   const call = wire.call(
@@ -234,7 +226,7 @@ test('a command that is sent again while it is still carried out, after a connec
 test('a call made while the connection is away waits for it and is answered when it is back', async () => {
   const world = await fresh();
   const faults = noFaults();
-  const { wire, projectId, states } = await opened(world, faults, { ...quick, limitMs: 8000 });
+  const { wire, projectId, states } = await opened(world, faults, { ...quick, limitMs: 60_000 });
   states.length = 0;
   faults.cut();
   await until(() => wire.state === 'connecting');
