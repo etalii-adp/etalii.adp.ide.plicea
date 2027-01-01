@@ -101,7 +101,7 @@ test('a check that does not end is stopped with its worker, and the next is done
   });
 });
 
-test('a check that takes long holds up the others for a moment, and no more than three go on at once', async () => {
+test('a check that takes long holds up the others for a moment, the last that is asked goes first, and no more than three go on at once', async () => {
   mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   try {
     const lanes = new CheckLanes();
@@ -112,7 +112,7 @@ test('a check that takes long holds up the others for a moment, and no more than
         begun.push(`${name} in ${lane}`);
         return new Promise(done => ends.set(name, done));
       });
-    const all = ['one', 'two', 'three', 'four'].map(check);
+    const all = ['one', 'four', 'three', 'two'].map(check);
     assert.deepEqual(begun, ['one in 0']);
     mock.timers.tick(499);
     assert.equal(begun.length, 1);
@@ -167,6 +167,34 @@ test('what waits for the checks goes on without one that takes long, and is told
   } finally {
     mock.timers.reset();
   }
+});
+
+test('a change waits for the checks it begins, and not for those that are still going on since the project was opened', async () => {
+  const checks = new FileChecks(
+    standIn({ kindOfType: () => KIND, kindNamed: () => KIND, checkedLater: () => undefined }),
+  );
+  const ends = new Map<string, (fault: undefined) => void>();
+  Object.assign(checks.findings, { check: (path: string) => new Promise(done => ends.set(path, done)) });
+  const read = standIn<Parameters<FileChecks['checkDocument']>[1]>({
+    identity: { kind: 'adp/test-note@0.0.1', id: 'a' },
+    document: {},
+  });
+  const over: string[] = [];
+  checks.checkDocument('old.adp', read, () => undefined);
+  const settled = checks.fromHere();
+  checks.checkDocument('new.adp', read, () => undefined);
+  const all = [
+    settled().then(() => over.push('begun')),
+    checks.settledOf('new.adp').then(() => over.push('of the file')),
+    checks.settled().then(() => over.push('all')),
+  ];
+  await turns();
+  assert.deepEqual(over, []);
+  present(ends.get('new.adp'), 'new.adp')(undefined);
+  await turns();
+  assert.deepEqual(over.toSorted(), ['begun', 'of the file']);
+  present(ends.get('old.adp'), 'old.adp')(undefined);
+  await Promise.all(all);
 });
 
 test('where no worker starts, files are checked in the thread of the service', async () => {

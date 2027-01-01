@@ -165,7 +165,7 @@ export function serveSolution(workspace: Workspace): void {
     async (request: Request, call: Call): Promise<Answer> => {
       const project = await opened(request, call);
       return inTurn(project, async () => {
-        await project.disk.ready();
+        await project.disk.changeable();
         const worked = await work(project.disk, request);
         if (!worked) {
           return unchanged;
@@ -198,7 +198,7 @@ export function serveSolution(workspace: Workspace): void {
   server.on(Solution.method.rename, async (request, call) => {
     const project = await opened(request, call);
     return inTurn(project, async () => {
-      await project.disk.ready();
+      await project.disk.changeable();
       const node = await nodeOf(project.disk, request.itemId);
       const worked = await rename(project.disk, node, request.name, request.first);
       if (!worked) {
@@ -300,7 +300,7 @@ export function serveSolution(workspace: Workspace): void {
     const project = await opened(request, call);
     return inTurn(project, async () => {
       const { disk } = project;
-      await disk.ready();
+      await disk.changeable();
       const node = await nodeOf(disk, request.itemId);
       const { before, after, ref, paths } = await disk.update(node);
       if (paths.length) {

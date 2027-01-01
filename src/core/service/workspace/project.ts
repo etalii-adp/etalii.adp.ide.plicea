@@ -132,6 +132,21 @@ export class DiskProject extends ProjectReading {
       await this.whole();
     }
   }
+  /* What a change waits for before it is made: the levels, and, of the file that is written, what is wrong with that
+     file. Where the files are checked beside the service the others are not waited for, of which there may be many. */
+  async changeable(path?: string): Promise<void> {
+    if (!checksApart()) {
+      return this.ready();
+    }
+    await this.levelsRead();
+    const node = path === undefined ? undefined : this.checks.writtenAt(path);
+    if (node && path !== undefined) {
+      if (node.seen === undefined) {
+        await this.alone(() => this.checks.check(node));
+      }
+      await this.checks.settledOf(path);
+    }
+  }
   /* What the page that opens it waits for: as `ready`, but where the files are checked beside the service for no longer
      than a moment. What is wrong in those that were not checked by then is told once they were. */
   async shown(): Promise<void> {
@@ -255,6 +270,7 @@ export class DiskProject extends ProjectReading {
     return this.alone(async () => {
       const again = new Refresh(this.refreshed(), paths);
       const { differences } = again;
+      const settled = this.checks.fromHere();
       if (again.empty()) {
         return differences;
       }
@@ -268,7 +284,7 @@ export class DiskProject extends ProjectReading {
       } else if (this.levelsOnce) {
         this.lacked();
       }
-      await this.checks.settled();
+      await settled();
       const wrong = this.wrong();
       differences.errors = wrong !== this.known;
       this.known = wrong;

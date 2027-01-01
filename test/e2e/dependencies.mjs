@@ -86,7 +86,17 @@ await test('the dependencies show by the choices and the level, and a card that 
     await page.mouse.down();
     await page.mouse.move(box.x + 20, box.y + 90, { steps: 6 });
     await page.mouse.up();
+    /* moved on at once, before the file that the first move is written to was read again: both moves count */
+    await page.mouse.down();
+    await page.mouse.move(box.x + 60, box.y + 90, { steps: 2 });
+    await page.mouse.up();
+    const aside = async () => Math.round((await card(page, 'CommandRunner').boundingBox()).x - box.x);
+    const left = () => card(page, 'CommandRunner').evaluate(one => one.offsetLeft);
+    for (let tries = 0; tries < 80 && (await placesOnDisk(clone))[0].x !== (await left()); tries++) {
+      await new Promise(settled => setTimeout(settled, 100));
+    }
     const places = await placesOnDisk(clone);
+    equal([await aside(), places[0].x], [40, await left()], 'how far aside the card is, and where the file has it');
     equal(
       places.map(one => [one.level, one.card.includes('CommandRunner')]),
       [['both', true]],

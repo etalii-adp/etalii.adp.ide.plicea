@@ -35,7 +35,7 @@ export async function saving(
   binary = false,
 ): Promise<{ version: string; step?: Step }> {
   const { disk } = opened;
-  await disk.ready();
+  await disk.changeable(path);
   const linked = disk.linkAt(path);
   if (linked) {
     throw fromLink(linked);

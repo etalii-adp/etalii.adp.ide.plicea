@@ -213,7 +213,7 @@ export function serveContent(workspace: Workspace): void {
       throw new Refused('invalid', `${request.name} is larger than 100 MB, and is not added.`);
     }
     return inTurn(project, async () => {
-      await project.disk.ready();
+      await project.disk.changeable();
       const others = await project.disk.names(folder);
       const name = freeName(request.name.trim(), others);
       const why = refusedIn(name, others);

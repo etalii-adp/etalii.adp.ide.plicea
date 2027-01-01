@@ -67,6 +67,7 @@ export async function heldFor(checking: Promise<unknown>, heldMs = HELD_MS): Pro
 
 /* a check that is done beside the reading of the project, and whether what waited for it went on without it */
 interface BesideReading {
+  readonly path: string;
   letGo: boolean;
   ends: Promise<void>;
 }
@@ -161,7 +162,7 @@ export class FileChecks {
     const mine = Symbol(path);
     this.latest.set(path, mine);
     const still = (): boolean => this.latest.get(path) === mine;
-    const one: BesideReading = { letGo: false, ends: Promise.resolve() };
+    const one: BesideReading = { path, letGo: false, ends: Promise.resolve() };
     one.ends = run(still)
       .catch(ignored('workspace/file-checks'))
       .finally(() => {
@@ -226,21 +227,35 @@ export class FileChecks {
   }
   /* Done once every file is checked, or once none of the checks that go on ended for a moment, as where one takes long:
      what such a one comes to is told once it ended. */
-  async settled(): Promise<void> {
-    if (!(await this.fewerThan(1))) {
-      for (const one of this.checking) {
+  settled(): Promise<void> {
+    return this.ended(() => [...this.checking]);
+  }
+  /* As `settled`, but only of the checks that are begun from here on: whoever changes a file waits for what is found in
+     that file, and not for the files of the project that are still to be checked since it was opened. Answers what
+     waits for them. */
+  fromHere(): () => Promise<void> {
+    const before = new Set(this.checking);
+    return () => this.ended(() => [...this.checking].filter(one => !before.has(one)));
+  }
+  /* as `settled`, but only of the check of one file */
+  settledOf(path: string): Promise<void> {
+    return this.ended(() => [...this.checking].filter(one => one.path === path));
+  }
+  private async ended(going: () => BesideReading[]): Promise<void> {
+    if (!(await this.fewerThan(1, going))) {
+      for (const one of going()) {
         one.letGo = true;
       }
     }
   }
   /* Done once few enough files wait for their check that the next ones are read: the text of each is held until then. */
   async room(): Promise<void> {
-    await this.fewerThan(HELD_MOST);
+    await this.fewerThan(HELD_MOST, () => [...this.checking]);
   }
   /* waits until fewer checks than a number go on, and answers whether they do: no where none ended for a moment */
-  private async fewerThan(most: number): Promise<boolean> {
-    while (this.checking.size >= most) {
-      if (await heldFor(Promise.race([...this.checking].map(one => one.ends)))) {
+  private async fewerThan(most: number, going: () => BesideReading[]): Promise<boolean> {
+    for (let on = going(); on.length >= most; on = going()) {
+      if (await heldFor(Promise.race(on.map(one => one.ends)))) {
         return false;
       }
     }

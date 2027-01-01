@@ -1,6 +1,7 @@
 /* Who checks next (ask-check.ts): the checks are done one after the other in one worker, and only where one takes long do
    those that wait for it go on in another, so that a check that never ends holds up no other for longer than a moment,
-   and no more workers run than there is need of. */
+   and no more workers run than there is need of. What was asked last is done first: the file that somebody changes now is
+   checked before the many that are still to be checked since the project was opened. */
 
 /* how long those that wait do so before they go on beside the ones that run */
 const PATIENCE_MS = 500;
@@ -52,7 +53,7 @@ export class CheckLanes {
       }, left);
       return;
     }
-    this.waiting.shift()?.begin(lane);
+    this.waiting.pop()?.begin(lane);
     this.next();
   }
 }

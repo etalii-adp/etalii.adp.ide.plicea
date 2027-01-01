@@ -173,7 +173,6 @@ export function useDependenciesView(
       const spot = laid.frames.find(one => one.id === unit) ?? laid.cards.get(unit);
       drag(event, (dx, dy) => {
         if (spot) {
-          const places = document.places.filter(one => one.card !== unit || !placedIn(one, look.level, only));
           const to = {
             level: look.level,
             card: unit,
@@ -181,7 +180,10 @@ export function useDependenciesView(
             y: Math.round(spot.y + dy),
             ...(only ? { used: only } : {}),
           };
-          void save({ ...document, places: [...places, to] });
+          void save(doc => ({
+            ...doc,
+            places: [...doc.places.filter(one => one.card !== unit || !placedIn(one, look.level, only)), to],
+          }));
         }
       });
     };
@@ -219,7 +221,7 @@ export function useDependenciesView(
           label: 'Arrange Automatically',
           icon: 'flow',
           action: () =>
-            void save({ ...document, places: document.places.filter(one => !placedIn(one, look.level, only)) }),
+            void save(doc => ({ ...doc, places: doc.places.filter(one => !placedIn(one, look.level, only)) })),
         },
       ...(card ? [] : own.held.entries()),
       '-',

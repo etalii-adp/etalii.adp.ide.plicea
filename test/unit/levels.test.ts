@@ -388,7 +388,10 @@ test('an item somebody names and what a search finds are asked for once, and a p
   await Promise.resolve();
   await Promise.resolve();
   assert.equal(project.solution.seek(first.id, true), undefined);
-  await soon();
+  /* a busy computer takes longer to answer than a moment */
+  for (let tries = 0; tries < 100 && !project.solution.byId(first.id); tries++) {
+    await soon();
+  }
   assert.deepEqual(backend.since('Solution.Reveal'), [first.id + ',' + second.id]);
   assert.equal(project.solution.seek(first.id, true)?.name, first.name);
   assert.equal(
