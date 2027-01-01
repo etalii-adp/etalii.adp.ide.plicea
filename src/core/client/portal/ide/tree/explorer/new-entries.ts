@@ -10,7 +10,8 @@ import { act, openedProject } from '../../storage';
 import { update } from '../../state';
 import { openDoc } from '../../open';
 import { rename } from '../explorer';
-import { KINDS, acceptsOf, notHereWhy } from '../../kinds';
+import { KINDS, acceptsOf, notHereWhy, switchedOff } from '../../kinds';
+import { acceptAlso, choosable } from '../../dialogs/accepts';
 import { foundByOf, toolOf as folderOf } from '../../dialogs/layered/tool-rows';
 import { groupOf, TOOL_GROUPS, toolFound } from '../../../settings/tool-words';
 import { SYSTEM_TYPES } from '../../../../../loader/system';
@@ -19,8 +20,12 @@ import { present } from '../../../../../platform/present';
 import { isWholeName } from './adopt-entries';
 import { SearchNew } from './search-new.tsx';
 
-/* adds an item of a kind under a parent, opens it and starts naming it */
+/* adds an item of a kind under a parent, opens it and starts naming it; a parent that does not accept the kind yet
+   accepts it from then on */
 async function add(parent: Item, kind: KindName): Promise<void> {
+  if (!acceptsOf(parent).includes(kind) && !(await acceptAlso(parent, kind))) {
+    return;
+  }
   const made = await act(openedProject().solution.add(parent, kind));
   if (!made) {
     return;
@@ -103,14 +108,24 @@ export function besideRow(item: Item): [x: number, y: number] {
   return rect ? [rect.left + 40, rect.bottom] : [200, 200];
 }
 
-/* Shows the kinds a level takes at a place on the page, with a field that finds them; the one that is chosen is added.
-   Enter in the field adds the first that can be. */
+/* what Search lists the tools under that a level does not accept yet: choosing one has the level accept it */
+const NOT_YET = 'Added to Accepted Tools when chosen';
+/* the kinds a level does not take and could, by their labels: every one a person may choose for it whose tool is on */
+function notYetIn(level: Item): readonly KindInfo[] {
+  const taken = new Set(acceptsOf(level));
+  return choosable()
+    .filter(kind => !taken.has(kind.name) && !switchedOff(kind.name))
+    .sort((one, other) => one.label.localeCompare(other.label));
+}
+
+/* Shows the kinds of item there are at a place on the page, with a field that finds them: those the level takes first,
+   in their groups, and after them those it does not take yet. The one that is chosen is added. Enter in the field adds the first that can be. */
 function searchNew(level: Item, atX: number, atY: number): void {
   let query = '';
   const shown = (): Array<[string, KindInfo[]]> => {
     const { system, groups } = offeredBy(level);
     const isFound = (kind: KindInfo): boolean => !query || toolFound(query, rowOf(kind));
-    return [{ name: 'Containers and files', kinds: system }, ...groups]
+    return [{ name: 'Containers and files', kinds: system }, ...groups, { name: NOT_YET, kinds: notYetIn(level) }]
       .map((group): [string, KindInfo[]] => [group.name, group.kinds.filter(isFound)])
       .filter(([, kinds]) => kinds.length > 0);
   };
@@ -124,7 +139,7 @@ function searchNew(level: Item, atX: number, atY: number): void {
     return h(SearchNew, {
       name: level.name,
       groups,
-      note: groups.length ? '' : `Nothing ${level.name} accepts is found by this`,
+      note: groups.length ? '' : 'No tool is found by this',
       refused,
       choose,
       filter: text => {
