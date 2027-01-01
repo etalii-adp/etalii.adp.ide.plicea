@@ -5,10 +5,7 @@
    repaired in that file's own text. A file that is read-only on disk is read, and is not written (spec 097,
    research R10). Several documents are written as one command or not at all (spec 098, research R9). */
 import * as text from '../files/text';
-import type { Workspace } from './shared';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { shownFromText } from './catalogue';
-import { insideFormOf } from '../../../loader/service/insides';
 import { SETTINGS_FILE, USER_SETTINGS_FILE, inSentence, keptName } from '../../../storage/rules/names-and-paths';
 import { type Stats, constants, mayUse, statIfThere } from '../../../files';
 import type { DiskProject } from '../project';
@@ -38,11 +35,6 @@ interface Answered {
 const LEADS_OUT = 'It is a link in the file system that leads out of the project, and is not read.';
 /* why a web page is not written: its tool shows it here, and what changes it is its files as text (spec 099, FR-007) */
 /* what an element kept as the files of its folder says: it is shown, and not changed */
-/* Whether a kind's tool shows here what its text holds and changes nothing. Where the files are examples each kind
-   keeps its own tool (parts.ownTools), but one whose document holds items of its own (an ontology model its entity
-   types): the program reads no item from inside a file, so its tool would show a model without them. */
-export const fromText = (workspace: Workspace, kind: Kind): boolean =>
-  shownFromText().has(kind.name) && (!workspace.parts?.ownTools || !!insideFormOf(kind.type));
 export const shownWords = (kind: Kind): string => `A ${inSentence(kind.label)} is shown here, and not changed.`;
 
 /* True where a file is read-only on disk: nobody may write it, as after `chmod a-w` and with the read-only mark of

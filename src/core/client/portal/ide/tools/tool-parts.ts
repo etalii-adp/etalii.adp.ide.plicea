@@ -81,8 +81,7 @@ export const openNow = (item: Item, element?: string): void => {
 };
 
 /* A tool changes the document of an item: change gets a copy of the document as it is now and changes it, and the copy
-   is written. holder is the item that holds the document when that is not the item itself, as a model holds what its
-   entity types are. The Explorer and the Properties show the item as changed afterwards. The edits have their turn one
+   is written. The Explorer and the Properties show the item as changed afterwards. The edits have their turn one
    after the other, with what takes a change back among them, so that each starts from what the one before it left:
    where that is a real file, which is read again after it was told to have changed, the edit waits until it was.
    earlier answers, of the document as it is by then, the one the change is to be made of instead, where the change was
@@ -91,24 +90,23 @@ export function edit<T>(
   item: Item,
   empty: T,
   change: (doc: T) => void,
-  holder: Item = item,
   earlier: (now: DeepReadonly<T>) => DeepReadonly<T> | undefined = () => undefined,
 ): Promise<unknown> {
   return inTurn(async () => {
-    await openedProject().content.settled(holder);
-    const now = openedProject().content.doc<T>(holder);
-    const form = sharedForm(holder.kind);
+    await openedProject().content.settled(item);
+    const now = openedProject().content.doc<T>(item);
+    const form = sharedForm(item.kind);
     const was = now && form ? earlier(now) : undefined;
     const from = was ?? now ?? empty;
     const doc = structuredClone(from) as T;
     change(doc);
     /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
-    if (holder === item && (await sharing().changed(item, doc, 'Change', from))) {
+    if (await sharing().changed(item, doc, 'Change', from)) {
       toolChanged({ view: false, sheet: true });
       return;
     }
     const written = was && form ? mergedDocument(form, was, now, doc) : doc;
-    await act(openedProject().content.write(holder, written, holder === item ? undefined : item));
+    await act(openedProject().content.write(item, written));
     toolChanged({ view: false, sheet: true });
   });
 }

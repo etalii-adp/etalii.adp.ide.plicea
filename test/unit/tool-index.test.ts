@@ -71,7 +71,7 @@ test('the program that takes the tools of every set from their packages has the 
       assert.deepEqual(names(packaged.offered), names(bundled.offered), which);
       assert.equal(packaged.wizard.length, bundled.wizard.length, which);
       assert.equal(packaged.unnamed, bundled.unnamed, which);
-      for (const field of ['starters', 'forms', 'folders', 'reads', 'insides', 'agents', 'checks', 'items'] as const) {
+      for (const field of ['starters', 'forms', 'folders', 'reads', 'agents', 'checks', 'items'] as const) {
         assert.deepEqual(keys(packaged[field]), keys(bundled[field]), `${which} ${field}`);
       }
       assert.equal(packaged.collaborate.length, bundled.collaborate.length, which);

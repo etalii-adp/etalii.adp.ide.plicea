@@ -42,8 +42,6 @@ const LINKS = {
   'Identity and access': 'identity-access',
   'Audit logging': 'audit-logging',
 };
-/* what a real workspace does not show of the online version: an element that is kept inside the file of its model */
-const INSIDE = ['Entity type'];
 /* within how long a change in a terminal shows (SC-006) */
 const SOON = 2000;
 
@@ -92,7 +90,7 @@ await test('the links of the example show what they lead to, as the online versi
     const shown = await rowsOf(inBrowser);
     const shownKinds = await kindsOf(inBrowser, shown);
 
-    const expected = shown.flatMap((item, at) => (INSIDE.includes(shownKinds[at]) ? [] : line(item, shownKinds[at])));
+    const expected = shown.map((item, at) => line(item, shownKinds[at]));
     const found = real.map((item, at) => line(item, realKinds[at]));
     /* each link is there with the branch it follows, and holds something */
     for (const name of Object.keys(LINKS)) {

@@ -118,8 +118,6 @@ export const suffixOf = (item: Item): string => {
 export const storedAsFiles = (item: Item): boolean =>
   typeof present(KINDS[item.kind], 'KINDS[item.kind]').stored === 'object' &&
   (!!item.children || !rules.wrapsFolder(storedFiles(item)));
-/* stored inside its parent's file */
-export const embedded = (item: Item): boolean => present(KINDS[item.kind], 'KINDS[item.kind]').stored === '@';
 /* a pure container, with no tool of its own */
 export const isBox = (item: Item): boolean => !!item.children && !present(KINDS[item.kind], 'KINDS[item.kind]').tool;
 /* an item as the rules of the hierarchy read it */
@@ -127,7 +125,7 @@ const elementOf = (item: Item): rules.Element => ({
   name: item.name,
   file: item.file,
   folder: !!item.children,
-  kept: { suffix: embedded(item) ? '' : suffixOf(item), files: storedFiles(item), inside: embedded(item) },
+  kept: { suffix: suffixOf(item), files: storedFiles(item) },
   /* what a link reads as it is checked out is named by where the link is, as every file of the project is */
   repository: item.link?.editable ? undefined : item.link?.repo,
   root: item.link?.root,

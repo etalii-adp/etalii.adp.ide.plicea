@@ -307,23 +307,18 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   await step('flow: a step', () => page.locator('#doc .dn').nth(4).click());
   await step('ide: tab of a model', () => page.locator('#tabs .tab').nth(2).click());
   await step('ontology: an entity type', () => page.locator('#doc .en').nth(3).click());
-  await step('ontology: into the entity type', () => page.locator('#doc .en').nth(3).dblclick());
-  await step('entity: rename an attribute', async () => {
-    const c = page.locator('#doc input[data-f="n"]').first();
-    await c.fill('serial');
-    await c.press('Tab');
+  await step('ontology: an attribute', () => page.locator('#doc .om-attr').first().click());
+  await step('ontology: another data type', async () => {
+    await page.locator('.pgrid [data-f="Data type"]').selectOption('datetime');
   });
-  await step('entity: change a type', () => page.locator('#doc select[data-f="t"]').nth(1).selectOption('datetime'));
-  await step('entity: required', () => page.locator('#doc input[data-f="r"]').nth(2).click());
-  await step('entity: add an attribute', () => page.locator('#e-add').click());
-  await step('entity: name the new attribute', async () => {
-    await typed('firmware');
-    await page.keyboard.press('Tab');
+  await step('ontology: add an attribute', async () => {
+    await page.locator('#doc .en').nth(3).click();
+    await page
+      .locator('#toolbox .tx-e', { hasText: /^decimal$/ })
+      .first()
+      .dblclick();
   });
-  await step('entity: remove an attribute', () => page.locator('#doc [data-del]').nth(1).click());
-  await step('entity: a relation', () => page.locator('#doc [data-ent]').first().click());
-  await step('entity: a reference', () => open('Customer'));
-  await step('entity: to its model', () => page.locator('#doc .lnk[data-ent]').first().click());
+  await step('ontology: remove it', () => page.keyboard.press('Delete'));
   await step('ide: tab of a page', () => page.locator('#tabs .tab', { hasText: 'Home' }).click());
   await step('page: a section', () => page.locator('#pg .bk').nth(1).click());
   await step('page: phone', () => page.locator('#pg-dev [data-w="360"]').click());
@@ -559,12 +554,6 @@ export async function walk(page, base, { backend, through, refused = [], rested 
     await typed('Telemetry feed');
     await page.keyboard.press('Enter');
   });
-  await step('add: an entity type', async () => {
-    await context('Customer model', 'New', 'Entity type');
-    await typed('Invoice');
-    await page.keyboard.press('Enter');
-  });
-  await step('add: its model', () => open('Customer model'));
   await step('add: a group in an area', async () => {
     await context('Documentation', 'New', 'Group');
     await typed('Guides');

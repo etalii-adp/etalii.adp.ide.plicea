@@ -1,259 +1,284 @@
-import { type VNode, h } from 'preact';
-import type { OntologyDocument } from '../document';
+/* What the template opened.tsx works out without markup: what the diagram offers and takes, and what a person does on
+   it. The template holds only what is drawn. */
 import {
-  $maybe,
-  draw,
+  addsToSelection,
+  followIds,
+  namedControls,
   onPlane,
-  perView,
-  reveal,
-  type Item,
+  relate as drawRelation,
+  relationWays,
+  thingAt,
+  togetherOf,
+  toolBy,
+  useDiagram,
+  type DeepReadonly,
+  type Diagram,
+  type DiagramShown,
+  type NamedControls,
+  type PlaneBox,
   type Point,
-  type Relation,
+  type Shown,
+  type Together,
   type Tool,
-  type ToolHost,
 } from '../../../../../core/client/portal/tool/kit';
-import { present } from '../../../../../core/platform/present';
+import type { VNode } from 'preact';
+import { nth } from '../../../../../core/platform/present';
+import { ATTRIBUTE_TYPES, emptyOntology, type OntologyDocument } from '../document';
+import {
+  addAttribute,
+  addType,
+  attributeElement,
+  attributesOf,
+  elementsOf,
+  namedBy,
+  NEW_RELATION,
+  relate,
+  relationElement,
+  removeElements,
+  setAttribute,
+  setType,
+  typeElement,
+  typeIn,
+  typeOf,
+  type Attribute,
+} from '../format/operations';
+import { BOX, heightOf, linesOf, placesOf, type DrawnLine, type Place } from '../format/places';
+import { ontologySheet } from './sheet';
 
-/* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
-   others. */
-function places(entities: readonly Item[]): Map<Item, Point> {
-  const at = new Map<Item, Point>();
-  for (const entity of entities) {
-    if (entity.diagramX !== undefined) {
-      at.set(entity, { x: entity.diagramX, y: entity.diagramY ?? 0 });
-    }
-  }
-  for (const entity of entities) {
-    if (at.has(entity)) {
-      continue;
-    }
-    const placed = [...at.keys()];
-    at.set(entity, {
-      x: (placed.filter(other => other.fresh).length % 4) * 250,
-      y:
-        Math.max(
-          0,
-          ...placed
-            .filter(other => !other.fresh)
-            .map(other => present(at.get(other), 'at.get(other)').y + heightOf(other)),
-        ) + 40,
-    });
-  }
-  return at;
+export type OntologyProps = Shown<OntologyDocument> & { together?: Together };
+type Doc = DeepReadonly<OntologyDocument>;
+
+/* an entity type as it is drawn */
+export interface DrawnEntity {
+  readonly id: string;
+  readonly element: string;
+  readonly name: string;
+  readonly definedIn: string | undefined;
+  readonly attributes: ReadonlyArray<Attribute & { element: string }>;
+  readonly box: PlaneBox;
 }
-
-/* the entity type that is marked in the diagram, by its id, for each view: the selected one when the diagram is drawn
-   afresh, and then the one that was clicked */
-const views = perView(() => ({ marked: null as string | null }));
-
-/* The entity types of a model as its document holds them, where the storage brings none as items of their own: a real
-   workspace shows such a model from its text, read-only, and its entity types are only in that text. */
-function fromText(host: ToolHost, item: Item): { entities: Item[]; relations: Relation[] } {
-  const doc = host.hierarchy.doc<OntologyDocument>(item);
-  const entities = Object.entries(doc?.entities ?? {}).map(([id, content]): Item => ({
-    id,
-    name: (content as { name?: string }).name ?? id,
-    kind: 'data-entity',
-    parent: item,
-    attributes: content.attrs,
-    required: content.req ?? content.attrs.map((_, i) => i < 2),
-    definedIn: content.ext,
-    diagramX: content.x,
-    diagramY: content.y,
-  }));
-  const byId = new Map(entities.map(entity => [entity.id, entity]));
-  const relations = (doc?.relations ?? []).flatMap(([from, to, label]): Relation[] => {
-    const [a, b] = [byId.get(from), byId.get(to)];
-    return a && b ? [[a, b, label]] : [];
-  });
-  return { entities, relations };
+/* a relation as it is drawn */
+export interface DrawnRelation extends DrawnLine {
+  readonly element: string;
+  readonly name: string;
 }
-
-function paint(host: ToolHost, area: HTMLElement, item: Item): void {
-  const own = item.children?.length || !host.hierarchy.unwritable(item) ? null : fromText(host, item);
-  const entities = own?.entities ?? item.children ?? [];
-  const at = places(entities);
-  const relations = (own?.relations ?? item.relations ?? []).filter(
-    rel => entities.includes(rel[0]) && entities.includes(rel[1]),
-  );
-  draw(
-    area,
-    h(Ontology, {
-      key: item.id,
-      item,
-      entities,
-      relations,
-      at: entity => at.get(entity) ?? { x: 0, y: 0 },
-      marked: views(area).marked,
-      pick: entity => {
-        const current = host.hierarchy.byId(entity.id);
-        if (!current) {
-          return;
-        }
-        views(area).marked = current.id;
-        paint(host, area, item);
-        host.hierarchy.pick(current);
-      },
-      unpick: () => {
-        if (!views(area).marked) {
-          return;
-        }
-        views(area).marked = null;
-        paint(host, area, item);
-        host.hierarchy.pick(item);
-      },
-      /* an entity type that is only in the text of its model opens nowhere */
-      open: entity => {
-        const current = host.hierarchy.byId(entity.id);
-        if (current) {
-          host.shell.openNow(current);
-        }
-      },
-      up: host.shell.higher(item),
-    }),
-  );
-}
-
-/* Adds an entity type to a model and selects it. Dropped at a point of the page, its box goes there with its middle;
-   without a point it goes under the others, where a new one goes by itself. */
-async function add(host: ToolHost, area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
-  const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
-  const on = at && onto ? onPlane(onto, at) : undefined;
-  const made = await host.hierarchy.act(host.hierarchy.add(item, host.toolbox.kindOf(entry)));
-  if (!made) {
-    return;
-  }
-  const entity = made.item;
-  if (on) {
-    await host.shell.edit<OntologyDocument>(
-      entity,
-      { entities: {}, relations: [] },
-      doc => {
-        Object.assign((doc.entities[entity.id] ??= { attrs: [] }), {
-          x: Math.max(0, Math.round(on.x - BOX.margin - BOX.width / 2)),
-          y: Math.max(0, Math.round(on.y - BOX.margin - 19)),
-        });
-      },
-      item,
-    );
-  }
-  host.hierarchy.expand(item.id);
-  views(area).marked = entity.id;
-  host.hierarchy.pick(entity);
-  /* the diagram is drawn again with the new entity type in it, when it is still what shows */
-  if (host.shell.document() === item) {
-    host.shell.redraw();
-    views(area).marked = entity.id;
-    paint(host, area, item);
-    reveal(area, `.en[data-id="${entity.id}"]`);
-  }
-}
-
-/* the tool, drawn with the components of its template (opened.tsx), which hands them in */
-/* the template's component, which draws the diagram */
-type OntologyView = (props: {
-  item: Item;
-  entities: readonly Item[];
-  relations: readonly Relation[];
-  at: (entity: Item) => Point;
-  marked: string | null;
-  pick: (entity: Item) => void;
-  /* marks none: a click beside everything */
-  unpick: () => void;
-  open: (entity: Item) => void;
-  up: (() => void) | undefined;
-}) => VNode;
-
-/* handed in by the template through viewWith, before anything is drawn */
-let Ontology: OntologyView;
-
-export const viewWith = (handed: { Ontology: OntologyView }): Tool => {
-  Ontology = handed.Ontology;
-  return (area, item, host) => {
-    views(area).marked = (item.children ?? []).find(child => host.hierarchy.selected() === child)?.id ?? null;
-    host.toolbox.offers(
-      item,
-      'the diagram',
-      /* a model takes what its .adp says it takes, and never what every level takes where it says nothing, as where its
-       entity types are no items that can be made */
-      [{ title: 'Model', entries: host.toolbox.kindEntries(item.accepts ?? []) }],
-      (entry, at) => add(host, area, item, entry, at),
-    );
-    paint(host, area, item);
-  };
-};
-
-/* how wide the box of an entity type is, and the margin around the diagram */
-export const BOX = { width: 170, margin: 24 } as const;
-
-export const { width: boxWidth, margin } = BOX;
-
-/* how high the box of an entity type is: its name, and a line for each attribute */
-export const heightOf = (entity: Item): number => 38 + (entity.attributes?.length ?? 0) * 19;
-
-/* what Line shows and what its events do, worked out before it is drawn */
-export function useLine({ relation: [from, to, label], at }: { relation: Relation; at: (entity: Item) => Point }): {
-  start: [number, number];
-  end: [number, number];
-  label: string;
-} {
-  const fromX = margin + at(from).x;
-  const fromY = margin + at(from).y;
-  const toX = margin + at(to).x;
-  const toY = margin + at(to).y;
-  const dx = toX - fromX;
-  const dy = toY - fromY;
-  let start: [number, number];
-  let end: [number, number];
-  if (Math.abs(dx) > Math.abs(dy)) {
-    start = [fromX + (dx > 0 ? boxWidth : 0), fromY + heightOf(from) / 2];
-    end = [toX + (dx > 0 ? -2 : boxWidth + 2), toY + heightOf(to) / 2];
-  } else {
-    start = [fromX + boxWidth / 2, fromY + (dy > 0 ? heightOf(from) : 0)];
-    end = [toX + boxWidth / 2, toY + (dy > 0 ? -2 : heightOf(to) + 2)];
-  }
-  return { start, end, label };
-}
-
 /* what Ontology is drawn with (useOntology) */
 export interface DrawnOntology {
+  diagram: Diagram<OntologyDocument>;
+  controls: NamedControls;
+  types: readonly DrawnEntity[];
+  relations: readonly DrawnRelation[];
+  empty: boolean;
+  boxOf: (id: string) => PlaneBox | undefined;
   width: number;
-  h: number;
-  item: Item;
-  entities: readonly Item[];
-  relations: readonly Relation[];
-  at: (entity: Item) => Point;
-  marked: string | null;
-  pick: (entity: Item) => void;
-  unpick: () => void;
-  open: (entity: Item) => void;
-  up: (() => void) | undefined;
+  height: number;
+  press: (id: string) => (event: PointerEvent) => void;
+  /* draws a relation from an entity type, by its anchor */
+  lead: (id: string) => (event: PointerEvent) => void;
 }
 
+const onDiagram = (place: Place): Point => ({ x: BOX.margin + place.x, y: BOX.margin + place.y });
+const drawnTypes = (doc: Doc): DrawnEntity[] => {
+  const places = placesOf(doc);
+  return Object.entries(doc.entities).map(([id, type]) => ({
+    id,
+    element: typeElement(id),
+    name: type.name,
+    definedIn: type.ext,
+    attributes: attributesOf(type).map((one, at) => ({ ...one, element: attributeElement(id, at) })),
+    box: { ...onDiagram(places.get(id) ?? { x: 0, y: 0 }), width: BOX.width, height: heightOf(type) },
+  }));
+};
+
 /* what Ontology shows and what its events do, worked out before it is drawn */
-export function useOntology({
-  item,
-  entities,
-  relations,
-  at,
-  marked,
-  pick,
-  unpick,
-  open,
-  up,
-}: {
-  item: Item;
-  entities: readonly Item[];
-  relations: readonly Relation[];
-  at: (entity: Item) => Point;
-  marked: string | null;
-  pick: (entity: Item) => void;
-  /* marks none: a click beside everything */
-  unpick: () => void;
-  open: (entity: Item) => void;
-  up: (() => void) | undefined;
-}): DrawnOntology {
-  const width = margin * 2 + boxWidth + Math.max(0, ...entities.map(entity => at(entity).x));
-  const h = margin * 2 + Math.max(0, ...entities.map(entity => at(entity).y + heightOf(entity)));
-  return { width, h, item, entities, relations, at, marked, pick, unpick, open, up };
+export function useOntology(shown: OntologyProps & DiagramShown<OntologyDocument>): DrawnOntology {
+  const { host, pick, change, locked } = shown;
+  const diagram = useDiagram<OntologyDocument>(shown, {
+    name: 'The ontology model',
+    field: '.om-edit',
+    mover: (element, doc) => {
+      const named = doc ? namedBy(doc, element) : undefined;
+      const from = doc && named?.what === 'type' ? placesOf(doc).get(named.id) : undefined;
+      return named?.what === 'type' && from
+        ? {
+            by: (now, dx, dy) => {
+              setType(now, named.id, { at: { x: from.x + dx, y: from.y + dy } });
+            },
+          }
+        : undefined;
+    },
+    idOf: (doc, element) => typeOf(doc, element),
+  });
+  const doc: Doc = diagram.doc ?? emptyOntology();
+  const { selecting, plane, rename, no, run } = diagram;
+  const named = namedControls(shown, diagram, {
+    nameOf: (now, element) => {
+      const one = namedBy(now, element);
+      return one?.what === 'type' ? now.entities[one.id]?.name : undefined;
+    },
+    setName: (now, element, name) => {
+      const id = typeOf(now, element);
+      if (id) {
+        setType(now, id, { name });
+      }
+    },
+    remove: removeElements,
+    linkKey: (now, element) => typeOf(now, element) ?? element,
+  });
+  /* an attribute is renamed in place as its entity type is, and it and a relation are taken away with the menu: they
+     are no items another document links */
+  const controls: NamedControls = {
+    ...named,
+    typed: (element, text) => {
+      const one = namedBy(doc, element);
+      if (one?.what !== 'attribute') {
+        named.typed(element, text);
+        return;
+      }
+      rename(null);
+      const was = attributesOf(typeIn(doc as OntologyDocument, one.id))[one.at]?.name;
+      if (!locked && text.trim() && text.trim() !== was) {
+        void change(now => {
+          setAttribute(now, one.id, one.at, { name: text });
+        });
+      }
+    },
+    menu: event => {
+      const element = (event.target as Element).closest('[data-el]')?.getAttribute('data-el') ?? '';
+      const one = namedBy(doc, element);
+      if (!one || one.what === 'type' || selecting.ids.length > 1) {
+        named.menu(event);
+        return;
+      }
+      pick(element);
+      const fixed =
+        no ?? (one.what === 'attribute' && doc.entities[one.id]?.ext ? 'It is defined in another model' : null);
+      host.shell.menu(
+        [
+          {
+            label: one.what === 'attribute' ? 'Delete Attribute' : 'Delete Relation',
+            icon: 'trash',
+            disabled: fixed,
+            action: () => {
+              run(now => {
+                removeElements(now, [element]);
+                return '';
+              });
+            },
+          },
+        ],
+        event.clientX,
+        event.clientY,
+      );
+    },
+  };
+  const types = drawnTypes(doc);
+  const boxes = new Map(types.map(type => [type.id, type.box]));
+  const lead =
+    (id: string) =>
+    (event: PointerEvent): void => {
+      const [room, box] = [plane.current, boxes.get(id)];
+      if (!room || !box || locked || event.button) {
+        return;
+      }
+      event.stopPropagation();
+      event.preventDefault();
+      drawRelation(event, event.currentTarget as HTMLElement, id, {
+        targetAt: (x, y) => thingAt(room, x, y, 'data-type'),
+        draw: to => {
+          const end = to && onPlane(room, to);
+          diagram.drawBand(end ? `M${box.x + box.width} ${box.y + box.height / 2}L${end.x} ${end.y}` : null);
+        },
+        click: () => {
+          pick(typeElement(id));
+        },
+        done: target => {
+          let made: number | undefined;
+          void change(
+            now => {
+              made = relate(now, id, target, NEW_RELATION);
+            },
+            () => (made === undefined ? typeElement(id) : relationElement(made)),
+          );
+        },
+      });
+    };
+  const lines = linesOf(doc);
+  const reach = (side: 'x' | 'y', size: 'width' | 'height'): number =>
+    Math.max(0, ...types.map(({ box }) => box[side] + box[size])) + BOX.margin;
+  return {
+    diagram,
+    controls,
+    types,
+    relations: [...lines].map(([at, line]) => ({
+      ...line,
+      element: relationElement(at),
+      name: nth(doc.relations, at)[2],
+    })),
+    empty: !types.length && !doc.notes?.length,
+    boxOf: id => boxes.get(id),
+    width: reach('x', 'width'),
+    height: reach('y', 'height'),
+    press: id => {
+      const press = selecting.press(typeElement(id));
+      return event => {
+        if (diagram.renaming && typeOf(doc, diagram.renaming) === id) {
+          return;
+        }
+        if (diagram.relating && !addsToSelection(event)) {
+          lead(id)(event);
+        } else {
+          press(event);
+        }
+      };
+    },
+    lead,
+  };
 }
+
+/* the entity type whose box a point of the diagram is in */
+const typeUnder = (doc: Doc, { x, y }: Point): string | undefined =>
+  drawnTypes(doc).find(({ box }) => x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height)?.id;
+/* adds what the Toolbox offers: an entity type where it is dropped, or under the others; an attribute to the entity
+   type it is dropped on or that is marked, and to a new one where that is none of this model */
+function added(doc: OntologyDocument, entry: string, at: Point | undefined, picked: string): string {
+  const place = at && { x: at.x - BOX.margin - BOX.width / 2, y: at.y - BOX.margin - BOX.head / 2 };
+  const fresh = (): string => addType(doc, place ? { at: place } : {});
+  if (entry === ENTITY_TYPE) {
+    return typeElement(fresh());
+  }
+  const on = at ? typeUnder(doc, at) : typeOf(doc, picked);
+  const id = on && !typeIn(doc, on).ext ? on : fresh();
+  return attributeElement(id, addAttribute(doc, id, { type: entry }));
+}
+const ENTITY_TYPE = 'entity-type';
+const WAYS = relationWays(
+  'Click an entity type, an attribute or a relation to select it, Shift-click to add to the selection, drag over the empty diagram to select with a frame, and drag what is selected to move it',
+  'Drag from one entity type to another to relate them',
+);
+
+/* the tool, drawn with the component of its template (opened.tsx), which hands it in */
+export const viewWith = (View: (shown: OntologyProps) => VNode): Tool =>
+  toolBy(host =>
+    host.shell.editor<OntologyDocument>({
+      View: shown => View({ ...shown, together: togetherOf(host, shown.item) }),
+      sheet: ontologySheet,
+      empty: emptyOntology,
+      notes: true,
+      follow: followIds<OntologyDocument>(elementsOf),
+      onto: 'the diagram',
+      offers: [
+        { title: 'Model', entries: [{ id: ENTITY_TYPE, label: 'Entity type', icon: 'shapes', color: 'purple' }] },
+        {
+          title: 'Attributes',
+          entries: ATTRIBUTE_TYPES.map(type => ({ id: type, label: type, color: 'yellow', square: true })),
+        },
+      ],
+      ways: WAYS,
+      add: (doc, { entry, at, picked }) => added(doc, entry, at, picked),
+      selection: {
+        all: doc => elementsOf(doc).flatMap(([element]) => (element.startsWith('a.') ? [] : [element])),
+        remove: removeElements,
+      },
+    }),
+  );

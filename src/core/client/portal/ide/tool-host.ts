@@ -10,7 +10,7 @@ import { closePopup, dialog, menu, popup, toast } from '../dialogs/popups';
 import { editEntries, takesEdits } from './edits';
 import { iconColor, KINDS } from './kinds';
 import { addressOf, byPath } from './model/shown-items';
-import { byId, everyItem, lockedWhy, ofKind, ofTool, readOnlyBy, repositoryOf, unwritable } from './model';
+import { byId, everyItem, lockedWhy, ofKind, ofTool, repositoryOf, unwritable } from './model';
 import { inspect, openAsText, openDoc, pick, uninspect } from './open';
 import { pagePortal } from './window/portal';
 import { PAGES } from './dialogs/layered/setting';
@@ -91,7 +91,6 @@ export const toolHost: ToolHost = {
     onItsWay,
     add: (parent, kind) => openedProject().solution.add(parent, kind),
     setEntryKey: (item, key, value) => openedProject().solution.setEntryKey(item, key, value),
-    options: name => pageStorage().catalogue.options(name),
     act,
     refused,
     byId,
@@ -102,14 +101,10 @@ export const toolHost: ToolHost = {
     ofTool,
     repositoryOf,
     lockedWhy,
-    readOnlyBy,
     unwritable,
     kind: name => present(KINDS[name], 'KINDS[name]'),
     selected: () => state.selected,
     pick,
-    expand: id => {
-      update('expanded', set => void set.add(id));
-    },
   },
   properties: { inspected: () => state.inspected, inspect, uninspect, leads },
   problems: {

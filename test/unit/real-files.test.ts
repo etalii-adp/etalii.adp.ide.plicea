@@ -15,17 +15,11 @@ import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
-import {
-  realCatalogue,
-  shownFromText as shownFromTextOf,
-  SHOWN_WORDS,
-} from '../../src/core/service/workspace/stores/catalogue';
+import { realCatalogue } from '../../src/core/service/workspace/stores/catalogue';
 import * as text from '../../src/core/service/workspace/files/text';
 import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT } from './program';
 import { hierarchy, refused } from './support';
-
-const SHOWN_FROM_TEXT = shownFromTextOf();
 
 const bytesOf = (...parts: Array<string | number[]>): Uint8Array =>
   Buffer.concat(parts.map(part => (typeof part === 'string' ? Buffer.from(part, 'utf8') : Buffer.from(part))));
@@ -345,12 +339,11 @@ test('a kind that is kept as the files of a folder answers the first of them, an
       name,
     );
   }
-  /* a release pipeline and a test suite are shown and written by their tools, in their first file; an ontology model is
-     shown from its text alone */
+  /* a release pipeline, a test suite and an ontology model are shown and written by their tools */
   for (const [name, notWritten] of [
     ['Build and verify', ''],
     ['Pipeline regression', ''],
-    ['Asset model', SHOWN_WORDS],
+    ['Asset model', ''],
   ] as const) {
     const item = present(
       all.find(one => one.name === name),
@@ -403,25 +396,16 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     'A page that kept the catalogue of the online version would keep it here.',
   );
   const shown = new Map(real.kinds.map(kind => [kind.name, kind]));
-  const inside = all.kinds.filter(kind => kind.storedInside).map(kind => kind.name);
-  assert.ok(inside.length > 0);
   for (const kind of all.kinds) {
     const made = shown.get(kind.name);
-    /* what is kept inside another's file does not show, and nothing takes it */
-    if (kind.storedInside) {
-      assert.equal(made, undefined, kind.name);
-      continue;
-    }
     assert.ok(made, kind.name);
-    assert.ok(!made.takes.some(name => inside.includes(name)), `${kind.name} takes a kind that does not show`);
-    const expected =
-      kind.files || SHOWN_FROM_TEXT.has(kind.name)
-        ? kind.tool
-        : kind.storedFiles.length
-          ? ''
-          : kind.tool || kind.name === 'structure-file'
-            ? 'code'
-            : '';
+    const expected = kind.files
+      ? kind.tool
+      : kind.storedFiles.length
+        ? ''
+        : kind.tool || kind.name === 'structure-file'
+          ? 'code'
+          : '';
     assert.equal(made.tool, expected, kind.name);
     assert.deepEqual(
       [made.type, made.storedSuffix, made.storedFiles],
@@ -465,8 +449,10 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'data-graph-query',
       'data-graph-view',
       'data-knowledge-graph',
+      'data-ontology',
       'data-ontology-owl',
       'data-pipeline in flow',
+      'data-schema',
       'data-source in form',
       'deployment-environment in form',
       'deployment-release in flow',

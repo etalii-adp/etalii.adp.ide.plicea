@@ -18,7 +18,6 @@ import type {
 import { giveSharedKinds } from '../platform/service/shared-kinds';
 import type { ToolFunction } from '../platform/service/functions';
 import { knowFormerly } from '../platform/formerly';
-import type { InsideForm } from '../platform/service/inside';
 import type { AgentForm } from '../platform/service/agent';
 import type { ToolCalls, ToolFound } from '../platform/service/tool-call';
 import type { DocumentChecks, FindingChecks, FolderChecks } from '../platform/service/statement';
@@ -36,7 +35,6 @@ export interface SharedTools {
   /* the type of the kind a file that names no kind is read as, where a tool of the set reads it */
   readonly unnamed?: string | undefined;
   readonly collaborate: readonly Sharing[];
-  readonly insides: Readonly<Record<string, InsideForm<unknown>>>;
   /* Brings what the pages read of the tools of kinds, by their types, where a page loads it when a document of a kind
      is first read (etalii.adp spec 116, part I): done once the forms are there, and nothing where they are already. */
   readonly ready?: (types: readonly string[]) => Promise<void> | undefined;
@@ -253,7 +251,6 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     unnamed: unnamed[0],
     reads: joined(all.map(set => set.reads)),
     collaborate: all.flatMap(set => set.collaborate),
-    insides: joined(all.map(set => set.insides)),
     agents: joined(all.map(set => set.agents)),
     calls: joined(all.map(set => set.calls)),
     added: joined(all.map(set => set.added)),

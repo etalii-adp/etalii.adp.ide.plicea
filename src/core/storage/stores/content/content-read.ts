@@ -5,15 +5,13 @@ import { Listeners } from '../../listeners';
 import type { Link, ProjectCall } from '../../link';
 import type { SolutionStore } from '../solution';
 import type { CatalogueStore } from '../catalogue';
-import type { Item, Writable } from '../../views';
+import type { Item } from '../../views';
 import type { DeepReadonly } from '../../views/documents';
 import { Refused } from '../../backend';
 import { Content, type Document } from '../../gen/adp/storage/v1/content_pb';
 import { type AdpDocument, formsReady, textFormOf, writeDocument } from '../../../loader/documents';
 import { present } from '../../../platform/present';
 import { SETTINGS_FILE } from '../../rules/names-and-paths';
-import type { Query } from '../search';
-import { insideFormOf } from '../../../loader/service/insides';
 import { ignored } from '../../../log';
 import type { Event } from '../../gen/adp/storage/v1/envelope_pb';
 
@@ -21,8 +19,6 @@ import type { Event } from '../../gen/adp/storage/v1/envelope_pb';
 export abstract class ReadContent {
   protected abstract apply(event: Event): void;
   protected abstract reload(): Promise<void>;
-  protected abstract hold(): void;
-  protected abstract refresh(): void;
   revision = 0;
   protected readonly docs = new Map<string, Held>();
   protected readonly files = new Map<string, FileText>();
@@ -39,8 +35,6 @@ export abstract class ReadContent {
   protected readonly late = new Set<string>();
   private readonly arrivals = new Listeners();
   private arrived = false;
-  /* done when the documents of the models that were being read are here */
-  protected reading: Promise<void> = Promise.resolve();
   protected readonly call: ProjectCall;
   protected readonly ask: ProjectCall;
   protected readonly link: Link;
@@ -61,12 +55,6 @@ export abstract class ReadContent {
       },
       () => this.reload(),
     );
-    /* a model that arrives is held like the others, and its entity types are shown what its document says of them */
-    solution.onArrived(() => {
-      this.hold();
-      this.show();
-      this.refresh();
-    });
   }
   /* An item's document as its tool reads it: undefined while it is on its way, null when nothing was written yet.
      Asking starts the reading; onArrive tells when it is there. */
@@ -243,23 +231,12 @@ export abstract class ReadContent {
         if (held) {
           this.docs.set(doc.itemId, hold(held, this.form(doc.itemId)));
         }
-        this.show();
         this.link.took('Content');
         this.arrivals.tell();
       });
       this.formComing.set(doc.itemId, read);
     }
     return !was || was.text !== doc.text;
-  }
-  protected query(): Query {
-    return { kinds: this.catalogue.kindsWhere(kind => !!insideFormOf(kind.type)) };
-  }
-  protected models(): readonly Item[] {
-    /* a search for no kind finds every item, and no item is a model then */
-    if (!this.query().kinds?.length) {
-      return [];
-    }
-    return this.solution.found(this.query(), false);
   }
   protected fetch(key: string, run: () => Promise<void>): void {
     if (this.asked.has(key)) {
@@ -293,21 +270,5 @@ export abstract class ReadContent {
         return doc;
       }
     }
-  }
-  /* puts what the documents of the models say onto the items, as the form of their kind says (an ontology model: its
-     relations, and on each entity type its attributes and its place) */
-  protected show(): void {
-    for (const model of this.models() as Array<Writable<Item>>) {
-      const doc = this.docs.get(model.id)?.parsed;
-      if (doc === undefined) {
-        continue;
-      }
-      insideFormOf(this.catalogue.kind(model.kind).type)?.shown(doc, model, id => this.solution.byId(id));
-    }
-  }
-  protected shown(): string {
-    return this.models()
-      .map(model => this.docs.get(model.id)?.text ?? '')
-      .join('\u0000');
   }
 }

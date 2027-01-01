@@ -24,7 +24,7 @@ test('a project opens with its hierarchy, and every store says something about i
   );
   assert.equal(storage.catalogue.kind(root.kind).label.length > 0, true);
   assert.equal(storage.catalogue.kind('no-such-kind').icon, 'file');
-  assert.ok(storage.catalogue.options('attribute-types').includes('datetime'));
+  assert.ok(storage.catalogue.options('note-colors').length > 1);
   assert.ok(storage.catalogue.icons.count > 500 && storage.catalogue.icons.byDomain.length > 50);
   assert.equal(storage.identity.user.initials.length, 2);
   assert.ok(storage.projects.list.length > 1);

@@ -14,7 +14,6 @@ const KINDS = kindsOf().map(one => ({
   name: one.name ?? '',
   storedSuffix: one.storedSuffix ?? '',
   storedFiles: [...(one.storedFiles ?? [])],
-  storedInside: !!one.storedInside,
 }));
 
 const OLD = [

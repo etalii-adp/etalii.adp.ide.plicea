@@ -126,7 +126,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
       const kindOf = (item: Item) => workspace.catalogue.kinds.find(kind => kind.name === item.kind);
       const root = present(byId.get(disk.root.id), 'byId.get(disk.root.id)');
       const about = byId.get(aboutId);
-      const items = all.filter(item => item.parentId && !kindOf(item)?.storedInside);
+      const items = all.filter(item => item.parentId);
       const name = (id: string): string => byId.get(id)?.name ?? '';
       const label = (item: Item): string => rules.inSentence(kindOf(item)?.label ?? 'item');
       const parentOf = (item: Item): Item | undefined => byId.get(item.parentId ?? '');

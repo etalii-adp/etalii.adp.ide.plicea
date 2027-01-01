@@ -131,8 +131,8 @@ export interface HostShell {
       ) => ReadonlyArray<PropGroup | Falsy>;
     };
   }) => Tool;
-  /* changes the document of an item (held by holder where that is another), one command */
-  edit: <T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item) => Promise<unknown>;
+  /* changes the document of an item, one command */
+  edit: <T>(item: Item, empty: T, change: (doc: T) => void) => Promise<unknown>;
   /* changes the documents of several items as one command; answers whether it was written. A document's `from` is
      the document the tool made it from: what reached the document since, as another's change where it is shared, is
      kept beside it, by the kind where it is shared and by merged where it is a text */

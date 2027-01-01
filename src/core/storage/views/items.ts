@@ -16,7 +16,7 @@ export interface KindInfo {
   readonly color: string;
   /* its type, the media type its files name it by (adp/<tool>@<version>) */
   readonly type?: string | undefined;
-  /* how an item of this kind is stored: a file suffix, the files of its folder, or '@' for inside its parent's file */
+  /* how an item of this kind is stored: a file suffix, or the files of its folder */
   readonly stored?: string | readonly string[] | undefined;
   readonly tool?: ToolName | undefined;
   /* its tool reads and writes real files: it opens in that tool wherever its file is */
@@ -144,15 +144,6 @@ export interface Item {
   /* from git: whether it has changes that are not committed, and who last changed it */
   readonly vcs?: Vcs | undefined;
   readonly lastChange?: string | undefined;
-
-  /* from the content of an ontology model: its relations; and for an entity type its attributes as "name: type", which
-     of them are required, the model it is defined in when it is a reference, and its place in the diagram */
-  readonly relations?: readonly Relation[];
-  readonly attributes?: readonly string[];
-  readonly required?: readonly boolean[];
-  readonly definedIn?: string | undefined;
-  readonly diagramX?: number | undefined;
-  readonly diagramY?: number | undefined;
 
   /* a file of the File System view that is not an item of its own, such as .adp; a folder of such files has entries. A
      page makes these itself. */

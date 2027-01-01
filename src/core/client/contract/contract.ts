@@ -25,7 +25,6 @@ import type {
   Point,
   ToolName,
   ToolProblem,
-  ToolboxEntry,
   ToolboxGroup,
   Ways,
 } from './types';
@@ -170,8 +169,6 @@ export interface HostHierarchy {
   /* sets a key the kind of a file item lets its entry in the .adp carry (an empty value takes it away), as a command to
      carry out with act: one step of Undo, as the Properties' rows of such keys set it (etalii.adp spec 117, FR-028) */
   setEntryKey: (item: Item, key: string, value: string) => Promise<Done>;
-  /* a list the catalogue offers a choice from, by its name */
-  options: (name: string) => readonly string[];
   /* carries out a command and says what came of it; null where it was refused, which was said */
   act: <T extends Done>(command: Promise<T>) => Promise<T | null>;
   /* says why something was not done */
@@ -189,16 +186,13 @@ export interface HostHierarchy {
   repositoryOf: (link: NonNullable<Item['link']>) => string;
   /* why an item cannot be changed, or null */
   lockedWhy: (item: Item) => string | null;
-  /* the link an item is read through, where it is read-only for that */
-  readOnlyBy: (item: Item) => Item | null;
   /* why the file of an item cannot be written, or null */
   unwritable: (item: Item) => string | null;
   /* the kinds of the catalogue as the page has read them */
   kind: (name: KindName) => KindInfo;
-  /* the selected item, selecting one, and showing one expanded */
+  /* the selected item, and selecting one */
   selected: () => Item;
   pick: (item: Item) => void;
-  expand: (id: string) => void;
 }
 
 /* ide-symbols, the symbols of the IDE: what of the icons needs the page. The icon set itself, the icon picker and the
@@ -260,11 +254,6 @@ export interface HostToolbox {
     ways?: Ways,
     search?: string,
   ) => void;
-  /* the kinds of item a level takes, as entries, and the kind an entry stands for */
-  kindEntries: (kinds: readonly KindName[]) => ToolboxEntry[];
-  kindOf: (entry: string) => KindName;
-  /* why nothing can be added to an item */
-  lockedBy: (item: Item) => string;
 }
 /* ide-links, linking items of several documents (Link, and Edit › Link › Find Potential Duplicates): the entry
    "Link" a diagram puts in the context menu of an item of its document, which opens the dialog where the item is

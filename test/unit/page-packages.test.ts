@@ -29,7 +29,7 @@ const HELD = new Set([
   ...Object.keys(MODULES_LATER),
 ]);
 
-const PARTS = ['client', 'form', 'reads', 'collaborate', 'inside', 'linked', 'part'] as const;
+const PARTS = ['client', 'form', 'reads', 'collaborate', 'linked', 'part'] as const;
 /* what a page knows of a tool before its code came, and which parts it has */
 const saidOf = (one: PageTool) => ({
   tool: one.tool,
@@ -122,7 +122,6 @@ test('a page says the tools of the packages, and loads the code of one the first
       present(one, 'one').form &&
       present(one, 'one').collaborate &&
       !present(one, 'one').reads &&
-      !present(one, 'one').inside &&
       !present(one, 'one').linked,
   );
   assert.ok(present(present(one, 'one').language, 'one.language').comment.test('x # Note'));

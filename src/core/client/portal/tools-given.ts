@@ -12,7 +12,6 @@ import { drop } from '../../platform/drop';
 /* what the user portal's tools are read with, filled as they come (page-tools.ts) */
 const FIRST_FORMS = PAGE_TOOLS.forms;
 const FIRST_READS = PAGE_TOOLS.reads;
-const ADP_INSIDE = PAGE_TOOLS.insides;
 const LATER = PAGE_TOOLS.later;
 const unnamedOf = (): string | undefined => PAGE_TOOLS.unnamed;
 const ADP_SHARED = PAGE_TOOLS.shared;
@@ -29,7 +28,6 @@ export const GIVEN_TO_PAGES: GivenToPages = {
       return unnamedOf();
     },
     collaborate: ADP_SHARED,
-    insides: ADP_INSIDE,
     ready: types => formsOf(types),
     sharingLater: { kinds: ADP_SHARING_KINDS, ready: () => sharingsOf() },
   },
@@ -41,9 +39,8 @@ export const GIVEN_TO_PAGES: GivenToPages = {
       return ADMIN_TOOLS.unnamed;
     },
     collaborate: ADMIN_TOOLS.shared,
-    insides: ADMIN_TOOLS.insides,
   },
-  base: { forms: BASE_TOOLS.forms, collaborate: BASE_TOOLS.shared, insides: BASE_TOOLS.insides },
+  base: { forms: BASE_TOOLS.forms, collaborate: BASE_TOOLS.shared },
 };
 provideTools(GIVEN_TO_PAGES);
 
@@ -106,12 +103,9 @@ function formsOf(types: readonly string[]): Promise<void> | undefined {
     if (!going) {
       const [name, load] = later;
       going = load().then(
-        ({ form, reads, inside }) => {
+        ({ form, reads }) => {
           if (form) {
             FIRST_FORMS[type] = form;
-          }
-          if (inside) {
-            ADP_INSIDE[type] = inside;
           }
           if (reads) {
             BUNDLED_READS[name] = reads;
@@ -120,7 +114,7 @@ function formsOf(types: readonly string[]): Promise<void> | undefined {
             }
           }
           /* what is made of the forms is made anew with this one */
-          if (form || inside) {
+          if (form) {
             given();
           }
         },

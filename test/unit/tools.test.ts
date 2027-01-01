@@ -570,11 +570,7 @@ test('a settings schema is of the kind the catalogue names, and the common parts
       assert.ok(new RegExp(ending ?? '').test(named), `${kind.name}: ${ending}`);
     }
     /* only what is kept as a folder has a .user.adp beside it */
-    const folder =
-      !kind.storedInside &&
-      !kind.storedSuffix &&
-      kind.name !== 'structure-file' &&
-      !(kind.tool && !kind.storedFiles?.length);
+    const folder = !kind.storedSuffix && kind.name !== 'structure-file' && !(kind.tool && !kind.storedFiles?.length);
     /* $defs/entry is the keys an entry of its file carries (etalii.adp spec 117), which is no setting of a person */
     const personal = Object.keys(schema.$defs ?? {}).some(name => name !== 'entry');
     assert.equal(personal, folder, `${kind.name}: the settings of a person`);
@@ -834,14 +830,6 @@ test('a file that is not what its tool allows is refused, by its own schema and 
         ['a file in a folder', file => (file.file = 'data/orders.source.yaml')],
         ['elements', file => (file.children = [])],
         ['a view', file => (file.view = 'logical')],
-      ],
-    ],
-    [
-      'data-entity',
-      { id, name: 'Customer', kind: 'adp/data-entity@0.0.1' },
-      [
-        ['a file', file => (file.file = 'customer.yaml')],
-        ['no id', file => delete file.id],
       ],
     ],
     [

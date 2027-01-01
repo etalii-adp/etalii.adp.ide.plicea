@@ -4,7 +4,6 @@
    parser for Node is its disk/html.ts, gathered by its being there, so that what a collaboration takes in holds
    no parser for Node. */
 import type { Sharing } from './sharing';
-import type { InsideForm } from './inside';
 import type { AgentForm } from './agent';
 import type { ItemsForm } from './items';
 import type { ToolCalls, ToolFound } from './tool-call';
@@ -63,8 +62,6 @@ export interface ToolService {
   /* what is wrong in the files of one of its items that is a folder, taken together (FolderChecks) */
   readonly folderChecks?: FolderChecks;
   readonly collaborate?: Sharing | readonly Sharing[];
-  // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
-  readonly inside?: InsideForm<any>;
   /* what the agent a person set may read and do with its documents (src/core/platform/service/agent.ts) */
   // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   readonly agent?: AgentForm<any>;

@@ -35,7 +35,7 @@ function fileOf({ found, parent }: Node, kind: Kind | undefined): string {
   const element = {
     name: found.name,
     folder: found.folder && !!found.own,
-    kept: { suffix: kind?.storedSuffix ?? '', files: kind?.storedFiles ?? [], inside: false },
+    kept: { suffix: kind?.storedSuffix ?? '', files: kind?.storedFiles ?? [] },
   };
   return !parent || found.disk === diskOf(element) ? '' : found.disk;
 }

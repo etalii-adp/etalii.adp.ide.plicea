@@ -49,7 +49,6 @@ export type {
   PropStepper,
   PropSwatches,
   PropSheet,
-  Relation,
   Edits,
   Offer,
   Severity,
@@ -140,7 +139,7 @@ export {
   type Tool,
 } from './parts';
 /* the parts most tools draw */
-export { Add, Arrow, Nothing, Remove, Required, Waiting } from './kit/surface/small-parts.tsx';
+export { Add, Arrow, Nothing, Remove, Waiting } from './kit/surface/small-parts.tsx';
 export { LevelHead, Steady, Search, Side, After, StatusNote, Surface, ZoomBar } from './kit/surface.tsx';
 export { GRID, placeOver, middle, intoView, REVEAL, useZoom } from './kit/surface';
 /* selecting on a canvas, and drawing arrows on one: the same on every canvas */

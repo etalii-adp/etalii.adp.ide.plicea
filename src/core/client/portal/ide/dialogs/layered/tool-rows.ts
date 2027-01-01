@@ -59,7 +59,7 @@ export function foundByOf(name: string, tool: string): FoundBy {
 function endingOf(stored: string | readonly string[] | undefined): string {
   const files = typeof stored === 'string' ? [stored] : (stored ?? []);
   const file = files.length === 1 ? (files[0] ?? '') : '';
-  return file === '@' || file === '.adp' ? '' : file.replace(/^(?:\*|\.\/)/, '');
+  return file === '.adp' ? '' : file.replace(/^(?:\*|\.\/)/, '');
 }
 /* The row of a tool on Tools, the same for every tool: whether it is used, and at which version, beside each other.
    A tool is named by its kind, or, where it has none, by the name it is called (OSM Overpass). */

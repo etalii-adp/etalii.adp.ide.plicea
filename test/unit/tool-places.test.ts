@@ -94,9 +94,6 @@ test('the example tools are tagged showcase, the C# language preview, and no oth
       'application-project: showcase',
       'application-service: showcase',
       'application-web: showcase',
-      'data-entity: showcase',
-      'data-ontology: showcase',
-      'data-schema: showcase',
       'data-vocabulary: showcase',
       /* its language service is one its publisher still calls a preview (etalii.adp spec 126, FR-031) */
       'language-csharp: preview',

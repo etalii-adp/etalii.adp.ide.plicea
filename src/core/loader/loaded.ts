@@ -295,7 +295,6 @@ export function setOfPackages(
     ...(unnamed[0] ? { unnamed: typeOf(unnamed[0].kind) } : {}),
     reads: byName(one => one.reads),
     collaborate: tools.flatMap(one => sharings(one.service)),
-    insides: byType(one => one.service?.inside),
     agents: byType(one => one.service?.agent),
     calls: { ...byType(one => one.service?.calls), ...Object.fromEntries(answering.map(one => [one.type, one.calls])) },
     added: Object.fromEntries(answering.map(one => [one.type, one.named])),

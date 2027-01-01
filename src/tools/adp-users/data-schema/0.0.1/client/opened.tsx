@@ -1,128 +1,192 @@
 /* What the designer of a data schema looks like: its settings, the items that use it, and its fields; or, as text, the
    JSON Schema it stands for. */
 import type { VNode } from 'preact';
-import type { SchemaField, SchemaSettings } from '../document';
-import {
-  Dropdown,
-  Add,
-  Remove,
-  ItemIcon,
-  Required,
-  type DeepReadonly,
-  type Item,
-  type ToolHost,
-  REGION,
-} from '../../../../../core/client/portal/tool/kit';
-import { viewWith, type SchemaActions, chosen } from './opened';
+import { Add, Dropdown, ItemIcon, Remove, REGION, type Shown } from '../../../../../core/client/portal/tool/kit';
+import { COMPATIBILITIES, FIELD_TYPES, FORMATS, type SchemaDocument } from '../document';
+import { offered, useSchema, viewWith, type DrawnField } from './opened';
 
-const offered = (list: readonly string[]): VNode[] => list.map(option => <option>{option}</option>);
+const options = (list: readonly string[], value: string): VNode[] =>
+  offered(list, value).map(option => <option>{option}</option>);
 
-/* json is the JSON Schema as the lines of the highlighter, when that is what shows; formats, compatibilities and types
-   are what the lists offer; used are the items that use the schema */
-export const Schema = ({
-  host,
-  fields,
-  settings,
-  json,
-  formats,
-  compatibilities,
-  types,
-  used,
+const Row = ({
+  field,
+  at,
   locked,
-  on,
+  remove,
 }: {
-  host: ToolHost;
-  fields: DeepReadonly<SchemaField[]>;
-  settings: DeepReadonly<SchemaSettings>;
-  json: string | null;
-  formats: readonly string[];
-  compatibilities: readonly string[];
-  types: readonly string[];
-  used: readonly Item[];
+  field: DrawnField;
+  at: number;
   locked: boolean;
-  on: SchemaActions;
+  remove: (at: number) => void;
 }): VNode => (
-  <div class="tool">
-    {json !== null ? (
-      <div
-        key="json"
-        class="code"
-        role={REGION}
-        aria-label="JSON"
-        tabindex={0}
-        dangerouslySetInnerHTML={{ __html: json }}
+  <tr class={field.on ? 'on' : ''} data-el={field.element} onFocusIn={field.pick} onClick={field.pick}>
+    <td>
+      <input
+        class="in mono cell"
+        data-c="0"
+        value={field.name}
+        aria-label="Field name"
+        disabled={locked}
+        onChange={event => {
+          field.set({ name: event.currentTarget.value });
+          /* an empty one is not taken, and the field says what is still there */
+          event.currentTarget.value = event.currentTarget.value.trim() || field.name;
+        }}
       />
-    ) : (
+    </td>
+    <td>
+      <Dropdown
+        class="mono cell"
+        data-c="1"
+        aria-label={`Type of ${field.name}`}
+        value={field.type}
+        disabled={locked}
+        onChange={event => {
+          field.set({ type: event.currentTarget.value });
+        }}
+      >
+        {options(FIELD_TYPES, field.type)}
+      </Dropdown>
+    </td>
+    <td>
+      <input
+        type="checkbox"
+        data-c="2"
+        aria-label={`Whether ${field.name} is required`}
+        checked={field.required}
+        disabled={locked}
+        onChange={event => {
+          field.set({ required: event.currentTarget.checked });
+        }}
+      />
+    </td>
+    <td>
+      <input
+        class="in cell"
+        data-c="3"
+        value={field.constraint}
+        placeholder="None"
+        aria-label={`Constraint of ${field.name}`}
+        disabled={locked}
+        onChange={event => {
+          field.set({ constraint: event.currentTarget.value });
+        }}
+      />
+    </td>
+    <td>
+      <input
+        class={'in mono cell' + (field.lost ? ' badmap' : '')}
+        data-c="4"
+        list="s-mappings"
+        value={field.mapsTo}
+        placeholder="Not mapped"
+        aria-label={`What ${field.name} maps to in the ontology`}
+        title={
+          field.lost
+            ? `No ontology model defines ${field.mapsTo}`
+            : 'Entity type and attribute, such as Meter.serialNumber'
+        }
+        disabled={locked}
+        onChange={event => {
+          field.set({ mapsTo: event.currentTarget.value });
+        }}
+      />
+    </td>
+    <td>
+      <Remove at={at} what="field" locked={locked} remove={remove} />
+    </td>
+  </tr>
+);
+
+const Schema = (shown: Shown<SchemaDocument>): VNode => {
+  const { host, locked } = shown;
+  const { rows, json, fields, settings, setting, mappings, used, add, remove } = useSchema(shown);
+  if (json !== null) {
+    return (
+      <div class="tool">
+        <div
+          key="json"
+          class="code"
+          role={REGION}
+          aria-label="JSON"
+          tabindex={0}
+          dangerouslySetInnerHTML={{ __html: json }}
+        />
+      </div>
+    );
+  }
+  return (
+    <div class="tool">
       <div key="designer" class="scroll">
         <div class="form" style="padding-bottom:10px">
           <h3>Schema</h3>
-          <div class="fl">
+          <label class="fl">
             <span>Format</span>
             <Dropdown
               id="s-format"
-              data-h="format"
-              value={chosen(formats, settings.format)}
+              value={settings.format}
               disabled={locked}
               onChange={event => {
-                on.setting('format', event.currentTarget.value);
+                setting('format', event.currentTarget.value);
               }}
             >
-              {offered(formats)}
+              {options(FORMATS, settings.format)}
             </Dropdown>
-          </div>
-          <div class="fl">
+          </label>
+          <label class="fl">
             <span>Version</span>
             <input
               class="in"
               id="s-version"
-              data-h="version"
               value={settings.version}
               style="max-width:120px"
               disabled={locked}
               onChange={event => {
-                on.setting('version', event.currentTarget.value);
+                setting('version', event.currentTarget.value);
               }}
             />
-          </div>
-          <div class="fl">
+          </label>
+          <label class="fl">
             <span>Compatibility</span>
             <Dropdown
               id="s-compat"
-              data-h="compat"
-              value={chosen(compatibilities, settings.compat)}
+              value={settings.compat}
               disabled={locked}
               onChange={event => {
-                on.setting('compat', event.currentTarget.value);
+                setting('compat', event.currentTarget.value);
               }}
             >
-              {offered(compatibilities)}
+              {options(COMPATIBILITIES, settings.compat)}
             </Dropdown>
-          </div>
-          <div class="fl">
-            <span>Used by</span>
-            <span class="chips">
-              {used.length ? (
-                used.map(item => (
+          </label>
+          {used.length ? (
+            <div class="fl">
+              <span>Used by</span>
+              <span class="chips">
+                {used.map(item => (
                   <button
                     type="button"
                     class="lnk"
                     data-ent={item.id}
                     onClick={() => {
-                      on.open(item);
+                      shown.open(item);
                     }}
                   >
                     <ItemIcon host={host} item={item} />
                     {item.name}
                   </button>
-                ))
-              ) : (
-                <span class="wait">Nothing uses this schema yet</span>
-              )}
-            </span>
-          </div>
+                ))}
+              </span>
+            </div>
+          ) : null}
           <h3>Fields</h3>
         </div>
-        <table class="grid">
+        <datalist id="s-mappings">
+          {mappings.map(one => (
+            <option value={one} />
+          ))}
+        </datalist>
+        <table class="grid s-fields">
           <thead>
             <tr>
               <th>Field</th>
@@ -133,91 +197,17 @@ export const Schema = ({
               <th></th>
             </tr>
           </thead>
-          {/* with a field more or less, every row is made anew: what had the focus is gone with its row, and is not the
-              same control of another field */}
-          <tbody key={fields.length}>
-            {fields.map((schemaField, i) => (
-              <tr>
-                <td>
-                  <input
-                    class="in mono cell"
-                    data-i={i}
-                    data-c="0"
-                    value={schemaField[0]}
-                    aria-label="Field name"
-                    disabled={locked}
-                    onChange={event => {
-                      on.text(i, 0, event.currentTarget.value.trim());
-                    }}
-                  />
-                </td>
-                <td>
-                  <Dropdown
-                    class="mono cell"
-                    data-i={i}
-                    data-c="1"
-                    aria-label="Type"
-                    value={chosen(types, schemaField[1])}
-                    disabled={locked}
-                    onChange={event => {
-                      on.text(i, 1, event.currentTarget.value.trim());
-                    }}
-                  >
-                    {offered(types)}
-                  </Dropdown>
-                </td>
-                <td>
-                  <Required at={i} mark={{ 'data-c': '2' }} on={schemaField[2]} locked={locked} change={on.required} />
-                </td>
-                <td>
-                  <input
-                    class="in cell"
-                    data-i={i}
-                    data-c="3"
-                    value={schemaField[3]}
-                    placeholder="None"
-                    aria-label="Constraint"
-                    disabled={locked}
-                    onChange={event => {
-                      on.text(i, 3, event.currentTarget.value.trim());
-                    }}
-                  />
-                </td>
-                {/* whether the mapping is right shows on the field itself and follows what is typed, so it is marked on
-                    the element each time it is drawn and not through its class here */}
-                <td>
-                  <input
-                    class="in mono cell"
-                    data-i={i}
-                    data-c="4"
-                    value={schemaField[4]}
-                    placeholder="Not mapped"
-                    aria-label="Maps to ontology"
-                    disabled={locked}
-                    ref={field => {
-                      if (field) {
-                        on.mark(field, schemaField[4]);
-                      }
-                    }}
-                    onChange={event => {
-                      const maps = event.currentTarget.value.trim();
-                      on.text(i, 4, maps);
-                      on.mark(event.currentTarget, maps);
-                    }}
-                  />
-                </td>
-                <td>
-                  <Remove at={i} what="field" locked={locked} remove={on.remove} />
-                </td>
-              </tr>
+          <tbody ref={rows}>
+            {fields.map((field, at) => (
+              <Row field={field} at={at} locked={locked} remove={remove} />
             ))}
           </tbody>
         </table>
-        <div style="padding:8px 10px">{locked ? '' : <Add id="s-add" what="Field" add={on.add} />}</div>
+        <div style="padding:8px 10px">{locked ? '' : <Add id="s-add" what="Field" add={add} />}</div>
       </div>
-    )}
-  </div>
-);
+    </div>
+  );
+};
 
 /* the tool, drawn with this template */
-export const view = viewWith({ Schema });
+export const view = viewWith(shown => <Schema {...shown} />);

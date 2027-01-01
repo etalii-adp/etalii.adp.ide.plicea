@@ -89,7 +89,13 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
       failed(new Error('The program did not start in time: ' + output));
     }, within).unref();
   });
-  await said;
+  try {
+    await said;
+  } catch (error) {
+    /* one that did not start in time is stopped, or it would go on after the tests, with all it holds in memory */
+    child.kill();
+    throw error;
+  }
   /* set up, it says where the user portal and the administration portal are; not set up, where it is set up */
   const admin = /(?:Admin|Set up)\s+(http:\/\/\S+)/.exec(output)?.[1];
   const wasSetUp = /Open\s+http/.test(output);

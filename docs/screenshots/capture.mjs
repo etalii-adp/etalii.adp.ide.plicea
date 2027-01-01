@@ -626,9 +626,10 @@ const IMAGES = [
   },
   {
     file: 'ontology-model.png',
-    tools: ['data-ontology', 'data-entity'],
+    tools: ['data-ontology'],
     example: 'Atlas Platform',
     path: ['Ontology', 'Asset model'],
+    fit: true,
   },
   {
     file: 'data-pipeline.png',

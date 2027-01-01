@@ -20,7 +20,6 @@ import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/core/d
 import { plainFiles, readProject, takenBy, writeProject } from '../../src/core/disk/project';
 import { readTestNote, writeTestNote } from '../support/tools/test-note/0.0.1/disk/disk';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/core/storage/rules/names-and-paths';
-import { standIn } from '../support/stand-in';
 
 const KINDS = kindsOf();
 
@@ -686,7 +685,6 @@ test('a file with another ending of a kind (also) is an item of it, named withou
     storedSuffix: '.ly',
     alsoSuffixes: ['.ily'],
     storedFiles: [],
-    storedInside: false,
   };
   const read = readLevel(
     '',
@@ -711,33 +709,6 @@ test('a file with another ending of a kind (also) is an item of it, named withou
   assert.equal(endingOf('a.ily', music), '.ily');
   assert.equal(endingOf('a.ly', music), '.ly');
   assert.equal(endingOf('a.txt', music), '');
-});
-
-test('an item inside the file of another is named by that file and its own name', () => {
-  interface T {
-    name: string;
-    parent?: T;
-    inside?: boolean;
-    files?: string[];
-  }
-  const model: T = { name: 'Grid model', files: ['model.did', 'shapes.ttl'] };
-  const entity: T = { name: 'Feeder', parent: model, inside: true };
-  const form = {
-    parentOf: (item: T) => item.parent,
-    read: (item: T) => ({
-      name: item.name,
-      folder: !item.inside,
-      kept: { suffix: '', files: item.files ?? [], inside: !!item.inside },
-    }),
-    root: () => '',
-  };
-  assert.equal(
-    pathOf(entity, {
-      ...form,
-      parentOf: (item: T) => item.parent ?? (item === model ? standIn<T>({ name: '' }) : undefined),
-    }).replace(/^\//, ''),
-    'grid-model/model.did#Feeder',
-  );
 });
 
 test('what is wrong between an .adp and its folder is an error with the files it disables', () => {
@@ -1318,7 +1289,7 @@ test('the way from one folder of a repository to another, and where what is link
     read: (item: T) => ({
       name: item.name,
       folder: true,
-      kept: { suffix: '', files: [], inside: false },
+      kept: { suffix: '', files: [] },
       repository: item.repository,
       root: item.root,
     }),

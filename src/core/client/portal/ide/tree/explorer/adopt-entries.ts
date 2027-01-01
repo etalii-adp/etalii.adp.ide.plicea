@@ -19,7 +19,7 @@ import { noteFor } from '../../canvases/notes/free-place';
 import { pagePortal } from '../../window/portal';
 import { toolHost } from '../../tool-host';
 import { present } from '../../../../../platform/present';
-import { offersSaveAs, saveAs, unsavable } from '../../dialogs/save-as';
+import { offersSaveAs, saveAs } from '../../dialogs/save-as';
 import { showAsCard, showAsNote } from '../../canvases/notes/note-actions';
 
 /* why nothing goes in a level, in words, or nothing where something can */
@@ -251,7 +251,6 @@ export function adoptEntries(file: Item): MenuEntry[] {
     kind =>
       kind.adopts &&
       typeof kind.stored === 'string' &&
-      kind.stored !== '@' &&
       (isWholeName(kind.stored) ? file.pseudo && name === kind.stored : endingIn(kind) > own),
   );
   if (!kinds.length) {
@@ -287,7 +286,6 @@ export const saveAsEntry = (item: Item): MenuEntry[] =>
     ? [
         {
           label: 'Save As',
-          disabled: unsavable(item),
           action: () => void saveAs(item),
         },
       ]

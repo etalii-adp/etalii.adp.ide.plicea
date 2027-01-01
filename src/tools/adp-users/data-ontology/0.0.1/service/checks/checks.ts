@@ -12,7 +12,6 @@ import {
   text,
 } from '../../../../../../core/platform/service/checking';
 
-/* an entity type as the file holds it: with its name, which its item has while the model is open */
 const entity = objectOf({ name: text, attrs: listOf(text), req: listOf(flag), x: number, y: number, ext: text }, [
   'name',
   'attrs',
@@ -31,7 +30,8 @@ const relation: Check = (value, path, found) => {
     found.push(`${path} is not a relation: the entity type it leaves, the one it leads to and what it is called`);
   }
 };
-const MODEL = objectOf({ entities, relations: listOf(relation) }, ['entities', 'relations']);
+/* the notes on it are checked where every diagram's are (src/core/platform/service/notes/checks.ts) */
+const MODEL = objectOf({ entities, relations: listOf(relation), notes: () => undefined }, ['entities', 'relations']);
 
 export const checks: DocumentChecks = ({ document }) =>
   checked(document, MODEL, (model, found) => {

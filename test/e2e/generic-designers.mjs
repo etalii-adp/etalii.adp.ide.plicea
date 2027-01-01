@@ -25,7 +25,7 @@ async function held(clone, path, fits, says) {
     }
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  throw new Error(`${path} does not hold ${says}: ${JSON.stringify(held).slice(0, 600)}`);
+  throw new Error(`${path} does not hold ${says}: ${JSON.stringify(held).slice(-600)}`);
 }
 const shot = (page, name) => (SHOTS ? page.screenshot({ path: join(SHOTS, `${name}.png`) }) : Promise.resolve());
 const fromToolbox = async (page, label) => {
@@ -161,6 +161,104 @@ await test('a diagram of steps is drawn, joined, moved and renamed', async given
     held => held.nodes.length === added && held.edges.length === before.edges.length,
     'the steps without the one taken away, and without its arrows',
   );
+  await end();
+});
+
+const MODEL = 'ontology/asset-model/model.did';
+await test('an ontology model is changed on its diagram: its entity types, attributes and relations', async given => {
+  const { page, kept, end } = await openedIn(given, ['Ontology'], 'Asset model', '.en');
+  const before = await kept(MODEL, () => true, '');
+  const names = held => Object.values(held.entities).map(one => one.name);
+  const named = (held, name) => Object.entries(held.entities).find(([, one]) => one.name === name) ?? [];
+  const count = Object.keys(before.entities).length;
+  await shot(page, 'ontology');
+  await fromToolbox(page, 'Entity type');
+  await kept(MODEL, held => names(held).length === count + 1, 'the entity type that was added');
+  await inProperties(page, 'Name').fill('Crew');
+  await page.keyboard.press('Tab');
+  await kept(MODEL, held => names(held).includes('Crew'), 'its name');
+  const crew = page.locator('.en', { hasText: 'Crew' });
+  await fromToolbox(page, 'boolean');
+  await page.locator('.pg-head b', { hasText: 'newAttribute' }).waitFor();
+  await inProperties(page, 'Name').fill('onDuty');
+  await page.keyboard.press('Tab');
+  await inProperties(page, 'Required').click();
+  await kept(
+    MODEL,
+    held => {
+      const [, one] = named(held, 'Crew');
+      return one?.attrs.join() === 'onDuty: boolean' && one.req?.[0] === true;
+    },
+    'its attribute, which is required',
+  );
+  await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
+  const first = page.locator('.en').first();
+  await crew.hover();
+  await crew.locator('.om-anchor').hover();
+  await page.mouse.down();
+  const to = await first.boundingBox();
+  await page.mouse.move(to.x + to.width / 2, to.y + 8, { steps: 6 });
+  await page.mouse.up();
+  await kept(
+    MODEL,
+    held =>
+      held.relations.length === before.relations.length + 1 && held.relations.at(-1)[0] === named(held, 'Crew')[0],
+    'the relation that was drawn',
+  );
+  await inProperties(page, 'Name').fill('repairs');
+  await page.keyboard.press('Tab');
+  await kept(MODEL, held => held.relations.at(-1)[2] === 'repairs', 'what the relation is called');
+  await shot(page, 'ontology-changed');
+  await crew.locator('.om-name').dblclick();
+  await page.locator('.om-edit').fill('Field crew');
+  await page.keyboard.press('Enter');
+  await kept(MODEL, held => names(held).includes('Field crew'), 'its new name');
+  const field = page.locator('.en', { hasText: 'Field crew' });
+  await field.locator('.om-name').click();
+  await page.keyboard.press('Delete');
+  await kept(
+    MODEL,
+    held => names(held).length === count && held.relations.length === before.relations.length,
+    'the model without it and its relation',
+  );
+  await page.keyboard.press('Control+z');
+  await kept(MODEL, held => names(held).includes('Field crew') && held.relations.at(-1)[2] === 'repairs', 'both again');
+  await end();
+});
+
+const SCHEMA = 'schemas/source-schemas/meter-reading.schema.json';
+await test('a schema gets fields, and says what maps to nothing', async given => {
+  const { page, kept, end } = await openedIn(given, ['Schemas', 'Source schemas'], 'Meter reading', '.s-fields');
+  const rows = page.locator('.s-fields tbody tr');
+  const count = (await kept(SCHEMA, () => true, '')).fields.length;
+  await page.locator('#s-add').click();
+  await kept(SCHEMA, held => held.fields.length === count + 1, 'the field that was added');
+  const added = rows.nth(count);
+  await added.locator('[data-c="0"]').fill('quality');
+  await page.keyboard.press('Tab');
+  await added.locator('[data-c="1"]').selectOption('int');
+  await added.locator('[data-c="2"]').click();
+  await added.locator('[data-c="4"]').fill('Meter.nothing');
+  await page.keyboard.press('Tab');
+  await added.locator('.badmap').waitFor();
+  await kept(
+    SCHEMA,
+    held => held.fields[count].slice(0, 3).join() === 'quality,int,true' && held.fields[count][4] === 'Meter.nothing',
+    'what was said of it',
+  );
+  await shot(page, 'schema');
+  await inProperties(page, 'Required').click();
+  await kept(SCHEMA, held => held.fields[count][2] === false, 'that it is not required');
+  await inProperties(page, 'Place').selectOption(String(count - 1));
+  await kept(SCHEMA, held => held.fields[count - 1][0] === 'quality', 'the field a place higher');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code', { hasText: 'quality' }).waitFor();
+  await page.locator('#dm [data-dm="form"]').click();
+  await rows
+    .nth(count - 1)
+    .locator('[data-del]')
+    .click();
+  await kept(SCHEMA, held => held.fields.length === count, 'the fields without the one taken away');
   await end();
 });
 

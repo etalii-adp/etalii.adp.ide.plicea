@@ -5210,13 +5210,13 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     (await offered(page)) === 'Stage Gate Deploy Test note',
     `the Toolbox of a release pipeline offers: ${await offered(page)}`,
   );
-  /* an ontology model is shown from its text, read-only, as in the program (etalii.adp spec 109): it offers nothing to
-     add, and its entity types are no items of the Explorer */
+  /* an ontology model: its entity types, and attributes by their data type */
   await expand(page, 'Ontology');
   await row(page, 'Asset model').click();
   await page.locator('#doc .dg').waitFor();
   assert(
-    (await offeredFor(page)) === 'Asset model Diagram' && (await offered(page)) === '',
+    (await offeredFor(page)) === 'Asset model Diagram' &&
+      (await offered(page)).startsWith('entity-type text int decimal '),
     `the Toolbox of a model offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   /* a data schema: a field of the type that was chosen */
@@ -6378,7 +6378,7 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
   );
   await one.locator('[data-tw="explorer"]').first().click();
 
-  /* the name of a field in the designer of a schema (an entity type is no item of the Explorer, as in the program) */
+  /* the name of a field in the designer of a schema */
   const field = page => page.locator('#doc input[data-c="0"]').nth(1);
   const fieldIs = (page, name) =>
     page.waitForFunction(name => document.querySelectorAll('#doc input[data-c="0"]')[1]?.value === name, name);
@@ -8404,7 +8404,6 @@ await test('views: one row at the top right of the document area says how an ite
     text: 'Text',
   };
   const seen = new Set();
-  /* an entity type is no item of the Explorer, where its model is shown from its text (etalii.adp spec 109) */
   for (const [name, row_] of [
     ['Meter readings to Bronze', 'text,diagram*'],
     ['Asset model', 'text,diagram*'],
@@ -10245,11 +10244,10 @@ await test('settings: a tool that runs on a computer alone is off in the online 
     const why = icon.locator('.st-tip', { hasText: 'so it is off in the online version' });
     assert((await why.count()) === 1, `${name} does not say why it is off`);
   }
-  /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
-     in the file of its ontology and is no kind of its own here, so it has no row */
+  /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none */
   const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
-  assert((await marks.count()) === 9, `${await marks.count()} tools are tagged showcase, and not 9`);
-  await page.locator('.st-row[data-key="tools.data-schema"] .st-tag').hover();
+  assert((await marks.count()) === 7, `${await marks.count()} tools are tagged showcase, and not 7`);
+  await page.locator('.st-row[data-key="tools.data-vocabulary"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
   assert(
     !(await page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-tag').count()),
