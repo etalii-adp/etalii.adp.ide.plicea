@@ -2,6 +2,7 @@
    (src/core/platform/service/statement.ts, DocumentChecks): warnings, by the path of the file. */
 import type { BesideReader, CheckFound } from '../checks/check-job';
 import { askCheck, CheckStopped, isChecked } from '../checks/ask-check';
+import type { Turn } from '../checks/check-lanes';
 import { textOrder } from '../../../platform/texts/order';
 import { ignored } from '../../../log';
 
@@ -125,8 +126,7 @@ export class Findings {
     itemId: string,
     kind: string | undefined,
     { beside, ...file }: CheckedFile,
-    /* whether the file is still the one that was asked about, once the check ended */
-    still: () => boolean = () => true,
+    turn?: Turn,
   ): Promise<CheckFault | undefined> {
     if (!kind || !isChecked(kind, !!file.strict)) {
       this.say(path, itemId, []);
@@ -145,8 +145,9 @@ export class Findings {
         { name: kind, type: this.typeNamed(kind) ?? '' },
         { ...file, name: path.split('/').pop() ?? path, ...(settings ? { settings } : {}) },
         beside,
+        turn,
       );
-      if (still()) {
+      if (!turn || turn.still()) {
         this.say(path, itemId, found);
       }
       return fault ? { why: fault } : undefined;
@@ -154,7 +155,7 @@ export class Findings {
       if (!(error instanceof CheckStopped)) {
         throw error;
       }
-      if (still()) {
+      if (!turn || turn.still()) {
         this.say(path, itemId, []);
       }
       const fault: CheckFault = { why: `The check of it failed: ${error.message}.`, stopped: true };

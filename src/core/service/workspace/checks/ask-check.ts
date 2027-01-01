@@ -7,7 +7,7 @@ import { ignored, log } from '../../../log';
 import { checkingApart, type LoadedCode, userTools } from '../../../loader/set';
 import { textFormOf } from '../../../loader/documents';
 import { askShared, WorkRefused } from '../tools/tool-workers';
-import { CheckLanes } from './check-lanes';
+import { CheckLanes, type Turn } from './check-lanes';
 import {
   type BesideReader,
   type CheckAnswered,
@@ -116,6 +116,7 @@ export async function askCheck(
   kind: { readonly name: string; readonly type: string },
   job: Omit<CheckJob, 'tool'>,
   beside?: BesideReader,
+  turn?: Turn,
 ): Promise<CheckResult> {
   const whole = { ...job, tool: toolChecking(kind.name) };
   const { checking, loaded = [] } = checkingApart();
@@ -124,7 +125,7 @@ export async function askCheck(
   }
   try {
     const apart = { worker: checking.worker, text: checking.text, loaded, beside };
-    return await lanes.in(lane => inWorker(whole, apart, lane));
+    return await lanes.in(lane => inWorker(whole, apart, lane), turn);
   } catch (error) {
     if (!(error instanceof WorkRefused)) {
       throw error;

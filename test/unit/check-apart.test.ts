@@ -133,6 +133,24 @@ test('a check that takes long holds up the others for a moment, the last that is
   }
 });
 
+test('a check that somebody waits for goes before the others, however long ago it was asked', async () => {
+  const lanes = new CheckLanes();
+  const begun: string[] = [];
+  const turn = { still: () => true, wanted: false };
+  const all = ['one', 'two', 'three', 'four'].map(name =>
+    lanes.in(
+      async () => {
+        begun.push(name);
+        await turns();
+      },
+      name === 'two' ? turn : undefined,
+    ),
+  );
+  turn.wanted = true;
+  await Promise.all(all);
+  assert.deepEqual(begun, ['one', 'two', 'four', 'three']);
+});
+
 test('what waits for the checks goes on without one that takes long, and is told once it ended', async () => {
   let told = 0;
   const checks = new FileChecks(

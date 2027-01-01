@@ -15,6 +15,7 @@ import { folderOf } from '../../making/project';
 import type { Settles, Whole } from '../filled';
 import { type Node, toolsAdded } from '../nodes';
 import { BesideFiles } from './beside-files';
+import type { Turn } from '../checks/check-lanes';
 import { type CheckedFile, type CheckFault, Findings } from './findings';
 import { lookAt } from './look';
 import { type Looked, keptEndings, keptOf } from './looked';
@@ -66,8 +67,9 @@ export async function heldFor(checking: Promise<unknown>, heldMs = HELD_MS): Pro
 }
 
 /* a check that is done beside the reading of the project, and whether what waited for it went on without it */
-interface BesideReading {
+interface BesideReading extends Turn {
   readonly path: string;
+  wanted: boolean;
   letGo: boolean;
   ends: Promise<void>;
 }
@@ -132,22 +134,22 @@ export class FileChecks {
     if (!start && (!read || node.wrong)) {
       return;
     }
-    this.besides(path, async still => {
+    this.besides(path, async turn => {
       if (start) {
-        await this.found(node, path, { start, ...keys }, still);
+        await this.found(node, path, { start, ...keys }, turn);
       }
-      if (still() && read && 'text' in read && !node.wrong) {
+      if (turn.still() && read && 'text' in read && !node.wrong) {
         const kind = this.project.kind(node);
         /* A tool that reads the text of its file as it is reads any text, and so does the text editor. */
         const strict = !!(kind?.files && kind.tool && kind.tool !== 'code' && !kind.text);
-        await this.found(node, path, { text: read.text, ...keys, strict, beside: this.beside.readerOf(path) }, still);
+        await this.found(node, path, { text: read.text, ...keys, strict, beside: this.beside.readerOf(path) }, turn);
       }
     });
   }
   /* what its tool finds in the file of an element, and what keeps it from reading it */
-  private async found(node: Node, path: string, file: CheckedFile, still: () => boolean): Promise<void> {
-    const fault = await this.findings.check(path, node.id, this.project.kind(node)?.name, file, still);
-    if (fault && still()) {
+  private async found(node: Node, path: string, file: CheckedFile, turn: Turn): Promise<void> {
+    const fault = await this.findings.check(path, node.id, this.project.kind(node)?.name, file, turn);
+    if (fault && turn.still()) {
       node.wrong = faultOf(path, node.id, fault);
     }
   }
@@ -158,12 +160,12 @@ export class FileChecks {
   }
   /* Checks a file beside the reading of the project, which goes on meanwhile (settled). `still` says whether the file
      is the one that is checked, and not one that was read after it. */
-  private besides(path: string, run: (still: () => boolean) => Promise<void>): void {
+  private besides(path: string, run: (turn: Turn) => Promise<void>): void {
     const mine = Symbol(path);
     this.latest.set(path, mine);
     const still = (): boolean => this.latest.get(path) === mine;
-    const one: BesideReading = { path, letGo: false, ends: Promise.resolve() };
-    one.ends = run(still)
+    const one: BesideReading = { path, still, wanted: false, letGo: false, ends: Promise.resolve() };
+    one.ends = run(one)
       .catch(ignored('workspace/file-checks'))
       .finally(() => {
         this.checking.delete(one);
@@ -218,9 +220,9 @@ export class FileChecks {
       return;
     }
     const kind = this.project.kindOfType(typeOf(identity.kind))?.name;
-    this.besides(path, async still => {
-      const fault = await this.findings.check(path, identity.id, kind, { document, strict: true }, still);
-      if (fault && still()) {
+    this.besides(path, async turn => {
+      const fault = await this.findings.check(path, identity.id, kind, { document, strict: true }, turn);
+      if (fault && turn.still()) {
         wrong(faultOf(path, identity.id, fault));
       }
     });
@@ -237,8 +239,11 @@ export class FileChecks {
     const before = new Set(this.checking);
     return () => this.ended(() => [...this.checking].filter(one => !before.has(one)));
   }
-  /* as `settled`, but only of the check of one file */
+  /* as `settled`, but only of the check of one file, which goes before those of the others */
   settledOf(path: string): Promise<void> {
+    for (const one of this.checking) {
+      one.wanted ||= one.path === path;
+    }
     return this.ended(() => [...this.checking].filter(one => one.path === path));
   }
   private async ended(going: () => BesideReading[]): Promise<void> {
@@ -285,12 +290,12 @@ export class FileChecks {
       this.findings.say(path, node.id, [{ message: conflictError(path, node.id).message, severity: 'error' }]);
       return;
     }
-    this.besides(path, async still => {
+    this.besides(path, async turn => {
       /* tools that keep a file of one name each check it, and the one it is of finds what is wrong */
       for (const name of names) {
-        if (still() && !this.findings.has(path)) {
-          const fault = await this.findings.check(path, node.id, name, { text: file }, still);
-          if (fault && still()) {
+        if (turn.still() && !this.findings.has(path)) {
+          const fault = await this.findings.check(path, node.id, name, { text: file }, turn);
+          if (fault && turn.still()) {
             this.findings.say(path, node.id, [fault.why]);
           }
         }

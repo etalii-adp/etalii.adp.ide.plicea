@@ -1,14 +1,24 @@
 /* Who checks next (ask-check.ts): the checks are done one after the other in one worker, and only where one takes long do
    those that wait for it go on in another, so that a check that never ends holds up no other for longer than a moment,
    and no more workers run than there is need of. What was asked last is done first: the file that somebody changes now is
-   checked before the many that are still to be checked since the project was opened. */
+   checked before the many that are still to be checked since the project was opened. One that somebody waits for goes
+   before all others, however long ago it was asked. */
 
 /* how long those that wait do so before they go on beside the ones that run */
 const PATIENCE_MS = 500;
 /* how many run beside each other at most */
 const LANES = 3;
 
+/** A check that was asked for, as whoever asked for it knows it. */
+export interface Turn {
+  /* whether the file is still the one that was asked about */
+  readonly still: () => boolean;
+  /* whether somebody waits for it, by now */
+  readonly wanted: boolean;
+}
+
 interface Waiting {
+  readonly turn: Turn | undefined;
   readonly begin: (lane: number) => void;
 }
 
@@ -20,9 +30,10 @@ export class CheckLanes {
   private again: ReturnType<typeof setTimeout> | undefined;
 
   /** Does a check once a lane is free for it, which it is told the number of. */
-  in<T>(check: (lane: number) => Promise<T>): Promise<T> {
+  in<T>(check: (lane: number) => Promise<T>, turn?: Turn): Promise<T> {
     return new Promise((done, failed) => {
       this.waiting.push({
+        turn,
         begin: lane => {
           this.running.set(lane, Date.now());
           check(lane)
@@ -53,7 +64,8 @@ export class CheckLanes {
       }, left);
       return;
     }
-    this.waiting.pop()?.begin(lane);
+    const wanted = this.waiting.findLastIndex(one => one.turn?.wanted);
+    this.waiting.splice(wanted, 1).at(0)?.begin(lane);
     this.next();
   }
 }
