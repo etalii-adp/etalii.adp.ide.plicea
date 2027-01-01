@@ -42,6 +42,7 @@ const PAGES = [
   'tools/pages/a-tool/a-page.html',
   'collaborate/index.html',
   'worker/main.js',
+  'tools/packages/checks.js',
 ];
 const pages = (path: string): Page | undefined =>
   PAGES.includes(path) ? { type: 'text/html; charset=utf-8', body: Buffer.from(`<p>${path}</p>`) } : undefined;
@@ -331,8 +332,9 @@ test('it serves its pages to its own address, and refuses another host, another 
     for (const rule of ["script-src 'self' 'wasm-unsafe-eval'", "frame-ancestors 'self'", "frame-src 'self'"]) {
       assert.ok(FRAMED_POLICY.split('; ').includes(rule), rule);
     }
-    /* the page of a collaboration's guest and its worker run a tool of the host the guest agreed to, from its text */
-    for (const path of ['/collaborate/', '/worker/main.js?start=nothing']) {
+    /* the page of a collaboration's guest, its worker and the one that checks files run a tool of the host the guest
+       agreed to, from its text */
+    for (const path of ['/collaborate/', '/worker/main.js?start=nothing', '/tools/packages/checks.js']) {
       const guest = await ask(port, path, own);
       assert.equal(guest.headers['content-security-policy'], GUEST_POLICY, path);
     }

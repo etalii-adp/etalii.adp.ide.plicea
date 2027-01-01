@@ -1,6 +1,5 @@
 /* What a look at the files of a project found, and how much of them is looked at at once. */
 import type * as text from '../files/text';
-import type { Finding } from '../../../platform/service/statement';
 import { userTools } from '../../../loader/set';
 import type { Node } from '../nodes';
 import { join } from '../../../disk/errors';
@@ -8,8 +7,6 @@ import { keptFileOf } from '../../../platform/kept-file';
 import { ViewMode } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules/names-and-paths';
 
-/* what a check of a tool found in a file: a sentence, or a finding with how bad it is and where (DocumentChecks) */
-export type CheckFound = string | Finding;
 /* how many characters of its hash a commit is named by */
 export const SHORT = 7;
 /* how many files of a level are looked at at the same time when the whole project is read */

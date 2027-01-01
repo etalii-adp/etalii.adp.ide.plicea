@@ -64,7 +64,7 @@ export const windowFileOf = (workspace: Workspace, accountId: string, projectId:
 async function firstWindowOf(opened: Opened, onLevel: boolean, named?: NamedWindow) {
   const { disk } = opened;
   if (named) {
-    await disk.whole();
+    await disk.levelsRead();
     const ids = new Map<string, string>();
     /* the root by the name it has in the window, the first that is open, as a copy is named otherwise */
     if (named.expanded[0]) {

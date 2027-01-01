@@ -184,10 +184,8 @@ export abstract class ProjectListing extends ProjectRoots {
     if (!document) {
       return { name, folder: false };
     }
-    const wrong = await this.checks.checkDocument(path, document);
-    if (wrong) {
-      errors.push(wrong);
-    }
+    /* the errors of the level are its own from here on, so what is found later is among them too */
+    this.checks.checkDocument(path, document, wrong => errors.push(wrong));
     return { name, folder: false, document };
   }
   /* what a person set for themselves on a level; what is wrong with it is put in errors */

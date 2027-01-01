@@ -124,6 +124,24 @@ export interface GivenTools {
   readonly discoveries?: Readonly<Record<string, ToolDiscovery>>;
   /* what each tool that is added to items is added to, by its folder (ToolShared.addedTo) */
   readonly addedTo?: Readonly<Record<string, ToolAddedTo>>;
+  /* the versions of tools among these that were loaded, which the worker that checks files loads too */
+  readonly loaded?: readonly LoadedCode[];
+  /* how files are checked beside the service; not said where they are checked in its own thread, as in the unit tests */
+  readonly checking?: CheckingApart;
+}
+/* the code of the service side of a version that was loaded: its text, by a key no other version has, and what it takes
+   of what Plicea lends */
+export interface LoadedCode {
+  readonly tool: string;
+  readonly key: string;
+  readonly imports?: Readonly<Record<string, readonly string[]>> | undefined;
+  readonly text: () => Promise<string>;
+}
+/* the worker the files are checked in (src/core/service/workspace/checks/worker/), by its path among the packages; and how it is told
+   the text of a file of the packages, where it cannot load one itself by its address, as in the program */
+export interface CheckingApart {
+  readonly worker: string;
+  readonly text?: (path: string) => string;
 }
 
 /* what a page gives: of each set only what the pages read */
@@ -193,6 +211,8 @@ export const sharedLater = (): readonly string[] => allShared().flatMap(set => s
 export const userTools = (): ToolSet => sets().user;
 /* the set of the administration portal; none where the entry point serves no administration portal */
 export const adminTools = (): ToolSet | undefined => sets().admin;
+/* how files are checked beside the service, and the versions of tools that were loaded for the project asked for */
+export const checkingApart = (): Pick<GivenTools, 'checking' | 'loaded'> => sets();
 /* every set that was given */
 export const allTools = (): readonly ToolSet[] => {
   const { user, admin, base } = sets();

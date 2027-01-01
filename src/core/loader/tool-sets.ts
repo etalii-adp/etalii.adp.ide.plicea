@@ -14,7 +14,7 @@ import type { ToolService } from '../platform/service/statement';
 import type { FolderReader } from '../platform/disk';
 import type { WorkerSource } from '../platform/service/tool-work';
 import { drop } from '../platform/drop';
-import type { SharedTools, ToolSet, ToolWorking } from './set';
+import type { LoadedCode, SharedTools, ToolSet, ToolWorking } from './set';
 import { present } from '../platform/present';
 import type { Purpose } from '../platform/kind/wizard';
 
@@ -64,7 +64,14 @@ export interface LoadedTool {
   readonly reader?: FolderReader<unknown>;
   /* where the code of its worker is, where it has one */
   readonly worker?: WorkerSource;
+  /* the text of its service side, by a key no other version has, for the worker that checks files */
+  readonly code?: Pick<LoadedCode, 'key' | 'text'>;
 }
+/* the code of the versions that were loaded, as the sets say it (GivenTools.loaded) */
+export const codeOf = (loaded: readonly LoadedTool[]): readonly LoadedCode[] =>
+  loaded.flatMap(({ package: { tool, imports }, code }) =>
+    code ? [{ ...code, tool, imports: imports?.service }] : [],
+  );
 /* what each tool of a set says of itself, as the set is made of them: to find what of a set is the tool's own */
 export interface Statements {
   readonly shared: readonly ToolShared[];

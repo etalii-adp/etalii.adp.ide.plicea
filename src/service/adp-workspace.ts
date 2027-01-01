@@ -1,5 +1,6 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
 import { packagedTools } from '../core/service/workspace/tools/tools-packaged';
+import { moduleOf } from '../core/loader/module-text';
 import { PACKAGE_INDEX, PACKAGES, PAGE_INDEX, takenFrom, type PackageIndex } from '../core/loader/packaged';
 import { join, resolve } from 'node:path';
 import { existsSync, readBytesNow } from '../core/files';
@@ -44,37 +45,6 @@ if (fromAt >= 0) {
 
 const built = new Map(Object.entries(pages));
 
-/* A module of the packages, run: the program started as one executable (service-exe.mjs) imports no module of its own
-   but Node's, so a package is run as the body of a function. The build makes each one a module that imports nothing,
-   since Plicea lends it what it takes, and that ends in its exports (scripts/tool-package.mjs, tool-index.mjs). The
-   body is that of an async function, so a package that waits at its top, as one that compiles WebAssembly does
-   (library-xsd), is run as a module would be. */
-const waits = async (): Promise<void> => {
-  await Promise.resolve();
-};
-const AsyncFunction = waits.constructor as new (body: string) => () => Promise<unknown>;
-const NAMED_EXPORTS = /\nexport\s*\{([^}]*)\};?\s*$/;
-const DEFAULT_EXPORT = /^export default /;
-function moduleOf(code: string, path: string): unknown {
-  const named = NAMED_EXPORTS.exec(code);
-  if (named) {
-    const exported = present(named[1], 'named[1]')
-      .split(',')
-      .map(one => one.trim())
-      .filter(Boolean)
-      .map(one => {
-        const [local, as = local] = one.split(/(?<!\s)\s+as\s+/);
-        return `${JSON.stringify(as)}: ${local}`;
-      });
-    // oxlint-disable-next-line no-new-func -- the code is a package the build made, carried inside the program
-    return new AsyncFunction(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
-  }
-  if (code.startsWith('export default ')) {
-    /* an index of the packages: tool-index.mjs writes what it exports as JSON */
-    return { default: JSON.parse(code.replace(DEFAULT_EXPORT, '').replace(/;\s*$/, '')) as unknown };
-  }
-  throw new Error(`${PACKAGES}/${path} is no module the program can run`);
-}
 /* the types of the files a package holds, where the program carries no copy of one to say it */
 const TYPES: Readonly<Record<string, string>> = {
   js: 'text/javascript; charset=utf-8',
@@ -93,7 +63,7 @@ if (toolsFolder) {
     Buffer.from(present(built.get(`${PACKAGES}/${path}`), 'built.get(`${PACKAGES}/${path}`)').body, 'base64').toString(
       'utf8',
     );
-  const index = (moduleOf(textOf(PACKAGE_INDEX), PACKAGE_INDEX) as { default: PackageIndex }).default;
+  const index = (moduleOf(textOf(PACKAGE_INDEX), `${PACKAGES}/${PACKAGE_INDEX}`) as { default: PackageIndex }).default;
   const { runs, left } = takenFrom(index, folder => existsSync(join(toolsFolder, folder, 'tool.json')));
   for (const words of left) {
     log.warn('tools', words);
@@ -102,7 +72,9 @@ if (toolsFolder) {
   /* the index of the packages, of what the pages read of them and of what the catalogue shows, without the tools that
      do not run */
   const kept = <T extends { tool: string }>(tools: readonly T[]) => tools.filter(one => runs.has(one.tool));
-  const page = (moduleOf(textOf(PAGE_INDEX), PAGE_INDEX) as { default: { tools: Array<{ tool: string }> } }).default;
+  const page = (
+    moduleOf(textOf(PAGE_INDEX), `${PACKAGES}/${PAGE_INDEX}`) as { default: { tools: Array<{ tool: string }> } }
+  ).default;
   const json = JSON.parse(textOf('index.json')) as { tools: Array<{ tool: string }> };
   const said = (path: string, text: string) =>
     built.set(`${PACKAGES}/${path}`, {
@@ -143,13 +115,16 @@ const fileOf = (path: string): { type: string; body: Buffer } | undefined => {
   return page && { type: page.type, body: Buffer.from(page.body, 'base64') };
 };
 /* the tools of the user portal come from their packages, which the build put beside the pages (tools-packaged.ts) */
-const tools = await packagedTools(path => {
+const packaged = (path: string): string => {
   const page = fileOf(`${PACKAGES}/${path}`);
   if (!page) {
-    return Promise.reject(new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`));
+    throw new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`);
   }
-  return Promise.resolve(moduleOf(page.body.toString('utf8'), path));
-}, 'local');
+  return page.body.toString('utf8');
+};
+const tools = await packagedTools(path => Promise.resolve(moduleOf(packaged(path), `${PACKAGES}/${path}`)), 'local', {
+  checking: { worker: 'checks-program.js', text: packaged },
+});
 /* the example archive the build put beside the pages is the New Project wizard's examples, and no page */
 const ARCHIVE = 'examples.bin';
 const archive = built.get(ARCHIVE);

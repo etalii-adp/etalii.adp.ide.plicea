@@ -10,6 +10,7 @@ import { Commands } from '../history';
 import { WatchedRoot } from '../../../../git/program/status/watched-root';
 import { NOBODY, afterTurn, linkedOf, sent } from '../opened';
 import { ProjectChecks } from '../../checks/folder-checks/project-checks';
+import { readyToCheck } from '../../checks/ask-check';
 import { ProjectTold } from '../../checks/told-findings';
 import { toolSettingsIn } from '../layers';
 import { problemsOf, statusOf } from '../status';
@@ -73,6 +74,7 @@ export class OpenProjects implements OpenedProjects {
     return tools.within(projectId, () => this.started(projectId, folder));
   }
   private async started(projectId: string, folder: string): Promise<Opened> {
+    readyToCheck();
     const read = (): Promise<DiskProject> =>
       DiskProject.open(
         projectId,
@@ -135,6 +137,11 @@ export class OpenProjects implements OpenedProjects {
       stop: () => undefined,
       stopped: false,
       linked: new Map(),
+    };
+    disk.toldLater = () => {
+      if (!opened.stopped) {
+        this.tellStatus(opened).catch(ignored('workspace/stores/opened'));
+      }
     };
     /* the settings of its tools, which its files are checked with, before any is */
     disk.useToolSettings(await toolSettingsIn(this.workspace, disk.folder));
@@ -372,8 +379,8 @@ export class OpenProjects implements OpenedProjects {
     if (differs.stale.length || (differs.files && !forGit)) {
       this.emit(opened, 'Content', ContentChangesSchema, () => ({ stale: differs.stale.map(node => node.id) }), call);
     }
-    /* what spans the project is told once the whole of it was read */
-    await disk.whole();
+    /* what spans the project is told once every level of it was read */
+    await disk.levelsRead();
     opened.checks.changed(paths);
     opened.told.changed(paths as string[]);
     const levels = JSON.stringify(disk.levels());
