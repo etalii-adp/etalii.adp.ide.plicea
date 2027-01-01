@@ -35,6 +35,9 @@ const fromToolbox = async (page, label) => {
     .dblclick();
 };
 const inProperties = (page, label) => page.locator(`.pgrid [data-f="${label}"]`);
+/* A file holds a change a moment before the page draws it and selects what was added, and what is typed, clicked or
+   measured in between is of what was there: the walk goes on once the Properties are of what was added. */
+const chosen = (page, name) => page.locator('.pg-head b', { hasText: name }).waitFor();
 const press = (page, label) => page.locator('.pgrid button', { hasText: label }).click();
 /* an item of Atlas open in its tool, each time in a clone and a program of its own */
 const openedIn = async ({ another, errors }, levels, name, shows) => {
@@ -127,7 +130,7 @@ await test('a diagram of steps is drawn, joined, moved and renamed', async given
     held => held.nodes.length === added + 1 && held.edges.at(-1).join() === `${added - 1},${added}`,
     'the step that was added, behind the one chosen',
   );
-  await page.locator('.pg-head b', { hasText: 'New validate' }).waitFor();
+  await chosen(page, 'New validate');
   await inProperties(page, 'Retries').fill('3');
   await page.keyboard.press('Tab');
   await kept(PIPELINE, held => held.nodes[added].retries === 3, 'what was said of it');
@@ -135,13 +138,22 @@ await test('a diagram of steps is drawn, joined, moved and renamed', async given
   await page.locator('.fw-edit').fill('Count the rows');
   await page.keyboard.press('Enter');
   await kept(PIPELINE, held => held.nodes[added].n === 'Count the rows', 'its name');
+  await steps.nth(added).locator('.fw-name', { hasText: 'Count the rows' }).waitFor();
   const box = await steps.nth(added).boundingBox();
   await page.mouse.move(box.x + 20, box.y + 10);
   await page.mouse.down();
   await page.mouse.move(box.x + 20, box.y + 60, { steps: 4 });
   await page.mouse.move(box.x + 20, box.y + 90, { steps: 4 });
   await page.mouse.up();
-  await kept(PIPELINE, held => held.nodes[added].y > before.nodes[added - 1].y, 'the place it was dragged to');
+  const moved = await kept(
+    PIPELINE,
+    held => held.nodes[added].y > before.nodes[added - 1].y,
+    'the place it was dragged to',
+  );
+  await page.waitForFunction(
+    ([at, top]) => document.querySelectorAll('.fw-step')[at]?.style.top === top,
+    [added, `${24 + moved.nodes[added].y * 80}px`],
+  );
   /* an arrow from the anchor of the first step to the new one */
   await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
   await steps.first().locator('.fw-anchor').hover();
@@ -150,9 +162,7 @@ await test('a diagram of steps is drawn, joined, moved and renamed', async given
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 6 });
   await page.mouse.up();
   await kept(PIPELINE, held => held.edges.at(-1).join() === `0,${added}`, 'the arrow that was drawn');
-  /* the file has the arrow a moment before the page draws it and selects it, and a step that is clicked in between would
-     not stay selected */
-  await page.locator('.pg-head b', { hasText: '→ Count the rows' }).waitFor();
+  await chosen(page, '→ Count the rows');
   await shot(page, 'flow-changed');
   await steps.nth(added).click();
   await page.keyboard.press('Delete');
@@ -174,12 +184,13 @@ await test('an ontology model is changed on its diagram: its entity types, attri
   await shot(page, 'ontology');
   await fromToolbox(page, 'Entity type');
   await kept(MODEL, held => names(held).length === count + 1, 'the entity type that was added');
+  await chosen(page, 'NewType');
   await inProperties(page, 'Name').fill('Crew');
   await page.keyboard.press('Tab');
   await kept(MODEL, held => names(held).includes('Crew'), 'its name');
   const crew = page.locator('.en', { hasText: 'Crew' });
   await fromToolbox(page, 'boolean');
-  await page.locator('.pg-head b', { hasText: 'newAttribute' }).waitFor();
+  await chosen(page, 'newAttribute');
   await inProperties(page, 'Name').fill('onDuty');
   await page.keyboard.press('Tab');
   await inProperties(page, 'Required').click();
@@ -205,6 +216,7 @@ await test('an ontology model is changed on its diagram: its entity types, attri
       held.relations.length === before.relations.length + 1 && held.relations.at(-1)[0] === named(held, 'Crew')[0],
     'the relation that was drawn',
   );
+  await chosen(page, 'relatesTo');
   await inProperties(page, 'Name').fill('repairs');
   await page.keyboard.press('Tab');
   await kept(MODEL, held => held.relations.at(-1)[2] === 'repairs', 'what the relation is called');
