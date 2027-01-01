@@ -159,8 +159,10 @@ export function serveProjectMaking(
       kept.lastOpenedId = listed.id;
       await keep(account, kept);
     }
-    /* the errors that are known when it opens: all of them, unless the project is large or a check takes long */
-    await opened.disk.shown();
+    /* Its levels and its files are read from here on, and the page does not wait for that: it goes to the IDE meanwhile,
+       which asks what is wrong in the project itself (Status.Read, which waits for it). A large project opens about a
+       tenth of a second sooner for it (SC-013). errors is what is known by now. */
+    opened.disk.shown().catch(ignored('workspace/stores/projects'));
     return {
       project: { ...(await projectOf(listed, await placeOf(account))), errors: opened.disk.errors().length },
     };
