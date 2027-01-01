@@ -69,23 +69,6 @@ export const reveal = (area: HTMLElement, selector: string): void => {
     }
   }
 };
-/* What a tool does once it added something at a place of its document: it picks it and scrolls to it. The tool may have
-   given way to something else by then (shows is what it draws itself in), and the document may have gone on (there says
-   whether the place still holds what was added); then nothing is done. */
-export function added(
-  area: HTMLElement,
-  shows: string,
-  made: number,
-  there: boolean,
-  pick: (made: number) => void,
-): void {
-  if (made < 0 || !$maybe(shows, area) || !there) {
-    return;
-  }
-  pick(made);
-  reveal(area, `[data-el="${made}"]`);
-}
-
 /* How far the diagram an element is in is zoomed: the pointer goes that many times as far across the page as across
    the diagram. */
 export const zoomOf = (element: Element | null | undefined): number =>

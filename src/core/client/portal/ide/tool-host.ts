@@ -94,7 +94,6 @@ export const toolHost: ToolHost = {
     options: name => pageStorage().catalogue.options(name),
     act,
     refused,
-    run: item => act(openedProject().status.run(item)),
     byId,
     byPath,
     addressOf,

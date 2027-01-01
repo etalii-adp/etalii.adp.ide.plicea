@@ -345,14 +345,19 @@ test('a kind that is kept as the files of a folder answers the first of them, an
       name,
     );
   }
-  /* a release pipeline and a test suite are drawn by their tools from their first file, which their text changes */
-  for (const name of ['Build and verify', 'Pipeline regression']) {
+  /* a release pipeline and a test suite are shown and written by their tools, in their first file; an ontology model is
+     shown from its text alone */
+  for (const [name, notWritten] of [
+    ['Build and verify', ''],
+    ['Pipeline regression', ''],
+    ['Asset model', SHOWN_WORDS],
+  ] as const) {
     const item = present(
       all.find(one => one.name === name),
       'all.find(one => one.name === name)',
     );
     const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
-    assert.equal(read.notWritten, SHOWN_WORDS, name);
+    assert.equal(read.notWritten, notWritten, name);
     assert.ok(parse(read.text), name);
   }
   /* A web page is the files of its folder too. Its document is what its tool reads of the three of them, which is no
@@ -430,8 +435,11 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       .map(kind => (kind.name === kind.tool ? kind.name : `${kind.name} in ${kind.tool}`))
       .sort(),
     [
+      'ai-agent in form',
       'ai-agent-behavior-modelling',
       'ai-anthropic-project',
+      'ai-evaluation-set in check',
+      'ai-model in form',
       'ai-prompt-queue',
       'analysis-map',
       'arts-music-engraving',
@@ -449,6 +457,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'code-rust-project-structure',
       'code-rust-solution',
       'code-tool-builder',
+      'component-web in form',
       'construction-bim-ifc',
       'content-bookmark-website',
       'data-gis-geojson',
@@ -457,6 +466,10 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'data-graph-view',
       'data-knowledge-graph',
       'data-ontology-owl',
+      'data-pipeline in flow',
+      'data-source in form',
+      'deployment-environment in form',
+      'deployment-release in flow',
       'document-html',
       'document-image',
       'document-markdown',
@@ -486,7 +499,12 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'network-client-udp',
       'network-client-websockets',
       'network-snmp',
+      'platform-channel in form',
+      'platform-data-store in form',
+      'platform-service in form',
       'process-sankey',
+      'quality-procedure in check',
+      'quality-test-suite in check',
       'reporting-jrxml',
       'reporting-rdl',
       'requirements-hierarchical-designer',
@@ -499,6 +517,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'science-math-mathml',
       'science-math-openmath',
       'web-page',
+      'web-theme in form',
     ],
   );
   /* seven since the Jupyter notebook has a tool of its own (etalii.adp spec 123) */

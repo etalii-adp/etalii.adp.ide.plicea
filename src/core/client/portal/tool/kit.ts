@@ -119,7 +119,6 @@ export {
 
 /* what a tool is to the document area, the curves of a diagram, dragging on a plane, the rows of a sheet */
 export {
-  added,
   choice,
   sought,
   curve,

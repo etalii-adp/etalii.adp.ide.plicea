@@ -138,9 +138,9 @@ The examples hold no item of some kinds: a service, a web application, a source 
 | `service.png` | Field Service App → Dispatch service, made for the image | The canvas of a service with a source project and two schemas as cards; the Toolbox with what a service takes. |
 | `web-application.png` | Field Service App → Dispatch board, made for the image | The canvas of a web application with a page, a component and a theme as cards; the Toolbox with what a web application takes. |
 | `source-project.png` | Field Service App → Dispatch tools, made for the image | The canvas of a source project with a source file and a group as cards; the Toolbox with what a source project takes. |
-| `platform-service.png` | Field Service App → Kubernetes cluster, made for the image | A platform service as a form, with its name. |
-| `message-channel.png` | Field Service App → Job events, made for the image | A message channel as a form, with its name. |
-| `data-store.png` | Field Service App → Job archive, made for the image | A data store as a form, with its name. |
+| `platform-service.png` | Atlas Platform → Delivery → Platform services → Key vault | A platform service as a form, with its settings filled in. |
+| `message-channel.png` | Atlas Platform → Delivery → Platform services → Meter events | A message channel as a form, with its settings filled in. |
+| `data-store.png` | Atlas Platform → Delivery → Platform services → Silver lake | A data store as a form, with its settings filled in. |
 | `scene-usd.png` | Atlas Platform → Digital twin → Riverside substation | The substation in three dimensions: the yard with two transformers, two breakers, the cooling fan, the busbar, the drone and three crates of spare parts; the outline of its prims with the model file each refers to, the drone selected with the handles of Move on it at a moment of its flight, its keys marked on the timeline, and its place at that time code in the Properties. |
 | `scene-gltf.png` | Atlas Platform → Digital twin → Equipment models → Cooling fan | The fan in three dimensions, its rotor turned by its animation, whose timeline is under the view; the outline of its two nodes, and the rotor in the Properties. |
 | `scene-glb.png` | Atlas Platform → Digital twin → Equipment models → Power transformer | The transformer in three dimensions; the Materials tab with its four materials, one selected, and its color, metal and roughness in the Properties. |

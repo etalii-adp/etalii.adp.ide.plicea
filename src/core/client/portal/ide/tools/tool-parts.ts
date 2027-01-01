@@ -18,7 +18,6 @@ import { nth, present } from '../../../../platform/present';
 
 /* the parts that hold nothing of the window are in src/core/client/portal/tool/parts.ts, and the page has them from here too */
 export {
-  added,
   choice,
   curve,
   curveLeft,

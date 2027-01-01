@@ -6,8 +6,10 @@ A designer for the cases of a test suite, each with its result.
 
 ## What you can do
 
-- Keep the cases of a suite as rows, each with its result, owner and duration.
-- Run all cases and see which pass.
+- Keep the cases as rows, each with its result and its owner. Add, change, move and remove them in the table, or in the Toolbox and the Properties.
+- Say of each case whether it passed or failed. The count of both is always in view.
+- Start a new run: every result goes back to Not run, and the time it began is kept. Plicea records the results; it does not run the cases itself.
+- Ask the agent to change it with you, and work on it together with others.
 
 ## How it is kept
 

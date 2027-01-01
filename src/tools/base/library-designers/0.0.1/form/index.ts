@@ -1,33 +1,43 @@
 /* The designer of form-based settings (data sources, models, agents, environments, themes, components), a building
-   block a tool shows its items in (etalii.adp spec 110, FR-024): it reaches the page through the tool contract alone. */
-import { h } from 'preact';
-import { draw, type DeepReadonly, type Tool } from '../../../../../core/client/portal/tool/kit';
-import type { FormDocument } from './document';
+   block a tool shows its items in (etalii.adp spec 110, FR-024): it reaches the page through the tool contract alone.
+   Sections and settings are added from the Toolbox or the form, filled in on the form, and named, moved, made another
+   kind and taken away in the Properties. */
+import { followIds, toolBy, type Tool, type ToolboxGroup } from '../../../../../core/client/portal/tool/kit';
+import { emptyForm, FIELD_KINDS, type FieldKind, type FormDocument } from './document';
+import { addField, addSection, elementsOf, fieldOf, placeOf, removeAll } from './edits';
 import { Form } from './form.tsx';
+import { formSheet } from './sheet';
+
+const SECTION = 'section';
+const OFFERS: readonly ToolboxGroup[] = [
+  { title: 'Form', entries: [{ id: SECTION, label: 'Section', icon: 'form', color: 'blue' }] },
+  {
+    title: 'Settings',
+    entries: FIELD_KINDS.map(([id, label, icon]) => ({ id, label, icon, color: 'teal' })),
+  },
+];
 
 /* the designer of form-based settings, as a tool's view */
-export const form = (): Tool => (area, item, host) => {
-  const doc = host.hierarchy.doc<FormDocument>(item);
-  if (doc === undefined) {
-    host.shell.waiting(area, item);
-    return;
-  }
-  /* an item nothing was written of yet has its name to set, and no more */
-  const sections: DeepReadonly<FormDocument['sections']> = doc?.sections ?? [
-    ['General', [['Name', 'text', item.name]]],
-  ];
-  draw(
-    area,
-    h(Form, {
-      key: item.id,
-      sections,
-      locked: !!host.hierarchy.lockedWhy(item) || !!host.hierarchy.unwritable(item),
-      itemOf: host.hierarchy.byId,
-      icon: host.symbols.itemIcon,
-      open: item => {
-        host.shell.openDoc(item);
+export const form = (): Tool =>
+  toolBy(host =>
+    host.shell.editor<FormDocument>({
+      View: Form,
+      sheet: formSheet,
+      empty: emptyForm,
+      follow: followIds<FormDocument>(elementsOf),
+      onto: 'the form',
+      offers: OFFERS,
+      add: (doc, { entry, picked }) => {
+        if (entry === SECTION) {
+          return addSection(doc, 'New section', placeOf(doc, picked)?.section);
+        }
+        const [, label = ''] = FIELD_KINDS.find(([kind]) => kind === entry) ?? [];
+        return addField(doc, fieldOf(label, entry as FieldKind), picked);
+      },
+      selection: {
+        all: doc => elementsOf(doc).flatMap(([element]) => (element.startsWith('f') ? [element] : [])),
+        remove: removeAll,
       },
     }),
   );
-};
 export type { FormDocument, FormField, FormSection } from './document';

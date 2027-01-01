@@ -7,8 +7,10 @@ A diagram of a data pipeline: the steps from its sources to its sinks, each with
 ## What you can do
 
 - Draw the steps of a pipeline from the Toolbox: sources, validations, transformations, mappings and sinks.
-- Connect them in the order the data flows.
-- See a step that is wrong marked on the diagram and listed in the Problems.
+- Connect them in the order the data flows, by drawing an arrow from one step to the next.
+- Say in the Properties what a step is for, what happens when it fails, how often it is tried again and how long it may take.
+- Mark a step as new, wrong or waiting for an approval, and put notes beside it.
+- Ask the agent to change it with you, and work on it together with others.
 
 ## How it is kept
 

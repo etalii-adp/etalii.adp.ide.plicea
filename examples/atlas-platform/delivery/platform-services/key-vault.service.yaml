@@ -1,0 +1,10 @@
+sections:
+  - - Service
+    - - [For, text, "Keeps every password and key, so that no file does"]
+      - [Provider, text, "The cloud of the West Europe region"]
+      - ["Size to start with", text, Standard]
+      - [Owner, text, "Platform team"]
+  - - Use
+    - - [Address, mono, "https://vault.atlas.example"]
+      - [Credentials, secret, "the identity of each environment"]
+      - [Environment, ref, Production, 3a7e8phpunoaepmasfn24pb5t]

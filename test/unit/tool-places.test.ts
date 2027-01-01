@@ -89,32 +89,18 @@ test('the example tools are tagged showcase, the C# language preview, and no oth
       .flatMap(([tool, said]) => (said.tag ? [`${tool}: ${said.tag}`] : []))
       .sort(),
     [
-      'ai-agent: showcase',
-      'ai-evaluation-set: showcase',
-      'ai-model: showcase',
       'ai-prompt: showcase',
       'application-mobile: showcase',
       'application-project: showcase',
       'application-service: showcase',
       'application-web: showcase',
-      'component-web: showcase',
       'data-entity: showcase',
       'data-ontology: showcase',
-      'data-pipeline: showcase',
       'data-schema: showcase',
-      'data-source: showcase',
       'data-vocabulary: showcase',
-      'deployment-environment: showcase',
-      'deployment-release: showcase',
       /* its language service is one its publisher still calls a preview (etalii.adp spec 126, FR-031) */
       'language-csharp: preview',
-      'platform-channel: showcase',
-      'platform-data-store: showcase',
-      'platform-service: showcase',
-      'quality-procedure: showcase',
-      'quality-test-suite: showcase',
       'source-file: showcase',
-      'web-theme: showcase',
     ],
   );
   assert.equal(givenHere(GIVEN, USER_STATEMENTS, 'web').tags?.['ai-prompt'], 'showcase');

@@ -272,13 +272,14 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
     ],
   );
 
-  /* a kind that is kept as the files of a folder gets each of them */
+  /* a kind that is kept as the files of a folder gets each of them, and its tool starts its document in the first */
   const pipeline = await add('docs0000', 'data-pipeline');
   assert.equal(
     await onDisk('docs/new-data-pipeline/.adp'),
     `${HEADER}id: ${pipeline.itemId}\nname: "New data pipeline"\nkind: adp/data-pipeline@0.0.1\n`,
   );
-  for (const file of ['pipeline.did', 'mapping.yaml', 'transform.sql']) {
+  assert.match(await onDisk('docs/new-data-pipeline/pipeline.did'), /^nodes:\n(?: {2}- .+\n){3}edges:\n/);
+  for (const file of ['mapping.yaml', 'transform.sql']) {
     assert.equal(await onDisk(`docs/new-data-pipeline/${file}`), '');
   }
   assert.equal(lines('docs/.adp').at(-1), `+  - { id: ${pipeline.itemId}, folder: new-data-pipeline }`);

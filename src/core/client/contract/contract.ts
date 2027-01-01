@@ -176,8 +176,6 @@ export interface HostHierarchy {
   act: <T extends Done>(command: Promise<T>) => Promise<T | null>;
   /* says why something was not done */
   refused: (error: unknown) => void;
-  /* runs an item whose kind runs (its tool.ts says run), as the Run menu does, and says what came of it */
-  run: (item: Item) => Promise<unknown>;
   /* the items of the project */
   byId: (id: string) => Item | undefined;
   /* the item whose file a relative address in the document of another leads to, if any */

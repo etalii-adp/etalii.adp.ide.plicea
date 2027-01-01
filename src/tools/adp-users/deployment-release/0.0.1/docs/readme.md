@@ -6,8 +6,10 @@ A diagram of how a solution is released: its stages from the artifacts to shifti
 
 ## What you can do
 
-- Draw the stages of a release from the Toolbox and connect them.
-- Mark the gates that wait for an approval.
+- Draw the stages of a release from the Toolbox, and connect them by drawing an arrow from one to the next.
+- Say in the Properties what a stage is for, what happens when it fails, how often it is tried again and how long it may take.
+- Mark a stage as new, wrong or waiting for an approval, and put notes beside it.
+- Ask the agent to change it with you, and work on it together with others.
 
 ## How it is kept
 

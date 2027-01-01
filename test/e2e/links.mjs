@@ -149,14 +149,16 @@ await test('what a link brings is read-only and says where it comes from, and a 
     }
     equal(await sheet.locator('#p-ref').inputValue(), BRANCH, 'the branch the link follows');
 
-    /* an item under it: its text shows and is not typed in, it is not renamed, and it says where it is from */
+    /* an item under it: its tool shows it and lets nothing be changed, it is not renamed, and it says where it is from */
     await row(page, 'Theme tokens').click();
-    await page.locator('#doc .code').waitFor();
-    equal(await page.locator('#doc .code.editing').count(), 0, 'whether the text under a link can be typed in');
-    assert(
-      (await page.locator('#doc .code').textContent()).length > 20,
-      'The document under a link does not show its text.',
+    const fields = page.locator('#doc .form :is(input, select, textarea)');
+    await fields.first().waitFor();
+    equal(
+      await page.locator('#doc .form :is(input, select, textarea):enabled').count(),
+      0,
+      'the fields under a link that can be typed in',
     );
+    assert((await fields.count()) > 3, 'The document under a link does not show its fields.');
     for (const said of ['This repository', `${EXAMPLES}/components/design-system`, 'Read-only, from Design system']) {
       assert(
         (await sheet.textContent()).includes(said),

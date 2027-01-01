@@ -305,7 +305,6 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   /* the IDE as it opens, and every tool */
   await step('ide: tab of a pipeline', () => page.locator('#tabs .tab').nth(1).click());
   await step('flow: a step', () => page.locator('#doc .dn').nth(4).click());
-  await step('flow: run', () => page.locator('#f-run').click());
   await step('ide: tab of a model', () => page.locator('#tabs .tab').nth(2).click());
   await step('ontology: an entity type', () => page.locator('#doc .en').nth(3).click());
   await step('ontology: into the entity type', () => page.locator('#doc .en').nth(3).dblclick());
@@ -974,6 +973,8 @@ export function normalize(trace) {
       .replace(last, '$1$2$3')
       .replace(moment, '$1>$2')
       .replace(added, '$1$2$3')
+      /* when a run of a checklist was started is the moment of the visit too */
+      .replace(/started \d{4}-\d\d-\d\d \d\d:\d\d/g, 'started')
       .replace(project, 'data-p')
       /* and a workspace by its id, which a storage that is kept in memory makes anew for every page */
       .replace(/data-ws=\\"[^"\\]*\\"/g, 'data-ws')

@@ -17,8 +17,8 @@ import {
 } from '../../../../../core/platform/service/checking';
 import type { DocumentChecks } from '../../../../../core/platform/service/statement';
 import { namesIn } from '../../../../../core/platform/fields';
-import type { CheckRow } from '../check/document';
-import type { StepKind } from '../flow/document';
+import { RESULTS } from '../check/document';
+import { STEP_FLAGS, type StepKind } from '../flow/document';
 import type { FormField } from '../form/document';
 
 /* a list with a place for each of its members, each held to a check of its own */
@@ -57,6 +57,9 @@ const field: Check = (value, path, found) => {
     placesOf('a setting: a label, a kind and a value', text, KINDS, () => undefined)(value, path, found);
   } else if (known === 'ref') {
     placesOf('a reference: a label, "ref", a name and an id', text, KINDS, VALUES.ref, text)(value, path, found);
+  } else if (known === 'sel' && Array.isArray(value) && value.length > 3) {
+    const choices = 'a choice: a label, "sel", a value and what can be chosen';
+    placesOf(choices, text, KINDS, VALUES.sel, listOf(written))(value, path, found);
   } else {
     placesOf('a setting: a label, a kind and a value', text, KINDS, VALUES[known])(value, path, found);
   }
@@ -66,7 +69,6 @@ const FORM = objectOf({ sections: listOf(placesOf('a section: a title and its se
 /** What is wrong in a document of the designer of form-based settings (FormDocument). */
 export const formChecks: DocumentChecks = ({ document }) => checkedOf(document, FORM);
 
-const RESULTS = ['Passed', 'Failed', 'Not run'] as const satisfies ReadonlyArray<CheckRow[1]>;
 const ROWS = objectOf({
   rows: listOf(placesOf('a row: what is checked, its result and who does it', text, oneOf(...RESULTS), text)),
   lastRun: text,
@@ -77,15 +79,26 @@ export const rowChecks: DocumentChecks = ({ document }) => checkedOf(document, R
 
 /** The check of a document of the diagram of steps (FlowDocument) of a tool that has steps of these types. */
 export const flowChecks = (...types: readonly StepKind[]): DocumentChecks => {
-  const step = objectOf({ id: text, n: text, t: oneOf(...types), x: number, y: number, f: oneOf('new', 'err') }, [
-    'n',
-    't',
-    'x',
-    'y',
-  ]);
+  const step = objectOf(
+    {
+      id: text,
+      n: text,
+      t: oneOf(...types),
+      x: number,
+      y: number,
+      f: oneOf(...STEP_FLAGS),
+      about: text,
+      onError: text,
+      retries: number,
+      timeout: text,
+    },
+    ['n', 't', 'x', 'y'],
+  );
   const flow = objectOf({
     nodes: listOf(step),
     edges: listOf(placesOf('an arrow: the step it leaves and the step it leads to', number, number)),
+    /* the notes on it are checked where every diagram's are (src/core/platform/service/notes/checks.ts) */
+    notes: () => undefined,
   });
   return ({ document }) =>
     checkedOf(document, flow, (held, found) => {

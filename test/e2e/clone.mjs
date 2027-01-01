@@ -154,7 +154,7 @@ await test('a document opens as text and a level as its canvas, and nothing in t
       'The canvas of a level does not show the levels in it.',
     );
 
-    /* a pipeline is drawn from the text of its pipeline.did, read-only, and its text is the other way it shows in */
+    /* a pipeline is drawn from its pipeline.did, and its text is the other way it shows in */
     await expand(page, 'Ingestion');
     await expand(page, 'Pipelines');
     await row(page, 'Customer sync').click();
@@ -165,7 +165,7 @@ await test('a document opens as text and a level as its canvas, and nothing in t
       'the ways a pipeline shows in',
     );
     equal(
-      (await page.locator('#doc .dn > span').allTextContents()).length,
+      (await page.locator('#doc .dn .fw-name').allTextContents()).length,
       JSON.parse(await text(clone, 'ingestion/pipelines/customer-sync/pipeline.did')).nodes.length,
       'the steps of a pipeline, as its pipeline.did has them',
     );
@@ -176,14 +176,19 @@ await test('a document opens as text and a level as its canvas, and nothing in t
       await text(clone, 'ingestion/pipelines/customer-sync/pipeline.did'),
       'the text of a pipeline',
     );
-    /* its text can be typed in: that is where a pipeline is changed here */
+    /* its text can be typed in as well */
     await page.locator('#doc textarea.typed').waitFor();
 
-    /* a test suite is drawn by its tool from its first file, as a pipeline is */
+    /* a test suite is shown by its tool from its first file, as a pipeline is */
     await expand(page, 'Quality');
     await expand(page, 'Test suites');
     await row(page, 'Pipeline regression').click();
-    await page.locator('#doc', { hasText: 'Happy path' }).waitFor();
+    await page.locator('#doc .ld-rows input').first().waitFor();
+    equal(
+      await page.locator('#doc .ld-rows input').first().inputValue(),
+      'Happy path',
+      'the first case of a test suite',
+    );
     equal(
       (await page.locator('#doc').innerText()).includes('cases.jsonl'),
       false,

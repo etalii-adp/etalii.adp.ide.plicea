@@ -6,8 +6,10 @@ A designer for the scenarios an AI agent or model is evaluated with, each with i
 
 ## What you can do
 
-- Keep the scenarios of an evaluation as rows: each with its result, owner and duration.
-- Run all scenarios and see which passed and which failed.
+- Keep the scenarios as rows, each with its result and its owner. Add, change, move and remove them in the table, or in the Toolbox and the Properties.
+- Say of each scenario whether it passed or failed. The count of both is always in view.
+- Start a new run: every result goes back to Not run, and the time it began is kept. Plicea records the results; it does not run the scenarios itself.
+- Ask the agent to change it with you, and work on it together with others.
 
 ## How it is kept
 

@@ -7,6 +7,7 @@ accepts: [adp/structure-group, adp/knowledge-designer, adp/knowledge-timeline, a
 children:
   - { id: 4zazcjyn380diwty3eeqs8zvg, folder: release-pipelines }
   - { id: 3vjasbpo6xcocb0jnk9do62sy, folder: environments }
+  - { id: 5ngaoaqw3c7143xfahkd1s7hf, folder: platform-services }
   - { id: 9k9gy7rmnio59la2z1klawthc, file: releases.adp }
   - { id: 6ej31ceniiduu9oi9gk35lgvy, file: release-work.adp }
   - { id: k2wmtdojl1sp7i94kd0twq1tq, file: platform-roadmap.tml, name: "Platform roadmap", kind: adp/knowledge-timeline@0.0.1 }

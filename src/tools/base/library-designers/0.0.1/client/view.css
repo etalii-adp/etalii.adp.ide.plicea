@@ -1,0 +1,156 @@
+/* What the generic designers add to the styles several tools share (src/core/client/portal/ide/css/tools.css): the
+   lines of a form, the rows of a checklist, and what marks the one that is chosen. */
+.ld-line,
+.ld-title {
+  border-radius: 4px;
+}
+.ld-line {
+  margin: 0 -6px;
+  padding: 2px 6px;
+}
+.ld-line.on,
+.ld-title.on {
+  background: var(--sel);
+}
+.ld-title {
+  margin: 0 -6px;
+  padding: 1px 6px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+.ld-label {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.ld-with,
+.ld-ref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ld-with .in {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.fl .in.ld-num {
+  max-width: 120px;
+}
+.ld-color {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--ctl);
+  border-radius: 4px;
+}
+.fl .in.ld-word {
+  width: 90px;
+  height: 22px;
+}
+.ld-x {
+  display: inline-flex;
+  margin-left: 4px;
+  color: var(--muted);
+}
+.ld-x:hover {
+  color: var(--fg);
+}
+.ld-none {
+  color: var(--dim);
+}
+.ld-add {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  align-self: flex-start;
+  color: var(--muted);
+}
+.ld-add:hover {
+  color: var(--fg);
+}
+.ld-run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 10px 14px;
+}
+.ld-run label {
+  display: inline-flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+.ld-run .in {
+  flex: 1;
+  min-width: 120px;
+  max-width: 340px;
+}
+.ld-rows th:first-child {
+  width: 55%;
+}
+.ld-rows th:nth-child(2) {
+  width: 110px;
+}
+.fl .chips .chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--ctl);
+  border-radius: 10px;
+}
+.ld-end {
+  width: 32px;
+}
+.ld-foot {
+  padding: 10px 14px;
+}
+.fw-step {
+  cursor: default;
+}
+.fw-name {
+  overflow: hidden;
+  max-width: 100%;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+}
+.fw-edit {
+  width: 100%;
+  height: 20px;
+}
+.fw-anchor {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  cursor: crosshair;
+  background: var(--editor);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+.fw-step:hover .fw-anchor,
+.fw-step.on .fw-anchor {
+  opacity: 1;
+}
+.fw svg .fw-hit {
+  pointer-events: stroke;
+  cursor: pointer;
+  stroke: transparent;
+  stroke-width: 12px;
+}
+.fw svg path.on,
+.fw svg path.band {
+  stroke: var(--accent);
+}
