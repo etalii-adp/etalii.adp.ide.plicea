@@ -41,9 +41,6 @@ const SETS = [
   'src/tools/base',
   'src/tools/ide',
 ];
-/* what is no tool in the folder of a set: the base's library of designers, a system tool (and every folder starting
-   with _ is skipped) */
-const SIDES = new Set(['library-designers']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
 const TEST_READS = [
@@ -80,12 +77,12 @@ const CHECKS = [
   ['-p', 'test'],
 ];
 
-/* the set of each tool, by its folder */
+/* the set of each tool, by its folder: a system tool as well, since its tests may need a tool that is taken away */
 const setOf = new Map(
   SETS.flatMap(set =>
     existsSync(set)
       ? readdirSync(set, { withFileTypes: true })
-          .filter(one => one.isDirectory() && !SIDES.has(one.name) && !one.name.startsWith('_'))
+          .filter(one => one.isDirectory() && !one.name.startsWith('_'))
           /* a folder of tools inside a set's folder (src/tools/external/github/) is no tool */
           .filter(one => versionOf(`${set}/${one.name}`))
           .map(one => [one.name, set])
