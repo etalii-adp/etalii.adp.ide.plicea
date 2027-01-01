@@ -18,7 +18,8 @@ import { DOORS } from '../../format/words';
 import { namesIn } from '../../../../../../core/platform/fields';
 import type { PathShown } from '../opened';
 import { pickIcon } from '../sheets';
-import type { PathDrawn, PathState } from '../use-path';
+import type { PathDrawn } from '../drawn';
+import type { PathState } from '../use-path';
 
 /** The menus of what is on the graph. */
 export function menus(

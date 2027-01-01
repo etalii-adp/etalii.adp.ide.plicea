@@ -439,6 +439,17 @@ const IMAGES = [
     },
   },
   {
+    file: 'path-dependency-visualization.png',
+    tools: ['knowledge-path-dependence'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'How keyboards got their keys'],
+    view: 'visualization',
+    ready: '#doc .pdg.flow',
+    act: async page => {
+      await page.getByRole('button', { name: 'Fit', exact: true }).click();
+    },
+  },
+  {
     file: 'sdg-evaluation.png',
     tools: ['knowledge-sdg-evaluation'],
     example: 'Atlas Platform',

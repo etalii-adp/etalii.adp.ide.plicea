@@ -39,6 +39,7 @@ export interface ViewsOfMade {
     | 'document'
     | 'ring'
     | 'visualize'
+    | 'visualization'
     | 'tests'
     | 'analysis'
     | 'structure'

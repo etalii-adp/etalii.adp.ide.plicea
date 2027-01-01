@@ -27,6 +27,9 @@ export interface Laid {
   readonly moved: Point;
   readonly width: number;
   readonly height: number;
+  /* where the document has a point of the plane, and how much longer what is measured in it is on the plane */
+  readonly inDocument: (on: Point) => Point;
+  readonly scale: Point;
 }
 
 const at = ({ x, y }: Point): string => `${x.toFixed(1)} ${y.toFixed(1)}`;
@@ -36,7 +39,7 @@ export const middleOf = (box: PlaneBox): Point => ({ x: box.x + box.width / 2, y
 export const across = (from: Point, to: Point): string => `M${at(from)}L${at(to)}`;
 
 /* a curve through four points as its two halves, which meet at the door */
-function halves(a: Point, b: Point, c: Point, d: Point): WayLine {
+export function halves(a: Point, b: Point, c: Point, d: Point): WayLine {
   const [ab, bc, cd] = [between(a, b), between(b, c), between(c, d)];
   const [abc, bcd] = [between(ab, bc), between(bc, cd)];
   const door = between(abc, bcd);
@@ -91,6 +94,8 @@ export function laidOut(doc: DeepReadonly<PathDocument>): Laid {
       return step && hold ? across(middleOf(hold), middleOf(step)) : null;
     }),
     moved,
+    inDocument: on => ({ x: on.x - moved.x, y: on.y - moved.y }),
+    scale: { x: 1, y: 1 },
     width: Math.max(ROOM.width, ...boxes.map(box => box.x + box.width)) + MARGIN,
     height: Math.max(ROOM.height, ...boxes.map(box => box.y + box.height)) + MARGIN,
   };

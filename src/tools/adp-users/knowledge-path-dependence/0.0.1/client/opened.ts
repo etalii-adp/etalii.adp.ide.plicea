@@ -19,7 +19,7 @@ import { addAfter, addGravity, addPath, addStep, elementsOf, placeOf, removeElem
 import { STEP_BOX } from '../format/places';
 import { worked } from '../format/route';
 import { followElements } from './follow';
-import { laidOut } from './layout';
+import { drawnOf } from './drawn';
 import { sheetOf } from './sheets';
 
 /* the ways to work on the graph: select and move, or draw paths */
@@ -41,6 +41,8 @@ export const WAYS: readonly ToolboxGroup[] = [
     ],
   },
 ];
+/** The way the graph shows in as its Visualization. */
+export const FLOW = 'visualization';
 /** How an arrow key moves what is selected. */
 export const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
@@ -57,9 +59,9 @@ const OFFERS: readonly ToolboxEntry[] = [
 ];
 
 /** Where the document has a point of the plane, in whole points. */
-export function placeAt(doc: DeepReadonly<PathDocument>, on: Point): Point {
-  const { moved } = laidOut(doc);
-  return { x: Math.round(on.x - moved.x), y: Math.round(on.y - moved.y) };
+export function placeAt(doc: DeepReadonly<PathDocument>, on: Point, flowing = false): Point {
+  const place = drawnOf(doc, flowing).laid.inDocument(on);
+  return { x: Math.round(place.x), y: Math.round(place.y) };
 }
 /* the step whose middle is nearest to a place */
 function nearestTo(doc: DeepReadonly<PathDocument>, place: Point): number {
@@ -87,8 +89,9 @@ function stepFor(doc: DeepReadonly<PathDocument>, picked: string): number {
 export function addOffered(
   doc: PathDocument,
   { entry, at, picked }: { entry: string; at?: Point | undefined; picked: string },
+  flowing = false,
 ): string {
-  const place = at && placeAt(doc, at);
+  const place = at && placeAt(doc, at, flowing);
   /* what is dropped has its middle at the pointer */
   const corner = place && { x: place.x - STEP_BOX.width / 2, y: place.y - STEP_BOX.height / 2 };
   if (entry === 'path' || (entry === 'alternative' && !doc.steps.length)) {
@@ -113,6 +116,7 @@ export const viewWith = ({ PathGraph }: { PathGraph: (props: PathShown) => VNode
       View: given => PathGraph({ ...given, together: togetherOf(host, given.item) }),
       empty: newEmptyFile,
       notes: true,
+      notesIn: 'diagram',
       follow: followElements,
       offers: [{ title: 'Path dependency graph', entries: OFFERS }],
       ways: WAYS,
@@ -120,7 +124,7 @@ export const viewWith = ({ PathGraph }: { PathGraph: (props: PathShown) => VNode
         all: doc => elementsOf(doc),
         remove: (doc, elements) => void removeElements(doc, elements),
       },
-      add: addOffered,
+      add: (doc, adding) => addOffered(doc, adding, host.shell.shownAs(adding.item) === FLOW),
       sheet: (doc, element, sheets) => sheetOf(doc, element, { ...sheets, host }),
     }),
   );

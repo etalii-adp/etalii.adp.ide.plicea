@@ -119,6 +119,46 @@ await test('a value that is changed in the Properties leads the main path elsewh
   await mainIs(host, 'Lessons go on as before', true, 'undo does not lead it back');
 });
 
+await test('the Visualization draws the same graph as one thing that grows, and everything is edited in it too', async () => {
+  const shows = name => host.getByRole('button', { name, exact: true }).click();
+  await shows('Visualization');
+  await host.locator('#doc .pdg.flow').waitFor();
+  await host.getByRole('button', { name: 'Fit', exact: true }).click();
+  same(await count(host, '.pdg-step'), STEPS, 'steps');
+  same(await count(host, '.pdg-door'), WAYS, 'doors');
+  const fill = await host
+    .locator('#doc .pdg-branch.opens .pdg-grown')
+    .first()
+    .evaluate(one => getComputedStyle(one).fill);
+  same(fill.startsWith('url('), true, 'a branch is drawn in its colors');
+  /* a value leads the main path elsewhere here as well */
+  await door(host, 'The layout follows the person').click();
+  await host.locator('input[type=range]').nth(1).fill('20');
+  await mainIs(host, 'The layout follows the person', true, 'the main path does not turn in the Visualization');
+  await host.locator('#doc .surf').focus();
+  await undo(host);
+  await mainIs(host, 'Lessons go on as before', true, 'undo does not lead it back');
+  /* a step that is dragged stays under the pointer */
+  const from = await middle(named(host, 'Dvorak'));
+  await drag(host, from, { x: from.x + 40, y: from.y + 30 });
+  const to = await middle(named(host, 'Dvorak'));
+  same(Math.abs(to.x - from.x - 40) < 3 && Math.abs(to.y - from.y - 30) < 3, true, 'the step is where it was let go');
+  await undo(host);
+  /* a path is drawn from a step */
+  await host.keyboard.press('r');
+  const start = await middle(named(host, 'Colemak'));
+  await drag(host, start, { x: start.x + 20, y: start.y + 90 });
+  await countIs(host, '.pdg-step', STEPS + 1, 'steps once a path was drawn');
+  await host.keyboard.press('Escape');
+  await host.locator('#doc .surf').focus();
+  await undo(host);
+  await countIs(host, '.pdg-step', STEPS, 'steps after undo');
+  await host.keyboard.press('v');
+  await shows('Diagram');
+  await host.locator('#doc .pdg:not(.flow)').waitFor();
+  await host.getByRole('button', { name: 'Fit', exact: true }).click();
+});
+
 await test('every answer to what happened has a door of its own, and one the values do not explain has a dot', async () => {
   const drawn = new Set();
   const answer = async (label, happened) => {

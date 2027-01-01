@@ -31,6 +31,7 @@ export const VIEWS: Record<View, readonly [label: string, icon: string]> = {
   document: ['Document', 'book'],
   ring: ['Ring', 'target'],
   visualize: ['Visualize', 'motion'],
+  visualization: ['Visualization', 'stream'],
   tests: ['Tests', 'beaker'],
   analysis: ['Analysis', 'chart'],
   structure: ['Canvas', 'canvas'],

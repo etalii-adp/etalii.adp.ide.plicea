@@ -406,3 +406,201 @@
 .pdg-corner:hover {
   border-color: var(--accent);
 }
+
+/* ---- the Visualization: no boxes, but one thing that grows (flow/flow.tsx) ---- */
+/* what is close to the main path has its color, and what departs from it another, by --kin */
+.pdg-hue {
+  stop-color: color-mix(in oklab, var(--orange) var(--kin), var(--blue));
+}
+.pdg-hue.faded {
+  stop-opacity: 0;
+}
+.pdg.flow .pdg-field > g {
+  opacity: 0.11;
+  filter: blur(7px);
+}
+.pdg.flow .pdg-field circle {
+  fill: var(--orange);
+}
+.pdg.flow path:is(.pdg-grown, .pdg-shine) {
+  stroke: none;
+}
+.pdg.flow .pdg-shine {
+  opacity: 0.7;
+  filter: blur(6px);
+}
+.pdg.flow path.pdg-never {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 0.1 6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.pdg.flow path.pdg-coming {
+  fill: none;
+  stroke: var(--orange);
+  stroke-linecap: round;
+}
+.pdg.flow .pdg-branch.on .pdg-shine {
+  opacity: 1;
+  filter: blur(6px) brightness(1.6);
+}
+.pdg.flow .pdg-branch.on path.pdg-never {
+  stroke: var(--accent);
+  opacity: 1;
+}
+.pdg.flow .pdg-mass circle {
+  opacity: 0.55;
+}
+.pdg.flow .kx {
+  --hue: color-mix(in oklab, var(--orange) var(--kin), var(--blue));
+}
+.pdg.flow .kn {
+  position: relative;
+  display: grid;
+  grid-template-columns: none;
+  place-content: center;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--fg);
+}
+.pdg.flow .pdg-step .kn::before {
+  content: '';
+  grid-area: 1 / 1;
+  place-self: center;
+  width: 9px;
+  height: 9px;
+  border: 3px solid var(--hue);
+  border-radius: 50%;
+  background: var(--editor);
+}
+.pdg.flow .pdg-step.main .kn::before {
+  width: 11px;
+  height: 11px;
+  background: var(--fg);
+}
+.pdg.flow .pdg-step .kn:has(> .i)::before {
+  width: 22px;
+  height: 22px;
+  background: var(--editor);
+}
+.pdg.flow .pdg-step.away .kn::before {
+  border-color: var(--muted);
+  opacity: 0.6;
+}
+.pdg.flow .kn > .i {
+  grid-area: 1 / 1;
+  place-self: center;
+  width: 16px;
+  height: 16px;
+  z-index: 1;
+}
+.pdg.flow .kn.on {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.pdg.flow .kx.wrong .kn {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--yellow);
+}
+/* a name, beside what it names, readable over the glow and the lines */
+.pdg.flow .pdg-label {
+  position: absolute;
+  display: grid;
+  width: max-content;
+  max-width: 124px;
+  overflow: visible;
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 0 3px var(--editor),
+    0 0 3px var(--editor),
+    0 0 6px var(--editor);
+}
+.pdg-label.below {
+  top: calc(50% + 15px);
+  left: 50%;
+  translate: -50% 0;
+}
+.pdg-label.above {
+  bottom: calc(50% + 15px);
+  left: 50%;
+  translate: -50% 0;
+}
+.pdg.flow .pdg-label.right {
+  top: 50%;
+  left: calc(50% + 17px);
+  translate: 0 -50%;
+  text-align: left;
+}
+.pdg.flow .pdg-label.left {
+  top: 50%;
+  right: calc(50% + 17px);
+  translate: 0 -50%;
+  text-align: right;
+}
+.pdg.flow .pdg-label .pdg-name {
+  display: block;
+  white-space: normal;
+}
+.pdg.flow .pdg-label .pdg-name > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: inherit;
+  font-weight: 600;
+}
+.pdg.flow .pdg-label :is(small, b) {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.pdg.flow .pdg-hold .pdg-label b {
+  color: var(--orange);
+}
+.pdg.flow .pdg-step.away .pdg-label .pdg-name > span:first-child {
+  font-weight: 400;
+}
+.pdg.flow .pdg-label .pdg-edit {
+  width: 124px;
+}
+/* a door is its icon alone, and one of the main path shows once it is pointed at or selected */
+.pdg.flow .pdg-leaf {
+  border-color: transparent;
+  border-radius: 50%;
+  background: var(--editor);
+}
+.pdg.flow .pdg-leaf.on {
+  border-color: var(--accent);
+}
+.pdg.flow .pdg-door.main:not(.differs, .wrong, :hover, :has(.on)) .pdg-leaf {
+  opacity: 0;
+}
+.pdg.flow .pdg-called {
+  text-shadow: 0 0 4px var(--editor);
+}
+.pdg.flow .pdg-branch.untried path:is(.pdg-grown, .pdg-shine) {
+  opacity: 0.35;
+}
+/* the lines of its legend */
+.pdg-says.flow .pdg-way {
+  --line-of: var(--blue);
+}
+.pdg-says.flow .pdg-way:is(.main, .opens) {
+  --line-of: var(--orange);
+}
+.pdg-says.flow .pdg-way.main path {
+  stroke-width: 6;
+}
+.pdg-says.flow .pdg-way.untried {
+  opacity: 0.4;
+}
+.pdg-says.flow .pdg-way.shut {
+  --line-of: var(--muted);
+}

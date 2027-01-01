@@ -8,6 +8,12 @@ A graph that shows why something went the way it did, which doors stayed shut al
 
 A path leads from step to step, and each has a door. Its pull says how strongly it draws by itself, and its distance how far it departs from what is there. Gravity is what holds everybody on the path from a step on: habits, skills, investments, standards, laws. It adds up along the way, and the further a path departs, the more of it works against that path. A door opens where the pull is strong enough, and the main path takes the strongest door at every step.
 
+## As a visualization
+
+Visualization, beside Diagram, draws the same graph as one thing that grows. The main path winds on in a glow that reaches as far as its gravity does. Branches grow out of it, each as far as its pull carries it, and turn from the color of the main path to another the further they depart. You can select, move, draw and change everything there as in the diagram; notes show in the diagram only.
+
+![The same graph as a visualization: the main path in the glow of its gravity, and the branches that grew out of it](path-dependency-visualization.png)
+
 ## What you can do
 
 - Draw a path: choose Draw a path in the Toolbox and drag over the empty graph for an initial path, or from a step or a door for an alternative.
