@@ -37,6 +37,20 @@ export const stays = (level: Item, accepted: ReadonlySet<string>): string =>
     })
     .join('. ');
 
+/* Has a level accept these kinds, in the order of the catalogue; answers whether it does now. */
+const accept = async (level: Item, kinds: ReadonlySet<string>): Promise<boolean> => {
+  const order = choosable().map(one => one.name);
+  return !!(await act(
+    openedProject().solution.setAccepts(
+      level,
+      order.filter(name => kinds.has(name)),
+    ),
+  ));
+};
+/* Has a level accept one kind more. */
+export const acceptAlso = (level: Item, kind: string): Promise<boolean> =>
+  accept(level, new Set([...acceptsOf(level), kind]));
+
 /* Shows the list of the kinds a level accepts, at a place on the page, where a person ticks the kinds that can be
    added to it. */
 export function acceptsPick(level: Item, atX: number, atY: number): void {
@@ -53,13 +67,7 @@ export function acceptsPick(level: Item, atX: number, atY: number): void {
     } else {
       now.add(kind);
     }
-    const order = choosable().map(one => one.name);
-    await act(
-      openedProject().solution.setAccepts(
-        level,
-        order.filter(name => now.has(name)),
-      ),
-    );
+    await accept(level, now);
     redraw(popup, view());
   };
   const view = () =>
