@@ -33,7 +33,6 @@ export interface OffersMadeParts {
     files?: boolean;
     text?: boolean;
     binary?: true;
-    shownFromText?: boolean;
     inherits?: boolean;
     adopts?: boolean;
     run?: 'started' | 'queued';

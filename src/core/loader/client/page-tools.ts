@@ -10,7 +10,6 @@
    a link says once the source said there is a tool that says it. */
 import type { ToolKind } from '../../platform/kind';
 import type { DiskForm } from '../../platform/disk';
-import type { InsideForm } from '../../platform/service/inside';
 import type { ToolService } from '../../platform/service/statement';
 import type { Language } from '../../platform/client/language';
 import { ShownTools } from './shown';
@@ -44,7 +43,6 @@ export interface PageTool {
   readonly form?: () => Promise<DiskForm<unknown> | undefined>;
   readonly reads?: () => Promise<Reads | undefined>;
   readonly collaborate?: () => Promise<Sharing | readonly Sharing[] | undefined>;
-  readonly inside?: () => Promise<InsideForm<unknown> | undefined>;
   readonly linked?: () => Promise<Linked | undefined>;
   /* what it adds to the page besides views of its items (client/part.ts) */
   readonly part?: () => Promise<PagePart | undefined>;
@@ -58,7 +56,6 @@ export type FacesOf = () => Promise<Readonly<Record<string, object>> | undefined
 export interface Later {
   readonly form?: DiskForm<unknown>;
   readonly reads?: Reads;
-  readonly inside?: InsideForm<unknown>;
 }
 
 const typeOf = (name: string): string => `adp/${name}`;
@@ -74,10 +71,9 @@ export class PageTools {
   readonly shown = new ShownTools([], this.loads, () => Promise.all(this.adders.map(load => load())));
   /* every kind, as a statement that says its kind's name and type alone */
   readonly kindsOnly: Array<{ kind: Pick<ToolKind, 'name'> }> = [];
-  /* the forms, what keeps each from reading a document and how documents hold items, filled as they come */
+  /* the forms, what keeps each from reading a document, filled as they come */
   readonly forms: Record<string, DiskForm<unknown>> = {};
   readonly reads: Record<string, Reads> = {};
-  readonly insides: Record<string, InsideForm<unknown>> = {};
   /* by the type of a kind, what brings them */
   readonly later = new Map<string, readonly [name: string, load: () => Promise<Later>]>();
   /* the type of the kind a file that names none is read as */
@@ -96,7 +92,6 @@ export class PageTools {
   private readonly sharingLater = new Map<string, () => Promise<Sharing | readonly Sharing[] | undefined>>();
   private sharing: Promise<void> | undefined;
   /* by the type of a kind whose documents hold items of their own, what brings how they hold them */
-  private readonly holding = new Map<string, () => Promise<InsideForm<unknown> | undefined>>();
   private readonly listeners: Array<() => void> = [];
   private said = false;
   /* the public faces of each tool Plicea comes with, and of the versions a project runs in their place, by tool */
@@ -209,24 +204,20 @@ export class PageTools {
       if (one.client) {
         this.loads.set(name, one.client);
       }
-      const { form, reads, inside } = one;
+      const { form, reads } = one;
       this.later.set(type, [
         name,
         async () => {
-          const [came, read, holds] = await Promise.all([form?.(), reads?.(), inside?.()]);
+          const [came, read] = await Promise.all([form?.(), reads?.()]);
           return {
             ...(came ? { form: came } : {}),
             ...(read ? { reads: read } : {}),
-            ...(holds ? { inside: holds } : {}),
           };
         },
       ]);
       if (one.collaborate) {
         this.sharingKinds.push(name);
         this.sharingLater.set(type, one.collaborate);
-      }
-      if (one.inside) {
-        this.holding.set(type, one.inside);
       }
     }
     for (const listener of this.listeners) {
@@ -254,27 +245,8 @@ export class PageTools {
     this.placedFaces = new Map(placed);
   }
 
-  /* Brings how the documents of every kind that holds items of its own hold them: the hierarchy a page reads is made
-     of them, so a page that opens a project awaits them as it starts. What reads the tools is told again once they
-     are here. */
-  async insidesReady(): Promise<void> {
-    const missing = [...this.holding].filter(([type]) => !(type in this.insides));
-    if (!missing.length) {
-      return;
-    }
-    const came = await Promise.all(missing.map(async ([type, load]) => [type, await load()] as const));
-    for (const [type, inside] of came) {
-      if (inside) {
-        this.insides[type] = inside;
-      }
-    }
-    for (const listener of this.listeners) {
-      listener();
-    }
-  }
-
   /* Brings every part of every tool but its views, which come when a kind is first asked for (shown.ts): the forms,
-     what keeps each from reading a document, how documents hold items and are shared, and what the tools add to the
+     what keeps each from reading a document, how documents are shared, and what the tools add to the
      page. A page awaits it as it starts for the tools Plicea comes with at its version (the administration portal's
      and the base's), which are never taken away; what reads the tools is told again once they are here. */
   async allReady(): Promise<void> {
@@ -283,14 +255,10 @@ export class PageTools {
       Promise.all(later.map(async ([type, [name, load]]) => [type, name, await load()] as const)),
       Promise.all(this.partsLater.splice(0).map(load => load())),
       this.sharingsReady(),
-      this.insidesReady(),
     ]);
-    for (const [type, name, { form, reads, inside }] of came) {
+    for (const [type, name, { form, reads }] of came) {
       if (form) {
         this.forms[type] = form;
-      }
-      if (inside) {
-        this.insides[type] = inside;
       }
       if (reads) {
         this.reads[name] = reads;

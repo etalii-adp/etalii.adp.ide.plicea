@@ -1,91 +1,136 @@
-/* What the diagram of an ontology model looks like: the entity types, with the relations between them. */
+/* What the diagram of an ontology model looks like: the entity types with their attributes, and the relations between
+   them. An entity type is dragged to another place, renamed with a double click, as an attribute is, and related to
+   another by a drag from the anchor at its right, or from anywhere on it with the way Relation. */
 import type { VNode } from 'preact';
-import {
-  Arrow,
-  LevelHead,
-  Surface,
-  type Item,
-  type Point,
-  type Relation,
-} from '../../../../../core/client/portal/tool/kit';
+import { Arrow, DiagramRoom, LevelHead, NameField, Nothing } from '../../../../../core/client/portal/tool/kit';
+import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { viewWith, margin, heightOf, useLine, useOntology } from './opened';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { useOntology, viewWith, type OntologyProps } from './opened';
 
-/* the line of a relation, from the side of one box to the side of the other, with its label in the middle */
-const Line = (props: { relation: Relation; at: (entity: Item) => Point }): VNode => {
-  const { start, end, label } = useLine(props);
-
-  return (
-    <>
-      <line marker-end="url(#ar)" x1={start[0]} y1={start[1]} x2={end[0]} y2={end[1]} />
-      <text x={(start[0] + end[0]) / 2} y={(start[1] + end[1]) / 2 - 5} text-anchor="middle">
-        {label}
-      </text>
-    </>
-  );
-};
-
-/* at says where an entity type stands; marked is the one that is marked, by its id; pick gets the one that was clicked,
-   and open the one that was clicked twice */
-export const Ontology = (props: {
-  item: Item;
-  entities: readonly Item[];
-  relations: readonly Relation[];
-  at: (entity: Item) => Point;
-  marked: string | null;
-  pick: (entity: Item) => void;
-  /* marks none: a click beside everything */
-  unpick: () => void;
-  open: (entity: Item) => void;
-  up: (() => void) | undefined;
-}): VNode => {
-  const { width, h, item, entities, relations, at, marked, pick, unpick, open, up } = useOntology(props);
-
-  return (
-    <div class="tool">
-      <div class="tbody">
+const Ontology = (shown: OntologyProps): VNode => {
+  const { host, item, up, pick, locked } = shown;
+  const { diagram, controls, types, relations, empty, boxOf, width, height, press, lead } = useOntology(shown);
+  const { selecting, renaming, band } = diagram;
+  const on = (element: string): string => (selecting.on(element) ? ' on' : '');
+  if (empty) {
+    return (
+      <Nothing says="This model has no entity types yet. The Toolbox adds one.">
         <LevelHead up={up} />
-        <Surface of={item.id} unpick={unpick}>
-          {entities.length ? (
-            <div class="dg" style={`width:${width}px;height:${h}px`}>
-              <svg>
-                <Arrow />
-                {relations.map(relation => (
-                  <Line relation={relation} at={at} />
-                ))}
-              </svg>
-              {entities.map(entity => (
-                <button
-                  key={entity.id}
-                  class={'en' + (entity.definedIn ? ' ext' : '') + (marked === entity.id ? ' on' : '')}
-                  data-id={entity.id}
-                  style={`left:${margin + at(entity).x}px;top:${margin + at(entity).y}px;height:${heightOf(entity)}px`}
-                  onClick={() => {
-                    pick(entity);
-                  }}
-                  onDblClick={() => {
-                    open(entity);
-                  }}
-                >
-                  <b>
-                    {ico(nonEmpty(entity.icon) ?? 'shapes', 'c-purple')}
-                    {entity.name}
-                  </b>
-                  {(entity.attributes ?? []).map(attr => (
-                    <i>{attr}</i>
-                  ))}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div class="hint">{`No entity types yet. Right-click ${item.name} in the Explorer and choose New, or drag one from the Toolbox.`}</div>
+      </Nothing>
+    );
+  }
+  return (
+    <DiagramRoom
+      shown={shown}
+      diagram={diagram}
+      controls={controls}
+      boxOf={boxOf}
+      look="om"
+      style={`width:${width}px;height:${height}px`}
+    >
+      <svg>
+        <Arrow />
+        {relations.map(({ element, name, d, label }) => (
+          <g key={element}>
+            <path class={on(element)} marker-end={on(element) ? 'url(#ar-on)' : 'url(#ar)'} d={d} />
+            {/* what the pointer selects a relation by: a wider line along it that does not show */}
+            <path
+              class="om-hit"
+              data-el={element}
+              d={d}
+              onPointerDown={event => {
+                event.stopPropagation();
+              }}
+              onClick={() => {
+                pick(element);
+              }}
+            />
+            <text
+              class={on(element)}
+              data-el={element}
+              x={label.x}
+              y={label.y}
+              text-anchor="middle"
+              onPointerDown={event => {
+                event.stopPropagation();
+              }}
+              onClick={() => {
+                pick(element);
+              }}
+            >
+              {name}
+            </text>
+          </g>
+        ))}
+        {band ? <path class="band" marker-end="url(#ar-on)" d={band} /> : ''}
+      </svg>
+      {types.map(({ id, element, name, definedIn, attributes, box }) => (
+        <div
+          key={id}
+          class={'en' + (definedIn ? ' ext' : '') + on(element)}
+          data-type={id}
+          data-move={element}
+          data-item={id}
+          data-el={element}
+          title={definedIn && `Defined in ${definedIn}`}
+          style={`left:${box.x}px;top:${box.y}px;height:${box.height}px`}
+          onPointerDown={press(id)}
+        >
+          <b>
+            {ico('shapes', 'c-purple')}
+            {renaming === element ? (
+              <NameField naming={diagram} element={element} name={name} typed={controls.typed} look="om-edit" />
+            ) : (
+              <button
+                type="button"
+                class="om-name"
+                data-el={element}
+                onDblClick={() => {
+                  controls.renames(element);
+                }}
+              >
+                <ItemLabel host={host} item={item} linkKey={id} name={name} />
+              </button>
+            )}
+          </b>
+          {attributes.map(attribute =>
+            renaming === attribute.element ? (
+              <NameField
+                key={attribute.element}
+                naming={diagram}
+                element={attribute.element}
+                name={attribute.name}
+                typed={controls.typed}
+                look="om-edit"
+              />
+            ) : (
+              <button
+                key={attribute.element}
+                type="button"
+                class={'om-attr' + (attribute.required ? ' req' : '') + on(attribute.element)}
+                data-el={attribute.element}
+                title={attribute.required ? 'Required' : undefined}
+                onClick={() => {
+                  pick(attribute.element);
+                }}
+                onDblClick={() => {
+                  if (!definedIn) {
+                    controls.renames(attribute.element);
+                  }
+                }}
+              >
+                <span>{`${attribute.name}: ${attribute.type}`}</span>
+              </button>
+            ),
           )}
-        </Surface>
-      </div>
-    </div>
+          {locked ? null : (
+            <span class="om-anchor" title="Drag to the entity type this one relates to" onPointerDown={lead(id)} />
+          )}
+        </div>
+      ))}
+    </DiagramRoom>
   );
 };
 
 /* the tool, drawn with this template */
-export const view = viewWith({ Ontology });
+export const view = viewWith(shown => <Ontology {...shown} />);

@@ -20,7 +20,7 @@ export interface ToolKind {
   label: string;
   icon: string;
   color: string;
-  /* how an item is kept: a file suffix, the files of its folder, or '@' for inside its parent's file; without one it
+  /* how an item is kept: a file suffix, or the files of its folder; without one it
      is a folder of its own. A file of the folder whose name starts with '*' is named after the folder, and then the item
      wraps the folder: what else it holds is under it, as a .NET project is the folder of its Atlas.Grid.csproj */
   stored?: string | readonly string[];
@@ -53,9 +53,6 @@ export interface ToolKind {
      of the file, as one text in base64 (src/core/platform/texts/base64.ts), and nobody reads or types it as text. Undo puts
      the bytes back that were there */
   binary?: true;
-  /* true where, until its tool reads and writes real files, a real workspace shows an item of the kind with its tool
-     from the text of its file, read-only, and changes it as text alone */
-  shownFromText?: boolean;
   /* true where a new item of the kind takes what the level it is added to takes, as a group does */
   inherits?: boolean;
   /* true where a plain file of a level whose name ends in the kind's stored ending, or in another it may have (also), can

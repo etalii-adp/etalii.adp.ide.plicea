@@ -79,12 +79,10 @@ const SIDES = new Set(['client', 'service']);
 const HEADER =
   "/* Written by tools.mjs from the statements of the tools: never edit it, add or remove a tool's folder. */";
 
-/* what a tool's service/service.ts takes from the files of its collaborate and inside capabilities, as form */
+/* what a tool's service/service.ts takes from the files of its collaborate capability, as form */
 const capabilitiesOf = text => ({
   collaborates: /\bcollaborate\b/.test(/export const tool = \{([^}]*)\}/.exec(text)?.[1] ?? ''),
   collaborateFile: /import \{ form as collaborate \} from '\.\/collaborate\/collaborate';/.test(text),
-  holds: /\binside\b/.test(/export const tool = \{([^}]*)\}/.exec(text)?.[1] ?? ''),
-  insideFile: /import \{ form as inside \} from '\.\/inside\/inside';/.test(text),
 });
 /* the members of a tool's client (src/core/client/contract/statement.ts) that every page reads of every tool at once */
 /* what a tool's client says that every page needs before it asks for any kind, each from a file of its own beside its
@@ -255,10 +253,10 @@ function pageToolsText(root) {
   const lists = SETS.map(set => {
     const sources = toolsOf(root, [set]).filter(one => one.kind || one.client || one.part);
     const at = (one, file) => named(join(one.path, file));
-    const capability = (one, name) =>
-      (name === 'collaborate' ? one.collaborateFile : one.insideFile)
-        ? `(await import(${at(one, `service/${name}/${name}`)})).form`
-        : `(await import(${at(one, 'service/service')})).tool.${name}`;
+    const sharing = one =>
+      one.collaborateFile
+        ? `(await import(${at(one, 'service/collaborate/collaborate')})).form`
+        : `(await import(${at(one, 'service/service')})).tool.collaborate`;
     const entries = sources.map(one => {
       const id = `${set.page}_${one.id}`;
       if (one.says.includes('language')) {
@@ -275,8 +273,7 @@ function pageToolsText(root) {
           ? [`form: async () => (await import(${at(one, 'disk/disk')})).form`]
           : []),
         ...(one.reads ? [`reads: async () => (await import(${at(one, 'client/reads')})).reads`] : []),
-        ...(one.collaborates ? [`collaborate: async () => ${capability(one, 'collaborate')}`] : []),
-        ...(one.holds ? [`inside: async () => ${capability(one, 'inside')}`] : []),
+        ...(one.collaborates ? [`collaborate: async () => ${sharing(one)}`] : []),
         ...(one.says.includes('linked')
           ? [`linked: async () => (await import(${at(one, 'client/properties')})).linked`]
           : []),

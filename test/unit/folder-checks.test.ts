@@ -193,7 +193,8 @@ test('opening the project waits for no check, and a newer change ends the one un
       assert.equal(checked()?.state, 'waiting');
       go();
       await done('The newer check', () => found().length === 1);
-      assert.equal(signals.length, 2);
+      /* the watcher of the folder tells of the same write too, which is one check more where it does so late */
+      assert.ok(signals.length === 2 || (signals.length === 3 && signals[1]?.aborted), String(signals.length));
     },
   );
 });

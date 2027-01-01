@@ -56,6 +56,17 @@ export const wait = (ms: number): Promise<void> => new Promise(done => setTimeou
 /* long enough for what a store tells in a microtask to have been told */
 export const soon = (ms = 5): Promise<void> => wait(ms);
 
+/* waits until what is asked is so: what takes a moment takes many on a busy computer, where a time that is waited is
+   too short */
+export const until = async (what: () => boolean | Promise<boolean>, ms = 20_000): Promise<void> => {
+  for (const end = Date.now() + ms; !(await what());) {
+    if (Date.now() > end) {
+      throw new Error('It did not happen in time.');
+    }
+    await wait(2);
+  }
+};
+
 /* the documents of the items of one kind in an open project, by the name of the item and by its id: each as its
    tool is handed it */
 export async function documentsOf<T>(

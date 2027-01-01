@@ -61,7 +61,6 @@ export function documentsOf<T>(tool: { empty: () => T; text?: boolean; follow?: 
         doc => {
           by(doc, goes);
         },
-        item,
         earlier,
       );
     }

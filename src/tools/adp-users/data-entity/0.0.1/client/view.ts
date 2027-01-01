@@ -1,8 +1,0 @@
-/* What the page knows of the tool Entity type before it opens: the ways it shows in and what it says on its cards. The tool
-   itself (opened.ts) is loaded the first time an item of it is opened, so that a page loads no tool it does not open. */
-import { later } from '../../../../../core/client/portal/tool/kit';
-
-export const view = later(() => import('./opened.tsx'));
-
-/* the ways it shows, in the order of their buttons: the one it opens in is the last */
-export const shows = ['form'] as const;

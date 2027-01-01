@@ -109,7 +109,7 @@ export const sharedPage: SharedPage = {
   doc: item => openedProject().content.doc<unknown>(item),
   write: async (item: Item, doc) => {
     await openedProject().content.settled(item);
-    await act(openedProject().content.write(item, doc, undefined, true));
+    await act(openedProject().content.write(item, doc, true));
   },
   text: item => {
     const text = openedProject().content.text(item);
@@ -117,7 +117,7 @@ export const sharedPage: SharedPage = {
   },
   writeText: async (item: Item, text) => {
     await openedProject().content.settled(item);
-    await act(openedProject().content.write(item, text, undefined, true));
+    await act(openedProject().content.write(item, text, true));
   },
   now: item => byId(item.id),
   byId,

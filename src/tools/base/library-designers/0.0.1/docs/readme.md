@@ -8,7 +8,10 @@ The building blocks a tool opens in where it has no view of its own: the form, t
 
 ## What you can do
 
-- See a document as a form, as a diagram of steps or as a checklist.
+- Fill in a form, and add sections and settings to it.
+- Draw the steps of a process and the arrows between them, with notes.
+- Keep a checklist with a result and an owner for each row.
+- Change each of them by hand, with the agent or together with others, and undo what was done.
 - Read code highlighted in its language.
 
 ---

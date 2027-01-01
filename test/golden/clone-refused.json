@@ -1,49 +1,5 @@
 [
   {
-    "step": "entity: rename an attribute",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "entity: change a type",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "entity: required",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "entity: add an attribute",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "entity: name the new attribute",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "entity: remove an attribute",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "entity: a relation",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "entity: a reference",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "entity: to its model",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "add: an entity type",
-    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
-  },
-  {
-    "step": "check: run",
-    "why": "a pipeline opens read-only from its text on the clone, as in the program (catalogue.ts SHOWN_FROM_TEXT), so its check is not offered; accepted by Peter on 2026-12-07"
-  },
-  {
     "step": "applications: a folder git ignores",
     "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
   },

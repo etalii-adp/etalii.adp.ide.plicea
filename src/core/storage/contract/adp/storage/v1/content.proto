@@ -229,9 +229,6 @@ message WriteContentRequest {
   // counts revisions.
   uint32 base_revision = 3;
   string text = 4;
-  // The item inside this document the change is about, when that is not the document's own item:
-  // an entity type in the document of its model.
-  string touched_id = 5;
   // The version the writer read, where the backend gave one. A write on another version is refused with code
   // "conflict", and nothing is written.
   string base_version = 6;
@@ -242,6 +239,8 @@ message WriteContentRequest {
   // True where the write is of a shared document, made for a collaboration (spec 102): it is written as any other,
   // and kept as no command of the history, since the collaboration keeps the steps of each participant itself.
   bool collaborated = 8;
+  reserved 5;
+  reserved "touched_id";
 }
 
 message WriteFileRequest {

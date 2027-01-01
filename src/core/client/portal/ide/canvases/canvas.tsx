@@ -81,14 +81,6 @@ const Card = (props: { item: Item; place: number; at: Point; selected: boolean }
           )}
           {item.childCount ? '' : <li class="more">Empty</li>}
         </ul>
-      ) : item.attributes ? (
-        <ul>
-          {item.attributes.slice(0, 4).map(attr => (
-            <li class="mono">{attr}</li>
-          ))}
-          {item.attributes.length > 4 ? <li class="more">{`and ${item.attributes.length - 4} more`}</li> : ''}
-          {item.attributes.length ? '' : <li class="more">No attributes yet</li>}
-        </ul>
       ) : (
         <div class="th">
           <svg viewBox="0 0 192 42" preserveAspectRatio="xMinYMid meet">

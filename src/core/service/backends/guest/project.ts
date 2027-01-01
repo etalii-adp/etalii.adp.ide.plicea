@@ -159,10 +159,8 @@ export class GuestProject {
      its own says of its item when that changed. What is of no item any more is taken away. */
   private async sync(): Promise<string> {
     const KINDS = kindsNow();
-    /* an item of a kind the files cannot keep by itself, and what such an item holds, is left out */
-    const kept = this.held.filter(
-      one => KINDS.has(one.kind) && !present(KINDS.get(one.kind), 'KINDS.get(one.kind)').storedInside,
-    );
+    /* an item of a kind that is not known here is left out, with what it holds */
+    const kept = this.held.filter(one => KINDS.has(one.kind));
     const ids = new Set(kept.map(one => one.id));
     const root = kept.find(one => !one.parent || !ids.has(one.parent));
     if (!root) {

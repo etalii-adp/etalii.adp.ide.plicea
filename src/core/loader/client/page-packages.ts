@@ -30,7 +30,6 @@ export interface PageSaid {
   readonly form?: true;
   readonly reads?: true;
   readonly shares?: true;
-  readonly holds?: true;
   readonly links?: true;
   readonly part?: true;
   readonly unnamed?: true;
@@ -152,7 +151,6 @@ export function packagedPageTools(
       ...(page.form ? { form: part(made => made.tool?.form) } : {}),
       ...(page.reads ? { reads: part(made => made.reads) } : {}),
       ...(page.shares ? { collaborate: part(made => made.service?.collaborate) } : {}),
-      ...(page.holds ? { inside: part(made => made.service?.inside) } : {}),
       ...(page.links ? { linked: part(made => made.client?.linked) } : {}),
       ...(page.part ? { part: part(made => made.part) } : {}),
       faces: part(made => made.faces),

@@ -1,0 +1,11 @@
+sections:
+  - - Channel
+    - - ["Topic or queue", mono, meter.readings]
+      - [Address, mono, "kafka://events.atlas.example:9093"]
+      - [Credentials, secret, "vault://atlas/events"]
+      - ["Sent by", chips, ["Smart Meter Hub"]]
+      - ["Heard by", chips, ["Meter readings to Bronze", "Telemetry stream"]]
+  - - Messages
+    - - [Format, sel, Avro, [JSON, Avro, Protobuf, XML, Text]]
+      - [Types, chips, [MeterRead, MeterSilent]]
+      - [Schema, ref, "Meter reading", ac9sv9s2nx2mj497yfhnojvfh]

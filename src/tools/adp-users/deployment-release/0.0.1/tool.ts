@@ -10,7 +10,7 @@ export const kind = {
   stored: ['pipeline.did', 'stages.yaml'],
   tool: 'flow',
   word: 'Diagram',
-  shownFromText: true,
+  files: true,
   run: 'started',
   holdsFiles: true,
 } as const satisfies ToolKind;
@@ -21,11 +21,13 @@ export const at = 310;
 export const needs = [
   { tool: 'ide-shell' },
   { tool: 'ide-hierarchy' },
-  { tool: 'ide-properties' },
-  { tool: 'ide-toolbox' },
   { tool: 'ide-symbols' },
   { tool: 'ide-links' },
   { tool: 'library-designers' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
@@ -38,8 +40,5 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-/* what Settings > Tools tags it with (src/core/platform/kind.ts, ToolShared) */
-export const tag = 'showcase';
-
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn, tag, discovery } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, discovery } satisfies ToolShared;

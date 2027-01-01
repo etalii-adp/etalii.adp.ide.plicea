@@ -1,8 +1,5 @@
-/* The file of a data source: one `<name>.source.yaml` in YAML that holds the document; what it is, its level says. */
+/* The file of a data source, which holds its document in YAML; what it is, its level says. */
 import { yamlForm } from '../../../../ide/ide-settings/0.0.1/disk/public';
-import type { FormDocument } from '../../../../base/library-designers/0.0.1/disk/public';
+import { emptyForm, type FormDocument } from '../../../../base/library-designers/0.0.1/disk/public';
 
-export const form = yamlForm<FormDocument>({
-  identified: false,
-  empty: () => ({ sections: [] }),
-});
+export const form = yamlForm<FormDocument>({ identified: false, empty: emptyForm });

@@ -1,0 +1,11 @@
+sections:
+  - - "Data store"
+    - - [Engine, text, "Delta tables on object storage"]
+      - [Holds, text, "Meter readings, checked and without doubles"]
+      - [Owner, text, "Grid data team"]
+  - - Connection
+    - - [Address, mono, "https://lake.atlas.example/silver"]
+      - [Credentials, secret, "vault://atlas/lake/silver"]
+  - - Care
+    - - ["Backed up", sel, Daily, [Not, Daily, Hourly, "All the time"]]
+      - ["Kept for", text, "Seven years"]

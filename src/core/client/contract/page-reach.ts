@@ -11,6 +11,7 @@ import type {
   PropSheet,
   Severity,
   ToolName,
+  ToolboxEntry,
   ToolboxGroup,
   ViewMode,
   Ways,
@@ -168,6 +169,11 @@ export interface PageToolbox extends HostToolbox {
     ways?: Ways,
     search?: string,
   ) => Offer;
+  /* the kinds of item a level takes, as entries, and the kind an entry stands for */
+  kindEntries: (kinds: readonly KindName[]) => ToolboxEntry[];
+  kindOf: (entry: string) => KindName;
+  /* why nothing can be added to an item */
+  lockedBy: (item: Item) => string;
   render: () => void;
 }
 /* a tool without a kind that serves the files of a project by their endings (ToolNamed.serves): its type, as its

@@ -65,9 +65,8 @@ export async function givePageTools(): Promise<void> {
     for (const [tools, said] of bySet) {
       tools.say(said);
     }
-    /* the items the documents of a kind hold are part of the hierarchy the page reads, and the base adds to the page
-       what every page starts with */
-    await Promise.all([PAGE_TOOLS.insidesReady(), ADMIN_TOOLS.allReady(), BASE_TOOLS.allReady()]);
+    /* the base adds to the page what every page starts with */
+    await Promise.all([ADMIN_TOOLS.allReady(), BASE_TOOLS.allReady()]);
   } catch (error) {
     for (const tools of ALL) {
       if (!tools.ready) {

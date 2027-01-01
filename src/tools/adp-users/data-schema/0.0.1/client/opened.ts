@@ -1,192 +1,150 @@
-import { type VNode, h } from 'preact';
-import type { SchemaDocument, SchemaField, SchemaSettings } from '../document';
+/* What the template opened.tsx draws of a data schema, worked out without markup: its fields, what each maps to, and what
+   its events do. */
+import type { RefObject, VNode } from 'preact';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import {
-  $$,
-  draw,
+  followIds,
+  toolBy,
   type DeepReadonly,
   type Item,
+  type Shown,
   type Tool,
-  type ToolHost,
 } from '../../../../../core/client/portal/tool/kit';
 import { highlight } from '../../../../base/library-designers/0.0.1/client/public';
-import { nonEmpty, nth } from '../../../../../core/platform/present';
+import { emptySchema, FIELD_TYPES, type SchemaDocument, type SchemaSettings } from '../document';
+import {
+  addField,
+  fieldAt,
+  fieldElement,
+  fieldsOf,
+  jsonSchema,
+  removeFields,
+  setField,
+  type FieldChange,
+} from '../format/operations';
+import { mappingsOf } from './mappings';
+import { fieldSheet } from './sheet';
 
-const jsonType: Record<string, string> = {
-  int: 'integer',
-  decimal: 'number',
-  date: 'string',
-  datetime: 'string',
-  enum: 'string',
-};
-
-/* a schema nothing was written of yet */
-const EMPTY: SchemaDocument = { fields: [], settings: { format: 'JSON', version: '1', compat: 'Backward' } };
-
-/* a field maps to "EntityType.attribute"; it is right when a model defines that attribute */
-function mappingExists(host: ToolHost, mapping: string): boolean {
-  if (!mapping) {
-    return true;
-  }
-  const [entityName, attribute] = mapping.split('.');
-  for (const item of host.hierarchy.ofKind('data-entity')) {
-    if (
-      !item.definedIn &&
-      item.name === entityName &&
-      item.attributes?.some(attr => attr.startsWith(attribute + ':'))
-    ) {
-      return true;
-    }
-  }
-  return false;
+/* a field as it is drawn, and what its controls do */
+export interface DrawnField {
+  element: string;
+  name: string;
+  type: string;
+  required: boolean;
+  constraint: string;
+  mapsTo: string;
+  /* whether no model defines what it maps to */
+  lost: boolean;
+  on: boolean;
+  pick: () => void;
+  set: (change: FieldChange) => void;
 }
-
-const mapTitle = (host: ToolHost, mapping: string): string =>
-  mappingExists(host, mapping)
-    ? 'Entity type and attribute, such as Meter.serialNumber'
-    : 'No ontology model defines ' + mapping;
-
-/* the JSON Schema a schema stands for, as text */
-const jsonSchema = (item: Item, fields: DeepReadonly<SchemaField[]>): string =>
-  JSON.stringify(
-    {
-      title: item.name,
-      type: 'object',
-      required: fields.filter(field => field[2]).map(field => field[0]),
-      properties: Object.fromEntries(
-        fields.map(field => [
-          field[0],
-          {
-            type: nonEmpty(jsonType[field[1]]) ?? field[1],
-            ...(field[1] === 'datetime' ? { format: 'date-time' } : field[1] === 'date' ? { format: 'date' } : {}),
-            ...(field[1] === 'enum' && field[3]
-              ? { enum: field[3].split(' | ') }
-              : field[3]
-                ? { description: field[3] }
-                : {}),
-            ...(field[4] ? { 'x-ontology': field[4] } : {}),
-          },
-        ]),
-      ),
-    },
-    null,
-    2,
-  );
-
-/* An edit of a field writes the document and leaves the designer as it is, with what is being typed; taking a field
-   away or adding one draws it again. */
-/* the tool, drawn with the components of its template (opened.tsx), which hands them in */
-export const viewWith =
-  ({
-    Schema,
-  }: {
-    Schema: (props: {
-      host: ToolHost;
-      fields: DeepReadonly<SchemaField[]>;
-      settings: DeepReadonly<SchemaSettings>;
-      json: string | null;
-      formats: readonly string[];
-      compatibilities: readonly string[];
-      types: readonly string[];
-      used: readonly Item[];
-      locked: boolean;
-      on: SchemaActions;
-    }) => VNode;
-  }): Tool =>
-  (area, schemaItem, host) => {
-    const doc = host.hierarchy.doc<SchemaDocument>(schemaItem);
-    if (doc === undefined) {
-      host.shell.waiting(area, schemaItem);
-      return;
-    }
-    const { fields, settings } = doc ?? EMPTY;
-    const options = (list: string) => host.hierarchy.options(list);
-    const change = (by: (doc: SchemaDocument) => void): Promise<unknown> => host.shell.edit(schemaItem, EMPTY, by);
-    /* adds a field of a type, in the designer, and puts the caret in its name, to give it one */
-    const add = (type: string): Promise<void> =>
-      change(schema => {
-        schema.fields.push(['newField', type, false, '', '']);
-      }).then(() => {
-        host.shell.redraw();
-        const added = $$<HTMLInputElement>('input[data-c="0"]', area).pop();
-        added?.focus();
-        added?.select();
-      });
-    /* as text it is read, and nothing is added to it */
-    const asText = host.shell.shownAs(schemaItem) === 'text';
-    if (!asText) {
-      host.toolbox.offers(
-        schemaItem,
-        'the designer',
-        [
-          {
-            title: 'Fields',
-            entries: options('field-types').map(type => ({ id: type, label: type, color: 'teal', square: true })),
-          },
-        ],
-        entry => add(entry),
-      );
-    }
-    draw(
-      area,
-      h(Schema, {
-        host,
-        key: schemaItem.id,
-        fields,
-        settings,
-        json: asText ? highlight(jsonSchema(schemaItem, fields)) : null,
-        formats: options('schema-formats'),
-        compatibilities: options('schema-compatibility'),
-        types: options('field-types'),
-        used: (doc?.usedBy ?? []).map(host.hierarchy.byId).filter((found): found is Item => !!found),
-        locked: !!host.hierarchy.readOnlyBy(schemaItem),
-        on: {
-          setting: (setting, value) => {
-            void change(schema => {
-              schema.settings[setting] = value;
-            });
-          },
-          text: (at, column, value) => {
-            void change(schema => {
-              nth(schema.fields, at)[column] = value;
-            });
-          },
-          required: (at, on) => {
-            void change(schema => {
-              nth(schema.fields, at)[2] = on;
-            });
-          },
-          remove: at => {
-            void change(schema => {
-              schema.fields.splice(at, 1);
-            }).then(() => {
-              host.shell.redraw();
-            });
-          },
-          add: () => void add('string'),
-          open: host.shell.openNow,
-          mark: (field, maps) => {
-            field.classList.toggle('badmap', !mappingExists(host, maps));
-            field.title = mapTitle(host, maps);
-          },
-        },
-      }),
-    );
-  };
-
-/* the texts of a field, by their column: its name, its type, its constraint and what it maps to */
-export type TextColumn = 0 | 1 | 3 | 4;
-
-/* what the designer asks for: a field is named by its place */
-export interface SchemaActions {
+export interface DrawnSchema {
+  /* the rows of the fields, in which the name of a field that was added is ready to be typed over */
+  rows: RefObject<HTMLTableSectionElement | null>;
+  /* the JSON Schema it stands for, in the colors of its code, where that is what shows */
+  json: string | null;
+  fields: readonly DrawnField[];
+  settings: DeepReadonly<SchemaSettings>;
   setting: (setting: keyof SchemaSettings, value: string) => void;
-  text: (at: number, column: TextColumn, value: string) => void;
-  required: (at: number, on: boolean) => void;
-  remove: (at: number) => void;
+  mappings: readonly string[];
+  used: readonly Item[];
   add: () => void;
-  open: (item: Item) => void;
-  /* marks the field a mapping is typed in as right or wrong, by what it holds now */
-  mark: (field: HTMLInputElement, maps: string) => void;
+  remove: (at: number) => void;
 }
 
-/* a list to choose from: the one that is chosen, where a value the list lacks shows as its first, and what it offers */
-export const chosen = (list: readonly string[], value: string): string => (list.includes(value) ? value : nth(list, 0));
+/* puts the caret in the name of the field the person added, to give it one: there is a field more, and it is the one
+   that was picked with it. One that somebody else added is not picked here, and takes no caret away. */
+function useNamed(count: number, picked: string): RefObject<HTMLTableSectionElement | null> {
+  const rows = useRef<HTMLTableSectionElement>(null);
+  const was = useRef({ count, picked, more: false });
+  useLayoutEffect(() => {
+    const before = was.current;
+    const more = count > before.count || (before.more && count === before.count);
+    const named = more && !!picked && picked !== before.picked;
+    was.current = { count, picked, more: more && !named };
+    if (named) {
+      const name = rows.current?.querySelector<HTMLInputElement>(`[data-el="${CSS.escape(picked)}"] [data-c="0"]`);
+      name?.focus();
+      name?.select();
+    }
+  }, [count, picked]);
+  return rows;
+}
+
+/* what Schema shows and what its events do, worked out before it is drawn */
+export function useSchema({ host, item, doc, shows, picked, pick, change }: Shown<SchemaDocument>): DrawnSchema {
+  const held = doc ?? emptySchema();
+  const chosen = new Set(picked.split(' '));
+  const mappings = mappingsOf(host);
+  const rows = useNamed(held.fields.length, picked);
+  return {
+    rows,
+    json: shows === 'text' ? highlight(jsonSchema(item.name, held)) : null,
+    fields: held.fields.map(([name, type, required, constraint, mapsTo], at) => {
+      const element = fieldElement(at);
+      return {
+        element,
+        name,
+        type,
+        required,
+        constraint,
+        mapsTo,
+        lost: !!mapsTo && !mappings.waiting && !mappings.all.includes(mapsTo),
+        on: chosen.has(element),
+        pick: () => {
+          if (!chosen.has(element)) {
+            pick(element);
+          }
+        },
+        set: to =>
+          void change(now => {
+            setField(now, at, to);
+          }, element),
+      };
+    }),
+    settings: held.settings,
+    setting: (setting, value) =>
+      void change(now => {
+        now.settings[setting] = value.trim();
+      }),
+    mappings: mappings.all,
+    used: (held.usedBy ?? []).map(host.hierarchy.byId).filter((found): found is Item => !!found),
+    add: () => {
+      let made = '';
+      void change(
+        now => {
+          made = fieldElement(addField(now, 'string'));
+        },
+        () => made,
+      );
+    },
+    remove: at =>
+      void change(now => {
+        removeFields(now, [fieldElement(at)]);
+      }, ''),
+  };
+}
+
+/* a list to choose from: what it offers, with what is chosen where the list lacks that */
+export const offered = (list: readonly string[], value: string): readonly string[] => [...new Set([value, ...list])];
+
+/* the tool, drawn with the component of its template (opened.tsx), which hands it in */
+export const viewWith = (View: (shown: Shown<SchemaDocument>) => VNode): Tool =>
+  toolBy(host =>
+    host.shell.editor<SchemaDocument>({
+      View,
+      sheet: fieldSheet,
+      empty: emptySchema,
+      follow: followIds<SchemaDocument>(fieldsOf),
+      onto: 'the designer',
+      offers: [
+        {
+          title: 'Fields',
+          entries: FIELD_TYPES.map(type => ({ id: type, label: type, color: 'teal', square: true })),
+        },
+      ],
+      add: (doc, { entry, picked }) => fieldElement(addField(doc, entry, undefined, fieldAt(doc, picked))),
+      selection: { all: doc => fieldsOf(doc).map(([element]) => element), remove: removeFields },
+    }),
+  );

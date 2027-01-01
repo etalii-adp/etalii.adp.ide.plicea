@@ -7,14 +7,13 @@ import type { DocumentIdentity } from '../platform/adp-file';
 import { toolOf as typeOf } from '../platform/kind';
 import { FILE_TYPE } from '../loader/system';
 
-/* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
-   its folder, or inside the file of its parent */
+/* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, or the
+   files of its folder */
 export interface KindOnDisk {
   readonly name: string;
   readonly type: string;
   readonly storedSuffix: string;
   readonly storedFiles: readonly string[];
-  readonly storedInside: boolean;
   /* the other endings a file of it may have, as .ily beside .ly (etalii.adp spec 120) */
   readonly alsoSuffixes?: readonly string[];
   /* the names of the kinds an element of it can hold, where the kind decides that */

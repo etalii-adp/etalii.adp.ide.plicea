@@ -10,6 +10,7 @@ export const kind = {
   stored: ['component.ded', 'component.tsx', 'component.css'],
   tool: 'form',
   word: 'Designer',
+  files: true,
   holdsFiles: true,
 } as const satisfies ToolKind;
 
@@ -21,6 +22,10 @@ export const needs = [
   { tool: 'ide-hierarchy' },
   { tool: 'ide-symbols' },
   { tool: 'library-designers' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
@@ -33,8 +38,5 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-/* what Settings > Tools tags it with (src/core/platform/kind.ts, ToolShared) */
-export const tag = 'showcase';
-
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn, tag, discovery } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, discovery } satisfies ToolShared;

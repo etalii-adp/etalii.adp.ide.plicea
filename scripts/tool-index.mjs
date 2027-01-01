@@ -80,7 +80,6 @@ async function pageSaidOf(folder, said, kind) {
     form: disk.includes('form'),
     reads: existsSync(join(folder, 'client', 'reads.ts')),
     shares: /\bcollaborate\b/.test(service),
-    holds: /\binside\b/.test(service),
     links: /\blinked\b/.test(client),
     unnamed: disk.includes('unnamed'),
     part: existsSync(join(folder, 'client', 'part.ts')),

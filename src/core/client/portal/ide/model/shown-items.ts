@@ -3,7 +3,6 @@ import * as rules from '../../../../storage/rules';
 import type { Item } from '../types';
 import {
   documentPath,
-  embedded,
   everyItem,
   fileAt,
   filesOf,
@@ -157,7 +156,7 @@ export function shownChildren(item: Item): Item[] {
   if (!asFiles) {
     return item.children ? [...item.children] : [];
   }
-  const shown = (item.children ?? []).filter(child => !embedded(child));
+  const shown = [...(item.children ?? [])];
   if (storedAsFiles(item)) {
     shown.push(...filesOf(item).map(name => pseudoFile(item, name)));
   }

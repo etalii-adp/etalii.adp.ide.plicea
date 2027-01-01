@@ -19,8 +19,8 @@ const VERSION = '0.0.1';
    with a semantic version after an @. */
 const typeOf = (name: string): string => `adp/${name}@${VERSION}`;
 
-/* A kind as the contract has it, of what a tool says of itself. stored says how an item is kept: a file suffix, the
-   files of its folder, or '@' for inside its parent's file. */
+/* A kind as the contract has it, of what a tool says of itself. stored says how an item is kept: a file suffix, or
+   the files of its folder. */
 export const kindOf = ({
   name,
   label,
@@ -47,10 +47,9 @@ export const kindOf = ({
   color,
   tool,
   takes: [...takes],
-  storedSuffix: typeof stored === 'string' && stored !== '@' ? stored : '',
+  storedSuffix: typeof stored === 'string' ? stored : '',
   storedFiles: typeof stored === 'object' ? [...stored] : [],
-  storedInside: stored === '@',
-  alsoSuffixes: stored && stored !== '@' ? [...also] : [],
+  alsoSuffixes: stored ? [...also] : [],
   files: !!files,
   text: !!text || !!binary,
   binary: !!binary,
@@ -89,17 +88,6 @@ export const defaultAccepts = once((): string[] =>
   TOOLS()
     .filter(tool => tool.everywhere)
     .map(tool => tool.name),
-);
-
-/* the kinds a real workspace shows from the text of their file, read-only, until their tool reads and writes real
-   files: each says so itself */
-export const shownFromText = once(
-  (): ReadonlySet<string> =>
-    new Set(
-      TOOLS()
-        .filter(tool => tool.shownFromText)
-        .map(tool => tool.name),
-    ),
 );
 
 /* the kinds a new item of which takes what its level takes */

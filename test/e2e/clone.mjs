@@ -37,11 +37,10 @@ const browser = await chromium.launch();
 const { test, done } = runner(browser);
 const site = await serve(resolve('dist/pages'));
 
-/* What a real workspace does not show of the online version: an element that is kept inside the file of its model is none
-   of the files'. And this clone is of the project's folder alone, without the components its links lead to, so each
-   link shows as a link, under its own name and with the branch it follows, with nothing under it (links.mjs has the
-   example with its components). The map follows no branch, so online its row says of no link: it is told by its name. */
-const INSIDE = ['Entity type'];
+/* What a real workspace does not show of the online version: this clone is of the project's folder alone, without the
+   components its links lead to, so each link shows as a link, under its own name and with the branch it follows, with
+   nothing under it (links.mjs has the example with its components). The map follows no branch, so online its row says
+   of no link: it is told by its name. */
 const LINK = 'Link';
 const FOLLOWS_NOTHING = ['Live outage map'];
 /* within how long a change in a terminal shows (SC-006) */
@@ -86,7 +85,7 @@ await test('every item of the online version is in a clone under its name, kind 
     const shown = await rowsOf(inBrowser);
     const shownKinds = await kindsOf(inBrowser, shown);
 
-    /* the online version as a real workspace has it: without what is kept inside a file, and with a link as itself */
+    /* the online version as a real workspace has it: with a link as itself */
     const expected = [];
     let underLink = Infinity;
     const asLink = item => `${item.depth} ${item.name} | ${LINK} | ${item.link}`;
@@ -94,7 +93,7 @@ await test('every item of the online version is in a clone under its name, kind 
       if (item.depth <= underLink) {
         underLink = Infinity;
       }
-      if (underLink < Infinity || INSIDE.includes(shownKinds[at])) {
+      if (underLink < Infinity) {
         return;
       }
       const link = item.link || FOLLOWS_NOTHING.includes(item.name);
@@ -154,7 +153,7 @@ await test('a document opens as text and a level as its canvas, and nothing in t
       'The canvas of a level does not show the levels in it.',
     );
 
-    /* a pipeline is drawn from the text of its pipeline.did, read-only, and its text is the other way it shows in */
+    /* a pipeline is drawn from its pipeline.did, and its text is the other way it shows in */
     await expand(page, 'Ingestion');
     await expand(page, 'Pipelines');
     await row(page, 'Customer sync').click();
@@ -165,7 +164,7 @@ await test('a document opens as text and a level as its canvas, and nothing in t
       'the ways a pipeline shows in',
     );
     equal(
-      (await page.locator('#doc .dn > span').allTextContents()).length,
+      (await page.locator('#doc .dn .fw-name').allTextContents()).length,
       JSON.parse(await text(clone, 'ingestion/pipelines/customer-sync/pipeline.did')).nodes.length,
       'the steps of a pipeline, as its pipeline.did has them',
     );
@@ -176,14 +175,19 @@ await test('a document opens as text and a level as its canvas, and nothing in t
       await text(clone, 'ingestion/pipelines/customer-sync/pipeline.did'),
       'the text of a pipeline',
     );
-    /* its text can be typed in: that is where a pipeline is changed here */
+    /* its text can be typed in as well */
     await page.locator('#doc textarea.typed').waitFor();
 
-    /* a test suite is drawn by its tool from its first file, as a pipeline is */
+    /* a test suite is shown by its tool from its first file, as a pipeline is */
     await expand(page, 'Quality');
     await expand(page, 'Test suites');
     await row(page, 'Pipeline regression').click();
-    await page.locator('#doc', { hasText: 'Happy path' }).waitFor();
+    await page.locator('#doc .ld-rows input').first().waitFor();
+    equal(
+      await page.locator('#doc .ld-rows input').first().inputValue(),
+      'Happy path',
+      'the first case of a test suite',
+    );
     equal(
       (await page.locator('#doc').innerText()).includes('cases.jsonl'),
       false,

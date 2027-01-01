@@ -5038,12 +5038,12 @@ await test('pipeline: the wheel zooms the diagram of a pipeline around the point
     Math.abs(zoomed.left + onX * zoomed.zoom - px) <= 2 && Math.abs(zoomed.top + onY * zoomed.zoom - py) <= 2,
     `zooming with the wheel does not keep the point under the pointer where it is: ${JSON.stringify([before, zoomed])}`,
   );
-  /* a press beside the steps that moves drags the diagram along, as far as the pointer goes, also where the whole
-     diagram is in sight, as the canvas of a level does */
+  /* a press of the right button beside the steps that moves drags the diagram along, as far as the pointer goes, also
+     where the whole diagram is in sight, as the canvas of a level does */
   await page.mouse.move(box.x + 30, box.y + box.height - 30);
-  await page.mouse.down();
+  await page.mouse.down({ button: 'right' });
   await page.mouse.move(box.x + 230, box.y + box.height - 90, { steps: 6 });
-  await page.mouse.up();
+  await page.mouse.up({ button: 'right' });
   const dragged = await now();
   assert(
     Math.abs(dragged.left - zoomed.left - 200) <= 2 && Math.abs(dragged.top - zoomed.top + 60) <= 2,
@@ -5056,14 +5056,17 @@ await test('pipeline: the wheel zooms the diagram of a pipeline around the point
     const [room, dg] = ['#doc .surf', '#doc .dg'].map(s => document.querySelector(s).getBoundingClientRect());
     return dg.left >= room.left && dg.right <= room.right && dg.top >= room.top && dg.bottom <= room.bottom;
   });
-  /* a drag that starts on a step moves the diagram and selects nothing; a click on it selects it */
+  /* a drag that starts on a step moves that step and not the diagram; a click on it selects it */
   const step = page.locator('#doc .dn').nth(1);
   const at = await step.boundingBox();
   await page.mouse.move(at.x + 20, at.y + 10);
   await page.mouse.down();
   await page.mouse.move(at.x + 80, at.y + 10, { steps: 4 });
   await page.mouse.up();
-  assert((await page.locator('#doc .dn.on').count()) === 0, 'a drag that started on a step selected it');
+  await page.waitForFunction(
+    was => document.querySelectorAll('#doc .dn')[1].getBoundingClientRect().left > was + 30,
+    at.x,
+  );
   await step.click();
   await page.locator('#doc .dn.on').waitFor();
 });
@@ -5138,14 +5141,14 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
   await row(page, 'Telemetry stream').click();
   assert(
     (await offeredFor(page)) === 'Telemetry stream Diagram' &&
-      (await offered(page)) === 'Source Transform Validate Map Sink',
+      (await offered(page)) === 'Source Transform Validate Map Sink note',
     `the Toolbox of a data pipeline offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   assert((await page.locator('#doc .tbox').count()) === 0, 'the diagram still has a toolbox of its own');
   /* the steps come with the document, which may be drawn a moment after the diagram it is shown in */
   await page.locator('#doc .dn').first().waitFor();
   const steps = await page.locator('#doc .dn').count();
-  const lines = await page.locator('#doc .dg svg > path').count();
+  const lines = await page.locator('#doc .dg svg path[marker-end]').count();
   await entry(page, 'Validate').dblclick();
   /* the step is added once the storage answered, and selected after: the diagram is drawn for each */
   const added = await page
@@ -5161,7 +5164,7 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     );
   assert(added, 'a double click on a step did not add it to the diagram, selected');
   assert(
-    (await page.locator('#doc .dg svg > path').count()) === lines + 1,
+    (await page.locator('#doc .dg svg path[marker-end]').count()) === lines + 1,
     'a step that was added by a double click is not connected to the step before it',
   );
   /* the Explorer says of a pipeline what git says of its own .adp, as the program does (etalii.adp spec 109): a step
@@ -5185,7 +5188,7 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     `a step that was dropped is not at the place of the grid under the pointer: ${[sink.x, sink.y]} for ${cell}`,
   );
   assert(
-    (await page.locator('#doc .dg svg > path').count()) === lines + 1,
+    (await page.locator('#doc .dg svg path[marker-end]').count()) === lines + 1,
     'a step that was dropped somewhere was connected to another',
   );
   if (await page.locator('[data-panel="properties"]').isHidden()) {
@@ -5204,16 +5207,16 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
   await expand(page, 'Release pipelines');
   await page.locator('#tree .row .nm:text-is("Deploy to staging")').click();
   assert(
-    (await offered(page)) === 'Stage Gate Deploy Test',
+    (await offered(page)) === 'Stage Gate Deploy Test note',
     `the Toolbox of a release pipeline offers: ${await offered(page)}`,
   );
-  /* an ontology model is shown from its text, read-only, as in the program (etalii.adp spec 109): it offers nothing to
-     add, and its entity types are no items of the Explorer */
+  /* an ontology model: its entity types, and attributes by their data type */
   await expand(page, 'Ontology');
   await row(page, 'Asset model').click();
   await page.locator('#doc .dg').waitFor();
   assert(
-    (await offeredFor(page)) === 'Asset model Diagram' && (await offered(page)) === '',
+    (await offeredFor(page)) === 'Asset model Diagram' &&
+      (await offered(page)).startsWith('entity-type text int decimal '),
     `the Toolbox of a model offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
   /* a data schema: a field of the type that was chosen */
@@ -5290,12 +5293,12 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     'the item that was added to a contents list is not its marked row and the selected item',
   );
   /* a tool nothing can be added to says so */
-  await expand(page, 'Quality');
-  await expand(page, 'Test suites');
-  await row(page, 'Pipeline regression').click();
+  await expand(page, 'AI');
+  await expand(page, 'Prompts');
+  await row(page, 'Summarize outage').click();
   assert(
     (await page.locator('#toolbox .tx-e').count()) === 0 &&
-      (await page.locator('#toolbox .tx-note').innerText()) === 'Nothing can be added to Pipeline regression here.',
+      (await page.locator('#toolbox .tx-note').innerText()) === 'Nothing can be added to Summarize outage here.',
     'a tool nothing can be added to does not say so',
   );
   /* what comes from a linked repository is read-only: it shows what it would take, and takes nothing */
@@ -6375,7 +6378,7 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
   );
   await one.locator('[data-tw="explorer"]').first().click();
 
-  /* the name of a field in the designer of a schema (an entity type is no item of the Explorer, as in the program) */
+  /* the name of a field in the designer of a schema */
   const field = page => page.locator('#doc input[data-c="0"]').nth(1);
   const fieldIs = (page, name) =>
     page.waitForFunction(name => document.querySelectorAll('#doc input[data-c="0"]')[1]?.value === name, name);
@@ -8401,7 +8404,6 @@ await test('views: one row at the top right of the document area says how an ite
     text: 'Text',
   };
   const seen = new Set();
-  /* an entity type is no item of the Explorer, where its model is shown from its text (etalii.adp spec 109) */
   for (const [name, row_] of [
     ['Meter readings to Bronze', 'text,diagram*'],
     ['Asset model', 'text,diagram*'],
@@ -8609,25 +8611,16 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
   await row(page, 'Meter reading').click();
   await page.locator('#doc .scroll').waitFor();
   assert((await rowOf()).beside === 0, 'a schema has something beside the breadcrumbs');
-  /* a button fits as well */
+  /* a diagram has the header of a canvas over it, and nothing beside the breadcrumbs */
   await expand(page, 'Ingestion');
   await expand(page, 'Pipelines');
   await row(page, 'Telemetry stream').click();
-  await page.locator('#crumb-side #f-run').waitFor();
-  const run = await rowOf();
-  assert(
-    run.height === plain.height && run.beside === 1 && run.out === 0,
-    `Run does not fit the row of the breadcrumbs: ${JSON.stringify(run)}`,
-  );
+  await page.locator('#doc-over .cv-tl #cv-up').waitFor();
+  assert((await rowOf()).beside === 0, 'a diagram of steps has something beside the breadcrumbs');
   assert(
     (await page.locator('#doc-over .cv-tl #cv-up').count()) === 1 &&
       (await page.locator('#doc-over .cv-tl').innerText()).trim() === '',
     'the diagram of a pipeline does not have the header of a canvas, with its button alone',
-  );
-  const ofRun = await controlOf('#crumb-side #f-run');
-  assert(
-    same(ofRun, await controlOf('#dm')),
-    `Run is not as high, as large or as far to the right as the switch of the tabs: ${JSON.stringify(ofRun)}`,
   );
   /* and as a canvas nothing of a tool is beside the breadcrumbs: a knowledge graph, which is the one document that
      shows as a canvas, has its three tables there, and its canvas has not */
@@ -10251,11 +10244,10 @@ await test('settings: a tool that runs on a computer alone is off in the online 
     const why = icon.locator('.st-tip', { hasText: 'so it is off in the online version' });
     assert((await why.count()) === 1, `${name} does not say why it is off`);
   }
-  /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
-     in the file of its ontology and is no kind of its own here, so it has no row */
+  /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none */
   const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
-  assert((await marks.count()) === 23, `${await marks.count()} tools are tagged showcase, and not 23`);
-  await page.locator('.st-row[data-key="tools.data-schema"] .st-tag').hover();
+  assert((await marks.count()) === 7, `${await marks.count()} tools are tagged showcase, and not 7`);
+  await page.locator('.st-row[data-key="tools.data-vocabulary"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
   assert(
     !(await page.locator('.st-row[data-key="tools.knowledge-mind-map"] .st-tag').count()),

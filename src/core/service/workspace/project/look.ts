@@ -34,10 +34,12 @@ async function opening(file: string): Promise<{ opened: FileHandle | null; gone:
     return { opened: null, gone: (error as NodeJS.ErrnoException).code === 'ENOENT' };
   }
 }
-/* What is wrong with a file is looked for when it is another than it was. What is wrong with a file that is an .adp of
-   its own is said where its level is read, but for one that is YAML of its tool's document. */
-const asked = ({ node, again }: Look, seen: string): boolean =>
-  (again || seen !== node.seen) && !(node.found.adp && !textFormOf(node.found.kind));
+/** Whether what is wrong with the file of an element is said where its level is read, as that of one that is an .adp of its
+    own is, but for one that is YAML of its tool's document. */
+export const saidWithLevel = ({ found }: Node): boolean => !!found.adp && !textFormOf(found.kind);
+
+/* What is wrong with a file is looked for when it is another than it was. */
+const asked = ({ node, again }: Look, seen: string): boolean => (again || seen !== node.seen) && !saidWithLevel(node);
 
 async function holds({ file, binary, heldAt }: Look, opened: FileHandle, about: Stats, seen: string): Promise<Read> {
   const most = binary ? Math.min(about.size, LOOKED_AT) : about.size;

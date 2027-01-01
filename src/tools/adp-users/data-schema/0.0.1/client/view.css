@@ -2,3 +2,18 @@
 .cell.badmap {
   color: var(--red);
 }
+.s-fields th:first-child {
+  width: 26%;
+}
+.s-fields th:nth-child(2) {
+  width: 104px;
+}
+.s-fields th:nth-child(3) {
+  width: 72px;
+}
+.s-fields th:last-child {
+  width: 40px;
+}
+.s-fields tr.on {
+  background: var(--sel);
+}
