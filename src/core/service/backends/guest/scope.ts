@@ -160,14 +160,16 @@ export class ScopeGuestBackend extends GuestWire {
       /* the text the page changed, which what the host changed meanwhile is not in yet */
       const before = this.project.textBefore(present(one.itemId, 'one.itemId'), one.baseVersion);
       const from = before === undefined ? undefined : form.pageDoc(before);
-      const answer = await this.project.write(present(one.itemId, 'one.itemId'), one.text ?? '', options);
-      this.port.changed(
-        read.doc,
-        (several && asked.label) || 'Change',
-        present(one.itemId, 'one.itemId'),
-        from === undefined || 'error' in from ? undefined : from.doc,
-      );
-      this.made(present(one.itemId, 'one.itemId'));
+      const id = present(one.itemId, 'one.itemId');
+      const answer = await this.project.write(id, one.text ?? '', options, () => {
+        this.port.changed(
+          read.doc,
+          (several && asked.label) || 'Change',
+          id,
+          from === undefined || 'error' in from ? undefined : from.doc,
+        );
+        this.made(id);
+      });
       return create(
         method.output,
         knownAs<MessageInitShape<O> & object>(several ? { versions: [answer.version] } : answer),
@@ -193,11 +195,14 @@ export class ScopeGuestBackend extends GuestWire {
     if (this.looking) {
       throw new Refused('read-only', ONLY_LOOKED_AT);
     }
-    this.project.touched(id);
-    const answer = await this.asked(method, request, options);
-    this.port.changed(await this.project.canvasNow(id), label, id);
-    this.made(id);
-    return answer;
+    return this.project.drawn(
+      id,
+      () => this.asked(method, request, options),
+      canvas => {
+        this.port.changed(canvas, label, id);
+        this.made(id);
+      },
+    );
   }
 
   /* waits for a document of the hierarchy that is opened before the host sent it */
@@ -252,11 +257,7 @@ export class ScopeGuestBackend extends GuestWire {
     /* the name the item has now: the identity is the one the document was first sent with, and the item may have been
        renamed since */
     const text = form.pageText({ ...identity, name: this.sharedItems.get(id)?.name ?? identity.name }, drawing);
-    if (this.project.text(id) === text) {
-      arrived();
-      return;
-    }
-    this.project.write(id, text).catch(ignored('backends/guest/scope')).finally(arrived);
+    this.project.show(id, text).catch(ignored('backends/guest/scope')).finally(arrived);
   }
 
   /* The items as the host has them now: the ones that are new show, the ones that changed show as they are, and the

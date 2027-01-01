@@ -63,6 +63,17 @@ const wordsOf = (error: unknown): string => (error instanceof Error ? error.mess
 const endedBy = (signal: AbortSignal | undefined): Error =>
   signal?.reason instanceof Error ? signal.reason : new DOMException('It was ended.', 'AbortError');
 const unavailable = (message: string): Refused => new Refused('unavailable', message);
+/** Why an ask was not answered, for who goes on without the answer: no worker could be started, the work took longer
+    than it may (late), or it failed, as for taking too much memory; and what there is to say of it beside that. */
+export class WorkRefused extends Refused {
+  readonly why: 'unstarted' | 'late' | 'failed';
+  readonly reason: string;
+  constructor(message: string, why: WorkRefused['why'], reason: string) {
+    super('unavailable', message);
+    this.why = why;
+    this.reason = reason;
+  }
+}
 
 /* one ask, from when it was made until it is answered, refused or ended by who asked */
 interface Ask {
@@ -161,7 +172,7 @@ class Line {
               this.answered(word);
             }),
             failed: mine(reason => {
-              this.fail(`The work of ${this.source.tool} failed: ${reason}`);
+              this.fail(`The work of ${this.source.tool} failed: ${reason}`, 'failed', reason);
             }),
             lost: mine(() => {
               this.lost();
@@ -176,7 +187,11 @@ class Line {
         this.worker = worker;
       } catch (error) {
         if (turn === this.turn) {
-          this.fail(`The worker of ${this.source.tool} could not be started: ${wordsOf(error)}`);
+          this.fail(
+            `The worker of ${this.source.tool} could not be started: ${wordsOf(error)}`,
+            'unstarted',
+            wordsOf(error),
+          );
         }
         return;
       } finally {
@@ -192,9 +207,8 @@ class Line {
       return;
     }
     running.limit = setTimeout(() => {
-      this.fail(
-        `The work of ${this.source.tool} took longer than ${Math.round(ask.timeoutMs / 1000)} seconds and was stopped.`,
-      );
+      const late = `took longer than ${Math.round(ask.timeoutMs / 1000)} seconds and was stopped`;
+      this.fail(`The work of ${this.source.tool} ${late}.`, 'late', `it ${late}`);
     }, ask.timeoutMs);
     try {
       this.worker.post({ id, request: ask.request });
@@ -216,7 +230,7 @@ class Line {
       return;
     }
     if ('failed' in word) {
-      this.fail(`The work of ${this.source.tool} failed: ${word.failed}`);
+      this.fail(`The work of ${this.source.tool} failed: ${word.failed}`, 'failed', word.failed);
       return;
     }
     this.settle(running);
@@ -226,13 +240,13 @@ class Line {
     this.next();
   }
   /* ends the worker, refuses what ran in it, and goes on with a new one where more is asked */
-  private fail(message: string): void {
+  private fail(message: string, why: WorkRefused['why'], reason: string): void {
     const { running } = this;
     this.end();
     if (running) {
       this.settle(running);
       if (!running.ask.over) {
-        running.ask.refuse(unavailable(message));
+        running.ask.refuse(new WorkRefused(message, why, reason));
       }
     }
     this.next();
@@ -241,7 +255,8 @@ class Line {
   private lost(): void {
     const { running } = this;
     if (running?.ask.again) {
-      this.fail(`The work of ${this.source.tool} was lost twice with the page that did it.`);
+      const lost = 'was lost twice with the page that did it';
+      this.fail(`The work of ${this.source.tool} ${lost}.`, 'unstarted', `it ${lost}`);
       return;
     }
     this.end();
@@ -292,6 +307,10 @@ const lineOf = (project: string, source: WorkerSource): Line => {
   }
   return one.line;
 };
+
+/** Asks a worker that is no tool's, as the one that checks files, which every project shares. */
+export const askShared = (source: WorkerSource, request: unknown, options: ToolAskOptions = {}): Promise<unknown> =>
+  lineOf('', source).ask(request, options);
 
 /** The workers a tool may ask in a project, by its folder: its own and those of the tools it needs, each of the version
     the project runs. */

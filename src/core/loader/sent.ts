@@ -127,6 +127,10 @@ export async function loadedOfSent(
         ...(made.service ? { service: made.service } : {}),
         ...(made.reads ? { reads: made.reads } : {}),
         ...(made.reader ? { reader: made.reader } : {}),
+        code: {
+          key: `${tool}@${one.package.version} sent`,
+          text: () => Promise.resolve(one.files[one.package.service ?? ''] ?? ''),
+        },
       };
     }),
   );

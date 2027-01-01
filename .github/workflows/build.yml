@@ -92,11 +92,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # the unit tests, the merge of two clones, and the looks of the table and the web pages against their record.
+          # the unit tests but those of real git, which pages 2 runs, the merge of two clones, and the looks of the table
+          # and the web pages against their record. All the unit tests together came to the 20 minutes they may take
+          # (1 January 2027); on a pull request, which runs no other part, this one runs the chosen ones of both sets.
           # Nothing else is added here: this part is the longest, and the browser tests that ran after these made it 35
           # minutes (26 December 2026). A new browser test goes to the part that is shortest
           - part: unit
-            tests: npm run test:unit && npm run test:merge && npm run test:looks
+            tests: npm run test:unit:fast && npm run test:merge && npm run test:looks
           # the tests on the program as a person starts it: the safety probe, signing in, a person's own settings and
           # projects, the search for a password anywhere, and the first tools on a clone
           - part: program 1
@@ -127,7 +129,8 @@ jobs:
             tests: npm run test:workspace:3
           # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
           # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below); after them, in
-          # part 1 the menus, the dialogs and the prompt queue, in part 2 two people in one file of another program, and
+          # part 1 the menus, the dialogs and the prompt queue, in part 2 two people in one file of another program
+          # and the unit tests of real git, and
           # in part 3 the documents of text and pictures and the reports
           - part: pages 1
             tests: >-
@@ -144,7 +147,8 @@ jobs:
           - part: pages 2
             tests: >-
               E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs &&
-              node test/e2e/files-collaborate.mjs
+              node test/e2e/files-collaborate.mjs &&
+              npm run test:unit:slow
           - part: pages 3
             tests: >-
               E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=3/4 node test/e2e/run.mjs &&

@@ -60,7 +60,7 @@ export function serveLevels(workspace: Workspace): void {
       const project = await opened(request, call);
       return inTurn(project, async () => {
         const { disk } = project;
-        await disk.ready();
+        await disk.changeable();
         const node = withSettings(await nodeOf(disk, request.itemId));
         /* a level a link brings keeps what a person set for it where it is read from; the link itself keeps it
            beside its own file, in the project */
@@ -142,7 +142,7 @@ export function serveLevels(workspace: Workspace): void {
       const project = await opened(request, call);
       return inTurn(project, async () => {
         const { disk } = project;
-        await disk.ready();
+        await disk.changeable();
         const node = await nodeOf(disk, request.itemId);
         if (node.found.folder) {
           untouched(disk, settingsPath(node.path));
@@ -167,7 +167,7 @@ export function serveLevels(workspace: Workspace): void {
     const project = await opened(request, call);
     return inTurn(project, async () => {
       const { disk } = project;
-      await disk.ready();
+      await disk.changeable();
       const node = withSettings(await nodeOf(disk, request.itemId));
       if (node.found.folder) {
         untouched(disk, settingsPath(node.path));
@@ -203,7 +203,7 @@ export function serveLevels(workspace: Workspace): void {
     const project = await opened(request, call);
     return inTurn(project, async () => {
       const { disk } = project;
-      await disk.ready();
+      await disk.changeable();
       const node = await nodeOf(disk, request.itemId);
       if (node.found.folder) {
         untouched(disk, settingsPath(node.path));

@@ -87,10 +87,10 @@ export type ServiceSide = Partial<Omit<LoadedTool, 'package' | 'shared'>> & {
    src/core/platform/service/store-host.ts, which only the program and the worker know: the shared view serves nothing) */
 type Serve<Host = never> = (host: Host) => void;
 
+/* what an entry point gives beside the sets themselves */
+type NotSets = 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries' | 'addedTo' | 'loaded' | 'checking';
 /* the sets each folder of src/tools/ is part of: the user portal's, the administration portal's and the base */
-const SET_OF: Readonly<
-  Record<string, keyof Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries' | 'addedTo'>>
-> = {
+const SET_OF: Readonly<Record<string, keyof Omit<GivenTools, NotSets>>> = {
   'adp-users': 'user',
   libraries: 'user',
   languages: 'user',
@@ -117,6 +117,31 @@ function sayNeedsMissing(tools: Parameters<typeof needsMissing>[0], lacking: Lac
    online version's worker from the site. */
 export type PackageModule = (path: string) => Promise<unknown>;
 
+/* The service side of each package, by its tool, each loaded once, when it is first asked for: what it takes of what
+   Plicea lends first (the shared view lends it only when a package needs it), and the public faces of other tools from
+   their packages (lendFaces). */
+export function packageSides(
+  index: PackageIndex,
+  module: PackageModule,
+): ReadonlyMap<string, () => Promise<ServiceSide>> {
+  const sides = new Map<string, () => Promise<ServiceSide>>();
+  for (const one of index.tools) {
+    const said = index.said[one.package];
+    let coming: Promise<ServiceSide> | undefined;
+    sides.set(one.tool, () => {
+      coming ??= (async () => {
+        if (!said?.service) {
+          throw new Error(`${one.tool} has no code for the service`);
+        }
+        await lendFor(said.imports?.service);
+        return (await module(`${one.package}${said.service}`)) as ServiceSide;
+      })();
+      return coming;
+    });
+  }
+  return sides;
+}
+
 /* Loads the tools of every set from their packages: the sets, what each tool says of itself, which a project that runs
    a version of a tool of its own takes the others of, the readers of folders and the services of the storage contract
    the tools answer, where it serves them (serving: the program and the online version's worker, never a page). A
@@ -142,23 +167,7 @@ export async function packagedSet<Host = never>(
     })),
     lacking,
   );
-  /* the service side of each package, loaded once: what it takes of what Plicea lends first (the shared view lends it
-     only when a package needs it), and the public faces of other tools from their packages (lendFaces) */
-  const sides = new Map<string, () => Promise<ServiceSide>>();
-  for (const one of index.tools) {
-    const said = index.said[one.package];
-    let coming: Promise<ServiceSide> | undefined;
-    sides.set(one.tool, () => {
-      coming ??= (async () => {
-        if (!said?.service) {
-          throw new Error(`${one.tool} has no code for the service`);
-        }
-        await lendFor(said.imports?.service);
-        return (await module(`${one.package}${said.service}`)) as ServiceSide;
-      })();
-      return coming;
-    });
-  }
+  const sides = packageSides(index, module);
   lendFaces(name => {
     const side = sides.get(faceOwner(name) ?? '');
     return side ? side().then(made => made.faces?.[name]) : undefined;
@@ -217,7 +226,7 @@ interface Placed<Host> {
   readonly settingsSchema?: object;
 }
 interface Composed<Host> {
-  sets: Required<Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries' | 'addedTo'>>;
+  sets: Required<Omit<GivenTools, NotSets>>;
   statements: Statements;
   readers: Readonly<Record<string, FolderReader<unknown>>>;
   serves: ReadonlyArray<Serve<Host>>;

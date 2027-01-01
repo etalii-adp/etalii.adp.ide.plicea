@@ -35,18 +35,26 @@ after(async () => {
   }
 });
 
-async function opened() {
+async function until(there: () => boolean): Promise<void> {
+  for (let tries = 0; !there() && tries < 400; tries++) {
+    await soon();
+  }
+}
+/* changed: what the collaboration does with a change of this guest, beside keeping what it was told */
+async function opened(changed?: (backend: GuestBackend, after: unknown) => void) {
   const told = {
     changes: [] as Array<{ ids: string[]; label: string; from?: string[] }>,
     undos: [] as boolean[],
   };
   const worker = await guestServer();
   workers.push(worker);
-  const backend = GuestBackend.open(
+  const backend: GuestBackend = GuestBackend.open(
     WELCOMED,
     {
-      changed: (after, label, from) =>
-        void told.changes.push({ ids: ids(after), label, ...(from === undefined ? {} : { from: ids(from) }) }),
+      changed: (after, label, from) => {
+        told.changes.push({ ids: ids(after), label, ...(from === undefined ? {} : { from: ids(from) }) });
+        changed?.(backend, after);
+      },
       undo: redo => void told.undos.push(redo),
     },
     worker.server,
@@ -104,6 +112,33 @@ test('a write the page made before what the host sent reached it is handed on wi
     label: 'Change',
     from: ['aaaaaaaaaa', 'bbbbbbbbbb'],
   });
+});
+
+test('what the host sent before it had a change of this guest is not written over that change, not even for a moment', async () => {
+  const hosts = [shape('aaaaaaaaaa'), shape('cccccccccc', 90)];
+  /* as the collaboration does: once it has the change, the drawing is the host's with the change laid over it */
+  const { backend, project, item, worker } = await opened((guest, after) => {
+    guest.shown({ objects: [...hosts, ...(after as TestNoteDocument).objects.filter(one => one.id === 'dddddddddd')] });
+  });
+  /* the shapes of every text that is written into the page's project, in their order */
+  const written: string[][] = [];
+  const wire = worker.server.backend;
+  const call = wire.call.bind(wire);
+  wire.call = (method, request, options) => {
+    const { text } = request as { text?: string };
+    if (text) {
+      written.push([...text.matchAll(/([a-d])\1{9}/g)].map(([id]) => id));
+    }
+    return call(method, request, options);
+  };
+  const writing = project.content.write(item, { objects: [shape('aaaaaaaaaa'), shape('dddddddddd', 9)] });
+  await until(() => written.length > 0);
+  backend.shown({ objects: hosts });
+  await writing;
+  const all = ['aaaaaaaaaa', 'cccccccccc', 'dddddddddd'];
+  await until(() => ids(project.content.doc(item)).length === all.length);
+  assert.deepEqual(written, [['aaaaaaaaaa', 'dddddddddd'], all]);
+  assert.deepEqual(ids(project.content.doc(item)), all);
 });
 
 test('what the host sends is written into the world and shows; the labels of Undo are the host’s, and Undo goes there', async () => {

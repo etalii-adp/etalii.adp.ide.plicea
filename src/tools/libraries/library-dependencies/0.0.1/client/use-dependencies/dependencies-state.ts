@@ -1,6 +1,7 @@
 /* What the page of the dependencies of a program keeps: the analysis it read and what is looked at. */
 import { type Dispatch, type StateUpdater, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { type DependenciesDocument, readAgain, readDependencies, writeDependencies } from '../../kept';
+import { type DependenciesDocument, readAgain, readDependencies } from '../../kept';
+import { type Made, type OwnDocument, useOwnDocument } from './own-document';
 import type { OwnChange } from './own-notes';
 import type { Item, PropSheet, ToolHost } from '../../../../../../core/client/portal/tool/kit';
 import { type DependenciesView, LOOK, type Look, type Showing, keptBeside, showingOf } from '../program-sheet';
@@ -31,7 +32,8 @@ export interface DependenciesState {
   readonly laid: Laid | undefined;
   readonly look: Look;
   readonly only: Readonly<Record<string, string>> | undefined;
-  readonly save: (to: DependenciesDocument) => Promise<void>;
+  /* changes the document to what is made of it, and answers whether it was saved */
+  readonly save: OwnDocument['save'];
   /* changes a copy of the document, saves it, and selects what is given */
   readonly edit: OwnChange<DependenciesDocument>;
   readonly locked: string | null;
@@ -59,9 +61,6 @@ export function useDependenciesState({ language, item, host }: DependenciesState
   const [refused, refuse] = useState<string>();
   const [selected, setSelected] = useState<string>();
   const [legend, setLegend] = useState(false);
-  /* what was just read or moved and is on its way to the file, shown meanwhile, and all there is where nothing of this
-     project can be changed */
-  const [ahead, setAhead] = useState<DependenciesDocument>();
   const plane = useRef<HTMLDivElement | null>(null);
   const sheet = useRef<PropSheet | null>(null);
   const asked = useRef(false);
@@ -81,13 +80,8 @@ export function useDependenciesState({ language, item, host }: DependenciesState
     [item.id],
   );
   const at = keptBeside(host, item);
-  const file = host.hierarchy.file(at.owner, at.name, true);
-  const there = file && !file.notText ? file : undefined;
-  const text = there?.text;
-  const kept = useMemo(() => (text === undefined ? undefined : readDependencies(text).document), [text]);
-  /* a file of another language's diagram is none of this one's: both are kept under the one name */
-  const own = kept && (!kept.language || kept.language === language.id) ? kept : undefined;
-  const document = ahead ?? (own?.read ? own : undefined);
+  const locked = host.hierarchy.lockedWhy(item);
+  const { kept, document, known, save } = useOwnDocument({ language, item, host, at, locked });
   const read = useMemo((): Read => {
     if (!document) {
       return {};
@@ -126,41 +120,20 @@ export function useDependenciesState({ language, item, host }: DependenciesState
     () => (analysis && laid ? showingOf(analysis, cards, compositions, laid, pick) : undefined),
     [analysis, laid, picked],
   );
-  const locked = host.hierarchy.lockedWhy(item);
-  const save = async (to: DependenciesDocument): Promise<void> => {
-    setAhead(to);
-    if (locked) {
-      return;
-    }
-    try {
-      const written = writeDependencies(to);
-      if (there) {
-        await host.hierarchy.saveFile(at.owner, at.name, written, there.version);
-      } else {
-        await host.hierarchy.addFile(item, at.name, new TextEncoder().encode(written));
-      }
-    } catch (error) {
-      host.hierarchy.refused(error);
-    }
-  };
   const edit: OwnChange<DependenciesDocument> = async (by, pick) => {
     if (!document) {
       return;
     }
-    const to = structuredClone(document);
-    by(to);
-    await save(to);
-    if (pick !== undefined) {
+    const saved = await save(doc => {
+      const to = structuredClone(doc);
+      by(to);
+      return to;
+    });
+    if (saved && pick !== undefined) {
       const next = typeof pick === 'function' ? pick() : pick;
       setSelected(next === '' ? undefined : next);
     }
   };
-  /* the file has what was ahead of it, or is another by now: it is what shows again */
-  useEffect(() => {
-    if (!locked) {
-      setAhead(undefined);
-    }
-  }, [text]);
   const refresh = async (): Promise<void> => {
     if (reading) {
       return;
@@ -170,16 +143,11 @@ export function useDependenciesState({ language, item, host }: DependenciesState
     refuse(undefined);
     try {
       const read = await host.service.call<Analysis>(item, 'analyse', {}, language.tool);
+      const day = new Date().toISOString().slice(0, 10);
+      const made: Made = was => readAgain(was, language.id, read, day, one => new Set(cardsOf(one).keys()));
       const was = document ?? readDependencies('').document;
-      const now = readAgain(
-        was,
-        language.id,
-        read,
-        new Date().toISOString().slice(0, 10),
-        one => new Set(cardsOf(one).keys()),
-      );
-      if (now !== was) {
-        await save(now);
+      if (made(was) !== was) {
+        await save(made);
       }
     } catch (error) {
       const words = (error instanceof Error ? error.message : String(error)).replace(/\.?$/, '.');
@@ -194,10 +162,10 @@ export function useDependenciesState({ language, item, host }: DependenciesState
   };
   /* the first time there is nothing to show yet, so it is read at once */
   useEffect(() => {
-    if (file && !document && !asked.current && (!kept?.language || kept.language === language.id)) {
+    if (known && !document && !asked.current && (!kept?.language || kept.language === language.id)) {
       void refresh();
     }
-  }, [file, document]);
+  }, [known, kept, document]);
   return {
     read,
     at,

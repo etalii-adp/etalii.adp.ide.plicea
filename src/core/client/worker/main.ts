@@ -28,6 +28,7 @@ import type { Start } from './online';
 import { useFs, written } from './shims/current';
 import { offerToolCalls } from '../../service/workspace/tools/tool-calls';
 import { offerToolWorkers } from '../../service/workspace/tools/tool-workers';
+import { readyToCheck } from '../../service/workspace/checks/ask-check';
 import { lender } from '../../service/backends/worker/lent';
 import { nth, present } from '../../platform/present';
 import { webIo } from './web-io';
@@ -41,6 +42,7 @@ offerToolCalls({ processes: false, network: false, ownComputer: false, online: t
    folder (tools-given.ts) */
 const borrows = lender(new URL('../', self.location.href).href);
 offerToolWorkers(borrows.start);
+void toolsGiven.then(readyToCheck);
 
 /** The repository the online version is a clone of. */
 export const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';

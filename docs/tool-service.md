@@ -56,3 +56,12 @@ The tool's service asks it through its host: `host.worker.ask(tool, asked, { sig
 - **In the unit tests**, where the tools are read from their folders, it runs in the test's own thread.
 
 Work is ended rather than waited for: by its signal, after its `timeoutMs` (two minutes where it says none), and when its worker fails. `ask` then rejects with a sentence, and the next question gets a new worker. So the work must keep nothing it cannot make again; what it keeps between two questions only makes the next one faster.
+
+## Where a file is checked
+
+What a tool reads and finds in a file (`checks` and what its form reads, `service/checks/checks.ts`) runs beside the service too, without the tool saying anything for it: in one worker that holds the code of every tool, so that a check whose code never ends over one file keeps nobody from the rest of Plicea. `src/core/service/workspace/checks/` holds it: `ask-check.ts` asks it, `check-job.ts` is the check itself and what goes between the two, `check-lanes.ts` says who is next, and `worker/` is what runs in the worker, which the build makes `checks.js` (a page's worker) and `checks-program.js` (a thread of the program) of.
+
+- **A check that computes for 20 seconds is stopped** with its worker, and the Problems say so at the file. It is not checked again until the file, its entry or the tool's settings are another.
+- **The others go on.** Checks are done one after the other; where one takes longer than half a second, those that wait go on in another worker, three at most. The reading of a project waits for its checks only as long as they keep ending, and a page that opens it for 0.3 seconds; what is found later is told then.
+- **A check reaches what it always did**, the files beside its own (`beside`, `besideBytes`), its settings and the keys of its entry. Everything else has to be in the tool's code: it has no file, no network and no page.
+- **Where no worker can be started**, and in the unit tests, files are checked in the service's own thread, where nothing stops a check.

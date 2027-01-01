@@ -7,6 +7,7 @@ import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { type DiskError, conflictError, hasConflictMarkers, join } from '../../../disk/errors';
 import { type DocumentRead, textFormOf } from '../../../loader/documents';
 import { userTools } from '../../../loader/set';
+import { ignored } from '../../../log';
 import { toolOf as typeOf } from '../../../platform/kind';
 import { keptNames } from '../../../storage/rules/names-and-paths';
 import { readBytes } from '../../../files';
@@ -14,11 +15,11 @@ import { folderOf } from '../../making/project';
 import type { Settles, Whole } from '../filled';
 import { type Node, toolsAdded } from '../nodes';
 import { BesideFiles } from './beside-files';
-import { Findings } from './findings';
+import type { Turn } from '../checks/check-lanes';
+import { type CheckedFile, type CheckFault, Findings } from './findings';
 import { lookAt } from './look';
 import { type Looked, keptEndings, keptOf } from './looked';
 import { checkPage } from './page';
-import { spelledNow } from '../../../platform/texts/former-keys';
 
 /* what the checks ask of the project the elements are in (project.ts) */
 interface CheckedProject {
@@ -31,25 +32,10 @@ interface CheckedProject {
   at: (path: string) => Node | undefined;
   absolute: (path: string) => Promise<string>;
   readFilled: (file: string) => Promise<Uint8Array>;
+  /* a check that was let go ended: what is wrong in the project may be another */
+  checkedLater: () => void;
 }
 
-/* What a tool finds unreadable in the text of a file: it holds nothing, it is not JSON, or it is JSON and not what the
-   tool reads, which the tool's own folder says (client/reads.ts). Each is said in its own words. */
-function unreadBy(kind: Kind, read: string): string | undefined {
-  if (!read.trim()) {
-    return 'It is empty.';
-  }
-  const form = textFormOf(kind.type);
-  let document: unknown;
-  try {
-    document = form ? form.read(read) : spelledNow(JSON.parse(read));
-  } catch (error) {
-    const why = error instanceof Error ? error.message : String(error);
-    return form ? why : `It is not JSON: ${why}`;
-  }
-  const fault = userTools().reads[kind.name]?.(document);
-  return fault ? `It is not what its tool reads: ${fault}.` : undefined;
-}
 const unreadable = (path: string, itemId: string, why: string): DiskError => ({
   code: 'unreadable-document',
   message: `${path} cannot be read${why}`,
@@ -57,11 +43,45 @@ const unreadable = (path: string, itemId: string, why: string): DiskError => ({
   itemId,
 });
 
+const faultOf = (path: string, itemId: string, { why, stopped }: CheckFault): DiskError => ({
+  ...unreadable(path, itemId, stopped ? ` by its tool now. ${why}` : ` by its tool. ${why}`),
+  asText: true,
+});
+/* how long what waits for the checks does so while none of them ends */
+const HELD_MS = 2000;
+/* how many files wait for their check at most while more are read */
+const HELD_MOST = 64;
+/** Waits for a check, and answers whether it was let go before it ended. */
+export async function heldFor(checking: Promise<unknown>, heldMs = HELD_MS): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      checking.then(() => false),
+      new Promise<boolean>(go => {
+        timer = setTimeout(go, heldMs, true);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* a check that is done beside the reading of the project, and whether what waited for it went on without it */
+interface BesideReading extends Turn {
+  readonly path: string;
+  wanted: boolean;
+  letGo: boolean;
+  ends: Promise<void>;
+}
+
 /** The checks of the files of one project's elements. */
 export class FileChecks {
   readonly findings: Findings;
   readonly beside: BesideFiles;
   private readonly project: CheckedProject;
+  private readonly checking = new Set<BesideReading>();
+  /* the last check of each file, by its path: what an older one comes to is of no file that is there */
+  private readonly latest = new Map<string, symbol>();
 
   constructor(project: CheckedProject) {
     this.project = project;
@@ -106,24 +126,57 @@ export class FileChecks {
       return;
     }
     node.seen = looked.seen;
-    node.wrong = undefined;
+    node.wrong = looked.read && this.wrongIn(node, path, looked.read);
     /* what was found in it is found again, where it is still read */
-    this.findings.clear(path);
+    this.forget(path);
     const keys = node.found.keys ? { keys: node.found.keys } : {};
-    if (looked.start) {
-      await this.findings.check(path, node.id, this.project.kind(node)?.name, { start: looked.start, ...keys });
-    }
-    if (!looked.read) {
+    const { start, read } = looked;
+    if (!start && (!read || node.wrong)) {
       return;
     }
-    node.wrong = this.wrongIn(node, path, looked.read);
-    if (!node.wrong && 'text' in looked.read) {
-      await this.findings.check(path, node.id, this.project.kind(node)?.name, {
-        text: looked.read.text,
-        ...keys,
-        ...this.beside.readerOf(path),
-      });
+    this.besides(path, async turn => {
+      if (start) {
+        await this.found(node, path, { start, ...keys }, turn);
+      }
+      if (turn.still() && read && 'text' in read && !node.wrong) {
+        const kind = this.project.kind(node);
+        /* A tool that reads the text of its file as it is reads any text, and so does the text editor. */
+        const strict = !!(kind?.files && kind.tool && kind.tool !== 'code' && !kind.text);
+        await this.found(node, path, { text: read.text, ...keys, strict, beside: this.beside.readerOf(path) }, turn);
+      }
+    });
+  }
+  /* what its tool finds in the file of an element, and what keeps it from reading it */
+  private async found(node: Node, path: string, file: CheckedFile, turn: Turn): Promise<void> {
+    const fault = await this.findings.check(path, node.id, this.project.kind(node)?.name, file, turn);
+    if (fault && turn.still()) {
+      node.wrong = faultOf(path, node.id, fault);
     }
+  }
+  /* what was found in a file, and a check of it that is still going on, are of no file that is there */
+  private forget(path: string): void {
+    this.latest.delete(path);
+    this.findings.clear(path);
+  }
+  /* Checks a file beside the reading of the project, which goes on meanwhile (settled). `still` says whether the file
+     is the one that is checked, and not one that was read after it. */
+  private besides(path: string, run: (turn: Turn) => Promise<void>): void {
+    const mine = Symbol(path);
+    this.latest.set(path, mine);
+    const still = (): boolean => this.latest.get(path) === mine;
+    const one: BesideReading = { path, still, wanted: false, letGo: false, ends: Promise.resolve() };
+    one.ends = run(one)
+      .catch(ignored('workspace/file-checks'))
+      .finally(() => {
+        this.checking.delete(one);
+        if (still()) {
+          this.latest.delete(path);
+        }
+        if (one.letGo) {
+          this.project.checkedLater();
+        }
+      });
+    this.checking.add(one);
   }
   /* what the file of an element is by now; nothing where it is as it was, or cannot be looked at */
   private async look(node: Node, path: string, folder: string | undefined, again: boolean): Promise<Looked | null> {
@@ -149,37 +202,69 @@ export class FileChecks {
     if (hasConflictMarkers(read.text)) {
       return conflictError(path, node.id);
     }
-    /* A tool that reads the text of its file as it is reads any text, and so does the text editor. */
-    const kind = this.project.kind(node);
-    const strict = kind?.files && kind.tool && kind.tool !== 'code' && !kind.text;
-    const why = strict ? unreadBy(kind, read.text) : undefined;
-    return why ? { ...unreadable(path, node.id, ` by its tool. ${why}`), asText: true } : undefined;
+    return undefined;
   }
 
-  /* Checks a document that is an .adp of its own, as it was read with its level, and answers what keeps its tool from
-     reading it: a document its file reads as and its tool does not read whole is an error of its own, named by what
-     identifies it, and repaired as text. What its tool finds wrong in one it reads is a warning of its own. One whose
-     file is YAML of its tool's document is looked at with the other files (check). */
-  async checkDocument(path: string, read: DocumentRead): Promise<DiskError | undefined> {
+  /* Checks a document that is an .adp of its own, as it was read with its level, beside the reading of it: the level is
+     there before its documents were checked (settled). What keeps its tool from reading it is said to `wrong`: a
+     document its file reads as and its tool does not read whole is an error of its own, named by what identifies it, and
+     repaired as text. What its tool finds wrong in one it reads is a warning of its own. One whose file is YAML of its
+     tool's document is looked at with the other files (check). */
+  checkDocument(path: string, read: DocumentRead, wrong: (error: DiskError) => void): void {
     if ('error' in read) {
-      this.findings.clear(path);
-      return undefined;
+      this.forget(path);
+      return;
     }
     const { identity, document } = read;
     if (textFormOf(identity.kind)) {
-      return undefined;
+      return;
     }
     const kind = this.project.kindOfType(typeOf(identity.kind))?.name;
-    const fault = userTools().reads[kind ?? '']?.(document);
-    if (fault) {
-      this.findings.clear(path);
-      return {
-        ...unreadable(path, identity.id, ` by its tool. It is not what its tool reads: ${fault}.`),
-        asText: true,
-      };
+    this.besides(path, async turn => {
+      const fault = await this.findings.check(path, identity.id, kind, { document, strict: true }, turn);
+      if (fault && turn.still()) {
+        wrong(faultOf(path, identity.id, fault));
+      }
+    });
+  }
+  /* Done once every file is checked, or once none of the checks that go on ended for a moment, as where one takes long:
+     what such a one comes to is told once it ended. */
+  settled(): Promise<void> {
+    return this.ended(() => [...this.checking]);
+  }
+  /* As `settled`, but only of the checks that are begun from here on: whoever changes a file waits for what is found in
+     that file, and not for the files of the project that are still to be checked since it was opened. Answers what
+     waits for them. */
+  fromHere(): () => Promise<void> {
+    const before = new Set(this.checking);
+    return () => this.ended(() => [...this.checking].filter(one => !before.has(one)));
+  }
+  /* as `settled`, but only of the check of one file, which goes before those of the others */
+  settledOf(path: string): Promise<void> {
+    for (const one of this.checking) {
+      one.wanted ||= one.path === path;
     }
-    await this.findings.check(path, identity.id, kind, { document });
-    return undefined;
+    return this.ended(() => [...this.checking].filter(one => one.path === path));
+  }
+  private async ended(going: () => BesideReading[]): Promise<void> {
+    if (!(await this.fewerThan(1, going))) {
+      for (const one of going()) {
+        one.letGo = true;
+      }
+    }
+  }
+  /* Done once few enough files wait for their check that the next ones are read: the text of each is held until then. */
+  async room(): Promise<void> {
+    await this.fewerThan(HELD_MOST, () => [...this.checking]);
+  }
+  /* waits until fewer checks than a number go on, and answers whether they do: no where none ended for a moment */
+  private async fewerThan(most: number, going: () => BesideReading[]): Promise<boolean> {
+    for (let on = going(); on.length >= most; on = going()) {
+      if (await heldFor(Promise.race(on.map(one => one.ends)))) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /* The files the tools without a kind keep of the items they were added to (ToolNamed.keeps): each checked by its tool,
@@ -197,7 +282,7 @@ export class FileChecks {
   /* checks one file that the tools of these names keep of an element */
   private async checkKeptFile(node: Node, path: string, names: readonly string[]): Promise<void> {
     const file = names.length ? await this.keptText(path) : undefined;
-    this.findings.clear(path);
+    this.forget(path);
     if (file === undefined) {
       return;
     }
@@ -205,12 +290,17 @@ export class FileChecks {
       this.findings.say(path, node.id, [{ message: conflictError(path, node.id).message, severity: 'error' }]);
       return;
     }
-    /* tools that keep a file of one name each check it, and the one it is of finds what is wrong */
-    for (const name of names) {
-      if (!this.findings.has(path)) {
-        await this.findings.check(path, node.id, name, { text: file });
+    this.besides(path, async turn => {
+      /* tools that keep a file of one name each check it, and the one it is of finds what is wrong */
+      for (const name of names) {
+        if (turn.still() && !this.findings.has(path)) {
+          const fault = await this.findings.check(path, node.id, name, { text: file }, turn);
+          if (fault && turn.still()) {
+            this.findings.say(path, node.id, [fault.why]);
+          }
+        }
       }
-    }
+    });
   }
   private async keptText(path: string): Promise<string | undefined> {
     try {

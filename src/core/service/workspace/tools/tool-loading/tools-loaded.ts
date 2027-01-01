@@ -1,5 +1,12 @@
 /* Finds and loads the packages of the tools of a project. */
-import { type LoadedTool, addedToWith, discoveriesWith, setWithLoaded, setWithout } from '../../../../loader/tool-sets';
+import {
+  type LoadedTool,
+  addedToWith,
+  codeOf,
+  discoveriesWith,
+  setWithLoaded,
+  setWithout,
+} from '../../../../loader/tool-sets';
 import type { GivenTools } from '../../../../loader/set';
 import { DEPTH, type Found, LOOKED_FOR } from './tools-shared';
 import { basename, join, resolve, sep } from 'node:path';
@@ -33,6 +40,7 @@ export abstract class LoadedTools extends ChosenTools {
     const { tools, statements } = this.given;
     return {
       ...tools,
+      loaded: codeOf(loaded),
       user: setWithout(setWithLoaded(tools.user, statements, loaded), statements, off),
       discoveries: discoveriesWith(tools.discoveries, loaded),
       addedTo: addedToWith(tools.addedTo, loaded),
@@ -244,6 +252,7 @@ export abstract class LoadedTools extends ChosenTools {
       ...(made.service ? { service: made.service } : {}),
       ...(made.reads ? { reads: made.reads } : {}),
       ...(read.worker ? { worker: { tool: one.tool, key, file: inFolder(folder, read.worker) } } : {}),
+      code: { key, text: () => readText(file) },
     };
   }
   /* a version of a repository, cloned at its tag into the data folder once: its package is the folder of its tool, or

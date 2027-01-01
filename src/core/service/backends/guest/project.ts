@@ -17,8 +17,8 @@ import { ignored } from '../../../log';
 import { starterOf } from '../../making/starters';
 import { stampDocument } from '../../../loader/documents';
 import { writeProject } from '../../../disk/project';
-import { readSettings, readUserSettings } from '../../../disk/write-settings';
-import { isFlow, isNote, isPlace, type CanvasLine, type PlaceLine } from '../../../platform/adp-file';
+import type { CanvasLine } from '../../../platform/adp-file';
+import { canvasOf, linesOf } from './project-canvas';
 import { asFolder, partOf, type Given } from '../../making/given';
 import { catalogue } from '../../catalogue';
 import { leading, present } from '../../../platform/present';
@@ -58,25 +58,6 @@ export const isLevel = (kind: string): boolean => kindsNow().get(kind)?.tool ===
 const endingOf = (name: string): string => /\.(?!adp$)[A-Za-z0-9]{1,12}$/.exec(name)?.[0] ?? '';
 const baseOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 const isSettings = (path: string): boolean => [SETTINGS_FILE, USER_SETTINGS_FILE].includes(baseOf(path));
-
-/* the canvas of a level as the lines of its .adp */
-function linesOf(canvas: CanvasDocument, here: ReadonlySet<string>): CanvasLine[] {
-  return [
-    ...canvas.places
-      .filter(place => here.has(place.item))
-      .map(place => ({ place: place.item, x: place.x, y: place.y })),
-    ...canvas.flows.filter(([from, to]) => here.has(from) && here.has(to)).map(([from, to]) => ({ from, to })),
-    ...canvas.notes.map(note => ({
-      note: note.id,
-      ...(note.of ? { of: note.of } : {}),
-      by: note.author,
-      at: note.addedAt,
-      color: note.color,
-      box: { x: note.x, y: note.y, width: note.width, height: note.height },
-      text: note.text,
-    })),
-  ];
-}
 
 /* how often an item that came just now is asked for before its document is let go, and how long between */
 const COMES_TRIES = 50;
@@ -259,40 +240,60 @@ export class GuestProject {
     return this.server.files(changes);
   }
 
-  /** Writes a document as its page reads it, through the program: on the file as it is now, as no step of a history. */
-  write(id: string, text: string, options?: CallOptions): Promise<Written> {
+  /** Writes a document as this guest's page changed it, through the program: on the file as it is now, as no step of a
+      history. wrote hands the change to the collaboration, before anything the host sent is written: until it has the
+      change, what the host sends is without it, and the page would show the document without what it just changed. */
+  write(id: string, text: string, options?: CallOptions, wrote?: () => void): Promise<Written> {
     return this.next(async () => {
-      const put = async (): Promise<Written> => {
-        const base =
-          this.versions.get(id) ??
-          (await this.server.backend.call(Content.method.read, { projectId: this.id, itemId: id })).version;
-        return this.server.backend.call(
-          Content.method.write,
-          { projectId: this.id, itemId: id, text, baseVersion: base, collaborated: true },
-          options,
-        );
-      };
-      const answer = await this.once(id, put).catch((error: unknown) => {
-        /* the file is another by now, as right after it was written again for an item that was renamed */
-        if (!(error instanceof Refused) || error.code !== 'conflict') {
-          throw error;
-        }
-        this.versions.delete(id);
-        return put();
-      });
-      this.versions.set(id, answer.version);
-      this.texts.set(id, text);
-      let at = this.textsAt.get(id);
-      if (!at) {
-        at = new Map();
-        this.textsAt.set(id, at);
-      }
-      at.set(answer.version, text);
-      while (at.size > KEPT_VERSIONS) {
-        at.delete(present(at.keys().next().value, 'at.keys().next().value'));
-      }
+      const answer = await this.put(id, text, options);
+      wrote?.();
       return answer;
     });
+  }
+  /* the text of each document as the host has it now, with what this guest changed laid over it */
+  private readonly shows = new Map<string, string>();
+  /** Writes a document as the collaboration has it now: the last it was said to be by the time it is written, and
+      nothing where it is that already. */
+  show(id: string, text: string): Promise<void> {
+    this.shows.set(id, text);
+    return this.next(async () => {
+      const now = this.shows.get(id);
+      if (now !== undefined && this.texts.get(id) !== now) {
+        await this.put(id, now);
+      }
+    });
+  }
+  private async put(id: string, text: string, options?: CallOptions): Promise<Written> {
+    const write = async (): Promise<Written> => {
+      const base =
+        this.versions.get(id) ??
+        (await this.server.backend.call(Content.method.read, { projectId: this.id, itemId: id })).version;
+      return this.server.backend.call(
+        Content.method.write,
+        { projectId: this.id, itemId: id, text, baseVersion: base, collaborated: true },
+        options,
+      );
+    };
+    const answer = await this.once(id, write).catch((error: unknown) => {
+      /* the file is another by now, as right after it was written again for an item that was renamed */
+      if (!(error instanceof Refused) || error.code !== 'conflict') {
+        throw error;
+      }
+      this.versions.delete(id);
+      return write();
+    });
+    this.versions.set(id, answer.version);
+    this.texts.set(id, text);
+    let at = this.textsAt.get(id);
+    if (!at) {
+      at = new Map();
+      this.textsAt.set(id, at);
+    }
+    at.set(answer.version, text);
+    while (at.size > KEPT_VERSIONS) {
+      at.delete(present(at.keys().next().value, 'at.keys().next().value'));
+    }
+    return answer;
   }
   /* Writes a document of an item that may have come just now: the files it is made of are written, and the program reads
      them a moment later. Until then it knows no such item, and is asked again. */
@@ -307,10 +308,6 @@ export class GuestProject {
         await new Promise<void>(done => setTimeout(done, COMES_MS));
       }
     }
-  }
-  /** the text a document was last written as, where it was */
-  text(id: string): string | undefined {
-    return this.texts.get(id);
   }
   /** The text a page changed: the one written here as the version it wrote on. What the host changed meanwhile may be
       written here after the page showed the document, or be on its way here still while the page writes, so the
@@ -341,46 +338,22 @@ export class GuestProject {
       }
     });
   }
-  /** says that this guest changed the canvas of a level itself */
-  touched(id: string): void {
+
+  /** A change of the canvas of a level by this guest's page: made with `make`, and then handed over as the canvas its
+      files hold, a card where this guest placed it for itself, else where it is for everybody. Nothing the host sent is
+      written in between, as with a document (`write`). */
+  drawn<T>(id: string, make: () => Promise<T>, made: (canvas: CanvasDocument) => void): Promise<T> {
     this.placed.add(id);
-  }
-  /** The canvas of a level as its files hold it now: a card where this guest placed it for itself, else where it is
-      for everybody. */
-  canvasNow(id: string): Promise<CanvasDocument> {
     return this.next(async () => {
+      const answer = await make();
       const path = this.paths.get(id) ?? '';
       const [shared, own] = leading(
         await this.server.read([`${path}/${SETTINGS_FILE}`, `${path}/${USER_SETTINGS_FILE}`]),
         2,
       );
-      const read = readSettings(shared ?? '');
-      const lines = 'settings' in read ? read.settings.canvas : [];
-      const user = own === null ? undefined : readUserSettings(own);
-      const mine = new Map<string, PlaceLine>(
-        (user && 'settings' in user ? user.settings.canvas : []).map(place => [place.place, place]),
-      );
       const here = this.held.filter(one => one.parent === id).map(one => one.id);
-      const places = new Map(lines.filter(isPlace).map(place => [place.place, place]));
-      return {
-        places: here.flatMap(item => {
-          const place = mine.get(item) ?? places.get(item);
-          return place ? [{ item, x: Math.round(place.x), y: Math.round(place.y) }] : [];
-        }),
-        flows: lines.filter(isFlow).map(flow => [flow.from, flow.to] as [string, string]),
-        notes: lines.filter(isNote).map(note => ({
-          id: note.note,
-          ...(note.of ? { of: note.of } : {}),
-          x: note.box.x,
-          y: note.box.y,
-          width: note.box.width,
-          height: note.box.height,
-          color: note.color,
-          text: note.text,
-          author: note.by,
-          addedAt: note.at,
-        })),
-      };
+      made(canvasOf(shared ?? '', own, here));
+      return answer;
     });
   }
 
@@ -389,6 +362,7 @@ export class GuestProject {
     this.held = [];
     this.canvases.clear();
     this.texts.clear();
+    this.shows.clear();
     this.versions.clear();
     return this.next(async () => {
       this.written.clear();

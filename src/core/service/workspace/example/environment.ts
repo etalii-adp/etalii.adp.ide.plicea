@@ -29,7 +29,7 @@ export function exampleEnvironment(words: EnvironmentWords): EnvironmentPart {
   /* what was started, by the project */
   const started = new Map<string, Started>();
   const itemsOf = async (disk: DiskProject) => {
-    await disk.whole();
+    await disk.levelsRead();
     return disk.items(disk.all());
   };
   return {

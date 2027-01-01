@@ -55,6 +55,18 @@ export abstract class ProjectRoots {
   protected known = '';
   /* what is wrong with the files of its elements, and what the checks of the tools find in them */
   protected readonly checks: FileChecks;
+  /** Told when a check that was let go ended and what is wrong in the project is another for it, where whoever opened
+      the project listens. */
+  toldLater?: () => void;
+  /* a check that was let go ended (FileChecks) */
+  checkedLater(): void {
+    const wrong = this.wrong();
+    if (wrong !== this.known) {
+      this.known = wrong;
+      this.toldLater?.();
+    }
+  }
+  protected abstract wrong(): string;
   /* the files whose entry was read again with other keys, which are checked again once their level is read */
   protected readonly rekeyed = new Set<Node>();
   /** The settings of a kind's tool as the project's, the workspace's and the host's levels say them (useToolSettings). */

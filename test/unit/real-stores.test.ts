@@ -38,6 +38,9 @@ async function opened(folder: string) {
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
   const added = await page.wire.call(Projects.method.add, { folder });
   const projectId = present(added.project, 'added.project').id;
+  await page.wire.call(Projects.method.open, { projectId });
+  /* what is wrong is read while the page goes to the IDE, and the list knows it from then on */
+  await page.wire.call(Status.method.read, { projectId });
   const open = await page.wire.call(Projects.method.open, { projectId });
   return {
     workspace,

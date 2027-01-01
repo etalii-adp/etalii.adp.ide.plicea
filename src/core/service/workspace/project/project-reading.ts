@@ -213,6 +213,7 @@ export abstract class ProjectReading extends ProjectListing {
       if (this.givingWay && !this.awaited) {
         await quiet(this.givingWay);
       }
+      await this.checks.room();
       await this.alone(() =>
         Promise.all(files.slice(from, from + SIDE_BY_SIDE).map(file => this.checks.check(file, folder))),
       );
