@@ -193,7 +193,7 @@ export function recipesMade({
   for (const kind of KINDS) {
     const discovery = Object.hasOwn(DISCOVERIES, kind.name) ? DISCOVERIES[kind.name] : undefined;
     const field = discovery ? fieldOf(discovery.purpose) : undefined;
-    if (!discovery || !field || kind.stored === '@') {
+    if (!discovery || !field) {
       continue;
     }
     if (TOOLS.some(tool => tool.id === kind.name)) {

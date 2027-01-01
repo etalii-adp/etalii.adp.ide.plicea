@@ -7,7 +7,6 @@ import { userTools } from '../../src/core/loader/set';
 
 /* what is checked in another way, by the kind it is of; a line goes away with its reason */
 const CHECKED_ELSEWHERE: Readonly<Record<string, string>> = {
-  'data-entity': 'an entity type is held in the file of its ontology model, whose tool checks it',
   'web-page':
     'a web page is three files, which the service reads together (src/core/service/workspace/project/page.ts)',
 };

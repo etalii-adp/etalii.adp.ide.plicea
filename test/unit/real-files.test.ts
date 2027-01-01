@@ -15,17 +15,11 @@ import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
-import {
-  realCatalogue,
-  shownFromText as shownFromTextOf,
-  SHOWN_WORDS,
-} from '../../src/core/service/workspace/stores/catalogue';
+import { realCatalogue } from '../../src/core/service/workspace/stores/catalogue';
 import * as text from '../../src/core/service/workspace/files/text';
 import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT } from './program';
 import { hierarchy, refused } from './support';
-
-const SHOWN_FROM_TEXT = shownFromTextOf();
 
 const bytesOf = (...parts: Array<string | number[]>): Uint8Array =>
   Buffer.concat(parts.map(part => (typeof part === 'string' ? Buffer.from(part, 'utf8') : Buffer.from(part))));
@@ -345,14 +339,18 @@ test('a kind that is kept as the files of a folder answers the first of them, an
       name,
     );
   }
-  /* a release pipeline and a test suite are drawn by their tools from their first file, which their text changes */
-  for (const name of ['Build and verify', 'Pipeline regression']) {
+  /* a release pipeline, a test suite and an ontology model are shown and written by their tools */
+  for (const [name, notWritten] of [
+    ['Build and verify', ''],
+    ['Pipeline regression', ''],
+    ['Asset model', ''],
+  ] as const) {
     const item = present(
       all.find(one => one.name === name),
       'all.find(one => one.name === name)',
     );
     const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
-    assert.equal(read.notWritten, SHOWN_WORDS, name);
+    assert.equal(read.notWritten, notWritten, name);
     assert.ok(parse(read.text), name);
   }
   /* A web page is the files of its folder too. Its document is what its tool reads of the three of them, which is no
@@ -398,25 +396,16 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     'A page that kept the catalogue of the online version would keep it here.',
   );
   const shown = new Map(real.kinds.map(kind => [kind.name, kind]));
-  const inside = all.kinds.filter(kind => kind.storedInside).map(kind => kind.name);
-  assert.ok(inside.length > 0);
   for (const kind of all.kinds) {
     const made = shown.get(kind.name);
-    /* what is kept inside another's file does not show, and nothing takes it */
-    if (kind.storedInside) {
-      assert.equal(made, undefined, kind.name);
-      continue;
-    }
     assert.ok(made, kind.name);
-    assert.ok(!made.takes.some(name => inside.includes(name)), `${kind.name} takes a kind that does not show`);
-    const expected =
-      kind.files || SHOWN_FROM_TEXT.has(kind.name)
-        ? kind.tool
-        : kind.storedFiles.length
-          ? ''
-          : kind.tool || kind.name === 'structure-file'
-            ? 'code'
-            : '';
+    const expected = kind.files
+      ? kind.tool
+      : kind.storedFiles.length
+        ? ''
+        : kind.tool || kind.name === 'structure-file'
+          ? 'code'
+          : '';
     assert.equal(made.tool, expected, kind.name);
     assert.deepEqual(
       [made.type, made.storedSuffix, made.storedFiles],
@@ -430,8 +419,11 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       .map(kind => (kind.name === kind.tool ? kind.name : `${kind.name} in ${kind.tool}`))
       .sort(),
     [
+      'ai-agent in form',
       'ai-agent-behavior-modelling',
       'ai-anthropic-project',
+      'ai-evaluation-set in check',
+      'ai-model in form',
       'ai-prompt-queue',
       'analysis-map',
       'arts-music-engraving',
@@ -449,6 +441,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'code-rust-project-structure',
       'code-rust-solution',
       'code-tool-builder',
+      'component-web in form',
       'construction-bim-ifc',
       'content-bookmark-website',
       'data-gis-geojson',
@@ -456,7 +449,13 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'data-graph-query',
       'data-graph-view',
       'data-knowledge-graph',
+      'data-ontology',
       'data-ontology-owl',
+      'data-pipeline in flow',
+      'data-schema',
+      'data-source in form',
+      'deployment-environment in form',
+      'deployment-release in flow',
       'document-html',
       'document-image',
       'document-markdown',
@@ -486,7 +485,12 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'network-client-udp',
       'network-client-websockets',
       'network-snmp',
+      'platform-channel in form',
+      'platform-data-store in form',
+      'platform-service in form',
       'process-sankey',
+      'quality-procedure in check',
+      'quality-test-suite in check',
       'reporting-jrxml',
       'reporting-rdl',
       'requirements-hierarchical-designer',
@@ -499,6 +503,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'science-math-mathml',
       'science-math-openmath',
       'web-page',
+      'web-theme in form',
     ],
   );
   /* seven since the Jupyter notebook has a tool of its own (etalii.adp spec 123) */

@@ -17,7 +17,7 @@ const isShowcase = (type: string): boolean => toolTags()[folderOf(type)] === 'sh
 test('a tool that opens in a form of its own opens in it in every project, or says that it is a showcase', () => {
   const real = new Map(realCatalogue().kinds.map(kind => [kind.name, kind.tool]));
   for (const kind of kinds) {
-    if (kind.storedInside || !kind.tool || isShowcase(kind.type)) {
+    if (!kind.tool || isShowcase(kind.type)) {
       continue;
     }
     assert.equal(

@@ -27,7 +27,7 @@ export function pageOn(project: ProjectStorage, room: Room, drawn: string[] = []
     doc: item => content.doc(item),
     write: async (item, doc) => {
       await content.settled(item);
-      await content.write(item, doc, undefined, true);
+      await content.write(item, doc, true);
     },
     text: item => {
       const text = content.text(item);
@@ -35,7 +35,7 @@ export function pageOn(project: ProjectStorage, room: Room, drawn: string[] = []
     },
     writeText: async (item, text) => {
       await content.settled(item);
-      await content.write(item, text, undefined, true);
+      await content.write(item, text, true);
     },
     now: item => solution.byId(item.id),
     byId: id => solution.byId(id),

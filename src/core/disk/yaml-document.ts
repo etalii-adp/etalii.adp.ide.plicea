@@ -136,12 +136,14 @@ const identityIn = (held: Held, source: string): DocumentIdentity | undefined =>
 
 /** The form of a tool's documents whose file is YAML. identified: the file is an .adp, which says itself what the
     document is; without it, the level the file is in says that. empty is what a document nothing was written of yet
-    holds. */
+    holds. json: what a file that is no .adp is written as where JSON is meant: kept leaves a file that holds JSON as
+    JSON, and only always writes it, for a file whose name says that it is JSON. */
 export function yamlForm<D extends object>(says: {
   identified: boolean;
   empty: () => D;
+  json?: 'kept' | 'only';
 }): DiskForm<D> & { text: TextForm<D> } {
-  const { identified, empty } = says;
+  const { identified, empty, json } = says;
   const written = (identity: DocumentIdentity | undefined, document: D): string =>
     textOf([...(identity ? identityLines(identity) : []), ...linesOf(document as Values)]);
   return {
@@ -165,7 +167,9 @@ export function yamlForm<D extends object>(says: {
       read: source => heldIn(source, identified).document,
       write: (document, was) => {
         if (!identified) {
-          return written(undefined, document);
+          return json === 'only' || (json === 'kept' && looksJson(was ?? ''))
+            ? jsonOf(document)
+            : written(undefined, document);
         }
         /* An .adp keeps what it says of itself. A file with an older ending, which says nothing of itself, stays what
            it is: the JSON its name says, or the YAML it holds, as a Tension graph's .tg. */
@@ -174,7 +178,8 @@ export function yamlForm<D extends object>(says: {
         }
         return written(identityIn(heldIn(was, true), was), document);
       },
-      shared: (identity, document) => written(identified ? identity : undefined, document),
+      shared: (identity, document) =>
+        json === 'only' ? jsonOf(document) : written(identified ? identity : undefined, document),
     },
   };
 }

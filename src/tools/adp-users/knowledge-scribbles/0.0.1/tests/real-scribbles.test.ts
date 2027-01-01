@@ -839,12 +839,7 @@ test('a write for a collaboration is written as any other and is no command of t
   /* the person draws in the plan, then a collaboration writes the sketch */
   await project.content.write(plan, { objects: [...held(plan).objects, stroke('b000000001', 3, 60)] });
   assert.equal(project.history.undoLabel, 'Edit plan.adp');
-  await project.content.write(
-    sketch,
-    { objects: [...held(sketch).objects, stroke('c000000001', 3, 70)] },
-    undefined,
-    true,
-  );
+  await project.content.write(sketch, { objects: [...held(sketch).objects, stroke('c000000001', 3, 70)] }, true);
   assert.match(await onDisk('knowledge/sketch.adp'), /c000000001/);
   assert.equal(project.history.undoLabel, 'Edit plan.adp');
   await project.history.undo();

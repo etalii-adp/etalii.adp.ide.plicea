@@ -130,8 +130,6 @@ What is on disk and not in the list:
 - A tool type that is kept as the files of a folder, as a pipeline is kept as `pipeline.did`, `mapping.yaml` and `transform.sql`, has those files for itself: they are never elements of it, whatever their ending. Its document is the first of them. Of the other files nobody entered, such a folder takes only the tool types its tool type names. A file of such a tool type can be named after the folder: a .NET project is the folder `Atlas.Grid` and its document `Atlas.Grid/Atlas.Grid.csproj`, and a .NET solution the folder `Atlas.Grid` and its document `Atlas.Grid/Atlas.Grid.slnx`. Such an element wraps its folder: it holds what else the folder holds, the Explorer shows every file of the folder under it, and a new name for the folder is a new name for that file too. An element of such a tool type that a level enters as one file, as solutions and projects were kept before they wrapped their folders, is still read as that file.
 - An element nobody entered is entered the next time a program writes this `.adp` for any change. A file is entered under the id it goes by, the one made from its path, so that a window that shows it keeps it; where another element carries that id already, as a file that was entered from the same path and moved since, it is entered with a new id. A program **MUST NOT** write an `.adp` only to enter it.
 
-An element kept inside the file of another, as an entity type in the file of its model, has no entry. It is addressed as `<file>#<name>` and is read from that file by its tool.
-
 ## 5. `canvas`: what is on the canvas of a level
 
 A YAML list in block style, each entry one line in flow style, in the order the entries were put there. There are three forms of entry:

@@ -22,10 +22,9 @@ message Kind {
   string label = 2;
   string icon = 3;
   string color = 4;
-  // How an item of this kind is stored: one file with this suffix, the files of a folder, or inside its parent's file.
+  // How an item of this kind is stored: one file with this suffix, or the files of a folder.
   string stored_suffix = 5;
   repeated string stored_files = 6;
-  bool stored_inside = 7;
   // The tool the document area opens it in; empty for a container.
   string tool = 8;
   // The kinds an item of this kind takes, where the kind decides it.
@@ -56,8 +55,8 @@ message Kind {
   // The endings of the files a tool of the kind debugs the programs of, as ".cs": the code editor offers breakpoints
   // beside the lines of such a file.
   repeated string debugs = 19;
-  reserved 20, 21;
-  reserved "shown_endings", "shown_key";
+  reserved 7, 20, 21;
+  reserved "stored_inside", "shown_endings", "shown_key";
   // True where the file of an item is no text, as a picture: the document its tool reads and writes is the bytes of the
   // file as one text in base64 (text is true too).
   bool binary = 22;
@@ -85,7 +84,7 @@ message CatalogueSnapshot {
   repeated Kind kinds = 3;
   // What each tool is called: Diagram, Designer or Editor.
   map<string, string> words = 4;
-  // The lists a tool offers a choice from, by name: "attribute-types", "field-types".
+  // The lists a tool offers a choice from, by name: "note-colors".
   repeated OptionList options = 5;
   // What a level takes when it does not say.
   repeated string default_accepts = 6;

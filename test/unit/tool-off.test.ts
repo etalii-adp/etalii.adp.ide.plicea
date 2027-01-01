@@ -42,13 +42,12 @@ test('a tool a project switched off does nothing for that project, with the tool
       JSON.stringify(tools.problemsOf('off')),
     );
     const own = tools.within('off', () => userTools());
-    /* its kind, its form on disk and how its documents hold items stay, so the project reads as it did */
+    /* its kind and its form on disk stay, so the project reads as it did */
     assert.deepEqual(
       own.kinds.map(kind => kind.name),
       whole.kinds.map(kind => kind.name),
     );
     assert.equal(own.forms[TYPE], whole.forms[TYPE]);
-    assert.equal(own.insides[TYPE], whole.insides[TYPE]);
     assert.equal(own.items?.['knowledge-causal-loop'], whole.items?.['knowledge-causal-loop']);
     assert.equal(own.starters['knowledge-causal-loop'], whole.starters['knowledge-causal-loop']);
     /* and what it does is gone: for the agent, its pages, its checks and a collaboration */

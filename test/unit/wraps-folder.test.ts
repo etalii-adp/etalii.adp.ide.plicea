@@ -13,7 +13,6 @@ const PROJECT: KindOnDisk = {
   type: 'adp/code-dotnet-project@0.0.1',
   storedSuffix: '',
   storedFiles: ['*.csproj'],
-  storedInside: false,
   takes: ['source-csharp', 'msbuild'],
 };
 /* a kind of any file of MSBuild, which the project takes: its own project file is still never one */
@@ -22,21 +21,18 @@ const MSBUILD: KindOnDisk = {
   type: 'adp/source-msbuild@0.0.1',
   storedSuffix: '.csproj',
   storedFiles: [],
-  storedInside: false,
 };
 const CSHARP: KindOnDisk = {
   name: 'source-csharp',
   type: 'adp/source-csharp@0.0.1',
   storedSuffix: '.cs',
   storedFiles: [],
-  storedInside: false,
 };
 const SOLUTION: KindOnDisk = {
   name: 'code-dotnet-solution',
   type: 'adp/code-dotnet-solution@0.0.1',
   storedSuffix: '',
   storedFiles: ['*.slnx'],
-  storedInside: false,
   takes: ['code-dotnet-project', 'code-dotnet-packages'],
 };
 const PACKAGES: KindOnDisk = {
@@ -44,14 +40,12 @@ const PACKAGES: KindOnDisk = {
   type: 'adp/code-dotnet-packages@0.0.1',
   storedSuffix: 'Directory.Packages.props',
   storedFiles: [],
-  storedInside: false,
 };
 const AREA: KindOnDisk = {
   name: 'structure-area',
   type: 'adp/structure-area@0.0.1',
   storedSuffix: '',
   storedFiles: [],
-  storedInside: false,
 };
 const settings = (kind: string): Settings => ({
   header: [],

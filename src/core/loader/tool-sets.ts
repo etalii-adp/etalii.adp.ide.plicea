@@ -109,14 +109,13 @@ function replaced<T extends StatementsNamed['shared'][number]>(
 }
 
 /* What the pages read of a set, with loaded versions in place of the tools it came with, and the tools Plicea does not
-   come with that the program added: their forms on disk, how a collaboration shares their documents and how those
-   hold items of their own. */
+   come with that the program added: their forms on disk, and how a collaboration shares their documents. */
 export function sharedWithLoaded<S extends SharedTools>(
   set: S,
   statements: StatementsNamed,
   loaded: readonly LoadedTool[],
 ): S {
-  let { forms, collaborate, insides } = set as SharedTools;
+  let { forms, collaborate } = set as SharedTools;
   for (const one of loaded) {
     const was = replaced(statements, one);
     if (!was.shared && !one.shared.kind) {
@@ -125,9 +124,8 @@ export function sharedWithLoaded<S extends SharedTools>(
     forms = withOwn(forms, was.type, one.shared.form);
     const gone = new Set(sharings(was.service));
     collaborate = [...collaborate.filter(sharing => !gone.has(sharing)), ...sharings(one.service)];
-    insides = withOwn(insides, was.type, one.service?.inside);
   }
-  return { ...set, forms, collaborate, insides };
+  return { ...set, forms, collaborate };
 }
 
 /* A set with loaded versions in place of the tools it came with: each field as the set is made, of the

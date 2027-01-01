@@ -30,7 +30,7 @@ test('a write for a collaboration is written and keeps no step', async () => {
   await soon();
   const step = project.history.undoLabel;
   assert.ok(step);
-  await project.content.write(item, { objects: held().objects.slice(1) }, undefined, true);
+  await project.content.write(item, { objects: held().objects.slice(1) }, true);
   await soon();
   assert.equal(held().objects.length, before - 2);
   assert.equal(project.history.undoLabel, step);

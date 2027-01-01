@@ -32,15 +32,13 @@ const isFile = (kind: (typeof KINDS)[number]): boolean => kind.name === 'structu
 const keptAs = (kind: (typeof KINDS)[number]): string =>
   isFile(kind)
     ? 'Any file in the folder of an element'
-    : kind.storedInside
-      ? "Inside its parent's file"
-      : kind.storedFiles?.length
-        ? 'A folder with ' + kind.storedFiles.map(code).join(', ')
-        : kind.storedSuffix
-          ? 'One file, ' + code((/^[.@]/.test(kind.storedSuffix) ? '*' : '') + kind.storedSuffix)
-          : kind.tool
-            ? 'One file'
-            : 'A folder';
+    : kind.storedFiles?.length
+      ? 'A folder with ' + kind.storedFiles.map(code).join(', ')
+      : kind.storedSuffix
+        ? 'One file, ' + code((/^[.@]/.test(kind.storedSuffix) ? '*' : '') + kind.storedSuffix)
+        : kind.tool
+          ? 'One file'
+          : 'A folder';
 const opensIn = (kind: (typeof KINDS)[number]): string =>
   kind.tool
     ? present(WORDS[kind.tool], 'WORDS[kind.tool]')

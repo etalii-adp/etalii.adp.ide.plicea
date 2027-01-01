@@ -50,12 +50,10 @@ export function cloneFolderName(address: string): string {
   return name || 'repository';
 }
 
-/* how a kind keeps its elements: with an ending when it is one file, as the files of a folder, or inside the file of
-   its parent */
+/* how a kind keeps its elements: with an ending when it is one file, or as the files of a folder */
 export interface Kept {
   readonly suffix: string;
   readonly files: readonly string[];
-  readonly inside: boolean;
 }
 /* an element as these rules read it: its name, the name it was given on disk, whether it holds elements, how its kind
    is kept, and the repository it is linked in from, with the folder in that repository where it names one */
@@ -115,17 +113,13 @@ export interface Form<T> {
   root: () => string;
   rootIn?: () => string;
 }
-/* where an item is on disk; a linked repository is beside the project, and what is kept inside a file is named after
-   it */
+/* where an item is on disk; a linked repository is beside the project */
 export const pathOf = <T>(item: T, form: Form<T>): string => {
   const parent = form.parentOf(item);
   if (!parent) {
     return form.root();
   }
   const element = form.read(item);
-  if (element.kept.inside) {
-    return pathOf(parent, form) + '/' + (form.read(parent).kept.files[0] ?? '') + '#' + element.name;
-  }
   /* what is linked from the project's own repository is where its root folder is, as seen from the project's folder;
      another repository is drawn as a clone beside the project */
   if (element.repository === OWN_REPOSITORY) {

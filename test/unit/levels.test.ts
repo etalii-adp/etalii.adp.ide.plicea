@@ -24,7 +24,7 @@ import {
   type SolutionChanges,
 } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { Workbench } from '../../src/core/storage/gen/adp/storage/v1/workbench_pb';
-import { exampleServer, hierarchy, refused, soon } from './support';
+import { exampleServer, hierarchy, refused, soon, until } from './support';
 
 type Server = Awaited<ReturnType<typeof exampleServer>>;
 /* a service of its own for a test, as a change of one is not another's */
@@ -460,24 +460,20 @@ test('an item that is moved shows in the level it went to, and one that goes to 
   const sync = child(pipelines, 'Customer sync');
 
   await one.project.solution.move(sync, ingestion);
-  await soon();
+  await until(() => names(there).includes('Customer sync'));
   assert.equal(sync.parent, ingestion);
   assert.ok(names(ingestion).includes('Customer sync') && !names(pipelines).includes('Customer sync'));
   assert.deepEqual([pipelines.childCount, ingestion.childCount], [3, 4]);
-  assert.ok(
-    names(there).includes('Customer sync'),
-    'the page that holds the level open does not show what came into it',
-  );
 
   const seen = child(there, 'Customer sync');
   await one.project.history.undo();
-  await soon();
+  await until(() => !names(there).includes('Customer sync'));
   assert.ok(names(pipelines).includes('Customer sync') && !names(ingestion).includes('Customer sync'));
-  assert.ok(!names(there).includes('Customer sync'), 'the item still shows in the level it left');
   assert.equal(child(there, 'Pipelines').childCount, 4);
 
-  /* an item that went to a level this page does not hold open is still the item, where it is now: a tab of it stays */
-  assert.ok(two.project.solution.has(seen), 'the item is gone from the page that does not hold its level open');
+  /* an item that went to a level this page does not hold open is still the item, where it is now: a tab of it stays.
+     The page asks the service where it went, which takes a moment */
+  await until(() => two.project.solution.has(seen));
   assert.equal(seen.parent, child(there, 'Pipelines'));
 });
 

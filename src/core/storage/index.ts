@@ -180,9 +180,6 @@ export class ProjectStorage {
     const kept = this.workbench.load();
     kept.catch(ignored('storage/index'));
     const hierarchy = this.solution.load();
-    /* the documents the hierarchy shows are those of items found in it: they are asked for beside it */
-    const content = this.content.load();
-    content.catch(ignored('storage/index'));
     await hierarchy;
     this.gitRead = settle ? this.git.load() : this.git.loadBeside();
     this.gitRead.catch(ignored('storage/index'));
@@ -190,7 +187,6 @@ export class ProjectStorage {
       this.levels.load(),
       settle ? this.gitRead : soon(this.gitRead),
       this.status.load(),
-      content,
       kept.then(() => this.solution.restore(this.workbench.named(), this.workbench.state.expandedIds, this.workbench)),
       this.history.load(),
       this.agent.load(),
@@ -226,7 +222,6 @@ export class ProjectStorage {
           this.levels.load(),
           this.git.load(),
           this.status.load(),
-          this.content.load(),
           this.history.load(),
           this.agent.load(),
           this.layers.load().catch(ignored('storage/index')),

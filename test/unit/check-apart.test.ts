@@ -2,6 +2,9 @@
    wherever it is checked, also with a file beside it; a check that does not end is stopped and said, and holds up no
    other for longer than a moment; and where no worker starts, files are checked in the service's own thread. */
 import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { mock, test } from 'node:test';
 import '../support/with-test-tools';
 import { present } from '../../src/core/platform/present';
@@ -213,6 +216,38 @@ test('a change waits for the checks it begins, and not for those that are still 
   assert.deepEqual(over.toSorted(), ['begun', 'of the file']);
   present(ends.get('old.adp'), 'old.adp')(undefined);
   await Promise.all(all);
+});
+
+test('a look at the file of a document that is an .adp of its own lets the check go on that its level began of it', async t => {
+  const folder = await mkdtemp(join(tmpdir(), 'check-apart-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  await writeFile(join(folder, 'a.adp'), 'kind: adp/test-note@0.0.1\n');
+  const checks = new FileChecks(
+    standIn({
+      heldAt: new Map(),
+      settles: undefined,
+      kind: () => KIND,
+      kindOfType: () => KIND,
+      kindNamed: () => KIND,
+      absolute: (path: string) => Promise.resolve(join(folder, path)),
+      checkedLater: () => undefined,
+    }),
+  );
+  let end: (fault: { why: string }) => void = () => undefined;
+  Object.assign(checks.findings, { check: () => new Promise(done => (end = done)) });
+  const wrong: string[] = [];
+  checks.checkDocument(
+    'a.adp',
+    standIn<Parameters<FileChecks['checkDocument']>[1]>({
+      identity: { kind: 'adp/test-note@0.0.1', id: 'a' },
+      document: {},
+    }),
+    error => wrong.push(error.message),
+  );
+  await checks.check(standIn({ id: 'a', path: 'a.adp', found: { adp: true, kind: 'adp/test-note', disk: 'a.adp' } }));
+  end({ why: 'It has no title.' });
+  await checks.settled();
+  assert.deepEqual(wrong, ['a.adp cannot be read by its tool. It has no title.']);
 });
 
 test('where no worker starts, files are checked in the thread of the service', async () => {

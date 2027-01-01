@@ -9,6 +9,9 @@ A designer for an AI agent of a solution: the model it runs on, its instructions
 - Choose the model the agent runs on and write its instructions.
 - List the tools the agent may use.
 - Say what needs a person's approval, which evaluation set it is measured with, and when it hands over to a person.
+- Add sections and settings of your own from the Toolbox: a text, a number, a choice, a list of words, a switch, a secret or a link to another item. Rename, move and remove them in the Properties.
+- Write down where a secret is kept. The secret itself never goes in the file.
+- Ask the agent to change it with you, and work on it together with others.
 
 ## How it is kept
 

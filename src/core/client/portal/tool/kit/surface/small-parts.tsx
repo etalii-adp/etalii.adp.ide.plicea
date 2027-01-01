@@ -1,36 +1,7 @@
-/* Small parts the tools share: a required field, the buttons that add and remove, and what shows while nothing is
+/* Small parts the tools share: the buttons that add and remove, and what shows while nothing is
    there. */
 import type { ComponentChildren, VNode } from 'preact';
 import { ico } from '../../../symbols';
-
-/* The parts of a designer that edits a table of rows, where a row is named by its place. mark is how the designer tells
-   the controls of a row apart. */
-/* the box that says whether a row is required */
-export const Required = ({
-  at,
-  mark,
-  on,
-  locked,
-  change,
-}: {
-  at: number;
-  mark: Record<string, string>;
-  on: boolean;
-  locked: boolean;
-  change: (at: number, on: boolean) => void;
-}): VNode => (
-  <input
-    type="checkbox"
-    data-i={at}
-    {...mark}
-    aria-label="Required"
-    checked={on}
-    disabled={locked}
-    onChange={event => {
-      change(at, event.currentTarget.checked);
-    }}
-  />
-);
 
 /* the button that removes a row, of which what says what it is; there is none where nothing can be changed */
 export const Remove = ({

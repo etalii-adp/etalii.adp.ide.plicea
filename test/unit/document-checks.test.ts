@@ -70,16 +70,16 @@ test('what is wrong in a file that its tool still reads is a warning of its item
   await until('The warning of the timeline to be gone', () => mine().length === 0);
 });
 
-const SCHEMA = 'schemas/api-schemas/usage-summary.schema.json';
+/* an .nvg is one its person may write as text, and the text of a file nothing is in yet is no mistake */
+const OVERLAY = 'data-analysis/map-data/outage-response.nvg';
 test('an empty file is a document nothing was written of yet, and its check finds nothing wrong in it', async () => {
   const { project, item, typed } = await opened('atlas-platform');
-  await item(SCHEMA);
-  const said = () => project.status.problems.filter(one => one.paths.includes(SCHEMA)).map(one => one.message);
-  await typed(SCHEMA, '{ "fields": "none" }\n');
-  await until('The warning of the schema', () => said().length > 0);
-  await typed(SCHEMA, '');
-  await until('The schema to be read again', () => !said().some(one => one.includes('fields')));
-  assert.deepEqual(said(), []);
+  await item(OVERLAY);
+  const said = () => project.status.problems.filter(one => one.paths.includes(OVERLAY)).map(one => one.message);
+  await typed(OVERLAY, '<nvg><point></nvg>\n');
+  await until('The warning of the overlay', () => said().length > 0);
+  await typed(OVERLAY, '');
+  await until('The warning of the overlay to be gone', () => said().length === 0);
 });
 
 const SUITE = 'quality/test-suites/pipeline-regression/suite.yaml';

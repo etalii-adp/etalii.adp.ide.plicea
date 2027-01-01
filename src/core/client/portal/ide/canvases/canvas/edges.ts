@@ -69,11 +69,10 @@ interface Size {
 }
 export const sizeOf = (card: HTMLElement): Size => ({ width: card.offsetWidth, height: card.offsetHeight });
 
-/* the arrows: the relations of a model between its entity types, or the flows of a level between its children, from
-   card to card as large as the cards are on the page */
+/* the arrows: the flows of a level between its children, from card to card as large as the cards are on the page */
 export function edges({ area, level, items, places }: Live): Edge[] {
   const cards = $$('.card', area);
-  return (level.relations ?? level.flows ?? [])
+  return (level.flows ?? [])
     .filter(rel => items.includes(rel[0]) && items.includes(rel[1]))
     .map((rel): [number, number] => [items.indexOf(rel[0]), items.indexOf(rel[1])])
     .filter(([from, to]) => cards[from] && cards[to])
@@ -84,8 +83,8 @@ export function edges({ area, level, items, places }: Live): Edge[] {
       ...curveBetween(nth(places, from), sizeOf(nth(cards, from)), nth(places, to), sizeOf(nth(cards, to))),
     }));
 }
-/* whether the arrows of a level are its own to draw and change: those of a model are the relations of its document */
-export const editable = (level: Item): boolean => !level.relations && !toolboxPart().lockedBy(level);
+/* whether the arrows of a level can be drawn and changed */
+export const editable = (level: Item): boolean => !toolboxPart().lockedBy(level);
 /* the arrows as the canvas draws them: the picked one with its ends, and the one that is being drawn */
 export function arrowsOf(canvas: Live): Arrows {
   const picked = canvas.edges.find(edge => edge.key === canvas.picked);

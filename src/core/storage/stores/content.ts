@@ -1,7 +1,5 @@
 /* Content: the stored form of each item, as the document its tool reads, and the text of the files beside the items. A
-   document is asked for when a tool first needs it and kept until the backend says it changed. The documents of the
-   ontology models are read with the project, because the hierarchy shows what they hold: the attributes and the places
-   of the entity types. */
+   document is asked for when a tool first needs it and kept until the backend says it changed. */
 import { ContentChangesSchema } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import { fromBinary } from '@bufbuild/protobuf';
@@ -10,27 +8,6 @@ import { WrittenContent } from './content/content-write';
 /* What the items of a project hold: their documents and the texts of their files, read when asked for and changed by
    commands. */
 export class ContentStore extends WrittenContent {
-  /* reads the documents the hierarchy shows: those of the ontology models, wherever they are */
-  async load(): Promise<void> {
-    /* where no kind is a model, as in a real workspace until its tool reads real files, nothing is read ahead */
-    if (!this.query().kinds?.length) {
-      return;
-    }
-    const models = await this.solution.find(this.query());
-    /* a model's level and its document are read side by side; a document that is on its way already is waited for */
-    this.refresh();
-    await Promise.all([...models.map(model => this.solution.expand(model, this)), this.reading]);
-    this.show();
-  }
-  /* The level of every model is held open: its entity types are its children, and what its document says of them is
-     shown on them. */
-  protected override hold(): void {
-    for (const model of this.models()) {
-      if (!this.solution.held(model, this)) {
-        this.link.busy(this.solution.expand(model, this));
-      }
-    }
-  }
   protected override apply(event: Event): void {
     if (event.revision <= this.revision) {
       return;
@@ -57,8 +34,6 @@ export class ContentStore extends WrittenContent {
     for (const doc of changes.written) {
       this.keep(doc);
     }
-    this.show();
-    this.refresh();
   }
   /* A document that is no longer what the storage holds is let go, and is read when somebody asks for it. One that
      a tool reads from a real file goes on showing what it held until the file was read again, so that a tool does not
@@ -78,10 +53,10 @@ export class ContentStore extends WrittenContent {
       this.fetch(id, () => this.readAgain(id));
     }
   }
-  protected override async reload(): Promise<void> {
+  protected override reload(): Promise<void> {
     this.docs.clear();
     this.files.clear();
     this.filesRead.clear();
-    await this.load();
+    return Promise.resolve();
   }
 }

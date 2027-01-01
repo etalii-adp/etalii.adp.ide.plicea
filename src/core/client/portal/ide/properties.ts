@@ -3,7 +3,6 @@
 import { iconPick, setMode } from './tree/explorer';
 import { iconColor, KINDS } from './kinds';
 import {
-  embedded,
   filesOf,
   AS_CHECKED_OUT,
   linkedIn,
@@ -109,15 +108,13 @@ export function sheetOf(item: Item): PropSheet {
       ['Path on disk', onDisk(item)],
       [
         'Stored as',
-        embedded(item) && item.parent
-          ? 'Inside ' + filesOf(item.parent)[0] + ' of ' + item.parent.name
-          : wrapsFolder(item)
-            ? 'The folder of ' + filesOf(item)[0]
-            : storedAsFiles(item)
-              ? filesOf(item).length + ' files in a folder'
-              : box
-                ? 'Folder with a .adp file'
-                : 'One file',
+        wrapsFolder(item)
+          ? 'The folder of ' + filesOf(item)[0]
+          : storedAsFiles(item)
+            ? filesOf(item).length + ' files in a folder'
+            : box
+              ? 'Folder with a .adp file'
+              : 'One file',
       ],
       box && ['View as', { mode: 1 }],
       box && ['Show all files', { all: 1 }],

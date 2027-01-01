@@ -10,13 +10,12 @@ import { ReadContent } from './content-read';
 
 /** Writes documents and files, and reads again what changed. */
 export abstract class WrittenContent extends ReadContent {
-  /* Writes an item's document. touched names the item that shows as changed when it is not the one that holds the
-     document, as an entity type inside its model. When somebody else wrote in between, it is refused and the document
+  /* Writes an item's document. When somebody else wrote in between, it is refused and the document
      is read again. A document that is a real file, which has a version, is written as a person would write it: one
      thing to a line and a line end at its end, so that a change is the lines that changed and no other. A document
      that is an .adp of its own is written in the form of its file, under what the file says the item is. */
   /* collaborated: written for a collaboration (spec 102), which keeps its steps itself, and no command of the history */
-  async write(item: Item, doc: unknown, touched?: Item, collaborated = false): Promise<Done> {
+  async write(item: Item, doc: unknown, collaborated = false): Promise<Done> {
     const { held, form, text } = this.written(item, doc);
     try {
       const written = await this.call(Content.method.write, {
@@ -24,7 +23,6 @@ export abstract class WrittenContent extends ReadContent {
         baseRevision: held?.revision ?? 0,
         baseVersion: held?.version ?? '',
         text,
-        touchedId: touched?.id ?? '',
         collaborated,
       });
       /* What was written to a file is what is held, so nobody is shown the document from before it in between, and
@@ -126,12 +124,10 @@ export abstract class WrittenContent extends ReadContent {
     for (const item of items) {
       this.docs.delete(item.id);
     }
-    this.refresh();
     for (const item of items) {
       this.fetch(item.id, () =>
         this.readNow(item.id).then(doc => {
           this.keep(doc);
-          this.show();
         }),
       );
     }
@@ -234,32 +230,5 @@ export abstract class WrittenContent extends ReadContent {
       this.late.delete(id);
       this.docs.delete(id);
     }
-  }
-  /* reads again what the hierarchy shows and is no longer held; the page is told when that changed what it shows */
-  protected override refresh(): void {
-    const missing = this.models().filter(model => !this.docs.has(model.id) && !this.asked.has(model.id));
-    if (!missing.length) {
-      return;
-    }
-    for (const model of missing) {
-      this.asked.add(model.id);
-    }
-    const read = Promise.all(
-      missing.map(model =>
-        this.read(model.id)
-          .then(
-            doc => this.keep(doc),
-            () => false,
-          )
-          .finally(() => this.asked.delete(model.id)),
-      ),
-    ).then(changed => {
-      const before = this.shown();
-      this.show();
-      if (changed.some(Boolean) && before !== this.shown()) {
-        this.link.tell();
-      }
-    });
-    this.reading = Promise.all([this.reading, read]).then(() => undefined);
   }
 }

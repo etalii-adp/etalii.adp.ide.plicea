@@ -10,8 +10,7 @@ export const kind = {
   stored: ['model.did', 'shapes.ttl'],
   tool: 'data-ontology',
   word: 'Diagram',
-  takes: ['data-entity'],
-  shownFromText: true,
+  files: true,
   holdsFiles: true,
   areas: ['Data'],
 } as const satisfies ToolKind;
@@ -22,8 +21,12 @@ export const at = 90;
 export const needs = [
   { tool: 'ide-shell' },
   { tool: 'ide-hierarchy' },
-  { tool: 'ide-toolbox' },
   { tool: 'ide-symbols' },
+  { tool: 'ide-links' },
+  { tool: 'ide-settings' },
+  { tool: 'ide-agent', optional: true },
+  { tool: 'ide-collaboration' },
+  { tool: 'collaborate', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
@@ -36,8 +39,5 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-/* what Settings > Tools tags it with (src/core/platform/kind.ts, ToolShared) */
-export const tag = 'showcase';
-
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn, tag, discovery } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, discovery } satisfies ToolShared;

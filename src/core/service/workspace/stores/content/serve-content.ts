@@ -9,7 +9,6 @@ import {
   folderAt,
   folderOfDocument,
   freeName,
-  fromText,
   savedAt,
   shownWords,
 } from '../content';
@@ -20,7 +19,6 @@ import type { Call } from '../../../calls/core';
 import type { Opened } from '../opened';
 import { Content } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { nodeOf } from '../node-of';
-import { SHOWN_WORDS } from '../catalogue';
 import { join } from '../../../../disk/errors';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../storage/rules/names-and-paths';
 import { ignoredOf } from '../../files/ignored';
@@ -81,10 +79,6 @@ export function serveContent(workspace: Workspace): void {
           revision: 1,
           ...(await folderAt(disk, node, kind, form, !!workspace.parts?.ownTools)),
         };
-      }
-      /* a kind whose tool shows its text read-only: drawn from the file as it is, which only its text changes */
-      if (kind && fromText(workspace, kind)) {
-        return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };
       }
       return { itemId: node.id, revision: 1, ...(await fileAt(disk, path, !!kind?.binary)) };
     },
@@ -245,12 +239,6 @@ export function serveContent(workspace: Workspace): void {
       return inTurn(project, () => saveFolder(workspace, project, call, node, form, request.baseVersion, request.text));
     }
     const { path, byTool, binary } = writtenTo(project.disk, node);
-    /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved,
-       and what others changed of it in a collaboration */
-    const kind = project.disk.kind(node);
-    if (kind && fromText(workspace, kind) && !request.typed && !request.collaborated) {
-      throw new Refused('read-only', SHOWN_WORDS);
-    }
     return inTurn(project, () =>
       save(
         workspace,

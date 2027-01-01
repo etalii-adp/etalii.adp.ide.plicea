@@ -28,7 +28,7 @@ const toolKind = (kindName: string): Kind | undefined => tools().get(kindName);
    written as one: it is empty until its bytes are. */
 export function keptAs(kindName: string, document: string): string {
   const kind = toolKind(kindName);
-  return kind?.binary ? '' : keptOf(kind ?? { tool: '', storedSuffix: '' }, document, () => '');
+  return kind?.binary ? '' : keptOf(kind ?? { tool: '', storedSuffix: '' }, document);
 }
 
 /* what a new element that is kept as the files of a folder starts with: its files, and what its .adp says of it

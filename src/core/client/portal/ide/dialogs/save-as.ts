@@ -6,7 +6,7 @@
 import { toast } from '../../dialogs/popups';
 import { inApp } from '../app/app';
 import { failed } from '../failed';
-import { embedded, ownerOf, path } from '../model';
+import { ownerOf, path } from '../model';
 import { fileOf } from '../model/shown-items';
 import { openedProject, refused } from '../storage';
 import type { Item } from '../types';
@@ -33,10 +33,6 @@ const pickers = (): Pickers => window as Pickers;
 
 /* whether the page offers Save As: in a browser, and not in the desktop app */
 export const offersSaveAs = (): boolean => !inApp();
-
-/* why an item cannot be saved on its own, or null where it can */
-export const unsavable = (item: Item): string | null =>
-  !item.pseudo && embedded(item) ? 'Kept inside the file of its level' : null;
 
 /* the name it is saved under: its name on disk */
 const nameOf = (item: Item): string =>

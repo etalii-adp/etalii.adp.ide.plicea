@@ -17,7 +17,7 @@ import { type Node, toolsAdded } from '../nodes';
 import { BesideFiles } from './beside-files';
 import type { Turn } from '../checks/check-lanes';
 import { type CheckedFile, type CheckFault, Findings } from './findings';
-import { lookAt } from './look';
+import { lookAt, saidWithLevel } from './look';
 import { type Looked, keptEndings, keptOf } from './looked';
 import { checkPage } from './page';
 
@@ -127,6 +127,10 @@ export class FileChecks {
     }
     node.seen = looked.seen;
     node.wrong = looked.read && this.wrongIn(node, path, looked.read);
+    /* the check that its level began of it still goes on, and is of the file as it is */
+    if (saidWithLevel(node)) {
+      return;
+    }
     /* what was found in it is found again, where it is still read */
     this.forget(path);
     const keys = node.found.keys ? { keys: node.found.keys } : {};

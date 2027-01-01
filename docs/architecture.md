@@ -561,7 +561,7 @@ A tool's view reaches the page through the contract of `src/core/client/contract
 
 ### A tool's service
 
-What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/<version>/`, with its tool type and settings schema at its root (`tool.ts`, `settings-schema.json`) and one folder per capability the tool provides: `disk/` with its starter and its form on disk, which the pages read too, and under `service/` the folders `collaborate/` and `inside/`, where its document holds the items under one of its items (an ontology model its entity types). No module names a tool's folder, but that a view of a tool may import its own declarations: the program loads each tool from its package and makes the sets of them by the type of each tool type.
+What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/<version>/`, with its tool type and settings schema at its root (`tool.ts`, `settings-schema.json`) and one folder per capability the tool provides: `disk/` with its starter and its form on disk, which the pages read too, and under `service/` the folder `collaborate/`. No module names a tool's folder, but that a view of a tool may import its own declarations: the program loads each tool from its package and makes the sets of them by the type of each tool type.
 
 ```mermaid
 flowchart LR
@@ -629,9 +629,6 @@ classDiagram
     <<one file>>
     one entry in the .adp of its folder
   }
-  class InsideParent {
-    <<kept inside its parent's file>>
-  }
   class FolderElement {
     <<$defs/folder>>
     .adp + .user.adp
@@ -663,7 +660,6 @@ classDiagram
     no .adp entry
   }
   Element <|-- FileElement
-  Element <|-- InsideParent
   Element <|-- FolderElement
   FolderElement <|-- Level
   FolderElement <|-- Leaf
@@ -686,7 +682,6 @@ flowchart LR
   element --> leaf["Leaf folder<br/>(fixed files, no elements)"]
   element --> linkK["Link"]
   element --> file["One file"]
-  element --> inside["Inside its parent's file"]
   anyfile(["File: any file in a folder"])
 
   level --> lStruct["Solution · Area · Group"]
@@ -696,8 +691,6 @@ flowchart LR
   leaf --> fData["Data pipeline"]
   leaf --> fAI["AI model · Agent"]
   leaf --> fRest["Web page · Component ·<br/>Release pipeline · Test suite"]
-
-  inside --> entity["Entity type (in an Ontology model)"]
 
   file --> fiData["Data source · Schema · Vocabulary · Graph view ·<br/>Graph query · GeoJSON data"]
   file --> fiAn["Map view · Notebook · Query"]
@@ -734,7 +727,7 @@ flowchart LR
 
   designer --> gForm["form (tools/base/library-designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
   designer --> gCheck["check (tools/base/library-designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
-  designer --> gOwn["entity · schema · page · kgraph · geodata · table · reqs · calendar<br/>Entity type · Schema · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical requirement designer · Calendar"]
+  designer --> gOwn["schema · page · kgraph · geodata · table · reqs · calendar<br/>Schema · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical requirement designer · Calendar"]
 
   editor --> eCode["code (tools/base/library-designers/code, drawn by portal/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
   editor --> eGq["graphquery (portal/ide/tools/code + library-graph-query)<br/>Graph query"]
@@ -743,7 +736,7 @@ flowchart LR
 
 ### What a level takes
 
-What can be placed in what is said by no tool of another (etalii.adp spec 110): among the system tools (`src/core/loader/system.ts`) the system's rules say it, and otherwise what a level accepts, which starts as what its tool type takes (`takes` in its `tool.ts`) and is in the `accepts` of its `.adp`. The program and the online version's server ask it (`placedIn`, `src/core/loader/relations.ts`) before an element is added to a level or moved into one. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, an entity type, a graph view and a graph query; a link holds nothing that is placed here.
+What can be placed in what is said by no tool of another (etalii.adp spec 110): among the system tools (`src/core/loader/system.ts`) the system's rules say it, and otherwise what a level accepts, which starts as what its tool type takes (`takes` in its `tool.ts`) and is in the `accepts` of its `.adp`. The program and the online version's server ask it (`placedIn`, `src/core/loader/relations.ts`) before an element is added to a level or moved into one. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, a graph view and a graph query; a link holds nothing that is placed here.
 
 ```mermaid
 flowchart TB
@@ -760,7 +753,6 @@ flowchart TB
   area --> leafs["every leaf-folder and one-file kind:<br/>data, analysis, AI, web, component, deployment,<br/>quality, knowledge, platform, document"]
 
   group -. "what its level takes" .-> area
-  onto --> entity["Entity type"]
   kg --> gview["Graph view"]
   kg --> gquery["Graph query"]
 
