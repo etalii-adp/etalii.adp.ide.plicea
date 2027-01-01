@@ -316,7 +316,7 @@ export const PathGraph = (shown: PathShown): VNode => {
               </p>
             )}
             {refused ? <div class="pdg-refused">{refused}</div> : ''}
-            {flow ? '' : <Notes origin={laid.moved} />}
+            <Notes origin={laid.moved} wide={laid.scale.x} tall={laid.scale.y} />
             <Others shared={shared} boxOf={gestures.boxOf} />
           </div>
         </Surface>

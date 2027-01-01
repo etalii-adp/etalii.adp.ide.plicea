@@ -5,11 +5,11 @@ import type { VNode } from 'preact';
 import type { Point } from '../../../../contract/types';
 import { NOTE_COLORS } from '../../../../../platform/notes/notes';
 import { StickyNotes } from '../controls/sticky.tsx';
-import { type HeldNotes, useNotesHere } from './held-notes';
+import { type HeldNotes, type NotesPlane, useNotesHere } from './held-notes';
 import { START, useNotesLayer } from './notes';
 
-const Layer = ({ held, origin, wide }: { held: HeldNotes; origin: Point; wide: number }): VNode => {
-  const { at, drawn, of } = useNotesLayer(held, { origin, wide });
+const Layer = ({ held, ...counted }: { held: HeldNotes } & Omit<NotesPlane, 'high'>): VNode => {
+  const { at, drawn, of } = useNotesLayer(held, counted);
   return (
     <>
       <span ref={at} hidden />
@@ -19,8 +19,19 @@ const Layer = ({ held, origin, wide }: { held: HeldNotes; origin: Point; wide: n
 };
 
 /** The notes of the document that shows; nothing where its tool has none, as in a picture of it. One x of a note is as
-    wide on the plane as wide says, one point where it says nothing. */
-export const Notes = ({ origin = START, wide = 1 }: { origin?: Point; wide?: number }): VNode | null => {
+    wide on the plane as wide says and one y as far down as tall says, one point where they say nothing; timed says that
+    an x is a time. */
+export const Notes = ({
+  origin = START,
+  wide = 1,
+  tall = 1,
+  timed = false,
+}: {
+  origin?: Point;
+  wide?: number;
+  tall?: number;
+  timed?: boolean;
+}): VNode | null => {
   const held = useNotesHere();
-  return held && <Layer held={held} origin={origin} wide={wide} />;
+  return held && <Layer held={held} origin={origin} wide={wide} tall={tall} timed={timed} />;
 };

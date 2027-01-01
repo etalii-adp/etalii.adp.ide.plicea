@@ -113,7 +113,7 @@ export function withNotes<T, Given extends NotedTool<T>>(
         return tool.sheet(doc, element, sheets);
       }
       const note = noteAt(kept, doc, element);
-      return note ? noteSheet(kept, note, sheets, planeOf(sheets.item).wide) : null;
+      return note ? noteSheet(kept, note, sheets, planeOf(sheets.item).timed) : null;
     },
     ...(follow
       ? {

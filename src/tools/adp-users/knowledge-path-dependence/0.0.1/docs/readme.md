@@ -10,7 +10,7 @@ A path leads from step to step, and each has a door. Its pull says how strongly 
 
 ## As a visualization
 
-A graph opens as a visualization, which draws it as one thing that grows; Diagram, beside it, shows the same graph in boxes. The main path winds on in a glow that reaches as far as its gravity does. Branches grow out of it, each as far as its pull carries it, and turn from the color of the main path to another the further they depart. You can select, move, draw and change everything there as in the diagram; notes show in the diagram only.
+A graph opens as a visualization, which draws it as one thing that grows; Diagram, beside it, shows the same graph in boxes. The main path winds on in a glow that reaches as far as its gravity does. Branches grow out of it, each as far as its pull carries it, and turn from the color of the main path to another the further they depart. You can select, move, draw and change everything there as in the diagram, notes too.
 
 ![The same graph as a visualization: the main path in the glow of its gravity, and the branches that grew out of it](path-dependency-visualization.png)
 

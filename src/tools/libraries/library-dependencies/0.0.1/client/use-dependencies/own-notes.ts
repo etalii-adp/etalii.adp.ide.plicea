@@ -79,7 +79,8 @@ export function useOwnNotes<T extends object>(given: OwnNotesGiven<T>): OwnNotes
     sheet: element => {
       const note = noteAt(kept, doc, element);
       return (
-        (note && noteSheet(kept, note, { host, item, named: () => undefined, change, locked: locked !== null }, 1)) ??
+        (note &&
+          noteSheet(kept, note, { host, item, named: () => undefined, change, locked: locked !== null }, false)) ??
         null
       );
     },

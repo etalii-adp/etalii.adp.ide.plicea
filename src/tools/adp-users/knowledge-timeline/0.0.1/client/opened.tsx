@@ -95,7 +95,7 @@ const Asked = ({ label, value }: { label: string; value: string }): VNode => (
 
 /* the notes, each at a time: one x of a note is a minute, counted from 1970, and its y is counted from row 0 */
 const NotesOf = ({ laid }: { laid: Laid }): VNode => (
-  <Notes origin={{ x: laid.x(0), y: laid.y(0) }} wide={laid.per * MINUTE} />
+  <Notes origin={{ x: laid.x(0), y: laid.y(0) }} wide={laid.per * MINUTE} timed />
 );
 
 export const Timeline = (props: Shown<TimelineDocument> & { together?: Together }): VNode => {
