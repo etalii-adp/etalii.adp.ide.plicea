@@ -73,6 +73,7 @@ node test/e2e/diff.mjs test/golden/stable.json.br test/out/after.json
 What the agent learns of one tool holds for the others, so the functions on a document have one vocabulary, which `test/unit/agent-meta.test.ts` holds:
 
 - A function begins with a word for its tool (`name` of its `AgentForm`) and then says a verb with what it is done to, as `add_node` and `remove_flow` of the Sankey diagram. None is a bare `add`, `move` or `remove`.
+- The `unread` of an `AgentForm` says what keeps a document from being read, where its `read` gives back the text as it is. A function that would leave a document its tool can no longer read is refused before anything is written (`src/core/service/workspace/agent/tools/still-read.ts`), in the words of `unread`; what is merely wrong in a document that is still read is listed in Problems, as it may be a step on the way to a right one.
 - Names and arguments are words with `_` between them: `peak_end`, never `peakEnd`. The builder of a tool's functions hands the code of the tool the same arguments in its own way of writing.
 - A color is a `color`, in every tool.
 - An element is named by what it is, as `topic`, `flow` or `variable`, with what a person sees of it or the id the tool's reading function gave. The first argument is never called `id` or `key`, and none is called `item`: that is the document the function works on.

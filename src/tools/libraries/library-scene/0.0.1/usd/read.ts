@@ -174,6 +174,9 @@ export const LIST_OPS: ReadonlySet<string> = new Set(['add', 'prepend', 'append'
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 /** Whether a text can be the name of a prim. */
 export const isPrimName = (name: string): boolean => NAME.test(name);
+/* radius, inputs:intensity, and one whose values over time or whose connection is set */
+export const isPropertyName = (name: string): boolean =>
+  /^[A-Za-z_]\w*(?::[A-Za-z_]\w*)*(?:\.(?:timeSamples|connect))?$/.test(name);
 
 /* Said where a USD layer cannot be read any further. */
 export class Failed extends Error {

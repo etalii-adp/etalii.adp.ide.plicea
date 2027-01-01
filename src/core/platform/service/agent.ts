@@ -141,6 +141,9 @@ export interface AgentForm<D> {
   readonly read: (text: string) => D;
   /* was: the text the file has, which a file that says itself what its item is keeps that of */
   readonly write: (document: D, was?: string) => string;
+  /* what keeps a document from being read, in words, where its form takes any text as it is: a change that would leave
+     such a document is refused before it is written (agent/still-read.ts). A form whose read throws says it that way */
+  readonly unread?: (document: D) => string | undefined;
   /* the name of a file the tool keeps in the folder of the document beside it, from the name of the document's file, as
      the registration that holds where its nodes were dragged to: its functions are given its text and may change it
      (AgentContext.beside, AgentDone.beside) */

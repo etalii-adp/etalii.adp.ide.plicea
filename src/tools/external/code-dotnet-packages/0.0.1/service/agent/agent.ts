@@ -218,6 +218,7 @@ export const agent: AgentForm<Doc> = {
     'A Directory.Packages.props is the file of NuGet central package management: it says the version of every package once, for all .NET projects at or below its folder, which reference the packages without a version. Read it first; dotnet_packages_packages looks packages up on nuget.org, and list_updates says which packages have a newer version or a known vulnerability; change it with add_package, set_package_versions, remove_package and set_central_management. That a project uses a package is said in the project itself: add_package of the .NET project, with no version. The file stays as Visual Studio and Rider wrote it but for what is changed.',
   read: source => source,
   write: doc => doc,
+  unread: doc => readPackagesProps(doc).document.fault?.message,
   describe,
   functions: withMeta(functions, meta),
 };

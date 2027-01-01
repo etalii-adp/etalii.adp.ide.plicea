@@ -6,6 +6,7 @@ import type { AgentForm, AgentParameter } from '../../../../../../core/platform/
 import { cut, describeUsd, round, triple } from '../describe-usd';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { usdFunctions } from '../usd-functions';
+import { readUsd } from '../../usd/read-usd';
 import { usdMeta } from './meta';
 import { type GltfJson, type Outline, keyOf, nameOf, outlineOf } from '../../gltf/read';
 import { assetFindings } from '../../gltf/asset-findings';
@@ -17,6 +18,7 @@ export const usdAgent: AgentForm<string> = {
     'A USD scene is a text layer of Universal Scene Description (.usda): prims in a tree, each named by its path as /World/Pump, with a type (Xform for a group, Mesh, Cube, Camera, lights, Material), attributes and a place from its parent. A prim can refer to another file of the project, a .gltf or .glb model or another .usda layer, which then shows in its place. Read it with read_scene first; positions are in the units of the scene and rotations in degrees about X, Y and Z.',
   read: source => source,
   write: doc => doc,
+  unread: doc => readUsd(doc).findings.find(one => one.severity === 'error')?.message,
   describe: describeUsd,
   functions: withMeta(usdFunctions, usdMeta),
 };

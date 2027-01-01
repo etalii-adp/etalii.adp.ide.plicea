@@ -33,6 +33,7 @@ export type LanguageHost = Pick<
   | 'offered'
   | 'worker'
   | 'settingsSchemas'
+  | 'ownName'
   | 'text'
   | 'names'
   | 'trust'

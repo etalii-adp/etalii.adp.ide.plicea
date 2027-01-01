@@ -18,6 +18,7 @@ export const agent: AgentForm<string> = {
     'A building information model in an IFC file: walls with doors and windows, slabs, roofs, columns, beams, stairs, rooms and furniture on storeys, with types, materials and property sets. It is parametric: a measure of an element or a type is a number, or a formula over the parameters of the project, and follows them. Lengths are meters, angles degrees against the clock, x to the right and y up on the plan. Make parameters and types first where measures repeat, then storeys, walls, their doors and windows, and the rest.',
   read: text => text,
   write: text => text,
+  unread: doc => modelOf(doc).faults.find(one => one.severity === 'error')?.message,
   describe: text => modelSaid(modelOf(text)),
   functions: withMeta([...adding, ...changing, ...sharing], metas),
 };

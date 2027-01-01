@@ -3,7 +3,6 @@ import { Cursor, fromOf, isToken, isTree, kids, markupText } from '../read';
 import type { Token, Tree } from '@etalii/lark';
 import type { SyllableDraft } from '../../music';
 import type { Duration } from '../../types';
-import { present } from '../../../../../../../core/platform/present';
 import { unquote } from '../syntax';
 import { NoteReader } from './reader-pitch';
 
@@ -19,8 +18,8 @@ export abstract class LyricsReader extends NoteReader {
     const syllables: SyllableDraft[] = [];
     const cursor = new Cursor(kids(tree).slice(1, -1), file);
     let duration: Duration | undefined;
-    while (!cursor.done) {
-      const node = present(cursor.next(), 'cursor.next()');
+    for (const node of cursor.rounds()) {
+      cursor.next();
       const from = fromOf(node, file);
       if (isTree(node)) {
         if (node.data === 'brace' || node.data === 'simultaneous') {

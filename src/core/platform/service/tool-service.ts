@@ -136,6 +136,10 @@ export interface ToolServiceHost {
       those they are made of (each tool's settings-schema.json): what a tool that checks or completes such files holds
       them to */
   readonly settingsSchemas?: () => readonly object[];
+  /** whether a file, by its address, has the name a tool keeps its documents under, where that says more than the last
+      ending of the name: plan.procedure.ded and component.ded, and not plan.ded. Such a file is what that tool makes
+      of it, which a tool that reads files by their last ending asks before it holds one to a form of its own */
+  readonly ownName?: (address: string) => boolean;
   /** the text of a file of the project as it is on disk, by its address from the project's root: undefined where
       there is none, it is no text or it is larger than a text a tool reads at once. Wherever Plicea runs, the online
       version included, as a file a document names beside it is read (the schema of a JSON file) */

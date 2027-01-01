@@ -16,7 +16,8 @@ import {
   stavesOf,
 } from './describe';
 import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { MUSIC_TEXT, VOICE, barsArg, closingBrace, done, scoreOf, voiceArg, writeOver } from './write-over';
+import { MUSIC_TEXT, VOICE, barsArg, done, scoreOf, voiceArg, writeOver } from './write-over';
+import { withHeader } from '../../format/header';
 import { present } from '../../../../../../core/platform/present';
 import { addStaff, musicOf } from '../../format/staves';
 import { CLEFS, setLyrics } from '../../format/reading/staves-and-signs';
@@ -219,31 +220,9 @@ export const reading: ReadonlyArray<AgentFunction<Doc>> = [
         throw new Error(`${field} is no field.`);
       }
       const value = typeof args.value === 'string' ? args.value.trim() : '';
-      const written = `${field} = "${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
-      const header = /\\header\s*\{/.exec(doc);
-      let after: string;
-      if (!header) {
-        if (!value) {
-          return { said: `The score has no ${field}.` };
-        }
-        const version = /\\version\s*"[^"]*"\s*\n?/.exec(doc);
-        const at = version ? version.index + version[0].length : 0;
-        after = `${doc.slice(0, at)}\\header {\n  ${written}\n}\n${doc.slice(at)}`;
-      } else {
-        const start = header.index + header[0].length;
-        const end = closingBrace(doc, start);
-        const inside = doc.slice(start, end);
-        const line = new RegExp(
-          `(^|\\n)([ \\t]*)${field}\\s*=\\s*(?:"(?:[^"\\\\]|\\\\.)*"|\\\\markup\\s*\\{[^}]*\\}|##[tf]|[^\\s}]+)`,
-        ).exec(inside);
-        const changed = line
-          ? value
-            ? inside.slice(0, line.index) + `${line[1]}${line[2]}${written}` + inside.slice(line.index + line[0].length)
-            : inside.slice(0, line.index) + inside.slice(line.index + line[0].length)
-          : value
-            ? `${inside.trimEnd()}\n  ${written}\n`
-            : inside;
-        after = doc.slice(0, start) + changed + doc.slice(end);
+      const after = withHeader(doc, field, value);
+      if (after === undefined) {
+        return { said: `The score has no ${field}.` };
       }
       return done(doc, { texts: new Map([['', after]]), changed: [''] }, `Set the ${field}.`, `Set ${field}`);
     },

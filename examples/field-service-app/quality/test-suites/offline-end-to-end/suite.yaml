@@ -1,0 +1,7 @@
+rows:
+  - ["A day's visits open in flight mode", Passed, Samira El Amrani]
+  - ["A visit closed without a signal is still closed after a restart", Passed, Samira El Amrani]
+  - ["A photo taken without a signal is sent once back in reach", Failed, Samira El Amrani]
+  - ["Two technicians close the same visit: the planner sees both", Passed, Jonas Weber]
+  - ["A visit that moved to another day is gone from today once back in reach", "Not run", Jonas Weber]
+lastRun: "last run today 07:10 on Staging"

@@ -43,11 +43,11 @@ export abstract class NoteDurations extends ReaderBase {
   protected duration(cursor: Cursor): Duration | undefined {
     const node = cursor.peek();
     let log: number | undefined;
-    if (isToken(node, 'NUMBER') && /^\d+$/.test(node.value)) {
+    if (isToken(node, 'NUMBER')) {
       const number = Number(node.value);
-      if (!POWERS.has(number)) {
+      if (!/^\d+$/.test(node.value) || !POWERS.has(number)) {
         this.problem(
-          `${number} is no duration: a duration is 1, 2, 4, 8 and so on to 128.`,
+          `${node.value} is no duration: a duration is 1, 2, 4, 8 and so on to 128.`,
           fromOf(node, cursor.file),
           'error',
         );

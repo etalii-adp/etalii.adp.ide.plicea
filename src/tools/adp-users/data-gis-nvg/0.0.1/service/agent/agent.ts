@@ -337,6 +337,7 @@ export const agent: AgentForm<Doc> = {
     'NATO Vector Graphics data is an overlay of military symbols and shapes on a map, kept as NVG XML. Each element is named by its key: its uri where it has one, else @ and its place. Read the list of elements before you change one; each function changes one element and leaves the rest of the file as it was.',
   read: source => source,
   write: doc => doc,
+  unread: doc => readNvg(doc).fault?.message,
   describe,
   functions: withMeta(functions, meta),
 };
