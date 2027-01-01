@@ -78,14 +78,18 @@ export function addingTo(text: string, parent: XmlElement, markup: string): Spli
 export const withChild = (text: string, parent: XmlElement, markup: string): string =>
   applied(text, [addingTo(text, parent, markup)]);
 
-/** A start tag that closes itself, with its attributes in the order given; those with no value are left out. */
-export function emptyTag(name: string, attributes: Readonly<Record<string, string | undefined>>): string {
-  const said = Object.entries(attributes)
+type Attributes = Readonly<Record<string, string | undefined>>;
+/* attributes as they stand in a tag, in the order given; those with no value are left out */
+const attributesSaid = (attributes: Attributes): string =>
+  Object.entries(attributes)
     .filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== '')
     .map(([key, value]) => ` ${key}="${escaped(value)}"`)
     .join('');
-  return `<${name}${said} />`;
-}
+/** A start tag that closes itself, with its attributes. */
+export const emptyTag = (name: string, attributes: Attributes): string => `<${name}${attributesSaid(attributes)} />`;
+/** An element with its attributes that holds one other, on a line of its own. */
+export const tagAround = (name: string, attributes: Attributes, markup: string): string =>
+  `<${name}${attributesSaid(attributes)}>\n  ${markup}\n</${name}>`;
 
 /** The lines of markup written with two spaces a step, each step as one of the text's. */
 export const stepped = (markup: string, step: string): string[] =>

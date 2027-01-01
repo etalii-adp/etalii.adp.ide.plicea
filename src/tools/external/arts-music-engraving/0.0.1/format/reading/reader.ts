@@ -19,8 +19,7 @@ export class Reader extends BlockReader {
   }
   /* what the top of a file holds, or the inside of a \book */
   private topLevel(cursor: Cursor, book?: BookDraft): void {
-    while (!cursor.done) {
-      const node = present(cursor.peek(), 'cursor.peek()');
+    for (const node of cursor.rounds()) {
       const from = fromOf(node, cursor.file);
       if (isToken(node, 'COMMAND')) {
         const name = node.value.slice(1);
@@ -159,8 +158,7 @@ export class Reader extends BlockReader {
     /* a \score with a \midi and no \layout is only heard, as LilyPond prints nothing of it */
     let layout = false;
     let midi = false;
-    while (!cursor.done) {
-      const node = present(cursor.peek(), 'cursor.peek()');
+    for (const node of cursor.rounds()) {
       if (isToken(node, 'COMMAND', '\\header')) {
         cursor.next();
         const header = cursor.next();

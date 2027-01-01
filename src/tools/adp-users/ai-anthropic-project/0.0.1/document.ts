@@ -12,8 +12,17 @@ export interface ChosenProject {
 
 /* the value of a key at the top of the file, without quotes and a comment after it */
 function valueOf(text: string, key: string): string {
-  const said = new RegExp(`^${key}:[ \\t]*(.*?)[ \\t]*(#.*)?$`, 'm').exec(text)?.[1] ?? '';
-  return said.replace(/^(['"])(.*)\1$/, '$2');
+  const line = new RegExp(`^${key}:[ \\t]*(.*)$`, 'm').exec(text)?.[1] ?? '';
+  const double = /^"(?:[^"\\]|\\.)*"/.exec(line)?.[0];
+  if (double) {
+    try {
+      return String(JSON.parse(double));
+    } catch {
+      return double.slice(1, -1);
+    }
+  }
+  const single = /^'((?:[^']|'')*)'/.exec(line)?.[1];
+  return single?.replaceAll("''", "'") ?? line.replace(/(?:^|[ \t])#.*$/, '').trim();
 }
 
 /** The project an item's file names, or null where it names none. */
@@ -25,9 +34,12 @@ export function chosenOf(text: string): ChosenProject | null {
   return { id, name: valueOf(text, 'name') || id };
 }
 
-/* a value as YAML writes it on one line: plain where that reads back the same, quoted otherwise */
+/* the words YAML reads as something else than a text: true, null and their like, in every version of it */
+const NO_TEXT = /^(?:true|false|yes|no|on|off|y|n|null)$/i;
+/* a value as YAML writes it on one line: plain where every reader of YAML reads the same text back, in quotes otherwise,
+   as for a number, a date, and true */
 const yamlValue = (value: string): string =>
-  /^[A-Za-z0-9_][A-Za-z0-9_ .\-/]*$/.test(value) && value.trim() === value ? value : JSON.stringify(value);
+  /^[A-Za-z_][\w .\-/]*$/.test(value) && value.trim() === value && !NO_TEXT.test(value) ? value : JSON.stringify(value);
 
 /* a key's line set to a value, or added at the end where the file has none; an empty value takes the line away */
 function withValue(text: string, key: string, value: string): string {
@@ -37,7 +49,7 @@ function withValue(text: string, key: string, value: string): string {
   }
   const written = `${key}: ${yamlValue(value)}`;
   if (line.test(text)) {
-    return text.replace(line, written);
+    return text.replace(line, () => written);
   }
   return (text && !text.endsWith('\n') ? text + '\n' : text) + written + '\n';
 }

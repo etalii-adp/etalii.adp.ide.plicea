@@ -210,6 +210,7 @@ export const agent: AgentForm<Doc> = {
     'A .NET solution is a solution file in XML (.slnx): the projects it holds by the paths of their project files, its solution folders (/src/, /tests/) and the build types and platforms it is built in. Read it first; change it with add_project, remove_project, move_project, set_display_name, add_folder, rename_folder, remove_folder and set_configurations. A project itself (its properties, packages and references) is changed by the functions of the .NET project. The file stays as Visual Studio and Rider wrote it but for what is changed.',
   read: source => source,
   write: doc => doc,
+  unread: doc => readSlnx(doc).document.fault?.message,
   describe,
   functions: withMeta(functions, meta),
 };

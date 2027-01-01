@@ -218,5 +218,16 @@ export const READ_ENDINGS = ['.usda', '.gltf', '.glb'] as const;
 /* those of USD that are not read here: the binary forms */
 export const BINARY_ENDINGS = ['.usd', '.usdc', '.usdz'] as const;
 
+/* the types a property is written as: USD's value types, each also as a list with [], and rel, which leads to prims */
+const VALUE_TYPE = new RegExp(
+  `^(?:(?:custom|uniform|varying) )*(?:rel|(?:${[
+    'bool|uchar|int|uint|int64|uint64|half|float|double|timecode|string|token|asset|opaque|group|pathExpression',
+    '(?:int|half|float|double)[234]',
+    'matrix[234]d|frame4d|quat[hfd]',
+    '(?:point|vector|normal|color)3[hfd]|color4[hfd]|texCoord[23][hfd]',
+  ].join('|')})(?:\\[\\])?)$`,
+);
+export const isValueType = (type: string): boolean => VALUE_TYPE.test(type);
+
 export const groupOf = (type: string): PrimGroup => PRIM_TYPES[type]?.group ?? (type ? 'other' : 'group');
 export const labelOf = (type: string): string => PRIM_TYPES[type]?.label ?? (type || 'Prim');

@@ -102,3 +102,7 @@ export function heldTo(address: string, schemas: readonly object[]): DataSchemas
 /** What a text calls its schema: the value of the key `$schema` near its start; undefined where it names none. */
 export const schemaNamed = (text: string): string | undefined =>
   /"\$schema"\s*:\s*"([^"\\]+)"/.exec(text.slice(0, 4000))?.[1];
+
+/** Whether a text says itself that it is of one of ADP's languages: by its schema, or by the key each begins with. */
+export const saysItsLanguage = (text: string): boolean =>
+  /"(?:\$schema|language|disl|did|desl|ded|fbl)"\s*:/.test(text.slice(0, 4000));

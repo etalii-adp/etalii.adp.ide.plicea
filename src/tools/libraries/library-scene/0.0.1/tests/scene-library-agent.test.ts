@@ -137,3 +137,36 @@ test('the agent changes a GLB model in its file, whose binary buffer stays byte 
   assert.equal(gltfOf(parts.json).nodes?.[1]?.name, 'Pennant');
   assert.deepEqual([...(parts.bin ?? [])], [...triangleBuffer()]);
 });
+
+test('the agent is refused an attribute and a stage that USD cannot read or does not take', () => {
+  const scene =
+    '#usda 1.0\n(\n    defaultPrim = "World"\n    startTimeCode = 10\n)\n\ndef Xform "World"\n{\n}\n\ndef Xform "Other"\n{\n}\n';
+  const attribute = { prim: '/World', type: 'double', name: 'size', value: '2' };
+  const refused: ReadonlyArray<readonly [string, Record<string, unknown>, RegExp]> = [
+    ['set_attribute', { ...attribute, type: 'json' }, /"json" is no type USD knows/],
+    ['set_attribute', { ...attribute, name: 'New thing' }, /"New thing" is no name of a property/],
+    ['set_attribute', { ...attribute, name: '1.1' }, /is no name of a property/],
+    ['set_stage', { meters_per_unit: 0 }, /metersPerUnit is a number above 0/],
+    ['set_stage', { time_codes_per_second: 0 }, /timeCodesPerSecond is a number above 0/],
+    ['set_stage', { default_prim: 'Nowhere' }, /no prim "Nowhere" at its top: World, Other/],
+    ['set_stage', { end_time: 5 }, /would end at 5, before it starts at 10/],
+  ];
+  for (const [name, args, why] of refused) {
+    assert.throws(() => run(usdAgent, scene, name, args), why, JSON.stringify(args));
+  }
+  for (const [type, name] of [
+    ['uniform token', 'axis'],
+    ['point3f[]', 'points'],
+    ['rel', 'physics:body0'],
+    ['double3', 'xformOp:translate.timeSamples'],
+    ['quatf', 'xformOp:orient'],
+    ['custom string', 'userProperties:note'],
+  ] as const) {
+    const value =
+      type === 'custom string' ? '"x"' : type === 'rel' ? '</Other>' : type.endsWith('token') ? '"Y"' : '(1, 1, 1)';
+    const samples = name.endsWith('timeSamples') ? '{ 1: (0, 0, 0) }' : type === 'point3f[]' ? '[(1, 1, 1)]' : value;
+    assert.match(run(usdAgent, scene, 'set_attribute', { prim: '/World', type, name, value: samples }).text, /World/);
+  }
+  const removed = run(usdAgent, scene, 'remove_prims', { prims: ['/World'] }).text;
+  assert.doesNotMatch(removed, /defaultPrim/, 'the stage no longer names a prim that is gone');
+});

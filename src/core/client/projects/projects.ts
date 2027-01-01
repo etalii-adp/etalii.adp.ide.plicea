@@ -43,6 +43,10 @@ async function start(): Promise<void> {
   const said = (error?: unknown): void => {
     refusal.textContent = error === undefined ? '' : reason(error);
     refusal.hidden = error === undefined;
+    /* it stands above a list that may be scrolled far down, where the row that was chosen is */
+    if (error !== undefined) {
+      refusal.scrollIntoView({ block: 'nearest' });
+    }
   };
   /* what was asked is done: the list shows it */
   const done = (): void => {

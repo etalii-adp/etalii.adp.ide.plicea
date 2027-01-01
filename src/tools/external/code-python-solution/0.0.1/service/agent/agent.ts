@@ -67,6 +67,10 @@ export const agent: AgentForm<Doc> = {
     'A Python solution is a pyproject.toml with a uv workspace: the folders of its projects (its members) and the packages whoever works on it has (its groups, as group:dev). Read it first; change it with add_member, remove_member, set_dependency, move_dependency and remove_dependency. A project of it is changed by the functions of the Python project. The file stays as it is written but for what is changed.',
   read: source => source,
   write: doc => doc,
+  unread: doc => {
+    const { read, findings } = readPyproject(doc);
+    return read ? undefined : findings[0]?.message;
+  },
   describe,
   functions: withMeta(functions, meta),
 };

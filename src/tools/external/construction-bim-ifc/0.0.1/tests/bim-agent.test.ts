@@ -73,3 +73,21 @@ test('the checks say what is wrong with its line', async () => {
     broken.split('\n').findIndex(line => line.includes('IFCPROJECTS(')) + 1,
   );
 });
+
+test('a property and a material are set of an object, and not of a part of its shape', () => {
+  const text = exampleModel('House');
+  const model = modelOf(text);
+  const direction = present(
+    [...model.entities.values()].find(one => one.type === 'IfcDirection'),
+    'a direction',
+  );
+  const set = { set: 'Pset_X', property: 'Color', text: 'red' };
+  assert.throws(() => run(text, 'set_property', { element: direction.id, ...set }), /is an IfcDirection, a part of/);
+  const material = run(text, 'add_material', { name: 'Brick' });
+  assert.throws(
+    () => run(material.text, 'assign_material', { elements: [direction.id], material: material.made }),
+    /is an IfcDirection/,
+  );
+  const wall = present(elementsOf(model)[0], 'an element');
+  assert.match(run(text, 'set_property', { element: wall.id, ...set }).text, /Pset_X/);
+});

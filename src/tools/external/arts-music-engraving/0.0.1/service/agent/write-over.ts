@@ -173,31 +173,3 @@ export function writeOver(
         said: `${result.said} The music is ${rationalText(differs.n > 0 ? differs : sub(rational(0), differs))} whole notes ${differs.n > 0 ? 'longer' : 'shorter'} than the bars it took the place of, so the music after it moved; read the score to check.`,
       };
 }
-
-/* where the brace that closes a block ends, from just inside its opening one */
-export function closingBrace(text: string, start: number): number {
-  let depth = 1;
-  let quoted = false;
-  let next = start;
-  while (next < text.length) {
-    const at = next++;
-    const letter = text[at];
-    if (quoted) {
-      if (letter === '\\') {
-        next++;
-      } else if (letter === '"') {
-        quoted = false;
-      }
-    } else if (letter === '"') {
-      quoted = true;
-    } else if (letter === '%') {
-      const end = text.indexOf('\n', at);
-      next = end < 0 ? text.length : end + 1;
-    } else if (letter === '{') {
-      depth++;
-    } else if (letter === '}' && --depth === 0) {
-      return at;
-    }
-  }
-  return text.length;
-}

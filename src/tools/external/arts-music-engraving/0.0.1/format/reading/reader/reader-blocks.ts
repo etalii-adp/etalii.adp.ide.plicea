@@ -89,8 +89,7 @@ export abstract class BlockReader extends CommandReader {
   protected headers(block: Tree, file: string): Headers {
     const headers: Headers = {};
     const cursor = new Cursor(kids(block).slice(1, -1), file);
-    while (!cursor.done) {
-      const node = present(cursor.peek(), 'cursor.peek()');
+    for (const node of cursor.rounds()) {
       if ((isToken(node, 'WORD') || isToken(node, 'STRING')) && isToken(cursor.peek(1), 'SIGN', '=')) {
         cursor.next();
         cursor.next();
@@ -109,8 +108,7 @@ export abstract class BlockReader extends CommandReader {
   }
   protected paper(block: Tree, file: string, paper: Paper): void {
     const cursor = new Cursor(kids(block).slice(1, -1), file);
-    while (!cursor.done) {
-      const node = present(cursor.peek(), 'cursor.peek()');
+    for (const node of cursor.rounds()) {
       if (isToken(node, 'WORD') && isToken(cursor.peek(1), 'SIGN', '=')) {
         cursor.next();
         cursor.next();
@@ -159,8 +157,7 @@ export abstract class BlockReader extends CommandReader {
     const from = fromOf(tree, file);
     const items: Music[] = [];
     const cursor = new Cursor(kids(tree).slice(1, -1), file);
-    while (!cursor.done) {
-      const node = present(cursor.peek(), 'cursor.peek()');
+    for (const node of cursor.rounds()) {
       if (isToken(node, 'WORD') && (node.value === 'r' || node.value === 's' || node.value === 'R')) {
         items.push(present(this.note(cursor), 'this.note(cursor)'));
         continue;
@@ -236,8 +233,7 @@ export abstract class BlockReader extends CommandReader {
     const from = fromOf(tree, file);
     const items: Music[] = [];
     const cursor = new Cursor(kids(tree).slice(1, -1), file);
-    while (!cursor.done) {
-      const node = present(cursor.peek(), 'cursor.peek()');
+    for (const node of cursor.rounds()) {
       if (isTree(node) && node.data === 'chord') {
         cursor.next();
         const text = kids(node)

@@ -185,6 +185,7 @@ export const agent: AgentForm<Doc> = {
     'A .NET project is an MSBuild project file in the SDK style (.csproj): its properties (TargetFramework, OutputType, Nullable, ...), the NuGet packages it references and the other projects it references. Read it first; change it with set_property, add_package, set_package_version, remove_package, add_project_reference and remove_project_reference. Properties under a Condition are shown and never changed here. The file stays as Visual Studio and Rider wrote it but for what is changed.',
   read: source => source,
   write: doc => doc,
+  unread: doc => readCsproj(doc).document.fault?.message,
   describe,
   functions: withMeta(functions, meta),
 };

@@ -46,6 +46,17 @@ export abstract class EditBase {
     }
     return found;
   }
+  /* what a property or a material can be said of: an element, a space, a storey, a type, the project, and no point,
+     direction or other part of a shape */
+  object(id: string): Entity {
+    const found = this.entity(id);
+    if (!this.model.is(found, 'IfcObjectDefinition')) {
+      throw new Error(
+        `${id} is an ${found.type}, a part of how something is drawn or written: name an element, a storey or a type.`,
+      );
+    }
+    return found;
+  }
   element(id: string): Element {
     const entity = this.entity(id);
     if (!isShown(this.model, entity)) {

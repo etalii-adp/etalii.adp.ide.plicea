@@ -88,6 +88,10 @@ export const agent: AgentForm<Doc> = {
     'A Rust solution is a Cargo.toml with a workspace: the folders of its crates (its members), the fields its crates share (version, edition), and the dependencies they take from it. Read it first; change it with add_member, remove_member, set_resolver, set_shared_field, set_shared_dependency and remove_shared_dependency. A crate of it is changed by the functions of the Rust project. The file stays as it is written but for what is changed.',
   read: source => source,
   write: doc => doc,
+  unread: doc => {
+    const { read, findings } = readCargoToml(doc);
+    return read ? undefined : findings[0]?.message;
+  },
   describe,
   functions: withMeta(functions, meta),
 };

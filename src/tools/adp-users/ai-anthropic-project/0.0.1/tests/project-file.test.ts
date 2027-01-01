@@ -138,3 +138,25 @@ test('a source in the file is a warning: each person reads with the source their
   assert.match(present(said, 'said'), /^source is not read: the source is chosen in the tool’s settings/);
   assert.equal(typeof said, 'string');
 });
+
+test('a name of any kind is written as a text, and read back as it was', () => {
+  for (const name of [
+    '2027',
+    '1.5',
+    '2027-01-01',
+    'true',
+    'No',
+    'null',
+    'Plan #3',
+    'say "hi" \\ there',
+    "it's",
+    '- a',
+    '$& x',
+    'Plain name',
+  ]) {
+    const chosen = withChosen(withChosen(NEW, { id: 'p1', name: 'Before' }), { id: '123', name });
+    assert.deepEqual(chosenOf(chosen), { id: '123', name });
+    assert.deepEqual(found(chosen), [], chosen);
+  }
+  assert.deepEqual(chosenOf("project: 'a''b' # why\nname: Plain # why\n"), { id: "a'b", name: 'Plain' });
+});

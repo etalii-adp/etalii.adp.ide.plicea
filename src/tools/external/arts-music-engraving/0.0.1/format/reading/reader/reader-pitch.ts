@@ -124,8 +124,7 @@ export abstract class NoteReader extends NoteDurations {
     const inside = new Cursor(kids(tree).slice(1, -1), cursor.file);
     const notes: Note[] = [];
     const marks: Mark[] = [];
-    while (!inside.done) {
-      const node = present(inside.peek(), 'inside.peek()');
+    for (const node of inside.rounds()) {
       if (isToken(node, 'WORD')) {
         const note = this.pitched(inside);
         if (note) {
