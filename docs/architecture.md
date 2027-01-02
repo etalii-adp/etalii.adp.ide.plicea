@@ -2,6 +2,8 @@
 
 Diagrams of Plicea as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](../README.md) and the pages of [docs/](./) say the same in prose and are where the rules are; [kinds.md](kinds.md) lists every tool type and [project-format.md](project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
 
+The same is a canvas of Plicea itself: `src/core/plicea-code.structure.adp` shows how the main types and functions link together, from a page to the files and git, with their members read from the source, the design patterns they follow, and a flowchart of one change. Open this repository as a project in Plicea and go to src > core > How the code links together. The Problems panel says when a type on it is no longer in its file.
+
 The diagrams are Mermaid, which GitHub draws. A diagram names folders and modules as they are under `src/core/`: the pages under `src/core/client/`, the storage under `src/core/storage/`, and what answers it under `src/core/service/`.
 
 - [Parts](#parts)

@@ -53,6 +53,13 @@ async function onDisk(clone, path, is, within = SAVED) {
     await new Promise(next => setTimeout(next, 25));
   }
 }
+/* From here on the pause after the last key never ends (PAUSE of ide/tools/code.ts), so that what is on disk was saved
+   because the person left the text. A limit shorter than the pause said so before, and a busy runner missed it. */
+const withoutPause = page =>
+  page.evaluate(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = (run, ms, ...given) => later(run, ms === 600 ? 2 ** 30 : ms, ...given);
+  });
 /* what git says changed, as the lines of git status */
 const status = clone => clone.git('status', '--porcelain', '--untracked-files=all').split('\n').filter(Boolean);
 /* the lines git diff takes away and adds, without what it says of the file */
@@ -151,9 +158,10 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
     await onDisk(clone, DOCUMENT, now => now === document + '\n  A line more.');
     equal(status(clone), [` M ${DOCUMENT}`], 'what git says changed after an edit of a document');
     /* what was typed is saved before another file shows, and is there when the document shows again */
+    await withoutPause(page);
     await page.keyboard.type(' And more.');
     await row(page, 'Onboarding guide').click();
-    await onDisk(clone, DOCUMENT, now => now.endsWith('A line more. And more.'), 400);
+    await onDisk(clone, DOCUMENT, now => now.endsWith('A line more. And more.'));
     await row(page, 'Architecture overview').click();
     await page.locator('#doc .code.editing', { hasText: 'A line more. And more.' }).waitFor();
     /* and the other file stays the one that shows: it was read before, so it is there at once, and the answer to the
@@ -173,7 +181,7 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
       }).observe(document.querySelector('#doc'), { childList: true, subtree: true, characterData: true });
     });
     await row(page, 'Onboarding guide').click();
-    await onDisk(clone, DOCUMENT, now => now.endsWith('And more. The end.'), 400);
+    await onDisk(clone, DOCUMENT, now => now.endsWith('And more. The end.'));
     await page.waitForTimeout(300);
     equal(await page.evaluate(() => window.drawnOver), [], 'the tabs a text that was saved later was drawn over');
     await asText(page);
@@ -361,6 +369,7 @@ await test('what is typed while the text before it is being saved is saved befor
     holdBack();
     await page.keyboard.type(', quality');
     await onDisk(clone, SQL, now => now.includes(', quality'));
+    await withoutPause(page);
     await page.keyboard.type(', source');
     await row(page, 'mapping.yaml').click();
     await page.locator('#doc textarea.typed').waitFor({ state: 'detached' });
@@ -368,7 +377,7 @@ await test('what is typed while the text before it is being saved is saved befor
     first[1] += ', quality';
     equal(await text(clone, SQL), first.join('\n'), 'the file while its save is not answered');
     letThrough();
-    await onDisk(clone, SQL, now => now.includes(', quality, source'), 400);
+    await onDisk(clone, SQL, now => now.includes(', quality, source'));
   } finally {
     await program.stop();
   }
