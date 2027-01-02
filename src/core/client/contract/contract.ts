@@ -22,6 +22,7 @@ import type {
   ItemChecked,
   KindInfo,
   KindName,
+  Offer,
   Point,
   ToolName,
   ToolProblem,
@@ -253,6 +254,7 @@ export interface HostToolbox {
     locked?: string,
     ways?: Ways,
     search?: string,
+    over?: Offer['over'],
   ) => void;
 }
 /* ide-links, linking items of several documents (Link, and Edit › Link › Find Potential Duplicates): the entry

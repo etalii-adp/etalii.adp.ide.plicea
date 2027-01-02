@@ -83,6 +83,7 @@ export const offerFor = (
   locked = lockedBy(item),
   ways?: Ways,
   search?: string,
+  over?: Offer['over'],
 ): Offer => ({
   icon: item.pseudo
     ? item.entries
@@ -98,6 +99,7 @@ export const offerFor = (
   locked: [...groups, ...(ways?.groups ?? [])].some(group => group.entries.length) ? locked : '',
   ways,
   search,
+  over,
 });
 /* says what the tool of an item offers: it shows as the word of that tool */
 export const toolOffers = (
@@ -108,9 +110,10 @@ export const toolOffers = (
   locked?: string,
   ways?: Ways,
   search?: string,
+  over?: Offer['over'],
 ): void => {
   const tool = present(page().kinds.of[item.kind], 'page().kinds.of[item.kind]').tool;
-  offers(offerFor(item, tool ? page().kinds.word(tool) : '', onto, groups, add, locked, ways, search));
+  offers(offerFor(item, tool ? page().kinds.word(tool) : '', onto, groups, add, locked, ways, search, over));
 };
 /* the kinds of item a level takes, as entries */
 export const kindEntries = (kinds: readonly KindName[]): ToolboxEntry[] =>
@@ -183,6 +186,7 @@ function press(event: PointerEvent, id: string): void {
       }
     }
     doc.classList.toggle('tx-over', over(event));
+    current.over?.(over(event) ? { entry: id, at: { x: event.clientX, y: event.clientY } } : null);
   };
   const end = (): void => {
     stop();
@@ -190,6 +194,7 @@ function press(event: PointerEvent, id: string): void {
     drop(ghost);
     ghost = null;
     doc.classList.remove('tx-over');
+    current.over?.(null);
     if (dragged) {
       dragged = null;
       renderToolbox();
@@ -207,7 +212,8 @@ function press(event: PointerEvent, id: string): void {
     show(event);
   };
   const up = (event: PointerEvent): void => {
-    const dropped = !!ghost && over(event) && offer === current;
+    /* what is open may have been drawn again meanwhile, as when somebody else changed it: it offers the same then */
+    const dropped = !!ghost && over(event) && offer?.name === current.name && offer.what === current.what;
     const clicked = !ghost;
     end();
     if (dropped) {

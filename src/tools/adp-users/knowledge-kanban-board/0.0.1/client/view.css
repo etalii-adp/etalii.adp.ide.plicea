@@ -1,0 +1,520 @@
+/* What a Kanban board draws inside the document area. A part has the color it was given in --c, and whoever else has it
+   selected theirs in --av. */
+.kb-body {
+  position: relative;
+  display: flex;
+  min-height: 0;
+}
+.kb-room {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kb-board {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: calc(var(--n) * 172px + 14px);
+  min-height: 100%;
+  padding: 0 12px 12px;
+}
+.kb-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 340px));
+  gap: 10px;
+}
+
+/* the heads of the columns, which stay in view */
+.kb-heads {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  padding: 10px 0 6px;
+  background: var(--editor);
+}
+.kb-at {
+  position: relative;
+  min-width: 0;
+}
+.kb-head,
+.kb-lane {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 4px 0 8px;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+.kb-head:hover,
+.kb-lane:not(.none):hover {
+  background: var(--hover);
+}
+.kb-head.on,
+.kb-lane.on,
+.kb-card.on {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.kb-head.theirs,
+.kb-lane.theirs,
+.kb-card.theirs {
+  outline: 2px solid var(--av);
+  outline-offset: -1px;
+}
+.kb-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.kb-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kb-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.kb-count.over {
+  color: var(--red);
+  font-weight: 600;
+}
+.kb-head .ib {
+  opacity: 0.6;
+}
+.kb-head:hover .ib,
+.kb-head .ib:focus-visible {
+  opacity: 1;
+}
+.kb-head .kb-edit,
+.kb-lane .kb-edit {
+  flex: 1;
+  min-width: 0;
+  max-width: 260px;
+  height: 24px;
+}
+
+/* a swimlane, and the places in it */
+.kb-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+.kb-row:last-child {
+  flex: 1;
+}
+.kb-row.shut {
+  flex: none;
+}
+.kb-lane {
+  position: sticky;
+  left: 12px;
+  width: fit-content;
+  max-width: 320px;
+  padding: 0 8px 0 2px;
+}
+.kb-lane.none {
+  cursor: default;
+}
+.kb-lane .kb-name {
+  color: color-mix(in srgb, var(--c, var(--muted)) 75%, var(--fg));
+}
+.kb-lane.none .kb-name {
+  color: var(--muted);
+  font-weight: normal;
+}
+.kb-lane .ib .i {
+  transition: transform 0.12s;
+}
+.kb-lane .ib .kb-open {
+  transform: rotate(90deg);
+}
+.kb-cells {
+  flex: 1;
+}
+.kb-cell {
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 7px 7px 20px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fg) 3.5%, transparent);
+}
+.kb-slot {
+  position: relative;
+}
+
+/* where what is dragged comes: the place it is in, and a line there */
+.kb-cell.here {
+  outline: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.kb-drop,
+.kb-at.before::before,
+.kb-at.after::after,
+.kb-row.before::before,
+.kb-row.after::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.kb-drop {
+  top: -5px;
+  right: 0;
+  left: 0;
+  height: 3px;
+}
+.kb-drop::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.kb-slot.last .kb-drop {
+  top: 1px;
+}
+.kb-at.before::before,
+.kb-at.after::after {
+  top: 0;
+  width: 3px;
+  height: 100vh;
+}
+.kb-at.before::before {
+  left: -7px;
+}
+.kb-at.after::after {
+  right: -7px;
+}
+.kb-row.before::before,
+.kb-row.after::after {
+  right: 0;
+  left: 0;
+  height: 3px;
+}
+.kb-row.before::before {
+  top: -5px;
+}
+.kb-row.after::after {
+  bottom: 2px;
+}
+
+/* an item */
+.kb-card {
+  position: relative;
+  box-sizing: border-box;
+  margin-bottom: 7px;
+  padding: 8px 10px;
+  border: 1px solid var(--popb);
+  border-radius: 7px;
+  background: var(--pop);
+  cursor: grab;
+  touch-action: none;
+}
+.kb-card:hover {
+  border-color: color-mix(in srgb, var(--fg) 35%, var(--popb));
+}
+.kb-card.colored {
+  border-left: 3px solid var(--c);
+  padding-left: 8px;
+}
+.kb-card.wrong {
+  border-color: var(--yellow);
+}
+.kb-card.dragged,
+.kb-head.dragged,
+.kb-lane.dragged {
+  opacity: 0.35;
+}
+.kb-title {
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.kb-card .kb-edit {
+  width: 100%;
+}
+.kb-text {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.kb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+}
+.kb-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.kb-tag {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kb-tag:hover,
+.kb-tag.on {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--fg);
+}
+.kb-who {
+  display: inline-flex;
+  border-radius: 50%;
+}
+.kb-who:hover,
+.kb-who.on {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.kb-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 30%, var(--pop));
+  color: var(--fg);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* what is dragged, at the pointer */
+.kb-flying {
+  position: fixed;
+  z-index: 60;
+  opacity: 0.95;
+  pointer-events: none;
+  rotate: 1.5deg;
+}
+.kb-flying > * {
+  box-shadow: var(--shadow);
+}
+.kb-head.flies,
+.kb-lane.flies {
+  background: var(--pop);
+  font-weight: 600;
+}
+.kb-lane.flies {
+  position: static;
+  padding: 0 12px;
+}
+.kb-many {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  min-width: 20px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* the tags and the people under the field that searches */
+.kb-find .find {
+  width: 230px;
+}
+.kb-marks {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1px solid var(--popb);
+  border-radius: 8px;
+  background: var(--pop);
+  box-shadow: var(--shadow);
+  overflow-y: auto;
+  max-height: min(400px, 60vh);
+  color: var(--fg);
+}
+.kb-mark-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.kb-mark-row:hover,
+.kb-mark-row[aria-selected='true'] {
+  background: var(--sel);
+}
+.kb-mark-row small {
+  color: var(--muted);
+}
+
+/* the item that is opened */
+.kb-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-width: 70%;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+}
+.kb-panel > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 6px 0 12px;
+}
+.kb-panel > .hint {
+  margin: 0 auto;
+}
+.kb-opened {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 2px 12px 12px;
+  overflow: auto;
+}
+.kb-opened .kb-heading {
+  flex: none;
+  width: 100%;
+  height: auto;
+  padding: 4px 6px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  resize: none;
+  field-sizing: content;
+}
+.kb-opened .kb-heading:hover,
+.kb-opened .kb-heading:focus {
+  border-color: var(--ctl);
+}
+.kb-fields {
+  display: grid;
+  flex: none;
+  gap: 5px;
+  padding: 0 6px;
+}
+.kb-field {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  align-items: center;
+}
+.kb-field > span {
+  color: var(--muted);
+}
+.kb-field .in {
+  width: 100%;
+  min-width: 0;
+}
+.kb-reading {
+  flex: 1 0 auto;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+.kb-reading.open {
+  cursor: text;
+}
+.kb-reading.open:hover,
+.kb-reading.open:focus-visible {
+  border-color: var(--line);
+}
+.kb-reading .mdv > :first-child {
+  margin-top: 0;
+}
+.kb-reading .mdv ul,
+.kb-reading .mdv ol {
+  padding-left: 20px;
+}
+.kb-reading .mdv .mdv-check {
+  position: relative;
+  list-style: none;
+}
+.kb-reading .mdv .mdv-check > input {
+  position: absolute;
+  top: 3px;
+  left: -19px;
+  margin: 0;
+}
+.kb-none {
+  margin: 0;
+  color: var(--dim);
+}
+.kb-opened .kb-writing {
+  flex: 1 0 160px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: none;
+}
+.kb-panel.closed {
+  width: 30px;
+}
+.kb-panel.closed button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding-top: 9px;
+  color: var(--muted);
+}
+.kb-panel.closed button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.kb-panel.closed span {
+  writing-mode: vertical-rl;
+}
+.kb-panel.closed .i {
+  margin: 0;
+}

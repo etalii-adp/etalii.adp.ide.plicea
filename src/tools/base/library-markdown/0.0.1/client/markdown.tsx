@@ -10,13 +10,15 @@ import { nth } from '../../../../../core/platform/present';
    With breaks, a line break inside a paragraph is drawn as one, as a conversation reads, rather than as a space. A
    formula of a tree read with math is drawn by formula, which the tool that shows it hands (a notebook draws it with
    the tool of its math), and else as the LaTeX it is written in. A picture is drawn by picture where it is handed, which
-   says what address it shows (a notebook's attachment), and else as its words. */
+   says what address it shows (a notebook's attachment), and else as its words. A checkbox can be ticked where tick is
+   handed, which is told where in the text the item it is of starts, and only shows otherwise. */
 export function Markdown(props: {
   tree: Root;
   follow: (address: string) => void;
   breaks?: boolean;
   formula?: (latex: string, display: boolean) => ComponentChildren;
   picture?: (address: string, alt: string) => ComponentChildren;
+  tick?: ((at: number, on: boolean) => void) | undefined;
 }): VNode {
   const ids = headingsOf(props.tree).map(one => one.id);
   let heading = 0;
@@ -89,7 +91,12 @@ export function Markdown(props: {
         return (
           <li key={key} class={node.checked === null || node.checked === undefined ? undefined : 'mdv-check'}>
             {node.checked === null || node.checked === undefined ? null : (
-              <input type="checkbox" checked={node.checked} disabled />
+              <input
+                type="checkbox"
+                checked={node.checked}
+                disabled={!props.tick}
+                onChange={event => props.tick?.(node.position?.start.offset ?? 0, event.currentTarget.checked)}
+              />
             )}
             {body}
           </li>

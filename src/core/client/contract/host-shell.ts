@@ -1,5 +1,5 @@
 /* What the page gives a tool: its shell, its links, its program and its debugger. */
-import type { DeepReadonly, DocMode, Falsy, Item, PropGroup, PropSheet, ToolboxGroup, View } from './types';
+import type { DeepReadonly, DocMode, Falsy, HeldEntry, Item, PropGroup, PropSheet, ToolboxGroup, View } from './types';
 import type {
   Adding,
   Change,
@@ -51,6 +51,8 @@ export interface Shown<T> {
   /* the way to work that is chosen, where the tool offers ways (Select, Relation), and how another is chosen */
   way?: string;
   choose?: (way: string) => void;
+  /* the entry of the Toolbox that is held over the tool, where the tool shows where it would go (shadows) */
+  over?: HeldEntry | null;
 }
 /* what the sheet of an element is made with: the item, the item a link names, how the document is changed, and
    whether nothing can be */
@@ -117,6 +119,9 @@ export interface HostShell {
     offers?: readonly ToolboxGroup[] | ((item: Item) => readonly ToolboxGroup[]);
     search?: string;
     add?: (doc: T, adding: Adding) => string;
+    /* it shows where an entry of the Toolbox that is dragged over it would go: it is drawn again with Shown.over for
+       every move of it */
+    shadows?: boolean;
     /* the ways to work it offers (Select, Relation), and that several of its elements can be selected at once: what
        Select All selects, and how Delete takes what is selected away */
     ways?: readonly ToolboxGroup[];
