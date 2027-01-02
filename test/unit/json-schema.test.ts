@@ -160,7 +160,11 @@ test('it holds a value to each keyword of JSON Schema it knows as Ajv does', () 
 });
 
 test('it knows every keyword the settings schemas of the tools use', () => {
-  const text = readFileSync('src/core/service/workspace/checks/json-schema.ts', 'utf8');
+  /* the code without its comments, which name keywords too */
+  const text = ['json-schema.ts', 'json-schema-keywords.ts']
+    .map(name => readFileSync(`src/core/service/workspace/checks/${name}`, 'utf8').replace(/\/\*.*?\*\//gs, ''))
+    .join('\n');
+  const words = new Set(text.match(/[$\w]+/g));
   const SAYS = ['$id', '$schema', '$defs', '$comment', 'title', 'description', 'examples', 'default', 'deprecated'];
   /* what holds schemas by names of its own, and what holds values that are none */
   const named = ['properties', 'patternProperties', '$defs', 'dependentSchemas'];
@@ -182,11 +186,36 @@ test('it knows every keyword the settings schemas of the tools use', () => {
   };
   walk(schemas);
   assert.deepEqual(
-    [...used].filter(
-      key =>
-        !SAYS.includes(key) &&
-        ![`schema.${key}`, `'${key}'`, `  ${key}: {`, `{ ${key} } = schema`].some(one => text.includes(one)),
-    ),
+    [...used].filter(key => !SAYS.includes(key) && !words.has(key)),
     [],
   );
+});
+
+test('a schema is read once, however many items of a list are held to it', () => {
+  let read = 0;
+  const item = {
+    get type() {
+      read++;
+      return 'object';
+    },
+    properties: { name: { type: 'string' } },
+  };
+  const made = new Schemas();
+  made.add('https://example.test/list', { type: 'array', items: { $ref: '#/$defs/item' }, $defs: { item } });
+  const names = Array.from({ length: 1000 }, (_, at) => ({ name: at === 700 ? 7 : 'a' }));
+  assert.deepEqual(
+    made.errors('https://example.test/list', names).map(({ at, keyword }) => [at, keyword]),
+    [['/700/name', 'type']],
+  );
+  assert.ok(read < 5, `the schema of the items was read ${read} times`);
+});
+
+test('an .adp of ten thousand items that are all wrong says so soon', () => {
+  const children = Array.from({ length: 10_000 }, () => ({ file: 3 }));
+  const kind = 'adp/structure-group@0.0.1';
+  const started = performance.now();
+  const found = settingsFindings(kind, { name: 'Large', kind, children });
+  /* each finding was held against each other one, which took eleven seconds */
+  assert.ok(performance.now() - started < 3000, `it took ${Math.round(performance.now() - started)} ms`);
+  assert.equal(found.length, 21);
 });

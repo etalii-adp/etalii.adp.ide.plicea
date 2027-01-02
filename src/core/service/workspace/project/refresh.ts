@@ -201,12 +201,18 @@ export class Refresh {
       this.differences.stale.push(node);
     }
   }
-  /* checks the file of an element where it is another than it was */
-  private async check(node: Node): Promise<void> {
+  /* Checks the file of an element where it is another than it was, or also where it is as it was (again). One that is
+     found to be another is told to whoever has it open here, whatever it was looked at for: it may have changed a moment
+     ago, and when that is named it is no longer another than it was last seen. */
+  private async check(node: Node, again = false): Promise<void> {
     const seen = node.seen;
-    await this.project.checks.check(node);
-    if (node.seen !== seen) {
-      this.looked.add(node);
+    await this.project.checks.check(node, undefined, again);
+    if (node.seen === seen) {
+      return;
+    }
+    this.looked.add(node);
+    if (seen !== undefined) {
+      this.stale(node);
     }
   }
   /* the files that changed: an element's own, whose text may be another, or one beside the elements. gone is where an
@@ -233,7 +239,7 @@ export class Refresh {
        under another name or in another level; one that is as it was when it was last looked at holds the text it
        held */
     if ((!this.fresh.has(node) || this.project.known.has(node.id)) && (seen === undefined || node.seen !== seen)) {
-      this.differences.stale.push(node);
+      this.stale(node);
     }
   }
   private async lookBeside(path: string): Promise<void> {
@@ -271,7 +277,7 @@ export class Refresh {
         /* it is gone, or at another path */
         checks.follows.forget(path);
       } else if (!this.looked.has(node)) {
-        await checks.check(node, undefined, true);
+        await this.check(node, true);
       }
     }
   }
@@ -305,25 +311,18 @@ export class Refresh {
     }
     for (const child of level.held.children) {
       if (!child.found.folder && !this.fresh.has(child)) {
-        await this.lookAgain(child);
+        await this.check(child);
       }
     }
     /* and so is the document of one that wraps the folder */
     if (this.project.checks.writtenIn(level) !== undefined) {
-      await this.lookAgain(level);
+      await this.check(level);
     }
     const beside = await this.project.beside(level);
     if (level.held.beside !== undefined && level.held.beside !== beside) {
       this.differences.files = true;
     }
     level.held.beside = beside;
-  }
-  private async lookAgain(node: Node): Promise<void> {
-    const seen = node.seen;
-    await this.check(node);
-    if (seen !== undefined && node.seen !== seen) {
-      this.stale(node);
-    }
   }
   /* a file whose entry has other keys now, as another version of NVG, or whose tool's settings are other ones, is
      checked again, though its text is not another */

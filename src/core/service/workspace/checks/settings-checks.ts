@@ -7,7 +7,8 @@
    versions of tools of its own). */
 import { allTools, once } from '../../../loader/set';
 import { ignored } from '../../../log';
-import { type SchemaError, Schemas } from './json-schema';
+import { Schemas } from './json-schema';
+import type { SchemaError } from './json-schema-keywords';
 
 /* the type of a kind without its version, as adp/knowledge-timeline */
 const toolOf = (kind: string): string => kind.replace(/@.*/, '');
@@ -79,19 +80,29 @@ function said(error: SchemaError): string {
               : error.message;
   return `${where || 'it'} ${what}`;
 }
+/* the keywords that say a value fits none of the forms a schema allows it */
+const FORMS: ReadonlySet<string> = new Set(['anyOf', 'oneOf']);
 /* the errors of a schema that say the same as one deeper in it: a branch of anyOf or oneOf that did not match */
 /* What a value that fits none of the forms a schema allows it says: that, once, where it is (its anyOf or oneOf), and
    not what each form it does not fit would want of it, which says many things and most of them wrongly; so what is
    found at or under the place of such a value is left out for it. An if or an allOf says only that what is under it
    failed, which is told by itself. */
 function told(errors: readonly SchemaError[]): SchemaError[] {
-  const forms = errors.filter(error => error.keyword === 'anyOf' || error.keyword === 'oneOf').map(error => error.at);
-  const under = (error: SchemaError): boolean =>
-    forms.some(place => error.at === place || error.at.startsWith(place + '/'));
-  return errors.filter(error =>
-    error.keyword === 'anyOf' || error.keyword === 'oneOf'
-      ? !forms.some(place => place !== error.at && error.at.startsWith(place + '/'))
-      : error.keyword !== 'if' && error.keyword !== 'allOf' && !under(error),
+  const forms = new Set(errors.filter(({ keyword }) => FORMS.has(keyword)).map(({ at }) => at));
+  /* whether such a value is above a place */
+  const above = (at: string): boolean => {
+    for (let end = at.lastIndexOf('/'); end >= 0; end = at.lastIndexOf('/', end - 1)) {
+      if (forms.has(at.slice(0, end))) {
+        return true;
+      }
+      if (!end) {
+        break;
+      }
+    }
+    return false;
+  };
+  return errors.filter(({ keyword, at }) =>
+    FORMS.has(keyword) ? !above(at) : keyword !== 'if' && keyword !== 'allOf' && !forms.has(at) && !above(at),
   );
 }
 

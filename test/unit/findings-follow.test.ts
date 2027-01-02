@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fromBinary } from '@bufbuild/protobuf';
+import { ContentChangesSchema } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { Status } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
@@ -72,6 +74,11 @@ async function linked(watcher: Watcher) {
     at: (path: string) => join(folder, path),
     are,
     changed: (...paths: string[]) => workspace.opened.changed(projectId, paths),
+    /* the files whoever has them open was told are others, until now */
+    told: () =>
+      page.events
+        .filter(one => one.store === 'Content')
+        .flatMap(one => fromBinary(ContentChangesSchema, one.changes).stale),
     validate: () => page.wire.call(Status.method.validate, { projectId }),
   };
 }
@@ -128,4 +135,15 @@ test('in a folder the system cannot watch, every file is followed, in a level th
   await are(['docs/c.md: none.md'], 'a file of a level nobody holds open');
   await rename(at('pics'), at('pix'));
   await are(['docs/c.md: none.md', 'readme.md: pics/a.txt'], 'a plain folder renamed');
+});
+
+test('a file that changed a moment before it is checked for another one is told to whoever has it open', async () => {
+  const { at, changed, told } = await linked(SILENT);
+  /* both change, as with a checkout, and the system names the one the readme links first */
+  await writeFile(at('docs/b.md'), '# B, another\n');
+  await writeFile(at('readme.md'), '[a](pics/a.txt) [b](docs/b.md), and more\n');
+  await changed('docs/b.md');
+  await changed('readme.md');
+  await wait(200);
+  assert.deepEqual(told().sort(), ['bbbb0000', 'read0000']);
 });

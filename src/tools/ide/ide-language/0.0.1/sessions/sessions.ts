@@ -255,6 +255,7 @@ export function marked(session: Session, uri: string, diagnostics: readonly Diag
   }
   const found = once(diagnostics);
   const marks = found.map(markOf);
+  const same = JSON.stringify(marks) === JSON.stringify(session.marks.get(file) ?? []);
   if (marks.length) {
     session.marks.set(file, marks);
     session.raw.set(file, found);
@@ -266,6 +267,10 @@ export function marked(session: Session, uri: string, diagnostics: readonly Diag
     follow(session, file);
   }
   session.host.found?.(session.said.name, { [file]: marks.map(foundOf) });
-  tellState(session, file);
-  session.looks.get(file)?.();
+  /* of a file no page shows, that is only looked at, the pages hear where something else was found in it */
+  const asked = session.looks.get(file);
+  if (!asked || !same) {
+    tellState(session, file);
+  }
+  asked?.();
 }
