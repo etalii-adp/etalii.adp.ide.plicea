@@ -44,7 +44,7 @@ function placed(doc: KanbanDocument, ids: readonly string[], target: Target): vo
 /** What is done on a board as it is drawn. */
 export function gesturesOf(shown: BoardShown, state: BoardState): BoardGestures {
   const { host, locked, change, pick } = shown;
-  const { doc, plane, selecting, run, rename, renaming, renamingNow, live, setDrag, panel, at } = state;
+  const { doc, plane, selecting, run, rename, renaming, renamingNow, live, setDrag, giveUp, panel, at } = state;
   const focused = (): void => {
     plane.current?.focus({ preventScroll: true });
   };
@@ -85,7 +85,7 @@ export function gesturesOf(shown: BoardShown, state: BoardState): BoardGestures 
     const ids = dragged(id, sort);
     const room = plane.current;
     let target: Target | undefined;
-    dragOver(
+    giveUp.current = dragOver(
       event,
       room,
       {
@@ -189,7 +189,7 @@ export function gesturesOf(shown: BoardShown, state: BoardState): BoardGestures 
     }
     return true;
   };
-  const keys = canvasKeys({
+  const canvas = canvasKeys({
     selecting,
     actions: id => partMenu(shown, state, id),
     renaming,
@@ -205,5 +205,10 @@ export function gesturesOf(shown: BoardShown, state: BoardState): BoardGestures 
       return true;
     },
   });
+  /* Escape gives up a drag before it is anything else */
+  const keys: KeyScope = {
+    ...canvas,
+    keys: event => (event.key === 'Escape' && !!giveUp.current?.()) || !!canvas.keys?.(event),
+  };
   return { keys, typed, press, ground, twice, menu };
 }

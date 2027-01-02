@@ -177,6 +177,18 @@ await test('a card is dragged to another column and swimlane, several go togethe
   await namesAre(to, '.kb-title', '', 'the place once it is undone');
   await redo(host);
   await namesAre(to, '.kb-title', 'Buy the paint', 'the place once it is done again');
+  /* Escape gives a drag up: the card stays, and nothing is dropped once the pointer is let go */
+  await drag(
+    host,
+    await middle(card(host, 'Buy the paint'), 0.2),
+    await middle(await cell(host, 'Done', 'Roof')),
+    async () => {
+      await host.locator('.kb-flying').waitFor();
+      await host.keyboard.press('Escape');
+      await host.locator('.kb-flying').waitFor({ state: 'detached' });
+    },
+  );
+  await namesAre(to, '.kb-title', 'Buy the paint', 'the place after a drag that was given up');
   await card(host, 'Drag me to Done').click({ position: { x: 20, y: 12 } });
   await card(host, 'Write down').click({ position: { x: 20, y: 12 }, modifiers: ['Shift'] });
   await countIs(host, '.kb-card.on', 2, 'selected items');

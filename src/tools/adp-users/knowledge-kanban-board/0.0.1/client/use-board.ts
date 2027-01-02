@@ -12,11 +12,13 @@ import {
   useDiagram,
   useSidePanel,
 } from '../../../../../core/client/portal/tool/kit';
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { KanbanDocument } from '../document';
 import { type Board, type Item, type Row, type Sort, itemsAt, laneOf, rowsOf, sortOf } from '../format/board';
 import { type Finding, findingsOf } from '../format/findings';
 import { type Mark, marksOf, matches } from '../format/search';
+import type { GiveUp } from './handling/dragging';
 import { type Target, targetAt } from './handling/targets';
 import { type Folded, NO_LANE, useFolded } from './looks';
 import { isSort } from './offers';
@@ -46,6 +48,8 @@ export interface BoardState extends Diagram<KanbanDocument, Finding> {
   readonly panel: SidePanel;
   readonly drag: Drag | null;
   readonly setDrag: (drag: Drag | null) => void;
+  /* how to give up the drag that was begun last */
+  readonly giveUp: RefObject<GiveUp | null>;
   /* where what is dragged, here or from the Toolbox, would go */
   readonly target: Target | undefined;
   /* the color of whoever else has a part selected */
@@ -57,6 +61,7 @@ export function useBoard(shown: BoardShown): BoardState {
   const { host, item, over, searched } = shown;
   const [words, search] = useState('');
   const [drag, setDrag] = useState<Drag | null>(null);
+  const giveUp = useRef<GiveUp | null>(null);
   const folded = useFolded(host, item.id);
   const panel = useSidePanel(host, 'knowledge-kanban-board/item', { least: 260, most: 760, first: 360, folded: true });
   const diagram = useDiagram<KanbanDocument, Finding>(shown, {
@@ -86,6 +91,7 @@ export function useBoard(shown: BoardShown): BoardState {
     panel,
     drag,
     setDrag,
+    giveUp,
     target: drag?.target ?? held,
     theirs: new Map(
       (shared?.others ?? []).flatMap(who => who.selection.map(id => [id, `var(--${who.color})`] as const)),

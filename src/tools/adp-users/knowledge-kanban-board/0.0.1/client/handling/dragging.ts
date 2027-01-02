@@ -20,8 +20,16 @@ export interface Dragged {
   readonly up: (moved: boolean) => void;
   readonly cancel: () => void;
 }
-/** Follows a press until it is let go, once it is a drag; where it may not be dragged it stays a click. */
-export function dragOver(event: PointerEvent, room: HTMLElement, { move, up, cancel }: Dragged, locked: boolean): void {
+/** Gives up a drag that is going on, and says whether one was: what Escape does (gestures.ts). */
+export type GiveUp = () => boolean;
+/** Follows a press until it is let go, once it is a drag; where it may not be dragged it stays a click. Answers how to
+    give it up. */
+export function dragOver(
+  event: PointerEvent,
+  room: HTMLElement,
+  { move, up, cancel }: Dragged,
+  locked: boolean,
+): GiveUp {
   let last: { by: Point; at: Point } | null = null;
   let frame = 0;
   const tell = (): void => {
@@ -44,15 +52,7 @@ export function dragOver(event: PointerEvent, room: HTMLElement, { move, up, can
   };
   const end = (): void => {
     cancelAnimationFrame(frame);
-    removeEventListener('keydown', key, true);
-  };
-  const key = (pressed: KeyboardEvent): void => {
-    if (pressed.key === 'Escape' && last) {
-      pressed.stopPropagation();
-      stop();
-      end();
-      cancel();
-    }
+    last = null;
   };
   const stop = follow(event, room, {
     move: (dx, dy, now) => {
@@ -66,13 +66,22 @@ export function dragOver(event: PointerEvent, room: HTMLElement, { move, up, can
       tell();
     },
     up: () => {
+      const moved = !!last;
       end();
-      up(!!last);
+      up(moved);
     },
     cancel: () => {
       end();
       cancel();
     },
   });
-  addEventListener('keydown', key, true);
+  return () => {
+    if (!last) {
+      return false;
+    }
+    stop();
+    end();
+    cancel();
+    return true;
+  };
 }
