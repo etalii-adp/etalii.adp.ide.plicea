@@ -279,7 +279,7 @@ ipcMain.on('plicea:update-every', (event, minutes) => {
   }
   updates.every(each);
 });
-/* Open In of the File System view (src/core/client/portal/ide/app/app.ts, openIn): a file or folder of a project on this
+/* Open In of the Explorer (src/core/client/portal/ide/app/app.ts, openIn): a file or folder of a project on this
    computer, by its whole path, shown selected in the file manager, as an IDE's Open In > Explorer does, or opened with
    the program the computer opens it with. Each answers why it was not done, in words, or nothing. */
 function onDisk(event, path) {

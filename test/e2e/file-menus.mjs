@@ -151,6 +151,16 @@ await test('a browser offers no Open In', async page => {
 await test(
   'the desktop app opens a file or a folder in the file manager or with its program, and says in the Problems what it could not',
   async page => {
+    /* an item of the Logical Structure view has it too, and a level does (Peter, 2027-01-02) */
+    for (const one of ['Ingestion', 'Meter readings to Bronze']) {
+      await row(page, one).first().click({ button: 'right' });
+      await menuItem(page, 'Open In').click();
+      await subItem(page, 'Open In', 'Explorer').click();
+    }
+    const logical = await page.evaluate(() => window.asked.splice(0));
+    assert(logical.length === 2, `in the Logical Structure view the app was asked ${JSON.stringify(logical)}`);
+    assert(logical[0][1].endsWith('/ingestion'), `then ${logical[0]}`);
+    assert(/\/pipelines\/[^/]+$/.test(logical[1][1]), `then ${logical[1]}`);
     await fileSystem(page);
     await row(page, 'sources').click({ button: 'right' });
     const labels = await subLabels(page, 'Open In');

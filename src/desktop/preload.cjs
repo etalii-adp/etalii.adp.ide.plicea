@@ -22,7 +22,7 @@ contextBridge.exposeInMainWorld('pliceaApp', {
   },
   /* how often to look for one, in minutes, from the Settings */
   updateEvery: minutes => ipcRenderer.send('plicea:update-every', Number(minutes)),
-  /* Open In of the File System view: a file or folder of a project shown in the computer's file manager, or opened
+  /* Open In of the Explorer: a file or folder of a project shown in the computer's file manager, or opened
      with the program the computer opens it with; each answers why it was not, or nothing */
   reveal: path => ipcRenderer.invoke('plicea:reveal', String(path)),
   openPath: path => ipcRenderer.invoke('plicea:open-path', String(path)),
