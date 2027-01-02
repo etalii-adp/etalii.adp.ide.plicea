@@ -1,6 +1,6 @@
 /* What the surface of a canvas does: its size, its scrolling and its zoom. */
 import { type ComponentChildren, Fragment, type RefObject, h, render } from 'preact';
-import { type Dispatch, type StateUpdater, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { type Dispatch, type StateUpdater, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   OVER,
   ZOOM,
@@ -16,6 +16,9 @@ import {
   zoomAt,
   zoomsAt,
 } from '../surface';
+
+/* how long zooming onto a part of a diagram takes, in milliseconds */
+const GLIDE = 320;
 
 /* what Surface is drawn with (useSurface) */
 export interface DrawnSurface {
@@ -100,6 +103,70 @@ export function useSurface({
     zoomsAt(of, Math.min(ZOOM.most, Math.max(ZOOM.least, Math.floor(level * 100) / 100)));
     redraw(count => count + 1);
   };
+  /* A double click on a part of the diagram that says so (data-zoom-onto, as a wheel of a large diagram does) zooms
+     onto that part: it glides to the middle of the room while the zoom glides to where the part fills most of it, each
+     step drawn as a zoom around the point the part has reached. A double click on something in it that is pressed
+     itself (a name, a button, a field) is that thing's own. */
+  useEffect(() => {
+    const surface = room.current;
+    if (!surface) {
+      return undefined;
+    }
+    let frame = 0;
+    const onto = (event: MouseEvent): void => {
+      /* the surface takes the presses on it for itself (a frame, a move), so a double click that follows is told of
+         the surface, or of what it drew over the diagram meanwhile: what it was on is the first thing under the
+         pointer that is a part to zoom onto or something that is pressed itself */
+      const PRESSED = '[data-el], button, input, textarea';
+      const under = [event.target, ...document.elementsFromPoint(event.clientX, event.clientY)].find(
+        (one): one is Element =>
+          one instanceof Element &&
+          one !== surface &&
+          surface.contains(one) &&
+          !!one.closest(`[data-zoom-onto], ${PRESSED}`),
+      );
+      const part = under?.closest('[data-zoom-onto]');
+      const plane = surface.querySelector('.dg');
+      if (!part || !plane || under?.closest(PRESSED)) {
+        return;
+      }
+      cancelAnimationFrame(frame);
+      const from = Number(surface.dataset.zoom) || 1;
+      const [box, on, at] = [
+        surface.getBoundingClientRect(),
+        plane.getBoundingClientRect(),
+        part.getBoundingClientRect(),
+      ];
+      const level = Math.min(
+        ZOOM.most,
+        Math.max(
+          ZOOM.least,
+          from * Math.min((surface.clientWidth * 0.9) / at.width, (surface.clientHeight * 0.9) / at.height),
+        ),
+      );
+      const start = { x: at.left + at.width / 2, y: at.top + at.height / 2 };
+      const end = { x: box.left + surface.clientWidth / 2, y: box.top + surface.clientHeight / 2 };
+      const [onX, onY] = [(start.x - on.left) / from, (start.y - on.top) / from];
+      const lasts = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : GLIDE;
+      const began = performance.now();
+      const step = (now: number): void => {
+        const done = lasts ? Math.min(1, Math.max(0, now - began) / lasts) : 1;
+        const eased = 1 - (1 - done) ** 3;
+        next.current = { x: start.x + (end.x - start.x) * eased, y: start.y + (end.y - start.y) * eased, onX, onY };
+        zoomsAt(of, from * (level / from) ** eased);
+        redraw(count => count + 1);
+        if (done < 1) {
+          frame = requestAnimationFrame(step);
+        }
+      };
+      frame = requestAnimationFrame(step);
+    };
+    surface.addEventListener('dblclick', onto);
+    return () => {
+      cancelAnimationFrame(frame);
+      surface.removeEventListener('dblclick', onto);
+    };
+  }, [of]);
   useLayoutEffect(() => {
     const surface = room.current;
     if (!surface) {

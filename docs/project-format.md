@@ -955,6 +955,7 @@ flows: []
 | Calendar | `<name>.xcl` | |
 | Values compass | `<name>.adp` | |
 | Path dependency graph | `<name>.adp` | |
+| Socio-technical configuration | `<name>.adp` | |
 | Gartner technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
@@ -1153,6 +1154,40 @@ gravity:
 | `gravity[]` | What holds everybody on the path from a `step` on, with its `strength` from 0 to 100, its place, and a `note` and an `icon` that may be left out |
 
 How much gravity there is at a step, which doors open against it and where the main path goes is worked out and never written. A way or a gravity that names a step that is not there, a way from a step to itself, two ways between the same steps and two ways out of one step that are both `taken` are warnings in the Problems. That the values say something else than what happened is none: the graph shows it.
+
+### 19.7 A Socio-technical configuration: a wheel for every topic
+
+A Socio-technical configuration (`adp/knowledge-socio-technical-configuration`) is one `<name>.adp` file, which says what it is and holds the document:
+
+```yaml
+id: 4k2vd0g8tq1m7c5zr9xj3hb6n
+name: "The electric home"
+kind: adp/knowledge-socio-technical-configuration@0.0.1
+rings:
+  - { id: 03cs8u0n7lvu9qg3abqup7p56, name: "Infrastructure" }
+  - { id: a8t063q8hel6hoziql7h9yqjk, name: "Aspects" }
+segments:
+  - { id: 5zccy6ryrfzkgl2whz8bi58wz, name: "Artifact", ring: a8t063q8hel6hoziql7h9yqjk }
+  - { id: 336ywkwrrk3w6qbcutw9stgj4, name: "Finance", ring: a8t063q8hel6hoziql7h9yqjk }
+topics:
+  - { id: bx84dbfh7c6wq63aal2femvym, name: "Rooftop solar", color: yellow }
+  - { id: 65eg80tn8tvv5iipqrhjbf5zp, name: "Home battery", color: green, x: 420, y: 0 }
+elements:
+  - { id: dplxmhepeoh69crn3vqretv4z, name: "Room on the street cable", in: 03cs8u0n7lvu9qg3abqup7p56, state: strained, topics: [bx84dbfh7c6wq63aal2femvym, 65eg80tn8tvv5iipqrhjbf5zp] }
+  - { id: 5nphas7y36dpdt98whfbdpja3, name: "Inverter", in: 5zccy6ryrfzkgl2whz8bi58wz, state: present, topics: [bx84dbfh7c6wq63aal2femvym] }
+alike:
+  - { id: 7m1qz4c9x0t5w8e2r6y3u1i0p, a: dplxmhepeoh69crn3vqretv4z, b: 5nphas7y36dpdt98whfbdpja3, why: "Both limit what the roof can feed in." }
+```
+
+| Key | What it holds |
+| --- | --- |
+| `rings[]` | The rings of every wheel, from the middle outward |
+| `segments[]` | The segments a `ring` is cut into, in their order round the wheel; a ring without segments is not cut |
+| `topics[]` | The topics, each with a wheel of its own in its `color`. The middle of its wheel (`x`, `y`) is there only where a person put it; left out, the wheels stand in a circle. A `note` and an `icon` of Plicea may be left out. With one topic the document is a socio-technical configuration as its template has it |
+| `elements[]` | What a topic rests on: `in` is the id of its segment, or of its ring where that ring is not cut, `state` is `present`, `needed` (and not in place) or `strained`, and `topics` the ids of the topics that rest on it, one at least. A `note` and an `icon` may be left out |
+| `alike[]` | Two elements (`a`, `b`) that are not the same and look alike, with `why` |
+
+What two topics share, and so the bridge between their wheels, is counted from the elements and never written. Two parts with one id, a segment of a ring that is not there, an element in a place that is not there or in a ring that is cut, an element that names a topic that is not there or names one twice, an element of no topic, and a pair that names an element that is not there or the same one twice are warnings in the Problems.
 
 ## 20. An image: a picture file as it is
 
