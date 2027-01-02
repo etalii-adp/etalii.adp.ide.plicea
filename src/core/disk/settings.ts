@@ -100,6 +100,15 @@ export function toolsOf(node: Node | null | undefined, what: string): string[] {
   }
   return [...new Set(tools)];
 }
+/* The types a level accepts, each tool type once, where it is first named: a tool type is the same with its version and
+   without (takenBy, project.ts). Both reading and writing an .adp ask it, so no change of one leaves a type twice. */
+export function acceptsOnce(types: readonly string[]): string[] {
+  const named = new Set<string>();
+  return types.filter(type => {
+    const [bare = type] = type.split('@');
+    return !named.has(bare) && !!named.add(bare);
+  });
+}
 const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'color', 'tools'] as const;
 function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
   /* the keys of its kind are known by the kind it names, and only a file's entry names one */
