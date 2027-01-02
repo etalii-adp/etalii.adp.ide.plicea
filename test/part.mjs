@@ -23,6 +23,6 @@ for (const test of tests) {
   });
   if (ran.status !== 0) {
     console.error(`\n=== FAILED ${named(test)}${ran.signal ? ` (${ran.signal})` : ''}`);
-    process.exit(ran.status || 1);
+    process.exit(ran.status ?? 1);
   }
 }

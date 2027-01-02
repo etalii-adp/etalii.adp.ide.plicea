@@ -16,7 +16,7 @@ import type { RunnerFs } from '../../git/browser/file-system';
 import { leading, nth, perhaps, present } from '../../platform/present';
 import { read } from './files/text';
 import { knownAs } from '../../platform/fields';
-import { readBytes, readdir } from '../../files';
+import { readBytes, readdir, readText } from '../../files';
 
 /** The files of the examples, each by its path from their folder, read when the wizard first asks. */
 export type ExampleSource = () => Promise<Map<string, Uint8Array>>;
@@ -109,6 +109,18 @@ async function listed(): Promise<{ files: Map<string, Uint8Array>; list: Listed 
   }
   const list = parse(textOf(text)) as Listed;
   return { files, list: { inRepository: list.inRepository || 'examples', examples: perhaps(list.examples) ?? [] } };
+}
+/** The folders of the examples that `folder` holds, in the order its examples.yaml names them; none where it has no
+    such list. The online version opens one of them and holds the others beside it. */
+export async function exampleFolders(folder: string): Promise<string[]> {
+  const text = await readText(`${folder}/${LIST}`).catch((error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return undefined;
+    }
+    throw error;
+  });
+  const list = text === undefined ? undefined : (parse(text) as Partial<Listed> | null);
+  return (perhaps(list?.examples) ?? []).map(example => example.folder);
 }
 /* the name the project of a folder has */
 function nameOf(files: Map<string, Uint8Array>, folder: string): string {

@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { join, resolve } from 'node:path';
 import { expand, pageDrawn, quiet, row, typed } from './page.mjs';
 import { serve } from './serve.mjs';
+import { EXAMPLES } from '../support/example-list.mjs';
 
 const SOON = 5000;
 /* the token the stand-in of the visitor's hosting service takes */
@@ -369,44 +370,7 @@ export async function onlineWizard(context, site, newPage, stand) {
   await page.locator('.wz-ex').first().waitFor({ timeout: 30000 });
   equal(
     await page.locator('.wz-ex b').allInnerTexts(),
-    [
-      'Atlas Platform',
-      'Smart Charging Strategy',
-      'Field Service App',
-      'Orchestral Scores',
-      'The AI wave',
-      'AI Act check',
-      'One ocean',
-      'Future generations',
-      'Litter in Deventer',
-      'Shared wheels',
-      'Still stuck',
-      'Everyone is right',
-      'One substation',
-      'The red curtain',
-      'Do not touch',
-      'Just one wall',
-      'Busy doing nothing',
-      'The missing tool',
-      'Look again',
-      'Repair café',
-      'Turn it down',
-      'Where was it',
-      'Not the phone',
-      'Four years left',
-      'Who lights the fuse',
-      'Partner or parasite',
-      'Best year ever',
-      'Laugh, then think',
-      'One small box',
-      'Walls that talk',
-      'Why so late',
-      'Which new year',
-      'Can we still code',
-      'Why still meat',
-      'Who is Mia',
-      'I earned this face',
-    ],
+    EXAMPLES.map(one => one.name),
     'the examples offered',
   );
   await page.locator('[data-example="knowledge"]').click();
@@ -451,7 +415,7 @@ export async function onlineReturning(context, site, newPage, stand) {
   page.version = stand.commit;
   const after = await offered(page);
   equal(after.slice(0, -1), before, 'the examples of before');
-  equal(after.at(-1), 'I earned this face', 'the example that is new');
+  equal(after.at(-1), EXAMPLES.at(-1).name, 'the example that is new');
   await page.goto(stand.address(site));
   await drawn(page);
   await expand(page, 'Atlas Platform');
