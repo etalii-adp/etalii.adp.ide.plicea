@@ -38,6 +38,8 @@ interface Joined {
 interface Drawn {
   readonly curve: Curve;
   readonly pieces: readonly [Piece, Piece];
+  /* the box its pieces are in: what is beside it is not looked at, which most things are */
+  readonly room: Box;
   readonly says: Box;
 }
 
@@ -61,14 +63,20 @@ const side = (a: Point, b: Point, c: Point): number => (b.x - a.x) * (c.y - a.y)
 const crosses = (a: Piece, b: Piece): boolean =>
   side(a.from, a.to, b.from) * side(a.from, a.to, b.to) < 0 &&
   side(b.from, b.to, a.from) * side(b.from, b.to, a.to) < 0;
-const cross = (a: Drawn, b: Drawn): boolean => a.pieces.some(one => b.pieces.some(other => crosses(one, other)));
+const beside = (a: Box, b: Box): boolean =>
+  a.x > b.x + b.width || b.x > a.x + a.width || a.y > b.y + b.height || b.y > a.y + a.height;
+const cross = (a: Drawn, b: Drawn): boolean =>
+  !beside(a.room, b.room) && a.pieces.some(one => b.pieces.some(other => crosses(one, other)));
 /* whether a line runs through a box: over one of its diagonals */
-const through = ({ pieces }: Drawn, { x, y, width, height }: Box): boolean =>
-  pieces.some(
-    piece =>
-      crosses(piece, { from: { x, y }, to: { x: x + width, y: y + height } }) ||
-      crosses(piece, { from: { x: x + width, y }, to: { x, y: y + height } }),
-  );
+function through({ pieces, room }: Drawn, box: Box): boolean {
+  if (beside(room, box)) {
+    return false;
+  }
+  const { x, y, width, height } = box;
+  const down = { from: { x, y }, to: { x: x + width, y: y + height } };
+  const up = { from: { x: x + width, y }, to: { x, y: y + height } };
+  return pieces.some(piece => crosses(piece, down) || crosses(piece, up));
+}
 
 /* the diagram while it is tidied: the boxes of the topics, then those of the personas */
 class Plan {
@@ -123,8 +131,15 @@ class Plan {
   private drawn({ persona, topic, width, bend }: Joined): Drawn {
     const curve = lineBetween(nth(this.boxes, persona), nth(this.boxes, topic), bend);
     const { from, middle, to } = curve;
+    const [x, y] = [Math.min(from.x, middle.x, to.x), Math.min(from.y, middle.y, to.y)];
     return {
       curve,
+      room: {
+        x,
+        y,
+        width: Math.max(from.x, middle.x, to.x) - x,
+        height: Math.max(from.y, middle.y, to.y) - y,
+      },
       pieces: [
         { from, to: middle },
         { from: middle, to },
@@ -152,15 +167,17 @@ class Plan {
         cost += one !== at && !(moved.has(one) && one < at) ? COSTS.over * over(box, other, AROUND) : 0;
       });
     }
+    const all = [...boxes.keys()];
+    const those = [...moved].sort((a, b) => a - b);
     lines.forEach((drawn, at) => {
       const own = nth(joined, at);
-      boxes.forEach((box, one) => {
-        if (goes[at] || moved.has(one)) {
-          cost += COSTS.saysOver * over(drawn.says, box, 8);
-          const ends = one === own.persona || one === own.topic;
-          cost += !ends && through(drawn, box) ? COSTS.through : 0;
-        }
-      });
+      /* a line that stays where it is has to do with what is moved alone */
+      for (const one of goes[at] ? all : those) {
+        const box = nth(boxes, one);
+        cost += COSTS.saysOver * over(drawn.says, box, 8);
+        const ends = one === own.persona || one === own.topic;
+        cost += !ends && through(drawn, box) ? COSTS.through : 0;
+      }
       if (!goes[at]) {
         return;
       }
