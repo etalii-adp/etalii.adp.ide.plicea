@@ -44,13 +44,13 @@ function placed(doc: KanbanDocument, ids: readonly string[], target: Target): vo
 /** What is done on a board as it is drawn. */
 export function gesturesOf(shown: BoardShown, state: BoardState): BoardGestures {
   const { host, locked, change, pick } = shown;
-  const { doc, plane, selecting, run, rename, renaming, renamingNow, live, setDrag, giveUp, panel, at } = state;
+  const { doc, plane, selecting, run, rename, renaming, renamingNow, live, setDrag, giveUp, at } = state;
   const focused = (): void => {
     plane.current?.focus({ preventScroll: true });
   };
   const open = (id: string): void => {
     pick(id);
-    panel.show(true);
+    state.open(id);
   };
   /* the board is drawn with it where it was let go until the document has it there */
   const drop = (ids: readonly string[], target: Target): void => {

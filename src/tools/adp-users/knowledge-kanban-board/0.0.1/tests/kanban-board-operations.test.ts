@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KanbanDocument } from '../document';
 import { flatOf } from '../client/flat';
-import { ticked } from '../client/panel/panel';
+import { ticked } from '../client/popup/popup';
 import { newEmptyFile } from '../disk/starter';
 import { isOver, rowsOf } from '../format/board';
 import {

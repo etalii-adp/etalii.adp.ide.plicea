@@ -1,5 +1,5 @@
 /* What a Kanban board looks like: its columns and swimlanes with the cards in them, the field that searches it beside
-   the breadcrumbs, and at the right the item that is opened. What is dragged flies along with the pointer, over all of
+   the breadcrumbs, and the popup an item is opened in. What is dragged flies along with the pointer, over all of
    it. A collaboration shows whom the board is shared with, and what each has selected in their color. */
 import type { VNode } from 'preact';
 import { PresenceRow, Side, StatusNote, SURFACE, Waiting, keyScope } from '../../../../../core/client/portal/tool/kit';
@@ -11,7 +11,7 @@ import { ColumnHead, Rows } from './board/rows.tsx';
 import { gesturesOf } from './handling/gestures';
 import { viewWith } from './opened';
 import { NO_LANE } from './looks';
-import { ItemPanel } from './panel/panel.tsx';
+import { ItemPopup } from './popup/popup.tsx';
 import { type BoardShown, useBoard } from './use-board';
 
 /* what is dragged, at the pointer: the first of it, and how many go along */
@@ -42,6 +42,7 @@ export const Kanban = (shown: BoardShown): VNode => {
   if (!doc) {
     return <Waiting />;
   }
+  const opened = doc.items.find(one => one.id === state.opened);
   const all = `${doc.items.length} ${doc.items.length === 1 ? 'item' : 'items'}`;
   const drawn = new Set(
     items.filter(one => !doc.lanes.length || !folded.has(laneOf(doc, one)?.id ?? NO_LANE)).map(one => one.id),
@@ -70,10 +71,10 @@ export const Kanban = (shown: BoardShown): VNode => {
           {/* what is not in view, for a link that leads to it (use-board.ts) */}
           <div hidden>{doc.items.map(one => (drawn.has(one.id) ? null : <i key={one.id} data-item={one.id} />))}</div>
         </div>
-        <ItemPanel of={of} />
         {shared ? <PresenceRow presence={shared} /> : null}
       </div>
       <Flying of={of} />
+      {opened ? <ItemPopup key={opened.id} of={of} item={opened} /> : ''}
     </div>
   );
 };

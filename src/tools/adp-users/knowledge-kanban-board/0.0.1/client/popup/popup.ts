@@ -1,6 +1,6 @@
-/* What the panel an item is opened in does: which item it shows, and its description, which is read as Markdown and
-   typed where it is read. */
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+/* What the popup an item is opened in does: it lies over the whole page for as long as it shows, and the description in
+   it is read as Markdown and typed where it is read. */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { useWritten, type Written } from '../../../../../../core/client/portal/tool/kit';
 import { treeOf } from '../../../../../base/library-markdown/0.0.1/client/public';
@@ -8,9 +8,20 @@ import type { Item } from '../../format/board';
 import { setSaid } from '../../format/operations';
 import type { Drawing } from '../drawing';
 
-/** The item the panel shows: the one that is selected alone. */
-export const openedItem = ({ state: { doc, selecting } }: Drawing): Item | undefined =>
-  selecting.ids.length === 1 ? doc?.items.find(one => one.id === selecting.ids[0]) : undefined;
+/** Shows the popup over the page, which the page takes the keys back from once it is gone. */
+export function usePopup(): RefObject<HTMLDialogElement | null> {
+  const popup = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    popup.current?.showModal();
+  }, []);
+  return popup;
+}
+
+/** Whether a press is beside the popup, on what it lies over. */
+export function isBeside({ clientX: x, clientY: y, currentTarget }: PointerEvent): boolean {
+  const { left, right, top, bottom } = (currentTarget as Element).getBoundingClientRect();
+  return x < left || x > right || y < top || y > bottom;
+}
 
 export interface Described {
   readonly written: Written;
