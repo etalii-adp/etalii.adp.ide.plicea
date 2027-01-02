@@ -60,3 +60,12 @@ test('an .adp that named data-geojson is written with data-gis-geojson', () => {
   assert.match(written, /accepts: \[adp\/data-gis-geojson, adp\/structure-group\]/);
   assert.match(written, /kind: adp\/data-gis-geojson@0\.0\.1 \}/);
 });
+
+test('an .adp that accepts GeoJSON data by both its names accepts it once', () => {
+  const both = OLD.replace('accepts: [', 'accepts: [adp/data-gis-geojson, ');
+  const read = readSettings(both);
+  if ('error' in read) {
+    assert.fail(read.error);
+  }
+  assert.deepEqual(read.settings.accepts, ['adp/data-gis-geojson', 'adp/structure-group']);
+});

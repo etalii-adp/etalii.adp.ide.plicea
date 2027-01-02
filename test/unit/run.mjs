@@ -138,8 +138,9 @@ const pass = (files, at) =>
   });
 /* What would still hold the run, as a file whose test waits for what never comes after its timeout or a process that
    does not end, holds it without a word until CI's limit cancels it. Past TEST_HANG_MS the run says which test files
-   still run (each runs in a process of its own, which names that one file), and fails. */
-const hang = Number(process.env.TEST_HANG_MS) || 20 * 60_000;
+   still run (each runs in a process of its own, which names that one file), and fails. The whole run takes 15 to 20 minutes
+   on a runner of GitHub's, so 20 cut off runs of which every test passed; 30 ends well before the job's own 45. */
+const hang = Number(process.env.TEST_HANG_MS) || 30 * 60_000;
 const processes = () => {
   try {
     return process.platform === 'win32'
