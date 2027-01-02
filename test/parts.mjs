@@ -72,6 +72,7 @@ export const PARTS = {
     'test/e2e/path-dependence.mjs',
     'test/e2e/socio-technical-configuration.mjs',
     'test/e2e/target-audience-personas.mjs',
+    'test/e2e/kanban-board.mjs',
     'test/e2e/sdg-evaluation.mjs',
     'test/e2e/causal-loop-collaborate.mjs',
     'test/e2e/table-collaborate.mjs',

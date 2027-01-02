@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/knowledge-kanban-board/settings-schema.json",
+  "title": "Kanban board",
+  "description": "What the .adp file of a Kanban board says of the element: its id, name, kind, icon and the color of its icon. It is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-kanban-board@0.0.1"
+    },
+    "columns": {
+      "description": "The columns, from left to right, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the column, by which an item names it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the column is called.",
+            "type": "string"
+          },
+          "color": {
+            "description": "The color of its dot; it may be left out.",
+            "enum": [
+              "blue",
+              "green",
+              "red",
+              "yellow",
+              "purple",
+              "orange",
+              "teal",
+              "muted"
+            ]
+          },
+          "limit": {
+            "description": "How many items it holds at most; it may be left out.",
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "lanes": {
+      "description": "The swimlanes, from top to bottom, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the swimlane, by which an item names it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the swimlane is called.",
+            "type": "string"
+          },
+          "color": {
+            "description": "The color of its name; it may be left out.",
+            "enum": [
+              "blue",
+              "green",
+              "red",
+              "yellow",
+              "purple",
+              "orange",
+              "teal",
+              "muted"
+            ]
+          }
+        }
+      }
+    },
+    "items": {
+      "description": "The items, in the order they have in their column.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "column"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the item.",
+            "type": "string"
+          },
+          "title": {
+            "description": "What is to be done, in one line.",
+            "type": "string"
+          },
+          "column": {
+            "description": "The id of the column it is in.",
+            "type": "string"
+          },
+          "lane": {
+            "description": "The id of the swimlane it is in; an item without one is in no swimlane.",
+            "type": "string"
+          },
+          "text": {
+            "description": "What it is about, in Markdown.",
+            "type": "string"
+          },
+          "assignee": {
+            "description": "Who does it.",
+            "type": "string"
+          },
+          "tags": {
+            "description": "The tags it is found by.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "color": {
+            "description": "The color of its card; it may be left out.",
+            "enum": [
+              "blue",
+              "green",
+              "red",
+              "yellow",
+              "purple",
+              "orange",
+              "teal",
+              "muted"
+            ]
+          },
+          "link": {
+            "description": "The id of the item of the project it leads to.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

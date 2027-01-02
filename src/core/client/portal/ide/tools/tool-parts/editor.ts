@@ -12,7 +12,17 @@ import {
   reveal,
 } from '../../../tool/parts';
 import { type VNode, h } from 'preact';
-import type { Choice, DeepReadonly, Edits, Falsy, Item, PropGroup, PropSheet, ToolboxGroup } from '../../types';
+import type {
+  Choice,
+  DeepReadonly,
+  Edits,
+  Falsy,
+  HeldEntry,
+  Item,
+  PropGroup,
+  PropSheet,
+  ToolboxGroup,
+} from '../../types';
 import { followMarks, namedBy, placed, unlessGone } from './followed';
 import { withNotes } from '../../../tool/kit/notes/noted-editor';
 import type { NotesIn } from '../../../../../platform/notes/notes';
@@ -61,6 +71,8 @@ export function editor<T>(given: {
   /* what the field of the Toolbox that searches what it adds says it searches; no field without it */
   search?: string;
   add?: (doc: T, adding: Adding) => string;
+  /* it shows where an entry of the Toolbox that is dragged over it would go (Shown.over) */
+  shadows?: boolean;
   ways?: readonly ToolboxGroup[];
   selection?: {
     /* whether it is for what is selected; where it is not, the tool shows and removes that itself. Without this it is */
@@ -91,6 +103,8 @@ export function editor<T>(given: {
     of: null as unknown,
     way: tool.ways?.[0]?.entries[0]?.id ?? SELECT,
     host: undefined as ToolHost | undefined,
+    /* the entry of the Toolbox that is held over it, for a tool that shows where it would go */
+    over: null as HeldEntry | null,
   }));
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
   const { docOf, follow, changed } = documentsOf<T>(tool);
@@ -226,6 +240,7 @@ export function editor<T>(given: {
         locked: !!lockedWhy(item) || !!unwritable(item),
         change: change(area, item, doc),
         up: higher(item),
+        over: view.over,
         pick: element => {
           followed(view, item);
           view.picked = placed(element, doc, docOf(item), follow);
@@ -319,6 +334,14 @@ export function editor<T>(given: {
       undefined,
       tool.ways && !locked ? { groups: tool.ways, chosen: view.way, choose: choose(area, item) } : undefined,
       tool.search,
+      tool.shadows
+        ? held => {
+            if (view.shows === item.id && (held || view.over)) {
+              view.over = held;
+              paint(area, item);
+            }
+          }
+        : undefined,
     );
   };
   return (area, item, host) => {
@@ -332,6 +355,7 @@ export function editor<T>(given: {
     if (view.shows !== item.id) {
       view.renaming = '';
       view.of = null;
+      view.over = null;
     }
     view.shows = item.id;
     /* what led here names an element: it is marked once the document is there to show it in */

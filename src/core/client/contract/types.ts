@@ -312,6 +312,12 @@ export const EDITS = [
 export type EditCommand = (typeof EDITS)[number][0];
 export type Edits = Partial<Record<EditCommand, (() => void) | string>>;
 
+/* an entry of the Toolbox that is held over the document area, and the point of the page the pointer is at */
+export interface HeldEntry {
+  readonly entry: string;
+  readonly at: Point;
+}
+
 /* What the document area offers the Toolbox (ide-toolbox): what it adds to, the groups of what can be added, why nothing
    can be when that is so, and how an entry is added, at a point of the page where it was dropped, or where it goes by
    itself; and the ways to work on it, where it has any. */
@@ -325,6 +331,9 @@ export interface Offer {
   /* onto what an entry is dragged, as the Toolbox says it: the canvas, the diagram, the page */
   readonly onto: string;
   readonly add: (entry: string, at?: Point) => void | Promise<void>;
+  /* told while an entry is dragged: which one is over what shows and at which point of the page, and nothing once it
+     left it, was let go or was given up, so that what shows can say where it would go */
+  readonly over?: ((held: HeldEntry | null) => void) | undefined;
   readonly ways?: Ways | undefined;
   /* what a field that searches the entries says it searches, as "Search shapes": without it there is no field */
   readonly search?: string | undefined;

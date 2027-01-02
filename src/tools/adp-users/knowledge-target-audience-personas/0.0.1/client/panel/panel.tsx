@@ -2,13 +2,13 @@
    the persona or the opinion that is selected, whose rows a person adds, names, orders and takes away for everything of
    that sort. It is made wider and narrower by the bar beside it, and folded into a narrow strip. */
 import type { VNode } from 'preact';
-import { Sash } from '../../../../../../core/client/portal/tool/kit';
+import { Sash, useWritten } from '../../../../../../core/client/portal/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import type { PersonaAspect } from '../../document';
 import { MANY } from '../../disk/values';
 import { textOf, write } from '../../format/entries';
 import type { Drawing } from '../drawing';
-import { type EntryActions, type Subject, entryActions, subjectOf, useNewEntry, useWritten } from './panel';
+import { type EntryActions, type Subject, entryActions, subjectOf, useNewEntry } from './panel';
 
 /* what an entry is called, which is so for everything of its sort */
 const EntryName = ({
