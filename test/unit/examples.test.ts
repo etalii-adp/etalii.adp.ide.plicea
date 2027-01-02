@@ -9,6 +9,7 @@ import { asText } from '../../src/core/platform/texts/as-text';
 import { after, test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/core/storage';
 import { exampleServer, opened, refused, soon } from './support';
+import { EXAMPLES } from '../support/example-list.mjs';
 
 /* what the tests read of the documents of the tools of knowledge management, each of which has some of it */
 interface Named {
@@ -211,44 +212,7 @@ test('the wizard offers the project that opens, the knowledge management example
   );
   assert.deepEqual(
     storage.catalogue.examples.map(one => [one.id, one.name]),
-    [
-      ['atlas', opens.name],
-      ['knowledge', 'Smart Charging Strategy'],
-      ['field-service', 'Field Service App'],
-      ['orchestral', 'Orchestral Scores'],
-      ['ai-wave', 'The AI wave'],
-      ['ai-act', 'AI Act check'],
-      ['one-ocean', 'One ocean'],
-      ['future-generations', 'Future generations'],
-      ['litter-in-deventer', 'Litter in Deventer'],
-      ['shared-wheels', 'Shared wheels'],
-      ['still-stuck', 'Still stuck'],
-      ['everyone-is-right', 'Everyone is right'],
-      ['one-substation', 'One substation'],
-      ['the-red-curtain', 'The red curtain'],
-      ['do-not-touch', 'Do not touch'],
-      ['just-one-wall', 'Just one wall'],
-      ['busy-doing-nothing', 'Busy doing nothing'],
-      ['the-missing-tool', 'The missing tool'],
-      ['look-again', 'Look again'],
-      ['repair-cafe', 'Repair café'],
-      ['turn-it-down', 'Turn it down'],
-      ['where-was-it', 'Where was it'],
-      ['not-the-phone', 'Not the phone'],
-      ['four-years-left', 'Four years left'],
-      ['who-lights-the-fuse', 'Who lights the fuse'],
-      ['partner-or-parasite', 'Partner or parasite'],
-      ['best-year-ever', 'Best year ever'],
-      ['laugh-then-think', 'Laugh, then think'],
-      ['one-small-box', 'One small box'],
-      ['walls-that-talk', 'Walls that talk'],
-      ['why-so-late', 'Why so late'],
-      ['which-new-year', 'Which new year'],
-      ['can-we-still-code', 'Can we still code'],
-      ['why-still-meat', 'Why still meat'],
-      ['who-is-mia', 'Who is Mia'],
-      ['i-earned-this-face', 'I earned this face'],
-    ],
+    EXAMPLES.map(one => [one.id, one.name]),
   );
   for (const one of storage.catalogue.examples) {
     assert.ok(one.about.length > 20 && one.about.length < 100, `${one.name} says too little or too much of itself`);

@@ -75,8 +75,8 @@ if (wanted('unit')) {
 if (wanted('browser')) {
   measures.browser = {
     merge: timed(npm, ['run', 'test:merge']),
-    workspace: timed(npm, ['run', 'test:workspace']),
-    pages: timed(npm, ['run', 'test:e2e']),
+    program: timed('node', ['test/part.mjs', 'program 1', 'program 2', 'program 3']),
+    pages: timed('node', ['test/part.mjs', 'pages 1', 'pages 2', 'pages 3', 'pages 4']),
   };
 }
 if (wanted('bytes')) {

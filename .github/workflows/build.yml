@@ -76,7 +76,7 @@ jobs:
           fetch docs/terminology-check.json
           python "$RUNNER_TEMP/terminology-check.py" --name "$REPOSITORY" --config "$RUNNER_TEMP/terminology-check.json"
 
-  # A type error or a circle of imports is refused here, before develop has it. The tests are what npm test runs, cut
+  # A type error or a circle of imports is refused here, before develop has it. The tests are what npm test runs (test/parts.mjs), cut
   # into eight parts that run at once, each on a runner of its own: one after the other they took sixteen minutes.
   plicea:
     name: plicea (${{ matrix.part }})
@@ -91,81 +91,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # the unit tests but those of real git, which pages 2 runs, the merge of two clones, and the looks of the table
-          # and the web pages against their record. All the unit tests together came to the 20 minutes they may take
-          # (1 January 2027); on a pull request, which runs no other part, this one runs the chosen ones of both sets.
-          # Nothing else is added here: this part is the longest, and the browser tests that ran after these made it 35
-          # minutes (26 December 2026). A new browser test goes to the part that is shortest
-          - part: unit
-            tests: npm run test:unit:fast && npm run test:merge && npm run test:looks
-          # the tests on the program as a person starts it: the safety probe, signing in, a person's own settings and
-          # projects, the search for a password anywhere, and the first tools on a clone
-          - part: program 1
-            tests: npm run test:workspace:1
-          # and a collaboration of a host and two guests through a relay on the loopback, for each kind of document, and
-          # the scenes, a building, the workflows of GitHub Actions and the tools in a worker
-          - part: program 2
-            tests: >-
-              npm run test:workspace:2 &&
-              node test/e2e/collaborate.mjs &&
-              node test/e2e/mind-map-collaborate.mjs &&
-              node test/e2e/cascading-collaborate.mjs &&
-              node test/e2e/tension-graph.mjs &&
-              node test/e2e/calendar.mjs &&
-              node test/e2e/values-compass.mjs &&
-              node test/e2e/path-dependence.mjs &&
-              node test/e2e/socio-technical-configuration.mjs &&
-              node test/e2e/target-audience-personas.mjs &&
-              node test/e2e/kanban-board.mjs &&
-              node test/e2e/sdg-evaluation.mjs &&
-              node test/e2e/causal-loop-collaborate.mjs &&
-              node test/e2e/table-collaborate.mjs &&
-              node test/e2e/hierarchy-collaborate.mjs &&
-              node test/e2e/map-collaborate.mjs &&
-              node test/e2e/text-collaborate.mjs &&
-              node test/e2e/scenes.mjs &&
-              node test/e2e/bim-model.mjs &&
-              node test/e2e/github-actions.mjs &&
-              node test/e2e/tool-worker.mjs
-          - part: program 3
-            tests: npm run test:workspace:3
-          # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
-          # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below); after them, in
-          # part 1 the menus, the dialogs and the prompt queue, in part 2 two people in one file of another program
-          # and the unit tests of real git, and
-          # in part 3 the documents of text and pictures and the reports
-          - part: pages 1
-            tests: >-
-              E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs &&
-              node test/e2e/about.mjs &&
-              node test/e2e/save-as.mjs &&
-              node test/e2e/file-menus.mjs &&
-              node test/e2e/reorder.mjs &&
-              node test/e2e/behavior-drop.mjs &&
-              node test/e2e/notes.mjs &&
-              node test/e2e/accepts.mjs &&
-              node test/e2e/prompt-queue.mjs &&
-              node test/e2e/prompt-queue-collaborate.mjs
-          - part: pages 2
-            tests: >-
-              E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs &&
-              node test/e2e/files-collaborate.mjs &&
-              npm run test:unit:slow
-          - part: pages 3
-            tests: >-
-              E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=3/4 node test/e2e/run.mjs &&
-              node test/e2e/markdown.mjs &&
-              node test/e2e/html.mjs &&
-              node test/e2e/pdf.mjs &&
-              node test/e2e/image.mjs &&
-              node test/e2e/svg.mjs &&
-              node test/e2e/reports.mjs
-          # and, after them, the published online version on a clone against a stand-in of GitHub behind the relay's code
-          # (etalii.adp spec 105): the published build, which carries no example, and the tests of the online version on it,
-          # which run there only, since only the published build is what plicea.net serves
-          - part: pages 4
-            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=4/4 node test/e2e/run.mjs && PLICEA_PUBLISH=1 node scripts/build.mjs && node test/e2e/run.mjs "online clone:"
+        # what each part runs, and why it is there, is in test/parts.mjs: the one list of the tests, which npm test
+        # reads too. A new browser test goes there, to the part that is shortest; the unit part gets nothing more
+        part: [unit, program 1, program 2, program 3, pages 1, pages 2, pages 3, pages 4]
     defaults:
       run:
         working-directory: plicea
@@ -253,7 +181,7 @@ jobs:
           # the tools whose unit tests run on a pull request (test/unit/run.mjs); * for all
           UNIT_TOOLS: ${{ steps.select.outputs.tools || '*' }}
         # on a pull request the unit tests and the merge of two clones; the browser tests run in the merge queue
-        run: ${{ env.LIGHT == 'true' && 'npm run test:unit && npm run test:merge' || matrix.tests }}
+        run: ${{ env.LIGHT == 'true' && 'npm run test:unit && npm run test:merge' || format('node test/part.mjs "{0}"', matrix.part) }}
 
   # Every tool can be taken away by removing its folder, and one can be added by adding its folder (test/tools/), in two
   # parts at once: in pages 1 it held that part six minutes longer than any other. On a pull request where only the

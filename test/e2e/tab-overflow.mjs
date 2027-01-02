@@ -93,8 +93,11 @@ await test('the arrow lists the hidden tabs, and choosing one shows it', async p
   /* the arrow stays at the row's right end */
   const [strip, at] = await Promise.all([page.locator('#tabs').boundingBox(), arrow.boundingBox()]);
   assert(Math.abs(strip.x + strip.width - (at.x + at.width)) <= 1, 'the arrow is at the right end of the row');
-  await arrow.click();
-  /* what is hidden once the arrow was clicked, as a click of Playwright's may scroll the row to the arrow first */
+  /* Pressed where it is, as a person does: a click of Playwright's scrolls the row to the arrow first, and the row goes
+     back to its chosen tab a moment later, so the list and the row were compared at two places of the row whenever the
+     computer was busy. */
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await page.locator('body > .hidden-tabs').waitFor();
   const hidden = await hiddenNames(page);
   assert(hidden.length > 0, 'some tabs are hidden');
   const lines = await listed(page);

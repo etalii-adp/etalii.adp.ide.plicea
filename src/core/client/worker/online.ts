@@ -79,8 +79,6 @@ export interface OnlineSettings extends Omit<Published, 'record'> {
   userPortal?: string;
   /** forgets the tokens a visitor's pushes were remembered with: Start Over takes them too (spec 106, FR-026) */
   forgetTokens?: () => Promise<void>;
-  /** the other examples of the clone, from its root, that the workspace Examples holds beside the one that opens */
-  examples?: readonly string[];
   /** what borrows the workers of the tools from the pages, where there is one (lent.ts) */
   lender?: Lender;
   /** how long to wait before each time a clone that failed is asked for again behind the page's notice, where a test

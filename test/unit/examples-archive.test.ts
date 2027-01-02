@@ -27,6 +27,7 @@ import {
 import { exampleCopy, exampleOffers, examplesInArchive, useExamples } from '../../src/core/service/workspace/examples';
 import { nth, present } from '../../src/core/platform/present';
 import { installLocks } from './locks';
+import { EXAMPLES } from '../support/example-list.mjs';
 
 process.env.TZ = 'UTC';
 installLocks();
@@ -251,44 +252,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
   const offers = await exampleOffers();
   assert.deepEqual(
     offers.map(offer => [offer.id, offer.name, offer.branch]),
-    [
-      ['atlas', 'Atlas Platform', 'develop'],
-      ['knowledge', 'Smart Charging Strategy', 'main'],
-      ['field-service', 'Field Service App', 'main'],
-      ['orchestral', 'Orchestral Scores', 'main'],
-      ['ai-wave', 'The AI wave', 'main'],
-      ['ai-act', 'AI Act check', 'main'],
-      ['one-ocean', 'One ocean', 'main'],
-      ['future-generations', 'Future generations', 'main'],
-      ['litter-in-deventer', 'Litter in Deventer', 'main'],
-      ['shared-wheels', 'Shared wheels', 'main'],
-      ['still-stuck', 'Still stuck', 'main'],
-      ['everyone-is-right', 'Everyone is right', 'main'],
-      ['one-substation', 'One substation', 'main'],
-      ['the-red-curtain', 'The red curtain', 'main'],
-      ['do-not-touch', 'Do not touch', 'main'],
-      ['just-one-wall', 'Just one wall', 'main'],
-      ['busy-doing-nothing', 'Busy doing nothing', 'main'],
-      ['the-missing-tool', 'The missing tool', 'main'],
-      ['look-again', 'Look again', 'main'],
-      ['repair-cafe', 'Repair café', 'main'],
-      ['turn-it-down', 'Turn it down', 'main'],
-      ['where-was-it', 'Where was it', 'main'],
-      ['not-the-phone', 'Not the phone', 'main'],
-      ['four-years-left', 'Four years left', 'main'],
-      ['who-lights-the-fuse', 'Who lights the fuse', 'main'],
-      ['partner-or-parasite', 'Partner or parasite', 'main'],
-      ['best-year-ever', 'Best year ever', 'main'],
-      ['laugh-then-think', 'Laugh, then think', 'main'],
-      ['one-small-box', 'One small box', 'main'],
-      ['walls-that-talk', 'Walls that talk', 'main'],
-      ['why-so-late', 'Why so late', 'main'],
-      ['which-new-year', 'Which new year', 'main'],
-      ['can-we-still-code', 'Can we still code', 'main'],
-      ['why-still-meat', 'Why still meat', 'main'],
-      ['who-is-mia', 'Who is Mia', 'main'],
-      ['i-earned-this-face', 'I earned this face', 'main'],
-    ],
+    EXAMPLES.map(one => [one.id, one.name, one.branch]),
   );
   assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));
   /* a copy of an example that links folders beside it holds them, and its links lead to where the copy has them */

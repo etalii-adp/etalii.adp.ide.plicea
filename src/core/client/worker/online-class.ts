@@ -21,7 +21,7 @@ import { BEHIND, passing } from './patient';
 import { startedOn } from '../../service/workspace/stores/projects';
 import { examplesStart } from './examples-start';
 import { ignored, log } from '../../log';
-import { examplesChanged } from '../../service/workspace/examples';
+import { exampleFolders, examplesChanged } from '../../service/workspace/examples';
 import { Refused } from '../../storage';
 import { CLONE_FAILED, portSocket, sayClosed, sayOpen } from '../../service/backends/worker/port-socket';
 import { adminFolders, administration } from './administration';
@@ -115,9 +115,10 @@ export function online(settings: OnlineSettings): Online {
       const opens = async () => {
         const started = await startedOn(settings.dir, settings.opens);
         workspace.started = started && !('said' in started) ? started : undefined;
-        /* the other examples of the clone are in Examples beside it (FR-041) */
+        /* the other examples of the clone, which its own list names, are in Examples beside it (FR-041) */
         const also = [];
-        for (const one of settings.examples ?? []) {
+        for (const folder of await exampleFolders(`${settings.dir}/${settings.only}`)) {
+          const one = `${settings.only}/${folder}`;
           if (one !== settings.opens) {
             const at = await startedOn(settings.dir, one);
             if (at && !('said' in at)) {

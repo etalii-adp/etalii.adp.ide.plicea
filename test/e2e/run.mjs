@@ -31,6 +31,7 @@ import { collaborates } from './scribbles-collaborate-walk.mjs';
 import { shapes } from './scribbles-shapes-walk.mjs';
 import { startService } from './service.mjs';
 import { MILESTONES, RISKS, TECHNOLOGIES } from './example-ids.mjs';
+import { EXAMPLES } from '../support/example-list.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
@@ -6652,9 +6653,9 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   const opens = await page.locator('.pj-row .pj-t b').first().innerText();
   await wizard(page);
   assert(
-    (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Still stuck,Everyone is right,One substation,The red curtain,Do not touch,Just one wall,Busy doing nothing,The missing tool,Look again,Repair café,Turn it down,Where was it,Not the phone,Four years left,Who lights the fuse,Partner or parasite,Best year ever,Laugh, then think,One small box,Walls that talk,Why so late,Which new year,Can we still code,Why still meat,Who is Mia,I earned this face`,
-    'the wizard does not offer its thirty-six examples',
+    opens === EXAMPLES[0].name &&
+      (await page.locator('.wz-ex b').allInnerTexts()).join() === EXAMPLES.map(one => one.name).join(),
+    'the wizard does not offer its examples, the project that opens first',
   );
   /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
