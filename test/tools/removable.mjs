@@ -52,6 +52,8 @@ const TEST_READS = [
   'test/git',
   'test/support',
   'test/git-settings.mjs',
+  'test/parts.d.mts',
+  'test/parts.mjs',
   'test/temp-folder.mjs',
 ];
 const COPIED = [
