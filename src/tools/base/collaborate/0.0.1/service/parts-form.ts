@@ -161,7 +161,7 @@ export function partsForm<D>(kind: PartsKind<D>): SharedForm {
     sharedOf: (doc, before) => sharedOf(kind.partsOf(doc), before),
     docOf: shared => kind.docOf(settled(shared).objects),
     wrong: `The ${kind.called} cannot be read.`,
-    text: { read, write, shared: (_identity, doc) => write(doc) },
+    text: { read, write, shared: (identity, doc) => text?.shared?.(identity, doc) ?? write(doc) },
   });
   return {
     ...form,

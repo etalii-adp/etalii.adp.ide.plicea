@@ -131,8 +131,9 @@ export interface PartsKind<D> {
   /* the document of its parts, which come in their order; a part another participant's change left without what it
      names, as an arrow whose end is gone, is left out */
   docOf: (parts: readonly DocumentPart[]) => D;
-  /* how the text of its file is read and written; JSON without it */
-  text?: Pick<TextForm<D>, 'read' | 'write'>;
+  /* how the text of its file is read and written, and where that file says what the item is, as an `.adp` file does, the
+     text a guest's page reads it from; JSON without it */
+  text?: Pick<TextForm<D>, 'read' | 'write'> & Partial<Pick<TextForm<D>, 'shared'>>;
 }
 
 /* What collaborate hands a tool that says how its document is shared (src/tools/base/collaborate/0.0.1/service/forms.ts):

@@ -24,6 +24,7 @@ const KINDS = [
   'Scribbles',
   'SDG evaluation',
   'Socio-technical configuration',
+  'Target audience personas diagram',
   'Tension graph',
   'Timeline',
   'Values compass',

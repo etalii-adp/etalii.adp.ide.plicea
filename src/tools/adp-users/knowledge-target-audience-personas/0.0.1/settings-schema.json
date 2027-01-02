@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/knowledge-target-audience-personas/settings-schema.json",
+  "title": "Target audience personas diagram",
+  "description": "What the .adp file of a Target audience personas diagram says of the element: its id, name, kind, icon and the color of its icon. It is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-target-audience-personas@0.0.1"
+    },
+    "topics": {
+      "description": "The topics: what the personas have an opinion on, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "x",
+          "y"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the topic, by which an opinion and a text name it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the topic is called.",
+            "type": "string"
+          },
+          "x": {
+            "description": "The left of its box on the canvas.",
+            "type": "number"
+          },
+          "y": {
+            "description": "The top of its box on the canvas.",
+            "type": "number"
+          },
+          "color": {
+            "description": "The color it is drawn in, where it is not that of its sort.",
+            "enum": [
+              "blue",
+              "green",
+              "red",
+              "yellow",
+              "purple",
+              "orange",
+              "teal",
+              "muted"
+            ]
+          },
+          "icon": {
+            "description": "The name of an icon of Plicea.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "personas": {
+      "description": "The personas: who the target audience is, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "x",
+          "y"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the persona, by which an opinion and a text name it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the persona is called.",
+            "type": "string"
+          },
+          "x": {
+            "description": "The left of its box on the canvas.",
+            "type": "number"
+          },
+          "y": {
+            "description": "The top of its box on the canvas.",
+            "type": "number"
+          },
+          "color": {
+            "description": "The color it is drawn in, where it is not that of its sort.",
+            "enum": [
+              "blue",
+              "green",
+              "red",
+              "yellow",
+              "purple",
+              "orange",
+              "teal",
+              "muted"
+            ]
+          }
+        }
+      }
+    },
+    "opinions": {
+      "description": "The opinions, one to a line; a persona has one on a topic at most.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "persona",
+          "topic"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the opinion, its own within the file.",
+            "type": "string"
+          },
+          "persona": {
+            "description": "The id of the persona whose opinion it is.",
+            "type": "string"
+          },
+          "topic": {
+            "description": "The id of the topic it is on.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The opinion in a few words.",
+            "type": "string"
+          },
+          "color": {
+            "description": "The color it is drawn in, where it is not that of its sort.",
+            "enum": [
+              "blue",
+              "green",
+              "red",
+              "yellow",
+              "purple",
+              "orange",
+              "teal",
+              "muted"
+            ]
+          }
+        }
+      }
+    },
+    "aspects": {
+      "description": "The entries everything of a sort is described by, in their order, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "of",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the entry, by which a text names it.",
+            "type": "string"
+          },
+          "of": {
+            "description": "What it describes: every topic, every persona or every opinion.",
+            "enum": [
+              "topic",
+              "persona",
+              "opinion"
+            ]
+          },
+          "name": {
+            "description": "What the entry is called.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "texts": {
+      "description": "What is written of one topic, persona or opinion under an entry, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "of",
+          "aspect",
+          "text"
+        ],
+        "properties": {
+          "of": {
+            "description": "The id of the topic, the persona or the opinion it is about.",
+            "type": "string"
+          },
+          "aspect": {
+            "description": "The id of the entry it is under.",
+            "type": "string"
+          },
+          "text": {
+            "description": "What is written.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

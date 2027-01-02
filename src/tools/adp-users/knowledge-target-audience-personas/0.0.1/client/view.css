@@ -1,0 +1,354 @@
+/* What a target audience personas diagram draws inside the document area beside what the tools of knowledge management
+   share (ide/css/knowledge.css): its topics, its personas, the opinions between them, and the panel of descriptions. */
+.tap-tool {
+  flex-direction: row;
+}
+.tap-body {
+  min-width: 120px;
+}
+.tap-body.drawing .surf,
+.tap.relating [data-move] {
+  cursor: crosshair;
+}
+.tap-part {
+  position: absolute;
+  touch-action: none;
+}
+
+/* a topic: a tile in its color, with its icon and its name */
+.tap-topic {
+  z-index: 1;
+}
+.tap-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 6px 12px 6px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 10%, var(--bg));
+}
+.tap-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+.tap-icon .i {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+/* a persona: the picture of a person, and the name under it */
+.tap-persona {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding-top: 4px;
+}
+.tap-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 16%, var(--bg));
+}
+.tap-picture .i {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+
+/* a name, on two lines at most */
+.tap-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--fg);
+}
+.tap-name > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.tap-topic .tap-name {
+  flex: 1;
+  font-weight: 600;
+}
+.tap-persona .tap-name {
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+/* a line that leaves a persona downward runs behind its name */
+.tap-persona .tap-name > span:first-child {
+  padding: 0 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--editor) 86%, transparent);
+}
+
+/* an opinion: its line, and what it says in the middle of it */
+.tap .tap-line path.tap-thread {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+.tap .tap-line.on path.tap-thread {
+  stroke-width: 3.5;
+  opacity: 1;
+}
+.tap-opinion {
+  z-index: 2;
+}
+.tap-says {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  max-width: 190px;
+  height: 100%;
+  padding: 0 10px 0 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 10%, var(--bg));
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tap-says .i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.tap-says .tap-name > span:first-child {
+  display: block;
+  text-overflow: ellipsis;
+}
+.tap-opinion.unnamed .tap-says {
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
+/* what the filter does not keep */
+.tap .faded {
+  opacity: 0.15;
+}
+
+/* what is selected, and what something is wrong with */
+.tap-part.on :is(.tap-tile, .tap-picture, .tap-says) {
+  box-shadow:
+    0 0 0 2px var(--editor),
+    0 0 0 4px var(--accent);
+}
+.tap-part.wrong :is(.tap-tile, .tap-picture, .tap-says) {
+  border-style: dashed;
+  border-color: var(--yellow);
+}
+
+/* the dot an opinion is drawn from */
+.tap-anchor {
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  margin-top: -7px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: crosshair;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.tap-persona .tap-anchor {
+  top: 32px;
+  right: calc(50% - 35px);
+}
+.tap-part:hover .tap-anchor,
+.tap-part.on .tap-anchor,
+.tap.relating .tap-anchor {
+  opacity: 1;
+}
+.tap-anchor:hover {
+  background: var(--accent);
+}
+/* a name, typed in place */
+.tap .tap-edit {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.tap .tap-says .tap-edit {
+  width: 150px;
+  height: 20px;
+}
+.tap-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0 auto;
+  max-width: 420px;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+.tap-refused {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  z-index: 5;
+  max-width: 80%;
+  padding: 4px 12px;
+  border: 1px solid var(--red);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--fg);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+/* the panel of descriptions: a grid of what is described, as the Properties are one */
+.tap-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-width: 65%;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+}
+.tap-panel > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 6px 0 12px;
+}
+.tap-panel > .hint {
+  margin: 0 auto;
+}
+.tap-panel .pg-head .i {
+  margin: 0;
+}
+.tap-panel .pg-head small {
+  overflow: hidden;
+  min-width: 40px;
+  text-overflow: ellipsis;
+}
+.tap-panel .pgrid {
+  min-height: 0;
+}
+.tap-panel .tap-row {
+  grid-template-columns: 42% 58%;
+}
+.tap-panel .tap-row > span {
+  align-items: flex-start;
+}
+.tap-panel .tap-row > span:last-child {
+  padding-right: 3px;
+}
+.tap-panel .tap-row > span:first-child .in {
+  margin-top: 3px;
+  color: inherit;
+  text-overflow: ellipsis;
+}
+.tap-panel .tap-row > span:first-child .in:focus {
+  color: var(--fg);
+}
+.tap-panel .tap-row textarea.in {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  max-height: 320px;
+  resize: none;
+  field-sizing: content;
+}
+.tap-panel .tap-row .ib {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  opacity: 0.45;
+}
+.tap-panel .tap-row:hover .ib,
+.tap-panel .tap-row .ib:focus-visible {
+  opacity: 1;
+}
+.tap-panel .tap-row .ib .i {
+  width: 12px;
+  height: 12px;
+}
+.tap-said {
+  padding: 5px 0;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tap-new {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 3px 6px 6px;
+}
+.tap-new .in {
+  flex: 1;
+  min-width: 0;
+}
+.tap-panel.closed {
+  width: 30px;
+}
+.tap-panel.closed button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding-top: 9px;
+  color: var(--muted);
+}
+.tap-panel.closed button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.tap-panel.closed span {
+  writing-mode: vertical-rl;
+}
+.tap-panel.closed .i {
+  margin: 0;
+}

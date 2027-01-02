@@ -33,22 +33,25 @@ export const StatusNote = ({ children }: { children: ComponentChildren }): null 
 };
 
 /* The field that searches what shows, with its icon before it: find gets what is typed, as it is typed. It is as high
-   as the switch at the right of the tabs, so it fits the row of the breadcrumbs. */
+   as the switch at the right of the tabs, so it fits the row of the breadcrumbs. says is what an empty one reads, where
+   it does something else than search. */
 export const Search = ({
   value,
   find,
   label,
+  says = 'Search',
 }: {
   value: string;
   find: (value: string) => void;
   label: string;
+  says?: string;
 }): VNode => (
   <label class="find">
     {ico('search')}
     <input
       autocomplete="off"
       class="in"
-      placeholder="Search"
+      placeholder={says}
       aria-label={label}
       value={value}
       onInput={event => {

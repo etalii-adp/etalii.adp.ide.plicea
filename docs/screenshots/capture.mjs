@@ -462,6 +462,17 @@ const IMAGES = [
     },
   },
   {
+    file: 'target-audience-personas.png',
+    tools: ['knowledge-target-audience-personas'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Who the meter readings are for'],
+    ready: '#doc .tap-opinion',
+    act: async page => {
+      await page.getByRole('button', { name: 'Fit', exact: true }).click();
+      await page.locator('#doc .tap-opinion', { hasText: 'Sees a spy in the hall' }).click();
+    },
+  },
+  {
     file: 'sdg-evaluation.png',
     tools: ['knowledge-sdg-evaluation'],
     example: 'Atlas Platform',

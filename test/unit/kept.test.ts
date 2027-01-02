@@ -103,6 +103,7 @@ test('a document that is an .adp of its own is its file as it is, of every kind 
     'knowledge-scribbles',
     'knowledge-sdg-evaluation',
     'knowledge-socio-technical-configuration',
+    'knowledge-target-audience-personas',
     'knowledge-tension-graph',
     'knowledge-values-compass',
     'network-client-grpc',
