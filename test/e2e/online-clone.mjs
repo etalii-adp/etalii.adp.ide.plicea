@@ -403,6 +403,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Why so late',
       'Which new year',
       'Can we still code',
+      'Why still meat',
     ],
     'the examples offered',
   );
@@ -448,7 +449,7 @@ export async function onlineReturning(context, site, newPage, stand) {
   page.version = stand.commit;
   const after = await offered(page);
   equal(after.slice(0, -1), before, 'the examples of before');
-  equal(after.at(-1), 'Can we still code', 'the example that is new');
+  equal(after.at(-1), 'Why still meat', 'the example that is new');
   await page.goto(stand.address(site));
   await drawn(page);
   await expand(page, 'Atlas Platform');

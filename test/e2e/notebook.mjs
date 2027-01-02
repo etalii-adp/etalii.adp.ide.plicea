@@ -108,6 +108,56 @@ await test('the keys of command mode add, type, remove, bring back and retype a 
   await page.waitForFunction(() => !document.querySelectorAll('#doc .jn-cell')[2]?.querySelector('.jn-md'));
 });
 
+/* What is typed is the notebook's from the key on: a field that fell back to the source of before once the typing stopped
+   for a moment (2027-01-01) had the next key write that source over what was typed. */
+await test('typing on after a pause keeps what was typed before it, and Undo shows in the field', async page => {
+  await opened(page);
+  await counted(page, 6);
+  await cells(page).nth(1).locator('.jn-prompt').click();
+  await page.keyboard.press('b');
+  await counted(page, 7);
+  await page.keyboard.press('Enter');
+  const field = page.locator('#doc textarea.jn-typed');
+  await field.waitFor();
+  /* what the field shows, whenever it is another */
+  await field.evaluate(typed => {
+    window.shows = [];
+    const look = () => {
+      if (typed.isConnected) {
+        if (window.shows.at(-1) !== typed.value) {
+          window.shows.push(typed.value);
+        }
+        requestAnimationFrame(look);
+      }
+    };
+    look();
+  });
+  const words = ['one', ' = ', '1', ' + ', '2'];
+  /* pauses about as long as what is typed rests before it is written, and one until it is kept */
+  for (const [at, pause] of [1500, 690, 720, 760, 0].entries()) {
+    await page.keyboard.insertText(words[at]);
+    await page.waitForTimeout(pause);
+  }
+  assert((await field.inputValue()) === 'one = 1 + 2', `the field holds ${await field.inputValue()}`);
+  await allKept(page);
+  const shows = await page.evaluate(() => window.shows);
+  assert(
+    shows.every((one, at) => !at || one.startsWith(shows[at - 1])),
+    `the field fell back: ${JSON.stringify(shows)}`,
+  );
+  /* Undo while the field has the focus: it shows what the notebook holds, and typing goes on from there */
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.waitForFunction(() => document.querySelector('#doc textarea.jn-typed')?.value !== 'one = 1 + 2');
+  await allKept(page);
+  const undone = await field.inputValue();
+  await page.keyboard.insertText(' # on');
+  await page.keyboard.press('Escape');
+  await field.waitFor({ state: 'detached' });
+  await allKept(page);
+  const { cells: kept } = JSON.parse(await textOf(page));
+  assert([kept[2].source].flat().join('') === `${undone} # on`, `the file has ${JSON.stringify(kept[2].source)}`);
+});
+
 await test('a cell dragged from the Toolbox or by its handle lands where the line shows', async page => {
   await opened(page);
   await counted(page, 6);
