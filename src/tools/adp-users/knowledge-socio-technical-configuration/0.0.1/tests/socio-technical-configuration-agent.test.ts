@@ -68,7 +68,13 @@ test('the agent builds a configuration part by part as a person does, and the on
   doc = changed(doc, 'add_ring', { name: 'Actors', position: 2, segments: ['Makers', 'Users'] });
   assert.equal(nth(doc.rings, 1).name, 'Actors');
   doc = changed(doc, 'add_segment', { ring: 'Rules and regulations', name: 'Local' });
-  assert.equal(nth(doc.elements, 0).in, present(doc.segments.find(one => one.name === 'Local')).id);
+  assert.equal(
+    nth(doc.elements, 0).in,
+    present(
+      doc.segments.find(one => one.name === 'Local'),
+      'the segment',
+    ).id,
+  );
   doc = changed(doc, 'change_segment', { segment: 'Makers', name: 'Producers', position: 2 });
   doc = changed(doc, 'change_ring', { ring: 'Actors', position: 3 });
   doc = changed(doc, 'change_topic', { topic: 'Heat pump', x: 10, y: 20, note: 'Electric heating.' });
@@ -78,12 +84,18 @@ test('the agent builds a configuration part by part as a person does, and the on
   doc = changed(doc, 'merge_elements', { element: 'Cooking on a flame', other: 'Heating in bursts' });
   assert.deepEqual([doc.elements.length, doc.alike.length, nth(doc.elements, 1).topics.length], [2, 0, 2]);
   assert.match(
-    present(run(doc, 'find_shared', { topic: 'Heat pump', other: 'Induction cooking' }).said),
+    present(run(doc, 'find_shared', { topic: 'Heat pump', other: 'Induction cooking' }).said, 'what it said'),
     /share 2 elements/,
   );
   doc = changed(doc, 'remove_part', { ring: 'Actors' });
   doc = changed(doc, 'remove_part', { segment: 'Local' });
-  assert.equal(nth(doc.elements, 0).in, present(doc.rings.find(one => one.name === 'Rules and regulations')).id);
+  assert.equal(
+    nth(doc.elements, 0).in,
+    present(
+      doc.rings.find(one => one.name === 'Rules and regulations'),
+      'the ring',
+    ).id,
+  );
   assert.deepEqual(findingsOf(doc), []);
 });
 
@@ -98,11 +110,11 @@ test('the agent imports a configuration at once, shares what is there already, a
     ],
     alike: [{ element: 'Inverter', other: 'Grid', why: 'Both carry the power.' }],
   });
-  const doc = present(answer.document);
+  const doc = present(answer.document, 'its document');
   assert.deepEqual([doc.topics.length, doc.elements.length, doc.alike.length], [2, 2, 1]);
   assert.equal(nth(doc.elements, 0).topics.length, 2);
-  assert.match(present(answer.said), /topics 3: .*already/);
-  assert.match(present(answer.said), /elements 3: .*cut into segments/);
+  assert.match(present(answer.said, 'what it said'), /topics 3: .*already/);
+  assert.match(present(answer.said, 'what it said'), /elements 3: .*cut into segments/);
 });
 
 test('what is wrong is refused in words, and nothing changes', () => {
