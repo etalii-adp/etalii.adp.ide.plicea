@@ -1,0 +1,121 @@
+id: 32u984q9ly0mqb06b9ixrnkvv
+name: "What they really think"
+kind: adp/knowledge-target-audience-personas@0.0.1
+topics:
+  - { id: 8482fox5umdosgo2hdwi7uddz, name: "Night cream", x: 298, y: 261, color: blue, icon: moon }
+  - { id: 1zdneoqlve7c0tjre21w167sg, name: "Red lipstick", x: 5, y: 549, color: red, icon: heart }
+  - { id: 341dlhxms8pwarwbduq5folnf, name: Foundation, x: 524, y: 0, color: orange, icon: drop }
+  - { id: 61ea5f9is6rqrfnyylv6gqzrk, name: Mascara, x: 746, y: 250, color: purple, icon: eye }
+  - { id: d05ztuaq040ahimjukx1iiji4, name: "Sun cream", x: 1182, y: 19, color: yellow, icon: sun }
+  - { id: 9k5okvg2h3c9l2cu9qdwxqqt1, name: Perfume, x: 526, y: 694, color: teal, icon: sparkle }
+personas:
+  - { id: bzm8h3nj3sjybiginvqvj7ho9, name: "Grace, leads a choir", x: 0, y: 82, color: purple }
+  - { id: c2dsvo7vfzvaju9pjvm2c1v9k, name: "Nina, works nights", x: 303, y: 375, color: blue }
+  - { id: awtjh57r2u37wuho5zunwxqgb, name: "Zoe, counts coins", x: 620, y: 453, color: yellow }
+  - { id: 4hr20gzukge1riylrjesc3byf, name: "Amara, seeks her shade", x: 567, y: 233, color: orange }
+  - { id: 693nxr90vab8kt2k2twc7rbpb, name: "Ines, reads labels", x: 1079, y: 316, color: green }
+  - { id: 8h6ijfdzxwob8c533huatg0xo, name: "Ruth, never switches", x: 260, y: 81, color: red }
+  - { id: 54tyn5z3h5yhaygez8qwaprpj, name: "Fay, has five minutes", x: 911, y: 8, color: teal }
+opinions:
+  - { id: 5gp3hoka9iu7ufo7j7gr97x0m, persona: bzm8h3nj3sjybiginvqvj7ho9, topic: 8482fox5umdosgo2hdwi7uddz, name: "I earned this face", color: red }
+  - { id: 7iqc83i5j1uqyaosz67ghsjt2, persona: bzm8h3nj3sjybiginvqvj7ho9, topic: 1zdneoqlve7c0tjre21w167sg, name: "Give me the red one", color: green }
+  - { id: cb7dpjowy4950rs635lxi9tda, persona: bzm8h3nj3sjybiginvqvj7ho9, topic: d05ztuaq040ahimjukx1iiji4, name: "Nice and light", color: green }
+  - { id: d6k8hrsh6je6uzchco5t0qkvj, persona: c2dsvo7vfzvaju9pjvm2c1v9k, topic: 8482fox5umdosgo2hdwi7uddz, name: "Bedtime? It’s noon", color: yellow }
+  - { id: 00wi7h8sy65fdbt7ehcjrqsf4, persona: c2dsvo7vfzvaju9pjvm2c1v9k, topic: 61ea5f9is6rqrfnyylv6gqzrk, name: "Survives the shift", color: green }
+  - { id: 2gb4h60o7hg8umcr5nfrjbdwk, persona: c2dsvo7vfzvaju9pjvm2c1v9k, topic: 1zdneoqlve7c0tjre21w167sg, name: "Under a mask? No", color: red }
+  - { id: 5u3hx6y8uvcm7hd3w29zxwvyb, persona: awtjh57r2u37wuho5zunwxqgb, topic: 1zdneoqlve7c0tjre21w167sg, name: "Make a smaller one", color: yellow }
+  - { id: 0491egaq5arxme2f208m93sos, persona: awtjh57r2u37wuho5zunwxqgb, topic: 61ea5f9is6rqrfnyylv6gqzrk, name: "All her friends want it", color: green }
+  - { id: 1am25w4gui0crq8ebkbhmrfgt, persona: awtjh57r2u37wuho5zunwxqgb, topic: 9k5okvg2h3c9l2cu9qdwxqqt1, name: "Smells like freedom", color: green }
+  - { id: 8hlwt95i2kxepd0wb8z6y801d, persona: 4hr20gzukge1riylrjesc3byf, topic: 341dlhxms8pwarwbduq5folnf, name: "Twelve. None is mine", color: red }
+  - { id: 43w6fe79p7pukezvknwm65sxm, persona: 4hr20gzukge1riylrjesc3byf, topic: 1zdneoqlve7c0tjre21w167sg, name: "Goes with everything", color: green }
+  - { id: azg3jc1fl5g61g0qllv32u58e, persona: 693nxr90vab8kt2k2twc7rbpb, topic: 8482fox5umdosgo2hdwi7uddz, name: "What is in it?", color: yellow }
+  - { id: d1a1m1k2ovs75gx0tj0qs9blh, persona: 693nxr90vab8kt2k2twc7rbpb, topic: 9k5okvg2h3c9l2cu9qdwxqqt1, name: "It makes me sneeze", color: red }
+  - { id: b6cctozhsn1vorbfxzaouv4he, persona: 693nxr90vab8kt2k2twc7rbpb, topic: d05ztuaq040ahimjukx1iiji4, name: "Safe in the sun", color: green }
+  - { id: 1ptyp9jreeqaw9p3djy3bbzd4, persona: 8h6ijfdzxwob8c533huatg0xo, topic: 8482fox5umdosgo2hdwi7uddz, name: "Never anything else", color: green }
+  - { id: 7ax1t9yj40p2zgy9raxsk31t7, persona: 8h6ijfdzxwob8c533huatg0xo, topic: 341dlhxms8pwarwbduq5folnf, name: "Don’t change it again", color: yellow }
+  - { id: a9gyui4nfurme1648lpnp8u42, persona: 8h6ijfdzxwob8c533huatg0xo, topic: 9k5okvg2h3c9l2cu9qdwxqqt1, name: "A classic", color: green }
+  - { id: 6prgbmseyfcwh7wllps9d0foy, persona: 54tyn5z3h5yhaygez8qwaprpj, topic: d05ztuaq040ahimjukx1iiji4, name: "One step less", color: green }
+  - { id: 3tpz922lv5mjbszd661hq2j55, persona: 54tyn5z3h5yhaygez8qwaprpj, topic: 341dlhxms8pwarwbduq5folnf, name: "Done in a minute", color: green }
+  - { id: 5r9zshnf68hqsqf0g4ldt4l7l, persona: 54tyn5z3h5yhaygez8qwaprpj, topic: 61ea5f9is6rqrfnyylv6gqzrk, name: "Stays on at the pool", color: green }
+aspects:
+  - { id: daz2gw3ifom5qy2oivr0wnjw5, of: topic, name: "What it is" }
+  - { id: 2g1ezw28yj6t6k2osh9xmv6f8, of: topic, name: "What we promise" }
+  - { id: 5upj54rs7ah9nysyruucz5hku, of: persona, name: "Who she is" }
+  - { id: 8qj80d0vz0nwgfrq1vx9m0ac7, of: persona, name: "What she wants" }
+  - { id: 1gnriayfqqnuwpu8a4tjm2rdj, of: persona, name: "Where she sees our ads" }
+  - { id: 1d8chi4jvkxy53i617gm85onb, of: opinion, name: Why }
+  - { id: 3fdppvwi5iyr2kaimaqfii3fu, of: opinion, name: "How do we know?" }
+texts:
+  - { of: 8482fox5umdosgo2hdwi7uddz, aspect: daz2gw3ifom5qy2oivr0wnjw5, text: "A rich cream for the night, in a glass jar." }
+  - { of: 8482fox5umdosgo2hdwi7uddz, aspect: 2g1ezw28yj6t6k2osh9xmv6f8, text: "Takes years off." }
+  - { of: 1zdneoqlve7c0tjre21w167sg, aspect: daz2gw3ifom5qy2oivr0wnjw5, text: "One red, made to stay on through a long lunch." }
+  - { of: 1zdneoqlve7c0tjre21w167sg, aspect: 2g1ezw28yj6t6k2osh9xmv6f8, text: "Stays on, whatever you eat." }
+  - { of: 341dlhxms8pwarwbduq5folnf, aspect: daz2gw3ifom5qy2oivr0wnjw5, text: "Twelve shades, light on the skin." }
+  - { of: 341dlhxms8pwarwbduq5folnf, aspect: 2g1ezw28yj6t6k2osh9xmv6f8, text: "A shade for everybody." }
+  - { of: 61ea5f9is6rqrfnyylv6gqzrk, aspect: daz2gw3ifom5qy2oivr0wnjw5, text: "Waterproof, and it comes off with warm water." }
+  - { of: 61ea5f9is6rqrfnyylv6gqzrk, aspect: 2g1ezw28yj6t6k2osh9xmv6f8, text: "No panda eyes." }
+  - { of: d05ztuaq040ahimjukx1iiji4, aspect: daz2gw3ifom5qy2oivr0wnjw5, text: "A day cream that keeps the sun out." }
+  - { of: d05ztuaq040ahimjukx1iiji4, aspect: 2g1ezw28yj6t6k2osh9xmv6f8, text: "One step less in the morning." }
+  - { of: 9k5okvg2h3c9l2cu9qdwxqqt1, aspect: daz2gw3ifom5qy2oivr0wnjw5, text: "Smells like a street after the rain." }
+  - { of: 9k5okvg2h3c9l2cu9qdwxqqt1, aspect: 2g1ezw28yj6t6k2osh9xmv6f8, text: "Nobody else has it." }
+  - { of: bzm8h3nj3sjybiginvqvj7ho9, aspect: 5upj54rs7ah9nysyruucz5hku, text: "Leads a choir of sixty people, and calls them all by name." }
+  - { of: bzm8h3nj3sjybiginvqvj7ho9, aspect: 8qj80d0vz0nwgfrq1vx9m0ac7, text: "To look like herself, on a good day." }
+  - { of: bzm8h3nj3sjybiginvqvj7ho9, aspect: 1gnriayfqqnuwpu8a4tjm2rdj, text: "In the magazine at the dentist." }
+  - { of: c2dsvo7vfzvaju9pjvm2c1v9k, aspect: 5upj54rs7ah9nysyruucz5hku, text: "A nurse. Goes to bed when the school bus comes." }
+  - { of: c2dsvo7vfzvaju9pjvm2c1v9k, aspect: 8qj80d0vz0nwgfrq1vx9m0ac7, text: "Something that lasts for twelve hours." }
+  - { of: c2dsvo7vfzvaju9pjvm2c1v9k, aspect: 1gnriayfqqnuwpu8a4tjm2rdj, text: "On her phone, at four in the morning." }
+  - { of: awtjh57r2u37wuho5zunwxqgb, aspect: 5upj54rs7ah9nysyruucz5hku, text: "Studies, and works in a coffee bar." }
+  - { of: awtjh57r2u37wuho5zunwxqgb, aspect: 8qj80d0vz0nwgfrq1vx9m0ac7, text: "One good thing instead of five cheap ones." }
+  - { of: awtjh57r2u37wuho5zunwxqgb, aspect: 1gnriayfqqnuwpu8a4tjm2rdj, text: "In videos of people she trusts." }
+  - { of: 4hr20gzukge1riylrjesc3byf, aspect: 5upj54rs7ah9nysyruucz5hku, text: "Takes photos at weddings, and is in front of a mirror all day." }
+  - { of: 4hr20gzukge1riylrjesc3byf, aspect: 8qj80d0vz0nwgfrq1vx9m0ac7, text: "A foundation that is her own color, without mixing two." }
+  - { of: 4hr20gzukge1riylrjesc3byf, aspect: 1gnriayfqqnuwpu8a4tjm2rdj, text: "In the shop, at the shelf." }
+  - { of: 693nxr90vab8kt2k2twc7rbpb, aspect: 5upj54rs7ah9nysyruucz5hku, text: "Her skin is quick to complain, so she reads the back first." }
+  - { of: 693nxr90vab8kt2k2twc7rbpb, aspect: 8qj80d0vz0nwgfrq1vx9m0ac7, text: "To know what is in it." }
+  - { of: 693nxr90vab8kt2k2twc7rbpb, aspect: 1gnriayfqqnuwpu8a4tjm2rdj, text: "Nowhere. She blocks them." }
+  - { of: 8h6ijfdzxwob8c533huatg0xo, aspect: 5upj54rs7ah9nysyruucz5hku, text: "Has bought the same jar for twenty years." }
+  - { of: 8h6ijfdzxwob8c533huatg0xo, aspect: 8qj80d0vz0nwgfrq1vx9m0ac7, text: "That nobody changes it." }
+  - { of: 8h6ijfdzxwob8c533huatg0xo, aspect: 1gnriayfqqnuwpu8a4tjm2rdj, text: "On the bus." }
+  - { of: 54tyn5z3h5yhaygez8qwaprpj, aspect: 5upj54rs7ah9nysyruucz5hku, text: "Three children, one bathroom." }
+  - { of: 54tyn5z3h5yhaygez8qwaprpj, aspect: 8qj80d0vz0nwgfrq1vx9m0ac7, text: "To be done before the toast is." }
+  - { of: 54tyn5z3h5yhaygez8qwaprpj, aspect: 1gnriayfqqnuwpu8a4tjm2rdj, text: "On television, half asleep." }
+  - { of: 5gp3hoka9iu7ufo7j7gr97x0m, aspect: 1d8chi4jvkxy53i617gm85onb, text: "She does not want years off. She wants a soft skin." }
+  - { of: 5gp3hoka9iu7ufo7j7gr97x0m, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "She said so, on the phone." }
+  - { of: 7iqc83i5j1uqyaosz67ghsjt2, aspect: 1d8chi4jvkxy53i617gm85onb, text: "Sixty people look at her lips to see when to breathe." }
+  - { of: 7iqc83i5j1uqyaosz67ghsjt2, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "She said so, on the phone." }
+  - { of: cb7dpjowy4950rs635lxi9tda, aspect: 1d8chi4jvkxy53i617gm85onb, text: "She is outdoors a lot." }
+  - { of: cb7dpjowy4950rs635lxi9tda, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "She said so, on the phone." }
+  - { of: d6k8hrsh6je6uzchco5t0qkvj, aspect: 1d8chi4jvkxy53i617gm85onb, text: "She puts it on at eight in the morning. The ad says good night." }
+  - { of: d6k8hrsh6je6uzchco5t0qkvj, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "A chat after her shift." }
+  - { of: 00wi7h8sy65fdbt7ehcjrqsf4, aspect: 1d8chi4jvkxy53i617gm85onb, text: "Twelve hours is what we tested." }
+  - { of: 00wi7h8sy65fdbt7ehcjrqsf4, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "A chat after her shift." }
+  - { of: 2gb4h60o7hg8umcr5nfrjbdwk, aspect: 1d8chi4jvkxy53i617gm85onb, text: "Nobody sees it, and it is on the mask." }
+  - { of: 2gb4h60o7hg8umcr5nfrjbdwk, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "A chat after her shift." }
+  - { of: 5u3hx6y8uvcm7hd3w29zxwvyb, aspect: 1d8chi4jvkxy53i617gm85onb, text: "It costs four hours of work." }
+  - { of: 5u3hx6y8uvcm7hd3w29zxwvyb, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Survey of 212 customers." }
+  - { of: 0491egaq5arxme2f208m93sos, aspect: 1d8chi4jvkxy53i617gm85onb, text: "It is all over the internet." }
+  - { of: 0491egaq5arxme2f208m93sos, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Survey of 212 customers." }
+  - { of: 1am25w4gui0crq8ebkbhmrfgt, aspect: 1d8chi4jvkxy53i617gm85onb, text: "We liked that line." }
+  - { of: 1am25w4gui0crq8ebkbhmrfgt, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Our guess." }
+  - { of: 8hlwt95i2kxepd0wb8z6y801d, aspect: 1d8chi4jvkxy53i617gm85onb, text: "She mixes two, and throws half away." }
+  - { of: 8hlwt95i2kxepd0wb8z6y801d, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "She showed us, in the shop." }
+  - { of: 43w6fe79p7pukezvknwm65sxm, aspect: 1d8chi4jvkxy53i617gm85onb, text: "Red always does." }
+  - { of: 43w6fe79p7pukezvknwm65sxm, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "She showed us, in the shop." }
+  - { of: azg3jc1fl5g61g0qllv32u58e, aspect: 1d8chi4jvkxy53i617gm85onb, text: "The list is under the sticker." }
+  - { of: azg3jc1fl5g61g0qllv32u58e, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Her review, two stars." }
+  - { of: d1a1m1k2ovs75gx0tj0qs9blh, aspect: 1d8chi4jvkxy53i617gm85onb, text: "So does everything that smells of something." }
+  - { of: d1a1m1k2ovs75gx0tj0qs9blh, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Her review, two stars." }
+  - { of: b6cctozhsn1vorbfxzaouv4he, aspect: 1d8chi4jvkxy53i617gm85onb, text: "It was tested." }
+  - { of: b6cctozhsn1vorbfxzaouv4he, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Her review, five stars." }
+  - { of: 1ptyp9jreeqaw9p3djy3bbzd4, aspect: 1d8chi4jvkxy53i617gm85onb, text: "Twenty years of the same jar." }
+  - { of: 1ptyp9jreeqaw9p3djy3bbzd4, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Her letter. On paper." }
+  - { of: 7ax1t9yj40p2zgy9raxsk31t7, aspect: 1d8chi4jvkxy53i617gm85onb, text: "It was new twice in three years." }
+  - { of: 7ax1t9yj40p2zgy9raxsk31t7, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Her letter. On paper." }
+  - { of: a9gyui4nfurme1648lpnp8u42, aspect: 1d8chi4jvkxy53i617gm85onb, text: "She likes classics." }
+  - { of: a9gyui4nfurme1648lpnp8u42, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Our guess." }
+  - { of: 6prgbmseyfcwh7wllps9d0foy, aspect: 1d8chi4jvkxy53i617gm85onb, text: "She has no time for two." }
+  - { of: 6prgbmseyfcwh7wllps9d0foy, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Survey of 212 customers." }
+  - { of: 3tpz922lv5mjbszd661hq2j55, aspect: 1d8chi4jvkxy53i617gm85onb, text: "We timed it." }
+  - { of: 3tpz922lv5mjbszd661hq2j55, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Survey of 212 customers." }
+  - { of: 5r9zshnf68hqsqf0g4ldt4l7l, aspect: 1d8chi4jvkxy53i617gm85onb, text: "Three children swim." }
+  - { of: 5r9zshnf68hqsqf0g4ldt4l7l, aspect: 3fdppvwi5iyr2kaimaqfii3fu, text: "Survey of 212 customers." }

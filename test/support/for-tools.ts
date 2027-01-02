@@ -28,6 +28,8 @@ export {
   NEW_YEAR,
   STILL_CODE,
   STILL_MEAT,
+  WHO_IS_MIA,
+  I_EARNED_THIS_FACE,
   everyPart,
   examples,
   FIELD_SERVICE,
