@@ -6,7 +6,7 @@
    node test/e2e/target-audience-personas.mjs [folder to put pictures in] */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { chooseNew, errorsTo, expand, pageDrawn, row, typed } from './page.mjs';
+import { chooseNew, errorsTo, expand, pageDrawn, quiet, row, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -161,6 +161,8 @@ await test('a topic, personas and an opinion come from the Toolbox, by a double-
   await names(host, 'A park by the river');
   const on = await host.locator('#doc .surf').boundingBox();
   const to = { x: on.x + 140, y: on.y + 160 };
+  /* dragged once the storage wrote the topic and its name: a drag over a page that is drawn again is let go */
+  await quiet(host);
   await drag(host, await settled(toolbox('Persona', { exact: true }).last()), to);
   await countIs(host, '.tap-persona', 1, 'personas after one was dropped');
   const at = await middle(host.locator('#doc .tap-persona .tap-picture'));
