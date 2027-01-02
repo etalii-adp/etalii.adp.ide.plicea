@@ -72,6 +72,19 @@ const middle = async locator => {
   const box = (await locator.boundingBox()) ?? fail('it does not show');
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
+/* where something is once it has stopped moving: the Toolbox is drawn again when what is chosen changes, and a person
+   waits for that before taking something from it */
+const settled = async locator => {
+  let last = await middle(locator);
+  await until(async () => {
+    await new Promise(done => setTimeout(done, 150));
+    const now = await middle(locator);
+    const still = now.x === last.x && now.y === last.y;
+    last = now;
+    return still;
+  }, 'it keeps moving');
+  return last;
+};
 const count = (page, selector) => page.locator(`#doc ${selector}`).count();
 const countIs = (page, selector, wanted, what) =>
   until(
@@ -148,7 +161,7 @@ await test('a topic, personas and an opinion come from the Toolbox, by a double-
   await names(host, 'A park by the river');
   const on = await host.locator('#doc .surf').boundingBox();
   const to = { x: on.x + 140, y: on.y + 160 };
-  await drag(host, await middle(toolbox('Persona', { exact: true }).last()), to);
+  await drag(host, await settled(toolbox('Persona', { exact: true }).last()), to);
   await countIs(host, '.tap-persona', 1, 'personas after one was dropped');
   const at = await middle(host.locator('#doc .tap-persona .tap-picture'));
   same(Math.hypot(at.x - to.x, at.y - to.y) < 60, true, 'the persona is where it was dropped');
