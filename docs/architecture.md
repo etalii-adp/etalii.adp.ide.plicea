@@ -698,7 +698,7 @@ flowchart LR
   file --> fiWeb["Theme"]
   file --> fiSrc["TypeScript file · C# file · Python file · Source file"]
   file --> fiDep["Environment · Validation procedure"]
-  file --> fiKn["Mind map · Timeline · Dependency graph · Cascading dependency graph ·<br/>Tension graph · Values compass · Path dependency graph · Socio-technical configuration · Target audience personas diagram · SDG evaluation · Knowledge table · Gartner technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical requirement designer · Calendar"]
+  file --> fiKn["Mind map · Timeline · Dependency graph · Cascading dependency graph ·<br/>Tension graph · Values compass · Path dependency graph · Socio-technical configuration · Target audience personas diagram · SDG evaluation · Knowledge table · Gartner technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical requirement designer · Calendar · Kanban board"]
   file --> fiPl["Data store · Message channel · Platform service"]
   file --> fiDoc["Document"]
 ```
@@ -740,7 +740,7 @@ flowchart LR
 
   designer --> gForm["form (tools/base/library-designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
   designer --> gCheck["check (tools/base/library-designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
-  designer --> gOwn["schema · page · kgraph · geodata · table · reqs · calendar<br/>Schema · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical requirement designer · Calendar"]
+  designer --> gOwn["schema · page · kgraph · geodata · table · reqs · calendar · kanban<br/>Schema · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical requirement designer · Calendar · Kanban board"]
 
   editor --> eCode["code (tools/base/library-designers/code, drawn by portal/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
   editor --> eGq["graphquery (portal/ide/tools/code + library-graph-query)<br/>Graph query"]

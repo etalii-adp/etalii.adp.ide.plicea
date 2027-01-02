@@ -1220,6 +1220,31 @@ texts:
 
 A `color` is `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted`. An opinion that names a persona or a topic that is not there, a second opinion of a persona on one topic, two entries of a sort with one name and a text of something that is not there are warnings in the Problems.
 
+### 19.9 A Kanban board: columns, swimlanes and items
+
+A Kanban board (`adp/knowledge-kanban-board`) is one `<name>.adp` file, which says what it is and holds the document:
+
+```yaml
+id: 1o7c5x0vq2m9gk4tzb8hwe3nd
+name: "Summer fair"
+kind: adp/knowledge-kanban-board@0.0.1
+columns:
+  - { id: 3lh0i9x6e3j5y9b4j1k6vrtin, name: "To do" }
+  - { id: 7sb44ockzqtjnxhja6m4rdnv9, name: "Doing", color: blue, limit: 3 }
+lanes:
+  - { id: 42yfswbvnuu1xggbpryp6febo, name: "Food", color: orange }
+items:
+  - { id: eq37p8mmf26bx699g36tz7u98, title: "Find a baker", column: 3lh0i9x6e3j5y9b4j1k6vrtin, lane: 42yfswbvnuu1xggbpryp6febo, text: "For **200** people.", assignee: "Ana", tags: [bread] }
+```
+
+| Key | What it holds |
+| --- | --- |
+| `columns[]` | The columns from left to right, each with a `name`, and where it is given a `color` and the `limit` of how many items it holds at most |
+| `lanes[]` | The swimlanes from top to bottom, each with a `name` and where it is given a `color`; empty on a board without any |
+| `items[]` | The items, in the order they have in their place: a `title`, the `column` and, where it is in one, the swimlane (`lane`) it is in. The rest may be left out: what it is about in Markdown (`text`), who does it (`assignee`), its `tags`, a `color`, and the id of the item of the project it leads to (`link`) |
+
+A `color` is `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted`. An item in a column or a swimlane that is not there, which shows in the first column and in no swimlane, and a column that holds more than its limit are warnings in the Problems.
+
 ## 20. An image: a picture file as it is
 
 An image (`adp/document-image`) is one picture file, an element of its level: `.png` for a new one, and `.jpg`, `.jpeg`, `.bmp` or `.gif` where a file has one of those endings. Plicea keeps nothing of its own in it or beside it:

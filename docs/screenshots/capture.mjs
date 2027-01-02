@@ -462,6 +462,17 @@ const IMAGES = [
     },
   },
   {
+    file: 'kanban-board.png',
+    tools: ['knowledge-kanban-board'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Smarter meter readings'],
+    ready: '#doc .kb-card',
+    act: async page => {
+      await page.locator('#doc .kb-card', { hasText: 'Take in the readings' }).dblclick({ position: { x: 20, y: 12 } });
+      await page.locator('#doc .kb-opened').waitFor();
+    },
+  },
+  {
     file: 'target-audience-personas.png',
     tools: ['knowledge-target-audience-personas'],
     example: 'Atlas Platform',

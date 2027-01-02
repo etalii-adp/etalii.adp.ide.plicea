@@ -28,6 +28,7 @@ export {
   type GitRef,
   type GitRemote,
   type HostingServiceInfo,
+  type HeldEntry,
   type IconChoice,
   type IconGroup,
   type Item,

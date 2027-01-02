@@ -46,6 +46,7 @@ export const kind = {
     'knowledge-cascading-dependency-graph',
     'knowledge-tension-graph',
     'knowledge-calendar',
+    'knowledge-kanban-board',
     'knowledge-values-compass',
     'knowledge-path-dependence',
     'knowledge-socio-technical-configuration',

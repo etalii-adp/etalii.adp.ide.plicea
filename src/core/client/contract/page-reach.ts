@@ -168,6 +168,7 @@ export interface PageToolbox extends HostToolbox {
     locked?: string,
     ways?: Ways,
     search?: string,
+    over?: Offer['over'],
   ) => Offer;
   /* the kinds of item a level takes, as entries, and the kind an entry stands for */
   kindEntries: (kinds: readonly KindName[]) => ToolboxEntry[];
