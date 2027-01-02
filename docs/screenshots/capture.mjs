@@ -429,6 +429,17 @@ const IMAGES = [
     path: ['Documentation', 'What guides our team'],
   },
   {
+    file: 'socio-technical-configuration.png',
+    tools: ['knowledge-socio-technical-configuration'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'The electric home'],
+    ready: '#doc .stc-bn',
+    act: async page => {
+      await page.locator('#doc .stc-ce', { hasText: 'Room on the street cable' }).first().click();
+      await page.locator('#doc .stc-lit').first().waitFor();
+    },
+  },
+  {
     file: 'path-dependency-graph.png',
     tools: ['knowledge-path-dependence'],
     example: 'Atlas Platform',

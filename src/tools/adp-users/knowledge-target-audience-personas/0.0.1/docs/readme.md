@@ -10,6 +10,10 @@ A topic is what people have an opinion on: an application, a feature of one, a p
 
 At the right are the descriptions of what you select. They are entries you choose yourself, as Goals and Frustrations of personas, or Why of opinions. Every persona has the same entries, as every topic and every opinion has those of its own, so that you can compare them. An entry you add is there for all of them at once, and one you remove is gone for all; Plicea asks first where that takes it away from more than one.
 
+## Do you understand your audience?
+
+Fill the diagram for a client, as an advertising agency does: every product of the client is a topic, and every persona says what it thinks of each product. Then hold those opinions against what people really say, in reviews, interviews or a survey. An opinion nobody can fill in, or one that turns out to be wrong, shows you what you did not know about your audience yet.
+
 ## What you can do
 
 - Add topics, personas and opinions from the Toolbox, by dragging them on the canvas or with a double-click. An opinion you drop joins the persona and the topic nearest to it that have none yet.

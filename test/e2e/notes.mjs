@@ -23,6 +23,7 @@ const KINDS = [
   'Sankey diagram',
   'Scribbles',
   'SDG evaluation',
+  'Socio-technical configuration',
   'Target audience personas diagram',
   'Tension graph',
   'Timeline',

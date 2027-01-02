@@ -21,6 +21,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   add_opinion: {
     title: 'Give a persona an opinion on a topic',
     effect: { does: 'adds' },
+    when: 'Use it to say what one persona thinks of one product, feature or other topic, in the words that persona would use. Whoever fills the diagram holds these opinions against what people really say, to find out whether they understand their target audience.',
     examples: [
       {
         persona: 'Works night shifts',
@@ -33,6 +34,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   change_opinion: {
     title: 'Change an opinion of a personas diagram',
     effect: { does: 'changes' },
+    when: 'Use it too where what people really say turns out to differ from the opinion in the diagram.',
     examples: [{ persona: 'Works night shifts', topic: 'Night bus to the airport', name: 'Too early in the morning' }],
   },
   add_entry: {

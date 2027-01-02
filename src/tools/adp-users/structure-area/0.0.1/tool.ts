@@ -48,6 +48,7 @@ export const kind = {
     'knowledge-calendar',
     'knowledge-values-compass',
     'knowledge-path-dependence',
+    'knowledge-socio-technical-configuration',
     'knowledge-target-audience-personas',
     'knowledge-sdg-evaluation',
     'knowledge-org-structure',

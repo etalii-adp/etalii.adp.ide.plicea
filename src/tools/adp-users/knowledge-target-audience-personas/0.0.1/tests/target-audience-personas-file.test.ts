@@ -1,4 +1,4 @@
-/* The file of a target audience personas diagram (project-format.md, section 19.7): YAML that reads back as it was; what
+/* The file of a target audience personas diagram (project-format.md, section 19.8): YAML that reads back as it was; what
    is wrong in it is found by the service; and its parts as Link lists them. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
