@@ -73,8 +73,8 @@ const command = (label: string, name: Command, icon: string): MenuEntry => ({
 const fileManager = (platform: string): string =>
   platform === 'win32' ? 'Explorer' : platform === 'darwin' ? 'Finder' : 'File Manager';
 
-/* Open In of a file or folder of the File System view, where the page runs in the desktop app and nowhere else
-   (Peter, 2026-12-15): the file manager with it selected, and the program the computer opens it with, as IntelliJ has
+/* Open In of an item, or of a file or folder of the File System view, where the page runs in the desktop app and
+   nowhere else (Peter, 2026-12-15): the file manager with it selected, and the program the computer opens it with, as IntelliJ has
    them. What the app answers it did not do is said in the Problems. */
 export function openIn(path: string, failed: (why: string) => void): MenuEntry[] {
   const own = app();
