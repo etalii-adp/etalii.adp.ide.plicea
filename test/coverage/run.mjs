@@ -19,6 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { everyTest } from '../parts.mjs';
 import { addRan, forget, linesOf, sources } from './measured.mjs';
 
 const OUT = 'test/out/coverage';
@@ -28,22 +29,13 @@ const KINDS = ['unit', 'browser'];
 const given = process.argv.slice(2);
 const option = name => (given.includes(name) ? given[given.indexOf(name) + 1] : undefined);
 
-/* the commands of a script of package.json, with those of the scripts it runs in their place */
-const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
-const commandsOf = name =>
-  scripts[name].split(' && ').flatMap(one => {
-    const run = /^npm run (\S+)$/.exec(one);
-    return run ? commandsOf(run[1]) : [one];
-  });
-/* the walks of test/e2e/run.mjs take as long as many others together, so they are run in parts of their own */
-const WALKS = 'node test/e2e/run.mjs';
-const SHARDS = 4;
-const commands = commandsOf('test').flatMap(command => {
-  const kind = /test\/(unit|merge)\//.test(command) ? 'unit' : 'browser';
-  return command === WALKS
-    ? Array.from({ length: SHARDS }, (_, at) => ({ kind, command, env: { E2E_SHARD: `${at + 1}/${SHARDS}` } }))
-    : [{ kind, command, env: {} }];
-});
+/* every test once, as npm test runs them (test/parts.mjs); the walks of test/e2e/run.mjs take as long as many others
+   together, so they are in parts of their own there */
+const commands = everyTest().map(({ run: script, args, env }) => ({
+  kind: /test\/(unit|merge)\//.test(script) ? 'unit' : 'browser',
+  command: ['node', script, ...args].join(' '),
+  env,
+}));
 const named = ({ command, env }) =>
   [...Object.entries(env).map(([name, value]) => `${name}=${value}`), command].join(' ');
 
