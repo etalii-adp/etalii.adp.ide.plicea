@@ -18,6 +18,7 @@ import { pickedOf } from '../../../../../../core/client/portal/tool/kit';
 import { copied } from './notebook-shared';
 import { type Running, runningOf } from '../running/run-cells';
 import type { NotebookState } from './notebook-state';
+import { writtenOver } from './typed-source';
 
 /** What the other parts of the page take from here. */
 export interface NotebookOperationsParts {
@@ -66,6 +67,7 @@ export function makeNotebookOperations(
     timer,
     draft,
     setDraft,
+    writes,
     pick,
     edit,
     column,
@@ -94,39 +96,32 @@ export function makeNotebookOperations(
       host.problems.failed(item, saidOf(error));
     });
   };
+  /* writes what was typed in a cell; it is kept as typed until the notebook shows it (typed-source.ts) */
+  const write = (key: string, text: string): void => {
+    run(now => {
+      const before = readNotebook(now);
+      const at = indexOfKey(before, key);
+      if (at === undefined) {
+        setDraft(null);
+        throw new Error('The cell typed in is no longer there.');
+      }
+      setDraft(writtenOver(key, text, present(before.cells[at], 'before.cells[at]').source));
+      return { text: setSource(now, at, text) };
+    });
+  };
   /* what is typed in a cell is written once the typing stops for a moment, or when the cell is left */
   const writeDraft = (): void => {
     clearTimeout(timer.current);
-    const now = draft;
-    if (!now) {
-      return;
+    if (draft) {
+      write(draft.key, draft.text);
     }
-    const index = indexOfKey(notebook, now.key);
-    if (index === undefined || present(notebook.cells[index], 'notebook.cells[index]').source === now.text) {
-      setDraft(null);
-      return;
-    }
-    run(text => {
-      const at = indexOfKey(readNotebook(text), now.key);
-      if (at === undefined) {
-        throw new Error('The cell typed in is no longer there.');
-      }
-      return { text: setSource(text, at, now.text) };
-    });
-    setDraft(null);
   };
+  writes.current = writeDraft;
   const type = (key: string, text: string): void => {
     setDraft({ key, text });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      run(now => {
-        const at = indexOfKey(readNotebook(now), key);
-        if (at === undefined) {
-          throw new Error('The cell typed in is no longer there.');
-        }
-        return { text: setSource(now, at, text) };
-      });
-      setDraft(current => (current?.key === key && current.text === text ? null : current));
+      write(key, text);
     }, 700);
   };
   const sourceOf = (cell: Cell): string => (draft && draft.key === cellKey(cell) ? draft.text : cell.source);
