@@ -118,6 +118,11 @@ export const libraryIcons: Record<string, string> = {
   tension:
     circle(8, 8, 6.25) +
     '<path d="M8 1.750v12.500M2.600 4.900l10.800 6.200M2.600 11.100l10.800-6.200"/><path d="M8 4.500l3.200 1.700-.7 3.200L8 12.200 6 9.200l-1.200-3z"/>',
+  /* a wheel for a topic: its middle, and the ring around it cut into segments */
+  'socio-technical':
+    circle(8, 8, 6.5) +
+    circle(8, 8, 2.25) +
+    '<path d="M8 1.500v4.250M8 10.250v4.250M1.500 8h4.250M10.250 8h4.250M3.400 3.400l3 3M9.600 9.600l3 3M12.600 3.400l-3 3M6.400 9.600l-3 3"/>',
   /* a path that goes on where another one was left */
   'path-dependence':
     '<path d="M2 8h3.500M7.500 8H14M11.500 5.500L14 8l-2.500 2.500M7 7l2.500-3.500M7 9l2.500 3.500M9 1.750l2 1.500M9 14.250l2-1.500"/>' +
@@ -251,7 +256,7 @@ const portfolio: Array<[category: string, icons: string]> = [
   ],
   [
     'Analysis',
-    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|tension:Tension graph;wicked problem stakeholders conflict wishes trade-off|path-dependence:Path dependency graph;path dependence lock-in history alternatives transition|gravity:Gravity;pull hold inertia weight|legend:Legend;key explanation of symbols|goals:SDG evaluation;sustainable development goals targets sustainability|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behavior|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
+    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|tension:Tension graph;wicked problem stakeholders conflict wishes trade-off|socio-technical:Socio-technical configuration;wheel rings segments topics aspects infrastructure regulations norms shared|path-dependence:Path dependency graph;path dependence lock-in history alternatives transition|gravity:Gravity;pull hold inertia weight|legend:Legend;key explanation of symbols|goals:SDG evaluation;sustainable development goals targets sustainability|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behavior|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
   ],
   [
     'Web and interface',

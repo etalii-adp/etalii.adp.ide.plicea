@@ -1,0 +1,462 @@
+/* A socio-technical configuration: a wheel for every topic, and bridges between the wheels (client/opened.tsx). */
+.stc-body {
+  position: relative;
+}
+.stc svg.stc-lines {
+  overflow: visible;
+}
+.stc circle.stc-back {
+  fill: var(--editor);
+}
+.stc .stc-wheel,
+.stc .stc-ce,
+.stc .stc-tp,
+.stc .stc-cap,
+.stc text.stc-rt {
+  transition: opacity 0.25s;
+}
+.stc .stc-part {
+  stroke: var(--c);
+  stroke-width: 1.4;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.stc .stc-band {
+  fill: none;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.stc .stc-rim {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+.stc :is(.stc-part, .stc-band).on {
+  filter: brightness(1.35) saturate(1.4);
+}
+.stc :is(.stc-part, .stc-band).fa {
+  opacity: 0.25;
+}
+/* the outline of the section of what is chosen, and dashed that of what looks like it: drawn over the wheel, so over
+   its neighbors */
+.stc .stc-lit {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: max(5px, calc(3.2px / var(--zoom, 1)));
+  pointer-events: none;
+}
+.stc .stc-lit.at2 {
+  stroke-dasharray: 14 9;
+}
+.stc .stc-band:is(.at, .at2) {
+  filter: brightness(0.8) saturate(2.2);
+}
+.stc .gh {
+  opacity: 0.13;
+}
+.stc svg .gh {
+  opacity: 0.1;
+}
+
+/* the name of a topic, above its wheel: what the wheel is dragged by */
+.stc-tp {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+  padding: 6px 16px;
+  border: 1.5px solid var(--c);
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--c) 18%, var(--bg));
+  font-size: max(17px, calc(12.5px / var(--zoom, 1)));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+}
+.stc-tp.on {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.stc-tp.dragged {
+  cursor: grabbing;
+}
+.stc-tp .i {
+  margin: 0;
+}
+
+/* what is written in a segment and in the middle */
+.stc-cell {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.stc-cell.disc {
+  gap: 6px;
+}
+.stc-ce {
+  padding: 1px 3px;
+  border-radius: 4px;
+  color: var(--fg);
+  font-size: 10.5px;
+  line-height: 1.18;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+.stc-ce .i {
+  width: 11px;
+  height: 11px;
+  margin: 0 3px 0 0;
+  vertical-align: -1px;
+}
+.stc-ce:hover {
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+.stc-cell.disc .stc-ce {
+  font-size: 11px;
+}
+.stc-ce.sh {
+  font-weight: 600;
+}
+.stc-ce.need {
+  font-style: italic;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.stc-ce.strain {
+  color: var(--amber);
+}
+.stc-ce.on {
+  outline: 2px solid var(--accent);
+  background: var(--sel);
+}
+.stc-ce.on2 {
+  outline: 2px dashed var(--accent);
+}
+.stc-ce.lk::after {
+  content: ' ≈';
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+}
+.stc :is(.stc-ce, .stc-tp).wrong {
+  text-decoration: underline wavy var(--red);
+}
+.stc-cap {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.stc-cap.disc {
+  font-size: 9px;
+}
+.stc-cap:hover,
+.stc-cap.on {
+  color: var(--fg);
+  opacity: 1;
+}
+.stc-cap.on {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+.stc svg text.stc-rt {
+  fill: var(--fg);
+  stroke: none;
+  font-size: 11px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.stc svg text.stc-rt.sh {
+  font-weight: 600;
+}
+.stc svg text.stc-rt.need {
+  font-style: italic;
+}
+.stc svg text.stc-rt.strain {
+  fill: var(--amber);
+}
+.stc svg text.stc-rt:is(.on, .on2) {
+  fill: var(--accent);
+  font-weight: 600;
+}
+.stc svg text.stc-rt.rcap {
+  fill: var(--muted);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* a bridge between two wheels, under them, and the number of what they share on it */
+.stc svg path.stc-bridge {
+  fill: none;
+  stroke: var(--fg);
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.stc svg path.stc-bridge:hover {
+  opacity: 0.5 !important;
+}
+.stc svg path.stc-bridge.on {
+  stroke: var(--accent);
+  opacity: 0.85;
+}
+.stc-bn {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  min-width: 2em;
+  height: 2em;
+  padding: 0 0.5em;
+  border: 1px solid var(--ctl);
+  border-radius: 1em;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: max(13px, calc(12px / var(--zoom, 1)));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.stc-bn:hover {
+  border-color: var(--fg);
+}
+.stc-bn.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.stc-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: 320px;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  text-align: center;
+}
+.stc-empty b {
+  color: var(--fg);
+  font-size: 15px;
+}
+.stc-naming {
+  position: absolute;
+  z-index: 6;
+  width: 180px;
+  transform: translate(-50%, -50%);
+}
+.stc .stc-edit {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.stc-refused {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  pointer-events: none;
+}
+/* an element on its way to another wheel or segment, at the pointer */
+.stc-carry {
+  position: fixed;
+  z-index: 50;
+  max-width: 300px;
+  padding: 3px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 12px;
+  pointer-events: none;
+}
+.stc-carry span {
+  color: var(--accent);
+}
+
+/* the Show panel, at the bottom left, above who takes part while the configuration is shared */
+.stc-show-open,
+.stc-show {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.stc-body:has(#co-row) :is(.stc-show, .stc-show-open) {
+  bottom: 64px;
+}
+.stc-show-open {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.stc-show-open:hover {
+  background: var(--hover);
+}
+.stc-show-open.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.stc-show-open .i {
+  margin: 0;
+}
+.stc-show {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+}
+.stc-show header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 18px 2px 12px;
+}
+.stc-says {
+  flex: 1;
+  min-height: 0;
+  padding: 0 12px 8px;
+  overflow: auto;
+}
+.stc-says > b {
+  display: block;
+  padding: 8px 0 2px;
+}
+.stc-says p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0;
+}
+.stc-says .stc-find {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+.stc-says .stc-count {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+.stc-says .in1 {
+  padding-left: 24px;
+}
+.stc-says .i {
+  flex: none;
+  margin: 0;
+}
+.stc-named {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.stc-named:hover,
+button.stc-named.on {
+  color: var(--link);
+}
+.stc-says .ib.on {
+  color: var(--accent);
+}
+.stc-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--ctl);
+  border-radius: 3px;
+  background: none;
+  color: #fff;
+}
+.stc-check.on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.stc-check .i {
+  width: 11px;
+  height: 11px;
+}
+.stc-says .stc-ce {
+  flex: none;
+  width: 52px;
+  font-size: 12px;
+  cursor: default;
+}
+.stc-line {
+  flex: none;
+  width: 52px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--fg);
+  opacity: 0.3;
+}
+.stc-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--ctl);
+  border-right: 2px solid var(--ctl);
+  border-top-right-radius: 7px;
+  cursor: nesw-resize;
+  touch-action: none;
+}
+.stc-corner:hover {
+  border-color: var(--accent);
+}

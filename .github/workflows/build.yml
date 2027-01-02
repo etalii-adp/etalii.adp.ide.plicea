@@ -115,6 +115,7 @@ jobs:
               node test/e2e/calendar.mjs &&
               node test/e2e/values-compass.mjs &&
               node test/e2e/path-dependence.mjs &&
+              node test/e2e/socio-technical-configuration.mjs &&
               node test/e2e/sdg-evaluation.mjs &&
               node test/e2e/causal-loop-collaborate.mjs &&
               node test/e2e/table-collaborate.mjs &&

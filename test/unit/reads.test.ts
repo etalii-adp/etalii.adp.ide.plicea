@@ -84,8 +84,8 @@ test('every file of the examples that such a tool reads is read by it, and is la
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
      two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the tool that is made with the Tool builder, the story of a scene, the two project structures of the Atlas Grid and those of its outages and its meters, the five of its service checks, the nine of
-     the Field Service App, the Tension graph, the calendar, the Values compass, the Path dependency graph, the SDG evaluation, the Wardley maps, technology radars, hype cycle graphs, graph views and graph queries, the twenty-one forms and checklists, the ontology model and the nine data schemas, and the ninety-five of the projects of the videos */
-  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 192);
+     the Field Service App, the Tension graph, the calendar, the Values compass, the Path dependency graph, the Socio-technical configuration, the SDG evaluation, the Wardley maps, technology radars, hype cycle graphs, graph views and graph queries, the twenty-one forms and checklists, the ontology model and the nine data schemas, and the ninety-five of the projects of the videos */
+  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 193);
 });
 
 /* a text as a file of before 2027 has it: the keys of a color spelled the British way (src/core/disk/pairs-of.ts) */

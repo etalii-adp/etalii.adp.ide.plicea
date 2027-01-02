@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/knowledge-socio-technical-configuration/settings-schema.json",
+  "title": "Socio-technical configuration",
+  "description": "What the .adp file of a Socio-technical configuration says of the element: its id, name, kind, icon and the color of its icon. It is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-socio-technical-configuration@0.0.1"
+    },
+    "rings": {
+      "description": "The rings of every wheel, from the middle outward.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the ring, by which a segment or an element names it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the ring is called.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "segments": {
+      "description": "The segments a ring is cut into, in their order round the wheel. A ring without segments is not cut.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "ring"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the segment, by which an element names it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the segment is called.",
+            "type": "string"
+          },
+          "ring": {
+            "description": "The id of the ring it is a part of.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "topics": {
+      "description": "The topics: each has a wheel of its own. With one topic the document is a socio-technical configuration as its template has it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "color"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the topic, by which an element names it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the topic is called.",
+            "type": "string"
+          },
+          "color": {
+            "description": "The color of its wheel.",
+            "enum": [
+              "yellow",
+              "green",
+              "blue",
+              "red",
+              "orange",
+              "purple",
+              "teal",
+              "pink",
+              "cyan",
+              "lime"
+            ]
+          },
+          "x": {
+            "description": "Where the middle of its wheel is, where a person put it; left out, the wheels stand in a circle.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Where the middle of its wheel is, from the top.",
+            "type": "number"
+          },
+          "note": {
+            "description": "What is said about it.",
+            "type": "string"
+          },
+          "icon": {
+            "description": "An icon of Plicea before its name.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "elements": {
+      "description": "The elements: what a topic rests on. One that two topics or more rest on is shared between their wheels.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "in",
+          "state",
+          "topics"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the element.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the element is called.",
+            "type": "string"
+          },
+          "in": {
+            "description": "The id of the segment it is in, or of the ring where that ring is not cut.",
+            "type": "string"
+          },
+          "state": {
+            "description": "Whether it is in place, needed and not in place, or under strain.",
+            "enum": [
+              "present",
+              "needed",
+              "strained"
+            ]
+          },
+          "topics": {
+            "description": "The ids of the topics that rest on it: one at least.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "description": "What is said about it.",
+            "type": "string"
+          },
+          "icon": {
+            "description": "An icon of Plicea before its name.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "alike": {
+      "description": "Pairs of elements that are not the same and look alike.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "a",
+          "b"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the pair.",
+            "type": "string"
+          },
+          "a": {
+            "description": "The id of the one element.",
+            "type": "string"
+          },
+          "b": {
+            "description": "The id of the other.",
+            "type": "string"
+          },
+          "why": {
+            "description": "Why they look alike.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}
