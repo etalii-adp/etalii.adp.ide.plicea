@@ -63,6 +63,7 @@ export const [
   WHY_LATE,
   NEW_YEAR,
   STILL_CODE,
+  STILL_MEAT,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -97,6 +98,7 @@ export const [
   folderOf('why-so-late'),
   folderOf('which-new-year'),
   folderOf('can-we-still-code'),
+  folderOf('why-still-meat'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(
