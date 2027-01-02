@@ -164,7 +164,8 @@ export async function startShell(): Promise<boolean> {
   shown('title', ['Git', 'Status', 'Solution'], () => {
     renderTitle();
   });
-  shown('status', ['Git', 'Status', 'Solution'], () => {
+  /* and the status bar says how the level of what is selected is shown, which the Levels keep */
+  shown('status', ['Git', 'Status', 'Solution', 'Levels'], () => {
     renderStatus();
   });
   /* the tool windows the tools draw: the Properties (ide-properties, T046), the Agent (ide-agent, T049), the Problems (ide-problems, T048) and git storage's Commit and Git tool windows

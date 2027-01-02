@@ -167,8 +167,6 @@ export class OpenProjects implements OpenedProjects {
       disk.folder,
       {
         changed: paths => afterTurn(opened, () => this.changed(projectId, paths)),
-        /* where the system cannot watch, the levels somebody holds open are read again, and the files beside them */
-        held: () => this.held(projectId, disk),
         /* where the system says that something changed and not what, every level that was read is: one nobody holds
            open shows in the level above it, and what is wrong in its files shows in the Problems */
         read: () => disk.readFolders(),
@@ -219,11 +217,6 @@ export class OpenProjects implements OpenedProjects {
                     paths.map(path => underLink(link.path, path)),
                   ),
                 ),
-              /* where the system cannot watch it: the levels under the link that somebody holds open */
-              held: () =>
-                this.held(disk.id, disk).flatMap(path =>
-                  path.startsWith(`${link.path}/`) ? [path.slice(link.path.length + 1)] : [],
-                ),
               read: () =>
                 disk
                   .readFolders()
@@ -268,19 +261,6 @@ export class OpenProjects implements OpenedProjects {
         );
       }
     }
-  }
-  /* the folders of the levels a connection holds open */
-  private held(projectId: string, disk: DiskProject): string[] {
-    const paths = new Set<string>();
-    this.workspace.server.connections(connection => {
-      for (const id of connection.held(projectId)) {
-        const node = disk.node(id);
-        if (node) {
-          paths.add(node.path ? node.path + '/.' : '.');
-        }
-      }
-    });
-    return [...paths];
   }
   /* stops watching every folder, when the program stops */
   close(): void {

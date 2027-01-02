@@ -9,6 +9,7 @@ export function unmarked(session: Session): void {
   const files = [...session.marks.keys()];
   session.marks.clear();
   session.raw.clear();
+  session.follows.clear();
   session.host.forgets?.(session.said.name);
   for (const file of files) {
     tellState(session, file);

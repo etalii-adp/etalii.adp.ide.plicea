@@ -15,7 +15,8 @@ import { type Differences, type ItemInit, type LevelInit, type Node, type Projec
 import type { CatalogueSnapshot, Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { type DiskError, settingsPath } from '../../disk/errors';
 import { itemOf, levelOf } from './project/item';
-import { Refresh, type Refreshed } from './project/refresh';
+import { Refresh } from './project/refresh';
+import type { Refreshed } from './project/refreshed';
 import type { Settles } from './filled';
 import { type Where, whereOf } from './files/where';
 import type { Links } from './files/links/links-class';
@@ -256,7 +257,7 @@ export class DiskProject extends ProjectReading {
   private checkAgain(kinds: ReadonlySet<string>): boolean {
     let any = false;
     for (const node of this.byId.values()) {
-      if (!node.found.folder && kinds.has(this.kind(node)?.name ?? '')) {
+      if (kinds.has(this.kind(node)?.name ?? '') && this.checks.writtenIn(node) !== undefined) {
         node.seen = undefined;
         this.rekeyed.add(node);
         any = true;

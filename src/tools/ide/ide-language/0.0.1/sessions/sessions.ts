@@ -16,6 +16,7 @@ import {
   type LanguageState,
   type LanguageTold,
 } from '../served';
+import type { Follows } from '../../../../../core/platform/service/follows';
 import type { LspClient } from './lsp';
 import { addressIn, pathOf } from '../../../ide-debug/0.0.1/public';
 
@@ -61,7 +62,18 @@ export interface Diagnostic {
 /* what a session keeps of the host of the call that started it: what outlives the call */
 type Kept = Pick<
   ToolServiceHost,
-  'push' | 'found' | 'forgets' | 'follows' | 'io' | 'setting' | 'offered' | 'worker' | 'settingsSchemas' | 'ownName'
+  | 'push'
+  | 'found'
+  | 'forgets'
+  | 'follows'
+  | 'io'
+  | 'setting'
+  | 'offered'
+  | 'worker'
+  | 'settingsSchemas'
+  | 'ownName'
+  | 'text'
+  | 'names'
 >;
 
 export interface Session {
@@ -92,6 +104,18 @@ export interface Session {
   readonly marks: Map<string, readonly LanguageMark[]>;
   /* what it found in a file as it said it itself, which it is handed back where it is asked how to put it right */
   readonly raw: Map<string, readonly Diagnostic[]>;
+  /* the files what it found in each file was found with, by the address of the file */
+  readonly follows: Follows;
+  /* the files a change touched that are still to be looked at again (again.ts), each as it was open then, and whether
+     the file itself changed, and something else it was checked with */
+  readonly again: Map<
+    string,
+    { readonly open: object | undefined; readonly itself: boolean; readonly beside: boolean }
+  >;
+  unagain?: (() => void) | undefined;
+  looking?: Promise<void> | undefined;
+  /* its project closed */
+  over?: boolean;
   /* true where it takes the changes of a text as the pieces that changed, and not as the whole text */
   pieces: boolean;
   /* what it tells once it read the project, where it does: what it finds before is of a project it does not know yet,
@@ -204,6 +228,25 @@ export function tellState(session: Session, file?: string): void {
   session.host.push(LANGUAGE, told);
 }
 
+/* What a program found in a file follows that file, and, where a page or a question had the program look at it, every
+   file of its language: a program says not with which of them it found it. One that looks at every file of a project by
+   itself does so again by itself. A file with nothing wrong is not followed: a program finds too many of them. What a
+   built-in language service reads is known (builtin.ts). */
+function follow(session: Session, file: string): void {
+  if (!session.marks.has(file)) {
+    session.follows.forget(file);
+    return;
+  }
+  const following = session.follows.begin(file);
+  following.reads(file);
+  if (session.open.has(file)) {
+    following.lists(
+      session.at,
+      path => path.includes('.') && !session.said.endings.some(ending => path.toLowerCase().endsWith(ending)),
+    );
+  }
+}
+
 /* what the language service found in a file, in place of what it found there before */
 export function marked(session: Session, uri: string, diagnostics: readonly Diagnostic[]): void {
   const file = addressOf(session, uri);
@@ -212,6 +255,7 @@ export function marked(session: Session, uri: string, diagnostics: readonly Diag
   }
   const found = once(diagnostics);
   const marks = found.map(markOf);
+  const same = JSON.stringify(marks) === JSON.stringify(session.marks.get(file) ?? []);
   if (marks.length) {
     session.marks.set(file, marks);
     session.raw.set(file, found);
@@ -219,7 +263,14 @@ export function marked(session: Session, uri: string, diagnostics: readonly Diag
     session.marks.delete(file);
     session.raw.delete(file);
   }
+  if (!session.said.builtIn) {
+    follow(session, file);
+  }
   session.host.found?.(session.said.name, { [file]: marks.map(foundOf) });
-  tellState(session, file);
-  session.looks.get(file)?.();
+  /* of a file no page shows, that is only looked at, the pages hear where something else was found in it */
+  const asked = session.looks.get(file);
+  if (!asked || !same) {
+    tellState(session, file);
+  }
+  asked?.();
 }

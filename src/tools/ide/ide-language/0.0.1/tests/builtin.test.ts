@@ -220,3 +220,93 @@ test('switched off in its settings it does nothing', async () => {
   assert.equal((await stateOf(said, host)).state, 'off');
   assert.deepEqual(asked, []);
 });
+
+/* a language of the test whose files name on their first line another one they are checked with: what is wrong in that
+   one is wrong in them, as in a file that names its schema */
+const naming = (name: string): LanguageSaid => {
+  const said = language(name);
+  const made: LanguageSaid = {
+    ...said,
+    builtIn: {
+      tool: 'test-worker',
+      offers: [],
+      asked: async (what, file, _position, host) => ({
+        what,
+        address: file.address,
+        text: `${file.text}\n${(await host.text?.(file.text.split('\n')[0] ?? '')) ?? ''}`,
+      }),
+    },
+  };
+  used.push(made);
+  return made;
+};
+/* a host on files of the test, by their address, and what is found in one of them now */
+const onFiles = (to: Heard, files: Map<string, string>): ToolServiceHost => ({
+  ...hostWith(to),
+  text: address => Promise.resolve(files.get(address)),
+});
+
+test('what was found in a file follows the file on disk once no page shows it', async () => {
+  const said = language('Left');
+  const to = heard();
+  const files = new Map([['a.bl', 'wrong\n']]);
+  const host = onFiles(to, files);
+  const found = (): boolean => !!to.found.get('Left')?.get('a.bl');
+  await call(said, 'opened', { file: 'a.bl', text: 'wrong\n', version: 1 }, host);
+  await until(found, 'the finding');
+  await call(said, 'closed', { file: 'a.bl' }, host);
+  files.set('a.bl', 'fine\n');
+  to.changed?.(['a.bl']);
+  await until(() => !found(), 'the finding to go');
+  files.set('a.bl', 'wrong\n');
+  to.changed?.(['.']);
+  await until(found, 'the finding again, where nothing says which file changed');
+  files.delete('a.bl');
+  to.changed?.(['a.bl']);
+  await until(() => !found(), 'the finding of a file that is gone to go');
+});
+
+test('a file that is still open and that no page tells of is looked at as it is on disk', async () => {
+  const said = language('Behind');
+  const to = heard();
+  const files = new Map([['a.bl', 'wrong\n']]);
+  const host = onFiles(to, files);
+  const found = (): boolean => !!to.found.get('Behind')?.get('a.bl');
+  await call(said, 'opened', { file: 'a.bl', text: 'wrong\n', version: 1 }, host);
+  await until(found, 'the finding');
+  /* what a page saved is what it told: it is not looked at twice */
+  const before = asked.length;
+  to.changed?.(['a.bl']);
+  await new Promise(done => setTimeout(done, 700));
+  assert.equal(asked.length, before);
+  files.set('a.bl', 'fine\n');
+  to.changed?.(['a.bl']);
+  await until(() => !found(), 'the finding to go');
+});
+
+test('a file is looked at again when one it was checked with changed, open or not, also after a rest', async () => {
+  const said = naming('Naming');
+  const to = heard();
+  const files = new Map([
+    ['a.bl', 'sub/schema\n'],
+    ['sub/schema', 'fine\n'],
+  ]);
+  const host = onFiles(to, files);
+  const found = (): boolean => !!to.found.get('Naming')?.get('a.bl');
+  await call(said, 'opened', { file: 'a.bl', text: 'sub/schema\n', version: 1 }, host);
+  await until(() => asked.length > 0, 'the check');
+  files.set('sub/schema', 'wrong\n');
+  to.changed?.(['sub/schema']);
+  await until(found, 'the finding of the open file');
+  await call(said, 'closed', { file: 'a.bl' }, host);
+  files.delete('sub/schema');
+  to.changed?.(['sub', 'moved']);
+  await until(() => !found(), 'the finding to go with the folder');
+  for (const rest of idle.splice(0)) {
+    rest();
+  }
+  assert.equal((await stateOf(said, host)).state, 'resting');
+  files.set('sub/schema', 'wrong\n');
+  to.changed?.(['sub/schema']);
+  await until(found, 'the finding of a file no page shows, after a rest');
+});

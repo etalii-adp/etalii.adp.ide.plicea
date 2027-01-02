@@ -1,21 +1,20 @@
 /* Watching a project's folder (research R11): Node's own recursive watching of the root folder, and on Linux every
    folder by itself. What it says is only a hint: a moment after the last one, the paths that were named are handed on
-   to be read again. Where the system cannot watch a folder, as on some network drives, the levels somebody holds open
-   are read again every two seconds, and the program says so once in its own output. */
+   to be read again. Where the system cannot watch a folder, as on some network drives, it is looked at every two seconds
+   instead (looking.ts), and the program says so once in its own output. */
 import { ignored } from '../../../log';
 import { join, sep } from 'node:path';
 import { isBeside } from './beside';
+import { look } from './looking';
 import { type FSWatcher, lstatIfThere, readdir, watch as watchFolder } from '../../../files';
 
 export interface Watched {
   /* paths that changed, each from the folder with / between its folders; one that ends in /. is a folder to read
      again as a whole */
   changed: (paths: string[]) => unknown;
-  /* the folders to read again every while, where the system cannot watch */
-  held: () => string[];
   /* the folders to read again where the system says that something changed and not what, as Windows does when more
-     changed at once than it keeps: every folder that was read. Left out, they are the ones of held */
-  read?: () => string[];
+     changed at once than it keeps: every folder that was read */
+  read: () => string[];
   /* a line of the program's output */
   says?: (text: string) => void;
 }
@@ -23,7 +22,7 @@ export interface Timing {
   /* how long after the last hint the paths are handed on, and the longest a hint waits while more keep coming */
   settleMs: number;
   longestMs: number;
-  /* how often the folders are read again where watching fails */
+  /* how often the folder is looked at where watching fails */
   againMs: number;
 }
 export const TIMING: Timing = { settleMs: 100, longestMs: 1000, againMs: 2000 };
@@ -151,7 +150,7 @@ export function watch(
   let hints = new Set<string>();
   let settle: ReturnType<typeof setTimeout> | undefined;
   let first = 0;
-  let again: ReturnType<typeof setInterval> | undefined;
+  let again: (() => void) | undefined;
   let stopped = false as boolean;
   const hand = (): void => {
     settle = undefined;
@@ -161,12 +160,12 @@ export function watch(
       void Promise.resolve(to.changed(paths)).catch(ignored('workspace/watch'));
     }
   };
-  const hint = (name: string | null, folders = to.read ?? to.held): void => {
+  const hint = (name: string | null): void => {
     if (stopped) {
       return;
     }
     if (name === null) {
-      for (const path of folders()) {
+      for (const path of to.read()) {
         hints.add(path);
       }
     } else {
@@ -196,12 +195,9 @@ export function watch(
     }
     stop();
     to.says?.(
-      `${folder} cannot be watched for changes (${error instanceof Error ? error.message : String(error)}). The levels that are open are read again every ${timing.againMs / 1000} seconds.\n`,
+      `${folder} cannot be watched for changes (${error instanceof Error ? error.message : String(error)}). It is looked at every ${timing.againMs / 1000} seconds instead.\n`,
     );
-    again = setInterval(() => {
-      hint(null, to.held);
-    }, timing.againMs);
-    (again as { unref?: () => void }).unref?.();
+    again = look(folder, timing.againMs, hint);
   };
   stop = watcher(folder, hint, failed);
   return () => {
@@ -210,8 +206,6 @@ export function watch(
     if (settle !== undefined) {
       clearTimeout(settle);
     }
-    if (again) {
-      clearInterval(again);
-    }
+    again?.();
   };
 }

@@ -14,7 +14,8 @@ import { readBytes } from '../../../files';
 import { folderOf } from '../../making/project';
 import type { Settles, Whole } from '../filled';
 import { type Node, toolsAdded } from '../nodes';
-import { BesideFiles } from './beside-files';
+import { besideOf } from './beside-files';
+import { Follows } from '../../../platform/service/follows';
 import type { Turn } from '../checks/check-lanes';
 import { type CheckedFile, type CheckFault, Findings } from './findings';
 import { lookAt, saidWithLevel } from './look';
@@ -77,7 +78,8 @@ interface BesideReading extends Turn {
 /** The checks of the files of one project's elements. */
 export class FileChecks {
   readonly findings: Findings;
-  readonly beside: BesideFiles;
+  /* what the check of each file read beside it, by the path of the file */
+  readonly follows = new Follows();
   private readonly project: CheckedProject;
   private readonly checking = new Set<BesideReading>();
   /* the last check of each file, by its path: what an older one comes to is of no file that is there */
@@ -86,7 +88,6 @@ export class FileChecks {
   constructor(project: CheckedProject) {
     this.project = project;
     this.findings = new Findings(kind => project.kindNamed(kind)?.type);
-    this.beside = new BesideFiles(async path => readBytes(await project.absolute(path)));
   }
 
   /* The file an element is written in, which is looked at for what is wrong with it: its own, or, of one that is kept
@@ -133,6 +134,9 @@ export class FileChecks {
     }
     /* what was found in it is found again, where it is still read */
     this.forget(path);
+    if (again) {
+      this.findings.retry(path);
+    }
     const keys = node.found.keys ? { keys: node.found.keys } : {};
     const { start, read } = looked;
     if (!start && (!read || node.wrong)) {
@@ -146,7 +150,8 @@ export class FileChecks {
         const kind = this.project.kind(node);
         /* A tool that reads the text of its file as it is reads any text, and so does the text editor. */
         const strict = !!(kind?.files && kind.tool && kind.tool !== 'code' && !kind.text);
-        await this.found(node, path, { text: read.text, ...keys, strict, beside: this.beside.readerOf(path) }, turn);
+        const beside = besideOf(path, this.follows, async at => readBytes(await this.project.absolute(at)));
+        await this.found(node, path, { text: read.text, ...keys, strict, beside }, turn);
       }
     });
   }
@@ -161,6 +166,7 @@ export class FileChecks {
   private forget(path: string): void {
     this.latest.delete(path);
     this.findings.clear(path);
+    this.follows.forget(path);
   }
   /* Checks a file beside the reading of the project, which goes on meanwhile (settled). `still` says whether the file
      is the one that is checked, and not one that was read after it. */

@@ -10,7 +10,6 @@ import {
   joined,
   relative,
   resolved,
-  within,
 } from '../folder-checks';
 import type { DiskProject } from '../../project';
 import type { ToolChecked } from '../../../../platform/service/tool-service';
@@ -19,12 +18,29 @@ import type { Node } from '../../nodes';
 import type { FolderChecked, FolderChecks } from '../../../../platform/service/statement';
 import { ignored, log } from '../../../../log';
 import { isAborted } from '../../../../platform/aborted';
+import { Changes, type Following, Follows, within } from '../../../../platform/service/follows';
 import { workersFor } from '../../tools/tool-workers';
 import { ignoredOf } from '../../files/ignored';
+
+/* The paths a change is told to the checks by: packages are not followed file by file, only the folder they are in, and
+   by what is written when they are all there. */
+function followed(paths: Iterable<string>): string[] {
+  return [...paths].flatMap(path => {
+    const parts = path.split('/');
+    const packages = parts.lastIndexOf(PACKAGES);
+    if (packages < 0 || path.endsWith('/.')) {
+      return [path];
+    }
+    const whole = packages === parts.length - 1 || INSTALLED.has(parts.slice(packages + 1).join('/'));
+    return whole ? [parts.slice(0, packages + 1).join('/')] : [];
+  });
+}
 
 /** The folder checks of one open project. */
 export class ProjectChecks {
   private readonly items = new Map<string, Checked>();
+  /* what the check of each item listed and read, by the id of the item */
+  private readonly follows = new Follows();
   /* one check at a time: the next one starts when the last ended */
   private queue: Promise<void> = Promise.resolve();
   /* whether the project was read, and whether somebody has asked what is wrong in it: a page that only needs its
@@ -126,9 +142,9 @@ export class ProjectChecks {
       return;
     }
     this.follow();
-    const named = [...paths];
-    for (const one of this.items.values()) {
-      if (named.some(path => this.touches(one, path))) {
+    for (const id of this.follows.touchedBy(new Changes(followed(paths)))) {
+      const one = this.items.get(id);
+      if (one) {
         this.again(one);
       }
     }
@@ -165,6 +181,7 @@ export class ProjectChecks {
         if (!there.has(id)) {
           this.end(one);
           this.items.delete(id);
+          this.follows.forget(id);
         }
       }
     });
@@ -181,11 +198,9 @@ export class ProjectChecks {
         settings,
         state: { itemId: node.id, state: 'waiting', errors: 0, warnings: 0, missing: [], by: '' },
         found: [],
-        listed: new Set(),
-        read: new Set(),
-        skipped: new Set(),
       };
       this.items.set(node.id, one);
+      this.begin(one);
       this.again(one);
       return;
     }
@@ -196,31 +211,21 @@ export class ProjectChecks {
       was.found = [];
     }
     Object.assign(was, { path: node.path, checks, settings });
+    this.begin(was);
     this.again(was);
   }
 
-  /* whether a change of a path is one of what a check listed, read or tried to read */
-  private touches(one: Checked, path: string): boolean {
-    if (path === '.' || path.endsWith('/.')) {
-      const folder = path.slice(0, -2);
-      return within(one.path, folder) || within(folder, one.path) || [...one.read].some(read => within(read, folder));
-    }
-    const parts = path.split('/');
-    const packages = parts.lastIndexOf(PACKAGES);
-    if (packages >= 0) {
-      /* packages are not followed file by file: only the folder itself, and what is written when they are all there */
-      const folder = parts.slice(0, packages + 1).join('/');
-      const whole = packages === parts.length - 1 || INSTALLED.has(parts.slice(packages + 1).join('/'));
-      return whole && [...one.read].some(read => within(read, folder));
-    }
-    if (one.read.has(path) || one.listed.has(path)) {
-      return true;
-    }
-    if (one.path !== path && within(path, one.path)) {
-      return ![...one.skipped].some(folder => within(path, folder));
-    }
-    /* a folder above what was read, as one that was moved here or away */
-    return [...one.read].some(read => within(read, path));
+  /* The check of an item follows everything in its folder from here on, but for what it leaves out, and what it reads
+     beside it. */
+  private begin(one: Checked): { readonly following: Following; readonly skipped: Set<string> } {
+    const following = this.follows.begin(one.id);
+    /* the folders it leaves out as git ignores them, and those packages are put in */
+    const skipped = new Set<string>();
+    following.lists(
+      one.path,
+      path => path.split('/').includes(PACKAGES) || [...skipped].some(folder => within(path, folder)),
+    );
+    return { following, skipped };
   }
 
   private end(one: Checked): void {
@@ -247,17 +252,15 @@ export class ProjectChecks {
     }
     one.state = { ...one.state, state: 'checking' };
     this.say();
-    one.listed = new Set();
-    one.read = new Set();
-    one.skipped = new Set();
+    const { following, skipped } = this.begin(one);
     let checked: FolderChecked;
     let failed = false;
     try {
       checked = await this.as(() =>
         one.checks({
           item: one.id,
-          files: () => this.filesOf(one),
-          read: path => this.readOf(one, path),
+          files: () => this.filesOf(one, skipped),
+          read: path => this.readOf(one, following, path),
           real: path => this.realOf(one, path),
           settings: one.settings,
           worker: workersFor(one.tool, this.disk.id),
@@ -301,7 +304,7 @@ export class ProjectChecks {
   }
 
   /* every file under the item, without those git ignores and what a package manager put there */
-  private async filesOf(one: Checked): Promise<readonly string[]> {
+  private async filesOf(one: Checked, skipped: Set<string>): Promise<readonly string[]> {
     const found: string[] = [];
     let folders = [one.path];
     while (folders.length && found.length < MOST_FILES) {
@@ -310,7 +313,7 @@ export class ProjectChecks {
         for (const entry of await this.disk.entries(folder)) {
           const path = joined(folder, entry.name);
           if (entry.name === PACKAGES && entry.folder) {
-            one.skipped.add(path);
+            skipped.add(path);
           } else {
             entries.push({ path, folder: entry.folder });
           }
@@ -323,7 +326,7 @@ export class ProjectChecks {
       folders = [];
       for (const { path, folder } of entries) {
         if (out.has(path)) {
-          one.skipped.add(path);
+          skipped.add(path);
         } else if (folder) {
           folders.push(path);
         } else {
@@ -331,18 +334,15 @@ export class ProjectChecks {
         }
       }
     }
-    for (const path of found) {
-      one.listed.add(path);
-    }
     const from = one.path ? one.path.length + 1 : 0;
     return found.map(path => path.slice(from));
   }
-  private async readOf(one: Checked, path: string): Promise<string | 'folder' | undefined> {
+  private async readOf(one: Checked, following: Following, path: string): Promise<string | 'folder' | undefined> {
     const from = resolved(one.path, path);
     if (from === undefined) {
       return undefined;
     }
-    one.read.add(from);
+    following.reads(from);
     return this.disk.readAt(from);
   }
 

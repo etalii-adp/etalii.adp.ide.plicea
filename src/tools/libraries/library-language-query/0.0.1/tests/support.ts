@@ -77,7 +77,8 @@ export const hostWith = (
       return (await ask(request)) as R;
     },
   },
-  text: address => Promise.resolve(files[address]),
+  /* the files that are handed in, and otherwise what is on disk, as the service reads it */
+  text: async address => files[address] ?? (await readFile(join(root, address), 'utf8').catch(() => undefined)),
   names: folder =>
     Promise.resolve(
       Object.keys(files)

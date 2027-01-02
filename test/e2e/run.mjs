@@ -242,6 +242,12 @@ const reference = async context => (memory ??= await walked(context));
 
 await test('walk: every step works with the storage in memory', async context => {
   assert((await reference(context)).length > 180, 'the walk is shorter than it was');
+  /* the status bar follows View As at once, and not with the next thing that is told */
+  const back = (await reference(context)).find(one => one.label === 'applications: back to logical');
+  assert(
+    JSON.stringify(back.status).includes('Logical Structure'),
+    'the status bar says how the level was shown before',
+  );
 });
 
 await test('walk: the same with the storage kept in the browser, and it is kept from page to page', async (context, errors) => {

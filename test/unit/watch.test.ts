@@ -1,14 +1,14 @@
 /* Watching a project's folder (FR-014 to FR-016, SC-006; research R11): what the system says of a folder is a hint,
    handed on a moment after the last one; a change somebody makes in a terminal is told to the pages that hold its
-   level open, once and within two seconds; and where the system cannot watch, the levels that are open are read
-   again every two seconds. */
+   level open, once and within two seconds; and where the system cannot watch, the folder is looked at every two
+   seconds. */
 import { nth, present } from '../../src/core/platform/present';
 import './no-git';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { mock, test } from 'node:test';
+import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Content, ContentChangesSchema } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
@@ -55,7 +55,6 @@ test('hints are handed on together a moment after the last one, and hints that k
     '/a/folder',
     {
       changed: paths => handed.push([...paths].sort()),
-      held: () => ['docs/.', '.'],
       read: () => ['docs/.', '.', 'side/.'],
       says: text => said.push(text),
     },
@@ -124,18 +123,23 @@ test('hints are handed on together a moment after the last one, and hints that k
   assert.deepEqual(said, []);
 });
 
-test('where the system cannot watch a folder, the program says so once and the levels that are open are read again every while', async () => {
+test('a folder the system cannot watch is looked at every while, which the program says once, and what changed in it is named', async () => {
+  const folder = await tempFolder('looked');
+  await write(folder, {
+    'notes.md': '1',
+    'docs/guide.md': '1',
+    'docs/gone.md': '1',
+    '.git/index': '1',
+    'node_modules/one/index.js': '1',
+  });
   const handed: string[][] = [];
   const said: string[] = [];
-  let held = ['.'];
   const by = spoken();
   const stop = watch(
-    '/a/folder',
+    folder,
     {
       changed: paths => handed.push([...paths].sort()),
-      held: () => held,
-      /* every while it is the levels that are open, and not every level that was read */
-      read: () => ['.', 'docs/.', 'side/.'],
+      read: () => ['.', 'docs/.'],
       says: text => said.push(text),
     },
     QUICK,
@@ -146,46 +150,50 @@ test('where the system cannot watch a folder, the program says so once and the l
   by.fail(new Error('ENOSPC: the limit of watched files was reached'));
   by.fail(new Error('and again'));
   assert.equal(said.length, 1);
-  assert.match(
-    nth(said, 0),
-    /^\/a\/folder cannot be watched for changes \(ENOSPC: the limit of watched files was reached\)\./,
-  );
-  assert.match(nth(said, 0), /read again every 0\.06 seconds\.\n$/);
-  assert.equal(by.stopped(), 1, 'What failed was not let go.');
-  await wait(QUICK.againMs * 3.5);
   assert.ok(
-    handed.length >= 2 && handed.length <= 4,
-    `It was read again ${handed.length} times in three and a half whiles.`,
+    nth(said, 0).startsWith(
+      `${folder} cannot be watched for changes (ENOSPC: the limit of watched files was reached).`,
+    ),
   );
-  assert.deepEqual(handed[0], ['.']);
-  /* the levels that are open at that moment */
-  held = ['.', 'docs/.'];
-  handed.length = 0;
-  await wait(QUICK.againMs * 2.5);
-  assert.deepEqual(handed.slice(-1), [['.', 'docs/.']]);
-  /* nobody holds a level open: nothing is read */
-  held = [];
-  await wait(QUICK.againMs * 1.5);
-  handed.length = 0;
-  await wait(QUICK.againMs * 2.5);
-  assert.deepEqual(handed, []);
-  held = ['.'];
-  const cleared = mock.method(globalThis, 'clearInterval');
-  stop();
-  assert.equal(cleared.mock.callCount(), 1, 'What read the folder again every while was left running.');
-  cleared.mock.restore();
-  await wait(QUICK.againMs * 2.5);
-  assert.deepEqual(handed, []);
+  assert.match(nth(said, 0), /looked at every 0\.06 seconds instead\.\n$/);
+  assert.equal(by.stopped(), 1, 'What failed was not let go.');
+  await wait(QUICK.againMs * 5);
+  assert.deepEqual(
+    handed,
+    [['.', 'docs/.']],
+    'What changed until the first look is unknown, and nothing did after it.',
+  );
 
-  /* a folder the system refuses from the start is read again all the same */
+  /* what was handed on after a change */
+  const after = async (change: () => Promise<unknown>): Promise<string[]> => {
+    handed.length = 0;
+    await change();
+    await wait(QUICK.againMs * 6);
+    return [...new Set(handed.flat())].sort();
+  };
+  assert.deepEqual(await after(() => writeFile(join(folder, 'docs', 'guide.md'), 'longer')), ['docs/guide.md']);
+  assert.deepEqual(await after(() => rm(join(folder, 'docs', 'gone.md'))), ['docs/gone.md']);
+  assert.deepEqual(await after(() => write(folder, { 'made/new.md': '1' })), ['made', 'made/new.md']);
+  /* neither what git keeps for itself nor every file of a package, but that the packages are all there */
+  assert.deepEqual(
+    await after(() => write(folder, { '.git/index': 'longer', 'node_modules/one/index.js': 'longer' })),
+    [],
+  );
+  assert.deepEqual(await after(() => write(folder, { 'node_modules/.package-lock.json': '{}' })), [
+    'node_modules/.package-lock.json',
+  ]);
+  stop();
+  assert.deepEqual(await after(() => writeFile(join(folder, 'notes.md'), 'longer')), []);
+
+  /* a folder the system refuses from the start is looked at all the same */
   const from: string[][] = [];
   const refusing: Watcher = (_folder, _hint, failed) => {
     failed(new Error('EPERM'));
     return () => undefined;
   };
-  const end = watch('/b', { changed: paths => from.push(paths), held: () => ['.'] }, QUICK, refusing);
+  const end = watch(folder, { changed: paths => from.push(paths), read: () => ['.'] }, QUICK, refusing);
   await wait(QUICK.againMs * 2.5);
-  assert.ok(from.length >= 1);
+  assert.deepEqual(from, [['.']]);
   end();
 });
 
@@ -509,7 +517,7 @@ test('where the system says that something changed and not what, every level tha
   close();
 });
 
-test('a folder the system cannot watch is read again every while: a change shows where its level is open', async () => {
+test('a folder the system cannot watch is looked at every while: a change in it is told as in one that is watched', async () => {
   const said: string[] = [];
   const refusing: Watcher = (_folder, _hint, failed) => {
     failed(new Error('EPERM: operation not permitted'));
@@ -536,11 +544,11 @@ test('a folder the system cannot watch is read again every while: a change shows
   assert.deepEqual((await after(page, () => writeFile(join(folder, 'notes.md'), '# Notes, again\n'))).told, [
     { store: 'Content', upserted: [], removed: [], stale: ['note0000'] },
   ]);
-  /* a level nobody holds open is not read again: what changes in it shows when it is opened */
-  const from = page.events.length;
-  await writeFile(join(folder, 'side', 'memo.md'), '# Memo, again\n');
-  await wait(600);
-  assert.deepEqual(toldSince(page, from), []);
+  /* so is a level nobody holds open: what is wrong in its files shows in the Problems */
+  assert.deepEqual(
+    (await after(page, () => writeFile(join(folder, 'side', 'memo.md'), '# Memo, again\n'))).told.map(one => one.stale),
+    [['memo0000']],
+  );
   close();
   assert.equal(said.length, 1);
 });

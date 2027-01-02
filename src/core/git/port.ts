@@ -249,12 +249,12 @@ export function git(): Git {
 
 /* ---- what git's adapters are handed (etalii.adp spec 113, contracts/store-host.md, GitHost) ---------------------- */
 
-/** What a folder that is watched says: the paths that changed, and the folders to read again where watching fails. */
+/** What a folder that is watched says: the paths that changed, and the folders to read again where nothing says which did. */
 export interface GitWatched {
   changed: (paths: string[]) => unknown;
-  held: () => string[];
+  read: () => string[];
 }
-/** How long a hint waits before the paths are handed on, and how often a folder is read again where watching fails. */
+/** How long a hint waits before the paths are handed on, and how often a folder is looked at where watching fails. */
 export interface GitTiming {
   settleMs: number;
   longestMs: number;
