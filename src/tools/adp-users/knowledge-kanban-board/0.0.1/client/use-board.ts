@@ -1,16 +1,14 @@
 /* What the page of a Kanban board keeps and works out before it is drawn: what every canvas does (useDiagram), what is
-   searched for, which swimlanes are folded, the panel an item is opened in, and what is dragged at this moment and where
+   searched for, which swimlanes are folded, which item is opened, and what is dragged at this moment and where
    it would go. */
 import {
   type Diagram,
   type Point,
   REVEAL,
   type Shown,
-  type SidePanel,
   type Together,
   reveal,
   useDiagram,
-  useSidePanel,
 } from '../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -45,7 +43,9 @@ export interface BoardState extends Diagram<KanbanDocument, Finding> {
   readonly rows: readonly Row[];
   readonly at: (column: string, lane?: string) => readonly Item[];
   readonly folded: Folded;
-  readonly panel: SidePanel;
+  /* the item that is opened, and what opens another or none */
+  readonly opened: string | null;
+  readonly open: (id: string | null) => void;
   readonly drag: Drag | null;
   readonly setDrag: (drag: Drag | null) => void;
   /* how to give up the drag that was begun last */
@@ -63,7 +63,7 @@ export function useBoard(shown: BoardShown): BoardState {
   const [drag, setDrag] = useState<Drag | null>(null);
   const giveUp = useRef<GiveUp | null>(null);
   const folded = useFolded(host, item.id);
-  const panel = useSidePanel(host, 'knowledge-kanban-board/item', { least: 260, most: 760, first: 360, folded: true });
+  const [opened, open] = useState<string | null>(null);
   const diagram = useDiagram<KanbanDocument, Finding>(shown, {
     name: 'The board',
     field: '.kb-edit',
@@ -88,7 +88,8 @@ export function useBoard(shown: BoardShown): BoardState {
     rows: doc ? rowsOf(doc, items) : [],
     at: (column, lane) => (doc ? itemsAt(doc, items, column, lane) : []),
     folded,
-    panel,
+    opened,
+    open,
     drag,
     setDrag,
     giveUp,

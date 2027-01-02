@@ -229,7 +229,6 @@ export { Dropdown } from './kit/controls/dropdown.tsx';
 export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from '../page-base';
 export { KEYS, keyScope, pressed, shownKeys, twice, type KeyScope } from '../page-base';
 export { Sash } from './kit/controls/sash.tsx';
-export { type SidePanel, useSidePanel } from './kit/controls/side-panel';
 export { useWritten, type Written } from './kit/writing/written';
 export { atEnd, useFollowEnd } from './kit/together/follow-end';
 /* every row of tabs, the open documents' look (portal/css/tabs.css): no tool draws a tab of its own */

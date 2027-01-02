@@ -259,7 +259,7 @@ await test('an item opens with all of its description, whose steps are ticked an
   }));
   same(Math.round(height / line), 3, 'lines of the description on the card');
   await card(host, 'Show today and tomorrow').dblclick({ position: { x: 20, y: 12 } });
-  const opened = host.locator('#doc .kb-opened');
+  const opened = host.locator('.kb-popup .kb-opened');
   await opened.locator('strong', { hasText: 'when is it cheap?' }).waitFor();
   await shot('opened');
   same(await opened.locator('input[type=checkbox]:checked').count(), 1, 'steps that are ticked');
@@ -274,15 +274,36 @@ await test('an item opens with all of its description, whose steps are ticked an
   await opened.getByLabel('Tags').fill('portal, night');
   await opened.getByLabel('Tags').press('Enter');
   await card(host, 'Show today and tomorrow').locator('.kb-tag', { hasText: 'night' }).waitFor();
-  const panel = host.locator('#doc .kb-panel');
-  const was = await panel.boundingBox();
-  const edge = await middle(host.locator('#kb-sash'));
-  await drag(host, edge, { x: edge.x - 90, y: edge.y });
-  await until(async () => Math.abs((await panel.boundingBox()).width - was.width - 90) < 4, 'it is not 90 wider');
-  await host.getByLabel('Hide the item').click();
-  await host.locator('#doc .kb-panel.closed').waitFor();
+  /* its corner makes it larger, which is no press beside it */
+  const popup = host.locator('.kb-popup');
+  const was = await popup.boundingBox();
+  const corner = { x: was.x + was.width - 4, y: was.y + was.height - 4 };
+  await drag(host, corner, { x: corner.x + 60, y: corner.y + 40 });
+  await until(async () => (await popup.boundingBox()).width > was.width + 20, 'it is not larger');
+  /* Escape leaves what is typed in the description, and closes the popup once nothing is */
+  await opened.locator('.kb-reading strong').click();
+  await host.keyboard.type('Not this. ');
+  await host.keyboard.press('Escape');
+  await opened.locator('.kb-writing').waitFor({ state: 'detached' });
+  await host.keyboard.press('Escape');
+  await popup.waitFor({ state: 'detached' });
+  same(await shown.innerText(), 'Only this.', 'the card after a text that was left');
   await key(host, 'Enter');
   await opened.waitFor();
+  await host.mouse.click(8, 500);
+  await popup.waitFor({ state: 'detached' });
+});
+
+await test('the Properties change the item that is selected, and the card follows', async () => {
+  const properties = host.locator('.pgrid');
+  const description = properties.getByLabel('Description');
+  await description.fill('From the **Properties**.');
+  await description.press('Tab');
+  const shown = card(host, 'Show today and tomorrow').locator('.kb-text');
+  await until(async () => (await shown.innerText()) === 'From the Properties.', 'the card shows another text');
+  await properties.getByLabel('Assigned to').fill('Mei Tanaka');
+  await properties.getByLabel('Assigned to').press('Tab');
+  await card(host, 'Show today and tomorrow').getByLabel('Mei Tanaka').waitFor();
 });
 
 await test('two people move and write at the same moment, and both see all of it', async () => {
@@ -300,7 +321,6 @@ await test('two people move and write at the same moment, and both see all of it
     await cell(host, 'Ready', 'Readings every 15 minutes'),
   ];
   /* the whole board is in view for both, and scrolled to its beginning */
-  await host.getByLabel('Hide the item').click();
   for (const page of [host, ana]) {
     await page.locator('#doc .kb-room').evaluate(room => {
       room.scrollTo(0, 0);

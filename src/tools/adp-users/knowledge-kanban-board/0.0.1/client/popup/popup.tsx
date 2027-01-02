@@ -1,14 +1,15 @@
-/* The panel at the right of a board an item is opened in: its title, who does it, where it is, its tags and its whole
-   description, which reads as Markdown and is typed by pressing on it. It is made wider and narrower by the bar beside
-   it, and folded into a narrow strip. */
-import type { VNode } from 'preact';
-import { Dropdown, Sash, pressKeys, useWritten } from '../../../../../../core/client/portal/tool/kit';
+/* The popup an item is opened in: its title, where it is, who does it, its tags, its color, where it leads and its whole
+   description, which reads as Markdown and is typed by pressing on it. It shows the item as it is at every moment, also
+   while somebody else changes it, and is as large as its corner is dragged to. */
+import { type VNode, createPortal } from 'preact';
+import { Dropdown, Leads, pressKeys, useWritten } from '../../../../../../core/client/portal/tool/kit';
 import { Markdown } from '../../../../../base/library-markdown/0.0.1/client/public';
-import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
+import { isColor } from '../../disk/values';
 import { type Item, columnOf, laneOf, peopleOf } from '../../format/board';
-import { moveItems, rename, setSaid, setTags } from '../../format/operations';
+import { moveItems, rename, setColor, setSaid, setTags } from '../../format/operations';
 import type { Drawing } from '../drawing';
-import { openedItem, useDescribed } from './panel';
+import { SWATCHES } from '../sheets';
+import { isBeside, useDescribed, usePopup } from './popup';
 
 /* a text of the item, typed in one line */
 const Field = ({
@@ -97,6 +98,8 @@ const Description = ({ of, item }: { of: Drawing; item: Item }): VNode => {
         onBlur={done}
         onKeyDown={event => {
           if (event.key === 'Escape') {
+            /* which leaves the text, and not the popup */
+            event.preventDefault();
             leave();
           } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
             event.currentTarget.blur();
@@ -140,7 +143,7 @@ const Description = ({ of, item }: { of: Drawing; item: Item }): VNode => {
   );
 };
 
-const Opened = ({ of, item }: { of: Drawing; item: Item }): VNode => {
+const Details = ({ of, item }: { of: Drawing; item: Item }): VNode => {
   const { shown, state } = of;
   const { change, locked, host } = shown;
   const { doc } = state;
@@ -151,6 +154,7 @@ const Opened = ({ of, item }: { of: Drawing; item: Item }): VNode => {
   const people = [...new Set([...(me ? [me] : []), ...peopleOf(doc)])];
   const lane = laneOf(doc, item)?.id;
   const column = columnOf(doc, item)?.id ?? '';
+  const leads = shown.named(item.link);
   const move = (to: { column: string; lane?: string | undefined }): void => {
     void change(d => {
       moveItems(d, [item.id], to);
@@ -225,61 +229,73 @@ const Opened = ({ of, item }: { of: Drawing; item: Item }): VNode => {
             }, item.id)
           }
         />
+        <label class="kb-field">
+          <span>Color</span>
+          <Dropdown
+            value={item.color ?? ''}
+            disabled={locked}
+            onChange={event => {
+              const color = event.currentTarget.value;
+              void change(d => {
+                setColor(d, item.id, isColor(color) ? color : '');
+              }, item.id);
+            }}
+          >
+            {SWATCHES.map(([name, label]) => (
+              <option key={name} value={name}>
+                {label}
+              </option>
+            ))}
+          </Dropdown>
+        </label>
+        {leads ? (
+          <div class="kb-field">
+            <span>Leads to</span>
+            <Leads
+              host={host}
+              to={leads}
+              open={to => {
+                state.open(null);
+                shown.open(to);
+              }}
+            />
+          </div>
+        ) : (
+          ''
+        )}
       </div>
       <Description of={of} item={item} />
     </div>
   );
 };
 
-export const ItemPanel = ({ of }: { of: Drawing }): VNode => {
-  const { panel, selecting } = of.state;
-  if (!panel.open) {
-    return (
-      <aside class="kb-panel closed" aria-label="Item">
-        <button
-          type="button"
-          aria-expanded={false}
-          title="Show the item that is selected"
-          onClick={() => {
-            panel.show(true);
-          }}
-        >
-          {ico('sidebar')}
-          <span>Item</span>
+export const ItemPopup = ({ of, item }: { of: Drawing; item: Item }): VNode => {
+  const popup = usePopup();
+  const close = (): void => {
+    popup.current?.close();
+  };
+  /* in the body, so that the keys of the board do nothing to it while somebody types here */
+  return createPortal(
+    <dialog
+      class="kb-popup"
+      ref={popup}
+      aria-label={item.title}
+      onClose={() => {
+        of.state.open(null);
+      }}
+      onPointerDown={event => {
+        if (isBeside(event)) {
+          close();
+        }
+      }}
+    >
+      <div class="kb-sheet">
+        <button type="button" class="ib kb-close" title="Close" aria-label="Close" onClick={close}>
+          ✕
         </button>
-      </aside>
-    );
-  }
-  const item = openedItem(of);
-  return (
-    <>
-      <Sash id="kb-sash" grab={panel.resize} />
-      <aside class="kb-panel" aria-label="Item" style={`width:${panel.width}px`}>
-        <header>
-          <b>Item</b>
-          <button
-            type="button"
-            class="ib"
-            aria-label="Hide the item"
-            aria-expanded={true}
-            title="Hide the item"
-            onClick={() => {
-              panel.show(false);
-            }}
-          >
-            {ico('minus')}
-          </button>
-        </header>
-        {item ? (
-          <Opened key={item.id} of={of} item={item} />
-        ) : (
-          <p class="hint">
-            {selecting.ids.length > 1
-              ? 'Several are selected. Select one item to read it.'
-              : 'Select an item to read it.'}
-          </p>
-        )}
-      </aside>
-    </>
+        <Details of={of} item={item} />
+      </div>
+    </dialog>,
+    document.body,
   );
 };

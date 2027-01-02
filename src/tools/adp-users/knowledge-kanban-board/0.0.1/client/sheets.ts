@@ -20,7 +20,8 @@ import { heirOf, moveItems, removeParts, rename, setColor, setLimit, setSaid, se
 type Given = Sheets<KanbanDocument>;
 
 const capital = (name: string): string => `${name.slice(0, 1).toUpperCase()}${name.slice(1)}`;
-const SWATCHES: PropSwatches['swatches'] = [
+/** The colors a part can have: what is kept, what it is called, and the color itself. */
+export const SWATCHES: PropSwatches['swatches'] = [
   ['', 'None', 'transparent'],
   ...COLORS.map(name => [name, name === 'muted' ? 'Gray' : capital(name), `var(--${name})`] as const),
 ];

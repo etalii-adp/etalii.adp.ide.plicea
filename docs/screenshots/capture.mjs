@@ -469,8 +469,10 @@ const IMAGES = [
     ready: '#doc .kb-card',
     act: async page => {
       await page.locator('#doc .kb-card', { hasText: 'Take in the readings' }).dblclick({ position: { x: 20, y: 12 } });
-      await page.locator('#doc .kb-opened').waitFor();
+      await page.locator('.kb-popup .kb-opened').waitFor();
     },
+    /* the popup lies over the tabs, which are closed after */
+    undo: page => page.keyboard.press('Escape'),
   },
   {
     file: 'target-audience-personas.png',

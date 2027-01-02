@@ -127,16 +127,15 @@ const ways = (state: BoardState, items: readonly Item[]): MenuEntry[] => [
 ];
 
 function itemMenu({ host, item: of, pick }: Shown, state: BoardState, item: Item): MenuEntry[] {
-  const { no, panel, offered } = state;
+  const { no, open, offered } = state;
   const me = host.shell.me();
   return [
     {
       label: 'Open',
       shortcut: KEYS.open,
-      icon: 'sidebar',
       action: () => {
         pick(item.id);
-        panel.show(true);
+        open(item.id);
       },
     },
     renames(state, item.id),
