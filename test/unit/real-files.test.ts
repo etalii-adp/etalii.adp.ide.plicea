@@ -475,6 +475,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'knowledge-path-dependence',
       'knowledge-scribbles',
       'knowledge-sdg-evaluation',
+      'knowledge-target-audience-personas',
       'knowledge-tension-graph',
       'knowledge-timeline',
       'knowledge-values-compass',

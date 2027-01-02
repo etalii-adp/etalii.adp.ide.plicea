@@ -122,6 +122,10 @@ export const libraryIcons: Record<string, string> = {
   'path-dependence':
     '<path d="M2 8h3.500M7.500 8H14M11.500 5.500L14 8l-2.500 2.500M7 7l2.500-3.500M7 9l2.500 3.500M9 1.750l2 1.500M9 14.250l2-1.500"/>' +
     circle(6.5, 8, 1),
+  /* somebody, and what they say of something */
+  personas:
+    circle(4.5, 7.5, 2) +
+    '<path d="M1 14c0-2.500 1.500-3.750 3.500-3.750S8 11.500 8 14M8 2h6.500v5h-3.250L9.250 9V7H8z"/>',
   /* what the lines and shapes of a drawing mean */
   legend: '<path d="M2.500 3h3v3h-3zM2.500 10h3v3h-3zM8.500 4.500h5M8.500 11.500h5"/>',
   /* what holds something where it is: what falls towards a heavy thing */
@@ -251,7 +255,7 @@ const portfolio: Array<[category: string, icons: string]> = [
   ],
   [
     'Analysis',
-    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|tension:Tension graph;wicked problem stakeholders conflict wishes trade-off|path-dependence:Path dependency graph;path dependence lock-in history alternatives transition|gravity:Gravity;pull hold inertia weight|legend:Legend;key explanation of symbols|goals:SDG evaluation;sustainable development goals targets sustainability|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behavior|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
+    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|tension:Tension graph;wicked problem stakeholders conflict wishes trade-off|path-dependence:Path dependency graph;path dependence lock-in history alternatives transition|personas:Target audience personas;persona audience opinion stakeholder customer|gravity:Gravity;pull hold inertia weight|legend:Legend;key explanation of symbols|goals:SDG evaluation;sustainable development goals targets sustainability|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behavior|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
   ],
   [
     'Web and interface',

@@ -1,0 +1,149 @@
+/* What a person does to a target audience personas diagram (format/operations.ts and entries.ts): which opinions can be,
+   what goes with what is taken away, and the entries everything of a sort shares. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { PersonasDocument } from '../document';
+import { newEmptyFile, newExampleFile } from '../disk/starter';
+import { addEntry, entriesOf, moveEntry, removeEntry, textOf, write, writtenUnder } from '../format/entries';
+import {
+  addJoined,
+  addPersona,
+  addTopic,
+  join,
+  removeElements,
+  rename,
+  setColor,
+  setEnds,
+  setIcon,
+  whyNotJoin,
+} from '../format/operations';
+import { PERSONA_BOX, TOPIC_BOX, arrange } from '../format/places';
+import { findingsOf } from '../format/findings';
+import { nth, present } from '../../../../../core/platform/present';
+
+const AT = { x: 0, y: 0 };
+/* two topics and two personas, and an opinion of the first on the first */
+function small(): PersonasDocument {
+  const doc = newEmptyFile();
+  for (const name of ['A park', 'A tram']) {
+    addTopic(doc, AT, name);
+  }
+  for (const name of ['Walks the dog', 'Drives to work']) {
+    addPersona(doc, AT, name);
+  }
+  join(doc, 'p.0', 't.0');
+  return doc;
+}
+
+test('an opinion joins a persona and a topic, whichever it is drawn from, and never the same two twice', () => {
+  const doc = small();
+  assert.equal(whyNotJoin(doc, 't.1', 'p.0'), null);
+  join(doc, 't.1', 'p.0');
+  assert.deepEqual(
+    doc.opinions.map(one => [one.persona, one.topic]),
+    [0, 1].map(at => [nth(doc.personas, 0).id, nth(doc.topics, at).id]),
+  );
+  for (const [from, to] of [
+    ['p.0', 't.0'],
+    ['t.0', 'p.0'],
+    ['t.0', 't.1'],
+    ['p.0', 'p.1'],
+    ['p.0', 'p.0'],
+  ] as const) {
+    assert.ok(whyNotJoin(doc, from, to), `${from} to ${to} can be joined`);
+  }
+});
+
+test('what is drawn to the empty canvas is the other sort, with the opinion between them', () => {
+  const doc = small();
+  addJoined(doc, 'p.1', { x: 400, y: 400 });
+  addJoined(doc, 't.1');
+  assert.deepEqual([doc.topics.length, doc.personas.length, doc.opinions.length], [3, 3, 3]);
+  assert.deepEqual(findingsOf(doc), []);
+});
+
+test('an opinion is put on another topic, and a persona goes with its opinions and their texts', () => {
+  const doc = small();
+  setEnds(doc, 0, { persona: nth(doc.personas, 0).id, topic: nth(doc.topics, 1).id });
+  assert.equal(nth(doc.opinions, 0).topic, nth(doc.topics, 1).id);
+  const [why, goals] = [addEntry(doc, 'opinion', 'Why'), addEntry(doc, 'persona', 'Goals')];
+  write(doc, nth(doc.opinions, 0).id, why, 'It is quick.');
+  write(doc, nth(doc.personas, 0).id, goals, 'Fresh air.');
+  write(doc, nth(doc.personas, 1).id, goals, 'A free road.');
+  removeElements(doc, ['p.0']);
+  assert.deepEqual([doc.personas.length, doc.opinions.length, doc.aspects.length], [1, 0, 2]);
+  assert.deepEqual(
+    doc.texts.map(one => one.text),
+    ['A free road.'],
+  );
+});
+
+test('an entry is there for everything of its sort, and is gone for all of them with what was written', () => {
+  const doc = small();
+  const [goals, fears] = [addEntry(doc, 'persona', 'Goals'), addEntry(doc, 'persona', 'Fears')];
+  const what = addEntry(doc, 'topic', 'What it is');
+  for (const { id } of doc.personas) {
+    write(doc, id, goals, 'Something.');
+  }
+  write(doc, nth(doc.topics, 0).id, what, 'Green.');
+  addPersona(doc, AT, 'Waters the flowers');
+  assert.equal(textOf(doc, nth(doc.personas, 2).id, goals), '');
+  assert.equal(writtenUnder(doc, goals), 2);
+  moveEntry(doc, fears, 0);
+  assert.deepEqual(
+    entriesOf(doc, 'persona').map(one => one.name),
+    ['Fears', 'Goals'],
+  );
+  write(doc, nth(doc.personas, 0).id, goals, '');
+  assert.equal(writtenUnder(doc, goals), 1, 'an empty text is kept');
+  removeEntry(doc, goals);
+  assert.deepEqual(
+    doc.texts.map(one => one.text),
+    ['Green.'],
+  );
+  assert.deepEqual(
+    doc.aspects.map(one => one.name).sort((a, b) => a.localeCompare(b)),
+    ['Fears', 'What it is'],
+  );
+});
+
+test('names, colors and the icon of a topic are set and taken away; a persona keeps the icon of a person', () => {
+  const doc = small();
+  rename(doc, 'o.0', 'Yes please');
+  setColor(doc, 'p.0', 'teal');
+  setIcon(doc, 't.0', 'leaf');
+  setIcon(doc, 'p.0', 'leaf');
+  assert.deepEqual(
+    [nth(doc.opinions, 0).name, nth(doc.personas, 0).color, nth(doc.topics, 0).icon, 'icon' in nth(doc.personas, 0)],
+    ['Yes please', 'teal', 'leaf', false],
+  );
+  rename(doc, 'o.0', '');
+  setColor(doc, 'p.0', undefined);
+  setIcon(doc, 't.0', '');
+  assert.ok(!('color' in nth(doc.personas, 0)) && !('icon' in nth(doc.topics, 0)) && !nth(doc.opinions, 0).name);
+});
+
+test('Tidy Up puts nothing over something else', () => {
+  const doc = newExampleFile();
+  for (const name of ['One', 'Two', 'Three', 'Four']) {
+    addPersona(doc, AT, name);
+  }
+  addTopic(doc, AT, 'Another');
+  arrange(doc);
+  const boxes = [
+    ...doc.topics.map(one => ({ ...one, ...TOPIC_BOX })),
+    ...doc.personas.map(one => ({ ...one, ...PERSONA_BOX })),
+  ];
+  for (const [at, one] of boxes.entries()) {
+    const over = boxes
+      .slice(at + 1)
+      .find(
+        other =>
+          one.x < other.x + other.width &&
+          other.x < one.x + one.width &&
+          one.y < other.y + other.height &&
+          other.y < one.y + one.height,
+      );
+    assert.equal(over, undefined, `${one.name} is over ${present(over ?? one, 'another').name}`);
+  }
+});

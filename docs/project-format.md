@@ -1154,6 +1154,36 @@ gravity:
 
 How much gravity there is at a step, which doors open against it and where the main path goes is worked out and never written. A way or a gravity that names a step that is not there, a way from a step to itself, two ways between the same steps and two ways out of one step that are both `taken` are warnings in the Problems. That the values say something else than what happened is none: the graph shows it.
 
+### 19.7 A Target audience personas diagram: topics, personas and opinions
+
+A Target audience personas diagram (`adp/knowledge-target-audience-personas`) is one `<name>.adp` file, which says what it is and holds the document:
+
+```yaml
+id: 4p0ahg3xk1yq8w2n5s7cv9dbt
+name: "Who the night bus is for"
+kind: adp/knowledge-target-audience-personas@0.0.1
+topics:
+  - { id: 2w6f0rkq3u9ym1xn8h5tdzjae, name: "A bus at night", x: 308, y: 0, color: blue, icon: truck }
+personas:
+  - { id: 7c1nbv4ze0gs8k2qpl6hwyt3o, name: "Works night shifts", x: 0, y: 0, color: teal }
+opinions:
+  - { id: 1h9dmy5rj7xq0t3wb8k2uznfc, persona: 7c1nbv4ze0gs8k2qpl6hwyt3o, topic: 2w6f0rkq3u9ym1xn8h5tdzjae, name: "Would take it every week", color: green }
+aspects:
+  - { id: 5s2kx8uw0vq4f7jb1czn9ymrd, of: persona, name: Goals }
+texts:
+  - { of: 7c1nbv4ze0gs8k2qpl6hwyt3o, aspect: 5s2kx8uw0vq4f7jb1czn9ymrd, text: "To be home before the children wake." }
+```
+
+| Key | What it holds |
+| --- | --- |
+| `topics[]` | What the personas have an opinion on, by the top left corner of its box (`x`, `y`), with a `color` and an `icon` of Plicea that may be left out |
+| `personas[]` | Who the target audience is, likewise; a persona has no icon of its own |
+| `opinions[]` | What a `persona` thinks of a `topic`, in a few words as its `name`, with a `color`; both may be left out. A persona has one opinion on a topic at most |
+| `aspects[]` | The entries of the panel of descriptions, in their order: each describes everything of the sort in `of`, which is `topic`, `persona` or `opinion` |
+| `texts[]` | What is written of one topic, persona or opinion (`of`) under an entry (`aspect`). Nothing is kept for an entry nothing is written under |
+
+A `color` is `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted`. An opinion that names a persona or a topic that is not there, a second opinion of a persona on one topic, two entries of a sort with one name and a text of something that is not there are warnings in the Problems.
+
 ## 20. An image: a picture file as it is
 
 An image (`adp/document-image`) is one picture file, an element of its level: `.png` for a new one, and `.jpg`, `.jpeg`, `.bmp` or `.gif` where a file has one of those endings. Plicea keeps nothing of its own in it or beside it:

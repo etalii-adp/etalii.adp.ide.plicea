@@ -3,7 +3,7 @@ id: 412udvm22k0yc8b4i2md7ny14
 name: "Documentation"
 kind: adp/structure-area@0.0.1
 icon: book
-accepts: [adp/document-markdown, adp/document-html, adp/document-pdf, adp/document-svg, adp/document-image, adp/knowledge-mind-map, adp/knowledge-causal-loop, adp/knowledge-tension-graph, adp/knowledge-calendar, adp/knowledge-sdg-evaluation, adp/knowledge-values-compass, adp/knowledge-path-dependence, adp/knowledge-scribbles, adp/knowledge-designer, adp/content-bookmark-website, adp/source-json, adp/source-yaml, adp/source-css, adp/structure-group]
+accepts: [adp/document-markdown, adp/document-html, adp/document-pdf, adp/document-svg, adp/document-image, adp/knowledge-mind-map, adp/knowledge-causal-loop, adp/knowledge-tension-graph, adp/knowledge-calendar, adp/knowledge-sdg-evaluation, adp/knowledge-values-compass, adp/knowledge-path-dependence, adp/knowledge-target-audience-personas, adp/knowledge-scribbles, adp/knowledge-designer, adp/content-bookmark-website, adp/source-json, adp/source-yaml, adp/source-css, adp/structure-group]
 children:
   - { id: eys6us22wtg3n0km9fv9smb7q, file: architecture-overview.md, name: "Architecture overview", kind: adp/document-markdown@0.0.1 }
   - { id: 54zrw7zqtjdmt4wlb2bouksn3, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown@0.0.1 }
@@ -13,6 +13,7 @@ children:
   - { id: bm2z6r3iggp94ab33a09ujkg6, file: what-the-meters-may-tell.adp }
   - { id: 0ytd552q8qh9maryevvghxic6, file: what-guides-our-team.adp }
   - { id: 7wv1rqsr9q0waoksuilqsdllx, file: how-keyboards-got-their-keys.adp }
+  - { id: bmc3z5j84tfxu5ndb5mmov761, file: who-the-meter-readings-are-for.adp }
   - { id: 0o91jrvmxdigzjmfunlqy4v9u, file: operations-calendar.xcl, name: "Operations calendar", kind: adp/knowledge-calendar@0.0.1 }
   - { id: 00a5zvsfqla9rpudmwz93cafn, file: a-res-80-142.md, name: "UN resolution on energy", kind: adp/document-markdown@0.0.1 }
   - { id: 7zd5klm9baty6e3wt4b4bt6x7, file: a-res-80-142.sdge.adp }
