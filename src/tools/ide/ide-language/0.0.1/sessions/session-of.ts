@@ -1,20 +1,12 @@
 /* The session of a language: whether the person trusts it, whether it runs, and what it remembers. */
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import { Follows } from '../../../../../core/platform/service/follows';
 import type { LanguageSaid, LanguageStateOf, LanguageTrust } from '../served';
-import {
-  IDLE_MS,
-  type Session,
-  endsSession,
-  isWindows,
-  keepsSession,
-  keyOf,
-  sessionAt,
-  tellState,
-  uriIn,
-} from './sessions';
+import { IDLE_MS, type Session, endsSession, isWindows, keepsSession, keyOf, sessionAt, tellState } from './sessions';
 import { end, touch, unmarked } from './program-session';
+import { changedOnDisk } from './again';
 import { start } from './open-documents';
-import { io } from '../tool';
+import { self } from './self';
 import { ignored } from '../../../../../core/log';
 
 /* ---- what the calls ask ----------------------------------------------------------------------------------------- */
@@ -69,6 +61,8 @@ export function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
       open: new Map(),
       marks: new Map(),
       raw: new Map(),
+      follows: new Follows(),
+      again: new Map(),
       pieces: false,
       looks: new Map(),
       restarts: [],
@@ -81,12 +75,14 @@ export function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
     const made = session;
     made.unfollow = host.follows?.(
       paths => {
-        changedOnDisk(made, paths);
+        changedOnDisk(made, paths, running);
       },
       () => {
         /* its project closed */
         if (sessionAt(key) === made) {
           endsSession(key);
+          made.over = true;
+          made.unagain?.();
           end(made, 'resting');
         }
       },
@@ -95,30 +91,6 @@ export function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
   /* the newest call's host is the one that is asked from then on: its settings are the person's who asks now */
   session.host = host;
   return session;
-}
-
-/* files of the project changed on disk: a running language service is told, and one that rests wakes where it said
-   something of one of them, which may no longer hold */
-function changedOnDisk(session: Session, paths: readonly string[]): void {
-  const served = paths.filter(path => {
-    const name = path.toLowerCase();
-    return (
-      (!session.at || path.startsWith(`${session.at}/`)) && session.said.endings.some(ending => name.endsWith(ending))
-    );
-  });
-  if (!served.length) {
-    return;
-  }
-  if (session.state === 'running' && session.client) {
-    session.client.tell('workspace/didChangeWatchedFiles', {
-      changes: served.flatMap(path => {
-        const uri = uriIn(session, path);
-        return uri ? [{ uri, type: 2 }] : [];
-      }),
-    });
-  } else if (session.state === 'resting' && served.some(path => session.marks.has(path))) {
-    start(session).catch(ignored('ide-language/session-of'));
-  }
 }
 
 /* has the session run, where it may: started where it rests, waited for where it starts */
@@ -230,8 +202,6 @@ async function settled(session: Session): Promise<void> {
   }
 }
 
-/* the tool that asks the system how much memory a program uses: the IDE's own part, which declares the commands */
-export const self = { named: { label: 'Languages' }, io };
 async function memoryOf(pid: number, host: LanguageHost): Promise<number | undefined> {
   const { where } = host;
   if (!where) {

@@ -44,17 +44,10 @@ export interface Checked {
   settings: Readonly<Record<string, unknown>>;
   state: CheckState;
   found: readonly FolderFound[];
-  /* the files it listed, those it read or tried to, and the folders that were left out as git ignores them, each from
-     the project's root folder */
-  listed: Set<string>;
-  read: Set<string>;
-  skipped: Set<string>;
   timer?: ReturnType<typeof setTimeout> | undefined;
   running?: AbortController | undefined;
 }
 
-export const within = (path: string, folder: string): boolean =>
-  !folder || path === folder || path.startsWith(`${folder}/`);
 export const joined = (folder: string, name: string): string => (folder ? `${folder}/${name}` : name);
 
 /* a path from a folder, with .. where it leads up, as one from the project's root folder; undefined above that */

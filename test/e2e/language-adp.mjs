@@ -1,9 +1,10 @@
 /* The ADP settings language (etalii.adp spec 126, story 3), as a person meets it on the Atlas Platform, in the online
    version and in the program: the .adp of a folder is opened as text, the status bar names its language, a key its
    kind does not keep is listed in the Problems as found by "ADP settings" while it is typed, underlined where it is
-   and said under the pointer, and leaves when it is taken out, a key is described and completed, and switching the checking off in Settings > Tools stops it. Its language service is part of Plicea, so
-   nothing is installed for either. It needs dist/ (npm run build): node test/e2e/language-adp.mjs. With
-   SHOT=<folder> it keeps a picture there. */
+   and said under the pointer, and leaves when it is taken out, a key is described and completed, what the schema of
+   its kind does not allow is found in the saved file by the service too, and switching the checking off in Settings >
+   Tools stops it. Its language service is part of Plicea, so nothing is installed for either. It needs dist/ (npm run
+   build): node test/e2e/language-adp.mjs. With SHOT=<folder> it keeps a picture there. */
 import '../git-settings.mjs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -73,9 +74,9 @@ async function walk(page) {
   equal((await field.inputValue()).endsWith(`${WRONG}showAllFiles: `), true, 'what Enter put in');
   await page.keyboard.press('Control+z');
   equal((await field.inputValue()).endsWith(`${WRONG}sho`), true, 'one Undo takes it back');
-  for (let at = 0; at < 3; at++) {
-    await page.keyboard.press('Backspace');
-  }
+  /* what Undo put back is selected, so one Backspace takes it out */
+  await page.keyboard.press('Backspace');
+  equal((await field.inputValue()).endsWith(`}\n${WRONG}`), true, 'what was typed is out, and nothing else');
   await offered.waitFor({ state: 'detached' });
 
   /* nothing is offered that its language service does not offer: where a name is defined and used */
@@ -112,6 +113,15 @@ async function walk(page) {
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
   await status(page, 'ADP settings language: off').waitFor();
+
+  /* what the schema of its kind does not allow is found in the saved file without it, by the check the service makes of
+     every .adp of the project, in the online version as well */
+  const checked = page.locator('[data-panel="problems"] .prb > button', { hasText: 'accepts[0] must match pattern' });
+  const text = await field.inputValue();
+  await field.fill(text.replace(/^accepts: .*$/m, 'accepts: [nonsense]'));
+  await checked.waitFor();
+  await field.fill(text);
+  await checked.waitFor({ state: 'detached' });
 }
 
 await test('an .adp is checked as it is typed in the online version', async ({ another, errors }) => {

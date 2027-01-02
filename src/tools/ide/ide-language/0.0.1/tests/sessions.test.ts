@@ -363,3 +363,26 @@ test('closing the project ends its program', async () => {
   );
   await until(() => pid !== undefined && !alive(pid), 'the program to end');
 });
+
+test('what a program found in a file no page shows follows the file, and the files of its language, on disk', async () => {
+  const said = language('Followed', ['--named']);
+  const to = heard();
+  const host = hostOf(root, to);
+  const found = (): boolean => !!to.found.get('Followed')?.get('left.tl');
+  await writeFile(join(root, 'left.tl'), 'odd\n');
+  await call(said, 'opened', { file: 'left.tl', text: 'odd\n', version: 1 }, host);
+  await until(found, 'the finding');
+  await call(said, 'closed', { file: 'left.tl' }, host);
+  /* another file of the language changed: this one is looked at again, as it is on disk */
+  await writeFile(join(root, 'left.tl'), 'fine\n');
+  to.changed?.(['a.tl']);
+  await until(() => !found(), 'the finding to go');
+  /* and one that is gone has nothing wrong */
+  await writeFile(join(root, 'left.tl'), 'odd\n');
+  await call(said, 'opened', { file: 'left.tl', text: 'odd\n', version: 2 }, host);
+  await until(found, 'the finding of the file opened again');
+  await call(said, 'closed', { file: 'left.tl' }, host);
+  await rm(join(root, 'left.tl'));
+  to.changed?.(['left.tl']);
+  await until(() => !found(), 'the finding of a file that is gone to go');
+});

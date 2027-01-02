@@ -53,6 +53,7 @@ function builtInStarted(session: Session, builtIn: LanguageBuiltIn, read: (chunk
     worker,
     host: () => session.host,
     addressOf: uri => addressOf(session, uri),
+    follows: session.follows,
     write: message => {
       read(dapFrame({ jsonrpc: '2.0', ...message }));
     },

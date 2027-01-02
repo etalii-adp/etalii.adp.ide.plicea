@@ -707,6 +707,19 @@ flowchart LR
 
 A check of a tool's file format answers when the file changed (`DocumentChecks`). A service that learns what is wrong at its own time, as a language service does while a person types, tells it instead: `ToolServiceHost.found(source, files)` hands the project what a source found in each file, in place of what that source said of the file before, and `forgets` takes it away. The project keeps it by tool and source (`src/core/service/workspace/checks/told-findings.ts`, `ProjectTold`), settles a moment, and lists it in the Problems with the checks' findings, each with who found it (`Problem.foundBy`), leaving out one a check found at the same place too (`stores/status.ts`). `follows` tells such a service which files of the project changed, whoever changed them, and that the project closed. A tool without a tool type that names the endings of the files it serves (`ToolNamed.serves`) is asked by its type for any such file of a project (`tool-calls.ts`), and its calls for the agent are functions on the project (`agent/calls.ts`). The language tools are built on both, through the system tool `ide-language` ([tools.md](tools.md)).
 
+### What is wrong follows the files it was found with
+
+Whatever finds something in the files of a project says what it looked at while it does, and a change of the project then has it done again. It is one mechanism, `src/core/platform/service/follows.ts`, that every finder uses: `Follows.begin(name)` begins a check and forgets what it looked at before, the `Following` it gives notes each file the check reads or looks for (`reads`, also where there is none yet) and each folder it lists (`lists`), and `touchedBy(changes)` answers which checks a change touches. `Changes` reads the paths of a change as the project hands them on: a file, a folder that was renamed, which touches everything in it, or a folder that ends in `/.`, of which nothing says what changed.
+
+| What finds | What it follows | Where |
+| --- | --- | --- |
+| The check of a tool's file format | The files it read beside its own (`beside`, `besideBytes`) | `project/beside-files.ts`, asked by `project/refresh.ts` |
+| The check of an item that is a folder | Everything in the folder but what git ignores and packages, and what it read beside it | `checks/folder-checks/project-checks.ts` |
+| A language service that is part of Plicea | The file, and each file and folder its tool read for it, as a schema the file names | `sessions/builtin.ts` of `ide-language` |
+| A language service that is a program | A file it found something in, and the files of its language, since it says not which of them it read | `sessions/sessions.ts` of `ide-language` |
+
+A new finder begins a check with `begin` and notes what it reads, and needs no rule of its own for what a change may touch. Validate goes the same way: it names every level as one that may have changed.
+
 ### Tool types by the tool they open in
 
 A tool type opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several tool types share a designer of `src/tools/base/library-designers/0.0.1/` (flow, form, check, code) or what `portal/ide/tools/` draws (the code editor, contents, differences, merges), and the others have a view of their own.

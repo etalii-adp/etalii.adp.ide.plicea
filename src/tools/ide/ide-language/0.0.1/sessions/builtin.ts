@@ -5,6 +5,7 @@
    ask for a file; this keeps the texts, since a worker is ended when nobody asked it anything for a while. */
 import type { ToolWorkers } from '../../../../../core/platform/service/tool-work';
 import type { LanguageAsking, LanguageBuiltIn, LanguageOffer, LanguagePosition } from '../served';
+import type { Following, Follows } from '../../../../../core/platform/service/follows';
 import { ignored } from '../../../../../core/log';
 
 /* the requests of the protocol it answers, by what a language tool offers */
@@ -33,6 +34,8 @@ export interface BuiltInWith {
   host: () => LanguageAsking;
   /* the address of a file from the project's root, by what the protocol names it; undefined for what is no file of it */
   addressOf: (uri: string) => string | undefined;
+  /* what each file it checks is checked with, by the address of the file */
+  readonly follows: Follows;
   /* what it writes back */
   write: (message: BuiltInMessage) => void;
 }
@@ -42,6 +45,31 @@ interface Kept {
   /* a check of it runs, and whether its text changed since that began */
   checking: boolean;
   again: boolean;
+}
+
+/* the host of a check, which notes each file and folder the check looks at, and the file it is of */
+function followed(host: LanguageAsking, following: Following, address: string): LanguageAsking {
+  const { text, names } = host;
+  following.reads(address);
+  return {
+    ...host,
+    ...(text
+      ? {
+          text: at => {
+            following.reads(at);
+            return text(at);
+          },
+        }
+      : {}),
+    ...(names
+      ? {
+          names: folder => {
+            following.lists(folder);
+            return names(folder);
+          },
+        }
+      : {}),
+  };
 }
 
 /** A built-in language service: hands it each message a session writes. */
@@ -62,7 +90,8 @@ export function builtInService(made: BuiltInWith): { heard: (message: BuiltInMes
     if (address === undefined) {
       return null;
     }
-    const request = await builtIn.asked(what, { address, text, uri }, position, made.host(), more);
+    const host = what === 'check' ? followed(made.host(), made.follows.begin(address), address) : made.host();
+    const request = await builtIn.asked(what, { address, text, uri }, position, host, more);
     return request === undefined ? null : worker.ask(builtIn.tool, request);
   };
 

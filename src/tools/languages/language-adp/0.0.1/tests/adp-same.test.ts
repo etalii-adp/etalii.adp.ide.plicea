@@ -1,5 +1,5 @@
 /* The ADP settings language and the check of the service agree (etalii.adp spec 126, T021). The service holds every
-   .adp it reads to the schema of its kind (src/core/service/workspace/checks/settings-checks.ts), in Node alone; the language
+   .adp it reads to the schema of its kind (src/core/service/workspace/checks/settings-checks.ts); the language
    holds the text of one that is open to the same schema, wherever Plicea runs. Over every .adp of the examples that
    the service reads as settings: neither finds anything in a file as it is, and where the name of a child's folder or
    file is made one no schema allows, both find it or neither does, the language on the line it is on.

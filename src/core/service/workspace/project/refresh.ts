@@ -5,41 +5,11 @@ import { join as onDisk } from 'node:path';
 import type { Settings } from '../../../platform/adp-file';
 import { readSettings } from '../../../disk/write-settings';
 import { toolOf as typeOf } from '../../../platform/kind';
-import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { SETTINGS_FILE, keptNames } from '../../../storage/rules/names-and-paths';
 import { type Differences, type Held, LINK, type Linked, type Node, levelAt } from '../nodes';
+import { Changes } from '../../../platform/service/follows';
 import { textOf } from '../files/where';
-import type { FileChecks } from './file-checks';
-
-/** What a refresh reads and changes of its project (project.ts). */
-export interface Refreshed {
-  readonly root: Node;
-  readonly checks: FileChecks;
-  /* the ids there were before: an element of one of them that is at another path afterwards was renamed or moved, and
-     whoever has it open holds its file as it was */
-  readonly known: ReadonlySet<string>;
-  /* the ids of the files that were there and are gone, and the elements that are to be checked again */
-  readonly left: Set<string>;
-  readonly rekeyed: Set<Node>;
-  /* true once the files of the project were looked at, or are being */
-  scanned: () => boolean;
-  node: (id: string) => Node | undefined;
-  at: (path: string) => Node | undefined;
-  kind: (node: Node) => Kind | undefined;
-  calledOf: (node: Node) => string;
-  isLink: (node: Node) => boolean;
-  isLevel: (node: Node) => boolean;
-  /* true for an element kept as the files of its folder (a web page) */
-  paged: (node: Node) => boolean;
-  heldOf: (node: Node) => Promise<Held | undefined>;
-  read: (node: Node, was: Held) => Promise<Held>;
-  /* the size and the moment of the files a level has beside its elements */
-  beside: (node: Node) => Promise<string>;
-  follow: (link: Node) => Promise<void>;
-  unlinked: (node: Node) => void;
-  forget: (node: Node) => void;
-  make: (node: Node) => Promise<unknown>;
-}
+import type { Refreshed } from './refreshed';
 
 /* an element's own .adp as one text, to tell whether it reads as another */
 const ownOf = (node: Node): string => JSON.stringify(node.found.own ?? null);
@@ -60,6 +30,9 @@ export class Refresh {
   private readonly again = new Set<Node>();
   private readonly touched = new Set<string>();
   private readonly folders = new Set<string>();
+  private readonly changes: Changes;
+  /* the elements whose file was found to be another, and so was checked */
+  private readonly looked = new Set<Node>();
   /* the levels still to be read again: one after the one above it, which may have read its settings anew */
   private readonly queue: Node[] = [];
   /* the elements that may be made of other things now, the ones that were not there before, and the web pages whose own
@@ -70,7 +43,9 @@ export class Refresh {
 
   constructor(project: Refreshed, paths: Iterable<string>) {
     this.project = project;
-    for (const path of paths) {
+    const named = [...paths];
+    this.changes = new Changes(named);
+    for (const path of named) {
       this.name(path);
     }
   }
@@ -104,9 +79,11 @@ export class Refresh {
     await this.readLevels();
     const gone = this.differences.removed.map(node => node.path);
     this.differences.removed = this.differences.removed.filter(node => !this.project.node(node.id));
+    /* as the checks were made until now: one that is made from here on reads the files as they are */
+    const readers = this.project.scanned() ? this.project.checks.follows.touchedBy(this.changes) : [];
     await this.lookAtTouched(gone);
     if (this.project.scanned()) {
-      await this.lookAtReaders();
+      await this.lookAtKept();
     }
     await this.lookAtPages();
     for (const path of this.folders) {
@@ -114,6 +91,7 @@ export class Refresh {
     }
     await this.lookAtRekeyed();
     await this.lookAtFresh();
+    await this.lookAtReaders(readers);
     await this.makeItems();
     this.differences.levels = true;
   }
@@ -223,6 +201,14 @@ export class Refresh {
       this.differences.stale.push(node);
     }
   }
+  /* checks the file of an element where it is another than it was */
+  private async check(node: Node): Promise<void> {
+    const seen = node.seen;
+    await this.project.checks.check(node);
+    if (node.seen !== seen) {
+      this.looked.add(node);
+    }
+  }
   /* the files that changed: an element's own, whose text may be another, or one beside the elements. gone is where an
      element was: a path there that is no element now is of what is gone, and no file beside elements. */
   private async lookAtTouched(gone: readonly string[]): Promise<void> {
@@ -241,7 +227,7 @@ export class Refresh {
     }
     const seen = node.seen;
     if (this.project.scanned()) {
-      await this.project.checks.check(node);
+      await this.check(node);
     }
     /* a file that was not there before is told as an item, and nobody has it open, unless it is an element there was,
        under another name or in another level; one that is as it was when it was last looked at holds the text it
@@ -264,24 +250,28 @@ export class Refresh {
     this.differences.stale.push(owner);
     /* and what is wrong with it may be another: a web page is its files */
     if (this.project.scanned()) {
-      await this.project.checks.check(owner);
+      await this.check(owner);
     }
   }
-  /* An element whose check read a file that changed is checked again, though its own file is as it was; and so is what a
-     tool keeps of an element: where that file changed, or the .adp that says which tools it has. */
-  private async lookAtReaders(): Promise<void> {
-    const { checks } = this.project;
+  /* What a tool keeps of an element is checked again where that file changed, or the .adp that says which tools it
+     has. */
+  private async lookAtKept(): Promise<void> {
     for (const path of this.touched) {
       for (const node of this.keepers(path)) {
-        await checks.checkKept(node);
+        await this.project.checks.checkKept(node);
       }
     }
-    for (const path of this.touched) {
-      for (const reader of checks.beside.readersOf(path)) {
-        const node = this.touched.has(reader) ? undefined : checks.writtenAt(reader);
-        if (node) {
-          await checks.check(node, undefined, true);
-        }
+  }
+  /* An element whose check read a file that changed is checked again, though its own file is as it was. */
+  private async lookAtReaders(readers: Iterable<string>): Promise<void> {
+    const { checks } = this.project;
+    for (const path of readers) {
+      const node = checks.writtenAt(path);
+      if (!node) {
+        /* it is gone, or at another path */
+        checks.follows.forget(path);
+      } else if (!this.looked.has(node)) {
+        await checks.check(node, undefined, true);
       }
     }
   }
@@ -302,7 +292,7 @@ export class Refresh {
         continue;
       }
       if (this.project.scanned()) {
-        await this.project.checks.check(page);
+        await this.check(page);
       }
       this.stale(page);
     }
@@ -330,7 +320,7 @@ export class Refresh {
   }
   private async lookAgain(node: Node): Promise<void> {
     const seen = node.seen;
-    await this.project.checks.check(node);
+    await this.check(node);
     if (seen !== undefined && node.seen !== seen) {
       this.stale(node);
     }
@@ -341,7 +331,7 @@ export class Refresh {
     for (const node of [...this.project.rekeyed]) {
       this.project.rekeyed.delete(node);
       if (this.project.scanned() && this.there(node) && !this.fresh.has(node)) {
-        await this.project.checks.check(node);
+        await this.check(node);
       }
     }
   }
@@ -377,7 +367,7 @@ export class Refresh {
   /* reads the level of an element and looks at its file, and answers what is directly under it */
   private async readUnder(node: Node): Promise<Node[]> {
     await this.project.heldOf(node);
-    await this.project.checks.check(node);
+    await this.check(node);
     return [...(node.held?.children ?? [])];
   }
 

@@ -102,6 +102,10 @@ export class Findings {
   clear(path: string): void {
     this.found.delete(path);
   }
+  /* a file whose check was stopped is checked all the same the next time, as where a file it reads is another */
+  retry(path: string): void {
+    this.stopped.delete(path);
+  }
   /* what is wrong in a file, which is nothing where there are no messages */
   say(path: string, itemId: string, messages: readonly CheckFound[]): void {
     if (messages.length) {

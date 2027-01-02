@@ -328,7 +328,7 @@ export class WatchedRoot implements GitRoot {
           changed: () => {
             this.hint();
           },
-          held: () => ['.'],
+          read: () => ['.'],
         },
         this.timing,
         this.watcher,

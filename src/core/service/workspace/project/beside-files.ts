@@ -1,5 +1,7 @@
-/* What a check of an element reads of the files beside it (etalii.adp spec 120), and which elements read which. */
+/* What a check of an element reads of the files beside it (etalii.adp spec 120), each noted as one its
+   findings follow (src/core/platform/service/follows.ts): when it changes, the element is checked again. */
 import type { BesideReader } from '../checks/check-job';
+import type { Follows } from '../../../platform/service/follows';
 import * as text from '../files/text';
 
 /* a path from a folder of the project as one from its root; undefined where it leads out of it, or is the root itself */
@@ -18,48 +20,35 @@ function resolved(folder: string, relative: string): string | undefined {
   return parts.length ? parts.join('/') : undefined;
 }
 
-/** Each file read is kept as one the element's findings follow: when it changes, the element is checked again. */
-export class BesideFiles {
-  /* the files beside the elements that the checks of elements read, each with the paths of the elements that read it */
-  private readonly readers = new Map<string, Set<string>>();
-  private readonly bytesAt: (path: string) => Promise<Uint8Array>;
-
-  constructor(bytesAt: (path: string) => Promise<Uint8Array>) {
-    this.bytesAt = bytesAt;
-  }
-
-  /* the elements whose check read a file, by the paths of their own files */
-  readersOf(path: string): string[] {
-    return [...(this.readers.get(path) ?? [])];
-  }
-  /* what the check of the element at a path reads with, which read nothing yet */
-  readerOf(itemPath: string): BesideReader {
-    for (const readers of this.readers.values()) {
-      readers.delete(itemPath);
-    }
-    return {
-      beside: async relative => {
-        const bytes = await this.read(itemPath, relative);
-        if (!bytes || text.tooLarge(bytes.length)) {
-          return undefined;
-        }
-        const read = text.read(bytes);
-        return 'notText' in read ? undefined : read.text;
-      },
-      besideBytes: relative => this.read(itemPath, relative),
-    };
-  }
-  private async read(itemPath: string, relative: string): Promise<Uint8Array | undefined> {
-    const path = resolved(itemPath.split('/').slice(0, -1).join('/'), relative);
+/** What the check of the element at a path reads with, which read nothing yet. */
+export function besideOf(
+  itemPath: string,
+  follows: Follows,
+  bytesAt: (path: string) => Promise<Uint8Array>,
+): BesideReader {
+  const following = follows.begin(itemPath);
+  const folder = itemPath.split('/').slice(0, -1).join('/');
+  const read = async (relative: string): Promise<Uint8Array | undefined> => {
+    const path = resolved(folder, relative);
     if (path === undefined) {
       return undefined;
     }
-    const readers = this.readers.get(path) ?? new Set();
-    this.readers.set(path, readers.add(itemPath));
+    following.reads(path);
     try {
-      return await this.bytesAt(path);
+      return await bytesAt(path);
     } catch {
       return undefined;
     }
-  }
+  };
+  return {
+    beside: async relative => {
+      const bytes = await read(relative);
+      if (!bytes || text.tooLarge(bytes.length)) {
+        return undefined;
+      }
+      const made = text.read(bytes);
+      return 'notText' in made ? undefined : made.text;
+    },
+    besideBytes: read,
+  };
 }
