@@ -1,0 +1,24 @@
+variables:
+  - { id: 0ck48tw2dyvffoicz9830nxvk, name: "Meat eaten", x: 640, y: 380 }
+  - { id: 0gfuq9pzjpgzbl2p67l83xu39, name: "Bigger sheds and plants", x: 120, y: 200 }
+  - { id: 1pgojf4lc2fexpprsj66jr74l, name: "Cheaper meat", x: 120, y: 560 }
+  - { id: 1795njzed0xzpka63sqegxx71, name: "Meat is normal", x: 1160, y: 200 }
+  - { id: 1i6a729rl77ognctb2w33o8sg, name: "Meat on every menu", x: 1160, y: 560 }
+  - { id: 0in98yhuix6d4kjg7dq6zepft, name: "Jobs and money in meat", x: 940, y: 820 }
+  - { id: 0oi919ug9yar7ol4t6niiidj8, name: "A say in the rules", x: 560, y: 900 }
+  - { id: 0yyaqgyf6uh8k4iqwxvcohxyx, name: "Support for meat", x: 180, y: 820 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 0, sign: "+" }
+  - { from: 0, to: 3, sign: "+", delay: true }
+  - { from: 3, to: 4, sign: "+" }
+  - { from: 4, to: 0, sign: "+" }
+  - { from: 0, to: 5, sign: "+" }
+  - { from: 5, to: 6, sign: "+" }
+  - { from: 6, to: 7, sign: "+" }
+  - { from: 7, to: 2, sign: "+" }
+loops:
+  - { id: 1d7tx7vub09cc4teqjuhrjsfe, name: Commerce, type: R, x: 290, y: 380, members: [0ck48tw2dyvffoicz9830nxvk, 0gfuq9pzjpgzbl2p67l83xu39, 1pgojf4lc2fexpprsj66jr74l] }
+  - { id: 0rsuewyrphoglf4dtqq0a1frp, name: Culture, type: R, x: 990, y: 380, members: [0ck48tw2dyvffoicz9830nxvk, 1795njzed0xzpka63sqegxx71, 1i6a729rl77ognctb2w33o8sg] }
+  - { id: 0lih8nh77hvjsxf12a7kvzdmj, name: Rules, type: R, x: 560, y: 690, members: [0ck48tw2dyvffoicz9830nxvk, 0in98yhuix6d4kjg7dq6zepft, 0oi919ug9yar7ol4t6niiidj8, 0yyaqgyf6uh8k4iqwxvcohxyx, 1pgojf4lc2fexpprsj66jr74l] }

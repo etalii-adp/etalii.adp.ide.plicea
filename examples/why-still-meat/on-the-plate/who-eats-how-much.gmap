@@ -1,0 +1,51 @@
+{
+  "layers": [
+    {
+      "id": "1rt1svaxywl1o9hxj56rzbon3",
+      "name": "More than 100 kilos",
+      "color": "red",
+      "data": "175xsr0pevmy29s5ou6w8j0iw",
+      "filter": "meat >= 100"
+    },
+    {
+      "id": "14ds7api8d0izip51ngg11xp9",
+      "name": "More than 75",
+      "color": "red",
+      "data": "175xsr0pevmy29s5ou6w8j0iw",
+      "filter": "meat >= 75"
+    },
+    {
+      "id": "0zwdjoxupsvz342y6nwk85inh",
+      "name": "50 to 75",
+      "color": "orange",
+      "data": "175xsr0pevmy29s5ou6w8j0iw",
+      "filter": "meat >= 50 AND meat < 75"
+    },
+    {
+      "id": "07gxe5y8g02dwrhkldtjfmbcc",
+      "name": "25 to 50",
+      "color": "yellow",
+      "data": "175xsr0pevmy29s5ou6w8j0iw",
+      "filter": "meat >= 25 AND meat < 50"
+    },
+    {
+      "id": "002mr70un30kxxdpwgrs5nx1p",
+      "name": "10 to 25",
+      "color": "green",
+      "data": "175xsr0pevmy29s5ou6w8j0iw",
+      "filter": "meat >= 10 AND meat < 25"
+    },
+    {
+      "id": "1ldjbyk0nv3hwyu1yjkeh05hb",
+      "name": "Less than 10",
+      "color": "teal",
+      "data": "175xsr0pevmy29s5ou6w8j0iw",
+      "filter": "meat < 10"
+    }
+  ],
+  "at": [
+    15,
+    18
+  ],
+  "zoom": 3
+}

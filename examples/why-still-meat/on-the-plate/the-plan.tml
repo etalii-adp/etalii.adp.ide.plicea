@@ -1,0 +1,19 @@
+timeline: 1
+elements:
+  - { id: 1tsx75fwqq10a71evox37c19n, label: "Canteens and hospitals: plants first", begin: 2027-06-01, end: 2035-12-31, row: 0 }
+  - { id: 19tlida0fu6rqorsd2dbliixh, label: "Half and half: mince, burgers, sausages", begin: 2027-06-01, end: 2036-12-31, row: 1 }
+  - { id: 0woxra0oyiszfrzb9t1906pn9, label: "As good in a blind tasting", begin: 2028-01-01, end: 2034-12-31, row: 2 }
+  - { id: 0u8e7p5gw1ug7wy664dfosd7o, label: "Farm money follows the plants", begin: 2029-01-01, end: 2036-12-31, row: 3 }
+  - { id: 04yhwl1d2pwpamls49k9soljk, label: "A fair way out for farmers", begin: 2029-01-01, end: 2042-12-31, row: 4 }
+  - { id: 0nc5rnwqr6awmhpv04mqivcp0, label: "One set of rules for new food", begin: 2030-01-01, end: 2035-12-31, row: 5 }
+  - { id: 1cp4hpfiqjk52655wyfkfcoif, label: "Rich countries: half the meat", begin: 2036-06-01, end: 2048-12-31, row: 0 }
+  - { id: 188vfz7ujsm27m1kshnwje65o, label: "Growing countries: past the cheap shed", begin: 2031-01-01, end: 2050-12-31, row: 6 }
+  - { id: 1hlhsc9669t5gg6m7yd6wcof0, label: "Where food is short: more choice, meat too", begin: 2027-06-01, end: 2050-12-31, row: 7 }
+  - { id: 08gh1oxmv7x1faenctf11lvwa, label: "Did the share move?", begin: 2031-06-01, row: 8 }
+connections:
+  - { id: 1lf78rr8vsenjqbedhll5c6qp, from: 1tsx75fwqq10a71evox37c19n, to: 1cp4hpfiqjk52655wyfkfcoif }
+  - { id: 0hq4uswn1g34ce1hjxhhtoxfl, from: 19tlida0fu6rqorsd2dbliixh, to: 1cp4hpfiqjk52655wyfkfcoif }
+  - { id: 0nidagbdacmekt58twvi5uwku, from: 0woxra0oyiszfrzb9t1906pn9, to: 1cp4hpfiqjk52655wyfkfcoif }
+  - { id: 01mh82kxj2x18kwwgkaey7wl2, from: 0u8e7p5gw1ug7wy664dfosd7o, to: 04yhwl1d2pwpamls49k9soljk }
+  - { id: 0tewfwj3swoq5h15gybyeaald, from: 0u8e7p5gw1ug7wy664dfosd7o, to: 188vfz7ujsm27m1kshnwje65o }
+  - { id: 1i7xa0miwp0tbonykggvn85ya, from: 0nc5rnwqr6awmhpv04mqivcp0, to: 188vfz7ujsm27m1kshnwje65o }
