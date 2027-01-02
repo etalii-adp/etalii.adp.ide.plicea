@@ -2,7 +2,7 @@
 
 A diagram of who something is for, and what each of them thinks of it. You describe your target audience by exactly the entries you need, and no others.
 
-![Two topics, four personas at both sides, and the opinion each of them has](target-audience-personas.png)
+![Five topics, eight personas around them, and what each of them thinks of several topics](target-audience-personas.png)
 
 ## How it works
 
@@ -17,7 +17,7 @@ At the right are the descriptions of what you select. They are entries you choos
 - Say the opinion in a few words on its line, and color it, as green for in favor and red for against.
 - Give a topic its icon and its color, and a persona its color.
 - Describe what you select in the panel at the right: write under an entry, add one, name it otherwise, and move it up or down from its menu. Drag the edge of the panel to make it wider, or hide it.
-- Choose Tidy Up in the menu of the canvas to put the topics in the middle and the personas at both sides.
+- Choose Tidy Up in the menu of the canvas to lay it out as a graph, with everything near what it is joined with and as few lines crossing as can be.
 - Link a topic, a persona or an opinion with an item of another document.
 - Put notes in Markdown beside the diagram, from the Toolbox or its menu, in a color of your own.
 - Let the agent do all of this too, and work on it together with others through Collaborate.

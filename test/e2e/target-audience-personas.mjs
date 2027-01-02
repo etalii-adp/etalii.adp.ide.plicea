@@ -236,7 +236,7 @@ await test('the panel of descriptions is made wider by its edge, folded, and is 
   await row(host, 'Who the meter readings are for').dblclick();
   await part(host, 'Sees a spy in the hall').waitFor();
   await host.getByRole('button', { name: 'Fit', exact: true }).click();
-  await countIs(host, '.tap-part', 12, 'parts');
+  await countIs(host, '.tap-part', 33, 'parts');
   await select(host, 'Sees a spy in the hall');
   const panel = host.locator('#doc .tap-panel');
   const was = await panel.boundingBox();

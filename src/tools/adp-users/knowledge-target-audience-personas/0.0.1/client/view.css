@@ -96,6 +96,12 @@
   width: 100%;
   text-align: center;
 }
+/* a line that leaves a persona downward runs behind its name */
+.tap-persona .tap-name > span:first-child {
+  padding: 0 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--editor) 86%, transparent);
+}
 
 /* an opinion: its line, and what it says in the middle of it */
 .tap .tap-line path.tap-thread {

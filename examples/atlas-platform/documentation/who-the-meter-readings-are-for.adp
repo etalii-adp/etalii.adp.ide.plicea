@@ -2,60 +2,145 @@ id: bmc3z5j84tfxu5ndb5mmov761
 name: "Who the meter readings are for"
 kind: adp/knowledge-target-audience-personas@0.0.1
 topics:
-  - { id: 6j7ghz6fike222sxw24fhtwmi, name: "A reading every 15 minutes", x: 308, y: 26, color: blue, icon: clock }
-  - { id: 8w4ehqo4n99at3gy4lcwa5wab, name: "Tips on saving energy", x: 308, y: 146, color: green, icon: leaf }
+  - { id: ebt13cr5ep2iyw2ibyf84qh98, name: "A reading every 15 minutes", x: 49, y: 455, color: blue, icon: clock }
+  - { id: cerzjvovs7wn7izdw43j72q0p, name: "Tips on saving energy", x: 486, y: 0, color: green, icon: leaf }
+  - { id: 3lcceazifizzdk026a5d9bsf4, name: "A price for every hour", x: 870, y: 333, color: orange, icon: chart }
+  - { id: 9emhhiz5qoua38s8z8ooghwhk, name: "A forecast of tomorrow", x: 423, y: 668, color: purple, icon: bulb }
+  - { id: 546k988u5q21m12yj44ta7zta, name: "Power shared in the street", x: 351, y: 110, color: teal, icon: users }
 personas:
-  - { id: 46flppfj34yxp8pi9luevv845, name: "Has solar panels", x: 678, y: 0, color: orange }
-  - { id: c330hmo1sdt2hq4em1mtpu0r3, name: "Counts every euro", x: 678, y: 132, color: teal }
-  - { id: cfgaci2nt3sajyvixsg52i9l1, name: "Keeps things private", x: 0, y: 0, color: purple }
-  - { id: 53uil2x9bxgnmjnspgh2zsn6d, name: "Advises households", x: 0, y: 132, color: blue }
+  - { id: 179j6gqnja3y2kbn64vp05b2k, name: "Has solar panels", x: 482, y: 336, color: orange }
+  - { id: 30vcav03veddxg89ig57biwnh, name: "Counts every euro", x: 763, y: 136, color: teal }
+  - { id: 5ysbxjp5bgf762mn2bq8growb, name: "Keeps things private", x: 264, y: 255, color: purple }
+  - { id: 6fe30qbm3coxsgs6jatfx2lio, name: "Advises households", x: 0, y: 176, color: blue }
+  - { id: 19g4irg4kxepv4yp6epmmqvkc, name: "Drives an electric car", x: 808, y: 575, color: green }
+  - { id: bmc82fasiloq9m2vivbuzhx59, name: "Runs a bakery", x: 919, y: 58, color: yellow }
+  - { id: echx7pyuaepti5iwixt794mlk, name: "Looks after a parent", x: 180, y: 798, color: red }
+  - { id: 0bjgr4b19qljhahl0bclvatak, name: "Keeps the grid up", x: 621, y: 464, color: blue }
 opinions:
-  - { id: 4dtdhefr89katfwuviwa07ehr, persona: 46flppfj34yxp8pi9luevv845, topic: 6j7ghz6fike222sxw24fhtwmi, name: "Cannot be fast enough", color: green }
-  - { id: 4oubgdpnf9rcgfvh64qsnbnj2, persona: 46flppfj34yxp8pi9luevv845, topic: 8w4ehqo4n99at3gy4lcwa5wab, name: "Knows it all already", color: yellow }
-  - { id: dkrakm7t8nb0jp4rox74n4afs, persona: c330hmo1sdt2hq4em1mtpu0r3, topic: 8w4ehqo4n99at3gy4lcwa5wab, name: "Helpful, if it is free", color: green }
-  - { id: 93g0sjq69df6v9qj4cuy0bu2l, persona: cfgaci2nt3sajyvixsg52i9l1, topic: 6j7ghz6fike222sxw24fhtwmi, name: "Sees a spy in the hall", color: red }
-  - { id: ayjkafcosxuj3o0t223s05jws, persona: 53uil2x9bxgnmjnspgh2zsn6d, topic: 6j7ghz6fike222sxw24fhtwmi, name: "Wants it for every visit", color: green }
-  - { id: 19pd5duyui6edv99z2o6pc73l, persona: 53uil2x9bxgnmjnspgh2zsn6d, topic: 8w4ehqo4n99at3gy4lcwa5wab, name: "Too general", color: yellow }
+  - { id: 2fcof0281g3bbpzr3wo2rwjne, persona: 179j6gqnja3y2kbn64vp05b2k, topic: ebt13cr5ep2iyw2ibyf84qh98, name: "Cannot be fast enough", color: green }
+  - { id: etc37oykmw3amxl3x7zbzh2kj, persona: 179j6gqnja3y2kbn64vp05b2k, topic: cerzjvovs7wn7izdw43j72q0p, name: "Knows it all already", color: yellow }
+  - { id: 11gffqq21okxj1bn3qzz7fewl, persona: 179j6gqnja3y2kbn64vp05b2k, topic: 9emhhiz5qoua38s8z8ooghwhk, name: "Plans the day by it", color: green }
+  - { id: 2jbcy8woe5qnnhdkcbt3tmf5g, persona: 179j6gqnja3y2kbn64vp05b2k, topic: 546k988u5q21m12yj44ta7zta, name: "Better than the grid", color: green }
+  - { id: bc1nsriqaoerecp1eaoz53w43, persona: 30vcav03veddxg89ig57biwnh, topic: cerzjvovs7wn7izdw43j72q0p, name: "Helpful, if it is free", color: green }
+  - { id: 74pkly01wnhu69gj7dj167f0c, persona: 30vcav03veddxg89ig57biwnh, topic: 3lcceazifizzdk026a5d9bsf4, name: "Too big a risk", color: red }
+  - { id: 1ta6x89qrqeyzhbo9amjjb63v, persona: 30vcav03veddxg89ig57biwnh, topic: 546k988u5q21m12yj44ta7zta, name: "Would gladly join in", color: green }
+  - { id: dwtos57g2smmimj0jbmy5i01u, persona: 5ysbxjp5bgf762mn2bq8growb, topic: ebt13cr5ep2iyw2ibyf84qh98, name: "Sees a spy in the hall", color: red }
+  - { id: 289dcoyg40re8km4ys3udgtkd, persona: 5ysbxjp5bgf762mn2bq8growb, topic: 546k988u5q21m12yj44ta7zta, name: "Not with my readings", color: red }
+  - { id: bucjolfb8xolj4qu3xmt0whfv, persona: 6fe30qbm3coxsgs6jatfx2lio, topic: ebt13cr5ep2iyw2ibyf84qh98, name: "Wants it for every visit", color: green }
+  - { id: 42yexqk17oo3dyf02113pzefz, persona: 6fe30qbm3coxsgs6jatfx2lio, topic: cerzjvovs7wn7izdw43j72q0p, name: "Too general", color: yellow }
+  - { id: 4zbllx10kg65y6rdxgzkeq3r8, persona: 19g4irg4kxepv4yp6epmmqvkc, topic: 3lcceazifizzdk026a5d9bsf4, name: "Charges at night anyway", color: green }
+  - { id: 16wnd6jncxf877ezo09ey7jza, persona: 19g4irg4kxepv4yp6epmmqvkc, topic: 9emhhiz5qoua38s8z8ooghwhk, name: "One app too many", color: yellow }
+  - { id: btjxrlmmvwus8fpf8rxbu4nv1, persona: bmc82fasiloq9m2vivbuzhx59, topic: 3lcceazifizzdk026a5d9bsf4, name: "Ovens do not wait", color: red }
+  - { id: 18779h1ddcd7o8838ca4x8rax, persona: bmc82fasiloq9m2vivbuzhx59, topic: cerzjvovs7wn7izdw43j72q0p, name: "Not made for a shop", color: red }
+  - { id: 4ph9qbu4kld7x5l19rnidgedt, persona: echx7pyuaepti5iwixt794mlk, topic: ebt13cr5ep2iyw2ibyf84qh98, name: "A sign that she is up", color: green }
+  - { id: 350tb521vyw8fbj3qjhxmrwnh, persona: echx7pyuaepti5iwixt794mlk, topic: 9emhhiz5qoua38s8z8ooghwhk, name: "Nice, but not needed", color: muted }
+  - { id: cg1e6mxx9c9gi9fxy1c0hj0az, persona: 0bjgr4b19qljhahl0bclvatak, topic: ebt13cr5ep2iyw2ibyf84qh98, name: "The more, the better", color: green }
+  - { id: cno91p1ouds15oy3ajs5t8w18, persona: 0bjgr4b19qljhahl0bclvatak, topic: 9emhhiz5qoua38s8z8ooghwhk, name: "What we waited for", color: green }
+  - { id: 4r22nwdr7e34msm6ifvj5r9ux, persona: 0bjgr4b19qljhahl0bclvatak, topic: 3lcceazifizzdk026a5d9bsf4, name: "Only moves the peak", color: yellow }
 aspects:
-  - { id: dqu2e3e8ldm0wni6a2ef7n9s3, of: topic, name: "What it is" }
-  - { id: 9c4ayx5yscgs93nwxiibq8cv6, of: topic, name: "What it asks of people" }
-  - { id: ddbtmiptbhhehgq8ixebe5dpk, of: persona, name: "Who they are" }
-  - { id: 3viy0rtrav2qlntvbrdo6d473, of: persona, name: Goals }
-  - { id: 2nrl27f9a9rq20hopo8sw7m32, of: persona, name: Frustrations }
-  - { id: 7afvys8u49jomcjklo4m5ucxo, of: persona, name: "How to reach them" }
-  - { id: bdqj5j2ndnktwrhltpmrmmcx1, of: opinion, name: Why }
-  - { id: 55yfdumrw1mpxhwdlqihzqhv6, of: opinion, name: "What would change it" }
-  - { id: d2ong6yq9d5bhrqhxh34umy30, of: opinion, name: "What to tell them" }
+  - { id: 4u07nyplcdeqr37qjpbm5fsjt, of: topic, name: "What it is" }
+  - { id: 3gr5xjw1togro6pc3mtzw6061, of: topic, name: "What it asks of people" }
+  - { id: 1d5h6ruyqxe34qxrp06nyekj5, of: topic, name: "Where it stands" }
+  - { id: 8svgavgi60kuml07skgmq93vm, of: persona, name: "Who they are" }
+  - { id: 5mc434a8vilgb4o1sctneftl9, of: persona, name: Goals }
+  - { id: afrat9r1z0alfk2buttn3zm4f, of: persona, name: Frustrations }
+  - { id: 4swehquczbcljkp0tr3dz9631, of: persona, name: "How to reach them" }
+  - { id: 326yin3u4w693xdng45t5q29y, of: opinion, name: Why }
+  - { id: 5dj6ypcaeijsi09wdihimp2xu, of: opinion, name: "What would change it" }
+  - { id: buucw7z97wqlf77pym8r2vp64, of: opinion, name: "What to tell them" }
 texts:
-  - { of: 6j7ghz6fike222sxw24fhtwmi, aspect: dqu2e3e8ldm0wni6a2ef7n9s3, text: "The smart meter sends its reading every quarter of an hour instead of once a day." }
-  - { of: 6j7ghz6fike222sxw24fhtwmi, aspect: 9c4ayx5yscgs93nwxiibq8cv6, text: "Consent, which they can take back at any time." }
-  - { of: 8w4ehqo4n99at3gy4lcwa5wab, aspect: dqu2e3e8ldm0wni6a2ef7n9s3, text: "Advice in the customer portal, made from a household’s own readings." }
-  - { of: 8w4ehqo4n99at3gy4lcwa5wab, aspect: 9c4ayx5yscgs93nwxiibq8cv6, text: "To look at the portal now and then." }
-  - { of: 46flppfj34yxp8pi9luevv845, aspect: ddbtmiptbhhehgq8ixebe5dpk, text: "Owns a house with panels on the roof and a heat pump since last year." }
-  - { of: 46flppfj34yxp8pi9luevv845, aspect: 3viy0rtrav2qlntvbrdo6d473, text: "To use the power when the sun makes it." }
-  - { of: 46flppfj34yxp8pi9luevv845, aspect: 2nrl27f9a9rq20hopo8sw7m32, text: "The portal shows yesterday, not now." }
-  - { of: 46flppfj34yxp8pi9luevv845, aspect: 7afvys8u49jomcjklo4m5ucxo, text: "In the portal, and through the installer." }
-  - { of: c330hmo1sdt2hq4em1mtpu0r3, aspect: ddbtmiptbhhehgq8ixebe5dpk, text: "Rents a flat with old windows, and pays in advance each month." }
-  - { of: c330hmo1sdt2hq4em1mtpu0r3, aspect: 3viy0rtrav2qlntvbrdo6d473, text: "No surprise on the yearly bill." }
-  - { of: c330hmo1sdt2hq4em1mtpu0r3, aspect: 2nrl27f9a9rq20hopo8sw7m32, text: "Tips that ask for money first." }
-  - { of: c330hmo1sdt2hq4em1mtpu0r3, aspect: 7afvys8u49jomcjklo4m5ucxo, text: "By letter, and at the desk of the housing association." }
-  - { of: cfgaci2nt3sajyvixsg52i9l1, aspect: ddbtmiptbhhehgq8ixebe5dpk, text: "Reads what is asked before agreeing to it." }
-  - { of: cfgaci2nt3sajyvixsg52i9l1, aspect: 3viy0rtrav2qlntvbrdo6d473, text: "To know who sees what, and for how long." }
-  - { of: cfgaci2nt3sajyvixsg52i9l1, aspect: 2nrl27f9a9rq20hopo8sw7m32, text: "A consent that is hard to take back." }
-  - { of: cfgaci2nt3sajyvixsg52i9l1, aspect: 7afvys8u49jomcjklo4m5ucxo, text: "With a plain text about the data, before anything is switched on." }
-  - { of: 53uil2x9bxgnmjnspgh2zsn6d, aspect: ddbtmiptbhhehgq8ixebe5dpk, text: "Visits people at home for the municipality." }
-  - { of: 53uil2x9bxgnmjnspgh2zsn6d, aspect: 3viy0rtrav2qlntvbrdo6d473, text: "To see within minutes where the energy goes." }
-  - { of: 53uil2x9bxgnmjnspgh2zsn6d, aspect: 2nrl27f9a9rq20hopo8sw7m32, text: "Every household keeps its figures somewhere else." }
-  - { of: 4dtdhefr89katfwuviwa07ehr, aspect: bdqj5j2ndnktwrhltpmrmmcx1, text: "The heat pump could run on the panels’ own power." }
-  - { of: 4dtdhefr89katfwuviwa07ehr, aspect: 55yfdumrw1mpxhwdlqihzqhv6, text: "If readings came late on sunny days." }
-  - { of: 4dtdhefr89katfwuviwa07ehr, aspect: d2ong6yq9d5bhrqhxh34umy30, text: "How soon a reading shows after it is taken." }
-  - { of: 4oubgdpnf9rcgfvh64qsnbnj2, aspect: bdqj5j2ndnktwrhltpmrmmcx1, text: "The tips are about lamps and the thermostat." }
-  - { of: 4oubgdpnf9rcgfvh64qsnbnj2, aspect: 55yfdumrw1mpxhwdlqihzqhv6, text: "A tip on when to charge the car." }
-  - { of: dkrakm7t8nb0jp4rox74n4afs, aspect: bdqj5j2ndnktwrhltpmrmmcx1, text: "A lower bill matters every month." }
-  - { of: dkrakm7t8nb0jp4rox74n4afs, aspect: d2ong6yq9d5bhrqhxh34umy30, text: "Start with the three tips that cost nothing." }
-  - { of: 93g0sjq69df6v9qj4cuy0bu2l, aspect: bdqj5j2ndnktwrhltpmrmmcx1, text: "Readings this close together show when somebody is at home." }
-  - { of: 93g0sjq69df6v9qj4cuy0bu2l, aspect: 55yfdumrw1mpxhwdlqihzqhv6, text: "Readings that stay in the meter unless they say so." }
-  - { of: 93g0sjq69df6v9qj4cuy0bu2l, aspect: d2ong6yq9d5bhrqhxh34umy30, text: "What is kept, for how long, and how to stop it." }
-  - { of: ayjkafcosxuj3o0t223s05jws, aspect: bdqj5j2ndnktwrhltpmrmmcx1, text: "A day of readings tells more than an hour of questions." }
-  - { of: 19pd5duyui6edv99z2o6pc73l, aspect: bdqj5j2ndnktwrhltpmrmmcx1, text: "The same tip for a flat and a farm." }
-  - { of: 19pd5duyui6edv99z2o6pc73l, aspect: 55yfdumrw1mpxhwdlqihzqhv6, text: "Tips by kind of house." }
+  - { of: ebt13cr5ep2iyw2ibyf84qh98, aspect: 4u07nyplcdeqr37qjpbm5fsjt, text: "The smart meter sends its reading every quarter of an hour instead of once a day." }
+  - { of: ebt13cr5ep2iyw2ibyf84qh98, aspect: 3gr5xjw1togro6pc3mtzw6061, text: "Consent, which they can take back at any time." }
+  - { of: ebt13cr5ep2iyw2ibyf84qh98, aspect: 1d5h6ruyqxe34qxrp06nyekj5, text: "Live in two regions; everybody is asked in the spring." }
+  - { of: cerzjvovs7wn7izdw43j72q0p, aspect: 4u07nyplcdeqr37qjpbm5fsjt, text: "Advice in the customer portal, made from a household’s own readings." }
+  - { of: cerzjvovs7wn7izdw43j72q0p, aspect: 3gr5xjw1togro6pc3mtzw6061, text: "To look at the portal now and then." }
+  - { of: cerzjvovs7wn7izdw43j72q0p, aspect: 1d5h6ruyqxe34qxrp06nyekj5, text: "In the portal since last year; one in five opens them." }
+  - { of: 3lcceazifizzdk026a5d9bsf4, aspect: 4u07nyplcdeqr37qjpbm5fsjt, text: "A contract whose price follows the market and is known a day ahead." }
+  - { of: 3lcceazifizzdk026a5d9bsf4, aspect: 3gr5xjw1togro6pc3mtzw6061, text: "To use power when it is cheap, and to bear an expensive evening." }
+  - { of: 3lcceazifizzdk026a5d9bsf4, aspect: 1d5h6ruyqxe34qxrp06nyekj5, text: "Offered to who asks for it." }
+  - { of: 9emhhiz5qoua38s8z8ooghwhk, aspect: 4u07nyplcdeqr37qjpbm5fsjt, text: "What a house will use and make tomorrow, hour by hour." }
+  - { of: 9emhhiz5qoua38s8z8ooghwhk, aspect: 3gr5xjw1togro6pc3mtzw6061, text: "A reading every 15 minutes, and two weeks of patience." }
+  - { of: 9emhhiz5qoua38s8z8ooghwhk, aspect: 1d5h6ruyqxe34qxrp06nyekj5, text: "On trial with 200 households." }
+  - { of: 546k988u5q21m12yj44ta7zta, aspect: 4u07nyplcdeqr37qjpbm5fsjt, text: "What one roof makes too much goes to the neighbors first, for a price they agree on." }
+  - { of: 546k988u5q21m12yj44ta7zta, aspect: 3gr5xjw1togro6pc3mtzw6061, text: "To trust each other with their readings." }
+  - { of: 546k988u5q21m12yj44ta7zta, aspect: 1d5h6ruyqxe34qxrp06nyekj5, text: "An idea; the rules for it are being written." }
+  - { of: 179j6gqnja3y2kbn64vp05b2k, aspect: 8svgavgi60kuml07skgmq93vm, text: "Owns a house with panels on the roof and a heat pump since last year." }
+  - { of: 179j6gqnja3y2kbn64vp05b2k, aspect: 5mc434a8vilgb4o1sctneftl9, text: "To use the power when the sun makes it." }
+  - { of: 179j6gqnja3y2kbn64vp05b2k, aspect: afrat9r1z0alfk2buttn3zm4f, text: "The portal shows yesterday, not now." }
+  - { of: 179j6gqnja3y2kbn64vp05b2k, aspect: 4swehquczbcljkp0tr3dz9631, text: "In the portal, and through the installer." }
+  - { of: 30vcav03veddxg89ig57biwnh, aspect: 8svgavgi60kuml07skgmq93vm, text: "Rents a flat with old windows, and pays in advance each month." }
+  - { of: 30vcav03veddxg89ig57biwnh, aspect: 5mc434a8vilgb4o1sctneftl9, text: "No surprise on the yearly bill." }
+  - { of: 30vcav03veddxg89ig57biwnh, aspect: afrat9r1z0alfk2buttn3zm4f, text: "Tips that ask for money first." }
+  - { of: 30vcav03veddxg89ig57biwnh, aspect: 4swehquczbcljkp0tr3dz9631, text: "By letter, and at the desk of the housing association." }
+  - { of: 5ysbxjp5bgf762mn2bq8growb, aspect: 8svgavgi60kuml07skgmq93vm, text: "Reads what is asked before agreeing to it." }
+  - { of: 5ysbxjp5bgf762mn2bq8growb, aspect: 5mc434a8vilgb4o1sctneftl9, text: "To know who sees what, and for how long." }
+  - { of: 5ysbxjp5bgf762mn2bq8growb, aspect: afrat9r1z0alfk2buttn3zm4f, text: "A consent that is hard to take back." }
+  - { of: 5ysbxjp5bgf762mn2bq8growb, aspect: 4swehquczbcljkp0tr3dz9631, text: "With a plain text about the data, before anything is switched on." }
+  - { of: 6fe30qbm3coxsgs6jatfx2lio, aspect: 8svgavgi60kuml07skgmq93vm, text: "Visits people at home for the municipality." }
+  - { of: 6fe30qbm3coxsgs6jatfx2lio, aspect: 5mc434a8vilgb4o1sctneftl9, text: "To see within minutes where the energy goes." }
+  - { of: 6fe30qbm3coxsgs6jatfx2lio, aspect: afrat9r1z0alfk2buttn3zm4f, text: "Every household keeps its figures somewhere else." }
+  - { of: 6fe30qbm3coxsgs6jatfx2lio, aspect: 4swehquczbcljkp0tr3dz9631, text: "At the monthly meeting of the energy desk." }
+  - { of: 19g4irg4kxepv4yp6epmmqvkc, aspect: 8svgavgi60kuml07skgmq93vm, text: "Drives 80 kilometers a day and charges at home." }
+  - { of: 19g4irg4kxepv4yp6epmmqvkc, aspect: 5mc434a8vilgb4o1sctneftl9, text: "A full battery at seven in the morning, as cheap as can be." }
+  - { of: 19g4irg4kxepv4yp6epmmqvkc, aspect: afrat9r1z0alfk2buttn3zm4f, text: "Three apps that each want to decide when to charge." }
+  - { of: 19g4irg4kxepv4yp6epmmqvkc, aspect: 4swehquczbcljkp0tr3dz9631, text: "In the app of the charger." }
+  - { of: bmc82fasiloq9m2vivbuzhx59, aspect: 8svgavgi60kuml07skgmq93vm, text: "Has two ovens on from four in the morning, and six people to pay." }
+  - { of: bmc82fasiloq9m2vivbuzhx59, aspect: 5mc434a8vilgb4o1sctneftl9, text: "To know what a loaf costs." }
+  - { of: bmc82fasiloq9m2vivbuzhx59, aspect: afrat9r1z0alfk2buttn3zm4f, text: "Advice that is made for a home." }
+  - { of: bmc82fasiloq9m2vivbuzhx59, aspect: 4swehquczbcljkp0tr3dz9631, text: "By phone, after eleven." }
+  - { of: echx7pyuaepti5iwixt794mlk, aspect: 8svgavgi60kuml07skgmq93vm, text: "Arranges the bills of a mother of 84 who lives alone." }
+  - { of: echx7pyuaepti5iwixt794mlk, aspect: 5mc434a8vilgb4o1sctneftl9, text: "To see from afar that all is well." }
+  - { of: echx7pyuaepti5iwixt794mlk, aspect: afrat9r1z0alfk2buttn3zm4f, text: "Every account needs a code that is sent to her phone." }
+  - { of: echx7pyuaepti5iwixt794mlk, aspect: 4swehquczbcljkp0tr3dz9631, text: "By mail, in the evening." }
+  - { of: 0bjgr4b19qljhahl0bclvatak, aspect: 8svgavgi60kuml07skgmq93vm, text: "Watches the load of a region from the control room, in shifts." }
+  - { of: 0bjgr4b19qljhahl0bclvatak, aspect: 5mc434a8vilgb4o1sctneftl9, text: "No cable over its limit on a cold evening." }
+  - { of: 0bjgr4b19qljhahl0bclvatak, aspect: afrat9r1z0alfk2buttn3zm4f, text: "Finding out about a peak once it is there." }
+  - { of: 0bjgr4b19qljhahl0bclvatak, aspect: 4swehquczbcljkp0tr3dz9631, text: "Within the company, through the head of operations." }
+  - { of: 2fcof0281g3bbpzr3wo2rwjne, aspect: 326yin3u4w693xdng45t5q29y, text: "The heat pump could run on the panels’ own power." }
+  - { of: 2fcof0281g3bbpzr3wo2rwjne, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "If readings came late on sunny days." }
+  - { of: 2fcof0281g3bbpzr3wo2rwjne, aspect: buucw7z97wqlf77pym8r2vp64, text: "How soon a reading shows after it is taken." }
+  - { of: etc37oykmw3amxl3x7zbzh2kj, aspect: 326yin3u4w693xdng45t5q29y, text: "The tips are about lamps and the thermostat." }
+  - { of: etc37oykmw3amxl3x7zbzh2kj, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "A tip on when to run the heat pump." }
+  - { of: 11gffqq21okxj1bn3qzz7fewl, aspect: 326yin3u4w693xdng45t5q29y, text: "Washing and heating can wait for the sun." }
+  - { of: 11gffqq21okxj1bn3qzz7fewl, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "A forecast that is wrong two days in a row." }
+  - { of: 2jbcy8woe5qnnhdkcbt3tmf5g, aspect: 326yin3u4w693xdng45t5q29y, text: "The neighbors pay more than the grid does, and still less than they do now." }
+  - { of: 2jbcy8woe5qnnhdkcbt3tmf5g, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "Paperwork for every neighbor." }
+  - { of: 2jbcy8woe5qnnhdkcbt3tmf5g, aspect: buucw7z97wqlf77pym8r2vp64, text: "What it would have brought in last summer." }
+  - { of: bc1nsriqaoerecp1eaoz53w43, aspect: 326yin3u4w693xdng45t5q29y, text: "A lower bill matters every month." }
+  - { of: bc1nsriqaoerecp1eaoz53w43, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "One tip that turns out to cost money." }
+  - { of: bc1nsriqaoerecp1eaoz53w43, aspect: buucw7z97wqlf77pym8r2vp64, text: "Start with the three tips that cost nothing." }
+  - { of: 74pkly01wnhu69gj7dj167f0c, aspect: 326yin3u4w693xdng45t5q29y, text: "One expensive winter month cannot be paid." }
+  - { of: 74pkly01wnhu69gj7dj167f0c, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "A limit to what a month can cost." }
+  - { of: 74pkly01wnhu69gj7dj167f0c, aspect: buucw7z97wqlf77pym8r2vp64, text: "That the fixed price stays, for who wants it." }
+  - { of: 1ta6x89qrqeyzhbo9amjjb63v, aspect: 326yin3u4w693xdng45t5q29y, text: "Has no roof for panels, and would get cheaper power all the same." }
+  - { of: 1ta6x89qrqeyzhbo9amjjb63v, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "If tenants were left out." }
+  - { of: dwtos57g2smmimj0jbmy5i01u, aspect: 326yin3u4w693xdng45t5q29y, text: "Readings this close together show when somebody is at home." }
+  - { of: dwtos57g2smmimj0jbmy5i01u, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "Readings that stay in the meter unless they say so." }
+  - { of: dwtos57g2smmimj0jbmy5i01u, aspect: buucw7z97wqlf77pym8r2vp64, text: "What is kept, for how long, and how to stop it." }
+  - { of: 289dcoyg40re8km4ys3udgtkd, aspect: 326yin3u4w693xdng45t5q29y, text: "Neighbors would see when the house is empty." }
+  - { of: 289dcoyg40re8km4ys3udgtkd, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "Sharing totals only, by the month." }
+  - { of: bucjolfb8xolj4qu3xmt0whfv, aspect: 326yin3u4w693xdng45t5q29y, text: "A day of readings tells more than an hour of questions." }
+  - { of: bucjolfb8xolj4qu3xmt0whfv, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "If asking for consent took longer than the visit." }
+  - { of: 42yexqk17oo3dyf02113pzefz, aspect: 326yin3u4w693xdng45t5q29y, text: "The same tip for a flat and a farm." }
+  - { of: 42yexqk17oo3dyf02113pzefz, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "Tips by kind of house." }
+  - { of: 42yexqk17oo3dyf02113pzefz, aspect: buucw7z97wqlf77pym8r2vp64, text: "That their own advice can be added." }
+  - { of: 4zbllx10kg65y6rdxgzkeq3r8, aspect: 326yin3u4w693xdng45t5q29y, text: "The cheap hours are the hours the car stands still." }
+  - { of: 4zbllx10kg65y6rdxgzkeq3r8, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "If the cheap hours moved to the day." }
+  - { of: 16wnd6jncxf877ezo09ey7jza, aspect: 326yin3u4w693xdng45t5q29y, text: "The charger has a forecast of its own." }
+  - { of: 16wnd6jncxf877ezo09ey7jza, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "A forecast the charger can read by itself." }
+  - { of: 16wnd6jncxf877ezo09ey7jza, aspect: buucw7z97wqlf77pym8r2vp64, text: "Which chargers take it over." }
+  - { of: btjxrlmmvwus8fpf8rxbu4nv1, aspect: 326yin3u4w693xdng45t5q29y, text: "Bread is baked at four, whatever the price." }
+  - { of: btjxrlmmvwus8fpf8rxbu4nv1, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "A fixed price for the early hours." }
+  - { of: 18779h1ddcd7o8838ca4x8rax, aspect: 326yin3u4w693xdng45t5q29y, text: "Nothing in them is about an oven." }
+  - { of: 18779h1ddcd7o8838ca4x8rax, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "Three tips from another baker." }
+  - { of: 4ph9qbu4kld7x5l19rnidgedt, aspect: 326yin3u4w693xdng45t5q29y, text: "The kettle at eight shows that the day has begun." }
+  - { of: 4ph9qbu4kld7x5l19rnidgedt, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "If she felt watched." }
+  - { of: 4ph9qbu4kld7x5l19rnidgedt, aspect: buucw7z97wqlf77pym8r2vp64, text: "That she has to agree to it herself." }
+  - { of: 350tb521vyw8fbj3qjhxmrwnh, aspect: 326yin3u4w693xdng45t5q29y, text: "It is about tomorrow; the worry is about today." }
+  - { of: cg1e6mxx9c9gi9fxy1c0hj0az, aspect: 326yin3u4w693xdng45t5q29y, text: "A cable is as safe as what is known of it." }
+  - { of: cg1e6mxx9c9gi9fxy1c0hj0az, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "Gaps in the readings on busy evenings." }
+  - { of: cno91p1ouds15oy3ajs5t8w18, aspect: 326yin3u4w693xdng45t5q29y, text: "A peak that is known a day ahead can be moved." }
+  - { of: cno91p1ouds15oy3ajs5t8w18, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "A forecast by region only, and not by cable." }
+  - { of: 4r22nwdr7e34msm6ifvj5r9ux, aspect: 326yin3u4w693xdng45t5q29y, text: "When everybody waits for the cheap hour, that hour becomes the peak." }
+  - { of: 4r22nwdr7e34msm6ifvj5r9ux, aspect: 5dj6ypcaeijsi09wdihimp2xu, text: "Prices that differ by street." }
+  - { of: 4r22nwdr7e34msm6ifvj5r9ux, aspect: buucw7z97wqlf77pym8r2vp64, text: "How the load shifted in the trial." }

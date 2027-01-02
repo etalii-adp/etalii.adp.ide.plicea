@@ -11,7 +11,7 @@ import {
 import { MANY } from '../../disk/values';
 import { addEntry, entryNamed } from '../../format/entries';
 import { addPersona, addTopic, join, opinionAt } from '../../format/operations';
-import { arrange } from '../../format/places';
+import { arrange } from '../../format/arrange';
 import { nth } from '../../../../../../core/platform/present';
 import { COLOR_OF, DESCRIPTIONS, ICON_OF, NAME, PERSONA, SAYS, SORT, TOPIC, setGiven, sortArg } from './arguments';
 import { type Args, type Doc, personaAt, topicAt } from './describe';

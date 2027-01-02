@@ -17,9 +17,10 @@ import {
   setIcon,
   whyNotJoin,
 } from '../format/operations';
-import { PERSONA_BOX, TOPIC_BOX, arrange } from '../format/places';
+import { arrange } from '../format/arrange';
+import { PERSONA_BOX, TOPIC_BOX } from '../format/places';
 import { findingsOf } from '../format/findings';
-import { nth, present } from '../../../../../core/platform/present';
+import { nth } from '../../../../../core/platform/present';
 
 const AT = { x: 0, y: 0 };
 /* two topics and two personas, and an opinion of the first on the first */
@@ -123,13 +124,8 @@ test('names, colors and the icon of a topic are set and taken away; a persona ke
   assert.ok(!('color' in nth(doc.personas, 0)) && !('icon' in nth(doc.topics, 0)) && !nth(doc.opinions, 0).name);
 });
 
-test('Tidy Up puts nothing over something else', () => {
-  const doc = newExampleFile();
-  for (const name of ['One', 'Two', 'Three', 'Four']) {
-    addPersona(doc, AT, name);
-  }
-  addTopic(doc, AT, 'Another');
-  arrange(doc);
+/* fails where two boxes of a diagram are over each other */
+function nothingOver(doc: PersonasDocument): void {
   const boxes = [
     ...doc.topics.map(one => ({ ...one, ...TOPIC_BOX })),
     ...doc.personas.map(one => ({ ...one, ...PERSONA_BOX })),
@@ -144,6 +140,37 @@ test('Tidy Up puts nothing over something else', () => {
           one.y < other.y + other.height &&
           other.y < one.y + one.height,
       );
-    assert.equal(over, undefined, `${one.name} is over ${present(over ?? one, 'another').name}`);
+    assert.equal(over, undefined, `${one.name} is over ${over?.name ?? ''}`);
   }
+}
+test('Tidy Up puts nothing over something else, and the same diagram at the same places each time', () => {
+  const doc = newExampleFile();
+  for (const name of ['One', 'Two', 'Three', 'Four']) {
+    addPersona(doc, AT, name);
+  }
+  addTopic(doc, AT, 'Another');
+  const again = structuredClone(doc);
+  arrange(doc);
+  arrange(again);
+  nothingOver(doc);
+  assert.deepEqual(again, doc);
+});
+
+test('Tidy Up does not take long in a large diagram, and puts nothing over something else there either', () => {
+  const doc = newEmptyFile();
+  for (let topic = 0; topic < 15; topic++) {
+    addTopic(doc, AT, `Topic ${topic}`);
+  }
+  for (let persona = 0; persona < 60; persona++) {
+    addPersona(doc, AT, `Persona ${persona}`);
+    for (const topic of [persona % 15, (persona * 7 + 3) % 15]) {
+      if (whyNotJoin(doc, `p.${persona}`, `t.${topic}`) === null) {
+        join(doc, `p.${persona}`, `t.${topic}`);
+      }
+    }
+  }
+  const began = performance.now();
+  arrange(doc);
+  assert.ok(performance.now() - began < 10_000, 'it takes longer than ten seconds');
+  nothingOver(doc);
 });

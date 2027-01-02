@@ -13,7 +13,8 @@ import {
   removeElements,
   setEnds,
 } from '../../format/operations';
-import { PERSONA_BOX, TOPIC_BOX, arrange } from '../../format/places';
+import { arrange } from '../../format/arrange';
+import { PERSONA_BOX, TOPIC_BOX } from '../../format/places';
 import { nth } from '../../../../../../core/platform/present';
 import {
   COLOR_OF,
@@ -199,7 +200,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   agentFunction<Doc>(
     'set_layout',
-    'Tidies the canvas up, as Tidy Up does for a person: the topics in the middle, and the personas at both sides, each near what it has an opinion on.',
+    'Tidies the canvas up, as Tidy Up does for a person: as a graph, with everything near what it is joined with and as few lines crossing as can be.',
     {},
     [],
     before => {
