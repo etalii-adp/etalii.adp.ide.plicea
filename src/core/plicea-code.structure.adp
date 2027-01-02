@@ -1,0 +1,143 @@
+id: 4oilr09qkjkezv8pngistplcv
+name: "How the code links together"
+kind: adp/code-nodejs-project-structure@0.0.1
+elements:
+  - { id: d6rnlhgp1m57d76et2yw8eltb, x: -379, y: 0, is: note, text: "# How Plicea's code links together\nRead it from top to bottom: a page asks, the storage carries the call, a backend brings it to the service, and the service changes files and git. At the right, the tools plug into both ends.\n\nAn arrow leads from the code that uses to the code it uses. Select a box, and the Properties say which file it is in.", color: yellow, width: 290, height: 290 }
+  - { id: "6fg7kluu86rgg9g44qnkozhfa", x: 0, y: 0, is: type, type: startShell, form: function, file: client/portal/ide/window/shell.ts, width: 200, height: 50 }
+  - { id: "5wwnvleahqe1falvv1rr5cuzd", x: 330, y: 0, is: type, type: State, form: interface, file: client/portal/ide/state.ts, width: 200, height: 196 }
+  - { id: "0v8f60wadlxw2ds4rqtje28dr", x: 660, y: 0, is: type, type: act, form: function, file: client/portal/ide/storage.ts, width: 200, height: 77 }
+  - { id: bvp4d4geqm7d23jwdntiov13h, x: 990, y: 0, is: type, type: "./tool-host", form: module, file: client/portal/ide/tool-host.ts, width: 200, height: 77 }
+  - { id: "27jcx9al4i63m6flqf7zlsl30", x: 1320, y: 0, is: type, type: ToolHost, form: interface, file: client/contract/host-shell.ts, width: 200, height: 196 }
+  - { id: czwkshxxr3k13qj2880bkp3no, x: -379, y: 330, is: note, text: "## The storage\n`src/core/storage/`\n\nThe one boundary between a page and its data. Each store keeps one kind of data, and all of them share one **Link** to a **Backend**. `connect` is the one place that picks which.", color: blue, width: 290, height: 230 }
+  - { id: "8t7br9dmoa9c4hc5nxh04im7d", x: 0, y: 380, is: type, type: connect, form: function, file: client/portal/connect.ts, width: 200, height: 77 }
+  - { id: "0875ad5iunh2pr1odehonpvck", x: 330, y: 330, is: type, type: Storage, form: class, file: storage/index.ts, width: 200, height: 196 }
+  - { id: "05bqwvzi8hryavaxiiev4j3xz", x: 660, y: 330, is: type, type: ProjectStorage, form: class, file: storage/index.ts, width: 200, height: 196 }
+  - { id: "4fbfco3hgsc1cu1cmxuqberm4", x: 990, y: 330, is: type, type: SolutionStore, form: class, file: storage/stores/solution.ts, width: 200, height: 196 }
+  - { id: "4661s56zgmscgwm1410mtu472", x: 1320, y: 330, is: type, type: ContentStore, form: class, file: storage/stores/content.ts, width: 200, height: 94 }
+  - { id: ekjiiyaaiyy1qutlsyc2xhge2, x: 1650, y: 330, is: type, type: GitStore, form: class, file: storage/stores/repository/git.ts, width: 200, height: 77 }
+  - { id: ehzlk54fyy35vc8l6myexd7k9, x: 990, y: 660, is: type, type: Link, form: class, file: storage/link.ts, width: 200, height: 196 }
+  - { id: "5eo6jntve272gkfmez1cgpd7w", x: 660, y: 660, is: type, type: Backend, form: interface, file: storage/backend.ts, width: 200, height: 196 }
+  - { id: cbxr1j1xy0rfbpzspay52s0gl, x: -379, y: 960, is: note, text: "## The backends\n`src/core/service/backends/`\n\nWhat carries a call to the service: a **Wire** over a WebSocket to a program on a computer, or over a port to a worker of the page. Every one is a `Backend`, so no store knows which it has.", color: teal, width: 290, height: 230 }
+  - { id: "6cszei9fmjcpc6mjshgfsguoc", x: 0, y: 890, is: type, type: backendFor, form: function, file: service/backends/index.ts, width: 200, height: 94 }
+  - { id: "3l2borsapq8e9i499zj3yd80i", x: 660, y: 960, is: type, type: Wire, form: class, file: service/backends/wire/client.ts, width: 200, height: 162 }
+  - { id: "5qxvhu6384bgzf9vdi2eq3bo6", x: 330, y: 960, is: type, type: CloneWire, form: class, file: service/backends/worker/index.ts, width: 200, height: 196 }
+  - { id: "739lawbbczffkn6b9lij4ix02", x: 990, y: 960, is: type, type: Slow, form: class, file: service/backends/slow/index.ts, width: 200, height: 162 }
+  - { id: dzp2bntx9rsru97fn52pyn4xs, x: 1320, y: 960, is: type, type: GuestWire, form: class, file: service/backends/guest/wire.ts, width: 200, height: 196 }
+  - { id: "2e8aoykl16s5oqpk6h78i1t18", x: 660, y: 1260, is: type, type: Socket, form: interface, file: service/backends/wire/socket.ts, width: 200, height: 145 }
+  - { id: agmw61adflh5uxoq5qagucep2, x: 330, y: 1260, is: type, type: PortSocket, form: interface, file: service/backends/worker/port-socket.ts, width: 200, height: 94 }
+  - { id: f4seuf6qmzvybl27hxgb2mvf2, x: -379, y: 1510, is: note, text: "## The service\n`src/core/service/`\n\nOne **Server** answers every call of the contract with the handler a store registered. It is the same service on a computer and in the worker of a page; only the files and the git under it differ.", color: green, width: 290, height: 230 }
+  - { id: b3btozd2q89tn9tscqvmbzbfx, x: 0, y: 1410, is: figure, figure: uml/component, label: "src/service/main.ts, on a computer", width: 200, height: 70 }
+  - { id: "46qjydj4za7gi6ajjn64hqu1e", x: 0, y: 1520, is: type, type: online, form: function, file: client/worker/online-class.ts, width: 200, height: 77 }
+  - { id: dnimgtg2hiyvkgybr17fby1g9, x: 330, y: 1520, is: type, type: makeWorkspace, form: function, file: service/workspace/service.ts, width: 200, height: 77 }
+  - { id: cwu3gzn75gl3tuip2xpfsar0i, x: 660, y: 1510, is: type, type: attach, form: function, file: service/workspace/service.ts, width: 200, height: 111 }
+  - { id: "2nv1osz2g7dxv2yvejg4xpw20", x: 990, y: 1510, is: type, type: serveOn, form: function, file: service/backends/wire/service.ts, width: 200, height: 111 }
+  - { id: f00ukxj27ifas6gr71acvt9ns, x: 1320, y: 1510, is: type, type: Server, form: class, file: service/calls/core.ts, width: 200, height: 196 }
+  - { id: c7qql04jikkdhs4y6rufzdpu4, x: 1320, y: 1790, is: type, type: serveSolution, form: function, file: service/workspace/stores/solution.ts, width: 200, height: 77 }
+  - { id: cbjqilckfx597ejytnthx25so, x: 990, y: 1790, is: type, type: serveContent, form: function, file: service/workspace/stores/content/serve-content.ts, width: 200, height: 77 }
+  - { id: "419s6wef4a3q8uwbtf8973pqx", x: 1650, y: 1790, is: type, type: agentTools, form: function, file: service/workspace/agent/tools/agent-tools.ts, width: 200, height: 179 }
+  - { id: "1vy07gbhdq2me069u8j2lvbh9", x: 1320, y: 2010, is: type, type: OpenProjects, form: class, file: service/workspace/stores/opened/open-projects.ts, width: 200, height: 179 }
+  - { id: d9gsne3bvjud5e37lhdb402uf, x: 990, y: 2010, is: type, type: Changes, form: class, file: service/workspace/files/write/changes.ts, width: 200, height: 145 }
+  - { id: "9x35t81fvrw3rqkwfxvb50xar", x: 1650, y: 2010, is: type, type: DiskProject, form: class, file: service/workspace/project.ts, width: 200, height: 196 }
+  - { id: bj2cg5kfjb995nyr2ddmjfzi0, x: -379, y: 2330, is: note, text: "## Files and git\n`src/core/disk/` and `src/core/git/`\n\nThe form of a project on disk, and the questions of git. `git()` gives the one git that was put in place at the start: the program of the computer, or isomorphic-git in a browser.", color: orange, width: 290, height: 230 }
+  - { id: "8krw5k6ju68up5hht780qvj49", x: 1650, y: 2340, is: type, type: readLevel, form: function, file: disk/level-reading.ts, width: 200, height: 162 }
+  - { id: "60z9g1l27r6i5od5jfk2j7pxe", x: 1650, y: 2600, is: type, type: Level, form: interface, file: disk/level.ts, width: 200, height: 128 }
+  - { id: "0guvakv84pnex031m11xp7qwz", x: 1980, y: 2340, is: type, type: readSettings, form: function, file: disk/write-settings.ts, width: 200, height: 77 }
+  - { id: "7aivxd4q8yfo4ljjcgu0yf5yj", x: 1320, y: 2340, is: type, type: WatchedRoot, form: class, file: git/program/status/watched-root.ts, width: 200, height: 196 }
+  - { id: "7zhmfewnq208otj5xvzqdyb41", x: 990, y: 2370, is: type, type: git, form: function, file: git/port.ts, width: 200, height: 50 }
+  - { id: "6eujola54l36e99ere3z47er5", x: 990, y: 2560, is: type, type: Git, form: type, file: git/port.ts, width: 200, height: 50 }
+  - { id: "10h6b40ux4mansnqzehog9s8r", x: 1320, y: 2600, is: type, type: browserGit, form: function, file: git/browser/index.ts, width: 200, height: 77 }
+  - { id: "8bnmxtsf08wr539ug5w8sdbom", x: 660, y: 2560, is: type, type: runGit, form: function, file: git/program/run.ts, width: 200, height: 111 }
+  - { id: "87yd4z4wi2wk9tidfek9kgr76", x: 2310, y: 0, is: note, text: "## The tools\n`src/tools/`, on `src/core/platform/` and `src/core/loader/`\n\nA tool is a folder that says what it is in up to three statements: **ToolShared** for both ends, **ToolClient** for the pages and **ToolService** for the service. The loader finds them and hands them out to the pages and to the service. What a tool may do to the page is its **ToolHost**.", color: purple, width: 290, height: 290 }
+  - { id: adrjbnyoujhld7uhr45j1t80u, x: 1650, y: 0, is: type, type: ToolClient, form: interface, file: client/contract/statement.ts, width: 200, height: 196 }
+  - { id: ba1f4o97v4tmac1yvr99q1f1v, x: 1980, y: 0, is: type, type: PageTools, form: class, file: loader/client/page-tools.ts, width: 200, height: 196 }
+  - { id: brktpt1dh2cxx4pg8gxxwggbg, x: 2310, y: 410, is: type, type: ToolShared, form: interface, file: platform/kind.ts, width: 200, height: 196 }
+  - { id: dxmz6fznzv69su3t7ujshjo09, x: 2640, y: 410, is: type, type: DiskForm, form: interface, file: platform/disk.ts, width: 200, height: 145 }
+  - { id: btmrvg2hknglkbf24wdspla1x, x: 2310, y: 690, is: type, type: ToolService, form: interface, file: platform/service/statement.ts, width: 200, height: 196 }
+  - { id: "9hjvchto5pcz8mtjtkwuxb0lu", x: 2640, y: 620, is: type, type: AgentForm, form: interface, file: platform/service/agent.ts, width: 200, height: 196 }
+  - { id: exqqn72prbcwqzspefml15sm7, x: 2640, y: 850, is: type, type: SharedForm, form: interface, file: platform/service/sharing.ts, width: 200, height: 196 }
+  - { id: "65yciz4qfj684aw4k50rtvbq4", x: 2310, y: 980, is: type, type: LoadedTool, form: interface, file: loader/tool-sets.ts, width: 200, height: 179 }
+  - { id: c16bq904lwz2tisfn88a7fvvc, x: 2310, y: 1260, is: type, type: packagedSet, form: function, file: loader/packaged.ts, width: 200, height: 77 }
+  - { id: "43nc7xg8gc8fsy0k8vr122kdh", x: 2310, y: 1510, is: type, type: packagedTools, form: function, file: service/workspace/tools/tools-packaged.ts, width: 200, height: 94 }
+  - { id: c2d0eavip0ci8oh6v8nnvcc2y, x: 2310, y: 1690, is: type, type: provideTools, form: function, file: loader/set.ts, width: 200, height: 77 }
+  - { id: afk9yxt450sobsgyq056svflj, x: 1980, y: 1790, is: type, type: userTools, form: function, file: loader/set.ts, width: 200, height: 50 }
+  - { id: "59je9xdiouhdpgzh7nhg63mdc", x: 2310, y: 1900, is: type, type: ToolSet, form: interface, file: loader/set.ts, width: 200, height: 196 }
+  - { id: "192kfk8lvk32vsh7mf9zkcyre", x: -379, y: 2860, is: note, text: "## One change, from click to file\nWhat happens when a person renames an item. The same steps carry every other change, a change by the agent from the fourth step on.", color: yellow, width: 290, height: 170 }
+  - { id: "6ercl2btkenrsawt6lhyfk1mm", x: 0, y: 2900, is: figure, figure: flowchart/terminator, label: "A name is typed", width: 190, height: 80 }
+  - { id: bi5gsm21ujpo0uqleljseascr, x: 330, y: 2900, is: figure, figure: flowchart/process, label: "act() carries out the command of a store", width: 190, height: 80 }
+  - { id: "7wzdng4vtxj1tckfhfs0pkej6", x: 660, y: 2900, is: figure, figure: flowchart/process, label: "Link gives it an id, the Backend sends it", width: 190, height: 80 }
+  - { id: aaz2kum3zapae8fljcxu3krlb, x: 990, y: 2900, is: figure, figure: flowchart/process, label: "Server runs the handler of Solution.rename", width: 190, height: 80 }
+  - { id: "3psiqyfposci7kx9kbed6tkso", x: 1320, y: 2900, is: figure, figure: flowchart/process, label: "Changes writes the files, all or none", width: 190, height: 80 }
+  - { id: "6m6w6deq1n5g5tkm8te1ci5ig", x: 1650, y: 2900, is: figure, figure: flowchart/process, label: "The Server tells every page what changed", width: 190, height: 80 }
+  - { id: "8a6zyo4jah2445hflisat9n7j", x: 1980, y: 2900, is: figure, figure: flowchart/process, label: "The Link hands it to its store", width: 190, height: 80 }
+  - { id: "2n7pgh5smdrkb13ios6ptjm9t", x: 2310, y: 2900, is: figure, figure: flowchart/terminator, label: "The parts that read it draw again", width: 190, height: 80 }
+relations:
+  - { id: aeeo5rdgkgha971n5jstu8gs5, from: "6fg7kluu86rgg9g44qnkozhfa", to: "5wwnvleahqe1falvv1rr5cuzd", label: fills }
+  - { id: drmh0jg48ixx2fefss3qtqs7n, from: bvp4d4geqm7d23jwdntiov13h, to: "0v8f60wadlxw2ds4rqtje28dr", label: "changes with" }
+  - { id: "83flqr6jytcrd7pyhdb56ux1e", from: bvp4d4geqm7d23jwdntiov13h, to: "27jcx9al4i63m6flqf7zlsl30", label: "is the" }
+  - { id: "4o08nfn8c49x7o04rlvfbv1v8", from: "6fg7kluu86rgg9g44qnkozhfa", to: "8t7br9dmoa9c4hc5nxh04im7d", label: connects }
+  - { id: "0mbu4ymx5frwu0sapjroiuq6k", from: "8t7br9dmoa9c4hc5nxh04im7d", to: "0875ad5iunh2pr1odehonpvck", label: makes }
+  - { id: "2bl0d7szhhpr9uj8o1gns2t4w", from: "0875ad5iunh2pr1odehonpvck", to: "05bqwvzi8hryavaxiiev4j3xz", label: opens }
+  - { id: "57mme31c4x1ptyenjo0zwsxym", from: "0v8f60wadlxw2ds4rqtje28dr", to: "05bqwvzi8hryavaxiiev4j3xz", label: "a command of" }
+  - { id: czsaue4xfhlevvojqgneyj8fp, from: "05bqwvzi8hryavaxiiev4j3xz", to: "4fbfco3hgsc1cu1cmxuqberm4", label: holds }
+  - { id: "7vx0qneof9ni603g2huq7rrr5", from: "05bqwvzi8hryavaxiiev4j3xz", to: "4661s56zgmscgwm1410mtu472", fromAnchor: top, toAnchor: top }
+  - { id: "18501g52q2bgfea4nccw2k50x", from: "05bqwvzi8hryavaxiiev4j3xz", to: ekjiiyaaiyy1qutlsyc2xhge2, fromAnchor: top, toAnchor: top }
+  - { id: "36c5cnbf3w667mkxgz97wtakn", from: "4fbfco3hgsc1cu1cmxuqberm4", to: ehzlk54fyy35vc8l6myexd7k9, fromAnchor: bottom, toAnchor: top, label: asks }
+  - { id: ae8xwpcfo92zvdkv2pg5btryu, from: "4661s56zgmscgwm1410mtu472", to: ehzlk54fyy35vc8l6myexd7k9, fromAnchor: bottom, toAnchor: right }
+  - { id: "31szvvg1el6f9jj7kv3qodhaz", from: ekjiiyaaiyy1qutlsyc2xhge2, to: ehzlk54fyy35vc8l6myexd7k9, fromAnchor: bottom, toAnchor: right }
+  - { id: "4koxp56tcvrohfve5cxazyujr", from: "0875ad5iunh2pr1odehonpvck", to: ehzlk54fyy35vc8l6myexd7k9, fromAnchor: bottom, toAnchor: top, label: makes }
+  - { id: f0crnw877k2krs7a42k9uaxyq, from: ehzlk54fyy35vc8l6myexd7k9, to: "5eo6jntve272gkfmez1cgpd7w", label: calls }
+  - { id: "1blgm9qukjq6ip0x63yweerla", from: "8t7br9dmoa9c4hc5nxh04im7d", to: "6cszei9fmjcpc6mjshgfsguoc", label: "picks with" }
+  - { id: "808ytqa4dssfonxzmrepdf2aa", from: "6cszei9fmjcpc6mjshgfsguoc", to: "5eo6jntve272gkfmez1cgpd7w", fromAnchor: right, toAnchor: left, label: "gives a" }
+  - { id: dx05aokh27tf3qholl5p8l0o7, from: "3l2borsapq8e9i499zj3yd80i", to: "5eo6jntve272gkfmez1cgpd7w", fromAnchor: top, toAnchor: bottom, label: implements }
+  - { id: "3jltgzfrbwjw7wwn37l7gjhzo", from: "739lawbbczffkn6b9lij4ix02", to: "5eo6jntve272gkfmez1cgpd7w", fromAnchor: top, toAnchor: bottom, label: implements }
+  - { id: "010aggrq1seopz1m3v9l61n48", from: dzp2bntx9rsru97fn52pyn4xs, to: "5eo6jntve272gkfmez1cgpd7w", fromAnchor: top, toAnchor: bottom, label: implements }
+  - { id: "8swjebj22sp06iv418dpfr1ks", from: "5qxvhu6384bgzf9vdi2eq3bo6", to: "3l2borsapq8e9i499zj3yd80i", label: extends }
+  - { id: "9kkekcb5ssvfobdbn4je9143f", from: "3l2borsapq8e9i499zj3yd80i", to: "2e8aoykl16s5oqpk6h78i1t18", label: "sends over" }
+  - { id: "1vu4ocdi5fjgv9yf52njzb6rl", from: agmw61adflh5uxoq5qagucep2, to: "2e8aoykl16s5oqpk6h78i1t18", label: extends }
+  - { id: "35x2kkcn44qc7dg67xdxzx42p", from: "5qxvhu6384bgzf9vdi2eq3bo6", to: agmw61adflh5uxoq5qagucep2, label: "is given" }
+  - { id: "4djqxfif4esrrx1oaa0a9p6gn", from: b3btozd2q89tn9tscqvmbzbfx, to: dnimgtg2hiyvkgybr17fby1g9, label: starts }
+  - { id: "8vrabplqa2uru60j8nxxedqcf", from: "46qjydj4za7gi6ajjn64hqu1e", to: dnimgtg2hiyvkgybr17fby1g9, label: "starts in a worker" }
+  - { id: "2g2brislcgjwry6rjkfghslth", from: dnimgtg2hiyvkgybr17fby1g9, to: f00ukxj27ifas6gr71acvt9ns, fromAnchor: top, toAnchor: top, label: "makes one" }
+  - { id: "57x2q91a2w8mi3d0lfpb46aae", from: cwu3gzn75gl3tuip2xpfsar0i, to: "2nv1osz2g7dxv2yvejg4xpw20", label: "each connection" }
+  - { id: "6u01dfpcv44fmiwtj8tqqgluz", from: "2nv1osz2g7dxv2yvejg4xpw20", to: "2e8aoykl16s5oqpk6h78i1t18", fromAnchor: top, toAnchor: right, label: "listens to" }
+  - { id: "0r87jwrfgd9g7hix6igs7l4iq", from: "2nv1osz2g7dxv2yvejg4xpw20", to: f00ukxj27ifas6gr71acvt9ns, label: "handles calls with" }
+  - { id: abyc0usqrcjet77tlox0ryps4, from: dnimgtg2hiyvkgybr17fby1g9, to: c7qql04jikkdhs4y6rufzdpu4, fromAnchor: bottom, toAnchor: top, label: registers }
+  - { id: d3xdjuwd618irxjhjf09eo9z9, from: dnimgtg2hiyvkgybr17fby1g9, to: cbjqilckfx597ejytnthx25so, fromAnchor: bottom, toAnchor: left, label: registers }
+  - { id: "4qejsddeucu12sag1pae4evmd", from: c7qql04jikkdhs4y6rufzdpu4, to: f00ukxj27ifas6gr71acvt9ns, label: "answers on" }
+  - { id: "1zxv4eazluwvpwfj2rl34adau", from: cbjqilckfx597ejytnthx25so, to: f00ukxj27ifas6gr71acvt9ns, fromAnchor: top, toAnchor: left, label: "answers on" }
+  - { id: de5a03j7j0v8csit9b1vmd91x, from: "419s6wef4a3q8uwbtf8973pqx", to: f00ukxj27ifas6gr71acvt9ns, fromAnchor: top, toAnchor: right, label: "runs calls on" }
+  - { id: "0fga1b7vioci2bmx075397r54", from: c7qql04jikkdhs4y6rufzdpu4, to: "1vy07gbhdq2me069u8j2lvbh9", label: "finds its project in" }
+  - { id: bv5qdafjp4idngqpmrf5o3jsc, from: cbjqilckfx597ejytnthx25so, to: "1vy07gbhdq2me069u8j2lvbh9", fromAnchor: bottom, toAnchor: top }
+  - { id: d22ooqffqfjb7f588t1eozapt, from: "1vy07gbhdq2me069u8j2lvbh9", to: "9x35t81fvrw3rqkwfxvb50xar", label: opens }
+  - { id: "4po4kvspjxsqg8o8hej8i71ru", from: "1vy07gbhdq2me069u8j2lvbh9", to: d9gsne3bvjud5e37lhdb402uf, label: makes }
+  - { id: "2i12ow5a4nrku6waf2ye66ra8", from: "9x35t81fvrw3rqkwfxvb50xar", to: "8krw5k6ju68up5hht780qvj49", fromAnchor: bottom, toAnchor: top, label: "reads folders with" }
+  - { id: "80radsy2ltwpe5r2attfrncn8", from: "8krw5k6ju68up5hht780qvj49", to: "60z9g1l27r6i5od5jfk2j7pxe", label: "gives a" }
+  - { id: "43ql5hqm56c17fazd2wx2kyn4", from: "9x35t81fvrw3rqkwfxvb50xar", to: "0guvakv84pnex031m11xp7qwz", fromAnchor: bottom, toAnchor: top, label: "reads .adp with" }
+  - { id: "9xffepi6dtrazwrkbgeyn4rpg", from: "1vy07gbhdq2me069u8j2lvbh9", to: "7aivxd4q8yfo4ljjcgu0yf5yj", label: "watches with" }
+  - { id: "5gqu6s5sum0yznk1xctpuu98h", from: "7aivxd4q8yfo4ljjcgu0yf5yj", to: "7zhmfewnq208otj5xvzqdyb41", label: asks }
+  - { id: "5vevgd0bx7iub6roiu3zrw2az", from: "7zhmfewnq208otj5xvzqdyb41", to: "6eujola54l36e99ere3z47er5", label: "gives the" }
+  - { id: dh7dwhlve5k3tpk93cznxwd7r, from: "10h6b40ux4mansnqzehog9s8r", to: "6eujola54l36e99ere3z47er5", label: "is one" }
+  - { id: "6izph5ygjxpd3ykg7dif67wxr", from: "8bnmxtsf08wr539ug5w8sdbom", to: "6eujola54l36e99ere3z47er5", label: "answers as one" }
+  - { id: "377spfjkiuy00tjt46swyblh5", from: "6fg7kluu86rgg9g44qnkozhfa", to: ba1f4o97v4tmac1yvr99q1f1v, fromAnchor: top, toAnchor: top, label: "shows the views of" }
+  - { id: "870ja0cdw5pgh6iiuw05bk0x6", from: ba1f4o97v4tmac1yvr99q1f1v, to: adrjbnyoujhld7uhr45j1t80u, label: reads }
+  - { id: d5srd3gbm56h9fjwsbsaqunji, from: adrjbnyoujhld7uhr45j1t80u, to: "27jcx9al4i63m6flqf7zlsl30", label: "draws with" }
+  - { id: "48cubt6heaiyqp5w8i5c0ya90", from: ba1f4o97v4tmac1yvr99q1f1v, to: brktpt1dh2cxx4pg8gxxwggbg }
+  - { id: "1gdiqr2nfu0lbtmrcfgypzkr3", from: brktpt1dh2cxx4pg8gxxwggbg, to: dxmz6fznzv69su3t7ujshjo09, label: "is kept as" }
+  - { id: d8hqdy1hl89ov4ly16nqc06cu, from: btmrvg2hknglkbf24wdspla1x, to: "9hjvchto5pcz8mtjtkwuxb0lu", label: "what the agent does" }
+  - { id: ejfugxpos5gs899hy712803om, from: btmrvg2hknglkbf24wdspla1x, to: exqqn72prbcwqzspefml15sm7, label: "is shared by" }
+  - { id: an98i99m8eowa8u0u7lopioak, from: "65yciz4qfj684aw4k50rtvbq4", to: brktpt1dh2cxx4pg8gxxwggbg, fromAnchor: left, toAnchor: left, label: has }
+  - { id: dd4ix8nf4bfjy07mbl88jw7x8, from: "65yciz4qfj684aw4k50rtvbq4", to: btmrvg2hknglkbf24wdspla1x, label: has }
+  - { id: "9go33xuq2mcctggsvhcavqn0p", from: c16bq904lwz2tisfn88a7fvvc, to: "65yciz4qfj684aw4k50rtvbq4", label: "reads packages into a" }
+  - { id: "31bmw5vku4tiye3byaauc4n7w", from: "43nc7xg8gc8fsy0k8vr122kdh", to: c16bq904lwz2tisfn88a7fvvc, label: "loads with" }
+  - { id: "08v9byrafs3rgax7d9cquuu50", from: "43nc7xg8gc8fsy0k8vr122kdh", to: c2d0eavip0ci8oh6v8nnvcc2y, label: "gives the sets with" }
+  - { id: a5ms86gifk3fhqq23oax4vdfl, from: c2d0eavip0ci8oh6v8nnvcc2y, to: "59je9xdiouhdpgzh7nhg63mdc", label: "keeps each" }
+  - { id: cp2tew7kvvt21h6mqwxm2ubu7, from: afk9yxt450sobsgyq056svflj, to: "59je9xdiouhdpgzh7nhg63mdc", label: "gives the" }
+  - { id: "7liurvfhzkbdnfjf3y39c2x6w", from: "419s6wef4a3q8uwbtf8973pqx", to: afk9yxt450sobsgyq056svflj, label: "takes functions from" }
+  - { id: "3669cadnsih5mwexk9wa170eu", from: "9x35t81fvrw3rqkwfxvb50xar", to: afk9yxt450sobsgyq056svflj, fromAnchor: right, toAnchor: bottom, label: asks }
+  - { id: cuo38vq7e2pqc56uor5ibo4sy, from: "6ercl2btkenrsawt6lhyfk1mm", to: bi5gsm21ujpo0uqleljseascr, fromAnchor: right, toAnchor: left }
+  - { id: "8kmtaq18olfhpk8ugzo6e7g8j", from: bi5gsm21ujpo0uqleljseascr, to: "7wzdng4vtxj1tckfhfs0pkej6", fromAnchor: right, toAnchor: left }
+  - { id: "96ivqdem2o5j06qymgsnq5qk0", from: "7wzdng4vtxj1tckfhfs0pkej6", to: aaz2kum3zapae8fljcxu3krlb, fromAnchor: right, toAnchor: left }
+  - { id: "9hhml7s8zfyllrv7gxxfkq1p0", from: aaz2kum3zapae8fljcxu3krlb, to: "3psiqyfposci7kx9kbed6tkso", fromAnchor: right, toAnchor: left }
+  - { id: dd90f842wcbg14truhsfph8j4, from: "3psiqyfposci7kx9kbed6tkso", to: "6m6w6deq1n5g5tkm8te1ci5ig", fromAnchor: right, toAnchor: left }
+  - { id: "3lj9jumvq581gzcnekx722lbq", from: "6m6w6deq1n5g5tkm8te1ci5ig", to: "8a6zyo4jah2445hflisat9n7j", fromAnchor: right, toAnchor: left }
+  - { id: bxeeoqpkjnteva2zfoxiftaqi, from: "8a6zyo4jah2445hflisat9n7j", to: "2n7pgh5smdrkb13ios6ptjm9t", fromAnchor: right, toAnchor: left }
