@@ -12,6 +12,8 @@ import {
   Others,
   type PlaneBox,
   PresenceRow,
+  Search,
+  Side,
   StatusNote,
   Surface,
   keyScope,
@@ -21,7 +23,7 @@ import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { COLOR, ICONS } from '../disk/values';
 import { joinSaid } from '../format/operations';
 import { gesturesOf } from './handling/gestures';
-import { type Drawing, isLit } from './drawing';
+import { type Drawing, isFaded, isLit } from './drawing';
 import { drawnOf, summaryOf } from './drawn';
 import { type PersonasShown, viewWith } from './opened';
 import { Descriptions } from './panel/panel.tsx';
@@ -34,7 +36,10 @@ const Lines = ({ of }: { of: Drawing }): VNode => {
       {doc.opinions.map((opinion, i) => {
         const drawn = laid.opinions[i];
         return drawn ? (
-          <g key={opinion.id} class={`tap-line c-${opinion.color ?? COLOR.opinion}${isLit(of, i) ? ' on' : ''}`}>
+          <g
+            key={opinion.id}
+            class={`tap-line c-${opinion.color ?? COLOR.opinion}${isLit(of, i) ? ' on' : ''}${isFaded(of, `o.${i}`) ? ' faded' : ''}`}
+          >
             <path class="tap-thread" d={drawn.line} />
             <path
               class="hit"
@@ -87,7 +92,7 @@ const Part = ({
   const moves = !element.startsWith('o.');
   return (
     <div
-      class={`tap-part ${look}${finding ? ' wrong' : ''}${state.selecting.on(element) ? ' on' : ''}`}
+      class={`tap-part ${look}${finding ? ' wrong' : ''}${state.selecting.on(element) ? ' on' : ''}${isFaded(of, element) ? ' faded' : ''}`}
       title={finding?.message ?? title}
       data-move={moves ? element : undefined}
       data-element={element}
@@ -202,13 +207,21 @@ const Personas = (shown: PersonasShown): VNode => {
   if (!doc) {
     return <div class="tool" />;
   }
-  const drawn = drawnOf(doc);
+  const drawn = drawnOf(doc, state.filter);
   const gestures = gesturesOf(shown, state, drawn);
   const of: Drawing = { shown, state, drawn, gestures };
   const { laid } = drawn;
   return (
     <div class="tool tap-tool">
-      <StatusNote>{summaryOf(doc)}</StatusNote>
+      <StatusNote>{summaryOf(drawn)}</StatusNote>
+      <Side>
+        <Search
+          value={state.filter}
+          find={state.setFilter}
+          label="Filter the topics, personas and opinions"
+          says="Filter"
+        />
+      </Side>
       <div
         class={`tbody tap-body${state.relating ? ' drawing' : ''}`}
         ref={keyScope(gestures.keys)}

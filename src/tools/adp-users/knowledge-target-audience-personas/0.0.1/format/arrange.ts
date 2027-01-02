@@ -5,7 +5,7 @@
 import type { Point } from '../../../../../core/platform/shapes';
 import { nth } from '../../../../../core/platform/present';
 import type { PersonasDocument } from '../document';
-import { type Line, lineBetween, saysWidth } from './lines';
+import { type Bend, type Curve, bendOf, lineBetween, saysWidth } from './lines';
 import { PERSONA_BOX, SAYS, type Size, TOPIC_BOX, freeAmong } from './places';
 
 /* what stays free around a box, how long a line is best, and how often a thing is moved: fewer times where there are
@@ -23,10 +23,22 @@ interface Box extends Size {
   x: number;
   y: number;
 }
+/* a straight piece of a line */
+interface Piece {
+  readonly from: Point;
+  readonly to: Point;
+}
 interface Joined {
   readonly persona: number;
   readonly topic: number;
   readonly width: number;
+  readonly bend: Bend;
+}
+/* an opinion as it is drawn: its curve, which bends so little that two straight pieces say where it runs */
+interface Drawn {
+  readonly curve: Curve;
+  readonly pieces: readonly [Piece, Piece];
+  readonly says: Box;
 }
 
 /* numbers that look like chance and are the same every time */
@@ -46,19 +58,25 @@ function over(a: Box, b: Box, around: number): number {
     : 0;
 }
 const side = (a: Point, b: Point, c: Point): number => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-const crosses = (a: Line, b: Line): boolean =>
+const crosses = (a: Piece, b: Piece): boolean =>
   side(a.from, a.to, b.from) * side(a.from, a.to, b.to) < 0 &&
   side(b.from, b.to, a.from) * side(b.from, b.to, a.to) < 0;
-/* whether a line runs through a box: over one of its diagonals, or from within it */
-const through = (line: Line, { x, y, width, height }: Box): boolean =>
-  crosses(line, { from: { x, y }, to: { x: x + width, y: y + height } }) ||
-  crosses(line, { from: { x: x + width, y }, to: { x, y: y + height } });
+const cross = (a: Drawn, b: Drawn): boolean => a.pieces.some(one => b.pieces.some(other => crosses(one, other)));
+/* whether a line runs through a box: over one of its diagonals */
+const through = ({ pieces }: Drawn, { x, y, width, height }: Box): boolean =>
+  pieces.some(
+    piece =>
+      crosses(piece, { from: { x, y }, to: { x: x + width, y: y + height } }) ||
+      crosses(piece, { from: { x: x + width, y }, to: { x, y: y + height } }),
+  );
 
 /* the diagram while it is tidied: the boxes of the topics, then those of the personas */
 class Plan {
   readonly boxes: Box[];
   private readonly topics: number;
   private readonly joined: readonly Joined[];
+  /* the lines as the boxes stand now */
+  private lines: readonly Drawn[];
   constructor(doc: PersonasDocument) {
     this.topics = doc.topics.length;
     const [topicAt, personaAt] = [doc.topics, doc.personas].map(
@@ -68,9 +86,10 @@ class Plan {
       const [topic, persona] = [topicAt?.get(one.topic), personaAt?.get(one.persona)];
       return topic === undefined || persona === undefined
         ? []
-        : [{ topic, persona: persona + this.topics, width: saysWidth(one.name) }];
+        : [{ topic, persona: persona + this.topics, width: saysWidth(one.name), bend: bendOf(one.persona, one.topic) }];
     });
     this.boxes = this.rings(doc.personas.length);
+    this.lines = this.joined.map(one => this.drawn(one));
   }
   /* the topics in a ring, and around it each persona on the side of what it has an opinion on */
   private rings(personas: number): Box[] {
@@ -101,21 +120,29 @@ class Plan {
     const { length } = this.boxes;
     return length + ((2 * this.joined.length) / Math.max(1, length)) * (length + this.joined.length);
   }
-  private drawn({ persona, topic, width }: Joined): { line: Line; says: Box } {
-    const line = lineBetween(nth(this.boxes, persona), nth(this.boxes, topic));
-    const says = {
-      x: (line.from.x + line.to.x - width) / 2,
-      y: (line.from.y + line.to.y - SAYS.height) / 2,
-      width,
-      height: SAYS.height,
+  private drawn({ persona, topic, width, bend }: Joined): Drawn {
+    const curve = lineBetween(nth(this.boxes, persona), nth(this.boxes, topic), bend);
+    const { from, middle, to } = curve;
+    return {
+      curve,
+      pieces: [
+        { from, to: middle },
+        { from: middle, to },
+      ],
+      says: { x: middle.x - width / 2, y: middle.y - SAYS.height / 2, width, height: SAYS.height },
     };
-    return { line, says };
+  }
+  /* draws the lines of what was moved again */
+  follow(moved: ReadonlySet<number>): void {
+    this.lines = this.lines.map((was, at) => {
+      const one = nth(this.joined, at);
+      return moved.has(one.persona) || moved.has(one.topic) ? this.drawn(one) : was;
+    });
   }
   /* How far from good what some of the boxes have to do with is, the lines that end at them included: only that changes
      when they are moved. */
   cost(moved: ReadonlySet<number>): number {
-    const { boxes, joined } = this;
-    const lines = joined.map(one => this.drawn(one));
+    const { boxes, joined, lines } = this;
     const goes = joined.map(({ persona, topic }) => moved.has(persona) || moved.has(topic));
     let cost = 0;
     for (const at of moved) {
@@ -131,7 +158,7 @@ class Plan {
         if (goes[at] || moved.has(one)) {
           cost += COSTS.saysOver * over(drawn.says, box, 8);
           const ends = one === own.persona || one === own.topic;
-          cost += !ends && through(drawn.line, box) ? COSTS.through : 0;
+          cost += !ends && through(drawn, box) ? COSTS.through : 0;
         }
       });
       if (!goes[at]) {
@@ -140,19 +167,19 @@ class Plan {
       lines.forEach((other, one) => {
         cost += one === at || (goes[one] && one < at) ? 0 : between(drawn, other);
       });
-      const { from, to } = drawn.line;
+      const { from, to } = drawn.curve;
       cost += COSTS.long * Math.abs(Math.hypot(to.x - from.x, to.y - from.y) - LONG);
     });
     return cost;
   }
 }
 /* what two lines cost each other */
-function between(a: { line: Line; says: Box }, b: { line: Line; says: Box }): number {
+function between(a: Drawn, b: Drawn): number {
   return (
     COSTS.saysOver * over(a.says, b.says, 8) +
-    (crosses(a.line, b.line) ? COSTS.crosses : 0) +
-    (through(a.line, b.says) ? COSTS.apart : 0) +
-    (through(b.line, a.says) ? COSTS.apart : 0)
+    (cross(a, b) ? COSTS.crosses : 0) +
+    (through(a, b.says) ? COSTS.apart : 0) +
+    (through(b, a.says) ? COSTS.apart : 0)
   );
 }
 
@@ -189,11 +216,13 @@ export function arrange(doc: PersonasDocument): string {
       Object.assign(box, its);
       Object.assign(other, was);
     }
+    plan.follow(moved);
     const worse = plan.cost(moved) - before;
     /* something worse is taken now and then, and less and less, so that it does not stay at the first that will do */
     if (worse > 0 && next() >= Math.exp(-worse / (0.05 + 14 * left * left))) {
       Object.assign(other, its);
       Object.assign(box, was);
+      plan.follow(moved);
       continue;
     }
     cost += worse;

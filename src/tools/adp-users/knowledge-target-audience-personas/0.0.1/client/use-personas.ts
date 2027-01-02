@@ -2,7 +2,7 @@
    panel of descriptions, and the menu of the diagram as a whole. */
 import { type Diagram, type MenuEntry, type Point, useDiagram } from '../../../../../core/client/portal/tool/kit';
 import type { RefObject } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { PersonasDocument } from '../document';
 import { ICONS } from '../disk/values';
 import { addPersona, addTopic, idOfElement, moveBy, placeOf } from '../format/operations';
@@ -16,6 +16,9 @@ import { type Panel, usePanel } from './panel/use-panel';
 
 export interface PersonasState extends Diagram<PersonasDocument, Finding> {
   readonly panel: Panel;
+  /* the words of the filter beside the breadcrumbs, which only this person sees, and what sets them */
+  readonly filter: string;
+  readonly setFilter: (words: string) => void;
   /* the menu of the diagram as a whole, at a place of the document */
   readonly everything: (place: Point) => MenuEntry[];
   /* what is drawn now, for a gesture that goes on while somebody else changes the diagram */
@@ -26,6 +29,7 @@ export interface PersonasState extends Diagram<PersonasDocument, Finding> {
 export function usePersonasState(shown: PersonasShown): PersonasState {
   const drawnNow = useRef<PersonasDrawn>(null);
   const panel = usePanel(shown.host);
+  const [filter, setFilter] = useState('');
   const diagram = useDiagram<PersonasDocument, Finding>(shown, {
     name: 'The target audience personas diagram',
     field: '.tap-edit',
@@ -49,6 +53,8 @@ export function usePersonasState(shown: PersonasShown): PersonasState {
   return {
     ...diagram,
     panel,
+    filter,
+    setFilter,
     drawnNow,
     everything: place => [
       entry('Add Topic Here', ICONS.topic, () => {

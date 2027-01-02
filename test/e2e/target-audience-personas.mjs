@@ -250,6 +250,21 @@ await test('the panel of descriptions is made wider by its edge, folded, and is 
   await until(async () => Math.abs((await panel.boundingBox()).width - was.width - 90) < 4, 'it is not as wide again');
 });
 
+await test('the filter beside the breadcrumbs fades what it does not find and what has nothing to do with it', async () => {
+  const filter = host.locator('#crumb-side').getByLabel('Filter the topics, personas and opinions');
+  await host.locator('#doc .surf').click({ position: { x: 300, y: 20 } });
+  await filter.fill('solar');
+  /* a persona, its four opinions and the four topics they are on */
+  await countIs(host, '.tap-part:not(.faded)', 9, 'parts the filter keeps');
+  await countIs(host, '.tap-line.faded', 16, 'lines it fades');
+  await shot('filtered');
+  await filter.press('Backspace');
+  same(await filter.inputValue(), 'sola', 'a key in the filter changes only the filter');
+  await countIs(host, '.tap-part', 33, 'parts while it filters');
+  await filter.fill('');
+  await countIs(host, '.faded', 0, 'faded without a filter');
+});
+
 await test('two people write, add and move at the same moment, and both see all of it', async () => {
   await part(host, 'Has solar panels').click({ button: 'right' });
   await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();

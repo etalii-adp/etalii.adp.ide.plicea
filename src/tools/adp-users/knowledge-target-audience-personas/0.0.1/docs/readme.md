@@ -18,6 +18,7 @@ At the right are the descriptions of what you select. They are entries you choos
 - Give a topic its icon and its color, and a persona its color.
 - Describe what you select in the panel at the right: write under an entry, add one, name it otherwise, and move it up or down from its menu. Drag the edge of the panel to make it wider, or hide it.
 - Choose Tidy Up in the menu of the canvas to lay it out as a graph, with everything near what it is joined with and as few lines crossing as can be.
+- Type in the filter beside the breadcrumbs to see only what you look for: it finds words in names and in descriptions, and shows what it finds with everything joined to it while the rest fades.
 - Link a topic, a persona or an opinion with an item of another document.
 - Put notes in Markdown beside the diagram, from the Toolbox or its menu, in a color of your own.
 - Let the agent do all of this too, and work on it together with others through Collaborate.

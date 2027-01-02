@@ -10,6 +10,9 @@ export interface Drawing {
   readonly drawn: PersonasDrawn;
   readonly gestures: PersonasGestures;
 }
+/** Whether the filter does not keep an element, which is then faded; what is selected never is. */
+export const isFaded = ({ state, drawn: { kept } }: Drawing, element: string): boolean =>
+  !!kept && !kept.elements.has(element) && !state.selecting.on(element);
 /** Whether an opinion is selected, or the persona or the topic it joins. */
 export function isLit({ state, drawn: { doc } }: Drawing, at: number): boolean {
   const opinion = doc.opinions[at];

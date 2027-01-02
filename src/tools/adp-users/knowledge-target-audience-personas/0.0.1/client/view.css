@@ -151,6 +151,11 @@
   padding: 0;
 }
 
+/* what the filter does not keep */
+.tap .faded {
+  opacity: 0.15;
+}
+
 /* what is selected, and what something is wrong with */
 .tap-part.on :is(.tap-tile, .tap-picture, .tap-says) {
   box-shadow:

@@ -3,7 +3,7 @@
    one at a negative place shows too. Nothing here draws. */
 import type { DeepReadonly, PlaneBox, Point } from '../../../../../core/client/portal/tool/kit';
 import type { PersonasDocument } from '../document';
-import { lineBetween, saysWidth } from '../format/lines';
+import { type Bend, type Curve, LOOSE, bendOf, curveBetween, lineBetween, saysWidth } from '../format/lines';
 import { PERSONA_BOX, PICTURE, SAYS, TOPIC_BOX } from '../format/places';
 
 /* the margin around the diagram, and the room it has at least, so that a first opinion can be drawn in it */
@@ -35,22 +35,32 @@ export const pictureOf = (box: PlaneBox): PlaneBox => ({
   width: PICTURE.size,
   height: PICTURE.size,
 });
-/** A straight line, as one is while it is drawn. */
-export const across = (from: Point, to: Point): string => `M${at(from)}L${at(to)}`;
+const pathOf = ({ from, pulls, to }: Curve): string => `M${at(from)}C${at(pulls[0])} ${at(pulls[1])} ${at(to)}`;
+/** The curve of a line while it is drawn. */
+export const across = (from: Point, to: Point): string => pathOf(curveBetween(from, to, LOOSE));
 
 /* the line of an opinion between the two, and what it says in its middle */
-function opinionLine(persona: PlaneBox, topic: PlaneBox, name: string | undefined): OpinionLine {
-  const { from, to } = lineBetween(persona, topic);
+function opinionLine(persona: PlaneBox, topic: PlaneBox, bend: Bend, name: string | undefined): OpinionLine {
+  const curve = lineBetween(persona, topic, bend);
   const width = saysWidth(name);
   return {
-    line: across(from, to),
+    line: pathOf(curve),
     says: {
-      x: (from.x + to.x - width) / 2,
-      y: (from.y + to.y - SAYS.height) / 2,
+      x: curve.middle.x - width / 2,
+      y: curve.middle.y - SAYS.height / 2,
       width,
       height: SAYS.height,
     },
   };
+}
+
+/* the lines between boxes, those of the topics first */
+function opinionLines(doc: DeepReadonly<PersonasDocument>, boxes: readonly PlaneBox[]): Array<OpinionLine | null> {
+  const boxOf = new Map([...doc.topics, ...doc.personas].map((one, place) => [one.id, boxes[place]] as const));
+  return doc.opinions.map(one => {
+    const [persona, topic] = [boxOf.get(one.persona), boxOf.get(one.topic)];
+    return persona && topic ? opinionLine(persona, topic, bendOf(one.persona, one.topic), one.name) : null;
+  });
 }
 
 /** Where everything of a diagram is drawn. */
@@ -59,23 +69,18 @@ export function laidOut(doc: DeepReadonly<PersonasDocument>): Laid {
     ...doc.topics.map(one => ({ x: one.x, y: one.y, ...TOPIC_BOX })),
     ...doc.personas.map(one => ({ x: one.x, y: one.y, ...PERSONA_BOX })),
   ];
-  const [left, top] = [Math.min(0, ...sized.map(box => box.x)), Math.min(0, ...sized.map(box => box.y))];
+  /* a line that bends outward may say what it says farther out than any box is */
+  const all = [...sized, ...opinionLines(doc, sized).flatMap(one => (one ? [one.says] : []))];
+  const [left, top] = [Math.min(0, ...all.map(box => box.x)), Math.min(0, ...all.map(box => box.y))];
   const moved = { x: MARGIN - left, y: MARGIN - top };
   const boxes = sized.map(box => ({ ...box, x: box.x + moved.x, y: box.y + moved.y }));
-  const [topics, personas] = [boxes.slice(0, doc.topics.length), boxes.slice(doc.topics.length)];
-  const byId = (list: ReadonlyArray<{ readonly id: string }>, drawn: readonly PlaneBox[]) =>
-    new Map(list.map((one, place) => [one.id, drawn[place]] as const));
-  const [topicOf, personaOf] = [byId(doc.topics, topics), byId(doc.personas, personas)];
   return {
-    topics,
-    personas,
-    opinions: doc.opinions.map(one => {
-      const [persona, topic] = [personaOf.get(one.persona), topicOf.get(one.topic)];
-      return persona && topic ? opinionLine(persona, topic, one.name) : null;
-    }),
+    topics: boxes.slice(0, doc.topics.length),
+    personas: boxes.slice(doc.topics.length),
+    opinions: opinionLines(doc, boxes),
     moved,
     inDocument: on => ({ x: on.x - moved.x, y: on.y - moved.y }),
-    width: Math.max(ROOM.width, ...boxes.map(box => box.x + box.width)) + MARGIN,
-    height: Math.max(ROOM.height, ...boxes.map(box => box.y + box.height)) + MARGIN,
+    width: Math.max(ROOM.width, ...all.map(box => box.x + box.width + moved.x)) + MARGIN,
+    height: Math.max(ROOM.height, ...all.map(box => box.y + box.height + moved.y)) + MARGIN,
   };
 }
