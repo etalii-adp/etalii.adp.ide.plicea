@@ -64,6 +64,8 @@ export const [
   NEW_YEAR,
   STILL_CODE,
   STILL_MEAT,
+  WHO_IS_MIA,
+  I_EARNED_THIS_FACE,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -99,6 +101,8 @@ export const [
   folderOf('which-new-year'),
   folderOf('can-we-still-code'),
   folderOf('why-still-meat'),
+  folderOf('who-is-mia'),
+  folderOf('i-earned-this-face'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(

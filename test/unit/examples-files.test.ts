@@ -54,6 +54,8 @@ import {
   NEW_YEAR,
   STILL_CODE,
   STILL_MEAT,
+  WHO_IS_MIA,
+  I_EARNED_THIS_FACE,
   typeOf,
   under,
 } from '../support/examples';
@@ -106,6 +108,8 @@ test('every example is a project that reads without an error, with the files a r
       NEW_YEAR,
       STILL_CODE,
       STILL_MEAT,
+      WHO_IS_MIA,
+      I_EARNED_THIS_FACE,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

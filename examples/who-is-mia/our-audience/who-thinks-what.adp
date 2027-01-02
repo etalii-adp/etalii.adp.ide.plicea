@@ -1,0 +1,147 @@
+id: 4n58hbmkfcg0mi78syqdfnyd5
+name: "Who thinks what"
+kind: adp/knowledge-target-audience-personas@0.0.1
+topics:
+  - { id: 1xdm3ookvawb70tahgtjog2w0, name: "Six second videos", x: 602, y: 632, color: blue, icon: play }
+  - { id: 1bf7ko3vszxhxtfzs8vsmkeok, name: "Ads that follow you", x: 346, y: 234, color: orange, icon: target }
+  - { id: 353alvuuowt161n7d8p23kr21, name: "Deals with creators", x: 735, y: 0, color: purple, icon: chat }
+  - { id: duo4ut0cpfmxzi1ffbkvjk0g6, name: "Ads made by AI", x: 814, y: 473, color: teal, icon: sparkle }
+  - { id: 62ox1c5uybl2oscurzm24hpcr, name: "One clear report", x: 0, y: 621, color: yellow, icon: chart }
+personas:
+  - { id: 5fj866lbj08wiadiszbk9umef, name: "Mia, sells candles", x: 589, y: 325, color: purple }
+  - { id: 435bxpuli2l15z4qc4iwtaq2d, name: "Ben, runs three gyms", x: 322, y: 549, color: blue }
+  - { id: 3tdi57e27pbdkx20dj0971z9h, name: "Ada, launches an app", x: 1085, y: 472, color: green }
+  - { id: 07yrp5x1nzm9ivtykakmvuf4j, name: "Tom, fills hotel rooms", x: 61, y: 365, color: teal }
+  - { id: bxm6gks8srnjgb674mdu352bd, name: "Lin, guards a brand", x: 844, y: 143, color: red }
+  - { id: ai4p57035e0okrwdx58g0gwio, name: "Sam, pays per click", x: 222, y: 422, color: orange }
+  - { id: 4cn4mvxt6ury2903jsyp0bsyw, name: "Eva, raises money", x: 456, y: 53, color: yellow }
+  - { id: 2tdcsq3vb4fz5ky23yp461wx9, name: "Raj, sells to factories", x: 332, y: 755, color: muted }
+opinions:
+  - { id: 6r23fifs9yud7q5p1oy674uhd, persona: 5fj866lbj08wiadiszbk9umef, topic: 1xdm3ookvawb70tahgtjog2w0, name: "Who has the time?", color: yellow }
+  - { id: 3iiqpchxk4sbo3nt9r3r6exwl, persona: 5fj866lbj08wiadiszbk9umef, topic: 1bf7ko3vszxhxtfzs8vsmkeok, name: Creepy, color: red }
+  - { id: baxva02tt9o927qx19hodzywv, persona: 5fj866lbj08wiadiszbk9umef, topic: 353alvuuowt161n7d8p23kr21, name: "My best month ever", color: green }
+  - { id: 1b1n21n6c4d1xmt0t8n9pw8y8, persona: 5fj866lbj08wiadiszbk9umef, topic: duo4ut0cpfmxzi1ffbkvjk0g6, name: "That’s not my voice", color: red }
+  - { id: cudwpg9x40hk90llc7btmj7wf, persona: 435bxpuli2l15z4qc4iwtaq2d, topic: 1xdm3ookvawb70tahgtjog2w0, name: "Fills my classes", color: green }
+  - { id: 1gpxj682951ytdwlln5qcyaq5, persona: 435bxpuli2l15z4qc4iwtaq2d, topic: 1bf7ko3vszxhxtfzs8vsmkeok, name: "All I need in January", color: green }
+  - { id: 0wba4snh5jf4ity9qwvyhcpai, persona: 3tdi57e27pbdkx20dj0971z9h, topic: 1xdm3ookvawb70tahgtjog2w0, name: "Cheap installs", color: green }
+  - { id: 12y1zc7vc2dyqvkxoywy8alny, persona: 3tdi57e27pbdkx20dj0971z9h, topic: 353alvuuowt161n7d8p23kr21, name: "Too slow for a launch", color: yellow }
+  - { id: 8g0dph3n9lagzre95vrlprd0i, persona: 3tdi57e27pbdkx20dj0971z9h, topic: duo4ut0cpfmxzi1ffbkvjk0g6, name: "Fifty ads before noon", color: green }
+  - { id: dicelv9tg9t5yydhojufacbkg, persona: 07yrp5x1nzm9ivtykakmvuf4j, topic: 1bf7ko3vszxhxtfzs8vsmkeok, name: "They booked already", color: red }
+  - { id: 31o28kj8x4bn8bbksxe25ec3a, persona: 07yrp5x1nzm9ivtykakmvuf4j, topic: 62ox1c5uybl2oscurzm24hpcr, name: "Show me bookings", color: yellow }
+  - { id: 0mvqlsn4i8lppes825q9g9imt, persona: bxm6gks8srnjgb674mdu352bd, topic: 1bf7ko3vszxhxtfzs8vsmkeok, name: "Makes us look desperate", color: red }
+  - { id: 6bdqjbb7m6kvf0rayuinf6165, persona: bxm6gks8srnjgb674mdu352bd, topic: 353alvuuowt161n7d8p23kr21, name: "They say it better", color: green }
+  - { id: 5tob1u9amdlx60x7lh1k85c3t, persona: bxm6gks8srnjgb674mdu352bd, topic: duo4ut0cpfmxzi1ffbkvjk0g6, name: "Who owns the picture?", color: red }
+  - { id: b8i1hj1ca2587xb90azlwafzr, persona: ai4p57035e0okrwdx58g0gwio, topic: 1bf7ko3vszxhxtfzs8vsmkeok, name: "My best channel", color: green }
+  - { id: 0sy1a4v1ck8z0ujhmhnruf5zd, persona: ai4p57035e0okrwdx58g0gwio, topic: duo4ut0cpfmxzi1ffbkvjk0g6, name: "Test, test, test", color: green }
+  - { id: ccejjnuvqfjvxj4lxld5ks3rv, persona: ai4p57035e0okrwdx58g0gwio, topic: 62ox1c5uybl2oscurzm24hpcr, name: "Where’s the raw data?", color: yellow }
+  - { id: 5j4syfk5fbg31a8jkff3h9k97, persona: 4cn4mvxt6ury2903jsyp0bsyw, topic: 1bf7ko3vszxhxtfzs8vsmkeok, name: "Donors feel watched", color: red }
+  - { id: 16t1k42h13o8zfcsda3ph2onf, persona: 4cn4mvxt6ury2903jsyp0bsyw, topic: 353alvuuowt161n7d8p23kr21, name: "One voice is enough", color: green }
+  - { id: 5p0pemdchu2u5tj3jbm2xbiuf, persona: 2tdcsq3vb4fz5ky23yp461wx9, topic: 1xdm3ookvawb70tahgtjog2w0, name: "My buyers don’t scroll", color: red }
+  - { id: 757wvmfqsre1cc3kwdra58tpz, persona: 2tdcsq3vb4fz5ky23yp461wx9, topic: 62ox1c5uybl2oscurzm24hpcr, name: "Proof for my boss", color: green }
+aspects:
+  - { id: 1rl8h45oygo5w0269035bz8v1, of: topic, name: "What it is" }
+  - { id: emvu3vad70t2qubmptzrygkkq, of: topic, name: "What we promise" }
+  - { id: 0ytv582whnowtfegg5d7cute8, of: persona, name: "Who they are" }
+  - { id: bou8hmnvvpdcfseck3x3yrbne, of: persona, name: Wants }
+  - { id: 9lfvrutn5adkld1m345djoovv, of: persona, name: "How to reach them" }
+  - { id: 60tkv8bakvbrgimoj9zf6bdhd, of: opinion, name: Why }
+  - { id: 5b7ofsnvsb7zox2h6v5cub0hv, of: opinion, name: "What would change it" }
+  - { id: 552oxfiyp20atkp3tyxs7abzm, of: opinion, name: "Heard from" }
+texts:
+  - { of: 1xdm3ookvawb70tahgtjog2w0, aspect: 1rl8h45oygo5w0269035bz8v1, text: "A very short ad before a clip, made to work without sound." }
+  - { of: 1xdm3ookvawb70tahgtjog2w0, aspect: emvu3vad70t2qubmptzrygkkq, text: "Seen to the end by most who start it." }
+  - { of: 1bf7ko3vszxhxtfzs8vsmkeok, aspect: 1rl8h45oygo5w0269035bz8v1, text: "Shows an ad again to who looked at a product and left." }
+  - { of: 1bf7ko3vszxhxtfzs8vsmkeok, aspect: emvu3vad70t2qubmptzrygkkq, text: "The cheapest way back to a full basket." }
+  - { of: 353alvuuowt161n7d8p23kr21, aspect: 1rl8h45oygo5w0269035bz8v1, text: "We find a creator who fits, and agree on what it costs and what it says." }
+  - { of: 353alvuuowt161n7d8p23kr21, aspect: emvu3vad70t2qubmptzrygkkq, text: "A voice people chose to listen to." }
+  - { of: duo4ut0cpfmxzi1ffbkvjk0g6, aspect: 1rl8h45oygo5w0269035bz8v1, text: "Fifty versions of an ad in a morning, from your texts and pictures." }
+  - { of: duo4ut0cpfmxzi1ffbkvjk0g6, aspect: emvu3vad70t2qubmptzrygkkq, text: "Nothing goes out before you said yes." }
+  - { of: 62ox1c5uybl2oscurzm24hpcr, aspect: 1rl8h45oygo5w0269035bz8v1, text: "What every ad cost and what it brought in, on one page a week." }
+  - { of: 62ox1c5uybl2oscurzm24hpcr, aspect: emvu3vad70t2qubmptzrygkkq, text: "No number without an explanation." }
+  - { of: 5fj866lbj08wiadiszbk9umef, aspect: 0ytv582whnowtfegg5d7cute8, text: "Makes candles at home and sells them in her own web shop." }
+  - { of: 5fj866lbj08wiadiszbk9umef, aspect: bou8hmnvvpdcfseck3x3yrbne, text: "Orders, without sounding like everybody else." }
+  - { of: 5fj866lbj08wiadiszbk9umef, aspect: 9lfvrutn5adkld1m345djoovv, text: "A call in the morning, before the post goes." }
+  - { of: 435bxpuli2l15z4qc4iwtaq2d, aspect: 0ytv582whnowtfegg5d7cute8, text: "Has three gyms in one town, and a front desk that is never quiet." }
+  - { of: 435bxpuli2l15z4qc4iwtaq2d, aspect: bou8hmnvvpdcfseck3x3yrbne, text: "Full classes in the quiet months." }
+  - { of: 435bxpuli2l15z4qc4iwtaq2d, aspect: 9lfvrutn5adkld1m345djoovv, text: "A short message, in the evening." }
+  - { of: 3tdi57e27pbdkx20dj0971z9h, aspect: 0ytv582whnowtfegg5d7cute8, text: "Two founders, one app and money for eight months." }
+  - { of: 3tdi57e27pbdkx20dj0971z9h, aspect: bou8hmnvvpdcfseck3x3yrbne, text: "Ten thousand people who try it, this month." }
+  - { of: 3tdi57e27pbdkx20dj0971z9h, aspect: 9lfvrutn5adkld1m345djoovv, text: "Chat, any hour." }
+  - { of: 07yrp5x1nzm9ivtykakmvuf4j, aspect: 0ytv582whnowtfegg5d7cute8, text: "Looks after the bookings of a hotel with sixty rooms." }
+  - { of: 07yrp5x1nzm9ivtykakmvuf4j, aspect: bou8hmnvvpdcfseck3x3yrbne, text: "Guests who book with the hotel itself." }
+  - { of: 07yrp5x1nzm9ivtykakmvuf4j, aspect: 9lfvrutn5adkld1m345djoovv, text: "By phone, never in July." }
+  - { of: bxm6gks8srnjgb674mdu352bd, aspect: 0ytv582whnowtfegg5d7cute8, text: "Brand manager of a tea that is older than she is." }
+  - { of: bxm6gks8srnjgb674mdu352bd, aspect: bou8hmnvvpdcfseck3x3yrbne, text: "To be loved, and not only to be seen." }
+  - { of: bxm6gks8srnjgb674mdu352bd, aspect: 9lfvrutn5adkld1m345djoovv, text: "With an example. Never with a percentage." }
+  - { of: ai4p57035e0okrwdx58g0gwio, aspect: 0ytv582whnowtfegg5d7cute8, text: "Buys ads all day for a shop with nine thousand products." }
+  - { of: ai4p57035e0okrwdx58g0gwio, aspect: bou8hmnvvpdcfseck3x3yrbne, text: "To know by noon what worked this morning." }
+  - { of: ai4p57035e0okrwdx58g0gwio, aspect: 9lfvrutn5adkld1m345djoovv, text: "Send the file, skip the meeting." }
+  - { of: 4cn4mvxt6ury2903jsyp0bsyw, aspect: 0ytv582whnowtfegg5d7cute8, text: "Raises money for a charity, with one colleague." }
+  - { of: 4cn4mvxt6ury2903jsyp0bsyw, aspect: bou8hmnvvpdcfseck3x3yrbne, text: "Donors who stay longer than a year." }
+  - { of: 4cn4mvxt6ury2903jsyp0bsyw, aspect: 9lfvrutn5adkld1m345djoovv, text: "Coffee, and patience." }
+  - { of: 2tdcsq3vb4fz5ky23yp461wx9, aspect: 0ytv582whnowtfegg5d7cute8, text: "Sells pumps to forty factories, and knows them all by name." }
+  - { of: 2tdcsq3vb4fz5ky23yp461wx9, aspect: bou8hmnvvpdcfseck3x3yrbne, text: "One good talk a week." }
+  - { of: 2tdcsq3vb4fz5ky23yp461wx9, aspect: 9lfvrutn5adkld1m345djoovv, text: "At the trade fair." }
+  - { of: 6r23fifs9yud7q5p1oy674uhd, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Filming takes a whole day of making candles." }
+  - { of: 6r23fifs9yud7q5p1oy674uhd, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If one afternoon gave her ten of them." }
+  - { of: 6r23fifs9yud7q5p1oy674uhd, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "A call, in October." }
+  - { of: 3iiqpchxk4sbo3nt9r3r6exwl, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Two buyers wrote that they felt watched." }
+  - { of: 3iiqpchxk4sbo3nt9r3r6exwl, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If people could say how long it follows them." }
+  - { of: 3iiqpchxk4sbo3nt9r3r6exwl, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "A call, in October." }
+  - { of: baxva02tt9o927qx19hodzywv, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "One creator lit one candle. Two hundred orders." }
+  - { of: baxva02tt9o927qx19hodzywv, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "A creator who reads from a script." }
+  - { of: baxva02tt9o927qx19hodzywv, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Her orders of May." }
+  - { of: 1b1n21n6c4d1xmt0t8n9pw8y8, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "The first try sounded like a bank." }
+  - { of: 1b1n21n6c4d1xmt0t8n9pw8y8, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If it used her own words and her own photos." }
+  - { of: 1b1n21n6c4d1xmt0t8n9pw8y8, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "A call, in October." }
+  - { of: cudwpg9x40hk90llc7btmj7wf, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "People see the room, and then they come." }
+  - { of: cudwpg9x40hk90llc7btmj7wf, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If it got more expensive than a flyer." }
+  - { of: cudwpg9x40hk90llc7btmj7wf, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Visit to the front desk." }
+  - { of: 1gpxj682951ytdwlln5qcyaq5, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Everybody looks in January, and half of them forget." }
+  - { of: 1gpxj682951ytdwlln5qcyaq5, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If it ran on into March." }
+  - { of: 1gpxj682951ytdwlln5qcyaq5, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Visit to the front desk." }
+  - { of: 0wba4snh5jf4ity9qwvyhcpai, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Cheaper than anything else that was tried." }
+  - { of: 0wba4snh5jf4ity9qwvyhcpai, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If nobody opened the app a second time." }
+  - { of: 0wba4snh5jf4ity9qwvyhcpai, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Chat, in November." }
+  - { of: 12y1zc7vc2dyqvkxoywy8alny, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Six weeks to agree on one video." }
+  - { of: 12y1zc7vc2dyqvkxoywy8alny, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "A deal within a week." }
+  - { of: 12y1zc7vc2dyqvkxoywy8alny, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Chat, in November." }
+  - { of: 8g0dph3n9lagzre95vrlprd0i, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Two founders have no designer." }
+  - { of: 8g0dph3n9lagzre95vrlprd0i, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If all fifty looked the same." }
+  - { of: 8g0dph3n9lagzre95vrlprd0i, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Chat, in November." }
+  - { of: dicelv9tg9t5yydhojufacbkg, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Guests see the ad for the room they are in." }
+  - { of: dicelv9tg9t5yydhojufacbkg, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If it stopped after a booking." }
+  - { of: dicelv9tg9t5yydhojufacbkg, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Three reviews." }
+  - { of: 31o28kj8x4bn8bbksxe25ec3a, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Clicks don’t sleep in a bed." }
+  - { of: 31o28kj8x4bn8bbksxe25ec3a, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "One line: what it cost, and which nights it filled." }
+  - { of: 31o28kj8x4bn8bbksxe25ec3a, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "A call, in September." }
+  - { of: 0mvqlsn4i8lppes825q9g9imt, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "People feel watched, and blame the tea." }
+  - { of: 0mvqlsn4i8lppes825q9g9imt, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "A limit of two times a week." }
+  - { of: 0mvqlsn4i8lppes825q9g9imt, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Her own survey of 300 customers." }
+  - { of: 6bdqjbb7m6kvf0rayuinf6165, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "People believe a friend sooner than a label." }
+  - { of: 6bdqjbb7m6kvf0rayuinf6165, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "One creator with a scandal." }
+  - { of: 6bdqjbb7m6kvf0rayuinf6165, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Lunch, in June." }
+  - { of: 5tob1u9amdlx60x7lh1k85c3t, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Her lawyers asked, and nobody knew." }
+  - { of: 5tob1u9amdlx60x7lh1k85c3t, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "An answer, on paper." }
+  - { of: 5tob1u9amdlx60x7lh1k85c3t, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Lunch, in June." }
+  - { of: b8i1hj1ca2587xb90azlwafzr, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "Brings back one in nine who left." }
+  - { of: b8i1hj1ca2587xb90azlwafzr, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If browsers stopped it." }
+  - { of: b8i1hj1ca2587xb90azlwafzr, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "His own figures." }
+  - { of: 0sy1a4v1ck8z0ujhmhnruf5zd, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "More versions, more to learn from." }
+  - { of: 0sy1a4v1ck8z0ujhmhnruf5zd, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If he could not see which one won." }
+  - { of: 0sy1a4v1ck8z0ujhmhnruf5zd, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "His own figures." }
+  - { of: ccejjnuvqfjvxj4lxld5ks3rv, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "One page is too little for nine thousand products." }
+  - { of: ccejjnuvqfjvxj4lxld5ks3rv, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "A file, every night." }
+  - { of: ccejjnuvqfjvxj4lxld5ks3rv, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Every single call." }
+  - { of: 5j4syfk5fbg31a8jkff3h9k97, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "They gave once, and were followed for weeks." }
+  - { of: 5j4syfk5fbg31a8jkff3h9k97, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If it thanked them instead." }
+  - { of: 5j4syfk5fbg31a8jkff3h9k97, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "Letters from donors." }
+  - { of: 16t1k42h13o8zfcsda3ph2onf, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "One nurse told her story, and it paid for a ward." }
+  - { of: 16t1k42h13o8zfcsda3ph2onf, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If it felt like an ad." }
+  - { of: 16t1k42h13o8zfcsda3ph2onf, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "The campaign of last spring." }
+  - { of: 5p0pemdchu2u5tj3jbm2xbiuf, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "They read a data sheet, twice." }
+  - { of: 5p0pemdchu2u5tj3jbm2xbiuf, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If it showed the pump from the inside." }
+  - { of: 5p0pemdchu2u5tj3jbm2xbiuf, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "The trade fair." }
+  - { of: 757wvmfqsre1cc3kwdra58tpz, aspect: 60tkv8bakvbrgimoj9zf6bdhd, text: "His boss asks every month what it brought in." }
+  - { of: 757wvmfqsre1cc3kwdra58tpz, aspect: 5b7ofsnvsb7zox2h6v5cub0hv, text: "If it grew longer than one page." }
+  - { of: 757wvmfqsre1cc3kwdra58tpz, aspect: 552oxfiyp20atkp3tyxs7abzm, text: "The trade fair." }

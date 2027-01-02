@@ -279,3 +279,19 @@ examples:
     parts: [ Map, Notebook, Path dependency graph, Mind map, Causal loops, Timeline, Knowledge table ]
     summary: Knowledge · 1 area, 8 items
     branch: main
+  - id: who-is-mia
+    field: think
+    folder: who-is-mia
+    about: Your ideal customer has been thirty-four for six years. Ask what she thinks, and keep it true.
+    icon: megaphone
+    parts: [ Target audience personas, PDF, Knowledge table, Notes ]
+    summary: Knowledge · 1 area, 4 items
+    branch: main
+  - id: i-earned-this-face
+    field: think
+    folder: i-earned-this-face
+    about: An agency is sure what women think of six cosmetics. Then it asks them. How much was a guess?
+    icon: heart
+    parts: [ Target audience personas, Knowledge table, Survey, Notes ]
+    summary: Knowledge · 1 area, 7 items
+    branch: main
