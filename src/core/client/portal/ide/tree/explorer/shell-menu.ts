@@ -33,7 +33,7 @@ import {
   showAll,
   unwritable,
 } from '../../model';
-import { asFile, fileOf, tabOf } from '../../model/shown-items';
+import { fileOf, tabOf } from '../../model/shown-items';
 import { levelOf, openDoc, pick } from '../../open';
 import { iconPick, linkRepo, move, moveBy, remove, rename, renameFile, setMode, stepRefused } from '../explorer';
 import { SETTINGS_FILE } from '../../../../../storage/rules/names-and-paths';
@@ -128,8 +128,6 @@ export function shellMenu(item: Item): MenuEntry[] {
   const why = lockedWhy(item);
   const mode = box ? modeOf(item) : null;
   const link = item.link;
-  /* a row of the File System view: a level shown as its files, or what such a level holds (Peter, 2026-12-15) */
-  const asFiles = (box && mode === 'files') || asFile(item);
   return [
     box && {
       label: 'New',
@@ -160,7 +158,8 @@ export function shellMenu(item: Item): MenuEntry[] {
       },
     },
     ...rightSplitEntry(item),
-    ...(asFiles ? openInOf(item) : []),
+    /* in either view of its level: the item is a file or a folder on disk in both (Peter, 2027-01-02) */
+    ...openInOf(item),
     ...adoptEntries(item),
     /* a level opens as the table of what it holds; what shows as no canvas itself is shown in the canvas of its
        level */
