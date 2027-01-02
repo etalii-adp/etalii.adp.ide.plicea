@@ -143,6 +143,15 @@ test('a key is written only when it says something', () => {
   assert.deepEqual(settingsOf(writeSettings({ ...least, accepts: [] })).accepts, []);
 });
 
+test('an .adp is read and written with each tool type it accepts once, whatever version it is named with', () => {
+  const twice = ['adp/data-pipeline', 'adp/data-query-sql@0.0.1', 'adp/data-pipeline', 'adp/data-query-sql'];
+  const once = ['adp/data-pipeline', 'adp/data-query-sql@0.0.1'];
+  const written = writeSettings({ ...full, accepts: twice });
+  assert.match(written, /^accepts: \[adp\/data-pipeline, adp\/data-query-sql@0\.0\.1\]$/m);
+  const typed = written.replace(/^accepts: .*$/m, `accepts: [${twice.join(', ')}]`);
+  assert.deepEqual(settingsOf(typed).accepts, once);
+});
+
 test('adding a child changes one line of an .adp and no other', () => {
   const before = writeSettings(full).split('\n');
   const added = { id: C, file: 'new.sql', name: 'New', kind: 'adp/data-query-sql@0.0.1' };

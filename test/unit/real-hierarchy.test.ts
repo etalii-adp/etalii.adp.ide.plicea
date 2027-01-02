@@ -1133,6 +1133,21 @@ test('what a level accepts is written to its .adp, undone in one step, and a sys
   assert.equal(git('status', '--porcelain'), '');
 });
 
+test('choosing what a level accepts leaves no tool type in its .adp twice, also where the file had one twice', async () => {
+  const { onDisk, setAccepts } = await shop({
+    ...FILES,
+    'side/.adp': SIDE.replace(
+      /^children:/m,
+      'accepts: [adp/structure-group@0.0.1, adp/document-markdown@0.0.1, adp/structure-group]\nchildren:',
+    ),
+  });
+  await setAccepts('side0000', ['document-markdown', 'knowledge-scribbles', 'document-markdown']);
+  assert.match(
+    await onDisk('side/.adp'),
+    /^accepts: \[adp\/structure-group@0\.0\.1, adp\/document-markdown, adp\/knowledge-scribbles\]$/m,
+  );
+});
+
 test('what a level accepts is refused for what holds no items, for a system kind and for a kind nobody knows', async () => {
   const { git, setAccepts } = await shop();
   assert.equal((await refused(setAccepts('guid0000', ['document-markdown']))).code, 'invalid');

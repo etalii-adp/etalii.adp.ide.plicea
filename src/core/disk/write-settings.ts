@@ -11,7 +11,7 @@ import {
   isPlace,
 } from '../platform/adp-file';
 import { SHARED, keptSettingsOf, reading, split } from './quick-root-of';
-import { accountOf, flag, iconColor, linesOf, linkOf, list, once, text, toolsOf, view } from './settings';
+import { acceptsOnce, accountOf, flag, iconColor, linesOf, linkOf, list, once, text, toolsOf, view } from './settings';
 import { typeNow } from '../platform/formerly';
 import { entryKeysOf } from '../loader/entry-keys';
 import { present } from '../platform/present';
@@ -43,8 +43,8 @@ export const readSettings = (source: string): Read<Settings> =>
       settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
     }
     if (keys.has('accepts')) {
-      settings.accepts = list(keys.get('accepts'), 'accepts').map((item, at) =>
-        typeNow(text(item, `accepts, ${at + 1}`)),
+      settings.accepts = acceptsOnce(
+        list(keys.get('accepts'), 'accepts').map((item, at) => typeNow(text(item, `accepts, ${at + 1}`))),
       );
     }
     if (keys.has('tools')) {
@@ -248,7 +248,7 @@ export function writeSettings(settings: Settings): string {
     lines.push('showAllFiles: true');
   }
   if (settings.accepts) {
-    lines.push(`accepts: [${settings.accepts.map(word).join(', ')}]`);
+    lines.push(`accepts: [${acceptsOnce(settings.accepts).map(word).join(', ')}]`);
   }
   if (settings.tools?.length) {
     lines.push(`tools: [${settings.tools.map(word).join(', ')}]`);
